@@ -22,7 +22,11 @@ enum ShellRouteFixtures {
             (.budget(root: .planning, spaceID: space, budgetID: entity), .planning),
             (.budget(root: .overview, spaceID: space, budgetID: entity), .overview),
             (.goal(root: .planning, spaceID: space, goalID: entity), .planning),
+            (.budgetDays(root: .planning, spaceID: space, budgetID: entity, periodID: entity), .planning),
+            (.budgetDays(root: .overview, spaceID: space, budgetID: entity, periodID: entity), .overview),
             (.subscription(root: .planning, spaceID: space, ownerID: entity), .planning),
+            (.subscriptionCosts(root: .planning, spaceID: space), .planning),
+            (.subscriptionCosts(root: .overview, spaceID: space), .overview),
             (.debt(root: .capital, spaceID: space, debtID: entity), .capital),
             (.debt(root: .overview, spaceID: space, debtID: entity), .overview),
             (.investment(root: .capital, spaceID: space, positionID: entity), .capital),
@@ -38,9 +42,9 @@ enum ShellRouteFixtures {
             .flowRecords(.income), .flowRecords(.expense),
             .categoryRecords(.init(categoryID: entity, isOther: false, scope: .month)),
             .categoryRecords(.init(categoryID: nil, isOther: true, scope: .week)),
-            .categories(.month), .categories(.week), .upcoming, .capitalHistory, .positions(liabilities: false),
-            .positions(liabilities: true), .unavailableValues, .trips, .trip(tripID: entity), .workInsight,
-            .emptyOwner(.goals),
+            .categories(.month), .categories(.week), .upcoming, .capitalHistory, .capitalSnapshot(day),
+            .positions(liabilities: false), .positions(liabilities: true), .unavailableValues, .trips,
+            .trip(tripID: entity), .workInsight, .emptyOwner(.goals),
         ]
     }
 }

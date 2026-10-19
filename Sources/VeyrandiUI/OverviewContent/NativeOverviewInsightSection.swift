@@ -74,12 +74,7 @@
             try? result?.value?.workHours?.quantized(using: .init(scale: 2))
         }
 
-        private var progress: Double? {
-            guard let share = result?.value?.incomePeriods,
-                let amount = try? share.quantized(using: .init(scale: 6))
-            else { return nil }
-            return min(1, max(0, NSDecimalNumber(decimal: amount.value.decimalValue).doubleValue))
-        }
+        private var progress: Double? { NativeOverviewHoursFraction.value(of: result?.value?.incomePeriods) }
         private var incomeEquivalent: QuantizedDecimal? {
             try? result?.value?.incomePeriods?
                 .multiplied(by: ExactRational(ExactDecimal("100"))).quantized(using: .init(scale: 2))
@@ -100,20 +95,11 @@
         var body: some View {
             VStack(alignment: .leading, spacing: 12) {
                 if hidden {
+                    NativeOverviewHoursBar(fraction: nil, paidHours: paidHours)
                     Text.shell("Amounts are hidden")
                 } else if let shown = shownHours {
                     hoursReadout(shown)
-                    if let progress {
-                        VStack(spacing: 4) {
-                            ProgressView(value: progress).tint(.primary).accessibilityHidden(true)
-                            HStack(alignment: .firstTextBaseline) {
-                                Text(0, format: .number.locale(locale))
-                                Spacer()
-                                Text.shell("Paid hours: \(paidHours)").multilineTextAlignment(.trailing)
-                            }
-                            .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
-                        }
-                    }
+                    NativeOverviewHoursBar(fraction: progress, paidHours: paidHours)
                     if let incomeEquivalent {
                         let spoken = formatted(incomeEquivalent, spoken: true, percent: true)
                         Text.shell("\(formatted(incomeEquivalent, percent: true)) of your net pay")
@@ -121,6 +107,7 @@
                             .accessibilityLabel(Text.shell("\(spoken) of your net pay"))
                     }
                 } else {
+                    NativeOverviewHoursBar(fraction: nil, paidHours: paidHours)
                     Text.shell("The work equivalent is incomplete. Check the inputs and exchange rates.")
                 }
                 NativeOverviewDateRange(period: work.period).font(.subheadline).foregroundStyle(

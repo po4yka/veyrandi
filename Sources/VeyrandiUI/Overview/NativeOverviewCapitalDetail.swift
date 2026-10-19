@@ -35,11 +35,10 @@
         }
 
         private func positionRow(_ position: NativeOverviewPosition) -> some View {
-            HStack {
-                Text(verbatim: hidden ? Localizer(locale: locale)("Account") : position.name)
-                Spacer()
-                OverviewAmount(money: position.amount, estimated: position.isEstimated)
-            }
+            NativePositionRow(
+                name: hidden ? Localizer(locale: locale)("Account") : position.name,
+                amount: position.amount, isEstimated: position.isEstimated, showsShare: !liabilities,
+                percent: position.compactPercent)
         }
 
         private func route(_ position: NativeOverviewPosition) -> ShellRoute? {
@@ -55,10 +54,72 @@
         }
     }
 
+    /// The Net worth detail: the figures of today with the balance bar, the change rows of the selected month, the
+    /// history chart with its readout and range control, and the Snapshots list. A chart mark and a list row
+    /// select the same snapshot and open the same detail, a route that names the day and that the page resolves
+    /// from the published result; Show as list moves to the Snapshots list.
     struct NativeOverviewCapitalHistory: View {
         let snapshot: NativeOverviewSnapshot
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(ShellState.self) private var shell
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @State private var selection: FinancialDate?
+        @AccessibilityFocusState private var snapshotsFocused: Bool
+
+        private static let snapshotsID = "native.chart.netWorthHistory.snapshots"
+
+        private var history: NativeNetWorthHistory {
+            .init(points: snapshot.capital.monthly, today: snapshot.query.today)
+        }
+
         var body: some View {
-            List {
+            ScrollViewReader { proxy in
+                List {
+                    totals
+                    changes
+                    Section {
+                        NativeNetWorthHistoryChart(
+                            history: history, currency: snapshot.query.reportingCurrency, selection: $selection,
+                            showList: { showList(proxy) }, showSnapshot: showSnapshot)
+                    }
+                    NativeNetWorthSnapshotsSection(
+                        history: history, selection: $selection, open: showSnapshot, focus: $snapshotsFocused
+                    )
+                    .id(Self.snapshotsID)
+                }
+            }
+            .navigationTitle(Text.shell("Net worth")).toolbarTitleDisplayMode(.inline)
+        }
+
+        private var totals: some View {
+            let capital = snapshot.capital
+            return Section {
+                figure("Assets", capital.assetTotal)
+                figure("Liabilities", capital.liabilityTotal)
+                figure("Net worth", capital.netWorth).accessibilityIdentifier("native.chart.balanceBar")
+                NativeCapitalBalanceBar(
+                    shares: NativeCapitalBalanceShares(
+                        assets: capital.assetTotal, liabilities: capital.liabilityTotal, netWorth: capital.netWorth),
+                    isIncomplete: capital.assetTotal == nil || capital.liabilityTotal == nil || capital.netWorth == nil
+                )
+                .padding(.vertical, 4)
+            } header: {
+                if let date = NativeFinancialDay.display(capital.asOf) {
+                    Text(date, format: .dateTime.day().month().year()).foregroundStyle(OverviewColors.secondaryLabel)
+                }
+            }
+        }
+
+        private func figure(_ key: LocalizedStringKey, _ money: Money?) -> some View {
+            LabeledContent {
+                OverviewAmount(money: money, estimated: snapshot.capital.isEstimated)
+            } label: {
+                Text.shell(key)
+            }
+        }
+
+        private var changes: some View {
+            Section {
                 LabeledContent {
                     OverviewAmount(
                         money: snapshot.capital.monthChange, signed: true, estimated: snapshot.capital.isEstimated)
@@ -77,40 +138,21 @@
                 } label: {
                     Text.shell("Valuation change")
                 }
-                history
             }
-            .navigationTitle(Text.shell("Net worth")).toolbarTitleDisplayMode(.inline)
         }
 
-        private var history: some View {
-            ForEach(snapshot.capital.monthly, id: \.date) { point in
-                Section {
-                    LabeledContent {
-                        OverviewAmount(money: point.assets, estimated: point.isEstimated)
-                    } label: {
-                        Text.shell("Assets")
-                    }
-                    LabeledContent {
-                        OverviewAmount(money: point.liabilities, estimated: point.isEstimated)
-                    } label: {
-                        Text.shell("Liabilities")
-                    }
-                    LabeledContent {
-                        OverviewAmount(money: point.netWorth, estimated: point.isEstimated)
-                    } label: {
-                        Text.shell("Net worth")
-                    }
-                    LabeledContent {
-                        OverviewAmount(money: point.change, signed: true, estimated: point.isEstimated)
-                    } label: {
-                        Text.shell("Change")
-                    }
-                } header: {
-                    if let date = NativeFinancialDay.display(point.date) {
-                        Text(date, format: .dateTime.day().month().year())
-                    }
-                }
+        /// Pushes the detail of the snapshot of `day`.
+        private func showSnapshot(_ day: FinancialDate) {
+            shell.open(ledger.spaceID.overviewRoute(.capitalSnapshot(day)))
+        }
+
+        /// The Snapshots list is the list equivalent of the chart, so this moves the view and the VoiceOver focus
+        /// to it. Reduce Motion scrolls at once.
+        private func showList(_ proxy: ScrollViewProxy) {
+            withAnimation(reduceMotion ? nil : Motion.settle()) {
+                proxy.scrollTo(Self.snapshotsID, anchor: .top)
             }
+            snapshotsFocused = true
         }
     }
 
@@ -165,16 +207,7 @@
                         money: snapshot.capital.netWorth, prominent: true, estimated: snapshot.capital.isEstimated)
                 }
             case .budget:
-                LazyVStack(alignment: .leading, spacing: 12) {
-                    ForEach(snapshot.budgets, id: \.id) { budget in
-                        NavigationLink(
-                            value: ShellRoute.budget(
-                                root: .overview, spaceID: ledger.spaceID.rawValue, budgetID: budget.id.rawValue)
-                        ) {
-                            Text(verbatim: hidden ? Localizer(locale: locale)("Budget") : budget.name)
-                        }
-                    }
-                }
+                NativeOverviewBudgetRows(budgets: snapshot.budgets, today: snapshot.query.today)
                 if snapshot.budgets.isEmpty {
                     creationButton("New budget")
                 }
@@ -190,6 +223,9 @@
                                 verbatim: hidden ? Localizer(locale: locale)("Subscription") : plan.subscription.name
                             )
                         }
+                    }
+                    if ledger.book?.planning.subscriptions.isEmpty == false {
+                        NativeSubscriptionCostsLink(root: .overview)
                     }
                 }
                 creationButton("New subscription")

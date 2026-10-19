@@ -1,0 +1,231 @@
+## ADDED Requirements
+
+### Requirement: Chart color roles and hidden amounts
+
+Every native chart SHALL draw its marks with the asset colors of the token source: the chart ink and the neutral color of the selected palette, the positive and negative status colors, and the category identity colors. The palette tint SHALL mark only the current period of a trend line or of a period comparison and the controls. A neutral track SHALL be the chart ink at low alpha. When amounts are hidden, every track, gridline, and axis date SHALL stay, and every mark, rule, guide, annotation, readout value, percent, direction word, and spoken value SHALL hide. A chart SHALL NOT read a color from a mockup or from a system fill.
+
+#### Scenario: Hidden amounts keep the tracks
+
+- **WHEN** amounts are hidden on a screen with a budget bar, a share track, a trend line, and a pace chart
+- **THEN** each bar and track shows its empty track, the line charts show their gridlines and dates only, and no amount, percent, or direction word is shown or spoken
+
+#### Scenario: Palette change recolors the marks
+
+- **WHEN** the person selects another palette in Settings
+- **THEN** the ink, neutral, and tint marks of every open chart take the colors of that palette without a relaunch
+
+### Requirement: Trend line of one measure
+
+A trend line of one measure, such as net worth or a balance, SHALL draw the periods before the current period in the neutral color with a 2 pt stroke and the current period in the palette tint with a 2.5 pt stroke and an end dot. The two lines SHALL meet at the last point before the current period. A missing value SHALL break the line, and no change SHALL be drawn or inferred across the break. A selected point SHALL show a thin neutral guide and a larger mark and SHALL update its readout at once. Every point SHALL have an accessible label with its date and its exact amount text, and the chart SHALL supply an audio graph whose spoken values are the exact amount texts.
+
+#### Scenario: Current month meets the earlier months
+
+- **WHEN** a trend line has month-end points for April to August and a point for today in September
+- **THEN** April to August draw as one neutral line, August to today draws as one heavier tinted line that starts at the August point, and today has the end dot
+
+#### Scenario: Missing snapshot
+
+- **WHEN** the June point has no value
+- **THEN** the line has two runs, April to May and July to today, with no segment across June
+
+### Requirement: Net worth history
+
+The Net worth detail SHALL show the history of month-end net worth snapshots and today. With three or more complete snapshots it SHALL show the trend line with a range control that offers only covered ranges and All, and with fewer it SHALL show the dated figures as a two-point comparison. Selecting a snapshot mark SHALL show its date, its value, and its change since the previous snapshot, and SHALL offer its detail. A Snapshots list SHALL be the list equivalent and SHALL open the same detail. An incomplete snapshot SHALL break the line and SHALL show as unavailable in the list. The chart SHALL label its first and current dates and the amount gridlines in the reporting currency.
+
+#### Scenario: Seven points with a range control
+
+- **WHEN** the history has six complete month-end snapshots and today
+- **THEN** the trend line shows all seven points, the range control offers the recent months and All, and selecting a month-end mark shows that month's value and its change since the previous month end
+
+#### Scenario: Two snapshots
+
+- **WHEN** the history has only two complete snapshots
+- **THEN** no line draws, both dated values show as figures, and the caption says that the chart starts at the third snapshot
+
+#### Scenario: Range control hides uncovered ranges
+
+- **WHEN** fewer than three snapshots fall in the recent range
+- **THEN** the range control is absent and the chart shows All
+
+### Requirement: Capital balance bar
+
+The Net worth detail SHALL show the assets of today as one bar: the net worth as an ink segment and the liabilities as an outlined segment at the end, with a key that names Net worth and Liabilities. The segments SHALL share the bar in proportion to the exact totals. A negative net worth SHALL show the liabilities only. A missing asset or liability total and hidden amounts SHALL show the empty track and no key. The bar SHALL be decorative; the figures of Assets, Liabilities, and Net worth SHALL carry the values.
+
+#### Scenario: Assets with a liability
+
+- **WHEN** assets are EUR 12979.00 and liabilities EUR 1920.00
+- **THEN** the ink segment covers the net worth share of the bar and the outlined segment covers the remaining liability share
+
+#### Scenario: Incomplete valuation
+
+- **WHEN** the asset total is unavailable
+- **THEN** the bar shows its empty track only
+
+### Requirement: Account balance history
+
+In a window about 1100 pt wide or wider (DESIGN.md section 11, owner decision 2026-10-15), the account detail SHALL show the balance of the unit on each day from its opening date to today as a trend line in the currency of the unit, with even amount gridlines, the first and the last date, and the rows Opening balance, Lowest balance, and Latest balance with their dates. A narrower window SHALL omit the balance history. The Opening row SHALL be the opening amount on the opening date, before any movement of that day. The current month SHALL be the tinted current period. With fewer than two days of balance the section SHALL say that there is no balance history yet. Hidden amounts SHALL keep the gridlines and dates and hide the line, the rows' amounts, and the spoken amounts.
+
+#### Scenario: Narrow window
+
+- **WHEN** the account detail opens in a window narrower than about 1100 pt, such as an iPhone or an iPad in portrait
+- **THEN** the page has no balance history section
+
+#### Scenario: One month of balances
+
+- **WHEN** an account opened on 1 September with EUR 2000.00 and recorded an expense of EUR 50.00 on 10 September, and today is 24 September
+- **THEN** the line has 24 daily points, the Opening row shows EUR 2000.00 on 1 September, the Lowest row shows EUR 1950.00 on 10 September, and the Latest row shows EUR 1950.00 on 24 September
+
+#### Scenario: Opened today
+
+- **WHEN** the unit opened today
+- **THEN** the section says that there is no balance history yet and draws no chart
+
+### Requirement: Budget pace chart
+
+The budget detail of an expense-limit budget SHALL show, for the period that contains today, the cumulative recorded spending of the period as a daily step line from the period start to today, the limit as a dashed rule, and a today marker. A readout above the plot SHALL show the spending so far, the dates of the period, and the remaining amount, or the amount over the limit with the negative symbol and the word Over. The part of the line above the limit SHALL draw in the negative color. Days after today SHALL stay empty. The chart SHALL NOT draw an even-pace line or an even-pace tick until the domain model defines the even-pace basis. A period whose source inputs are incomplete SHALL show its state text and no chart. Hidden amounts SHALL keep the baseline, the limit rule, and the today line and SHALL hide the series and the readout values.
+
+#### Scenario: Under the limit
+
+- **WHEN** a monthly budget of EUR 400.00 has recorded spending of EUR 48.30 on 2 September and EUR 18.50 on 3 September, and today is 24 September
+- **THEN** the step line rises to EUR 48.30 on 2 September and to EUR 66.80 on 3 September, holds EUR 66.80 through today, the limit rule sits at EUR 400.00, and the readout shows Spent EUR 66.80 and EUR 333.20 left
+
+#### Scenario: Over the limit
+
+- **WHEN** recorded spending reaches EUR 507.72 against a limit of EUR 400.00
+- **THEN** the line above EUR 400.00 draws in the negative color and the readout shows Over EUR 107.72 with the negative symbol
+
+#### Scenario: Past period
+
+- **WHEN** the person opens a period that ended before today
+- **THEN** the step line covers the whole period and the today marker is absent
+
+### Requirement: Budget bar
+
+Every budget row SHALL show a bar of the current period's spending over its capacity on a neutral track. The fill SHALL be the chart ink, or the identity color of the category when the budget selects exactly one category. An over budget SHALL fill to the limit, keep a surface gap, draw the overflow in the negative color, and state Over with the negative symbol and the amount; an overflow shorter than its cap SHALL stay hidden. A missing capacity or incomplete spending SHALL draw a dashed empty track and the state text. Hidden amounts SHALL draw the empty track and no status words. The bar SHALL be decorative; the row text SHALL carry the amounts.
+
+#### Scenario: Within the limit
+
+- **WHEN** spending is EUR 243.10 of a EUR 250.00 limit
+- **THEN** the fill covers 97 percent of the track and the row says EUR 6.90 left
+
+#### Scenario: Over the limit
+
+- **WHEN** spending is EUR 168.40 of a EUR 120.00 limit
+- **THEN** the fill reaches the limit, the overflow draws in the negative color after a gap, and the row says Over EUR 48.40 with the negative symbol
+
+### Requirement: Subscription 12-month plan
+
+A Subscription costs page SHALL show the planned charges of every active subscription for the 12 calendar months after the month of today, from each subscription's schedule and effective terms, in the person's reporting currency. The caption SHALL name the range and say that the amounts are planned. When a schedule or its terms end inside the window, the months after that end SHALL hold no charges and the caption SHALL say when the plan ends. By month SHALL draw 12 spokes clockwise from the first month at 12 o'clock with a smooth closed curve. By subscription SHALL draw one spoke per subscription, largest first, with straight edges, and SHALL need at least three subscriptions; with fewer it SHALL show the rows only and say why. The scale SHALL start at zero with three hairline rings at round amounts. The area SHALL use the planned stripes in the ink over a faint ink base with an ink outline and ink points. Each spoke label SHALL be a button. The readout at rest SHALL show the average month, the 12-month range, and the largest month, or that every month is the same, or the largest subscription. A selection SHALL draw a thin ink guide on its spoke, enlarge its point, dim the other points, and show the amount, the charge count, and the largest charge; a second tap SHALL clear it. The rows below SHALL be the list equivalent with whole-percent shares that add up to 100 by the largest remainder. A subscription whose terms are in another currency SHALL stay out of the plot and SHALL be named with its original amount. Hidden amounts SHALL hide the plot and the amounts and keep the names.
+
+#### Scenario: Three monthly subscriptions
+
+- **WHEN** three subscriptions charge EUR 9.99, EUR 2.99, and EUR 23.91 every month
+- **THEN** By month shows twelve equal spokes, the readout says Average a month EUR 36.89 and that every month is the same, and By subscription orders Domain renewal, Music streaming, Cloud storage with shares 65, 27, and 8 percent
+
+#### Scenario: Yearly renewal
+
+- **WHEN** one subscription charges EUR 23.91 once a year in October and the others monthly
+- **THEN** October is the largest month, the readout names it with its amount, and selecting October shows its charge count and the largest charge
+
+#### Scenario: Two subscriptions
+
+- **WHEN** only two subscriptions are active
+- **THEN** By subscription shows the rows and a note that a radial plot needs at least three subscriptions
+
+### Requirement: Subscription price history
+
+The subscription detail SHALL show the price of the subscription over time as a step line when it has two or more terms in one currency: each step SHALL be labeled with its amount and its start day, a today rule SHALL separate recorded prices from planned prices, and the line after today SHALL be dashed. With one term or terms in different currencies the detail SHALL show no chart. Hidden amounts SHALL show no chart.
+
+#### Scenario: Announced price rise
+
+- **WHEN** a subscription charges EUR 12.99 until 21 November and EUR 15.99 from 22 November, and today is 24 September
+- **THEN** the line steps up on 22 November after the today rule, the second step is dashed, and both steps are labeled with their amounts
+
+### Requirement: Subscription cost views
+
+The Subscription costs page SHALL show, under the plan: a renewal calendar of 12 month tiles with the month, its whole amount, a dot per charge and a larger dot for a charge at least 60 percent of the largest planned charge, and a bold month more than 15 percent above the average month; a charge stream with one row per subscription, largest first, a striped span from its first to its last planned charge, a dot per charge, and a price change drawn in the chart ink as an arrow symbol with the new price; the share of the planned average month in the recorded expense and income of the current month as share tracks with whole percents; a month or 12 months switch for the rows; and a what-if with a switch per subscription, on by default, that compares the current plan with the plan without the switched-off subscriptions as two bars, the what-if bar outlined, and the saving in 12 months and a month. A calendar tile SHALL select its month in the plan. The what-if SHALL write nothing and SHALL reset when the page closes. A share row SHALL be absent when its base is zero or unavailable. Hidden amounts SHALL hide every view and the switch and SHALL keep the view names.
+
+#### Scenario: Renewal calendar
+
+- **WHEN** October has a charge of EUR 23.91 and two charges of EUR 9.99 and EUR 2.99 in a plan whose other months hold EUR 12.98
+- **THEN** the October tile shows EUR 37, three dots of which one is large, and is bold, and tapping it selects October in the plan
+
+#### Scenario: What-if
+
+- **WHEN** the person switches off a subscription of EUR 119.88 a year in a plan of EUR 442.68
+- **THEN** the what-if bar shows EUR 322.80 against the current plan bar, the headline says Save EUR 119.88 in 12 months, about EUR 9.99 a month, and no record changes
+
+#### Scenario: Hidden amounts on the costs page
+
+- **WHEN** amounts are hidden on the Subscription costs page
+- **THEN** the calendar, the stream, the share rows, the switch, and the what-if hide, their section names stay, and the rows keep the subscription names without amounts
+
+### Requirement: Subscription comparison with the last 12 months
+
+When the ledger records the actual charges linked to subscriptions, the Subscription costs page SHALL show a comparison of the next 12 planned months with the last 12 recorded months as cumulative lines, the recorded line thin, solid, and neutral and the planned line heavier, dashed, in the tint with an end dot. A recorded month before the first accepted record of the book SHALL be unavailable and leave a gap, the current month SHALL be marked as in progress, and the headline difference with its whole percent SHALL show only when all 12 recorded months are available. The comparison SHALL be absent when no linked recorded charge exists in the last 12 months. Until the ledger persists such links, the page SHALL show no comparison.
+
+#### Scenario: Incomplete recorded history
+
+- **WHEN** the book's first accepted record is in March and today is in September
+- **THEN** the recorded line starts in March, the months before it are gaps, the legend says that the earlier months are unavailable, and no difference or percent shows
+
+#### Scenario: No recorded history
+
+- **WHEN** no linked recorded subscription charge exists in the last 12 months
+- **THEN** the comparison view is absent and the other views stay
+
+### Requirement: Overview tile chart corrections
+
+The Liabilities tile SHALL draw its line with the trend-line rule: the earlier snapshots neutral, the current period tinted and heavier, and the end dot in the tint. The Net worth tile SHALL draw one zero line across its columns when a month is negative, with gains above it and losses below it; a valid zero month SHALL draw its track only, and a missing month SHALL draw a dashed empty track.
+
+#### Scenario: Loss month
+
+- **WHEN** one of the six months has a change of EUR -1334.22
+- **THEN** that column hangs below the zero line and the other columns rise from it
+
+#### Scenario: Missing month
+
+- **WHEN** a month has no complete net worth
+- **THEN** its track is dashed and empty, and the tile still shows the other months
+
+### Requirement: Small bars
+
+The work-time insight SHALL show the hours over the paid hours of the pay period as an ink fill on a neutral track with the end labels 0 and the paid hours, and the empty track when the net pay is missing. Each asset position row of the Assets detail SHALL show a 4 pt share-of-assets track under its name. These bars SHALL be decorative, and their rows SHALL carry the values.
+
+#### Scenario: Share-of-assets track
+
+- **WHEN** an asset position holds 67 percent of the asset total
+- **THEN** its row shows a track filled to 67 percent under the name and the percent as text
+
+#### Scenario: Hours bar without pay
+
+- **WHEN** the insight has no net pay
+- **THEN** the track is empty and the hours figure says that it is unavailable
+
+### Requirement: Chart accessibility and lists
+
+Every native chart SHALL have a title, a text summary, and a list or table equivalent that shows the exact amounts. Decorative tracks and bars SHALL be hidden from assistive technology. A readout SHALL be read before its plot. Spoken amounts SHALL come from the amount formatter of the exact value, and spoken percents SHALL equal the shown percents: whole on compact surfaces, two decimals in full category views. At accessibility text sizes a chart SHALL keep its readout and list readable and SHALL hide its axis labels before it shrinks the plot below legibility.
+
+#### Scenario: VoiceOver reads a trend line
+
+- **WHEN** VoiceOver focuses the net worth history
+- **THEN** it reads the readout, then each mark with its date and exact amount, and offers the audio graph
+
+#### Scenario: Largest text size
+
+- **WHEN** the text size is the largest accessibility size
+- **THEN** the readouts and rows wrap, the axis labels hide, and no plot shrinks below 100 pt
+
+### Requirement: Chart motion
+
+A chart SHALL appear without motion on its first view, on a tab return, and after amounts are shown again. A period step, a range change, or a what-if change SHALL reshape the marks from the old to the new values on the settle curve without overshoot and without passing through zero. A selection SHALL update the readout at once. A mode change inside one chart frame SHALL crossfade without a grow from zero. With Reduce Motion every change SHALL be immediate or a short fade. No chart SHALL loop.
+
+#### Scenario: Range change
+
+- **WHEN** the person switches the net worth history from All to the recent range
+- **THEN** the line reshapes to the new domain on the settle curve and the readout shows the new range at once
+
+#### Scenario: Reduce Motion
+
+- **WHEN** Reduce Motion is on and the person switches off a what-if subscription
+- **THEN** both bars show their new widths immediately

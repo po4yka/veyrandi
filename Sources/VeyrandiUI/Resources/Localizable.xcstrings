@@ -16137,6 +16137,1604 @@
           }
         }
       }
+    },
+    "Trend" : {
+      "comment" : "Series name of the audio graph of a trend line.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trend"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тренд"
+          }
+        }
+      }
+    },
+    "Subscription costs" : {
+      "comment" : "Title of the page with the planned charges of the next 12 months.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subscription costs"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расходы на подписки"
+          }
+        }
+      }
+    },
+    "planned" : {
+      "comment" : "Lowercase word in the caption of the Subscription costs page: range, planned, charge count.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "planned"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "по плану"
+          }
+        }
+      }
+    },
+    "Show the plan" : {
+      "comment" : "Accessibility label of the By month and By subscription control.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show the plan"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать план"
+          }
+        }
+      }
+    },
+    "By month" : {
+      "comment" : "Option of the plan control: one spoke for each month.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By month"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По месяцам"
+          }
+        }
+      }
+    },
+    "By subscription" : {
+      "comment" : "Option of the plan control and title of the rows section: one spoke for each subscription.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By subscription"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По подпискам"
+          }
+        }
+      }
+    },
+    "Average a month" : {
+      "comment" : "Readout label of the 12-month plan at rest.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Average a month"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В среднем за месяц"
+          }
+        }
+      }
+    },
+    "Next 12 months" : {
+      "comment" : "Dates line of the plan readout at rest and label above the 12-month total.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next 12 months"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следующие 12 месяцев"
+          }
+        }
+      }
+    },
+    "Same each month" : {
+      "comment" : "Readout part when every planned month has the same amount.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same each month"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одинаково каждый месяц"
+          }
+        }
+      }
+    },
+    "Largest in %@: %@" : {
+      "comment" : "Readout part of the 12-month plan: the month name and its planned amount.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Largest in %@: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Больше всего: %1$@, %2$@"
+          }
+        }
+      }
+    },
+    "Planned amount" : {
+      "comment" : "Readout label of a selected month or subscription in the 12-month plan.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planned amount"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Плановая сумма"
+          }
+        }
+      }
+    },
+    "Largest" : {
+      "comment" : "Readout label of the plan by subscription at rest: the subscription with the largest 12-month cost.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Largest"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Больше всего"
+          }
+        }
+      }
+    },
+    "Largest charge: %@, %@" : {
+      "comment" : "Readout part of a selected month: the subscription name and the amount of its largest charge.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Largest charge: %@, %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Крупнейшее списание: %1$@, %2$@"
+          }
+        }
+      }
+    },
+    "%@ of the 12-month total" : {
+      "comment" : "Share of a subscription in the 12-month plan; the argument is a whole percent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ of the 12-month total"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ от суммы за 12 месяцев"
+          }
+        }
+      }
+    },
+    "A radial plot needs at least three subscriptions. The rows below show each cost." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A radial plot needs at least three subscriptions. The rows below show each cost."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для радиальной диаграммы нужно не меньше трёх подписок. Стоимость каждой показана в строках ниже."
+          }
+        }
+      }
+    },
+    "Planned cost by month" : {
+      "comment" : "Title of the audio graph of the plan by month.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planned cost by month"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Плановые расходы по месяцам"
+          }
+        }
+      }
+    },
+    "Planned 12-month cost of each subscription" : {
+      "comment" : "Title of the audio graph of the plan by subscription.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planned 12-month cost of each subscription"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Плановая стоимость каждой подписки за 12 месяцев"
+          }
+        }
+      }
+    },
+    "%@, planned %@, %@" : {
+      "comment" : "Accessibility label of a month spoke: the month, the planned amount, the charge count.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, planned %@, %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, план %2$@, %3$@"
+          }
+        }
+      }
+    },
+    "%@, planned %@ in 12 months, %@" : {
+      "comment" : "Accessibility label of a subscription spoke: the name, the planned 12-month amount, the charge count.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, planned %@ in 12 months, %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, план %2$@ за 12 месяцев, %3$@"
+          }
+        }
+      }
+    },
+    "No planned charges" : {
+      "comment" : "Empty state of the Subscription costs page.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No planned charges"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Плановых списаний нет"
+          }
+        }
+      }
+    },
+    "In another currency" : {
+      "comment" : "Section of subscriptions whose terms are not in the reporting currency.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In another currency"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В другой валюте"
+          }
+        }
+      }
+    },
+    "These subscriptions are not converted. They stay out of the plot and the total." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These subscriptions are not converted. They stay out of the plot and the total."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эти подписки не пересчитываются. В диаграмму и общую сумму они не входят."
+          }
+        }
+      }
+    },
+    "Some planned charges have no price. The plot and the total need every price." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some planned charges have no price. The plot and the total need every price."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У некоторых плановых списаний нет цены. Для диаграммы и общей суммы нужны все цены."
+          }
+        }
+      }
+    },
+    "The plan ends on %@." : {
+      "comment" : "Caption when every subscription ends inside the 12 months; the argument is a full date.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The plan ends on %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "План заканчивается %@."
+          }
+        }
+      }
+    },
+    "Ends on %@" : {
+      "comment" : "Row subtitle of a subscription that ends inside the 12 months; the argument is a full date.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ends on %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заканчивается %@"
+          }
+        }
+      }
+    },
+    "Charges in %@" : {
+      "comment" : "Section title for the charges of the selected month; the argument is the month name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charges in %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Списания: %@"
+          }
+        }
+      }
+    },
+    "From the terms of each subscription. Recorded payments do not change this plan." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From the terms of each subscription. Recorded payments do not change this plan."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По условиям каждой подписки. Записанные платежи этот план не меняют."
+          }
+        }
+      }
+    },
+    "Subscription plan" : {
+      "comment" : "Axis title of the audio graph of the 12-month plan.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subscription plan"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "План подписок"
+          }
+        }
+      }
+    },
+    "Price history" : {
+      "comment" : "Section title and chart label for the price of one subscription over time.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Price history"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "История цены"
+          }
+        }
+      }
+    },
+    "Today" : {
+      "comment" : "Label of the rule that separates recorded prices from planned prices.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сегодня"
+          }
+        }
+      }
+    },
+    "Planned %@" : {
+      "comment" : "A planned amount in a chart label; the argument is the amount.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planned %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "План: %@"
+          }
+        }
+      }
+    },
+    "%@ from %@" : {
+      "comment" : "Spoken summary of a price step: the amount and the first day it applies.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ from %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ с %2$@"
+          }
+        }
+      }
+    },
+    "%lld charges" : {
+      "comment" : "Count of planned charges in the 12-month plan.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld charge"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld charges"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld списания"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld списаний"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld списание"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld списания"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Largest in %lld months: %@" : {
+      "comment" : "Readout part of the 12-month plan when several months share the largest amount; the second argument is the amount.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Largest in %lld month: %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Largest in %lld months: %@"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Больше всего в %lld месяцах: %@"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Больше всего в %lld месяцах: %@"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Больше всего в %lld месяце: %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Больше всего в %lld месяцах: %@"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Cumulative spending" : {
+      "comment" : "Section title, chart title, and series name of the budget pace chart: the spending of the period added up day by day.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cumulative spending"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Накопленные расходы"
+          }
+        }
+      }
+    },
+    "%@ left" : {
+      "comment" : "Status of a budget under its limit, in a budget row and under the pace chart readout; the argument is the amount that is left.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ left"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Осталось %@"
+          }
+        }
+      }
+    },
+    "Over %@" : {
+      "comment" : "Status of a budget over its limit; the argument is the amount above the limit. A negative symbol stands before it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Over %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перерасход %@"
+          }
+        }
+      }
+    },
+    "Previous period" : {
+      "comment" : "Accessibility label of the button that shows the previous budget period.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous period"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Предыдущий период"
+          }
+        }
+      }
+    },
+    "Next period" : {
+      "comment" : "Accessibility label of the button that shows the next budget period.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next period"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следующий период"
+          }
+        }
+      }
+    },
+    "Spent %@ of the %@ limit through %@" : {
+      "comment" : "Spoken summary of the budget pace chart. The arguments are the spending, the limit, and the last day it covers.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spent %@ of the %@ limit through %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Потрачено %@ из лимита %@ по %@"
+          }
+        }
+      }
+    },
+    "Total %@" : {
+      "comment" : "Secondary line of a day in the list of the pace chart; the argument is the spending of the period through that day.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Всего %@"
+          }
+        }
+      }
+    },
+    "Net worth history" : {
+      "comment" : "Title of the net worth history chart and its two-point comparison on the Net worth detail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Net worth history"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "История чистого капитала"
+          }
+        }
+      }
+    },
+    "Net worth history range" : {
+      "comment" : "Accessibility label of the range control of the net worth history.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Net worth history range"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Период истории чистого капитала"
+          }
+        }
+      }
+    },
+    "3 months" : {
+      "comment" : "Range choice of the net worth history: the last three month ends and today.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 months"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 мес."
+          }
+        }
+      }
+    },
+    "All" : {
+      "comment" : "Range choice of the net worth history: every snapshot.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Всё время"
+          }
+        }
+      }
+    },
+    "Fewer than three snapshots. The chart starts at the third month end." : {
+      "comment" : "Caption under the two-point comparison of the net worth history.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fewer than three snapshots. The chart starts at the third month end."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Снимков меньше трёх. График появится, когда их будет три."
+          }
+        }
+      }
+    },
+    "A missing snapshot breaks the line. No change is inferred across it." : {
+      "comment" : "Caption under the net worth history when an incomplete snapshot lies between complete ones.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A missing snapshot breaks the line. No change is inferred across it."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пропущенный снимок разрывает линию. Изменение через разрыв не вычисляется."
+          }
+        }
+      }
+    },
+    "No available snapshots" : {
+      "comment" : "Shown in place of the dated figures when no net worth snapshot is complete.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No available snapshots"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет доступных снимков"
+          }
+        }
+      }
+    },
+    "Snapshots" : {
+      "comment" : "Header of the list of month-end net worth snapshots and today.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snapshots"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Снимки"
+          }
+        }
+      }
+    },
+    "Completed month end" : {
+      "comment" : "Kind of a net worth snapshot taken at the end of a finished month.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completed month end"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конец завершённого месяца"
+          }
+        }
+      }
+    },
+    "Current period" : {
+      "comment" : "Kind of the net worth snapshot of today.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current period"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текущий период"
+          }
+        }
+      }
+    },
+    "Show snapshot" : {
+      "comment" : "Action that opens the detail of the snapshot selected on the net worth history.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show snapshot"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать снимок"
+          }
+        }
+      }
+    },
+    "%@ of assets" : {
+      "comment" : "Share of the asset total that a position holds, for example 67% of assets. The placeholder is the percent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ of assets"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ от активов"
+          }
+        }
+      }
+    },
+    "Balance history" : {
+      "comment" : "Section title of the account detail: the balance of the account unit on each day from its opening date to today.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balance history"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "История остатка"
+          }
+        }
+      }
+    },
+    "Lowest balance" : {
+      "comment" : "Row of the balance history: the lowest balance of the unit and the day it was first reached.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lowest balance"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Наименьший остаток"
+          }
+        }
+      }
+    },
+    "Latest balance" : {
+      "comment" : "Row of the balance history: the balance of the unit on the last day, which is today.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latest balance"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текущий остаток"
+          }
+        }
+      }
+    },
+    "No balance history yet" : {
+      "comment" : "Shown instead of the balance history chart when the unit has fewer than two days of balance.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No balance history yet"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Истории остатка пока нет"
+          }
+        }
+      }
+    },
+    "No planned charges in %@" : {
+      "comment" : "Headline of the Subscription costs page when every planned charge is in another currency; the argument is the code of the reporting currency.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No planned charges in %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Плановых списаний в %@ нет"
+          }
+        }
+      }
+    },
+    "Planned by subscription" : {
+      "comment" : "Header of the rows of the Subscription costs page, one row for each subscription with its planned 12-month cost.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planned by subscription"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "План по подпискам"
+          }
+        }
+      }
+    },
+    "A subscription record is not valid, so the plan cannot be calculated." : {
+      "comment" : "Shown on the Subscription costs page when a domain rule rejects the records of a subscription.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A subscription record is not valid, so the plan cannot be calculated."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запись подписки содержит ошибку, поэтому план рассчитать нельзя."
+          }
+        }
+      }
+    },
+    "Earliest period" : {
+      "comment" : "Accessibility label of the turned-off Previous button of the budget period stepper: the shown period holds the earliest record, so there is nothing before it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Earliest period"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Самый ранний период"
+          }
+        }
+      }
+    },
+    "Latest period" : {
+      "comment" : "Accessibility label of the turned-off Next button of the budget period stepper when the shown period is not today's period: it is the latest period with a record, so there is nothing after it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latest period"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Самый поздний период"
+          }
+        }
+      }
+    },
+    "Renewal calendar" : {
+      "comment" : "Title of the section with 12 month tiles of the planned charges on the Subscription costs page.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renewal calendar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Календарь продлений"
+          }
+        }
+      }
+    },
+    "A dot is a charge; a large dot is a charge of at least 60 percent of the largest. A bold month is more than 15 percent above the average month." : {
+      "comment" : "Key under the renewal calendar.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A dot is a charge; a large dot is a charge of at least 60 percent of the largest. A bold month is more than 15 percent above the average month."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Точка означает списание, крупная точка означает списание не меньше 60 процентов от самого крупного. Жирным выделен месяц, который дороже среднего более чем на 15 процентов."
+          }
+        }
+      }
+    },
+    "Charge stream" : {
+      "comment" : "Title of the section with one row for each subscription over the next 12 months.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge stream"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поток списаний"
+          }
+        }
+      }
+    },
+    "A bar runs from the first to the last planned charge; a dot is a charge; an arrow is a price change, with the new price." : {
+      "comment" : "Key under the charge stream.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A bar runs from the first to the last planned charge; a dot is a charge; an arrow is a price change, with the new price."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Полоса идёт от первого до последнего планового списания, точка означает списание, стрелка означает смену цены и показывает новую цену."
+          }
+        }
+      }
+    },
+    "Charges of each subscription over the next 12 months" : {
+      "comment" : "Accessibility label of the list of stream rows.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charges of each subscription over the next 12 months"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Списания каждой подписки за следующие 12 месяцев"
+          }
+        }
+      }
+    },
+    "Share of the month" : {
+      "comment" : "Title of the section with the planned average month as a share of the recorded spending and income.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share of the month"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доля в месяце"
+          }
+        }
+      }
+    },
+    "Of %@ spending" : {
+      "comment" : "Label of the share of the recorded spending of the month; the argument is the month name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Of %@ spending"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "От расходов за %@"
+          }
+        }
+      }
+    },
+    "Of %@ income" : {
+      "comment" : "Label of the share of the recorded income of the month; the argument is the month name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Of %@ income"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "От доходов за %@"
+          }
+        }
+      }
+    },
+    "The planned average month of subscriptions against the totals recorded this month so far." : {
+      "comment" : "Footer of the share of the month section.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The planned average month of subscriptions against the totals recorded this month so far."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Плановый средний месяц подписок в сравнении с итогами, записанными в этом месяце на сегодня."
+          }
+        }
+      }
+    },
+    "What if" : {
+      "comment" : "Title of the what-if section and label of its outlined bar.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What if"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Что если"
+          }
+        }
+      }
+    },
+    "Current plan" : {
+      "comment" : "Label of the filled bar of the what-if.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current plan"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текущий план"
+          }
+        }
+      }
+    },
+    "Save %@ in 12 months, about %@ a month" : {
+      "comment" : "What-if headline: the saving in 12 months, then the saving a month.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save %@ in 12 months, about %@ a month"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Экономия %1$@ за 12 месяцев, около %2$@ в месяц"
+          }
+        }
+      }
+    },
+    "Current plan %@; what if %@; saving %@" : {
+      "comment" : "Accessibility label of the two what-if bars: the three amounts are spoken.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current plan %@; what if %@; saving %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текущий план %1$@; если исключить: %2$@; экономия %3$@"
+          }
+        }
+      }
+    },
+    "A what-if only. Nothing is paused or cancelled, and the plan stays the same." : {
+      "comment" : "Footer of the what-if switches.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A what-if only. Nothing is paused or cancelled, and the plan stays the same."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это только прикидка. Ничего не приостанавливается и не отменяется, план остаётся прежним."
+          }
+        }
+      }
+    },
+    "In 12 months" : {
+      "comment" : "Option of the rows control: the amount of each subscription in 12 months.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In 12 months"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За 12 месяцев"
+          }
+        }
+      }
+    },
+    "A month" : {
+      "comment" : "Option of the rows control: the 12-month amount divided by 12.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A month"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В месяц"
+          }
+        }
+      }
+    },
+    "Solid: recorded. Dashed: planned." : {
+      "comment" : "Legend of the comparison lines.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solid: recorded. Dashed: planned."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сплошная линия: записано. Пунктир: план."
+          }
+        }
+      }
+    },
+    "Amounts shown for" : {
+      "comment" : "Accessibility label of the switch above the rows of By subscription: it says what the amounts below are shown for, the next 12 months or a month.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amounts shown for"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Суммы показаны за"
+          }
+        }
+      }
+    },
+    "%@, planned: %@, %@ to %@" : {
+      "comment" : "Accessibility label of a stream row without a price change: the subscription name, the count of planned charges, the first charge day, and the last charge day.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, planned: %@, %@ to %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, по плану: %2$@, с %3$@ по %4$@"
+          }
+        }
+      }
+    },
+    "%@, planned: %@, %@ to %@; price changes to %@" : {
+      "comment" : "Accessibility label of a stream row with price changes: the subscription name, the count of planned charges, the first charge day, the last charge day, then the list of price changes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, planned: %@, %@ to %@; price changes to %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, по плану: %2$@, с %3$@ по %4$@; новая цена: %5$@"
+          }
+        }
+      }
+    },
+    "%@ on %@" : {
+      "comment" : "One price change in the label of a stream row: the new price, then the first day of the new terms. Several changes join as a list.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ on %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ с %2$@"
+          }
+        }
+      }
+    },
+    "Planned %@ of %@" : {
+      "comment" : "Line under a share row: the planned average month of subscriptions, then the recorded total of the month.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planned %@ of %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "План: %1$@ из %2$@"
+          }
+        }
+      }
+    },
+    "Turn a subscription off to see the plan without it." : {
+      "comment" : "What-if on the Subscription costs page: the caption above the switches and the headline while every subscription is in the plan. A switch that is on keeps its subscription in the plan; off leaves it out.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn a subscription off to see the plan without it."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выключите подписку, чтобы увидеть план без неё."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

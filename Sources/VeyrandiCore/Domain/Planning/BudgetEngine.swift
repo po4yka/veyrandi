@@ -58,13 +58,7 @@ public enum BudgetEngine {
     ) throws -> FinancialCalculationResult<[BudgetPeriodCalculation]> {
         try context.requireCurrent(current)
         try validate(input, context: context)
-        let captured =
-            try [budgetCapture(input)]
-            + input.periods.map { try periodCapture($0, input: input) }
-            + input.selection.rules.map { PlanningEngineCapture.record($0.id, $0.metadata) }
-            + input.selection.contextLinks.map { PlanningEngineCapture.record($0.id, $0.metadata) }
-            + PlanningEngineCapture.ledger(input.ledger) + captureFunding(input)
-        let context = try context.capturing(captured)
+        let context = try capturing(input, in: context)
         guard input.budget.metadata.state.hasFinancialEffect else {
             return try FinancialCalculationResult(
                 context: context, formula: "budget-period-v1", value: nil, gaps: ["inactive budget"])
@@ -95,6 +89,25 @@ extension BudgetEngine {
 }
 
 extension BudgetEngine {
+    /// The context with every input revision of `input` captured, so a result names exactly what it read.
+    static func capturing(
+        _ input: BudgetCalculationInput, in context: FinancialCalculationContext
+    ) throws -> FinancialCalculationContext {
+        let captured =
+            try [budgetCapture(input)]
+            + input.periods.map { try periodCapture($0, input: input) }
+            + input.selection.rules.map { PlanningEngineCapture.record($0.id, $0.metadata) }
+            + input.selection.contextLinks.map { PlanningEngineCapture.record($0.id, $0.metadata) }
+            + PlanningEngineCapture.ledger(input.ledger) + captureFunding(input)
+        return try context.capturing(captured)
+    }
+    /// The gaps of the spending of one period, each ending with the period id and listed once.
+    static func tagged(_ gaps: [String], period: BudgetPeriod) -> [String] {
+        gaps.reduce(into: [String]()) { list, gap in
+            let text = gap + " period \(period.id.rawValue)"
+            if !list.contains(text) { list.append(text) }
+        }
+    }
     /// Captures the inputs that change a result but are not records: selection flags and associations.
     static func budgetCapture(_ input: BudgetCalculationInput) throws -> CalculationInputRevision {
         let selection = input.selection

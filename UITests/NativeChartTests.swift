@@ -1,0 +1,465 @@
+import XCTest
+
+/// Probes the native charts of the implement-native-charts change on the Simulator. Each test owns a fresh store,
+/// creates the records that its chart needs through the real forms, and asserts what a person can reach: the
+/// identifier of each chart, the state that a fresh store produces, and the main interaction. A chart that a fresh
+/// store cannot fill shows its own state, and the test asserts that state. Screenshots and hierarchies are attached
+/// for review.
+@MainActor
+final class NativeChartTests: XCTestCase {
+    func testBudgetPaceChartAndBarsAppearForAnExpenseLimitBudget() async {
+        let app = await openStore(opening: "500")
+        await createBudget(in: app)
+        let prefix = "native.budget.row."
+        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", prefix)).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout), "The saved budget must be a Planning row.")
+        let loaded = becomes { row.label.localizedCaseInsensitiveContains("left") }
+        attach(app, "Planning budget row with status and bar", hierarchy: true)
+        XCTAssertTrue(loaded, "The row combines its status text (left or over) into its label. Row: \(row.label)")
+        XCTAssertTrue(row.label.contains("150.00"), "The status names the exact amount left. Row: \(row.label)")
+        row.tap()
+        assertPaceChart(in: app)
+        assertPaceDays(in: app)
+        assertPeriodStepper(in: app)
+    }
+
+    func testNetWorthDetailShowsTheBalanceBarAndTheHistoryState() async {
+        let app = await openStore(opening: "500")
+        let tile = app.buttons["native.overview.tile.netWorth"]
+        revealNativeOverview(tile, in: app)
+        tile.tap()
+        let figure = app.shellElement("native.chart.balanceBar")
+        XCTAssertTrue(figure.waitForExistence(timeout: shellTimeout), "The Net worth figure row carries the bar id.")
+        XCTAssertTrue(figure.label.contains("500.00"), "The figure is the opening balance. Label: \(figure.label)")
+        attach(app, "Net worth detail with the balance bar", hierarchy: true)
+        let comparison = app.shellElement("native.chart.netWorthHistory.comparison")
+        reveal(comparison, in: app)
+        XCTAssertTrue(app.staticTexts["Fewer than three snapshots. The chart starts at the third month end."].exists)
+        for absent in ["range", "plot", "readout", "detail", "clear"] {
+            let id = "native.chart.netWorthHistory." + absent
+            XCTAssertFalse(app.shellElement(id).exists, "\(id) needs three complete snapshots.")
+        }
+        attach(app, "Net worth history comparison state", hierarchy: false)
+        let list = app.buttons["native.chart.netWorthHistory.list"]
+        reveal(list, in: app)
+        list.tap()
+        let rowQuery = NSPredicate(format: "identifier BEGINSWITH %@", "native.chart.netWorthHistory.list.row.")
+        let rows = app.buttons.matching(rowQuery)
+        XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: shellTimeout), "Show as list must reach the rows.")
+        XCTAssertTrue(
+            rows.allElementsBoundByIndex.contains { $0.label.contains("Unavailable") },
+            "Month ends before the account opened are unavailable snapshots.")
+        attach(app, "Net worth snapshots list", hierarchy: false)
+    }
+
+    func testAccountPageOmitsTheBalanceHistoryOnThePhone() async {
+        let app = await openStore(opening: "500")
+        app.shellRootControl(.capital).tap()
+        let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
+        XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: shellTimeout))
+        rows.firstMatch.tap()
+        XCTAssertTrue(app.buttons["native.account.edit"].waitForExistence(timeout: shellTimeout))
+        for _ in 0..<3 { app.swipeUp() }
+        for part in ["plot", "empty", "unavailable", "opening", "lowest", "latest"] {
+            let id = "native.chart.balanceHistory." + part
+            XCTAssertFalse(app.shellElement(id).exists, "\(id) shows only in a window 1100 pt wide or wider.")
+        }
+        XCTAssertFalse(app.staticTexts["Balance history"].exists)
+        attach(app, "Account page on the phone without the balance history", hierarchy: true)
+    }
+
+    func testWorkInsightDetailShowsTheHoursBar() async {
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
+        XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
+        let insight = app.buttons["native.overview.insight.open"]
+        revealNativeOverview(insight, in: app)
+        insight.tap()
+        XCTAssertTrue(app.buttons["native.overview.insight.edit"].waitForExistence(timeout: shellTimeout))
+        let bar = app.shellElement("native.chart.hoursBar")
+        let shown = bar.waitForExistence(timeout: shellTimeout)
+        attach(app, "Work equivalent hours bar", hierarchy: true)
+        XCTAssertTrue(shown, "The work insight detail must show the hours bar.")
+        XCTAssertTrue(bar.label.contains("Paid hours"), "A filled bar names its end labels. Bar: \(bar.label)")
+    }
+
+    func testSubscriptionCostsPageShowsThePlanTheCalendarTheStreamAndTheWhatIf() async {
+        let app = await openStore(opening: "500")
+        for (name, amount) in [("Music", "10"), ("Video", "6"), ("Cloud", "4")] {
+            await createSubscription(name, amount: amount, in: app)
+        }
+        openCostsPage(in: app)
+        assertPlanByMonth(in: app)
+        assertPlanBySubscription(in: app)
+        assertCalendarSelection(in: app)
+        assertChargeStream(in: app)
+        assertWhatIf(in: app)
+        assertPlanRows(in: app)
+    }
+
+    func testHiddenAmountsKeepTheChartNamesAndHideTheValues() async {
+        let app = await openStore(opening: "500")
+        await createSubscription("Hidden probe", amount: "10", in: app)
+        setAmountsHidden(true, in: app)
+        openCostsPage(in: app)
+        assertHiddenLead(in: app)
+        assertHiddenSections(in: app)
+        assertHiddenRows(in: app)
+    }
+}
+
+// MARK: - Budget steps
+
+extension NativeChartTests {
+    private func createBudget(in app: XCUIApplication) async {
+        shellTabButton(.planning, in: app).tap()
+        let new = app.buttons["native.budget.new"]
+        XCTAssertTrue(new.waitForExistence(timeout: shellTimeout))
+        new.tap()
+        let name = app.textFields["native.budget.name"]
+        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
+        name.tap(); name.typeText("Pace probe")
+        await selectNativeBudgetEuro(after: name, raw: "Pace probe", in: app)
+        let limit = app.textFields["native.budget.limit"]
+        limit.tap()
+        XCTAssertTrue(app.keyboards.keys["1"].waitForExistence(timeout: shellTimeout))
+        limit.typeText("150")
+        await completeNativeBudgetInput(limit, raw: "150", in: app, numeric: true)
+        let save = app.buttons["native.budget.save"]
+        let ready = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(ready, "The budget save must be ready above the keyboard.")
+        save.tap()
+        XCTAssertTrue(app.shellElement("native.budget.saved").waitForExistence(timeout: shellTimeout))
+        app.buttons["native.budget.done"].tap()
+        XCTAssertTrue(app.shellElement("native.budget.saved").waitForNonExistence(timeout: shellTimeout))
+    }
+
+    private func assertPaceChart(in app: XCUIApplication) {
+        XCTAssertTrue(app.shellElement("native.budget.detail").waitForExistence(timeout: shellTimeout))
+        let readout = app.shellElement("native.chart.budgetPace.readout")
+        XCTAssertTrue(readout.waitForExistence(timeout: shellTimeout), "The pace readout must load.")
+        XCTAssertFalse(app.shellElement("native.chart.budgetPace.loading").exists)
+        XCTAssertTrue(readout.label.contains("Spent"), "Readout label: \(readout.label)")
+        let plot = app.shellElement("native.chart.budgetPace.plot")
+        reveal(plot, in: app)
+        XCTAssertTrue(plot.exists)
+        attach(app, "Budget pace chart", hierarchy: true)
+    }
+
+    private func assertPaceDays(in app: XCUIApplication) {
+        let link = app.shellElement("native.chart.budgetPace.list")
+        reveal(link, in: app)
+        link.tap()
+        XCTAssertTrue(app.shellElement("native.chart.budgetPace.days").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.staticTexts["No spending in this period"].exists, "A new budget has no spending days.")
+        attach(app, "Budget pace days list", hierarchy: false)
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.shellElement("native.budget.detail").waitForExistence(timeout: shellTimeout))
+    }
+
+    /// A budget anchored on today starts at the current period, so both steps stop there until a record exists; the
+    /// period menu still reaches every period of the horizon.
+    private func assertPeriodStepper(in app: XCUIApplication) {
+        let menu = app.shellElement("native.chart.budgetPace.period.menu")
+        let previous = app.buttons["native.chart.budgetPace.period.previous"]
+        let next = app.buttons["native.chart.budgetPace.period.next"]
+        reveal(menu, in: app, upward: true)
+        waitUntil("Both steps name the end that they reached.") {
+            previous.label == "Earliest period" && next.label == "Current period"
+        }
+        XCTAssertFalse(previous.isEnabled, "Previous stops at the earliest period.")
+        XCTAssertFalse(next.isEnabled, "Next stops at the current period when no later record exists.")
+        let first = menu.label
+        menu.tap()
+        let other = app.buttons.matching(NSPredicate(format: "label != %@ AND label MATCHES %@", first, ".*[0-9].*"))
+        XCTAssertTrue(other.firstMatch.waitForExistence(timeout: shellTimeout), "The menu must list the periods.")
+        other.firstMatch.tap()
+        waitUntil("Previous turns on after a later period is chosen.") {
+            previous.isEnabled && previous.label == "Previous period"
+        }
+        XCTAssertNotEqual(menu.label, first, "The menu shows the chosen period.")
+        XCTAssertFalse(next.isEnabled, "Next stays off beyond the latest period with a record.")
+        attach(app, "Budget pace chart of a later period", hierarchy: false)
+        for _ in 0..<14 where previous.isEnabled { previous.tap() }
+        waitUntil("Previous leads back to the current period.") { menu.label == first }
+    }
+}
+
+// MARK: - Subscription steps
+
+extension NativeChartTests {
+    private func createSubscription(_ name: String, amount: String, in app: XCUIApplication) async {
+        shellTabButton(.planning, in: app).tap()
+        let create = app.buttons["native.subscription.new"]
+        for _ in 0..<4 where !create.exists || !create.isHittable { app.swipeUp() }
+        XCTAssertTrue(create.waitForExistence(timeout: shellTimeout))
+        create.tap()
+        let field = app.textFields["native.subscription.name"]
+        XCTAssertTrue(field.waitForExistence(timeout: shellTimeout))
+        field.tap(); field.typeText(name)
+        app.shellElement("native.subscription.currency").tap(); app.buttons["EUR"].firstMatch.tap()
+        let price = app.textFields["native.subscription.amount"]
+        price.tap(); price.typeText(amount)
+        let inputDone = app.buttons["native.subscription.inputDone"]
+        XCTAssertTrue(inputDone.waitForExistence(timeout: shellTimeout))
+        inputDone.tap()
+        let save = app.buttons["native.subscription.save"]
+        let reviewReady = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(reviewReady, "Review changes must be ready.")
+        save.tap()
+        XCTAssertTrue(waitForShell(save, property: "label", equals: "Save subscription"))
+        let saveReady = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(saveReady, "Save subscription must be ready.")
+        save.tap()
+        XCTAssertTrue(app.shellElement("native.subscription.saved").waitForExistence(timeout: shellTimeout))
+        let done = app.buttons["native.subscription.done"]
+        for _ in 0..<12 where !done.exists || !done.isHittable { app.swipeUp() }
+        let doneReady = await waitForNativeAction(done, in: app)
+        XCTAssertTrue(doneReady, "Done must be ready.")
+        done.tap()
+        XCTAssertTrue(done.waitForNonExistence(timeout: shellTimeout))
+    }
+
+    private func setAmountsHidden(_ hidden: Bool, in app: XCUIApplication) {
+        shellTabButton(.overview, in: app).tap()
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        let control = app.switches["shell.settings.amounts"]
+        XCTAssertTrue(control.waitForExistence(timeout: shellTimeout))
+        setShellSwitch(control, to: hidden ? "1" : "0")
+        app.buttons["shell.sheet.close"].tap()
+    }
+
+    private func openCostsPage(in app: XCUIApplication) {
+        shellTabButton(.planning, in: app).tap()
+        let link = app.shellElement("native.subscription.costs")
+        reveal(link, in: app)
+        link.tap()
+        XCTAssertTrue(app.shellElement("native.chart.subscriptionPlan").waitForExistence(timeout: shellTimeout))
+    }
+
+    private func assertPlanByMonth(in app: XCUIApplication) {
+        let mode = app.segmentedControls["native.chart.subscriptionPlan.mode"]
+        XCTAssertTrue(mode.waitForExistence(timeout: shellTimeout), "The plan needs a mode control.")
+        XCTAssertTrue(mode.buttons["By month"].isSelected)
+        let readout = app.shellElement("native.chart.subscriptionPlan.readout")
+        XCTAssertTrue(readout.exists)
+        XCTAssertTrue(readout.label.contains("Average a month"), "Readout label: \(readout.label)")
+        XCTAssertTrue(app.shellElement("native.chart.subscriptionPlan.plot").exists)
+        XCTAssertTrue(app.shellElement("native.chart.subscriptionPlan.total").exists)
+        let spokes = identifiers(in: app, prefix: "native.chart.subscriptionPlan.spoke.")
+        XCTAssertEqual(spokes.count, 12, "One spoke for each of the 12 months: \(spokes.sorted())")
+        attach(app, "Subscription plan by month", hierarchy: true)
+    }
+
+    private func assertPlanBySubscription(in app: XCUIApplication) {
+        app.segmentedControls["native.chart.subscriptionPlan.mode"].buttons["By subscription"].tap()
+        let readout = app.shellElement("native.chart.subscriptionPlan.readout")
+        waitUntil("The By subscription readout names the largest.") {
+            readout.label.contains("Largest") && !readout.label.contains("Average a month")
+        }
+        let prefix = "native.chart.subscriptionPlan.spoke."
+        waitUntil("One spoke for each subscription.") { self.identifiers(in: app, prefix: prefix).count == 3 }
+        let spoke = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", prefix)).firstMatch
+        spoke.tap()
+        waitUntil("A spoke selects its subscription.") { spoke.isSelected && readout.label.contains("Planned amount") }
+        let open = app.shellElement("native.chart.subscriptionPlan.open")
+        reveal(open, in: app)
+        attach(app, "Subscription plan by subscription with a selected spoke", hierarchy: false)
+        open.tap()
+        XCTAssertTrue(app.shellElement("native.subscription.detail").waitForExistence(timeout: shellTimeout))
+        let history = app.shellElement("native.chart.priceHistory.plot")
+        XCTAssertFalse(history.exists, "One priced term has no price history.")
+        app.navigationBars.buttons.firstMatch.tap()
+        let clear = app.buttons["Clear selection"]
+        reveal(clear, in: app)
+        clear.tap()
+        waitUntil("Clearing the selection restores the readout at rest.") { readout.label.contains("Largest") }
+    }
+
+    private func assertCalendarSelection(in app: XCUIApplication) {
+        reveal(app.shellElement("native.chart.renewalCalendar"), in: app)
+        let prefix = "native.chart.renewalCalendar.tile."
+        let first = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", prefix)).firstMatch
+        XCTAssertTrue(first.exists, "The calendar needs month tiles.")
+        let tile = app.buttons[first.identifier]
+        attach(app, "Renewal calendar", hierarchy: false)
+        tile.tap()
+        reveal(tile, in: app)
+        XCTAssertTrue(tile.isSelected, "A tile selects its month.")
+        let readout = app.shellElement("native.chart.subscriptionPlan.readout")
+        reveal(readout, in: app, upward: true)
+        XCTAssertTrue(readout.label.contains("Planned amount"), "Readout label: \(readout.label)")
+        XCTAssertTrue(app.segmentedControls["native.chart.subscriptionPlan.mode"].buttons["By month"].isSelected)
+        attach(app, "Subscription plan with a selected month", hierarchy: false)
+        reveal(tile, in: app)
+        tile.tap()
+        reveal(tile, in: app)
+        XCTAssertFalse(tile.isSelected, "A second tap clears the month.")
+    }
+
+    private func assertChargeStream(in app: XCUIApplication) {
+        reveal(app.shellElement("native.chart.chargeStream"), in: app)
+        let rows = identifiers(in: app, prefix: "native.chart.chargeStream.row.")
+        XCTAssertEqual(rows.count, 3, "One stream row for each subscription: \(rows.sorted())")
+        attach(app, "Charge stream", hierarchy: false)
+    }
+
+    private func assertWhatIf(in app: XCUIApplication) {
+        let whatIf = app.shellElement("native.chart.whatIf")
+        reveal(whatIf, in: app)
+        XCTAssertFalse(app.shellElement("native.chart.subscriptionShare").exists, "No recorded base, no share rows.")
+        let prompt = "Turn a subscription off to see the plan without it."
+        XCTAssertEqual(whatIf.value as? String, prompt, "Every switch is on at first.")
+        let toggles = app.switches.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@", "native.chart.whatIf.toggle."))
+        let toggle = toggles.firstMatch
+        reveal(toggle, in: app)
+        setShellSwitch(toggle, to: "0")
+        reveal(whatIf, in: app, upward: true)
+        waitUntil("Switching a subscription off headlines the saving.") {
+            let headline = whatIf.value as? String ?? ""
+            return headline.hasPrefix("Save ") && headline.contains("in 12 months")
+        }
+        XCTAssertTrue(whatIf.label.contains("saving"), "What-if label: \(whatIf.label)")
+        let bars = ["current", "remaining"].map { app.shellElement("native.chart.whatIf." + $0).exists }
+        add(text: "Queryable what-if bars (current, remaining): \(bars)", named: "What-if bar identifiers")
+        attach(app, "What-if with a subscription switched off", hierarchy: false)
+        reveal(toggle, in: app)
+        setShellSwitch(toggle, to: "1")
+    }
+
+    private func assertPlanRows(in app: XCUIApplication) {
+        reveal(app.shellElement("native.chart.subscriptionPlan.rows"), in: app)
+        let period = app.segmentedControls["native.chart.subscriptionRows.period"]
+        reveal(period, in: app)
+        period.buttons["A month"].tap()
+        let prefix = "native.chart.subscriptionPlan.row."
+        let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", prefix))
+        XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: shellTimeout), "The plan lists its rows.")
+        waitUntil("A month shows the average of each row.") { rows.firstMatch.label.contains("Average a month") }
+        attach(app, "Subscription plan rows", hierarchy: false)
+    }
+}
+
+// MARK: - Hidden amounts steps
+
+extension NativeChartTests {
+    private func assertHiddenLead(in app: XCUIApplication) {
+        XCTAssertTrue(app.staticTexts["Amounts are hidden"].firstMatch.waitForExistence(timeout: shellTimeout))
+        let total = app.shellElement("native.chart.subscriptionPlan.total")
+        XCTAssertEqual(total.label, "Amounts are hidden", "The total keeps its place and hides its value.")
+        for part in ["plot", "readout", "mode"] {
+            let id = "native.chart.subscriptionPlan." + part
+            XCTAssertFalse(app.shellElement(id).exists, "\(id) hides with the amounts.")
+        }
+        attach(app, "Hidden subscription costs page top", hierarchy: true)
+    }
+
+    /// Every chart section keeps its name and loses its chart. The check runs where the chart would sit.
+    private func assertHiddenSections(in app: XCUIApplication) {
+        let sections: [(name: String, charts: [String])] = [
+            ("Renewal calendar", ["native.chart.renewalCalendar"]),
+            ("Charge stream", ["native.chart.chargeStream"]),
+            ("Share of the month", []),
+            ("What if", ["native.chart.whatIf"]),
+        ]
+        for section in sections {
+            let header = app.staticTexts[section.name].firstMatch
+            reveal(header, in: app)
+            XCTAssertTrue(header.exists, "The section name \(section.name) stays in hidden mode.")
+            for chart in section.charts {
+                let found = identifiers(in: app, prefix: chart)
+                XCTAssertTrue(found.isEmpty, "\(chart) hides with the amounts: \(found.sorted())")
+            }
+        }
+        attach(app, "Hidden subscription costs page sections", hierarchy: false)
+    }
+
+    private func assertHiddenRows(in app: XCUIApplication) {
+        reveal(app.shellElement("native.chart.subscriptionPlan.rows"), in: app)
+        XCTAssertFalse(app.segmentedControls["native.chart.subscriptionRows.period"].exists)
+        let prefix = "native.chart.subscriptionPlan.row."
+        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", prefix)).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout), "The rows keep the subscription names.")
+        XCTAssertTrue(row.label.contains("Hidden probe"), "Row label: \(row.label)")
+        XCTAssertFalse(row.label.contains("€"), "Row label: \(row.label)")
+        attach(app, "Hidden subscription costs page rows", hierarchy: false)
+        let page = app.shellElement("native.chart.subscriptionPlan")
+        XCTAssertFalse(page.debugDescription.contains("€"), "Hidden mode shows no amount on the costs page.")
+    }
+}
+
+// MARK: - Shared helpers
+
+extension NativeChartTests {
+    /// A fresh store with one account of the opening balance, through the real setup.
+    private func openStore(opening: String) async -> XCUIApplication {
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
+        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
+        app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
+        let account = app.textFields["native.setup.account"]
+        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
+        account.tap(); dismissKeyboardTip(in: app); account.typeText("Chart source")
+        let amount = app.textFields["native.setup.opening"]
+        amount.tap(); amount.typeText(opening)
+        let save = app.buttons["native.setup.save"]
+        let ready = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(ready, "The first account save must be ready above the keyboard.")
+        save.tap()
+        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
+        return app
+    }
+
+    /// The distinct identifiers of the elements that start with the prefix.
+    private func identifiers(in app: XCUIApplication, prefix: String) -> Set<String> {
+        let query = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH %@", prefix))
+        return Set(query.allElementsBoundByIndex.map(\.identifier))
+    }
+
+    /// True when the middle of the element lies between the navigation bar and the tab bar.
+    private func isOnScreen(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
+        guard element.exists else { return false }
+        let window = app.windows.firstMatch.frame
+        return element.frame.midY > window.minY + 110 && element.frame.midY < window.maxY - 100
+    }
+
+    /// Scrolls the page until the element is on screen. A lazy list creates an element only near the viewport, so a
+    /// missing element is searched for in the direction of `upward`; an element that exists tells its own way.
+    private func reveal(
+        _ element: XCUIElement, in app: XCUIApplication, upward: Bool = false,
+        file: StaticString = #filePath, line: UInt = #line
+    ) {
+        for _ in 0..<12 {
+            if isOnScreen(element, in: app) { return }
+            let above = element.exists && element.frame.midY < app.windows.firstMatch.frame.midY
+            if above || (!element.exists && upward) { app.swipeDown() } else { app.swipeUp() }
+        }
+        XCTAssertTrue(isOnScreen(element, in: app), "The element must scroll into view.", file: file, line: line)
+    }
+
+    /// True when the condition holds within the shell timeout.
+    private func becomes(_ condition: @escaping @MainActor () -> Bool) -> Bool {
+        let predicate = NSPredicate { _, _ in MainActor.assumeIsolated { condition() } }
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: nil)
+        return XCTWaiter.wait(for: [expectation], timeout: shellTimeout) == .completed
+    }
+
+    private func waitUntil(_ message: String, _ condition: @escaping @MainActor () -> Bool) {
+        XCTAssertTrue(becomes(condition), message)
+    }
+
+    private func add(text: String, named name: String) {
+        let note = XCTAttachment(string: text)
+        note.name = name
+        note.lifetime = .keepAlways
+        add(note)
+    }
+
+    /// A screenshot of the app, and the accessibility hierarchy when `hierarchy` is set.
+    private func attach(_ app: XCUIApplication, _ name: String, hierarchy: Bool) {
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = name
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+        if hierarchy { add(text: app.debugDescription, named: name + " hierarchy") }
+    }
+}

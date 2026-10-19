@@ -60,6 +60,45 @@ struct NativeOverviewProjectionRegressionTests {
         #expect(snapshot.capital.assetTotal == (try Money("1000", currency: .eur)))
     }
 
+    /// An opening of 1000.00 on 15 January 2026 and expenses of 100.00 on 10 April, 50.00 on 5 June, and 30.00
+    /// today, 24 September. The net worth at the month ends is 1000.00 for February (the baseline) and March,
+    /// 900.00 for April and May, 850.00 for June to August, and 820.00 today; the change of each point is the
+    /// net worth less that of the month end before it.
+    @Test func historyHoldsSixMonthEndsAndToday() throws {
+        let fixture = try OverviewProjectionFixture()
+        let initial = try fixture.read(expenses: ["100", "50", "30"])
+        func dated(_ amount: String, month: Int, day: Int) throws -> LedgerEvent {
+            let money = try Money(amount, currency: .eur)
+            let source = try #require(initial.ledger.events.first { $0.components.first?.amount == money })
+            return try LedgerEvent(
+                id: source.id, metadata: source.metadata,
+                dates: .init(
+                    financialDate: .init(year: 2026, month: month, day: day), recordedAt: fixture.instant),
+                content: source.content)
+        }
+        let opening = try AccountOpening(
+            metadata: fixture.metadata, unit: fixture.unit, amount: Money("1000", currency: .eur),
+            date: .init(year: 2026, month: 1, day: 15))
+        let book = try LedgerBook(
+            spaceID: fixture.space, accounts: initial.ledger.accounts, units: initial.ledger.units,
+            openings: [opening],
+            events: [
+                dated("100", month: 4, day: 10), dated("50", month: 6, day: 5), dated("30", month: 9, day: 24),
+            ], catalog: initial.ledger.catalog)
+        let snapshot = try NativeOverviewProjection.calculate(
+            read: fixture.read(book: book), query: overviewQuery(day: fixture.today, instant: fixture.instant))
+        let monthly = snapshot.capital.monthly
+        let dates = try [(3, 31), (4, 30), (5, 31), (6, 30), (7, 31), (8, 31), (9, 24)]
+            .map { try FinancialDate(year: 2026, month: $0.0, day: $0.1) }
+        #expect(monthly.map(\.date) == dates)
+        #expect(
+            monthly.map(\.netWorth)
+                == (try ["1000", "900", "900", "850", "850", "850", "820"].map { try Money($0, currency: .eur) }))
+        #expect(
+            monthly.map(\.change)
+                == (try ["0", "-100", "0", "-50", "0", "0", "-30"].map { try Money($0, currency: .eur) }))
+    }
+
     @Test func firstGoalCardUsesActiveOwnerAndRetainsArchivedFinancialBasis() throws {
         let fixture = try OverviewProjectionFixture()
         let initial = try fixture.read(expenses: [])

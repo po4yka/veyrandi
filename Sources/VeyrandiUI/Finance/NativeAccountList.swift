@@ -187,7 +187,22 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.nativeWindowWidth) private var windowWidth
         @State private var editing = false
+        /// `nil` until the first result for the current key, and while the window is too narrow for the history.
+        @State private var balanceHistory: NativeBalanceHistoryLoad?
+
+        private var isWideEnoughForHistory: Bool { windowWidth >= NativeBalanceHistorySection.minimumWindowWidth }
+
+        /// Everything the balance history is built from: the read basis, the unit, today, the locale of the spoken
+        /// text, and whether the window is wide enough to show the history at all.
+        private struct HistoryKey: Equatable {
+            let basis: CalculationReadBasis?
+            let unit: UUID
+            let today: FinancialDate?
+            let locale: Locale
+            let isWide: Bool
+        }
 
         private var resolved: (LedgerBook, AccountUnit)? {
             guard spaceID == ledger.spaceID.rawValue, let book = ledger.book else { return nil }
@@ -206,29 +221,7 @@
         var body: some View {
             Group {
                 if let (book, unit) = resolved {
-                    let cutoff = NativeFinancialDay.current()
-                    List {
-                        Section {
-                            NativeAccountRow(book: book, unit: unit, cutoff: cutoff)
-                        } footer: {
-                            NativeBalanceDate(cutoff: cutoff)
-                        }
-                        if let opening = book.openings.first(where: { $0.accountUnit.id == unit.id }) {
-                            Section {
-                                Text.shell("Opening balance")
-                                if hidden {
-                                    Text(HeroFigure.parts(for: .hidden(unit.currency), locale: locale))
-                                        .accessibilityLabel(Text.shell("Amounts are hidden"))
-                                } else {
-                                    Text(verbatim: Localizer(locale: locale).money(opening.amount))
-                                        .monospacedDigit()
-                                }
-                                if let date = displayDate(opening.date) {
-                                    Text(date, format: .dateTime.year().month().day())
-                                }
-                            }
-                        }
-                    }
+                    detail(book: book, unit: unit)
                 } else {
                     ContentUnavailableView {
                         Label {
@@ -258,6 +251,47 @@
             }
         }
 
+        /// The list of the account. The balance history shows only on a wide page and only after its result, and it
+        /// is built only then (see `HistoryKey`).
+        private func detail(book: LedgerBook, unit: AccountUnit) -> some View {
+            let cutoff = NativeFinancialDay.current()
+            let historyKey = HistoryKey(
+                basis: ledger.financialRead?.basis, unit: unitID, today: cutoff, locale: locale,
+                isWide: isWideEnoughForHistory)
+            return List {
+                Section {
+                    NativeAccountRow(book: book, unit: unit, cutoff: cutoff)
+                } footer: {
+                    NativeBalanceDate(cutoff: cutoff)
+                }
+                if let opening = book.openings.first(where: { $0.accountUnit.id == unit.id }) {
+                    openingSection(opening, unit: unit)
+                }
+                if isWideEnoughForHistory, let balanceHistory {
+                    NativeBalanceHistorySection(load: balanceHistory)
+                }
+            }
+            .task(id: historyKey) {
+                await loadBalanceHistory(historyKey)
+            }
+        }
+
+        private func openingSection(_ opening: AccountOpening, unit: AccountUnit) -> some View {
+            Section {
+                Text.shell("Opening balance")
+                if hidden {
+                    Text(HeroFigure.parts(for: .hidden(unit.currency), locale: locale))
+                        .accessibilityLabel(Text.shell("Amounts are hidden"))
+                } else {
+                    Text(verbatim: Localizer(locale: locale).money(opening.amount))
+                        .monospacedDigit()
+                }
+                if let date = displayDate(opening.date) {
+                    Text(date, format: .dateTime.year().month().day())
+                }
+            }
+        }
+
         private var title: String {
             guard hidden else { return Localizer(locale: locale)("Account") }
             guard let (book, unit) = resolved else { return Localizer(locale: locale)("Unavailable") }
@@ -271,6 +305,30 @@
             var calendar = Calendar(identifier: .gregorian)
             calendar.timeZone = .current
             return calendar.date(from: DateComponents(year: day.year, month: day.month, day: day.day))
+        }
+
+        /// Builds the balance history and the data of its plot once for each key, off the main actor, and drops a
+        /// stale result. A page that is too narrow for the history builds nothing.
+        private func loadBalanceHistory(_ key: HistoryKey) async {
+            guard key.isWide, let today = key.today, let (book, unit) = resolved else {
+                balanceHistory = nil
+                return
+            }
+            let reference = ScopedReference<AccountUnit>(spaceID: book.spaceID, id: unit.id)
+            let locale = key.locale
+            let task = Task.detached(priority: .userInitiated) { () -> NativeBalanceHistoryLoad in
+                guard let history = try? NativeBalanceHistory.make(book: book, unit: reference, today: today) else {
+                    return .unavailable
+                }
+                return .loaded(history, NativeBalanceHistoryPlot.make(history, locale: locale))
+            }
+            let result = await withTaskCancellationHandler {
+                await task.value
+            } onCancel: {
+                task.cancel()
+            }
+            guard !Task.isCancelled, ledger.financialRead?.basis == key.basis else { return }
+            balanceHistory = result
         }
     }
 #endif

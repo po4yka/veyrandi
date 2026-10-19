@@ -48,6 +48,58 @@ struct OverviewRouteResolutionTests {
         #expect(income.isDisjoint(with: expense))
     }
 
+    /// The example book on 24 September 2026. The fund has no quote before 31 August, so the snapshots from 31
+    /// March to 31 July are incomplete. On 31 August the assets are 8,700.00 + 1,123.22 (the two openings of 1
+    /// April) + 1,080.00 (one fund unit at the quote of that day) = 10,903.22, the liability is the 1,920.00 loan,
+    /// and the net worth is 8,983.22. By 24 September the Everyday account has booked 3,410.00 of income (2,200.00
+    /// and 1,210.00) and 1,378.22 of expenses (Housing 752.50, Groceries 243.10, Eating out 168.40, Transport
+    /// 96.22, Travel 48.03, Health 18.13, Subscriptions 51.84), so the cash is 9,823.22 + 2,031.78 = 11,855.00. The
+    /// fund unit is quoted at 1,124.00, so the assets are 12,979.00, the net worth is 11,059.00, and the change
+    /// since 31 August is 11,059.00 - 8,983.22 = 2,075.78.
+    @Test("A Net worth snapshot resolves to the figures of its day, and today is current")
+    func capitalSnapshotOfTodayAndOfAMonthEnd() async throws {
+        let snapshot = try await SeededOverview.snapshot()
+        let today = try FinancialDate(year: 2026, month: 9, day: 24)
+        let current = try #require(OverviewRouteResolution.capitalSnapshot(today, in: snapshot))
+        #expect(current.point.date == today)
+        #expect(current.point.assets == (try Money("12979", currency: .eur)))
+        #expect(current.point.liabilities == (try Money("1920", currency: .eur)))
+        #expect(current.point.netWorth == (try Money("11059", currency: .eur)))
+        #expect(current.change == (try Money("2075.78", currency: .eur)))
+        #expect(current.isCurrent)
+
+        let monthEnd = try FinancialDate(year: 2026, month: 8, day: 31)
+        let august = try #require(OverviewRouteResolution.capitalSnapshot(monthEnd, in: snapshot))
+        #expect(august.point.date == monthEnd)
+        #expect(august.point.assets == (try Money("10903.22", currency: .eur)))
+        #expect(august.point.liabilities == (try Money("1920", currency: .eur)))
+        #expect(august.point.netWorth == (try Money("8983.22", currency: .eur)))
+        #expect(!august.isCurrent)
+    }
+
+    @Test("A snapshot after an incomplete one has no change, and an incomplete snapshot is still found")
+    func capitalSnapshotAcrossAGap() async throws {
+        let snapshot = try await SeededOverview.snapshot()
+        let monthEnd = try FinancialDate(year: 2026, month: 8, day: 31)
+        let august = try #require(OverviewRouteResolution.capitalSnapshot(monthEnd, in: snapshot))
+        #expect(august.change == nil, "The 31 July snapshot is incomplete, so no change is inferred across it.")
+
+        let incompleteDay = try FinancialDate(year: 2026, month: 7, day: 31)
+        let july = try #require(OverviewRouteResolution.capitalSnapshot(incompleteDay, in: snapshot))
+        #expect(july.point.netWorth == nil)
+        #expect(july.change == nil)
+        #expect(!july.isCurrent)
+    }
+
+    @Test("A day that is not a snapshot of the history resolves to nothing")
+    func capitalSnapshotOfAMissingDay() async throws {
+        let snapshot = try await SeededOverview.snapshot()
+        let betweenSnapshots = try FinancialDate(year: 2026, month: 9, day: 23)
+        #expect(OverviewRouteResolution.capitalSnapshot(betweenSnapshots, in: snapshot) == nil)
+        let outside = try FinancialDate(year: 2020, month: 1, day: 1)
+        #expect(OverviewRouteResolution.capitalSnapshot(outside, in: snapshot) == nil)
+    }
+
     @Test("A space names the Overview route of a page")
     func spaceRoute() {
         let space = SpaceID()

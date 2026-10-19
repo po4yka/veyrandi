@@ -23,7 +23,10 @@
                 NativeAccountList(root: root, cutoff: root == .overview ? snapshots?.snapshot?.query.today : nil) {
                     EmptyView()
                 }
-            case let .budget(_, _, budgetID): NativeBudgetRoutePage(budgetID: .init(budgetID))
+            case let .budget(root, _, budgetID): NativeBudgetRoutePage(budgetID: .init(budgetID), root: root)
+            case let .budgetDays(_, _, budgetID, periodID):
+                NativeBudgetPaceDaysPage(budgetID: .init(budgetID), periodID: .init(periodID))
+            case let .subscriptionCosts(root, _): NativeSubscriptionCostsPage(root: root)
             case let .goal(_, _, goalID): NativeGoalDetail(goalID: .init(goalID))
             case let .subscription(_, _, ownerID): NativeSubscriptionDetail(ownerID: .init(ownerID))
             case let .debt(_, _, debtID): NativeDebtDetail(debtID: .init(debtID))
@@ -33,9 +36,10 @@
         }
     }
 
-    /// The budget page by the saved mode of the budget. The route names the budget only.
+    /// The budget page by the saved mode of the budget. The route names the budget and the root of its stack.
     private struct NativeBudgetRoutePage: View {
         let budgetID: EntityID<Budget>
+        let root: RootDestination
         @Environment(NativeLedgerSession.self) private var ledger
 
         private var isCashAssignment: Bool {
@@ -46,7 +50,7 @@
             if isCashAssignment {
                 NativeCashBudgetDetail(budgetID: budgetID)
             } else {
-                NativeBudgetDetail(budgetID: budgetID)
+                NativeBudgetDetail(budgetID: budgetID, root: root)
             }
         }
     }

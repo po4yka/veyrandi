@@ -80,7 +80,7 @@ Missing origin, missing price or missing denominator is not known zero.
 
 | Family | Public calculation boundary | Main retained basis |
 | --- | --- | --- |
-| Budgets | `BudgetPeriodEngine.periods`, `BudgetEngine.evaluate` | Periods, rules, ledger, closed bases and cash funding |
+| Budgets | `BudgetPeriodEngine.periods`, `BudgetEngine.evaluate`, `BudgetEngine.dailySpending` | Periods, rules, ledger, closed bases and cash funding; the spending of each day of one period |
 | Plan costs | `PlanCostEngine.evaluate`, `PlanComparisonEngine.compare` | Selected variants, hierarchy, taxes and aligned cost scope |
 | Plan actuals | `PlanActualEngine.evaluate`, `PlanCompletionEngine.evaluate` | Actual links, deposit settlements, commitments and fulfilment |
 | Goals | `GoalProgress.evaluate` | Goal, target and current funding run |
@@ -190,6 +190,13 @@ Every budget gap belongs to one period: its text ends with " period <id>", and
 `isComplete` is true when the list is empty. Spending stays the known partial
 sum, so a consumer reads `isComplete` to learn whether it is exact. The result
 gap list is the union of the period lists.
+
+`BudgetEngine.dailySpending` (formula `budget-daily-v1`) gives the spending of one
+period by financial day with the same selection, refund, and conversion rules as
+`evaluate`, so the days add up to the period spending and carry the same gaps. A
+day without spending is absent, a day after the cutoff is absent, and a period
+without financial effect gives no value. The native budget pace chart draws its
+cumulative series from it.
 
 A budget result captures, besides record revisions, the date basis, the
 category descendant flag, the tag links, the context links, and per period the
