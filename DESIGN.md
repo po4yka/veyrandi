@@ -876,9 +876,10 @@ Income, expense, transfer, and planning records retain distinct semantics.
   A matching payee rule shows its result as selected, with "From rule:" and the
   payee. At AX3 and larger, the form keeps the category row. The data model does not
   yet define a category order; define it before implementation.
-- The amount uses the native field and decimal pad. Group separators apply when
-  editing ends. The figure stays on one line and steps down to the body size; it
-  never truncates or wraps. Validation shows in the helper line, without a shake.
+- The amount uses a native field with the numbers-and-punctuation keyboard.
+  Parsing and locale validation retain the exact entered amount. Group separators
+  apply when editing ends. The figure stays on one line and steps down to the body
+  size; it never truncates or wraps. Validation shows in the helper line, without a shake.
 
 **Owner decision (2026-10-05):** in Amount first, the Payee field sits directly under
 the amount, in caption style. The space and the account stay visible. The full form
