@@ -1028,10 +1028,37 @@ class AdmittedPhaseTests(unittest.TestCase):
                         self.assertIn("gate", result.stderr)
                         self.assertFalse(receipt.exists(), "Rejected admission must not launch the child.")
 
+    def test_completed_commands_do_not_signal_a_reaped_or_zombie_only_group(self):
+        for code in (0, 7):
+            with self.subTest(code=code):
+                original = self.module.subprocess.Popen
+                children = []
+                def spawn(*args, **kwargs):
+                    child = original(*args, **kwargs)
+                    children.append(child)
+                    return child
+                with patch.object(self.module.subprocess, "Popen", side_effect=spawn), \
+                     patch.object(self.module.os, "killpg", side_effect=PermissionError("no live target")) as group_signal:
+                    actual = self.module.owned_command([sys.executable, "-c", f"raise SystemExit({code})"],
+                                                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                self.assertEqual(actual, code)
+                self.assertFalse(group_signal.called, "Completed zombie-only groups need reaping, not signaling.")
+                self.assertEqual(children[0].returncode, code)
+
+    def test_reaped_leader_is_not_authority_to_signal_a_recycled_group(self):
+        child = subprocess.Popen([sys.executable, "-c", "pass"], start_new_session=True)
+        child.wait(timeout=3)
+        with patch.object(self.module.os, "killpg") as group_signal:
+            with self.assertRaisesRegex(ValueError, "reaped"):
+                self.module.stop_owned_group(child)
+        group_signal.assert_not_called()
+
     def test_external_timeout_reaps_the_real_child_and_keeps_unrelated_work(self):
         original = self.module.subprocess.Popen
         owned = []
         def spawn(*args, **kwargs):
+            if not kwargs.get("start_new_session"):
+                return original(*args, **kwargs)
             child = original(*args, **dict(kwargs, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
             owned.append(child)
             return child
@@ -1056,6 +1083,8 @@ class AdmittedPhaseTests(unittest.TestCase):
         children = []
         receipts = []
         def expire_after_receipt(*args, **kwargs):
+            if not kwargs.get("start_new_session"):
+                return original(*args, **kwargs)
             child = original(*args, **kwargs)
             children.append(child)
             facts = {"pid": child.pid, "parent_uid": os.getuid()}
@@ -1102,7 +1131,9 @@ class AdmittedPhaseTests(unittest.TestCase):
         original = self.module.subprocess.Popen
         children = []
         def spawn(*args, **kwargs):
-            child = original(*args, **kwargs); children.append(child); return child
+            child = original(*args, **kwargs)
+            if kwargs.get("start_new_session"): children.append(child)
+            return child
         try:
             with patch.object(self.module.subprocess, "Popen", side_effect=spawn), \
                  patch.object(self.module.os, "killpg", side_effect=PermissionError("controlled group denial")):
@@ -1117,60 +1148,167 @@ class AdmittedPhaseTests(unittest.TestCase):
                 if child.poll() is None: child.kill()
                 child.wait(timeout=3)
 
-    def test_group_denial_after_success_is_a_failure_and_probe_denial_is_retained(self):
-        original_spawn = self.module.subprocess.Popen
-        real_killpg = self.module.os.killpg
-        for fail_probe in (False, True):
-            with self.subTest(probe=fail_probe):
+    def test_unknown_or_foreign_group_metadata_fails_closed_and_reaps_the_child(self):
+        for kind in ("malformed", "missing", "foreign", "unknown-state"):
+            with self.subTest(kind=kind):
                 children = []
+                original = self.module.subprocess.Popen
                 def spawn(*args, **kwargs):
-                    child = original_spawn(*args, **kwargs); children.append(child); return child
-                def deny(group, number):
-                    if not fail_probe or number == 0:
-                        raise PermissionError("controlled probe denial" if fail_probe else "controlled signal denial")
-                    return real_killpg(group, number)
-                try:
-                    with patch.object(self.module.subprocess, "Popen", side_effect=spawn), \
-                         patch.object(self.module.os, "killpg", side_effect=deny):
-                        if fail_probe:
-                            with self.assertRaises(subprocess.TimeoutExpired) as error:
-                                self.module.owned_command([sys.executable, "-c", "import time; time.sleep(30)"],
-                                                          timeout=0.03, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-                            self.assertIn("probe", " ".join(getattr(error.exception, "__notes__", [])))
-                        else:
-                            with self.assertRaises(PermissionError):
-                                self.module.owned_command([sys.executable, "-c", "pass"])
-                    self.assertIsNotNone(children[0].poll())
-                finally:
-                    for child in children:
-                        if child.poll() is None: child.kill()
-                        child.wait(timeout=3)
+                    child = original(*args, **kwargs)
+                    if kwargs.get("start_new_session"): children.append(child)
+                    return child
+                def metadata(*args, **kwargs):
+                    pid = children[0].pid
+                    rows = {"malformed": "not process metadata", "missing": "",
+                            "foreign": f"{pid} {pid} {os.geteuid()+1} Z",
+                            "unknown-state": f"{pid} {pid} {os.geteuid()} Q"}
+                    return subprocess.CompletedProcess(args[0], 0, rows[kind], "")
+                with patch.object(self.module.subprocess, "Popen", side_effect=spawn), \
+                     patch.object(self.module.subprocess, "run", side_effect=metadata), \
+                     patch.object(self.module.os, "killpg") as group_signal:
+                    with self.assertRaises((ValueError, PermissionError)):
+                        self.module.owned_command([sys.executable, "-c", "pass"], timeout=3,
+                                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                group_signal.assert_not_called()
+                self.assertIsNotNone(children[0].returncode)
+
+    def lingering_command(self, receipt):
+        source = """import json,os,pathlib,signal,sys,time
+r,w=os.pipe()
+child=os.fork()
+if child==0:
+    os.close(r)
+    signal.signal(signal.SIGINT,signal.SIG_IGN)
+    signal.signal(signal.SIGTERM,signal.SIG_IGN)
+    os.write(w,b'R');os.close(w)
+    time.sleep(30);os._exit(0)
+os.close(w);assert os.read(r,1)==b'R';os.close(r)
+pathlib.Path(sys.argv[1]).write_text(json.dumps({"pid":child,"pgid":os.getpgrp(),"uid":os.geteuid()}))
+"""
+        return [sys.executable, "-c", source, str(receipt)]
+
+    def reap_lingering_fixture(self, receipt):
+        if receipt.exists():
+            owned = json.loads(receipt.read_text())
+            observed = subprocess.run(["ps", "-p", str(owned["pid"]), "-o", "pid=,pgid=,uid=,stat="],
+                                      capture_output=True, text=True, timeout=3)
+            if observed.returncode == 1 and not observed.stdout.strip():
+                return
+            self.assertEqual(observed.returncode, 0, "Fixture cleanup could not observe its exact owned PID.")
+            fields = observed.stdout.split()
+            self.assertEqual(len(fields), 4, "Fixture cleanup metadata is malformed.")
+            self.assertEqual([int(value) for value in fields[:3]],
+                             [owned["pid"], owned["pgid"], owned["uid"]], "Refuse cleanup of a recycled fixture PID.")
+            if not fields[3].startswith("Z"):
+                try: os.kill(owned["pid"], signal.SIGKILL)
+                except ProcessLookupError: pass
+
+    def test_group_denial_after_success_with_live_descendant_remains_a_failure(self):
+        with tempfile.TemporaryDirectory() as directory:
+            receipt = pathlib.Path(directory) / "owned-descendant"
+            try:
+                with patch.object(self.module.os, "killpg", side_effect=PermissionError("controlled live group denial")):
+                    with self.assertRaises(PermissionError) as error:
+                        self.module.owned_command(self.lingering_command(receipt), timeout=3,
+                                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                self.assertIn("controlled live group denial", str(error.exception))
+            finally:
+                self.reap_lingering_fixture(receipt)
+
+    def test_metadata_denial_preserves_timeout_and_reaps_direct_child(self):
+        children = []
+        original = self.module.subprocess.Popen
+        def spawn(*args, **kwargs):
+            child = original(*args, **kwargs)
+            if kwargs.get("start_new_session"): children.append(child)
+            return child
+        with patch.object(self.module.subprocess, "Popen", side_effect=spawn), \
+             patch.object(self.module.subprocess, "run", side_effect=PermissionError("controlled metadata denial")):
+            with self.assertRaises(subprocess.TimeoutExpired) as error:
+                self.module.owned_command([sys.executable, "-c", "import time; time.sleep(30)"], timeout=0.03,
+                                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.assertIn("metadata denial", " ".join(getattr(error.exception, "__notes__", [])))
+        self.assertIsNotNone(children[0].returncode)
+
+    def test_live_to_zombie_signal_race_finishes_only_after_fresh_owned_observation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            receipt = pathlib.Path(directory) / "owned-descendant"
+            signals = []
+            def race(group, operation):
+                signals.append((group, operation))
+                descendant = json.loads(receipt.read_text())["pid"]
+                os.kill(descendant, signal.SIGKILL)
+                deadline = time.monotonic() + 2
+                while time.monotonic() < deadline:
+                    state = subprocess.run(["ps", "-p", str(descendant), "-o", "stat="],
+                                           capture_output=True, text=True, timeout=1)
+                    if state.returncode != 0 or state.stdout.lstrip().startswith("Z"):
+                        raise PermissionError("controlled live-to-zombie race")
+                    time.sleep(0.01)
+                self.fail("The owned descendant did not exit before the controlled signal race.")
+            try:
+                with patch.object(self.module.os, "killpg", side_effect=race):
+                    result = self.module.owned_command(self.lingering_command(receipt), timeout=3,
+                                                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                self.assertEqual(result, 0)
+                self.assertEqual(len(signals), 1)
+                self.assertEqual(signals[0][1], signal.SIGINT)
+            finally:
+                self.reap_lingering_fixture(receipt)
+
+    def test_denied_live_signal_with_failed_recheck_retains_original_denial(self):
+        with tempfile.TemporaryDirectory() as directory:
+            receipt = pathlib.Path(directory) / "owned-descendant"
+            original = self.module.subprocess.run
+            observations = []
+            def metadata(*args, **kwargs):
+                observations.append(True)
+                if len(observations) > 1:
+                    raise PermissionError("controlled recheck metadata denial")
+                return original(*args, **kwargs)
+            try:
+                with patch.object(self.module.subprocess, "run", side_effect=metadata), \
+                     patch.object(self.module.os, "killpg", side_effect=PermissionError("original group denial")):
+                    with self.assertRaises(PermissionError) as error:
+                        self.module.owned_command(self.lingering_command(receipt), timeout=3,
+                                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                self.assertEqual(str(error.exception), "original group denial")
+                self.assertIn("recheck metadata denial", " ".join(getattr(error.exception, "__notes__", [])))
+            finally:
+                self.reap_lingering_fixture(receipt)
+
+    def test_normal_completion_still_cleans_lingering_descendants(self):
+        with tempfile.TemporaryDirectory() as directory:
+            receipt = pathlib.Path(directory) / "owned-descendant"
+            try:
+                result = self.module.owned_command(self.lingering_command(receipt), timeout=3,
+                                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                self.assertEqual(result, 0)
+                observed = subprocess.run(["ps", "-p", str(json.loads(receipt.read_text())["pid"]), "-o", "stat="],
+                                          capture_output=True, text=True, timeout=3)
+                self.assertTrue(observed.returncode != 0 or observed.stdout.lstrip().startswith("Z"), observed.stdout)
+            finally:
+                self.reap_lingering_fixture(receipt)
 
     def test_cancellation_during_denied_success_cleanup_keeps_the_original_signal(self):
-        original_spawn = self.module.subprocess.Popen
         for number in (signal.SIGTERM, signal.SIGINT):
-            with self.subTest(signal=number):
-                children = []
-                def spawn(*args, **kwargs):
-                    child = original_spawn(*args, **kwargs); children.append(child); return child
+            with self.subTest(signal=number), tempfile.TemporaryDirectory() as directory:
+                receipt = pathlib.Path(directory) / "owned-descendant"
                 def cancel_and_deny(group, operation):
                     os.kill(os.getpid(), number)
                     raise PermissionError("controlled cleanup denial after cancellation")
                 previous = {value: signal.signal(value, self.module.cancel) for value in (signal.SIGINT, signal.SIGTERM)}
                 try:
-                    with patch.object(self.module.subprocess, "Popen", side_effect=spawn), \
-                         patch.object(self.module.os, "killpg", side_effect=cancel_and_deny):
+                    with patch.object(self.module.os, "killpg", side_effect=cancel_and_deny):
                         with self.assertRaises(self.module.CIInterrupted) as error:
                             with self.module.admitted_phase("native"):
-                                self.module.owned_command([sys.executable, "-c", "pass"])
+                                self.module.owned_command(self.lingering_command(receipt), timeout=3,
+                                                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                     self.assertEqual(error.exception.code, 128 + number)
                     self.assertIsInstance(error.exception.__cause__, PermissionError)
                     self.assertIn("controlled cleanup denial", " ".join(getattr(error.exception, "__notes__", [])))
-                    self.assertIsNotNone(children[0].poll())
                 finally:
-                    for child in children:
-                        if child.poll() is None: child.kill()
-                        child.wait(timeout=3)
+                    self.reap_lingering_fixture(receipt)
                     for value, handler in previous.items(): signal.signal(value, handler)
 
     def test_elapsed_one_shot_timer_and_teardown_restore_phase_state(self):

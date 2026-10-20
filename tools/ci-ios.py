@@ -12,6 +12,7 @@ import pathlib
 import platform
 import plistlib
 import re
+import select
 import shutil
 import signal
 import stat
@@ -519,40 +520,83 @@ def execution_command(configuration, output, device, lane, expected, result):
     return command + ["test-without-building"]
 
 
+def observe_owned_exit(process, timeout):
+    # Keep the exited leader unreaped, so its PID/group cannot be recycled during cleanup.
+    with contextlib.closing(select.kqueue()) as queue:
+        event = select.kevent(process.pid, filter=select.KQ_FILTER_PROC,
+                              flags=select.KQ_EV_ADD | select.KQ_EV_ONESHOT, fflags=select.KQ_NOTE_EXIT)
+        events = queue.control([event], 1, timeout)
+        if not events:
+            raise subprocess.TimeoutExpired(process.args, timeout)
+        result = events[0]
+        if result.flags & select.KQ_EV_ERROR:
+            raise OSError(result.data, "Owned child exit observation failed.")
+        if result.ident != process.pid or not result.fflags & select.KQ_NOTE_EXIT:
+            raise ValueError("Owned child exit observation returned a different event.")
+
+
+def owned_group_has_live_members(process):
+    if process.returncode is not None:
+        raise ValueError("Refuse group cleanup after the owned leader was reaped.")
+    snapshot = subprocess.run(["ps", "-axo", "pid=,pgid=,uid=,stat="],
+                              capture_output=True, text=True, timeout=1, check=True)
+    members = []
+    for line in snapshot.stdout.splitlines():
+        fields = line.split()
+        if len(fields) != 4 or not all(value.isdecimal() for value in fields[:3]) or not fields[3]:
+            raise ValueError("Owned group metadata is malformed.")
+        pid, group, uid = map(int, fields[:3])
+        if group == process.pid:
+            members.append((pid, uid, fields[3]))
+    if sum(pid == process.pid for pid, _uid, _state in members) != 1:
+        raise ValueError("Owned group metadata lacks its unreaped leader.")
+    if any(uid != os.geteuid() for _pid, uid, _state in members):
+        raise PermissionError("Owned group metadata contains a different effective user.")
+    if any(state[0] not in "ADILRSTUWXZ" for _pid, _uid, state in members):
+        raise ValueError("Owned group metadata contains an unknown process state.")
+    return any(not state.startswith("Z") for _pid, _uid, state in members)
+
+
 def stop_owned_group(process):
     with defer_phase_deadline(sys.exception()):
         # start_new_session fixes this group to the direct child's PID; never use our group.
         group = process.pid
         if group == os.getpgrp():
             raise ValueError("Refuse cleanup of the CI parent process group.")
+        if process.returncode is not None:
+            raise ValueError("Refuse group cleanup after the owned leader was reaped.")
         pending = []
         previous = {number: signal.signal(number, lambda number, _frame: pending.append(number))
                     for number in (signal.SIGINT, signal.SIGTERM)}
         try:
             for number, allowance in ((signal.SIGINT, 2), (signal.SIGTERM, 2), (signal.SIGKILL, 1)):
+                if not owned_group_has_live_members(process):
+                    break
                 try:
                     os.killpg(group, number)
                 except ProcessLookupError:
                     break
                 except OSError as error:
+                    if isinstance(error, PermissionError):
+                        try:
+                            if not owned_group_has_live_members(process):
+                                break  # A live descendant can exit between the snapshot and signal.
+                        except (OSError, ValueError, subprocess.SubprocessError) as observation_error:
+                            error.add_note("Owned group denial recheck failed: " + str(observation_error))
                     error.add_note(f"Owned process-group signal {number} failed for group {group}.")
                     raise
                 deadline = time.monotonic() + allowance
                 while time.monotonic() < deadline:
-                    process.poll()  # Reap the direct child even while descendants are exiting.
-                    try:
-                        os.killpg(group, 0)
-                    except ProcessLookupError:
+                    if not owned_group_has_live_members(process):
                         break
-                    except OSError as error:
-                        error.add_note(f"Owned process-group liveness probe failed for group {group}.")
-                        raise
                     time.sleep(min(0.02, max(0, deadline - time.monotonic())))
                 else:
                     continue
                 break
+            if owned_group_has_live_members(process):
+                raise subprocess.TimeoutExpired("Owned process-group cleanup", 5)
             process.wait(timeout=1)
-        except (OSError, subprocess.SubprocessError) as group_error:
+        except (OSError, ValueError, subprocess.SubprocessError) as group_error:
             # Group denial is still a failure; it must not skip reaping our direct child.
             try:
                 if process.poll() is None:
@@ -581,7 +625,7 @@ def owned_command(command, *, environment=None, stdout=None, stderr=None, timeou
         with owned_creation_receipt():
             process = subprocess.Popen(command, cwd=ROOT, stdout=stdout, stderr=stderr,
                                        env=environment, start_new_session=True)
-        return process.wait(timeout=timeout)
+        observe_owned_exit(process, timeout)
     except BaseException as caught:
         error = caught
         raise
@@ -595,6 +639,7 @@ def owned_command(command, *, environment=None, stdout=None, stderr=None, timeou
             error.add_note("Owned command cleanup failed: " + str(cleanup_error))
             for note in getattr(cleanup_error, "__notes__", []):
                 error.add_note(note)
+    return process.returncode
 
 
 def logged(command, path, environment=None):
