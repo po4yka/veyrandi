@@ -694,10 +694,10 @@ Limits, stated and not hidden:
 
 | HTML surface | Native candidate | Native question |
 | --- | --- | --- |
-| Add chooser, method tiles, Drafts, Templates, Repeat recent | Sheet with a grid and Lists | Detent (the prototype fills the large one and scrolls); a design decision may move Templates and Repeat recent behind More |
+| Add chooser, method tiles, Drafts, Templates, Repeat recent | Full-screen entry host with a NavigationStack, grid and Lists | No detents; a design decision may move Templates and Repeat recent behind More |
 | Entry form shell: type control, Amount block, Where group, optional fields, docked Save with reason line | Form, TextField, Picker, safeAreaInset button | Keyboard insets, grouping on blur, a blocked Save that focuses the field |
-| Currency, Rate, Account, Category, Tags, Type, Unit levels | NavigationStack pushes inside the sheet | Back and focus return in a pushed level |
-| Saved level, failure alertdialog, discard questions | Result sheet, alert, confirmationDialog | Stacked answer order; live-region announcement |
+| Currency, Rate, Account, Category, Tags, Type, Unit levels | NavigationStack pushes within the current entry host | Toolbar Add uses the full-screen host; record Edit keeps its sheet. Preserve Back and focus return in a pushed level |
+| Saved level, failure alertdialog, discard questions | Result view within the same entry host, alert, confirmationDialog | Stacked answer order; live-region announcement |
 | AI draft review: summary, cards with checkbox, marks, duplicate block, From: source span, evidence block, dock | List with selection | Accessible card actions, masked digits in hidden mode |
 | Record page additions: Source and dates, Location, Evidence, Refunds, Split group | List sections | Read-only state in a read-only space |
 | Edit record shell and Review changes preview | Form and a review sheet | Trial run of the edit for the Effect block |
