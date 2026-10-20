@@ -13,6 +13,8 @@ Clear renders expose bright seams at semantic boundaries. Tinted Dark and small 
 - Extend actual system captures across tint, brightness, wallpaper, size, and system surfaces; include a physical iPhone when connected and signed.
 - Add a dependency-free, regression-tested collection validator and run it in normal checks.
 
+Owner acceptance revision, 2026-10-20: retain the six observed physical appearances and three qualitative positions of the lower tint control. The owner ended the remaining physical checks and accepted delivery without completing them. Photographic wallpaper and final restoration verification are waived for this delivery and remain explicitly unverified; they are not successful test results.
+
 ## Capabilities
 
 ### New Capabilities
