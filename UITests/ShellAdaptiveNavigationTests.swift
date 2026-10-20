@@ -4,6 +4,44 @@ import XCTest
 /// Phone 17 compact and Phone 18 Pro Max wide navigation. Rotation is not Duo fold evidence.
 @MainActor
 final class ShellAdaptiveNavigationTests: XCTestCase {
+    func testLargestNativeCustomizationCommandsRemainReachable() async {
+        let app = launchShell(
+            ShellLaunch.russian + ShellLaunch.largestText
+                + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
+        XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
+        app.buttons["shell.toolbar.more"].tap()
+        app.buttons["native.overview.customize"].tap()
+        let editor = app.shellElement("native.overview.customization")
+        XCTAssertTrue(editor.waitForExistence(timeout: shellTimeout))
+        let cancel = app.buttons.matching(identifier: "native.overview.customize.cancel")
+        let done = app.buttons.matching(identifier: "native.overview.customize.done")
+        let receipt = XCTAttachment(string: app.debugDescription)
+        receipt.name = "Largest native customization commands AX"; receipt.lifetime = .keepAlways; add(receipt)
+        let pixels = XCTAttachment(screenshot: app.screenshot())
+        pixels.name = "Largest native customization commands pixels"; pixels.lifetime = .keepAlways; add(pixels)
+        XCTAssertEqual(cancel.count, 1)
+        XCTAssertEqual(done.count, 1)
+        guard cancel.count == 1, done.count == 1 else { return }
+        XCTAssertEqual(cancel.firstMatch.label, "Отменить")
+        XCTAssertEqual(done.firstMatch.label, "Готово")
+        for command in [cancel.firstMatch, done.firstMatch] {
+            let ready = await waitForNativeAction(command, in: app)
+            XCTAssertTrue(ready)
+            XCTAssertTrue(app.windows.firstMatch.frame.contains(command.frame))
+        }
+        cancel.firstMatch.tap()
+        XCTAssertTrue(editor.waitForNonExistence(timeout: shellTimeout))
+        app.buttons["shell.toolbar.more"].tap()
+        app.buttons["native.overview.customize"].tap()
+        XCTAssertTrue(editor.waitForExistence(timeout: shellTimeout))
+        let ready = await waitForNativeAction(done.firstMatch, in: app)
+        XCTAssertTrue(ready)
+        guard ready else { return }
+        done.firstMatch.tap()
+        XCTAssertTrue(editor.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.shellElement("native.accounts").exists)
+    }
+
     func testLargestSearchTitleClearsNativeSidebarControl() async throws {
         restoreShellPortrait()
         addTeardownBlock { restoreShellPortrait() }
@@ -50,29 +88,38 @@ final class ShellAdaptiveNavigationTests: XCTestCase {
         geometry.name = "Largest search native title geometry"
         geometry.lifetime = .keepAlways
         add(geometry)
-        let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        let screenshot = XCTAttachment(screenshot: app.windows.firstMatch.screenshot())
         screenshot.name = "Largest search native title"
         screenshot.lifetime = .keepAlways
         add(screenshot)
         XCTAssertGreaterThan(title.frame.width, 0)
         XCTAssertGreaterThan(title.frame.height, 0)
-        XCTAssertTrue(
-            app.windows.firstMatch.frame.contains(title.frame), "The complete search title must fit the window.")
+        let windowFrame = app.windows.firstMatch.frame
+        XCTAssertEqual(field.value as? String, "retained query")
+        XCTAssertTrue(app.keyboards.firstMatch.exists)
+        XCTAssertTrue(field.isHittable)
+        XCTAssertTrue(windowFrame.contains(field.frame), "The complete native search field must fit the window.")
         if !app.tabBars.firstMatch.exists {
             XCTAssertTrue(
                 sidebar.waitForExistence(timeout: shellTimeout), "The native sidebar control must be identifiable.")
         }
         if sidebar.exists {
+            XCTAssertTrue(windowFrame.contains(title.frame), "The complete search title must fit the window.")
             XCTAssertGreaterThan(sidebar.frame.width, 0)
             XCTAssertGreaterThan(sidebar.frame.height, 0)
             XCTAssertFalse(
                 title.frame.intersects(sidebar.frame), "The search title must clear the native sidebar control.")
+        } else {
+            XCTAssertLessThanOrEqual(
+                title.frame.maxY, app.navigationBars["Transactions"].frame.minY,
+                "Scrolling compact search must collapse the native large title above its navigation bar.")
         }
         let close = app.buttons.matching(NSPredicate(format: "label ==[c] %@", "Close"))
         XCTAssertTrue(close.firstMatch.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(close.count, 1)
         let action = try XCTUnwrap(close.count == 1 ? close.firstMatch : nil)
         XCTAssertTrue(action.isHittable)
+        XCTAssertTrue(windowFrame.contains(action.frame), "The complete native Close must fit the window.")
         action.tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
     }

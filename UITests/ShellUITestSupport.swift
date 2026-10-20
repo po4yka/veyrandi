@@ -15,6 +15,97 @@ enum ShellLaunch {
 
 @MainActor
 extension XCTestCase {
+    /// Measure native activation at the corners of a 44-point target, outside the observed 38-point AX frame.
+    func probeRussianEntryCommandTargets(amount: XCUIElement, in app: XCUIApplication) -> Bool {
+        let expectedRaw = amount.value as? String
+        let keyboardWasPresent = app.keyboards.firstMatch.exists
+        let cancel = app.buttons["native.entry.cancel"]
+        let method = app.buttons.matching(NSPredicate(format: "label == %@", "Выбрать способ")).firstMatch
+        for command in [cancel, method] {
+            for (horizontal, vertical) in [(-21.5, -21.5), (21.5, -21.5), (-21.5, 21.5), (21.5, 21.5)] {
+                let frame = command.frame
+                let point = CGPoint(x: frame.midX + horizontal, y: frame.midY + vertical)
+                let target = CGRect(x: frame.midX - 22, y: frame.midY - 22, width: 44, height: 44)
+                let window = app.windows.firstMatch
+                let otherCommands = [cancel, method].filter { $0.label != command.label }
+                let keyboard = app.keyboards.firstMatch
+                let clear = !keyboard.exists || !target.intersects(keyboard.frame)
+                let fits =
+                    window.frame.contains(target) && target.contains(point)
+                    && otherCommands.allSatisfy { !target.intersects($0.frame) } && clear
+                XCTAssertTrue(command.isEnabled && command.isHittable)
+                XCTAssertTrue(fits, "The measured target must be clear of the keyboard and other command.")
+                guard fits, command.isEnabled, command.isHittable else { return false }
+                let receipt = "command: \(command.label); AX frame: \(frame); sample square: \(target); point: \(point)"
+                let before = XCTAttachment(string: receipt + "\n" + app.debugDescription)
+                before.name = "Native command corner before tap"; before.lifetime = .keepAlways; add(before)
+                window.coordinate(withNormalizedOffset: .zero).withOffset(
+                    CGVector(dx: point.x - window.frame.minX, dy: point.y - window.frame.minY)
+                ).tap()
+                let keepEditing = app.buttons["Продолжить редактирование"]
+                let opened = keepEditing.waitForExistence(timeout: shellTimeout)
+                let dialog = XCTAttachment(string: receipt + "; opened: \(opened)\n" + app.debugDescription)
+                dialog.name = "Native command corner dialog"; dialog.lifetime = .keepAlways; add(dialog)
+                let pixels = XCTAttachment(screenshot: app.screenshot())
+                pixels.name = "Native command corner dialog"; pixels.lifetime = .keepAlways; add(pixels)
+                XCTAssertTrue(opened, "One corner tap must activate the intended native command: \(receipt)")
+                guard opened else { return false }
+                let correctDialog = app.staticTexts["Оставить черновик?"].exists
+                XCTAssertTrue(correctDialog)
+                guard correctDialog else { return false }
+                keepEditing.tap()
+                let closed = keepEditing.waitForNonExistence(timeout: shellTimeout)
+                XCTAssertTrue(closed)
+                guard closed else { return false }
+                XCTAssertEqual(amount.value as? String, expectedRaw)
+                if keyboardWasPresent, !keyboard.exists { amount.tap() }
+                let restored =
+                    keyboardWasPresent
+                    ? keyboard.waitForExistence(timeout: shellTimeout)
+                    : keyboard.waitForNonExistence(timeout: shellTimeout)
+                XCTAssertTrue(restored, "Keep editing must restore the previous keyboard state.")
+                XCTAssertEqual(amount.value as? String, expectedRaw)
+                let unsaved = !app.shellElement("native.entry.saved").exists
+                XCTAssertTrue(unsaved)
+                guard restored, amount.value as? String == expectedRaw, unsaved else { return false }
+            }
+        }
+        return true
+    }
+
+    /// Keep the localized entry commands reachable in every keyboard phase, regardless of bar axis.
+    func assertRussianEntryCommands(_ phase: String, amount: XCUIElement, in app: XCUIApplication) {
+        let previousFailurePolicy = continueAfterFailure
+        continueAfterFailure = true
+        defer { continueAfterFailure = previousFailurePolicy }
+        let cancel = app.buttons.matching(identifier: "native.entry.cancel")
+        let method = app.buttons.matching(NSPredicate(format: "label == %@", "Выбрать способ"))
+        let commands = cancel.allElementsBoundByIndex + method.allElementsBoundByIndex
+        let observations = commands.map {
+            "identifier: \($0.identifier); label: \($0.label); frame: \($0.frame); "
+                + "enabled: \($0.isEnabled); hittable: \($0.isHittable)"
+        }
+        let window = app.windows.firstMatch.frame
+        let geometry = XCTAttachment(
+            string: "phase: \(phase); window: \(window); Cancel count: \(cancel.count); "
+                + "Choose method count: \(method.count); raw Amount: \(String(describing: amount.value)); "
+                + "navigation: \(app.navigationBars.allElementsBoundByIndex.map(\.frame)); "
+                + "toolbars: \(app.toolbars.allElementsBoundByIndex.map(\.frame))\n"
+                + observations.joined(separator: "\n") + "\n" + app.debugDescription)
+        geometry.name = "Native Entry bar \(phase) AX"; geometry.lifetime = .keepAlways; add(geometry)
+        let pixels = XCTAttachment(screenshot: app.screenshot())
+        pixels.name = "Native Entry bar \(phase) pixels"; pixels.lifetime = .keepAlways; add(pixels)
+        XCTAssertEqual(cancel.count, 1, "Keep one native Cancel command.")
+        XCTAssertEqual(method.count, 1, "Keep one native Choose method command.")
+        if cancel.count == 1 { XCTAssertEqual(cancel.firstMatch.label, "Отменить") }
+        for command in commands {
+            XCTAssertTrue(command.isEnabled)
+            XCTAssertTrue(command.isHittable)
+            XCTAssertTrue(window.contains(command.frame))
+            XCTAssertFalse(command.frame.isEmpty || command.frame.isNull || command.frame.isInfinite)
+        }
+    }
+
     /// A native setup control must fit clear of navigation, the keyboard, and the fixed action before one tap.
     func prepareNativeSetupControl(
         _ control: XCUIElement, before actionIdentifier: String, in app: XCUIApplication

@@ -2,6 +2,23 @@
 
 ## ADDED Requirements
 
+### Requirement: Visible native search geometry
+
+The largest-text search audit SHALL distinguish a compact native large title that scrolls out of view from a visible title next to a sidebar control. In sidebar navigation it SHALL require the complete title inside the window and clear of the sidebar control. In compact tab navigation it SHALL verify the native title's scroll collapse instead of requiring an offscreen AX title to fit the window. Both presentations SHALL retain the exact query, a complete visible search field, and exactly one complete reachable native Close action. Its geometry and capture SHALL use the app window being audited; an inactive display capture SHALL NOT serve as layout evidence.
+
+#### Scenario: Compact search after scrolling
+
+- **WHEN** the user enters a query and scrolls results on a compact phone
+- **THEN** the audit accepts the large title only when its frame has collapsed above the native navigation bar
+- **AND** the complete search field and one Close remain inside the window
+- **AND** the exact query and keyboard remain available until Close is tapped
+
+#### Scenario: Sidebar search after scrolling
+
+- **WHEN** the same audit runs with native sidebar navigation
+- **THEN** the complete visible title fits the window and does not overlap the identifiable sidebar control
+- **AND** the same query, search field, keyboard, and unique Close checks remain required
+
 ### Requirement: Exact native Duo build validation
 
 The native Duo build SHALL use Xcode 27.1 and SDK 27.1. Reference CI and screenshot tests SHALL use the registered iPhone 17 with iOS 27.0 build 24A434. Duo-specific acceptance SHALL use iOS 27.1 build 24A94425, which supports only Duo. CI SHALL reject mismatched toolchains before building. Screenshot comparisons SHALL use a separate reviewed profile for that toolchain and runtime. Existing image references SHALL NOT be silently reused or overwritten for a different environment.

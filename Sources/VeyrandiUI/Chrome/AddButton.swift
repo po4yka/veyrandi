@@ -5,7 +5,7 @@
     /// The Add control of the root toolbar: a tinted button with the plus symbol and the text label.
     ///
     /// Compact horizontal bars use the symbol and text. Regular width and vertical bars use the symbol only.
-    /// The semantic label keeps the localized title and approved image available to the native toolbar.
+    /// Icon-only bars keep the localized title and approved image in a native semantic label.
     /// With the top tab bar of an iPad, the labeled button (74 points) does not fit beside the centered tab bar, and
     /// the system moves it into an overflow menu that is named "More", like the More menu of the shell. The symbol
     /// uses less space. RootToolbar also distributes controls between both edges at regular width.
@@ -22,9 +22,9 @@
                 state.present(.add, from: "shell.toolbar.add")
             } label: {
                 if #available(iOS 27.1, *) {
-                    actionLabel.labelStyle(VerticalAddLabelStyle())
+                    VerticalAddPresentation(title: actionTitle, icon: plus)
                 } else {
-                    actionLabel.labelStyle(AddLabelStyle(iconOnly: horizontalSizeClass == .regular))
+                    AddLabelPresentation(title: actionTitle, icon: plus, iconOnly: horizontalSizeClass == .regular)
                 }
             }
             .buttonStyle(.borderedProminent)
@@ -37,14 +37,10 @@
             ShellTint.ink(for: palette)
         }
 
-        private var actionLabel: some View {
-            Label {
-                Text.shell("Add")
-                    .font(.headline.weight(.bold))
-                    .foregroundStyle(ink)
-            } icon: {
-                plus
-            }
+        private var actionTitle: some View {
+            Text.shell("Add")
+                .font(.headline.weight(.bold))
+                .foregroundStyle(ink)
         }
 
         /// The native toolbar replaces vector symbol colors even for an original image. Resolve the selected ink
@@ -75,29 +71,38 @@
         }
     }
 
-    private struct AddLabelStyle: LabelStyle {
+    private struct AddLabelPresentation<Title: View>: View {
+        let title: Title
+        let icon: Image
         let iconOnly: Bool
 
-        func makeBody(configuration: Configuration) -> some View {
+        var body: some View {
             if iconOnly {
-                configuration.icon
+                Label {
+                    title
+                } icon: {
+                    icon
+                }
+                .labelStyle(.iconOnly)
             } else {
                 HStack {
-                    configuration.icon
-                    configuration.title
+                    icon
+                    title
                 }
             }
         }
     }
 
     @available(iOS 27.1, *)
-    private struct VerticalAddLabelStyle: LabelStyle {
+    private struct VerticalAddPresentation<Title: View>: View {
+        let title: Title
+        let icon: Image
         @Environment(\.horizontalSizeClass) private var horizontalSizeClass
         @Environment(\.toolbarVerticalEdge) private var verticalEdge
 
-        func makeBody(configuration: Configuration) -> some View {
-            Label(configuration)
-                .labelStyle(AddLabelStyle(iconOnly: verticalEdge != nil || horizontalSizeClass == .regular))
+        var body: some View {
+            AddLabelPresentation(
+                title: title, icon: icon, iconOnly: verticalEdge != nil || horizontalSizeClass == .regular)
         }
     }
 #endif

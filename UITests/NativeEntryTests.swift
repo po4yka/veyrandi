@@ -594,23 +594,14 @@ extension NativeEntryTests {
         manual.tap()
         chooseAccount(app)
         let amount = revealRussianTransferField("native.entry.amount", in: app)
-        func retainBarState(_ phase: String) {
-            let geometry = XCTAttachment(
-                string: "phase: \(phase); window: \(app.windows.firstMatch.frame); "
-                    + "Cancel count: \(app.buttons.matching(identifier: "native.entry.cancel").count); "
-                    + "raw Amount: \(String(describing: amount.value)); "
-                    + "navigation: \(app.navigationBars.allElementsBoundByIndex.map(\.frame)); "
-                    + "toolbars: \(app.toolbars.allElementsBoundByIndex.map(\.frame))\n" + app.debugDescription)
-            geometry.name = "Native Entry bar \(phase) AX"; geometry.lifetime = .keepAlways; add(geometry)
-            let pixels = XCTAttachment(screenshot: app.screenshot())
-            pixels.name = "Native Entry bar \(phase) pixels"; pixels.lifetime = .keepAlways; add(pixels)
-        }
-        retainBarState("before focus after reveal")
+        assertRussianEntryCommands("before focus after reveal", amount: amount, in: app)
+        guard probeRussianEntryCommandTargets(amount: amount, in: app) else { return }
         amount.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
         amount.typeText("12,")
         XCTAssertEqual(amount.value as? String, "12,")
-        retainBarState("focused raw comma")
+        assertRussianEntryCommands("focused raw comma", amount: amount, in: app)
+        guard probeRussianEntryCommandTargets(amount: amount, in: app) else { return }
         let doneMatches = app.buttons.matching(identifier: "native.entry.inputDone")
         XCTAssertEqual(doneMatches.count, 1)
         let done = doneMatches.firstMatch
@@ -620,7 +611,8 @@ extension NativeEntryTests {
         done.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
         XCTAssertEqual(amount.value as? String, "12,")
-        retainBarState("after one Done")
+        assertRussianEntryCommands("after one Done", amount: amount, in: app)
+        guard probeRussianEntryCommandTargets(amount: amount, in: app) else { return }
         XCTAssertTrue(app.buttons["native.entry.cancel"].waitForExistence(timeout: shellTimeout))
     }
 

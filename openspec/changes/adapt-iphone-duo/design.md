@@ -64,6 +64,35 @@ downloads or the required toolchain are unavailable.
 
 ## Risks
 
+Entry toolbar commands must also supply semantic titles and symbols. The actual
+Closed Duo largest-Russian test found no Cancel in the complete accessibility
+tree, including after one Done dismissed the keyboard and retained `12,`.
+The [Apple vertical-bar talk](https://developer.apple.com/videos/play/tech-talks/111462/)
+explains that text-only items remain horizontal, while a title and image allow
+the system to select the bar axis. Use native Labels for Cancel (`xmark`), Choose
+method (`square.grid.2x2`), and saved Done (`checkmark`). Preserve their localized
+Text.shell titles, placements, actions, and identifiers. Do not force a bar axis,
+add offsets, or replace the navigation container.
+
+The root-screen handoff at commit `cb83770d`, Records and entry and Native Add
+full-screen presentation, supplies the task and draft rules. Native symbol
+representations are the platform adaptation allowed by DESIGN.md sections 2 and
+6; the horizontal HTML chrome is approximate. No task or dismissal rule changes.
+Use the installed-app before-focus, focused-amount, and after-Done regression;
+retain native images and AX receipts and inspect both bar axes.
+
+Measure actual touch activation separately from a button's AX visual frame.
+Native labels exposed 38 pt AX frames, while real taps near all corners of a
+44 pt square activated the intended command. The regression therefore tests
+the 44 pt touch area through actual draft dialogs and Keep editing, with exact
+raw-input retention and keyboard-state restoration in all three phases. It
+does not infer a larger target from an expanded rectangle alone.
+
+A separate largest-text Duo customization test passed with its existing native
+Cancel and Done labels. The source audit's other text-only toolbar items are
+not confirmed defects. Preserve those presentations; do not perform a blanket
+symbol replacement based only on a source pattern.
+
 Sidebar opt-in can affect selection helpers and search presentation on wide
 ordinary phones. Inspect actual UI and retain exactly one native search Close.
 Toolbar labels can change raster ink or disappear into overflow; compare both
@@ -81,6 +110,15 @@ defines the smaller native title in the middle of the toolbar; no custom header
 geometry is needed.
 
 ## Validation
+
+The search audit must use the observed native presentation. On compact reference
+iPhone 17, scrolling moves the large title to y=-217.667 while the native search
+field and Close remain visible and usable. An AX element's existence does not
+make that offscreen title visible. Assert this native scroll collapse on tab
+navigation, retaining the complete-title and sidebar-separation assertions for
+sidebar navigation. Both paths must verify the exact query, keyboard, complete
+search field and unique reachable Close inside the current window. This is a
+test-oracle correction; RootChrome's production behavior does not change.
 
 The installed Xcode is now 27.1 (27A9275). Pin native CI to this SDK because
 the vertical-label environment is absent from SDK 27.0. Register a distinct
@@ -106,3 +144,41 @@ root. Keep DerivedData separately controlled by `VEYRANDI_DERIVED_DATA`.
 Do not change selectors, result assertions, comparison mode, or the machine gate.
 Do not add an alias to the old shared log. Test output routing with controlled
 commands before the script change; this proves runner behavior, not native UI.
+
+## Compact Add regression found by final acceptance
+
+The full native reference run rejected Add's absent child text on Overview.
+A separate installed-app reference iPhone 17 capture confirmed that the painted
+horizontal control also contained only the plus. This is a product regression,
+not a flattened-accessibility-tree assumption. Preserve the existing toolbar
+assertion. Correct how the semantic Label's explicit style reaches the native
+button, while retaining the approved image, localized title, vertical adaptation,
+and availability gates. Verify the existing all-root toolbar and ink tests and
+Duo vertical Add before final-source validation.
+
+The first control-level custom LabelStyle candidate still painted only the
+plus. Use native iconOnly/titleAndIcon styles at the control boundary, with a
+ViewModifier selecting the representation from the same measured width and
+vertical edge. The semantic Label and approved raster remain unchanged.
+
+## Source keyboard while showing the privacy cover
+
+The complete reference E2E run exposed the keyboard and generic suggestions
+inside the actual covered App Switcher card. No amount or note glyph was observed,
+but the existing app-name-only snapshot contract is violated. Source inspection
+shows endEditing(true) is currently restricted to immediate lock. Apply that
+existing public operation whenever this coordinator shows the cover, before
+making its window visible. Do not add window-level guesses, private APIs,
+responder restoration shims, new data flows, or draft writes. Preserve the exact
+existing two-cycle Add E2E assertions and root/Settings privacy regressions.
+The privacy implementation is unchanged from main before this correction;
+its earlier test outcome and the precise OS composition mechanism are unknown.
+
+The real width diagnostic confirms compact width while all three semantic-Label
+style candidates still paint an icon alone. Preserve the approved horizontal
+composite of image plus localized Text explicitly in that presentation. Use a
+native semantic Label for the icon representation in regular-width and vertical
+bars. Select these actual presentations from the current width and vertical-edge
+environment, sharing title, image and action. This changes no task, action, tint,
+font or identity. Do not add an empty wrapper or change a test to conceal the
+missing caption. Remove temporary diagnostics before final validation.

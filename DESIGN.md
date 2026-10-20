@@ -1578,6 +1578,8 @@ opening, closing, rotating, or using another app beside Veyrandi. Standard nativ
 containers handle reserved camera and fold regions before custom displacement.
 Active Transactions search at regular width uses a native inline title. This
 keeps the title clear of the sidebar control at accessibility text sizes.
+Entry Cancel, Choose method, and saved Done supply localized titles and system
+symbols so the native bar can keep those commands available on either axis.
 
 **Design defaults for iPad:** the thresholds are prototype values until a Simulator
 check confirms them.
