@@ -1,3 +1,4 @@
+import Foundation
 import XCTest
 
 @MainActor
@@ -18,7 +19,7 @@ final class NativeExportScopeTests: XCTestCase {
         XCTAssertTrue(ready)
         guard ready else { return }
         save.tap()
-        XCTAssertTrue(app.staticTexts["€500.00"].waitForExistence(timeout: shellTimeout))
+        assertOriginalAccount(in: app)
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         let data = app.buttons["native.settings.data"]
         for _ in 0..<8 where !data.isHittable { app.swipeUp() }
@@ -44,6 +45,20 @@ final class NativeExportScopeTests: XCTestCase {
             app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.data.export.resume.")).count,
             0, "Selection changes must not create a pending original file.")
         app.terminate(); app.launchArguments = args; app.launch()
-        XCTAssertTrue(app.staticTexts["€500.00"].waitForExistence(timeout: shellTimeout))
+        assertOriginalAccount(in: app)
+    }
+
+    private func assertOriginalAccount(in app: XCUIApplication) {
+        XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
+        let accounts = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
+        let account = accounts.firstMatch
+        revealNativeOverview(account, in: app)
+        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(accounts.count, 1, "The fresh store must retain its single accepted account.")
+        XCTAssertTrue(account.label.contains("Export scope account"))
+        let amount = #"(?<![\p{L}\p{N}\p{Sc}.,+−-])€500\.00(?![\p{L}\p{N}\p{Sc}.,+−-])"#
+        XCTAssertNotNil(
+            account.label.range(of: amount, options: .regularExpression),
+            "The accepted positive EUR500 opening balance must survive export selection.")
     }
 }
