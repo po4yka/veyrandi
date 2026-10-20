@@ -14,5 +14,13 @@
     "runtime_build": "24A434",
     "device_type": "com.apple.CoreSimulator.SimDeviceType.iPhone-17",
     "architecture": "arm64"
+  },
+  "xcode27.1-ios27.0": {
+    "xcode_build": "27A9275",
+    "sdk": "27.1",
+    "runtime": "27.0",
+    "runtime_build": "24A434",
+    "device_type": "com.apple.CoreSimulator.SimDeviceType.iPhone-17",
+    "architecture": "arm64"
   }
 }

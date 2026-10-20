@@ -33,8 +33,9 @@ from a worktree.
 
 For iOS tests, list available devices first with
 `xcrun simctl list devices available`. Use a dedicated iPhone 17 Simulator with
-iOS 27.0 (`24A434`) or the registered local iOS 26.5 profile
-([screenshot profiles](../../../docs/testing.md#screenshot-profiles)). The `ipad`
+the current exact toolchain and runtime in the
+[screenshot profiles](../../../docs/testing.md#screenshot-profiles).
+Earlier profiles require their original toolchain. The `ipad`
 lane needs a dedicated iPad Simulator and rejects a phone before it builds. Run:
 
 ```sh

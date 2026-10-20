@@ -248,7 +248,9 @@ preparation, licenses, and native integration requirements.
 The section names above are semantic labels; localize interface strings.
 Actions such as Add, Search, and Ask AI are commands within those destinations.
 
-On iPhone, use five native tabs and preserve each section's navigation state.
+On iPhone, use five native tabs at compact width. On iOS 27 and later, use the
+native sidebar at regular width, including the inner display of iPhone Duo.
+Preserve each section's navigation state when the available width changes.
 On iPad, use a native sidebar with the same destinations. The current space stays
 visible near the navigation title or sidebar header. Settings, appearance,
 privacy, and membership controls remain accessible from a consistent account or
@@ -1556,7 +1558,7 @@ native build names them once and tunes them on the device.
 
 | Surface | iPhone | iPad |
 | --- | --- | --- |
-| Navigation | Native five-tab shell | Sidebar, collapsing with available width |
+| Navigation | Five native tabs at compact width; native sidebar at regular width on iOS 27+ | Sidebar, collapsing with available width |
 | Dashboard | Primary blocks full width; compact tiles two in a row | Adaptive columns based on content and window width |
 | Records | List and native detail navigation | Related list/detail panes when space permits |
 | Entry/review | Native sheet or task destination | Native sheet or contained task surface with keyboard support |
@@ -1566,6 +1568,14 @@ native build names them once and tunes them on the device.
 The iPad is an adaptive workspace, not a fixed enlarged phone canvas. Preserve
 selection and drafts on resizing, rotation, keyboard appearance, and sidebar
 collapse. Large text can reduce the number of dashboard columns.
+
+iPhone Duo uses the same task owners and destination identities across its
+displays. Follow the current size class, safe area, and system bar axis; do not
+choose a layout by device name or hinge angle. Native bars can become vertical.
+Keep localized action names available when their visible representation becomes
+a symbol. Preserve unfinished entry, search, review, and hidden amounts while
+opening, closing, rotating, or using another app beside Veyrandi. Standard native
+containers handle reserved camera and fold regions before custom displacement.
 
 **Design defaults for iPad:** the thresholds are prototype values until a Simulator
 check confirms them.

@@ -23,15 +23,35 @@ class SnapshotEnvironmentTests(unittest.TestCase):
         }
         self.assertEqual(select_profile(environment, self.profiles), "xcode27-ios26.5")
 
+    def test_duo_toolchain_selects_distinct_reviewed_profile(self):
+        environment = {
+            "xcode_build": "27A9275", "sdk": "27.1", "runtime": "27.0",
+            "runtime_build": "24A434",
+            "device_type": "com.apple.CoreSimulator.SimDeviceType.iPhone-17",
+            "architecture": "arm64",
+        }
+        self.assertEqual(select_profile(environment, self.profiles), "xcode27.1-ios27.0")
+
     def test_rendering_environment_changes_fail_instead_of_falling_back(self):
-        for field, changed in {
-            "xcode_build": "unknown", "sdk": "27.1", "runtime": "26.6",
-            "runtime_build": "different", "device_type": "iPad", "architecture": "x86_64",
-        }.items():
-            with self.subTest(field=field):
-                environment = dict(self.profiles["xcode27-ios26.5"], **{field: changed})
-                with self.assertRaisesRegex(ValueError, "Unsupported snapshot environment"):
-                    select_profile(environment, self.profiles)
+        for profile in self.profiles.values():
+            for field, changed in {
+                "xcode_build": "unknown", "sdk": "99.0", "runtime": "99.0",
+                "runtime_build": "different", "device_type": "iPad", "architecture": "x86_64",
+            }.items():
+                with self.subTest(profile=profile, field=field):
+                    environment = dict(profile, **{field: changed})
+                    with self.assertRaisesRegex(ValueError, "Unsupported snapshot environment"):
+                        select_profile(environment, self.profiles)
+
+    def test_duo_runtime_cannot_replace_reference_phone_profile(self):
+        environment = {
+            "xcode_build": "27A9275", "sdk": "27.1", "runtime": "27.1",
+            "runtime_build": "24A94425",
+            "device_type": "com.apple.CoreSimulator.SimDeviceType.iPhone-Duo",
+            "architecture": "arm64",
+        }
+        with self.assertRaisesRegex(ValueError, "Unsupported snapshot environment"):
+            select_profile(environment, self.profiles)
 
     def test_retired_toolchain_is_rejected(self):
         environment = {

@@ -215,8 +215,8 @@ class MetadataInspectionTests(unittest.TestCase):
         module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
         commit = "a" * 40
         expected = {("git", "rev-parse", "HEAD"): commit,
-                    ("xcrun", "xcodebuild", "-version"): "Xcode 27.0\nBuild version 27A266a",
-                    ("xcrun", "--sdk", "iphonesimulator", "--show-sdk-version"): "27.0",
+                    ("xcrun", "xcodebuild", "-version"): "Xcode 27.1\nBuild version 27A9275",
+                    ("xcrun", "--sdk", "iphonesimulator", "--show-sdk-version"): "27.1",
                     ("sysctl", "-n", "kern.bootsessionuuid"): "synthetic-boot-identity"}
         def metadata(command, **kwargs):
             self.assertIn(tuple(command), expected, "Metadata must not invoke PATH xcodebuild/build-gate.")
@@ -226,11 +226,35 @@ class MetadataInspectionTests(unittest.TestCase):
              patch.object(module.platform, "machine", return_value="arm64"), \
              patch.object(module.subprocess, "check_output", side_effect=metadata):
             identity = module.current_identity()
-        self.assertEqual(identity["sdk"]["xcode"], "27A266a")
+        self.assertEqual(identity["sdk"]["xcode"], "27A9275")
         setup = (ROOT / ".github/actions/apple-setup/action.yml").read_text()
         for line in setup.splitlines():
             if "xcodebuild" in line:
                 self.assertIn("xcrun xcodebuild -version", line)
+
+
+    def test_current_identity_rejects_prior_xcode_or_sdk_before_native_work(self):
+        spec = importlib.util.spec_from_file_location("ci_metadata_mismatch", ROOT / "tools/ci-ios.py")
+        module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+        commit = "a" * 40
+        base = {("git", "rev-parse", "HEAD"): commit,
+                ("xcrun", "xcodebuild", "-version"): "Xcode 27.1\nBuild version 27A9275",
+                ("xcrun", "--sdk", "iphonesimulator", "--show-sdk-version"): "27.1"}
+        for command, value in [
+            (("xcrun", "xcodebuild", "-version"), "Xcode 27.0\nBuild version 27A266a"),
+            (("xcrun", "--sdk", "iphonesimulator", "--show-sdk-version"), "27.0"),
+        ]:
+            with self.subTest(command=command):
+                expected = base | {command: value}
+                def metadata(arguments, **kwargs):
+                    self.assertIn(tuple(arguments), expected, "A mismatch must fail before further work.")
+                    return expected[tuple(arguments)]
+                with patch.dict(os.environ, {"GITHUB_REPOSITORY": "po4yka/veyrandi", "GITHUB_REPOSITORY_ID": "123",
+                                             "GITHUB_RUN_ID": "456", "GITHUB_RUN_ATTEMPT": "1", "GITHUB_SHA": commit}), \
+                     patch.object(module.platform, "machine", return_value="arm64"), \
+                     patch.object(module.subprocess, "check_output", side_effect=metadata):
+                    with self.assertRaisesRegex(ValueError, "required configuration"):
+                        module.current_identity()
 
 
 class ExpectedInventoryTests(unittest.TestCase):
@@ -407,7 +431,7 @@ class CacheGuardTests(unittest.TestCase):
         self.identity = {"repository": "po4yka/veyrandi", "repository_id": "123", "run_id": "456",
                          "attempt": "1", "commit": subprocess.check_output(
                              ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(), "host": "b" * 64,
-                         "sdk": {"xcode": "27A266a", "sdk": "27.0", "runtime": "24A434", "arch": "arm64"}}
+                         "sdk": {"xcode": "27A9275", "sdk": "27.1", "runtime": "24A434", "arch": "arm64"}}
 
     def command(self, action, identity=None, base=None, extra=()):
         path = self.root / "identity.json"
@@ -683,7 +707,7 @@ class ExecutionConfigurationTests(unittest.TestCase):
             }
         self.master.write_bytes(plistlib.dumps(self.configuration))
 
-    def configure(self, lane="snapshot", profile="xcode27-ios27", output=None, artifacts=None):
+    def configure(self, lane="snapshot", profile="xcode27.1-ios27.0", output=None, artifacts=None):
         arguments = ["python3", str(ROOT / "tools/ci-ios.py"), "configure-run", "--master", str(self.master),
                      "--output", str(self.output if output is None else output),
                      "--artifacts", str(self.artifacts if artifacts is None else artifacts), "--lane", lane]
@@ -703,7 +727,7 @@ class ExecutionConfigurationTests(unittest.TestCase):
                 continue
             env = target["EnvironmentVariables"]
             env.update(SNAPSHOT_ARTIFACTS=str(self.artifacts), VEYRANDI_RECORD_SNAPSHOTS="0",
-                       VEYRANDI_SNAPSHOT_PROFILE="xcode27-ios27")
+                       VEYRANDI_SNAPSHOT_PROFILE="xcode27.1-ios27.0")
             target["TestHostPath"] = str(self.products) + "/Debug-iphonesimulator/Host.app"
             target["DependentProductPaths"] = [str(self.products) + "/Debug-iphonesimulator/Rules.xctest"]
             target["TestingEnvironmentVariables"]["DYLD_FRAMEWORK_PATH"] = str(self.products) + "/Debug-iphonesimulator"
@@ -759,7 +783,7 @@ class SimulatorOwnershipTests(unittest.TestCase):
             "if a[:3]==['simctl','list','runtimes']:\n"
             " print(json.dumps({'runtimes':[{'identifier':'com.apple.CoreSimulator.SimRuntime.iOS-27-0',"
             "'version':'27.0','buildversion':os.environ.get('CI_CONTROL_BUILD','24A434'),'isAvailable':True,"
-            "'supportedDeviceTypes':[{'identifier':'com.apple.CoreSimulator.SimDeviceType.iPhone-17'}]}]}))\n"
+            "'supportedDeviceTypes':[{'identifier':os.environ.get('CI_CONTROL_DEVICE_TYPE','com.apple.CoreSimulator.SimDeviceType.iPhone-17')}]}]}))\n"
             "elif a[:3]==['simctl','list','devices']:\n"
             " state=pathlib.Path(os.environ['CI_CONTROL_DEVICE_STATE'])\n"
             " entries=[{'udid':'foreign-device','name':'Veyrandi CI foreign','state':'Booted'}]\n"
@@ -788,7 +812,7 @@ class SimulatorOwnershipTests(unittest.TestCase):
                                 CI_CONTROL_STATE=str(self.root / "appearance"))
         self.identity = {"repository": "po4yka/veyrandi", "repository_id": "123", "run_id": "456",
                          "attempt": "1", "commit": "a" * 40, "host": "b" * 64,
-                         "sdk": {"xcode": "27A266a", "sdk": "27.0", "runtime": "24A434", "arch": "arm64"}}
+                         "sdk": {"xcode": "27A9275", "sdk": "27.1", "runtime": "24A434", "arch": "arm64"}}
         spec = importlib.util.spec_from_file_location("controlled_ci_ios", ROOT / "tools/ci-ios.py")
         self.module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(self.module)
@@ -899,6 +923,15 @@ class SimulatorOwnershipTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "runtime"):
                 with self.module.OwnedSimulator(self.identity, self.root / "output", "ui-0"):
                     self.fail("Unavailable runtime must not execute work")
+        self.assertFalse(any(entry[:2] == ["simctl", "create"] for entry in self.recorded()))
+
+    def test_duo_only_runtime_cannot_replace_reference_device(self):
+        with patch.dict(os.environ, self.environment | {
+            "CI_CONTROL_DEVICE_TYPE": "com.apple.CoreSimulator.SimDeviceType.iPhone-Duo",
+        }):
+            with self.assertRaisesRegex(ValueError, "Required device type"):
+                with self.module.OwnedSimulator(self.identity, self.root / "output", "ui-0"):
+                    self.fail("A Duo-only runtime must not execute reference-phone work")
         self.assertFalse(any(entry[:2] == ["simctl", "create"] for entry in self.recorded()))
 
     def test_ownership_save_and_lease_errors_still_remove_only_the_freshly_created_device(self):

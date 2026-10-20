@@ -425,13 +425,13 @@ def current_identity():
     xcode = subprocess.check_output(["xcrun", "xcodebuild", "-version"], text=True, timeout=30).strip().splitlines()
     sdk = subprocess.check_output(["xcrun", "--sdk", "iphonesimulator", "--show-sdk-version"],
                                   text=True, timeout=30).strip()
-    if head != identity["commit"] or not xcode or xcode[-1] != "Build version 27A266a" or sdk != "27.0" or platform.machine() != "arm64":
+    if head != identity["commit"] or not xcode or xcode[-1] != "Build version 27A9275" or sdk != "27.1" or platform.machine() != "arm64":
         raise ValueError("CI source, architecture, Xcode or SDK does not match the required configuration.")
     boot_id = subprocess.check_output(["sysctl", "-n", "kern.bootsessionuuid"], text=True, timeout=30).strip()
     if not boot_id:
         raise ValueError("The private runner host identity is unavailable.")
     identity["host"] = hashlib.sha256((platform.node() + "\0" + boot_id).encode()).hexdigest()
-    identity["sdk"] = {"xcode": "27A266a", "sdk": sdk, "runtime": "24A434", "arch": platform.machine()}
+    identity["sdk"] = {"xcode": "27A9275", "sdk": sdk, "runtime": "24A434", "arch": platform.machine()}
     validate_identity(identity)
     return identity
 
@@ -913,7 +913,7 @@ class OwnedSimulator:
                    and item.get("isAvailable") and item.get("buildversion") == "24A434"
                    and item.get("version") == "27.0"]
         if len(matches) != 1:
-            raise ValueError("Required exact iOS27 runtime is unavailable.")
+            raise ValueError("Required exact iOS27.0 reference runtime is unavailable.")
         device_type = IPAD_TYPE if self.lane == "ipad" else PHONE_TYPE
         if device_type not in {item["identifier"] for item in matches[0]["supportedDeviceTypes"]}:
             raise ValueError("Required device type is unavailable on the exact runtime.")

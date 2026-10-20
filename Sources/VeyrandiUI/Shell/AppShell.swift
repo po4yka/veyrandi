@@ -2,8 +2,8 @@
     public import SwiftUI
     import VeyrandiCore
 
-    /// The native app shell. One `TabView` hosts the five root destinations: a tab bar on iPhone and a sidebar on
-    /// iPad. The shell never swaps the container when the size class changes. The shell state holds one open modal
+    /// The native app shell. One `TabView` hosts the five root destinations with width-based navigation.
+    /// The shell never swaps the container when the size class changes. The shell state holds one open modal
     /// route: Add uses a full-screen cover and Settings uses a sheet. The environment values and tint
     /// (`shellEnvironment(_:)`) sit above both presenters. The Hide amounts flag reaches every destination and modal
     /// as `\.amountsHidden`. One scene-local privacy window covers the container and native presentations.
@@ -11,6 +11,7 @@
     public struct AppShell: View {
         private let state: ShellState
         private let ledger: NativeLedgerSession
+        @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
         public init(state: ShellState, ledger: NativeLedgerSession) {
             self.state = state
@@ -57,20 +58,22 @@
 
         private var tabs: some View {
             @Bindable var state = state
-            return TabView(selection: $state.selection) {
-                ForEach(RootDestination.allCases, id: \.self) { destination in
-                    Tab(value: destination) {
-                        DestinationStack(destination: destination)
-                    } label: {
-                        Label {
-                            Text.shell(LocalizedStringKey(destination.titleKey))
-                        } icon: {
-                            Image(systemName: destination.symbolName)
+            return adaptivePlacement(
+                TabView(selection: $state.selection) {
+                    ForEach(RootDestination.allCases, id: \.self) { destination in
+                        Tab(value: destination) {
+                            DestinationStack(destination: destination)
+                        } label: {
+                            Label {
+                                Text.shell(LocalizedStringKey(destination.titleKey))
+                            } icon: {
+                                Image(systemName: destination.symbolName)
+                            }
                         }
+                        .accessibilityIdentifier(destination.accessibilityIdentifier)
                     }
-                    .accessibilityIdentifier(destination.accessibilityIdentifier)
                 }
-            }
+            )
             .tabViewStyle(.sidebarAdaptable)
             .defaultAdaptableTabBarPlacement(.automatic)
             .tabViewSidebarHeader {
@@ -86,6 +89,15 @@
                 SheetScaffold {
                     SettingsSheet()
                 }
+            }
+        }
+
+        @ViewBuilder
+        private func adaptivePlacement(_ content: some View) -> some View {
+            if #available(iOS 27.0, *) {
+                content.defaultTabBarPlacement(horizontalSizeClass == .regular ? .sidebar : .tabBar)
+            } else {
+                content
             }
         }
 
