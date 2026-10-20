@@ -16,7 +16,7 @@ class SnapshotEnvironmentTests(unittest.TestCase):
 
     def test_known_environment_selects_its_own_baselines(self):
         environment = {
-            "xcode_build": "27A266a", "sdk": "27.0", "runtime": "26.5",
+            "xcode_build": "27A9275", "sdk": "27.1", "runtime": "26.5",
             "runtime_build": "23F77",
             "device_type": "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro",
             "architecture": "arm64",
@@ -25,7 +25,7 @@ class SnapshotEnvironmentTests(unittest.TestCase):
 
     def test_rendering_environment_changes_fail_instead_of_falling_back(self):
         for field, changed in {
-            "xcode_build": "unknown", "sdk": "27.1", "runtime": "26.6",
+            "xcode_build": "unknown", "sdk": "27.0", "runtime": "26.6",
             "runtime_build": "different", "device_type": "iPad", "architecture": "x86_64",
         }.items():
             with self.subTest(field=field):
@@ -34,14 +34,16 @@ class SnapshotEnvironmentTests(unittest.TestCase):
                     select_profile(environment, self.profiles)
 
     def test_retired_toolchain_is_rejected(self):
-        environment = {
-            "xcode_build": "17F113", "sdk": "26.5", "runtime": "26.5",
-            "runtime_build": "23F77",
-            "device_type": "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro",
-            "architecture": "arm64",
-        }
-        with self.assertRaisesRegex(ValueError, "Unsupported snapshot environment"):
-            select_profile(environment, self.profiles)
+        for build, sdk in (("17F113", "26.5"), ("27A266a", "27.0")):
+            with self.subTest(build=build, sdk=sdk):
+                environment = {
+                    "xcode_build": build, "sdk": sdk, "runtime": "26.5",
+                    "runtime_build": "23F77",
+                    "device_type": "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro",
+                    "architecture": "arm64",
+                }
+                with self.assertRaisesRegex(ValueError, "Unsupported snapshot environment"):
+                    select_profile(environment, self.profiles)
 
     def test_missing_references_fail_before_xcode(self):
         with tempfile.TemporaryDirectory() as directory:

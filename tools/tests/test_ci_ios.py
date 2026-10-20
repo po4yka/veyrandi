@@ -215,8 +215,8 @@ class MetadataInspectionTests(unittest.TestCase):
         module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
         commit = "a" * 40
         expected = {("git", "rev-parse", "HEAD"): commit,
-                    ("xcrun", "xcodebuild", "-version"): "Xcode 27.0\nBuild version 27A266a",
-                    ("xcrun", "--sdk", "iphonesimulator", "--show-sdk-version"): "27.0",
+                    ("xcrun", "xcodebuild", "-version"): "Xcode 27.1\nBuild version 27A9275",
+                    ("xcrun", "--sdk", "iphonesimulator", "--show-sdk-version"): "27.1",
                     ("sysctl", "-n", "kern.bootsessionuuid"): "synthetic-boot-identity"}
         def metadata(command, **kwargs):
             self.assertIn(tuple(command), expected, "Metadata must not invoke PATH xcodebuild/build-gate.")
@@ -226,11 +226,33 @@ class MetadataInspectionTests(unittest.TestCase):
              patch.object(module.platform, "machine", return_value="arm64"), \
              patch.object(module.subprocess, "check_output", side_effect=metadata):
             identity = module.current_identity()
-        self.assertEqual(identity["sdk"]["xcode"], "27A266a")
+        self.assertEqual(identity["sdk"]["xcode"], "27A9275")
+        self.assertEqual(identity["sdk"]["sdk"], "27.1")
+        self.assertEqual(identity["sdk"]["runtime"], "24A434")
         setup = (ROOT / ".github/actions/apple-setup/action.yml").read_text()
+        self.assertIn("Build version 27A9275", setup)
+        self.assertIn('--show-sdk-version)\" = \"27.1\"', setup)
         for line in setup.splitlines():
             if "xcodebuild" in line:
                 self.assertIn("xcrun xcodebuild -version", line)
+
+
+    def test_identity_rejects_retired_compiler_or_sdk_without_fallback(self):
+        spec = importlib.util.spec_from_file_location("ci_metadata_retired", ROOT / "tools/ci-ios.py")
+        module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+        commit = "a" * 40
+        for xcode, sdk in (("27A266a", "27.1"), ("27A9275", "27.0")):
+            with self.subTest(xcode=xcode, sdk=sdk):
+                outputs = {("git", "rev-parse", "HEAD"): commit,
+                           ("xcrun", "xcodebuild", "-version"): "Xcode 27\nBuild version " + xcode,
+                           ("xcrun", "--sdk", "iphonesimulator", "--show-sdk-version"): sdk,
+                           ("sysctl", "-n", "kern.bootsessionuuid"): "synthetic-boot-identity"}
+                with patch.dict(os.environ, {"GITHUB_REPOSITORY": "po4yka/veyrandi", "GITHUB_REPOSITORY_ID": "123",
+                                             "GITHUB_RUN_ID": "456", "GITHUB_RUN_ATTEMPT": "1", "GITHUB_SHA": commit}), \
+                     patch.object(module.platform, "machine", return_value="arm64"), \
+                     patch.object(module.subprocess, "check_output", side_effect=lambda command, **_: outputs[tuple(command)]):
+                    with self.assertRaisesRegex(ValueError, "required configuration"):
+                        module.current_identity()
 
 
 class ExpectedInventoryTests(unittest.TestCase):
@@ -407,7 +429,7 @@ class CacheGuardTests(unittest.TestCase):
         self.identity = {"repository": "po4yka/veyrandi", "repository_id": "123", "run_id": "456",
                          "attempt": "1", "commit": subprocess.check_output(
                              ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(), "host": "b" * 64,
-                         "sdk": {"xcode": "27A266a", "sdk": "27.0", "runtime": "24A434", "arch": "arm64"}}
+                         "sdk": {"xcode": "27A9275", "sdk": "27.1", "runtime": "24A434", "arch": "arm64"}}
 
     def command(self, action, identity=None, base=None, extra=()):
         path = self.root / "identity.json"
@@ -788,7 +810,7 @@ class SimulatorOwnershipTests(unittest.TestCase):
                                 CI_CONTROL_STATE=str(self.root / "appearance"))
         self.identity = {"repository": "po4yka/veyrandi", "repository_id": "123", "run_id": "456",
                          "attempt": "1", "commit": "a" * 40, "host": "b" * 64,
-                         "sdk": {"xcode": "27A266a", "sdk": "27.0", "runtime": "24A434", "arch": "arm64"}}
+                         "sdk": {"xcode": "27A9275", "sdk": "27.1", "runtime": "24A434", "arch": "arm64"}}
         spec = importlib.util.spec_from_file_location("controlled_ci_ios", ROOT / "tools/ci-ios.py")
         self.module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(self.module)

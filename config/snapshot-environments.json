@@ -1,15 +1,15 @@
 {
   "xcode27-ios26.5": {
-    "xcode_build": "27A266a",
-    "sdk": "27.0",
+    "xcode_build": "27A9275",
+    "sdk": "27.1",
     "runtime": "26.5",
     "runtime_build": "23F77",
     "device_type": "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro",
     "architecture": "arm64"
   },
   "xcode27-ios27": {
-    "xcode_build": "27A266a",
-    "sdk": "27.0",
+    "xcode_build": "27A9275",
+    "sdk": "27.1",
     "runtime": "27.0",
     "runtime_build": "24A434",
     "device_type": "com.apple.CoreSimulator.SimDeviceType.iPhone-17",

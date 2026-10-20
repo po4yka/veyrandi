@@ -242,14 +242,16 @@ comparison. Each baseline profile binds all of these values:
 | Profile component | Local iOS 26.5 runtime | Local and hosted current runtime |
 | --- | --- | --- |
 | Profile name | `xcode27-ios26.5` | `xcode27-ios27` |
-| Xcode build | `27A266a` | `27A266a` |
-| iOS Simulator SDK | `27.0` | `27.0` |
+| Xcode build | `27A9275` | `27A9275` |
+| iOS Simulator SDK | `27.1` | `27.1` |
 | Simulator runtime | iOS `26.5` / `23F77` | iOS `27.0` / `24A434` |
 | Device type | iPhone 17 Pro | iPhone 17 |
 | Host architecture | ARM64 | ARM64 |
 
-Both profiles use Xcode 27. Earlier toolchain profiles are retired. The graph
-retains locked CustomDump 1.7.0 and XCTestDynamicOverlay 1.11.0. These test helper
+Both profiles use Xcode 27.1. The compiler/SDK upgrade retains every reference
+image and profile key; it does not establish matching renders. Run normal
+comparison without recording. Any changed pixels remain a failure for review.
+Earlier toolchain profiles are retired. The graph retains locked CustomDump 1.7.0 and XCTestDynamicOverlay 1.11.0. These test helper
 packages and InlineSnapshotTesting are not linked into the app or image test target.
 
 Use `SnapshotTests/Baselines/<profile>/` for each profile. An unsupported toolchain,

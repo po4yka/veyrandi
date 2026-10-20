@@ -33,7 +33,7 @@ Financial UI, persistence, durable commands and sync remain Planned.
 
 ## Start
 
-Use macOS with Xcode 27.0 (27A266a), its bundled Swift compiler, and an iOS 27 Simulator.
+Use macOS with Xcode 27.1 (27A9275), its bundled Swift compiler, and an iOS 27 Simulator.
 OpenSpec needs the Node 24.22.0 runtime pinned in `.mise.toml`.
 The initial app setup was checked with Xcode 27.0 and Swift 6.4. Select a compatible
 Xcode with `xcode-select` before using the tools. Install the versions of XcodeGen
