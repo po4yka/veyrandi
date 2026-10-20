@@ -198,7 +198,9 @@ extension XCUIApplication {
     /// Native iOS 27.1 sidebar buttons can expose their system title without an identifier.
     func shellSidebarToggle() -> XCUIElement {
         buttons.matching(
-            NSPredicate(format: "identifier ==[c] %@ OR label ==[c] %@", "ToggleSidebar", "Toggle sidebar")
+            NSPredicate(
+                format: "identifier ==[c] %@ OR label ==[c] %@ OR label ==[c] %@",
+                "ToggleSidebar", "Toggle sidebar", "Включить или выключить боковое меню")
         ).firstMatch
     }
 }
