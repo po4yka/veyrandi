@@ -29,7 +29,13 @@ if device is None or not device.get("isAvailable") or ".iPad-" not in device.get
 PY
 fi
 python3 tools/verify-project.py
-mkdir -p .local-output
+output_root="${VEYRANDI_TEST_OUTPUT_ROOT:-$PWD/.local-output}"
+mkdir -p "$output_root"
+output_root="$(cd "$output_root" && pwd)"
+if [ ! -w "$output_root" ]; then
+    echo "The native test artifact root is not writable: $output_root" >&2
+    exit 1
+fi
 selection=(-parallel-testing-enabled NO)
 case "$lane" in
     unit) selection+=(-only-testing:VeyrandiCoreTests -only-testing:VeyrandiMotionTests -only-testing:VeyrandiTypographyTests -only-testing:VeyrandiCardTests -only-testing:VeyrandiShellTests -only-testing:VeyrandiApplicationTests -only-testing:VeyrandiIntegrationsTests -only-testing:VeyrandiPersistenceTests) ;;
@@ -56,17 +62,19 @@ export TZ=UTC
 derived_data="${VEYRANDI_DERIVED_DATA:-.local-output/DerivedData}"
 # Xcode requires a new result path for each run. Preserve previous results.
 run_id="$(date -u +%Y%m%dT%H%M%SZ)-$$"
-result_path=".local-output/tests-$lane-$run_id.xcresult"
-export SNAPSHOT_ARTIFACTS="$PWD/.local-output/snapshot-diffs-$run_id"
+result_path="$output_root/tests-$lane-$run_id.xcresult"
+log_path="$output_root/tests-$lane-$run_id.log"
+export SNAPSHOT_ARTIFACTS="$output_root/snapshot-diffs-$run_id"
 test_status=0
+echo "iOS $lane command log: $log_path"
 xcodebuild -jobs 4 -project Veyrandi.xcodeproj -scheme Veyrandi \
     -configuration Debug -destination "platform=iOS Simulator,id=$VEYRANDI_SIMULATOR_ID" \
     -disableAutomaticPackageResolution -onlyUsePackageVersionsFromResolvedFile \
     -derivedDataPath "$derived_data" \
     -resultBundlePath "$result_path" CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= \
     "${selection[@]}" \
-    test > .local-output/test-ios.log 2>&1 || test_status=$?
-if [ "$test_status" -ne 0 ]; then tail -100 .local-output/test-ios.log; fi
+    test > "$log_path" 2>&1 || test_status=$?
+if [ "$test_status" -ne 0 ]; then tail -100 "$log_path"; fi
 summary_path="${result_path%.xcresult}-summary.json"
 xcrun xcresulttool get test-results summary --path "$result_path" > "$summary_path"
 verification=("$lane" "$summary_path")

@@ -317,13 +317,21 @@ final class NativeEntryTests: XCTestCase {
 
     private func createFirstAccount(_ app: XCUIApplication) async {
         XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap()
-        app.shellElement("native.setup.continue").tap()
+        let currency = app.buttons["EUR"].firstMatch
+        guard await prepareNativeSetupControl(currency, before: "native.setup.continue", in: app) else { return }
+        currency.tap()
+        let next = app.buttons["native.setup.continue"]
+        let nextReady = await waitForNativeAction(next, in: app)
+        XCTAssertTrue(nextReady, "The selected currency must enable a reachable native Continue action.")
+        guard nextReady else { return }
+        next.tap()
         let name = app.textFields["native.setup.account"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         name.tap(); name.typeText("Entry source")
         let opening = app.textFields["native.setup.opening"]
+        guard await prepareNativeSetupControl(opening, before: "native.setup.save", in: app) else { return }
         opening.tap(); opening.typeText("500")
+        XCTAssertEqual(opening.value as? String, "500")
         let save = app.buttons["native.setup.save"]
         let ready = await waitForNativeAction(save, in: app)
         XCTAssertTrue(ready)
@@ -576,6 +584,46 @@ extension NativeEntryTests {
 }
 
 extension NativeEntryTests {
+    func testRussianLargestEntryNativeBarBeforeFocusAndAfterDone() async {
+        let app = launchShell(
+            ShellLaunch.russian + ShellLaunch.largestText + ["-native-test-store", UUID().uuidString])
+        await createFirstAccount(app)
+        openShellSheet(from: "shell.toolbar.add", in: app)
+        let manual = app.shellElement("native.entry.manual")
+        XCTAssertTrue(manual.waitForExistence(timeout: shellTimeout))
+        manual.tap()
+        chooseAccount(app)
+        let amount = revealRussianTransferField("native.entry.amount", in: app)
+        func retainBarState(_ phase: String) {
+            let geometry = XCTAttachment(
+                string: "phase: \(phase); window: \(app.windows.firstMatch.frame); "
+                    + "Cancel count: \(app.buttons.matching(identifier: "native.entry.cancel").count); "
+                    + "raw Amount: \(String(describing: amount.value)); "
+                    + "navigation: \(app.navigationBars.allElementsBoundByIndex.map(\.frame)); "
+                    + "toolbars: \(app.toolbars.allElementsBoundByIndex.map(\.frame))\n" + app.debugDescription)
+            geometry.name = "Native Entry bar \(phase) AX"; geometry.lifetime = .keepAlways; add(geometry)
+            let pixels = XCTAttachment(screenshot: app.screenshot())
+            pixels.name = "Native Entry bar \(phase) pixels"; pixels.lifetime = .keepAlways; add(pixels)
+        }
+        retainBarState("before focus after reveal")
+        amount.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
+        amount.typeText("12,")
+        XCTAssertEqual(amount.value as? String, "12,")
+        retainBarState("focused raw comma")
+        let doneMatches = app.buttons.matching(identifier: "native.entry.inputDone")
+        XCTAssertEqual(doneMatches.count, 1)
+        let done = doneMatches.firstMatch
+        let ready = await waitForNativeAction(done, in: app)
+        XCTAssertTrue(ready)
+        guard ready else { return }
+        done.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertEqual(amount.value as? String, "12,")
+        retainBarState("after one Done")
+        XCTAssertTrue(app.buttons["native.entry.cancel"].waitForExistence(timeout: shellTimeout))
+    }
+
     func testRussianLargestFocusedEntryActionsAcrossRotation() async throws {
         restoreShellPortrait()
         addTeardownBlock { restoreShellPortrait() }
@@ -587,7 +635,7 @@ extension NativeEntryTests {
         XCTAssertTrue(manual.waitForExistence(timeout: shellTimeout))
         manual.tap()
         chooseAccount(app)
-        let amount = app.textFields["native.entry.amount"]
+        let amount = revealRussianTransferField("native.entry.amount", in: app)
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
         for landscape in [false, true] {
             _ = revealRussianTransferField("native.entry.amount", in: app)

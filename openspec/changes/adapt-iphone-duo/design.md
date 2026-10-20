@@ -1,5 +1,23 @@
 # Design
 
+## Native first-account fixture visibility
+
+Closed-display inspection shows that the software keyboard and the fixed Create
+account bar can obscure the opening-balance field after the account name is
+entered. The Duo acceptance drivers must expose that field with real form
+scrolling before one tap and input. Calculate the visible form viewport from
+the actual window, navigation bar, keyboard, and save control. Require full
+field containment and hittability. Bound geometry-based drags and retain the
+observed frames on failure. Do not retry taps, substitute direct model writes,
+or relax accepted-account and retained-value assertions.
+
+At the largest Russian text size, the fixed Continue action can cover the EUR
+currency row before the account form opens. Apply the same visible-control
+contract to that row, with the actual Continue control as the lower boundary.
+After one visible currency selection, wait for the real Continue action to be
+ready before one tap. Reuse the measured native arrangement helper for both
+current control types; do not keep a duplicate field-only path.
+
 ## Context
 
 The active app-shell contract requires one stable TabView and independent stacks.
@@ -77,3 +95,14 @@ compiler-backed checks. Run check.sh, analyze.sh, an unsigned Simulator build,
 affected installed-app tests, and the full supported Simulator gate for broad
 navigation acceptance. Inspect screenshots. Record exact results and toolchain
 limits in evidence.md. Commit only intended files; integrate and push as requested.
+
+The full reference run exhausted the available margin on the system volume:
+its active result bundle reached 1.8 GiB with only 2.6 GiB free and most UI cases
+still pending. Preserve the interrupted result, then restart with artifacts on
+the external volume. Add `VEYRANDI_TEST_OUTPUT_ROOT` to the supported runner,
+defaulting to the repository's `.local-output`. Put result bundles, summaries,
+test trees, snapshot differences, and a unique per-run command log under that
+root. Keep DerivedData separately controlled by `VEYRANDI_DERIVED_DATA`.
+Do not change selectors, result assertions, comparison mode, or the machine gate.
+Do not add an alias to the old shared log. Test output routing with controlled
+commands before the script change; this proves runner behavior, not native UI.

@@ -138,7 +138,7 @@ final class NativeLockTests: XCTestCase {
         }
     }
 
-    func testBackgroundLockKeepsTheUnsavedFirstAccountFields() throws {
+    func testBackgroundLockKeepsTheUnsavedFirstAccountFields() async throws {
         let app = launchLock(result: "authenticated", enabled: true)
         unlock(app)
         beginAccount(app)
@@ -146,8 +146,10 @@ final class NativeLockTests: XCTestCase {
         let amount = app.shellElement("native.setup.opening")
         name.tap()
         name.typeText("Unsaved reserve")
+        guard await prepareNativeSetupControl(amount, before: "native.setup.save", in: app) else { return }
         amount.tap()
         amount.typeText("123.45")
+        XCTAssertEqual(amount.value as? String, "123.45")
         XCUIDevice.shared.press(.home)
         app.activate()
         XCTAssertTrue(app.shellElement("native.lock.title").waitForExistence(timeout: shellTimeout))
@@ -244,8 +246,10 @@ final class NativeLockTests: XCTestCase {
         name.tap()
         name.typeText("Safe account")
         let amount = app.shellElement("native.setup.opening")
+        guard await prepareNativeSetupControl(amount, before: "native.setup.save", in: app) else { return }
         amount.tap()
         amount.typeText("1000")
+        XCTAssertEqual(amount.value as? String, "1000")
         let save = app.shellElement("native.setup.save")
         if !save.isHittable { app.swipeUp() }
         let ready = await waitForNativeAction(save, in: app)

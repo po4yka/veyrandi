@@ -144,6 +144,15 @@ directory; the default is `.local-output/DerivedData`. CI preparation uses fresh
 analysis data for one incremental signed build. Native children then reuse its
 immutable signed products with `test-without-building`; the local script is unchanged.
 
+`VEYRANDI_TEST_OUTPUT_ROOT` selects the local test artifact directory. It defaults
+to `.local-output` in the repository. Result bundles, summaries, test trees,
+snapshot differences, and unique per-run command logs stay under this directory.
+The runner prints the log path before native execution. Set this variable to a
+directory on a volume with enough free space for a full run. Paths with spaces
+are supported. This setting does not change DerivedData, the selected tests, or
+strict result acceptance. Concurrent runs still need distinct DerivedData and
+dedicated Simulators.
+
 ```sh
 ./tools/test-ios.sh unit
 ./tools/test-ios.sh ui

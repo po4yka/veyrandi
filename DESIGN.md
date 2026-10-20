@@ -1576,6 +1576,8 @@ Keep localized action names available when their visible representation becomes
 a symbol. Preserve unfinished entry, search, review, and hidden amounts while
 opening, closing, rotating, or using another app beside Veyrandi. Standard native
 containers handle reserved camera and fold regions before custom displacement.
+Active Transactions search at regular width uses a native inline title. This
+keeps the title clear of the sidebar control at accessibility text sizes.
 
 **Design defaults for iPad:** the thresholds are prototype values until a Simulator
 check confirms them.

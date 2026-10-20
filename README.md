@@ -134,7 +134,8 @@ Codex reads the same hooks, agents, command rules, and Xcode MCP bridge from
 `ipad`, `e2e`, or `snapshot` for focused validation of bounded changes. The `ipad`
 lane runs ten adaptive, rendered-text/ink, and Portrait-cleanup cases on a dedicated iPad Simulator. Normal screenshot
 tests use exact comparison and never record references. `./tools/record-snapshots.sh` creates candidates for
-manual review. See [testing commands and baseline review](docs/testing.md) and
+manual review. Set `VEYRANDI_TEST_OUTPUT_ROOT` to put test artifacts and unique
+run logs on a volume with enough free space. See [testing commands and baseline review](docs/testing.md) and
 [framework research](docs/testing-research.md).
 
 The [real on-device analysis capability lane](docs/testing.md#real-on-device-analysis-capability-lane)

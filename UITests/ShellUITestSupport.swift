@@ -15,6 +15,93 @@ enum ShellLaunch {
 
 @MainActor
 extension XCTestCase {
+    /// A native setup control must fit clear of navigation, the keyboard, and the fixed action before one tap.
+    func prepareNativeSetupControl(
+        _ control: XCUIElement, before actionIdentifier: String, in app: XCUIApplication
+    ) async -> Bool {
+        let keyboardPlacement = NSPredicate { _, _ in
+            MainActor.assumeIsolated {
+                let keyboard = app.keyboards.firstMatch
+                let action = app.buttons[actionIdentifier]
+                let window = app.windows.firstMatch.frame
+                guard action.exists, !action.frame.isEmpty, window.contains(action.frame) else { return false }
+                guard keyboard.exists else { return true }
+                let frame = keyboard.frame
+                return !frame.isEmpty && window.contains(frame) && action.frame.maxY <= frame.minY
+            }
+        }
+        let keyboardExpectation = XCTNSPredicateExpectation(predicate: keyboardPlacement, object: nil)
+        let placement = await XCTWaiter.fulfillment(of: [keyboardExpectation], timeout: shellTimeout)
+        var movements: [String] = []
+        if placement == .completed {
+            for movement in 0...8 {
+                guard let viewport = nativeSetupViewport(before: actionIdentifier, in: app) else { break }
+                let before = control.exists ? control.frame : nil
+                if let before, viewport.contains(before), control.isHittable { break }
+                guard movement < 8 else { break }
+                var displacement = -viewport.height * 0.5
+                if let before {
+                    guard !before.isEmpty, !before.isNull, !before.isInfinite,
+                        before.minX >= viewport.minX, before.maxX <= viewport.maxX,
+                        before.height <= viewport.height, !viewport.contains(before)
+                    else { break }
+                    displacement = viewport.midY - before.midY
+                }
+                // Gesture endpoints need clear space, not a full control target at each end.
+                let margin = min(44, viewport.height * 0.1)
+                let distance = min(abs(displacement), viewport.height - 2 * margin)
+                guard distance > 0 else { break }
+                let window = app.windows.firstMatch
+                let startY = displacement > 0 ? viewport.minY + margin : viewport.maxY - margin
+                let start = window.coordinate(withNormalizedOffset: .zero).withOffset(
+                    CGVector(dx: viewport.midX - window.frame.minX, dy: startY - window.frame.minY))
+                start.press(
+                    forDuration: 0.05,
+                    thenDragTo: start.withOffset(CGVector(dx: 0, dy: displacement > 0 ? distance : -distance)),
+                    withVelocity: .slow, thenHoldForDuration: 0.1)
+                movements.append(
+                    "movement: \(movement + 1); viewport: \(viewport); before: \(String(describing: before)); "
+                        + "travel: \(displacement > 0 ? distance : -distance); "
+                        + "after: \(control.exists ? String(describing: control.frame) : "absent")")
+            }
+        }
+        let viewport = nativeSetupViewport(before: actionIdentifier, in: app)
+        let keyboard = app.keyboards.firstMatch
+        let action = app.buttons[actionIdentifier]
+        let ready =
+            placement == .completed && control.exists && !control.frame.isEmpty
+            && viewport?.contains(control.frame) == true && control.isHittable
+        let geometry = XCTAttachment(
+            string:
+                "placement: \(placement); control: \(control.exists ? String(describing: control.frame) : "absent"); "
+                + "viewport: \(String(describing: viewport)); window: \(app.windows.firstMatch.frame); "
+                + "action: \(action.exists ? String(describing: action.frame) : "absent"); "
+                + "keyboard: \(keyboard.exists ? String(describing: keyboard.frame) : "absent"); "
+                + "movements: \(movements.count)/8\n" + movements.joined(separator: "\n") + "\n" + app.debugDescription)
+        geometry.name = "Native setup control visibility"; geometry.lifetime = .keepAlways; add(geometry)
+        let capture = XCTAttachment(screenshot: app.screenshot())
+        capture.name = "Native setup control before one tap"; capture.lifetime = .keepAlways; add(capture)
+        XCTAssertTrue(
+            ready, "The complete setup control must be visible and hittable clear of the native bars and keyboard.")
+        return ready
+    }
+
+    private func nativeSetupViewport(before actionIdentifier: String, in app: XCUIApplication) -> CGRect? {
+        let forms = app.collectionViews
+        let form = forms.firstMatch
+        let navigation = app.navigationBars.firstMatch
+        let action = app.buttons[actionIdentifier]
+        guard forms.count == 1, form.exists, navigation.exists, action.exists else { return nil }
+        let content = form.frame.intersection(app.windows.firstMatch.frame)
+        guard !content.isEmpty, !content.isNull, !content.isInfinite else { return nil }
+        let top = max(content.minY, navigation.frame.maxY)
+        var bottom = min(content.maxY, action.frame.minY)
+        let keyboard = app.keyboards.firstMatch
+        if keyboard.exists, content.intersects(keyboard.frame) { bottom = min(bottom, keyboard.frame.minY) }
+        guard bottom > top else { return nil }
+        return CGRect(x: content.minX, y: top, width: content.width, height: bottom - top)
+    }
+
     /// Keyboard reflow must update the native action's activation frame before the one standard tap.
     func waitForNativeAction(_ action: XCUIElement, in app: XCUIApplication) async -> Bool {
         let observation = NativeActionReadinessObservation()
@@ -262,8 +349,14 @@ extension XCTestCase {
     func launchAcceptedShell(_ arguments: [String]) async -> XCUIApplication {
         let app = launchShell(arguments + ["-native-test-store", UUID().uuidString])
         XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap()
-        app.shellElement("native.setup.continue").tap()
+        let currency = app.buttons["EUR"].firstMatch
+        guard await prepareNativeSetupControl(currency, before: "native.setup.continue", in: app) else { return app }
+        currency.tap()
+        let next = app.buttons["native.setup.continue"]
+        let nextReady = await waitForNativeAction(next, in: app)
+        XCTAssertTrue(nextReady)
+        guard nextReady else { return app }
+        next.tap()
 
         let account = app.textFields["native.setup.account"]
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
@@ -271,8 +364,10 @@ extension XCTestCase {
         account.typeText("Shell fixture account")
         let opening = app.textFields["native.setup.opening"]
         XCTAssertTrue(opening.waitForExistence(timeout: shellTimeout))
+        guard await prepareNativeSetupControl(opening, before: "native.setup.save", in: app) else { return app }
         opening.tap()
         opening.typeText("0")
+        XCTAssertEqual(opening.value as? String, "0")
 
         let save = app.buttons["native.setup.save"]
         let ready = await waitForNativeAction(save, in: app)

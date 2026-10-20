@@ -14,6 +14,8 @@ label also prevents the system from selecting a vertical representation.
 - Preserve the iOS 26 deployment floor and the current single-scene model.
 - Build and validate native Duo presentation with pinned Xcode 27.1 and a separate reviewed SDK 27.1 screenshot profile.
 - Add Duo-specific acceptance with Xcode 27.1 when that toolchain is available. Record unavailable checks explicitly.
+- Allow native validation artifacts on a selected output volume, with isolated run logs, so the full Duo regression gate can complete without filling the system disk.
+- Expose first-account currency and input controls within the actual native viewport before test-driver taps when outer-display bars or the keyboard obscure them.
 
 ## Capabilities
 
