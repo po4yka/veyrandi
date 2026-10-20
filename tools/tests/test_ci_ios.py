@@ -227,7 +227,11 @@ class MetadataInspectionTests(unittest.TestCase):
              patch.object(module.subprocess, "check_output", side_effect=metadata):
             identity = module.current_identity()
         self.assertEqual(identity["sdk"]["xcode"], "27A9275")
+        self.assertEqual(identity["sdk"]["sdk"], "27.1")
+        self.assertEqual(identity["sdk"]["runtime"], "24A434")
         setup = (ROOT / ".github/actions/apple-setup/action.yml").read_text()
+        self.assertIn("Build version 27A9275", setup)
+        self.assertIn('--show-sdk-version)\" = \"27.1\"', setup)
         for line in setup.splitlines():
             if "xcodebuild" in line:
                 self.assertIn("xcrun xcodebuild -version", line)
