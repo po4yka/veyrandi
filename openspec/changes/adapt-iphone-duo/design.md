@@ -56,7 +56,11 @@ The Duo manual audit found that active search at regular width and the largest
 text size can place the forced large Transactions title behind the native
 sidebar toggle. Use the native inline title while this regular-width search is
 active. Keep large titles in other states; do not add fixed offsets or hide the
-sidebar control. Verify title and control geometry in the installed app.
+sidebar control. Verify title and control geometry in the installed app,
+including the collapsed title after scrolling with an active query. The official
+[inline title reference](https://developer.apple.com/documentation/swiftui/toolbartitledisplaymode/inline)
+defines the smaller native title in the middle of the toolbar; no custom header
+geometry is needed.
 
 ## Validation
 

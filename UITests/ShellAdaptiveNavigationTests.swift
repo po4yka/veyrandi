@@ -20,9 +20,29 @@ final class ShellAdaptiveNavigationTests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
         dismissKeyboardTip(in: app)
+        field.typeText("retained query")
+        XCTAssertEqual(field.value as? String, "retained query")
+        let results = app.shellElement("native.transactions.results")
+        XCTAssertTrue(results.waitForExistence(timeout: shellTimeout))
+        let window = app.windows.firstMatch
+        let content = results.frame.intersection(window.frame)
+        let top = max(content.minY, app.navigationBars["Transactions"].frame.maxY)
+        let bottom = min(content.maxY, app.keyboards.firstMatch.frame.minY)
+        let viewport = CGRect(x: content.minX, y: top, width: content.width, height: bottom - top)
+        XCTAssertGreaterThan(viewport.width, 0)
+        XCTAssertGreaterThan(viewport.height, 0)
+        let origin = window.coordinate(withNormalizedOffset: .zero)
+        let start = origin.withOffset(
+            CGVector(
+                dx: viewport.midX - window.frame.minX, dy: viewport.minY + viewport.height * 0.75 - window.frame.minY))
+        let end = origin.withOffset(
+            CGVector(
+                dx: viewport.midX - window.frame.minX, dy: viewport.minY + viewport.height * 0.25 - window.frame.minY))
+        start.press(forDuration: 0.1, thenDragTo: end)
+        XCTAssertEqual(field.value as? String, "retained query")
         let title = app.navigationBars.staticTexts["Transactions"].firstMatch
         XCTAssertTrue(title.waitForExistence(timeout: shellTimeout))
-        let sidebar = app.buttons.matching(NSPredicate(format: "identifier ==[c] %@", "ToggleSidebar")).firstMatch
+        let sidebar = app.shellSidebarToggle()
         let geometry = XCTAttachment(
             string: "window: \(app.windows.firstMatch.frame); title: \(title.frame); "
                 + "sidebar: \(sidebar.exists ? String(describing: sidebar.frame) : "absent")\n"
@@ -38,14 +58,16 @@ final class ShellAdaptiveNavigationTests: XCTestCase {
         XCTAssertGreaterThan(title.frame.height, 0)
         XCTAssertTrue(
             app.windows.firstMatch.frame.contains(title.frame), "The complete search title must fit the window.")
+        if !app.tabBars.firstMatch.exists {
+            XCTAssertTrue(
+                sidebar.waitForExistence(timeout: shellTimeout), "The native sidebar control must be identifiable.")
+        }
         if sidebar.exists {
             XCTAssertGreaterThan(sidebar.frame.width, 0)
             XCTAssertGreaterThan(sidebar.frame.height, 0)
             XCTAssertFalse(
                 title.frame.intersects(sidebar.frame), "The search title must clear the native sidebar control.")
         }
-        field.typeText("retained query")
-        XCTAssertEqual(field.value as? String, "retained query")
         let close = app.buttons.matching(NSPredicate(format: "label ==[c] %@", "Close"))
         XCTAssertTrue(close.firstMatch.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(close.count, 1)
@@ -105,8 +127,7 @@ final class ShellAdaptiveNavigationTests: XCTestCase {
                 // the app window traits from the separate XCTest runner scene.
                 let model = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"]
                 if landscape && model == "iPhone19,3" {
-                    let toggle = app.buttons.matching(NSPredicate(format: "identifier ==[c] %@", "ToggleSidebar"))
-                        .firstMatch
+                    let toggle = app.shellSidebarToggle()
                     let overview = app.cells.matching(NSPredicate(format: "label == %@", "Overview")).firstMatch
                     if !overview.isHittable {
                         XCTAssertTrue(

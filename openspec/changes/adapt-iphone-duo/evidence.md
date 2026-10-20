@@ -129,3 +129,52 @@ The queued full reference run was cancelled before compilation because of this
 new defect; it is not acceptance evidence.
 Initial `simctl io screenshot` captures selected inactive display 1 and were
 black on the open device. Open-device captures require `--display=3`.
+
+## Largest-search regression preparation
+
+`duo-title-red.xcresult` failed during first-account keyboard input at the
+largest system text setting. It did not reach the title boundary. System text
+size was restored to the normal value 3 on this dedicated device. The test now
+creates the real first account normally, then restarts the same store with the
+existing largest-text launch option.
+
+`duo-title-red-2.xcresult` then passed setup but failed native root selection.
+Its actual hierarchy exposes the sidebar button with label `Toggle sidebar`
+and no `ToggleSidebar` identifier. The shared test helper now recognizes both
+observed native representations. This is a test-driver correction, not a product
+fix or a passed title regression. The title test also requires an identifiable
+sidebar control when native tabs are absent, instead of silently omitting the
+collision assertion. The geometry regression is repeated before changing
+`RootChrome`.
+
+The worktree integrated concurrent main commit `f6bc813a` through local merge
+`56644b50`. Exact CI metadata assertions and export fixture changes are preserved.
+Historical screenshot profiles retain their original complete tuples; only
+`xcode27.1-ios27.0` uses the new compiler. Both affected OpenSpec changes passed
+strict validation after reconciling this profile decision.
+
+`duo-title-red-3.xcresult` reached Transactions, but failed the existing
+selected-control assertion after Duo automatically collapsed the sidebar. The
+helper now opens the native sidebar for that same assertion, verifies the actual
+selected control, and closes the sidebar again. It does not substitute content
+existence for selection.
+
+`duo-title-red-4.xcresult` passed the largest-text search test before the product
+fix (1 passed, zero failed or skipped). The empty-query title was below the bar:
+window 669 by 951, title (20, 82, 356, 71.667), sidebar (24, 28, 42, 40). This is
+not a product red. Its XCUIScreen image is black because that API captures the
+inactive Duo display; its AX geometry remains usable. The earlier active-display
+manual capture `duo-acceptance/large-text-title-overlap.png` shows the real
+collapsed-title collision. Automated pre-fix reproduction has not yet reached
+that state; no automated red is claimed for the title fix.
+
+The minimal product change selects native `.inline` only for active regular-width
+Transactions search. Other states keep `.large`. Source formatting, strict
+SwiftLint and strict OpenSpec validation passed. Installed-app green and a
+settled active-display visual check are still required.
+
+The fifth attempt stopped before title geometry because the full list was not
+hittable with the software keyboard present. The test driver now calculates
+the visible scroll viewport from actual list, window, navigation-bar and keyboard
+frames, then performs the real drag there. Title geometry assertions remain
+unchanged. That precondition failure is not credited as a product red.

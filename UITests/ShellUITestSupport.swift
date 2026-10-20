@@ -194,6 +194,13 @@ extension XCUIApplication {
         if cell.exists && cell.isHittable { return cell }
         return buttons.matching(title).firstMatch
     }
+
+    /// Native iOS 27.1 sidebar buttons can expose their system title without an identifier.
+    func shellSidebarToggle() -> XCUIElement {
+        buttons.matching(
+            NSPredicate(format: "identifier ==[c] %@ OR label ==[c] %@", "ToggleSidebar", "Toggle sidebar")
+        ).firstMatch
+    }
 }
 
 extension XCUIElementSnapshot {
@@ -340,8 +347,8 @@ extension XCTestCase {
     /// Selects the tab of the root and asserts that it is selected.
     func selectShellRoot(_ root: ShellRoot, in app: XCUIApplication) {
         var tab = shellTabButton(root, in: app)
-        if !tab.isHittable || shellTabOverlapsPaging(tab, in: app) {
-            let sidebar = app.buttons.matching(NSPredicate(format: "identifier ==[c] %@", "ToggleSidebar")).firstMatch
+        if !tab.exists || !tab.isHittable || shellTabOverlapsPaging(tab, in: app) {
+            let sidebar = app.shellSidebarToggle()
             if sidebar.exists && sidebar.isHittable {
                 sidebar.tap()
                 tab = shellTabButton(root, in: app)
@@ -353,9 +360,22 @@ extension XCTestCase {
             format: "selected == true AND identifier != %@ AND (identifier == %@ OR label IN %@)",
             "BackButton", "shell.tab.\(root)", root.titles as NSArray)
         let selectedControl = app.descendants(matching: .any).matching(selected).firstMatch
+        var openedForSelection = false
+        if !selectedControl.exists {
+            let sidebar = app.shellSidebarToggle()
+            if sidebar.exists && sidebar.isHittable {
+                sidebar.tap()
+                openedForSelection = true
+            }
+        }
         XCTAssertTrue(
             selectedControl.waitForExistence(timeout: shellTimeout),
             "The tab of \(root) must be selected after the tap.")
+        if openedForSelection {
+            let sidebar = app.shellSidebarToggle()
+            XCTAssertTrue(sidebar.exists && sidebar.isHittable, "The native sidebar must close after selection review.")
+            sidebar.tap()
+        }
     }
 
     /// A native top-tab page can expose the frame of a clipped tab as hittable. The visible paging button
@@ -452,8 +472,7 @@ extension XCTestCase {
             for root in ShellRoot.allCases {
                 let control = shellTabButton(root, in: app)
                 if !control.exists || !control.isHittable || shellTabOverlapsPaging(control, in: app) {
-                    let sidebar = app.buttons.matching(NSPredicate(format: "identifier ==[c] %@", "ToggleSidebar"))
-                        .firstMatch
+                    let sidebar = app.shellSidebarToggle()
                     XCTAssertTrue(
                         sidebar.waitForExistence(timeout: shellTimeout), "The native sidebar must be available.")
                     XCTAssertTrue(sidebar.isHittable)
