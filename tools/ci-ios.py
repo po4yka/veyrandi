@@ -538,22 +538,25 @@ def observe_owned_exit(process, timeout):
 def owned_group_has_live_members(process):
     if process.returncode is not None:
         raise ValueError("Refuse group cleanup after the owned leader was reaped.")
-    snapshot = subprocess.run(["ps", "-axo", "pid=,pgid=,uid=,stat="],
-                              capture_output=True, text=True, timeout=1, check=True)
+    snapshot = subprocess.run(["ps", "-g", str(process.pid), "-o", "pid=,pgid=,uid=,stat="],
+                              capture_output=True, text=True, timeout=1, check=True,
+                              env=dict(os.environ, COMMAND_MODE="unix2003"))
     members = []
     for line in snapshot.stdout.splitlines():
         fields = line.split()
         if len(fields) != 4 or not all(value.isdecimal() for value in fields[:3]) or not fields[3]:
             raise ValueError("Owned group metadata is malformed.")
         pid, group, uid = map(int, fields[:3])
-        if group == process.pid:
-            members.append((pid, uid, fields[3]))
+        if group != process.pid:
+            raise ValueError("Owned group metadata contains a different process group.")
+        members.append((pid, uid, fields[3]))
     if sum(pid == process.pid for pid, _uid, _state in members) != 1:
         raise ValueError("Owned group metadata lacks its unreaped leader.")
     if any(uid != os.geteuid() for _pid, uid, _state in members):
         raise PermissionError("Owned group metadata contains a different effective user.")
-    if any(state[0] not in "ADILRSTUWXZ" for _pid, _uid, state in members):
-        raise ValueError("Owned group metadata contains an unknown process state.")
+    unknown = [(pid, state[:16]) for pid, _uid, state in members if state[0] not in "ADILRSTUWXZ"]
+    if unknown:
+        raise ValueError("Owned group metadata contains an unknown process state: " + repr(unknown[:8]))
     return any(not state.startswith("Z") for _pid, _uid, state in members)
 
 

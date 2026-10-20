@@ -1045,6 +1045,41 @@ class AdmittedPhaseTests(unittest.TestCase):
                 self.assertFalse(group_signal.called, "Completed zombie-only groups need reaping, not signaling.")
                 self.assertEqual(children[0].returncode, code)
 
+    def test_owned_metadata_queries_only_the_exact_group_and_keeps_child_status(self):
+        original_spawn = self.module.subprocess.Popen
+        original_run = self.module.subprocess.run
+        unrelated = original_spawn([sys.executable, "-c", "import signal; signal.pause()"], start_new_session=True)
+        children = []
+        try:
+            for code in (0, 7):
+                with self.subTest(code=code):
+                    queries = []
+                    def spawn(*args, **kwargs):
+                        child = original_spawn(*args, **kwargs)
+                        if kwargs.get("start_new_session"): children.append(child)
+                        return child
+                    def narrow_only(command, **kwargs):
+                        expected = ["ps", "-g", str(children[-1].pid), "-o", "pid=,pgid=,uid=,stat="]
+                        if command != expected or kwargs.get("env", {}).get("COMMAND_MODE") != "unix2003":
+                            raise subprocess.TimeoutExpired(command, kwargs.get("timeout"), output="Broad metadata refused")
+                        queries.append(command)
+                        return original_run(command, **kwargs)
+                    with (
+                        patch.object(self.module.subprocess, "Popen", side_effect=spawn),
+                        patch.object(self.module.subprocess, "run", side_effect=narrow_only),
+                    ):
+                        actual = self.module.owned_command([sys.executable, "-c", f"raise SystemExit({code})"],
+                                                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                    self.assertEqual(actual, code)
+                    self.assertEqual(children[-1].returncode, code)
+                    self.assertTrue(queries)
+                    self.assertIsNone(unrelated.poll(), "Owned metadata must preserve the unrelated live fixture.")
+        finally:
+            for child in children:
+                if child.poll() is None: child.kill()
+                child.wait(timeout=3)
+            unrelated.terminate(); unrelated.wait(timeout=3)
+
     def test_reaped_leader_is_not_authority_to_signal_a_recycled_group(self):
         child = subprocess.Popen([sys.executable, "-c", "pass"], start_new_session=True)
         child.wait(timeout=3)
@@ -1149,7 +1184,7 @@ class AdmittedPhaseTests(unittest.TestCase):
                 child.wait(timeout=3)
 
     def test_unknown_or_foreign_group_metadata_fails_closed_and_reaps_the_child(self):
-        for kind in ("malformed", "missing", "foreign", "unknown-state"):
+        for kind in ("malformed", "missing", "foreign", "unknown-state", "other-group"):
             with self.subTest(kind=kind):
                 children = []
                 original = self.module.subprocess.Popen
@@ -1161,16 +1196,20 @@ class AdmittedPhaseTests(unittest.TestCase):
                     pid = children[0].pid
                     rows = {"malformed": "not process metadata", "missing": "",
                             "foreign": f"{pid} {pid} {os.geteuid()+1} Z",
-                            "unknown-state": f"{pid} {pid} {os.geteuid()} Q"}
+                            "unknown-state": f"{pid} {pid} {os.geteuid()} Q",
+                            "other-group": f"{pid} {pid} {os.geteuid()} Z\n{pid+1} {pid+1} {os.geteuid()} S"}
                     return subprocess.CompletedProcess(args[0], 0, rows[kind], "")
                 with patch.object(self.module.subprocess, "Popen", side_effect=spawn), \
                      patch.object(self.module.subprocess, "run", side_effect=metadata), \
                      patch.object(self.module.os, "killpg") as group_signal:
-                    with self.assertRaises((ValueError, PermissionError)):
+                    with self.assertRaises((ValueError, PermissionError)) as error:
                         self.module.owned_command([sys.executable, "-c", "pass"], timeout=3,
                                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 group_signal.assert_not_called()
                 self.assertIsNotNone(children[0].returncode)
+                if kind == "unknown-state":
+                    self.assertIn(str(children[0].pid), str(error.exception))
+                    self.assertIn("'Q'", str(error.exception))
 
     def lingering_command(self, receipt):
         source = """import json,os,pathlib,signal,sys,time

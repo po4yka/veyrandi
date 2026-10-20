@@ -19,3 +19,8 @@ The native CI command helper SHALL retain its unreaped group leader until all li
 #### Scenario: The last live member exits before a signal
 - **WHEN** group signaling returns EPERM after a live member was observed
 - **THEN** cleanup finishes only if a fresh successful observation of the same unreaped owned group proves no live members; a live or unknown result preserves the original failure
+
+#### Scenario: Metadata stays scoped to the owned group
+- **WHEN** a command completes or needs cleanup
+- **THEN** metadata observation queries only its exact owned PGID in modern Darwin mode with PID, PGID, effective UID and state
+- **AND** a broad query, a different returned group, an unavailable observation or timeout cannot qualify successful cleanup
