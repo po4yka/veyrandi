@@ -43,7 +43,7 @@ class CommandCancellationTests(unittest.TestCase):
                                                ("phase", False, signal.SIGTERM), ("phase", False, signal.SIGINT),
                                                ("native", False, signal.SIGTERM), ("deadline", True, signal.SIGALRM)):
             with self.subTest(mode=mode, resistant=resistant, signal=cancellation), tempfile.TemporaryDirectory() as directory:
-                root = pathlib.Path(directory)
+                root = pathlib.Path(directory).resolve()
                 socket_path = root / "ready.sock"
                 child = root / "child.py"
                 child.write_text(r'''import json, os, signal, socket, subprocess, sys
@@ -82,7 +82,9 @@ try:
                 ci.logged(command, root / "command.log")
     elif mode == "collector":
         ci.ROOT = root
-        ci.collect_diagnostics("compact")
+        os.environ.update(GITHUB_REPOSITORY="po4yka/veyrandi", GITHUB_REPOSITORY_ID="10",
+                          GITHUB_RUN_ID="20", GITHUB_RUN_ATTEMPT="2", GITHUB_SHA="a" * 40)
+        ci.collect_diagnostics("compact", "source")
     else:
         ci.ROOT = root; ci.require_gate = lambda: None
         class Simulator:
@@ -1547,17 +1549,68 @@ class ExecutionSelectionTests(unittest.TestCase):
                 self.command(lane, entries)
             self.assertFalse((self.root / "selectors.txt").exists())
 
+    def test_native_result_is_registered_before_an_interrupted_command_and_retained_after_cleanup(self):
+        verifier = self.module.load_verifier()
+        self.module.ROOT = self.root
+        identity = {"repository": "po4yka/veyrandi", "repository_id": "10", "run_id": "20",
+                    "attempt": "2", "commit": "a" * 40, "host": "b" * 64,
+                    "sdk": {"xcode": "27A9275", "sdk": "27.1", "runtime": "24A434", "arch": "arm64"}}
+        cache = self.root / "cache"
+        products = cache / "Products"
+        products.mkdir(parents=True)
+        master = products / "master.xctestrun"
+        master.write_text("controlled configuration")
+        (self.root / ".local-output").mkdir()
+        owner = {"master": "Products/master.xctestrun", "products": {"path": "Products"}}
+        plan = {"batches": [], "lanes": {"ui-0": inventory("Original/testFailed()")}}
+        receipt_path = self.root / ".local-output/ci-child-ui-0/receipt.json"
+        observed = []
+
+        class Simulator:
+            device = "controlled-device"
+            def __init__(self, *_args): pass
+            def __enter__(self): return self
+            def __exit__(self, *_args): observed.append("owned cleanup")
+
+        def interrupted(*_args, **_kwargs):
+            receipt = json.loads(receipt_path.read_text())
+            self.assertEqual(receipt["identity"], identity)
+            self.assertEqual(receipt["checkout"], str(self.root))
+            self.assertEqual(receipt["id"], "ui-0")
+            self.assertTrue(receipt["result"].startswith(".local-output/tests-ui-0-"))
+            self.assertTrue(receipt["result"].endswith(".xcresult"))
+            observed.append("native interrupted")
+            raise self.module.CIInterrupted(signal.SIGTERM)
+
+        with patch.object(self.module, "require_gate"), \
+             patch.object(self.module, "load_verifier", return_value=verifier), \
+             patch.object(self.module, "check_cache", return_value=(cache, owner)), \
+             patch.object(self.module, "owned_cache", return_value=(cache, owner)), \
+             patch.object(self.module, "cached_plan", return_value=plan), \
+             patch.object(self.module, "configure_run"), \
+             patch.object(self.module, "OwnedSimulator", Simulator), \
+             patch.object(self.module, "logged", side_effect=interrupted):
+            with self.assertRaises(self.module.CIInterrupted):
+                self.module.execute(self.root / "cache-base", identity, "ui-0")
+        receipt = json.loads(receipt_path.read_text())
+        self.assertEqual(receipt["exit_code"], 143)
+        self.assertEqual(receipt["identity"], identity)
+        self.assertEqual(observed, ["native interrupted", "owned cleanup"])
+        self.assertEqual(json.loads((cache / "results/ui-0.json").read_text()), receipt)
+
     def test_collectors_retain_independent_original_command_deadlines(self):
+        environment = dict(GITHUB_REPOSITORY="po4yka/veyrandi", GITHUB_REPOSITORY_ID="10",
+                           GITHUB_RUN_ID="20", GITHUB_RUN_ATTEMPT="2", GITHUB_SHA="a" * 40)
         for phase, deadline in (("compact", 60), ("failures", 180)):
-            with self.subTest(phase=phase):
+            with self.subTest(phase=phase), patch.dict(os.environ, environment):
                 with patch.object(self.module, "owned_command") as command:
                     command.return_value = 9
-                    self.assertEqual(self.module.collect_diagnostics(phase), 9)
+                    self.assertEqual(self.module.collect_diagnostics(phase, "source"), 9)
                     self.assertEqual(command.call_args.kwargs["timeout"], deadline)
                     self.assertEqual("--export-failures" in command.call_args.args[0], phase == "failures")
                 with patch.object(self.module, "owned_command", side_effect=subprocess.TimeoutExpired("collector", deadline)):
                     with self.assertRaises(subprocess.TimeoutExpired):
-                        self.module.collect_diagnostics(phase)
+                        self.module.collect_diagnostics(phase, "source")
 
 
 if __name__ == "__main__":

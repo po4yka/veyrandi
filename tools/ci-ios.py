@@ -442,10 +442,58 @@ def require_gate():
         raise ValueError("Invoke this heavy entrypoint through the machine build-gate.")
 
 
-def collect_diagnostics(phase):
+def diagnostic_context(job):
+    if job not in ("source", "prepare", "finalize", "recording", "unit", "e2e", "snapshot", "ipad") \
+            and re.fullmatch(r"ui-[0-7]", job) is None:
+        raise ValueError("Unknown diagnostic job.")
+    identity = {key: os.environ[environment] for key, environment in (
+        ("repository", "GITHUB_REPOSITORY"), ("repository_id", "GITHUB_REPOSITORY_ID"),
+        ("run_id", "GITHUB_RUN_ID"), ("attempt", "GITHUB_RUN_ATTEMPT"), ("commit", "GITHUB_SHA"))}
+    if identity["repository"] != "po4yka/veyrandi" or any(
+        re.fullmatch(r"[1-9][0-9]*", identity[key]) is None for key in ("repository_id", "run_id", "attempt")
+    ) or re.fullmatch(r"[0-9a-f]{40}", identity["commit"]) is None:
+        raise ValueError("Invalid diagnostic workflow identity.")
+    output = ROOT / ".local-output/compact-test-diagnostics" / (identity["run_id"] + "-" + identity["attempt"]) / job
+    reject_symlink_ancestors(output)
+    return identity, output
+
+
+def diagnostic_results(job, identity):
+    if job in ("source", "prepare", "finalize", "recording"):
+        return []
+    child = ROOT / (".local-output/ci-child-" + job)
+    path = child / "receipt.json"
+    reject_symlink_ancestors(path.parent)
+    if not path.exists() or not stat.S_ISREG(path.lstat().st_mode) or path.lstat().st_uid != os.getuid():
+        raise ValueError("The current native diagnostic receipt is missing or not owned.")
+    receipt = json.loads(path.read_text())
+    if not isinstance(receipt, dict):
+        raise ValueError("The current native diagnostic receipt must be an object.")
+    saved = receipt.get("identity")
+    validate_identity(saved)
+    if any(saved[key] != value for key, value in identity.items()) \
+            or receipt.get("id") != job or receipt.get("checkout") != str(ROOT):
+        raise ValueError("The native diagnostic receipt belongs to another workflow or job.")
+    relative = pathlib.PurePosixPath(receipt.get("result", ""))
+    prefix = "tests-" + job + "-"
+    if relative.parent != pathlib.PurePosixPath(".local-output") or not relative.name.startswith(prefix) \
+            or not relative.name.endswith(".xcresult"):
+        raise ValueError("The current native diagnostic result path is unsafe.")
+    uuid.UUID(relative.name.removeprefix(prefix).removesuffix(".xcresult"))
+    result = ROOT / relative
+    reject_symlink_ancestors(result)
+    return [result]
+
+
+def collect_diagnostics(phase, job):
     if phase not in ("compact", "failures"):
         raise ValueError("Unknown bounded diagnostic collector.")
-    command = [sys.executable, str(ROOT / "tools/export-test-diagnostics.py")]
+    identity, output = diagnostic_context(job)
+    results = diagnostic_results(job, identity)
+    command = [sys.executable, str(ROOT / "tools/export-test-diagnostics.py"),
+               "--results-dir", str(ROOT / ".local-output"), "--output-dir", str(output)]
+    for result in results:
+        command += ["--result-bundle", str(result)]
     if phase == "failures":
         command.append("--export-failures")
     return owned_command(command, timeout=60 if phase == "compact" else 180)
@@ -765,7 +813,7 @@ def execute(base, identity, lane):
     private_directory(output)
     expected = jobs[lane]
     write_json(output / "expected.json", expected)
-    receipt = {"id": lane, "exit_code": 1}
+    receipt = {"id": lane, "exit_code": 1, "identity": identity, "checkout": str(ROOT)}
     original_error = None
     try:
         with OwnedSimulator(identity, ROOT / ".local-output/ci-device", lane) as simulator:
@@ -777,6 +825,8 @@ def execute(base, identity, lane):
             configure_run(master, configuration, output / "snapshot-diffs",
                           "ui" if lane.startswith("ui-") else lane, profile)
             result = ROOT / (".local-output/tests-" + lane + "-" + str(uuid.uuid4()) + ".xcresult")
+            receipt["result"] = str(result.relative_to(ROOT))
+            write_json(output / "receipt.json", receipt)
             command = execution_command(configuration, output, simulator.device, lane, expected, result)
             receipt["exit_code"] = logged(command, ROOT / ".local-output/test-ios.log",
                                           dict(os.environ, TZ="UTC"))
@@ -1148,7 +1198,7 @@ def main():
         elif arguments.command == "collect-diagnostics":
             signal.signal(signal.SIGINT, cancel)
             signal.signal(signal.SIGTERM, cancel)
-            return collect_diagnostics(arguments.phase)
+            return collect_diagnostics(arguments.phase, os.environ["VEYRANDI_DIAGNOSTIC_JOB"])
         elif arguments.command in ("prepare", "execute", "finalize", "record", "cleanup-device"):
             phase = {"prepare": "prepare", "execute": "native", "finalize": "finalize", "record": "record"}.get(arguments.command)
             if phase is not None:
