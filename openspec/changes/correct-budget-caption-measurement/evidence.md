@@ -183,3 +183,97 @@ approval does not cover this visible finding. No further style trial is planned.
 The selected subset removes the rejected visible Edit representation experiment and its two additional Edit measurement calls/helper. The original native Edit label, control, placement, identifier and editor action remain. Stable financial leaf IDs, the approved wholly tab-occluded financial label/value boundary, every original Light assertion and audit, the added Dark audit, exact native glyph floors, pure negative controls and guaranteed VoiceOver/appearance cleanup remain. The visible Edit finding is still unhandled. The held visible-Edit proposal is not implemented or approved by this integration.
 
 This removal changes the selected source. Historical scoped native passes, rejected candidates and their cleanup results remain historical evidence; they are not exact-source qualification of this subset. Current aggregate/native qualification tasks remain open, including the complete framing and unreported-row native paths previously observed on historical source. Relevant current-source native execution and final repository/compiler gates are pending.
+
+
+## Visible Edit owner decision and held implementation (2026-10-20)
+
+The owner explicitly approved proposal e87688f for only ordinary English Dark M5/iOS27. The bare Apple native control still reported the exact visible Edit contrast finding with native glyph16.29325535858735:1; native65/strict1/SDK[] and clean final guards remain historical red, not a platform-cause finding. Its post-audit44-point/editor proof never ran. Previous failed style experiments remain rejected.
+
+The new held planning and test patches are not applied to frozen Main and have no native green. They preserve one original audit, every finding, all unchanged financial proofs, the native glyph4.5 floor, physical44-point four-corner proof, exact public VO activation, original facts and same-UUID Save/relaunch. Production TDD is not applicable to this acceptance-only change; pure negative and revised native qualification remain required. Source checks and full native acceptance stay open until the parent applies validated contracts after the active full gate closes and observes the new source.
+
+
+## Retained profile reconciliation (native qualification pending)
+
+The original bare-control receipt `3d701f33c072a3c9f5eb98f800ca3fca7e4a4ac4c63f172e9be0d10208ff7318` and device receipt `ee64880f8f83ef4a4d8e694982ea0d5bfb0d153f5ccc60b15ac35304529119f3` bind deviceA158EC74-0DD7-4319-91EB-B3E875821374 to iPad-Pro-13-inch-M5-12GB; its original issue records window1032×1376. The later planning mixed that window with the 11-inch model. Installed Xcode27.1 profiles map13-inch to iPad17,4 and11-inch to iPad17,2; no retained old device plist proves an SDK model remapping. The separate Xcode27.1 11-inch reader closed1 (`0db5d471dff5330f74ee2c5218596b5750e2d9c94761d1798f12a71a8ccfb015`): six policy cases passed; both native journeys failed the unchanged framing precondition before audit. Its final signature check hit EPERM, so it is not an all-guards acceptance. No13-inch native qualification or framing repair is claimed.
+
+
+## Exact profile policy red and resource interruption
+
+The dedicated13-inch Xcode27.1 reader used the unchanged model helper960029a3 with corrected public policy expectations. `NativeBudgetVisibleEditPolicyTests/testOnlyExactVisibleEditOnApprovedProfileCanBeProvisional` failed in7.397 seconds at line21 (13-inch/iPad17,4 incorrectly refused) and line59 (11-inch/iPad17,2 incorrectly admitted). This is the expected public policy red, observed before resource exhaustion; it is not a product UI failure.
+
+The reader was gracefully interrupted by an explicitly authorized SIGTERM after disk exhaustion. Its native phase retained `CIInterrupted(Cancelled by signal15)` and an unknown-process-state cleanup note. The actual aggregate exit was1 with `OSError(28, No space left on device)`, not143. Outcome `.local-output/budget-profile-13-lifetime/outcome.json` SHA256 `9876edf053e177b5331571a19bbcfc80f606f803545e4b18b1d38d665431f166` retains these facts. Final source, product, config, toolchain and all14 deep signatures passed; the owned13-inch Simulator was deleted, lease released and device cleanup errors empty. No remaining exact run-root/device process references were found after closure. Dark did not reach its audit and remains unqualified; no SDK-warning inventory or visual acceptance is credited.
+
+After strict validation, only the exact eligible model constant changed from iPad17,2 to iPad17,4. All runtime/window/scale/appearance/locale/control/geometry/financial/physical44/native4.5/speech/editor/persistence predicates and the explicit11-inch negative control remain unchanged. Source/lint success does not establish policy green or installed-app proof. The corrected policy and original Light/Dark native journeys still require observed qualification.
+
+
+## Xcode27.1 corrected original13-inch native qualification (2026-10-20)
+
+The dedicated13-inchM5/iPad17,4,1032x1376,scale2 run completed with
+native0, strict0 and exactly8 passed methods. The six policy controls include
+the corrected13-inch-positive/11-inch-negative boundary. The original Dark
+journey passed369.567s; the original Light journey passed114.335s. Source6505
+was abe6aad14a4cf449a8d5579e6537968feefe89fab3a802d103eb2bcc6e4f30d4.
+The original framing implementation was unchanged and reached the full audit.
+
+Dark retained one provisional native Edit finding on the same unique Budget
+C4D94463-6333-477B-A0FE-B8A85432BDD6. Original Edit OCR and native glyph
+contrast6.932276275808639 passed the unchanged4.5 floor. Four physical inner
+corners of the centered44-point square opened the same editor; each Cancel
+retained150.00 and the original schedule. Fresh native speech changed from
+"Contrast limit Heading" to "Edit Button" before actual activation. One
+acknowledged150-to-200 Save and relaunch retained that same unique Budget,
+EUR, monthly interval1, Oct20 2026 anchor, Oct20 2027 horizon and No rollover.
+The final complete-proof attachment records every required field and cleanup
+as true. This is conditional qualification; the original unhandled SDK finding
+is retained and is not relabeled as an unhandled-audit pass.
+
+The Light original native limit/caption/date readings were21.0,
+5.459594595411056 and18.819381454911877. The original full-window Dark/Light
+captures were inspected: the complete caption, exact amount and required period
+header are clear. The final Dark original shows EUR200 with the same schedule.
+The SDK runtimeWarnings and testFailures arrays were empty; the bounded own-AUT
+emitter returned0 with zero matching Invalid-frame events. All eight attachment
+exports and diagnostic export returned0. Source, toolchain, products and config
+final guards were true, all14 deep signatures passed before rebuild, after
+build, after native and final. The owned Simulator was deleted, its lease was
+released, and cleanup errors were empty.
+
+Evidence: B worktree .local-output/budget-profile-13-positive/outcome.json,
+SHA51559f1857dbdb0ee5a91827a968b597f777492902bda906a6fdc52c4ee53e4e.
+Case7 complete native proof: C5CD5327-0F98-4CD3-AFA8-DE0D940AD1E2.txt;
+Dark original full window B94F3BA8-650C-44EF-BF40-033FF6AC17D9.png;
+final Dark EUR200 B1B4D914-AEFF-4DAE-88F6-7C54CAC57ED8.png.
+Case8 Light original full window3D3C92FE-2ADF-4C1B-8F48-64335506936B.png.
+At that isolated native result, Main source checks and semantic analysis were
+pending; their completed result is recorded below. Full Simulator acceptance
+remains separate and open. Other profiles do not inherit the visible-Edit exception.
+
+
+## Combined Main source validation (2026-10-20)
+
+After the Budget-only integration, build-gate -- mise exec -- ./tools/check.sh
+completed with exit 0: 3156 Python tests in 198 workers, zero failed workers or
+import errors, and 2781 Swift tests. Production line coverage was 94.05%
+(39,215/41,695), above the 94.02% floor.
+Log: .local-output/remediation-budget-diagnostics-main-check/check.log,
+SHA256 cff22cc10b619ab8464429a08fb3d3b8c6481599d696f8af28d31a8fa98e99f8.
+
+The full build-gate -- mise exec -- ./tools/analyze.sh then completed with
+exit 0. Its fresh unsigned Simulator test build and fresh host build supplied
+compiler evidence for all 1471 first-party Swift files. Semantic coverage was
+1460 iOS files and 11 host files: four iOS groups of 365 files and host groups
+of 3, 3, 3, 2 files, all with zero violations. The final verifier reported
+"Unsigned test build and Swift semantic analysis passed."
+Log: .local-output/remediation-budget-diagnostics-main-analysis/analysis.log,
+SHA256 c0e383f47405a41fe8384b342f7836a0276ca7f06c619832b80322a38c27ec3a.
+Detailed compiler and semantic logs:
+.local-output/remediation-budget-diagnostics-main-analysis/static-analysis.KijuX2/.
+
+Parent visual review and independent review inspected the original Dark/Light
+captures and complete native Edit proof from the retained eight-method result
+51559f1857dbdb0ee5a91827a968b597f777492902bda906a6fdc52c4ee53e4e.
+This closes the current-source validation and exact approved ordinary English
+Dark 13-inch M5 visible-Edit scope. It does not convert the retained original
+unhandled SDK finding into an unhandled-audit pass, extend the exception to
+other profiles, or complete broad financial and full Simulator qualification.
+The remaining Add/Search checks also remain separate.

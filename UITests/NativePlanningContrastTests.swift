@@ -5,6 +5,7 @@ import XCTest
 /// their result does not stand in for VoiceOver, other appearances, or every Planning owner.
 @MainActor
 final class NativePlanningContrastTests: XCTestCase {
+    private var originalBudgetRowID: String?
     func testLightGoalRegularValuesAndMeaningfulCaptionContrast() async throws {
         let systemAppearance = try ShellSystemAppearance()
         defer { systemAppearance.restore() }
@@ -121,6 +122,8 @@ final class NativePlanningContrastTests: XCTestCase {
         XCTAssertTrue(app.windows.firstMatch.frame.contains(caption.frame), "The complete caption must be visible.")
         let dark = try await waitForShellCanvas(in: amount, appearance: .dark)
         XCTAssertTrue(dark, "Review the actual dark canvas, not the requested OS setting alone.")
+        let visibleEdit = NativeBudgetVisibleEdit(
+            app: app, rowID: originalBudgetRowID, darkCanvas: dark, test: self)
         capture(amount, name: "Dark Budget regular limit EUR150 original pixels")
         capture(caption, name: "Dark Budget complete expense-limit caption original pixels")
         let window = app.windows.firstMatch.frame
@@ -159,9 +162,12 @@ final class NativePlanningContrastTests: XCTestCase {
             let tree = XCTAttachment(string: app.debugDescription)
             tree.name = "Dark Budget complete hierarchy for original issue"
             tree.lifetime = .keepAlways; self.add(tree)
-            return adjudication.admit(issue)
+            if adjudication.admit(issue) { return true }
+            return visibleEdit.admit(issue)
         }
         try await adjudication.revalidate()
+        // Complete every original financial finding before corner probes or any Edit mutation.
+        try await visibleEdit.revalidate()
     }
 
     private func createBudgetDetail() async -> XCUIApplication {
@@ -190,6 +196,8 @@ final class NativePlanningContrastTests: XCTestCase {
         app.buttons["native.budget.done"].tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.row.")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
+        let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.row."))
+        originalBudgetRowID = rows.count == 1 ? row.identifier : nil
         row.tap()
         XCTAssertTrue(app.shellElement("native.budget.detail").waitForExistence(timeout: shellTimeout))
         return app

@@ -34,7 +34,7 @@ The Budget contrast fixture SHALL select the complete original period heading ne
 
 
 ### Requirement: Conditional adjudication of an occluded native Budget financial leaf
-The complete system contrast audit SHALL run once and retain every original finding, associated element or nil, full hierarchy and original pixels. Only a finite, nonempty financial metric label or value leaf wholly occluded by the actual native bottom tab bar MAY be conditionally handled. Admission SHALL require a unique retained period UUID, metric label/value identity, exact associated leaf and native row/header ownership. It SHALL additionally match the expected numeric value for that metric from the original accepted fresh Budget fixture; hidden, unavailable, nil or unknown values SHALL remain ineligible. The reported suffix SHALL select its own exact frame and expected text. A metric label alone SHALL NOT establish financial eligibility.
+The complete system contrast audit SHALL run once and retain every original finding, associated element or nil, full hierarchy and original pixels. Under this financial-text requirement, only a finite, nonempty financial metric label or value leaf wholly occluded by the actual native bottom tab bar MAY be conditionally handled. The separate owner-approved visible Edit requirement below is the only additional boundary. Admission SHALL require a unique retained period UUID, metric label/value identity, exact associated leaf and native row/header ownership. It SHALL additionally match the expected numeric value for that metric from the original accepted fresh Budget fixture; hidden, unavailable, nil or unknown values SHALL remain ineligible. The reported suffix SHALL select its own exact frame and expected text. A metric label alone SHALL NOT establish financial eligibility.
 
 #### Scenario: An occluded financial label or value receives positive native revalidation
 - **WHEN** an associated contrast finding exactly matches one identified financial metric label or value completely inside the native tab-bar frame
@@ -63,7 +63,7 @@ The complete system contrast audit SHALL run once and retain every original find
 - **AND** a visible or partial audit finding still remains ineligible for conditional handling
 
 #### Scenario: A finding is outside the narrow admission boundary
-- **WHEN** a finding is visible, partially occluded, nil-associated, non-contrast, unidentified, ambiguous or mismatched to its retained financial row
+- **WHEN** a financial finding is visible, partially occluded, nil-associated, non-contrast, unidentified, ambiguous or mismatched to its retained financial row
 - **THEN** it remains unhandled and the original SDK failure remains a failed test
 - **AND** no accessibility leaf, native tab bar, color role, original glyph floor or issue is hidden or removed
 
@@ -86,3 +86,37 @@ NativeExactValuePixels SHALL retain exact native OCR, sRGB RGBA conversion, lumi
 - **WHEN** the corrected helper measures the original retained Light Budget value, complete caption and date glyphs
 - **THEN** original foreground candidate selection and measured ratios remain unchanged
 - **AND** every original floor and failed-audit outcome remains enforced
+
+
+### Requirement: Conditional proof for the visible Budget Edit on the approved profile
+Only the ordinary-text English Dark Budget detail on the qualified 13-inch M5 iPad Simulator with iOS 27 MAY provisionally handle a contrast finding on its unique enabled, hittable Button `native.budget.edit` with exact label `Edit`. Its finite nonempty original issue frame SHALL exactly match the observed Button, lie completely inside the app window and the actual Budget navigation bar, and be clear of sibling controls. The selected original Budget row SHALL be unique and bind its retained UUID, title, original EUR150 limit and schedule before the detail opens. The complete original audit SHALL run once and retain every issue, original hierarchy and original pixels. All existing financial admission and revalidation requirements remain unchanged.
+
+#### Scenario: The exact reported native Edit receives complete positive proof
+- **WHEN** the approved profile reports that exact identified visible Edit contrast finding
+- **THEN** only that finding may become provisional; duplicate reports, nil elements, wrong identities or element types, other issue types and unsupported profiles remain unhandled
+- **AND** every original financial finding completes its unchanged native VoiceOver, exact glyph and complete visible-row proof before any Edit mutation
+- **AND** exact native OCR of the original reported Edit pixels and the unchanged polarity-qualified glyph algorithm prove at least 4.5:1
+- **AND** a centered physical 44 by 44 point square lies inside the actual window and native navigation bar and clear of other controls
+- **AND** each of its four distinct inner-corner taps opens the same native Budget editor; native Cancel and explicit discard return to the unchanged original facts and the unique original Budget row UUID each time
+- **AND** a fresh public VoiceOver selection produces exactly normalized `Edit Button` speech after a distinct observed non-Edit anchor; actual native VO activation opens that same original editor without a direct-tap fallback
+- **AND** the editor retains the original name, EUR currency, limit and complete schedule
+- **AND** native input makes one known limit correction, Save acknowledges the exact corrected values, and process relaunch reopens the same unique original Budget UUID with the corrected limit and unchanged name, currency, schedule and dates
+- **AND** every provisional ID needs complete proof and successful original VoiceOver restoration before appearance restoration; both lexical and registered cleanup remain required
+
+#### Scenario: Physical or semantic proof is missing
+- **WHEN** any inner corner misses, another control activates, the editor is premature or missing, speech is wrong or stale, the Budget changes, any original fact is missing, Save or persistence is not acknowledged, cleanup fails, or the original glyph floor fails
+- **THEN** the whole test fails and retains the original SDK finding and failed proof
+- **AND** AX height 36 alone is neither proof of a physical 44 point target nor proof of a production defect
+- **AND** no style, font, native layout, original financial policy, timeout, runtime-warning gate or contrast floor is changed to pass
+- **AND** any actual missed physical corner requires a separately reviewed production target correction, not weaker assertions
+
+#### Scenario: A finding is outside the separately approved visible Edit boundary
+- **WHEN** the issue is visible on another control, partially visible, nil-associated, duplicated, unidentified, non-contrast, or outside ordinary English Dark M5/iOS27
+- **THEN** it remains unhandled unless it independently meets the unchanged tab-occluded financial-text requirement
+- **AND** a conditional result is never described as an all-issues-unhandled SDK pass or proof of a platform defect
+
+
+#### Scenario: The profile matches the retained 13-inch device
+- **WHEN** the original visible Edit finding is evaluated on the ordinary English Dark iPad17,4 Simulator with iOS27, scale2 and actual window1032×1376
+- **THEN** the exact profile may qualify only if every other unchanged admission and positive-proof condition also passes
+- **AND** iPad17,2, an11-inch window, or any other model/window tuple remains unhandled
