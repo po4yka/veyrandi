@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import ImageIO
 import Testing
 
 private func readingLines(_ text: [String]) -> [ShellTextReading.Line] {
@@ -71,6 +72,90 @@ struct ShellTextReadingTests {
         #expect(
             ShellTextReading.visibleRegion(framePixels: frame, viewportPixels: frame)
                 == CGRect(x: 0, y: 0, width: 1, height: 1))
+    }
+
+    @Test("Observed title raster570x126 maps the projected571x127 ROI to original pixels")
+    func observedTitleRaster() {
+        let region = ShellTextReading.visibleRegion(
+            framePixels: CGRect(x: 96, y: 529, width: 571, height: 127),
+            viewportPixels: CGRect(x: 199, y: 529, width: 468, height: 127))
+        #expect(region == CGRect(x: 103.0 / 571.0, y: 0, width: 468.0 / 571.0, height: 1))
+        #expect(
+            region.flatMap { ShellTextReading.nativePixelCrop(region: $0, width: 570, height: 126, orientation: .up) }
+                == CGRect(x: 103, y: 0, width: 467, height: 126))
+    }
+
+    @Test(
+        "Display ROI maps to the raw top-left pixels in each cardinal pose",
+        arguments: [CGImagePropertyOrientation.up, .down, .left, .right])
+    func cardinalPixelCrop(orientation: CGImagePropertyOrientation) {
+        let expected: [CGImagePropertyOrientation: CGRect] = [
+            .up: CGRect(x: 2, y: 2, width: 4, height: 4),
+            .down: CGRect(x: 6, y: 2, width: 4, height: 4),
+            .left: CGRect(x: 3, y: 1, width: 6, height: 3),
+            .right: CGRect(x: 3, y: 4, width: 6, height: 3),
+        ]
+        #expect(
+            ShellTextReading.nativePixelCrop(
+                region: CGRect(x: 0.125, y: 0.25, width: 0.375, height: 0.5),
+                width: 12, height: 8, orientation: orientation) == expected[orientation])
+    }
+
+    @Test(
+        "A whole capture retains all raw pixels in each cardinal pose",
+        arguments: [CGImagePropertyOrientation.up, .down, .left, .right])
+    func fullNativePixelCapture(orientation: CGImagePropertyOrientation) {
+        #expect(
+            ShellTextReading.nativePixelCrop(
+                region: CGRect(x: 0, y: 0, width: 1, height: 1), width: 570, height: 126,
+                orientation: orientation) == CGRect(x: 0, y: 0, width: 570, height: 126))
+    }
+
+    @Test("One excluded raw pixel stays excluded without expansion")
+    func excludedNativePixel() {
+        #expect(
+            ShellTextReading.nativePixelCrop(
+                region: CGRect(x: 1.0 / 570.0, y: 0, width: 569.0 / 570.0, height: 1),
+                width: 570, height: 126, orientation: .up) == CGRect(x: 1, y: 0, width: 569, height: 126))
+    }
+
+    @Test(
+        "Invalid, overflowing and subpixel regions cannot receive native crop credit",
+        arguments: [
+            CGRect.zero, CGRect(x: CGFloat.nan, y: 0, width: 1, height: 1),
+            CGRect(x: 0, y: 0, width: CGFloat.infinity, height: 1),
+            CGRect(x: -1.0 / 570.0, y: 0, width: 1, height: 1),
+            CGRect(x: 0, y: 0, width: 1 + 1.0 / 570.0, height: 1),
+            CGRect(x: 0, y: -1.0 / 126.0, width: 1, height: 1),
+            CGRect(x: 0, y: 0, width: 1, height: 1 + 1.0 / 126.0),
+            CGRect(x: 0.1, y: 0, width: 0.0001, height: 1),
+        ])
+    func invalidNativeCrop(region: CGRect) {
+        #expect(ShellTextReading.nativePixelCrop(region: region, width: 570, height: 126, orientation: .up) == nil)
+    }
+
+    @Test("Empty or negative raw rasters fail closed", arguments: [(0, 126), (570, 0), (-1, 126), (570, -1)])
+    func invalidNativeRaster(size: (Int, Int)) {
+        #expect(
+            ShellTextReading.nativePixelCrop(
+                region: CGRect(x: 0, y: 0, width: 1, height: 1), width: size.0, height: size.1,
+                orientation: .up) == nil)
+    }
+
+    @Test(
+        "Mirrored captures have no unverified orientation fallback",
+        arguments: [CGImagePropertyOrientation.upMirrored, .downMirrored, .leftMirrored, .rightMirrored])
+    func unsupportedNativeOrientation(orientation: CGImagePropertyOrientation) {
+        #expect(
+            ShellTextReading.nativePixelCrop(
+                region: CGRect(x: 0, y: 0, width: 1, height: 1), width: 570, height: 126,
+                orientation: orientation) == nil)
+    }
+
+    @Test("An extra icon-like bullet is never repaired into the expected title")
+    func observedExtraBulletRemainsFailure() {
+        #expect(ShellTextReading.reading(readingLines(["•Вручную"])) == "•вручную")
+        #expect(ShellTextReading.reading(readingLines(["•Вручную"])) != "вручную")
     }
 
     @Test("The actual native Vision edge estimate still proves separate rows")

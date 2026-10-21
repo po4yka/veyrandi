@@ -1,4 +1,5 @@
 import CoreGraphics
+import ImageIO
 
 /// Test-only reading of native OCR observations. The expected phrase is never an input.
 enum ShellTextReading {
@@ -25,6 +26,40 @@ enum ShellTextReading {
             x: (visible.minX - framePixels.minX) / framePixels.width,
             y: (framePixels.maxY - visible.maxY) / framePixels.height,
             width: visible.width / framePixels.width, height: visible.height / framePixels.height)
+    }
+
+    /// Integral raw pixels wholly inside a lower-left, display-normalized region. No raster transform is applied.
+    static func nativePixelCrop(
+        region: CGRect, width: Int, height: Int, orientation: CGImagePropertyOrientation
+    ) -> CGRect? {
+        guard width > 0, height > 0, valid(region), region.minX >= 0, region.minY >= 0,
+            region.maxX <= 1, region.maxY <= 1
+        else { return nil }
+        let rawWidth = CGFloat(width), rawHeight = CGFloat(height)
+        let quarterTurn = orientation == .left || orientation == .right
+        let displayWidth = quarterTurn ? rawHeight : rawWidth
+        let displayHeight = quarterTurn ? rawWidth : rawHeight
+        let left = (region.minX * displayWidth).rounded(.up)
+        let top = ((1 - region.maxY) * displayHeight).rounded(.up)
+        let right = (region.maxX * displayWidth).rounded(.down)
+        let bottom = ((1 - region.minY) * displayHeight).rounded(.down)
+        let display = CGRect(x: left, y: top, width: right - left, height: bottom - top)
+        guard valid(display) else { return nil }
+        let raw: CGRect
+        switch orientation {
+        case .up:
+            raw = display
+        case .down:
+            raw = CGRect(x: rawWidth - right, y: rawHeight - bottom, width: display.width, height: display.height)
+        case .right:
+            raw = CGRect(x: top, y: rawHeight - right, width: display.height, height: display.width)
+        case .left:
+            raw = CGRect(x: rawWidth - bottom, y: left, width: display.height, height: display.width)
+        default:
+            return nil
+        }
+        guard valid(raw), CGRect(x: 0, y: 0, width: rawWidth, height: rawHeight).contains(raw) else { return nil }
+        return raw
     }
 
     static func reading(_ observations: [Line]) -> String {
