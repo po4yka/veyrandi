@@ -118,13 +118,22 @@ final class ShellPrivacyTests: XCTestCase {
             selectShellRoot(root, in: app)
             let amounts = openShellMoreMenu(root: root, in: app)
             XCTAssertEqual(amounts.label, "Hide amounts", "The first item must be Hide amounts on \(root).")
-            // The menu is the collection view that holds the item. A menu cell is one item.
+            // Overview also keeps its existing customization command; the other roots expose privacy only.
             let menu = app.collectionViews.containing(.button, identifier: "shell.more.amounts").firstMatch
-            XCTAssertEqual(menu.cells.count, 1, "The More menu of \(root) must hold one item.")
-            XCTAssertEqual(
-                menu.cells.element(boundBy: 0).buttons.matching(identifier: "shell.more.amounts").count, 1,
-                "The one item of \(root) must be Hide amounts."
-            )
+            var expected = [("shell.more.amounts", "Hide amounts")]
+            if root == .overview { expected.append(("native.overview.customize", "Customize Overview")) }
+            XCTAssertEqual(menu.cells.count, expected.count, "The More menu of \(root) must keep its exact commands.")
+            guard menu.cells.count == expected.count else { return }
+            for (index, command) in expected.enumerated() {
+                let buttons = menu.cells.element(boundBy: index).buttons
+                XCTAssertEqual(buttons.count, 1, "Each menu cell must expose one command.")
+                XCTAssertEqual(buttons.matching(identifier: command.0).count, 1, "Wrong command order on \(root).")
+                XCTAssertEqual(menu.buttons.matching(identifier: command.0).count, 1, "Duplicate command on \(root).")
+                XCTAssertEqual(buttons.firstMatch.label, command.1)
+            }
+            if root != .overview {
+                XCTAssertEqual(menu.buttons.matching(identifier: "native.overview.customize").count, 0)
+            }
             dismissShellMenu(amounts, root: root, in: app)
         }
     }
