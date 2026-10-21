@@ -40,15 +40,17 @@ extension XCTestCase {
     ) -> Bool {
         for movement in 0...8 {
             guard let viewport = nativeHeaderViewport(root, in: app) else { break }
-            if header.exists && viewport.contains(header.frame) && header.isHittable { return true }
+            let targetFrame = header.exists ? header.frame : nil
+            if let targetFrame, ShellFrameContainment.contains(targetFrame, in: viewport), header.isHittable {
+                return true
+            }
             guard movement < 8, viewport.height > 88 else { break }
             var upward = towardEndWhenAbsent
             var targetBefore: CGRect?
             var overflow = viewport.height * 0.5
             if header.exists {
-                let frame = header.frame
-                targetBefore = frame
-                guard !frame.isEmpty, !frame.isNull, !frame.isInfinite,
+                targetBefore = targetFrame
+                guard let targetFrame, let frame = ShellFrameContainment.comparisonFrame(targetFrame, in: viewport),
                     frame.minX >= viewport.minX, frame.maxX <= viewport.maxX,
                     frame.height <= viewport.height
                 else { break }

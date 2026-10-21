@@ -191,6 +191,7 @@ targets:
       - path: UITests
         excludes: [.swiftlint.yml]
       - path: Tests/VeyrandiShellTests/ShellTextReading.swift
+      - path: Tests/VeyrandiShellTests/ShellFrameContainment.swift
     dependencies:
       - target: Veyrandi
     settings:
