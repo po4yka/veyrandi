@@ -125,15 +125,3 @@ final class ShellToolbarTests: XCTestCase {
         }
     }
 }
-
-/// Shared current root identities for these accepted-content fixture families.
-extension ShellRoot {
-    var acceptedContentIdentifier: String {
-        switch self {
-        case .overview, .capital: "native.accounts"
-        case .transactions: "native.transactions.results"
-        case .planning: "shell.root.planning"
-        case .analytics: "native.report.difference"
-        }
-    }
-}

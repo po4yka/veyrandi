@@ -29,7 +29,8 @@ if device is None or not device.get("isAvailable") or ".iPad-" not in device.get
 PY
 fi
 python3 tools/verify-project.py
-mkdir -p .local-output
+output_root="${VEYRANDI_TEST_OUTPUT_ROOT:-.local-output}"
+mkdir -p "$output_root"
 selection=(-parallel-testing-enabled NO)
 case "$lane" in
     unit) selection+=(-only-testing:VeyrandiCoreTests -only-testing:VeyrandiMotionTests -only-testing:VeyrandiTypographyTests -only-testing:VeyrandiCardTests -only-testing:VeyrandiShellTests -only-testing:VeyrandiApplicationTests -only-testing:VeyrandiIntegrationsTests -only-testing:VeyrandiPersistenceTests) ;;
@@ -56,8 +57,9 @@ export TZ=UTC
 derived_data="${VEYRANDI_DERIVED_DATA:-.local-output/DerivedData}"
 # Xcode requires a new result path for each run. Preserve previous results.
 run_id="$(date -u +%Y%m%dT%H%M%SZ)-$$"
-result_path=".local-output/tests-$lane-$run_id.xcresult"
-export SNAPSHOT_ARTIFACTS="$PWD/.local-output/snapshot-diffs-$run_id"
+result_path="$output_root/tests-$lane-$run_id.xcresult"
+export SNAPSHOT_ARTIFACTS="$(cd "$output_root" && pwd)/snapshot-diffs-$run_id"
+exec 3> "$output_root/test-ios.log"
 test_status=0
 xcodebuild -jobs 4 -project Veyrandi.xcodeproj -scheme Veyrandi \
     -configuration Debug -destination "platform=iOS Simulator,id=$VEYRANDI_SIMULATOR_ID" \
@@ -65,8 +67,11 @@ xcodebuild -jobs 4 -project Veyrandi.xcodeproj -scheme Veyrandi \
     -derivedDataPath "$derived_data" \
     -resultBundlePath "$result_path" CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= \
     "${selection[@]}" \
-    test > .local-output/test-ios.log 2>&1 || test_status=$?
-if [ "$test_status" -ne 0 ]; then tail -100 .local-output/test-ios.log; fi
+    test >&3 2>&1 || test_status=$?
+exec 3>&-
+# Preserve the native result even when a later SDK export cannot read the bundle.
+printf '%s\n' "$test_status" > "${result_path%.xcresult}-native-exit.txt"
+if [ "$test_status" -ne 0 ]; then tail -100 "$output_root/test-ios.log"; fi
 summary_path="${result_path%.xcresult}-summary.json"
 xcrun xcresulttool get test-results summary --path "$result_path" > "$summary_path"
 verification=("$lane" "$summary_path")

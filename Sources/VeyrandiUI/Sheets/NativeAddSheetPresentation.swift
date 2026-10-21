@@ -1,6 +1,8 @@
 #if os(iOS)
+    import Foundation
     import SwiftUI
     import UIKit
+    import VeyrandiApplication
     import VeyrandiCore
 
     struct NativeAddSheetOptions: Equatable, Sendable {
@@ -28,6 +30,8 @@
         let onDismiss: () -> Void
         let onPresentationChange: (Bool) -> Void
         @Environment(\.self) private var environment
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(ShellState.self) private var shell
 
         func makeUIViewController(context: UIViewControllerRepresentableContext<Self>) -> NativeAddSheetController {
             NativeAddSheetController()
@@ -37,7 +41,8 @@
             _ controller: NativeAddSheetController, context: UIViewControllerRepresentableContext<Self>
         ) {
             controller.request(
-                isPresented: $isPresented, initialEvent: initialEvent, environment: environment,
+                isPresented: $isPresented, initialEvent: initialEvent,
+                environment: NativeAddSheetEnvironment(environment, ledger: ledger, shell: shell),
                 onDismiss: onDismiss, onPresentationChange: onPresentationChange
             )
         }
@@ -51,7 +56,7 @@
     @MainActor
     private final class NativeAddSheetController: UIViewController, UIAdaptivePresentationControllerDelegate {
         private var binding: Binding<Bool>?
-        private var environment: EnvironmentValues?
+        private var environment: NativeAddSheetEnvironment?
         private var initialEvent: LedgerEvent?
         private var onDismiss: () -> Void = {}
         private var onPresentationChange: (Bool) -> Void = { _ in }
@@ -82,7 +87,7 @@
         }
 
         func request(
-            isPresented: Binding<Bool>, initialEvent: LedgerEvent?, environment: EnvironmentValues,
+            isPresented: Binding<Bool>, initialEvent: LedgerEvent?, environment: NativeAddSheetEnvironment,
             onDismiss: @escaping () -> Void, onPresentationChange: @escaping (Bool) -> Void
         ) {
             guard mounted else { return }
@@ -130,13 +135,12 @@
             return true
         }
 
-        private func content(_ environment: EnvironmentValues) -> AnyView {
-            AnyView(
+        private func content(_ environment: NativeAddSheetEnvironment) -> AnyView {
+            environment.content(
                 AddSheet(
                     initialEvent: initialEvent, close: { [weak self] in self?.close() },
                     configurePresentation: { [weak self] in self?.configure($0) }
                 )
-                .environment(\.self, environment)
             )
         }
 
@@ -230,6 +234,43 @@
             host = nil
             controller?.presentationController?.delegate = nil
             controller?.dismiss(animated: false)
+        }
+    }
+
+    /// Pass product context across the hosting boundary; the modal owns its system environment.
+    @MainActor
+    private struct NativeAddSheetEnvironment {
+        let ledger: NativeLedgerSession
+        let shell: ShellState
+        let locale: Locale
+        let dynamicTypeSize: DynamicTypeSize
+        let hidden: Bool
+        let palette: NativePalette
+        let overview: NativeOverviewContentSession?
+        let referenceDate: Date?
+
+        init(_ values: EnvironmentValues, ledger: NativeLedgerSession, shell: ShellState) {
+            self.ledger = ledger
+            self.shell = shell
+            locale = values.locale
+            dynamicTypeSize = values.dynamicTypeSize
+            hidden = values.amountsHidden
+            palette = values.nativePalette
+            overview = values.nativeOverviewContentSession
+            referenceDate = values.nativeOverviewReferenceDate
+        }
+
+        func content(_ sheet: AddSheet) -> AnyView {
+            AnyView(
+                sheet.environment(ledger).environment(shell)
+                    .environment(\.locale, locale)
+                    .environment(\.dynamicTypeSize, dynamicTypeSize)
+                    .environment(\.amountsHidden, hidden)
+                    .environment(\.nativePalette, palette)
+                    .environment(\.nativeOverviewContentSession, overview)
+                    .environment(\.nativeOverviewReferenceDate, referenceDate)
+                    .tint(ShellTint.color(for: palette))
+            )
         }
     }
 

@@ -174,6 +174,7 @@ struct NativeFirstLaunchView: View {
 struct NativeOverviewDemoBanner: View {
     @Environment(\.nativeOverviewReferenceDate) private var referenceDate
     @Environment(\.dynamicTypeSize) private var textSize
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @State private var detailsExpanded = false
     let action: () -> Void
     var disabled = false
@@ -201,14 +202,28 @@ struct NativeOverviewDemoBanner: View {
         .background(.background.secondary, in: RoundedRectangle(cornerRadius: 16))
     }
     private var label: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text("Example data", bundle: VeyrandiTypography.localizationBundle)
-                .font(.subheadline.bold()).accessibilityIdentifier("native.overview.demo.label")
-            if let referenceDate {
-                Text(referenceDate, format: exampleDateFormat)
-                    .font(.caption).foregroundStyle(
-                        Color("ShellSecondaryLabel", bundle: VeyrandiTypography.localizationBundle))
+        Group {
+            if verticalSizeClass == .compact {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 12) { labelContent }
+                        .fixedSize(horizontal: true, vertical: false)
+                    stackedLabel
+                }
+            } else {
+                stackedLabel
             }
+        }
+    }
+    private var stackedLabel: some View {
+        VStack(alignment: .leading, spacing: 2) { labelContent }
+    }
+    @ViewBuilder private var labelContent: some View {
+        Text("Example data", bundle: VeyrandiTypography.localizationBundle)
+            .font(.subheadline.bold()).accessibilityIdentifier("native.overview.demo.label")
+        if let referenceDate {
+            Text(referenceDate, format: exampleDateFormat)
+                .font(.caption).foregroundStyle(
+                    Color("ShellSecondaryLabel", bundle: VeyrandiTypography.localizationBundle))
         }
     }
     private var exampleDateFormat: Date.FormatStyle {

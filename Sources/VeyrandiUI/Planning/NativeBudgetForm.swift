@@ -136,13 +136,12 @@
                 .safeAreaInset(edge: .bottom) {
                     if !usesCompactInputActions { footer }
                 }
-                .onGeometryChange(for: CGRect.self) { geometry in
-                    let insets = geometry.safeAreaInsets, size = geometry.size
-                    return CGRect(
-                        x: insets.leading, y: insets.top, width: max(0, size.width - insets.leading - insets.trailing),
-                        height: max(0, size.height - insets.top - insets.bottom))
-                } action: { _ in
-                    if let focused { proxy.scrollTo(focused, anchor: .center) }
+                .onScrollGeometryChange(for: CGRect?.self) { geometry in
+                    NativeBudgetInputViewport.frame(
+                        containerSize: geometry.containerSize, contentInsets: geometry.contentInsets)
+                } action: { _, viewport in
+                    guard viewport != nil, let focused else { return }
+                    proxy.scrollTo(focused, anchor: .center)
                 }
             }
         }

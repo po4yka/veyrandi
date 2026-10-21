@@ -8,7 +8,7 @@ import XCTest
 final class ShellPrivacyCoverTests: XCTestCase {
     func testRootPrivacyCoverInTheAppSwitcher() async throws {
         let app = await launchAcceptedShell(ShellLaunch.english)
-        let visible = try captureCard(checkpoint: "Overview with amounts shown")
+        let visible = try captureCard(in: app, checkpoint: "Overview with amounts shown")
         XCTAssertTrue(
             visible.phrases.contains("Overview"),
             "The positive control must read the app image, not its external label.")
@@ -18,7 +18,7 @@ final class ShellPrivacyCoverTests: XCTestCase {
         XCTAssertTrue(waitForShell(amounts, property: "label", equals: "Show amounts"))
 
         for cycle in 1...2 {
-            try captureCard(checkpoint: "Overview with amounts hidden · cycle \(cycle)").assertCover()
+            try captureCard(in: app, checkpoint: "Overview with amounts hidden · cycle \(cycle)").assertCover()
             restore(app)
             XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
             XCTAssertTrue(waitForShell(amounts, property: "label", equals: "Show amounts"))
@@ -26,7 +26,7 @@ final class ShellPrivacyCoverTests: XCTestCase {
         }
         amounts.tap()
         XCTAssertTrue(waitForShell(amounts, property: "label", equals: "Hide amounts"))
-        let uncovered = try captureCard(checkpoint: "Overview after amounts are shown again")
+        let uncovered = try captureCard(in: app, checkpoint: "Overview after amounts are shown again")
         XCTAssertTrue(uncovered.phrases.contains("Overview"))
         restore(app)
         XCTAssertTrue(amounts.isHittable)
@@ -35,7 +35,7 @@ final class ShellPrivacyCoverTests: XCTestCase {
     func testSettingsPrivacyCoverInTheAppSwitcher() async throws {
         let app = await launchAcceptedShell(ShellLaunch.english)
         openShellSheet(from: "shell.toolbar.avatar", in: app)
-        let visible = try captureCard(checkpoint: "Settings with amounts shown")
+        let visible = try captureCard(in: app, checkpoint: "Settings with amounts shown")
         XCTAssertTrue(
             visible.phrases.contains("Hide amounts"), "The positive control must read the actual Settings form.")
         restore(app)
@@ -45,13 +45,13 @@ final class ShellPrivacyCoverTests: XCTestCase {
         setShellSwitch(toggle, to: "1")
 
         for cycle in 1...2 {
-            try captureCard(checkpoint: "Settings with amounts hidden · cycle \(cycle)").assertCover()
+            try captureCard(in: app, checkpoint: "Settings with amounts hidden · cycle \(cycle)").assertCover()
             restore(app)
             XCTAssertTrue(app.shellElement("shell.sheet.close").waitForExistence(timeout: shellTimeout))
             XCTAssertTrue(waitForShell(toggle, property: "value", equals: "1"))
         }
         setShellSwitch(toggle, to: "0")
-        let uncovered = try captureCard(checkpoint: "Settings after amounts are shown again")
+        let uncovered = try captureCard(in: app, checkpoint: "Settings after amounts are shown again")
         XCTAssertTrue(uncovered.phrases.contains("Hide amounts"))
         restore(app)
         XCTAssertTrue(toggle.isHittable)
@@ -84,7 +84,7 @@ final class ShellPrivacyCoverTests: XCTestCase {
         let region = try XCTUnwrap(
             ShellTextReading.visibleRegion(
                 framePixels: window.applying(transform), viewportPixels: viewport.applying(transform)))
-        let visibleChooser = try captureCard(checkpoint: "Add chooser with amounts shown", titleRegion: region)
+        let visibleChooser = try captureCard(in: app, checkpoint: "Add chooser with amounts shown", titleRegion: region)
         XCTAssertTrue(
             visibleChooser.phrases.contains("Manual"),
             "The positive control must read the actual Add chooser in the app image.")
@@ -95,7 +95,7 @@ final class ShellPrivacyCoverTests: XCTestCase {
         await fillUnsavedAddForm(in: app)
         assertShownAddForm(in: app)
         attach(app.screenshot(), name: "Actual unsaved Manual form before app switcher")
-        let visibleForm = try captureCard(checkpoint: "Unsaved Manual form with amounts shown")
+        let visibleForm = try captureCard(in: app, checkpoint: "Unsaved Manual form with amounts shown")
         XCTAssertTrue(
             visibleForm.phrases.contains("New record"),
             "The positive control must read the actual unsaved entry form.")
@@ -118,7 +118,7 @@ final class ShellPrivacyCoverTests: XCTestCase {
         XCTAssertFalse(draft.label.contains("Synthetic private note"))
         XCTAssertFalse(draft.label.contains("Expense"))
         for cycle in 1...2 {
-            try captureCard(checkpoint: "Hidden Add chooser · cycle \(cycle)").assertCover()
+            try captureCard(in: app, checkpoint: "Hidden Add chooser · cycle \(cycle)").assertCover()
             restore(app)
             XCTAssertTrue(chooser.waitForExistence(timeout: shellTimeout))
             XCTAssertTrue(app.buttons["native.entry.manual"].isHittable)
@@ -130,7 +130,7 @@ final class ShellPrivacyCoverTests: XCTestCase {
         await assertHiddenAddForm(in: app)
         attach(app.screenshot(), name: "Actual hidden unsaved Manual form before app switcher")
         for cycle in 1...2 {
-            try captureCard(checkpoint: "Hidden unsaved Add form · cycle \(cycle)").assertCover()
+            try captureCard(in: app, checkpoint: "Hidden unsaved Add form · cycle \(cycle)").assertCover()
             restore(app)
             await assertHiddenAddForm(in: app)
         }
@@ -224,15 +224,45 @@ final class ShellPrivacyCoverTests: XCTestCase {
         XCTAssertTrue(shellTabButton(.overview, in: app).isSelected)
     }
 
+    private func openAppSwitcher(in app: XCUIApplication, checkpoint: String) throws {
+        let foreground = app.state
+        let foregroundApp = try XCTUnwrap(
+            foreground == .runningForeground ? app : nil, "The actual AUT must be foreground before opening its card.")
+        let window = foregroundApp.windows.firstMatch
+        let frame = try window.snapshot().frame
+        let valid =
+            !frame.isNull && !frame.isEmpty
+            && [frame.minX, frame.minY, frame.maxX, frame.maxY].allSatisfy { $0.isFinite }
+        let actualWindow = try XCTUnwrap(
+            valid ? window : nil, "The actual foreground window must have complete bounds.")
+        let start = actualWindow.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.99))
+        let end = actualWindow.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        let startPoint = start.screenPoint
+        let endPoint = end.screenPoint
+        _ = try XCTUnwrap(
+            [startPoint.x, startPoint.y, endPoint.x, endPoint.y].allSatisfy { $0.isFinite }
+                && frame.contains(startPoint) && frame.contains(endPoint) ? true : nil,
+            "The original normalized opening gesture must resolve inside the actual foreground window.")
+        let opening = XCTAttachment(
+            string: "foreground state: \(foreground.rawValue); window: \(frame); "
+                + "start: \(startPoint); end: \(endPoint); owner: foreground AUT window"
+                + "; Runner-global Reduce Motion: \(UIAccessibility.isReduceMotionEnabled)"
+                + "; Runner-global Prefer Cross-Fade Transitions: \(UIAccessibility.prefersCrossFadeTransitions)")
+        opening.name = checkpoint + " · opening geometry"
+        opening.lifetime = .keepAlways
+        add(opening)
+        start.press(forDuration: 0.1, thenDragTo: end, withVelocity: 250, thenHoldForDuration: 0.5)
+    }
+
     /// The system card AX frame excludes SpringBoard's app-name label above the snapshot. Its identifier includes
     /// the app bundle and a scene identifier, so neither another card nor the external title can satisfy the query.
     /// The cover also applies to an inactive scene. The app switcher does not require XCTest to report the app as
     /// background, so capture waits for the actual system container and visible card instead of an app-state enum.
-    private func captureCard(checkpoint: String, titleRegion: CGRect? = nil) throws -> SwitcherImageInspection {
+    private func captureCard(
+        in app: XCUIApplication, checkpoint: String, titleRegion: CGRect? = nil
+    ) throws -> SwitcherImageInspection {
+        try openAppSwitcher(in: app, checkpoint: checkpoint)
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        let start = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.99))
-        let end = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-        start.press(forDuration: 0.1, thenDragTo: end, withVelocity: 250, thenHoldForDuration: 0.5)
         attachSwitcher(springboard, checkpoint: checkpoint)
         let content = springboard.otherElements.matching(identifier: "AppSwitcherContentView").firstMatch
         XCTAssertTrue(content.waitForExistence(timeout: shellTimeout), "The actual app switcher must be open.")
@@ -241,12 +271,42 @@ final class ShellPrivacyCoverTests: XCTestCase {
         )
         var card = cards.firstMatch
         XCTAssertTrue(card.waitForExistence(timeout: shellTimeout))
-        for _ in 0..<3 {
+        for movement in 0..<3 {
             let viewport = content.frame
-            if viewport.contains(card.frame) { break }
-            let movingLeft = card.frame.midX > viewport.midX
-            let start = content.coordinate(withNormalizedOffset: CGVector(dx: movingLeft ? 0.75 : 0.25, dy: 0.5))
-            let end = content.coordinate(withNormalizedOffset: CGVector(dx: movingLeft ? 0.25 : 0.75, dy: 0.5))
+            let target = card.frame
+            if viewport.contains(target) { break }
+            let window = springboard.windows.containing(.other, identifier: "AppSwitcherContentView").firstMatch
+            let windowFrame = window.frame
+            guard
+                [viewport, target, windowFrame].allSatisfy({ frame in
+                    !frame.isNull && !frame.isEmpty
+                        && [frame.minX, frame.minY, frame.maxX, frame.maxY].allSatisfy { $0.isFinite }
+                })
+            else {
+                XCTFail("The native paging frames must be finite and nonempty.")
+                break
+            }
+            let visible = target.intersection(viewport).intersection(windowFrame)
+            let startPoint = CGPoint(x: visible.midX, y: visible.midY)
+            let startTarget = CGRect(x: startPoint.x - 22, y: startPoint.y - 22, width: 44, height: 44)
+            let distance = viewport.midX - target.midX
+            let endPoint = CGPoint(x: startPoint.x + distance, y: startPoint.y)
+            guard visible.contains(startTarget), viewport.contains(startTarget), windowFrame.contains(startTarget),
+                viewport.contains(endPoint), windowFrame.contains(endPoint)
+            else {
+                XCTFail("The actual card must provide a complete 44pt paging start and an on-screen endpoint.")
+                break
+            }
+            let geometry = XCTAttachment(
+                string: "target: \(target); viewport: \(viewport); window: \(windowFrame); "
+                    + "visible: \(visible); start target: \(startTarget); "
+                    + "start: \(startPoint); end: \(endPoint); signed distance: \(distance)")
+            geometry.name = checkpoint + " · paging geometry \(movement + 1)"
+            geometry.lifetime = .keepAlways
+            add(geometry)
+            let start = window.coordinate(withNormalizedOffset: .zero).withOffset(
+                CGVector(dx: startPoint.x - windowFrame.minX, dy: startPoint.y - windowFrame.minY))
+            let end = start.withOffset(CGVector(dx: distance, dy: 0))
             start.press(forDuration: 0.1, thenDragTo: end, withVelocity: 250, thenHoldForDuration: 0.5)
             let framedCard = cards.firstMatch
             card = framedCard

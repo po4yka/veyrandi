@@ -65,6 +65,13 @@ The native Add chooser SHALL present its financial content over an opaque semant
 - **AND** the account descriptions use the canonical secondary-label role rather than inheriting a translucent tint hierarchy from their buttons
 - **AND** all original amounts, descriptions, actions, modal focus behavior and the four unfiltered semantic audit types remain required
 
+#### Scenario: Presented Add publishes its visible controls after navigation
+
+- **WHEN** ordinary Add opens after a Planning workflow or over an Overview with recent records
+- **THEN** the rendered medium chooser publishes Manual, Close and its complete current content to native accessibility
+- **AND** each original workflow can enter Manual without changing its timeout, tap coordinate or presentation detent
+- **AND** subsequent environment updates preserve the same chooser state and modal focus boundary
+
 ### Requirement: Add has one native presentation owner
 
 Both shell Add and transaction Edit SHALL use one native page-sheet presentation adapter. Their existing bindings SHALL remain the sources of desired presentation state. The adapter SHALL preserve the current SwiftUI environment and Add state, use explicit Close actions, and own native detents and interactive dismissal. It SHALL initialize ordinary Add at medium, accessibility-size and edit forms at large, expand forms to large, return to medium when Choose method returns to the ordinary chooser, and preserve a user's large chooser detent across unchanged options. Unsaved forms SHALL prevent interactive dismissal. Actual dismissal SHALL complete once before focus return or a queued Settings presentation. Removing the presenting mount SHALL dismiss only its own host. No audit type, financial content or presenting-root inactivity rule is relaxed.
@@ -79,3 +86,38 @@ Both shell Add and transaction Edit SHALL use one native page-sheet presentation
 - **THEN** it returns to medium and retains original entry actions
 - **WHEN** the sheet actually closes or Settings is requested during its close
 - **THEN** completion occurs once, the current route is preserved, and focus or Settings waits for actual native dismissal
+
+### Requirement: The daily chart exposes complete usable native semantics
+
+The Overview daily chart SHALL retain its native visual axes, gestures, exact readouts and day-selection slider. Its public accessibility representation SHALL have the whole meaningful chart extent instead of narrow generated date bins. An explicit native Audio Graph descriptor SHALL preserve complete selectable dates, exact spoken currency, zero and nonzero values, and unavailable states without inventing zero values. Hidden amounts SHALL remain concealed.
+
+#### Scenario: Normal-size chart and Menu-region audits
+- **WHEN** the original English or Russian normal-size Overview and Menu-region methods audit the native root
+- **THEN** every original unfiltered audit type passes and every original Menu center and outer-target probe remains required
+- **AND** chart semantics preserve exact data and the native Audio Graph route without changing visual geometry
+
+#### Scenario: Complete daily accessible values
+- **WHEN** the chart represents selectable zero, positive, negative or unavailable daily spending
+- **THEN** its descriptor retains the full financial dates and exact monetary labels, while unavailable values remain unavailable
+- **AND** native day selection and the exact selected readout remain available
+- **WHEN** amounts are hidden
+- **THEN** neither spoken chart labels nor its Audio Graph exposes financial values
+
+### Requirement: Rotated Budget input remains wholly usable
+
+The native Budget editor SHALL keep the complete active amount field and its label inside the actual usable native Form viewport after rotation. The field SHALL remain clear of navigation, Done, Save, keyboard and visible keyboard accessory regions while retaining focus, exact raw input, form identity and validation. Layout observation SHALL NOT duplicate safe-area padding, add timing delays or cap Dynamic Type.
+
+#### Scenario: Native compact keyboard boundary
+- **WHEN** the original normal or largest-text iPhone journey rotates with Limit focused and raw150 entered
+- **THEN** the complete native Limit and its label remain above the actual keyboard boundary
+- **AND** the same one-activation44-point Done and Save controls retain complete text, original eligibility, exact raw input and editor lifecycle
+
+### Requirement: Budget period headings remain readable native content
+
+Each Budget period SHALL retain its complete start and end dates as a semantic heading inside its native List group. The heading SHALL use the semantic headline font on the group's opaque content surface. It SHALL retain Dynamic Type, the existing date formatting and all original period values. This presentation SHALL NOT change period generation, amounts, rollover or completeness rules.
+
+#### Scenario: Complete period headings and financial readout
+- **WHEN** the original light Budget journey opens its regular expense limit
+- **THEN** its original full unfiltered system contrast audit passes
+- **AND** the complete existing traversal retains all 13 periods, 59 rows, 103 text leaves, exact values and 365-day horizon
+- **AND** each complete period date range retains the native heading trait without relying on a translucent section-header presentation

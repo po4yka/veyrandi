@@ -27,7 +27,7 @@ Budget and goal detail owners SHALL project financial fact values with semantic 
 - **THEN** the expected period inventory is derived from the independently captured pre-Save creation dates and original monthly schedule, and a bounded native List traversal measures every accepted terms label and value, every original period header, and each period's Spending, Outgoing carry and Remaining label and exact amount
 - **AND** each complete text leaf is inside the actual unobscured native content viewport, retains its exact accessible text and complete rendered OCR phrase, and meets 4.5:1 on its own actual glyph pixels
 - **AND** every expected row is measured and the actual nonempty native List bottom is reached and stable after a further content drag
-- **AND** every visible fact has a unique actual preceding period context
+- **AND** every visible fact has unique period context from an actual preceding header, or from its exact ordered suffix before the next actually observed header when iOS virtualizes the preceding header; the complete current inventory, labels, values and order are validated before measurement
 - **AND** missing, unexpected, empty, unreadable, context-free or incomplete content fails rather than reducing coverage
 
 #### Scenario: Budget native chrome
@@ -35,6 +35,7 @@ Budget and goal detail owners SHALL project financial fact values with semantic 
 - **THEN** its native title, original Edit text and five native tab labels meet 4.5:1 on their separate exact glyph pixels at every actual traversal pose
 - **AND** the original native Back control retains its Planning spoken label, remains visible and hittable, and its actual icon ink meets 4.5:1 at every actual traversal pose
 - **AND** Edit and Back retain their original identities, native placement and actions
+- **AND** Edit keeps its native button form and system glass with a semantic primary text label
 
 #### Scenario: Native Back ink over a glass surface
 
@@ -97,6 +98,17 @@ Budget and goal detail owners SHALL project financial fact values with semantic 
 - **WHEN** the unchanged Budget contrast method reaches its full system audit after the original amount, caption and date checks
 - **THEN** the original full audit SHALL pass with every issue unhandled and the original pixel floors unchanged
 - **AND** a passing glyph measurement or native edge visual check alone does not complete this qualification
+- **AND** the first stable full-audit pose is chosen only by complete actual physical-window and native-content leaf geometry, keeping the original selected period and centered header rather than choosing by audit results
+- **AND** the exact original amount and complete caption are measured before the audit and again after returning to the original opening rows, with their original4.5 floor unchanged
+- **AND** outbound and return positioning share at most ten original native pans with full44-point start/end regions, and the original opening confirmation, complete financial text traversal and unfiltered semantic audits remain required
+
+#### Scenario: Native Budget scroll-owner containment
+
+- **WHEN** the Budget List uses a private native viewport host to prevent financial text underlapping navigation and tab chrome
+- **THEN** the actual native scroll owner is contained by the unobscured safe area without fixed device dimensions, added spacing or hidden accessibility content
+- **AND** the outer destination and its native container use the semantic grouped canvas, including the safe area behind native navigation and tabs, without replacing their system glass or button forms
+- **AND** the same native rows, exact financial values, complete environment, Hide amounts, locale, Dynamic Type, scrolling, Edit and sheet behavior remain available
+- **AND** actual bounds and the complete original Budget audit and traversal qualify the change; visual clipping alone does not qualify it
 
 ### Requirement: Budget date controls expose the selected financial day
 
@@ -133,3 +145,13 @@ The Budget detail SHALL use the native hard bottom scroll-edge effect to separat
 - **THEN** the native hard edge prevents the observed financial glyph bleed through those controls
 - **AND** the native List, tab bar and all original accessibility leaves remain intact
 - **AND** the unchanged full system contrast audit remains a separate qualification with every issue unhandled
+
+#### Scenario: Native text sampling supports both ink polarities
+
+- **WHEN** the test-only original-pixel text sampler receives opaque dark ink on a light canvas or light ink on a dark canvas
+- **THEN** it uses the same symmetric relative-luminance contrast ratio, unchanged 4.5:1 floor and minimum twelve identical opaque core pixels
+- **AND** all border RGB colors tied for the largest observed count remain possible canvases; their exact RGB colors cannot become foreground
+- **AND** an original color separated by more than the existing 0.05 luminance distance from at least one possible canvas remains eligible, without selecting eligibility by the acceptance floor
+- **AND** the dominant eight-bit luminance group reports its weakest original foreground/canvas pair across every possible canvas; equal-size groups choose the weakest actual ratio deterministically
+- **AND** faint ink cannot be discarded because it is close to another possible canvas, and existing blank, translucent and insufficient-core inputs still fail
+- **AND** this RGB-only reading qualifies a dominant eligible text core, not complete glyph membership; independently supplied complete native glyph support keeps its existing separate measurement boundary

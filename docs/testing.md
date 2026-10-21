@@ -136,7 +136,12 @@ or module. For one module, run
 or device action. A focused pass proves its tested boundary. Full app acceptance
 requires the full Simulator gate; normal CI verifies its complete compiled
 inventory in bounded children. `VEYRANDI_DERIVED_DATA` selects the local build
-directory; the default is `.local-output/DerivedData`. CI preparation uses fresh
+directory; the default is `.local-output/DerivedData`. `VEYRANDI_TEST_OUTPUT_ROOT`
+selects the artifact directory for raw results, logs, native exit evidence, SDK
+exports and snapshot differences. Its default is `.local-output`; an external
+directory can keep a long full run off the system volume. The native exit
+sidecar is written before SDK export, so an unreadable bundle does not erase
+the actual xcodebuild exit. CI preparation uses fresh
 analysis data for one incremental signed build. Native children then reuse its
 immutable signed products with `test-without-building`; the local script is unchanged.
 
@@ -255,6 +260,11 @@ packages and InlineSnapshotTesting are not linked into the app or image test tar
 Use `SnapshotTests/Baselines/<profile>/` for each profile. An unsupported toolchain,
 SDK, runtime build, device type, or architecture fails before comparison.
 Do not choose a newer runtime or another device as a fallback.
+
+For PR13, the owner explicitly accepted `xcode27-ios27` on2026-10-20 as the final
+full phone acceptance profile. Use its exact iOS27.0/24A434/iPhone17/ARM64 bounds
+and normal snapshot comparison. Keep earlier iOS26.5 failures as separate
+unresolved evidence; a canonical-profile pass does not resolve their cause.
 
 Six render contracts cover phone light, phone dark, phone at the largest
 accessibility text category (`.accessibility5`, with a wrapping space name), phone in

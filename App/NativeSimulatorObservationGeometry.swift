@@ -16,6 +16,7 @@
                 throw NativeObservationGeometryFailure.window
             }
             let inventory = try inventory(in: window)
+            let scrollViews = try NativeObservationViewGeometry.scrollViews(in: window)
             var context = try NativeObservationViewGeometry.pose(window, in: window)
             context["screenBounds"] = try NativeObservationNumbers.rect(scene.screen.bounds)
             context["screenNativeBounds"] = try NativeObservationNumbers.rect(scene.screen.nativeBounds)
@@ -23,10 +24,12 @@
             context["screenNativeScale"] = try NativeObservationNumbers.positive(scene.screen.nativeScale)
             context["interfaceOrientation"] = scene.effectiveGeometry.interfaceOrientation.rawValue
             context["isKeyWindow"] = window.isKeyWindow
+            context["safeAreaInsets"] = try NativeObservationNumbers.insets(window.safeAreaInsets)
             return [
                 "role": "publicNativeChromeMetadata", "qualified": false, "window": context,
                 "viewsVisited": inventory.visited, "barCount": inventory.bars.count,
                 "imageCount": inventory.images.count, "bars": inventory.bars, "images": inventory.images,
+                "scrollViewCount": scrollViews.count, "scrollViews": scrollViews,
                 "knownBudgetContext": inventory.bars.count == 1
                     && inventory.bars.first?["knownContrastLimitTopItem"] as? Bool == true,
             ]
@@ -183,6 +186,38 @@
 
     @MainActor
     private enum NativeObservationViewGeometry {
+        /// Every scroll view under the selected actual window, including hidden and offscreen branches.
+        static func scrollViews(in window: UIWindow) throws -> [[String: Any]] {
+            var queue: [UIView] = [window], records: [[String: Any]] = []
+            var visited = 0
+            while visited < queue.count {
+                let view = queue[visited]
+                visited += 1
+                guard queue.count + view.subviews.count <= 20_000 else {
+                    throw NativeObservationGeometryFailure.inventoryLimit
+                }
+                queue.append(contentsOf: view.subviews)
+                guard let scroll = view as? UIScrollView else { continue }
+                let frame = scroll.convert(scroll.bounds, to: window)
+                records.append([
+                    "index": records.count, "bounds": try NativeObservationNumbers.rect(scroll.bounds),
+                    "frame": try NativeObservationNumbers.rect(scroll.frame),
+                    "frameInWindow": try NativeObservationNumbers.rect(frame),
+                    "frameInScreen": try NativeObservationNumbers.rect(
+                        window.convert(frame, to: window.screen.coordinateSpace)),
+                    "safeAreaInsets": try NativeObservationNumbers.insets(scroll.safeAreaInsets),
+                    "contentInset": try NativeObservationNumbers.insets(scroll.contentInset),
+                    "adjustedContentInset": try NativeObservationNumbers.insets(scroll.adjustedContentInset),
+                    "contentOffset": try NativeObservationNumbers.point(scroll.contentOffset),
+                    "contentSize": try NativeObservationNumbers.size(scroll.contentSize),
+                    "clipsToBounds": scroll.clipsToBounds, "hidden": scroll.isHidden,
+                    "alpha": try NativeObservationNumbers.scalar(scroll.alpha),
+                    "isScrollEnabled": scroll.isScrollEnabled, "sameOwnWindow": scroll.window === window,
+                ])
+            }
+            return records
+        }
+
         static func pose(_ view: UIView, in window: UIWindow) throws -> [String: Any] {
             let frame = view.convert(view.bounds, to: window)
             return [
@@ -328,6 +363,10 @@
                 throw NativeObservationGeometryFailure.invalidGeometry
             }
             return try [rect.origin.x, rect.origin.y, rect.size.width, rect.size.height].map(scalar)
+        }
+
+        static func insets(_ insets: UIEdgeInsets) throws -> [Double] {
+            try [insets.top, insets.left, insets.bottom, insets.right].map(scalar)
         }
 
         static func point(_ point: CGPoint) throws -> [Double] {

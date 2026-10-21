@@ -135,18 +135,18 @@ enum NativeExactValuePixels {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate; request.usesLanguageCorrection = false
         request.recognitionLanguages = ["en-US"]
-        try VNImageRequestHandler(cgImage: image, options: [:]).perform([request])
+        let recognized = try observedText(
+            in: image, orientation: .up, source: UIImage(cgImage: image), request: request)
         var boxes: [CGRect] = []
-        for observation in request.results ?? [] {
+        for observation in recognized.observations {
             guard let candidate = observation.topCandidates(1).first,
-                let range = candidate.string.range(of: expected),
+                let range = ShellTextReading.exactAmountRange(expected, in: candidate.string),
                 let rectangle = try candidate.boundingBox(for: range)
             else { continue }
-            if range.upperBound < candidate.string.endIndex, candidate.string[range.upperBound].isNumber { continue }
             boxes.append(rectangle.boundingBox)
         }
         if boxes.count != 1 {
-            let candidates = (request.results ?? []).flatMap { $0.topCandidates(3) }.map {
+            let candidates = recognized.observations.flatMap { $0.topCandidates(3) }.map {
                 "text: \($0.string); confidence: \($0.confidence)"
             }
             let reading = XCTAttachment(
@@ -157,7 +157,7 @@ enum NativeExactValuePixels {
         }
         XCTAssertEqual(boxes.count, 1, "The exact original currency and amount must occur once inside its row.")
         let box = try XCTUnwrap(boxes.count == 1 ? boxes.first : nil)
-        return try glyphs(in: image, box: box)
+        return try glyphs(in: recognized.image, box: box)
     }
 
     /// The exact native label identifies a complete caption; this observation excludes row decorations.
@@ -212,6 +212,45 @@ enum NativeExactValuePixels {
             context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
         }
         return bytes
+    }
+
+}
+
+extension NativeExactValuePixels {
+    /// Detects all text without expected words and returns final boxes on the matching original-pixel crop.
+    @MainActor static func observedText(
+        in image: CGImage, orientation: CGImagePropertyOrientation, source: UIImage, request: VNRecognizeTextRequest
+    ) throws -> (image: CGImage, observations: [VNRecognizedTextObservation]) {
+        retainInterval(XCTAttachment(image: source), name: "Original complete observed-text source pixels")
+        try VNImageRequestHandler(cgImage: image, orientation: orientation, options: [:]).perform([request])
+        let initial = request.results ?? []
+        let textCrop = try XCTUnwrap(
+            ShellTextReading.observedTextCrop(
+                initial.map(\.boundingBox),
+                rasterSize: CGSize(width: image.width, height: image.height),
+                orientation: orientation),
+            "Every actual text observation must define a nonempty original-pixel crop.")
+        let textImage = try XCTUnwrap(image.cropping(to: textCrop))
+        let readings = initial.map { "\($0.boundingBox) \($0.topCandidates(1).map(\.string))" }
+        let detected = XCTAttachment(
+            string: "all original observations: \(readings); original raster: \(image.width)×\(image.height); "
+                + "outward all-text crop with fixed two-pixel margin: \(textCrop)")
+        retainInterval(detected, name: "All original text observations and physical crop")
+        let textPixels = XCTAttachment(
+            image: UIImage(cgImage: textImage, scale: source.scale, orientation: source.imageOrientation))
+        retainInterval(textPixels, name: "All observed text original pixels")
+        let textRequest = VNRecognizeTextRequest()
+        textRequest.recognitionLevel = request.recognitionLevel
+        textRequest.recognitionLanguages = request.recognitionLanguages
+        textRequest.usesLanguageCorrection = request.usesLanguageCorrection
+        textRequest.revision = request.revision
+        try VNImageRequestHandler(cgImage: textImage, orientation: orientation, options: [:]).perform([textRequest])
+        let observations = textRequest.results ?? []
+        let finalReadings = observations.map { "\($0.boundingBox) \($0.topCandidates(1).map(\.string))" }
+        retainInterval(
+            XCTAttachment(string: "Final original-pixel crop observations: \(finalReadings)"),
+            name: "Final observed-text raw OCR observations")
+        return (textImage, observations)
     }
 
 }

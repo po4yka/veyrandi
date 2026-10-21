@@ -8,6 +8,7 @@
         @Environment(ShellState.self) private var shell
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.verticalSizeClass) private var verticalSizeClass
         @State private var filtersPresented = false
         @State private var reviewingSelection = false
 
@@ -27,24 +28,7 @@
                             .font(.footnote).foregroundStyle(Color.primary)
                             .accessibilityIdentifier("native.transactions.hiddenSearch")
                     }
-                    Button {
-                        filtersPresented = true
-                    } label: {
-                        Label {
-                            Text.shell("Filters")
-                        } icon: {
-                            Image(systemName: "line.3.horizontal.decrease")
-                        }
-                    }
-                    .buttonStyle(.actionCapsule)
-                    .accessibilityIdentifier("native.transactions.filters")
-                    Button {
-                        shell.open(.trash(root: .transactions, spaceID: ledger.spaceID.rawValue))
-                    } label: {
-                        Text.shell("Trash")
-                    }
-                    .buttonStyle(.actionCapsule)
-                    .accessibilityIdentifier("native.transactions.trash")
+                    filterAndTrashActions
                     if query != NativeTransactionQuery() {
                         Button {
                             shell.transactions.query = NativeTransactionQuery()
@@ -82,6 +66,52 @@
                     shell.transactions.query.text = ""
                 }
             }
+        }
+
+        @ViewBuilder private var filterAndTrashActions: some View {
+            if verticalSizeClass == .compact {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        filtersButton(inline: true).fixedSize(horizontal: true, vertical: false)
+                        trashButton(inline: true).fixedSize(horizontal: true, vertical: false)
+                    }
+                    .labelStyle(.titleAndIcon)
+                    .fixedSize(horizontal: true, vertical: false)
+                    VStack(alignment: .leading, spacing: 12) {
+                        filtersButton()
+                        trashButton()
+                    }
+                }
+            } else {
+                filtersButton()
+                trashButton()
+            }
+        }
+
+        private func filtersButton(inline: Bool = false) -> some View {
+            Button {
+                filtersPresented = true
+            } label: {
+                Label {
+                    Text.shell("Filters")
+                        .fixedSize(horizontal: inline, vertical: false)
+                } icon: {
+                    Image(systemName: "line.3.horizontal.decrease")
+                }
+            }
+            .buttonStyle(.actionCapsule)
+            .accessibilityIdentifier("native.transactions.filters")
+        }
+
+        private func trashButton(inline: Bool = false) -> some View {
+            Button {
+                shell.open(.trash(root: .transactions, spaceID: ledger.spaceID.rawValue))
+            } label: {
+                Text.shell("Trash")
+                    .fixedSize(horizontal: inline, vertical: false)
+            }
+            .buttonStyle(.actionCapsule)
+            .accessibilityIdentifier("native.transactions.trash")
         }
 
         @ViewBuilder private func results(_ book: LedgerBook) -> some View {

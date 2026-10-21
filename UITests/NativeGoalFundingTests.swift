@@ -2,7 +2,7 @@ import XCTest
 
 @MainActor
 final class NativeGoalFundingTests: XCTestCase {
-    func testExplicitGoalAssignmentIsRetainedAndDoesNotMoveCash() async {
+    func testExplicitGoalAssignmentIsRetainedAndDoesNotMoveCash() async throws {
         let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
         let app = launchShell(args)
         XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
@@ -47,9 +47,11 @@ final class NativeGoalFundingTests: XCTestCase {
         app.terminate(); app.launchArguments = args; app.launch()
         shellTabButton(.planning, in: app).tap()
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
-        assertValue("native.goal.funded", includes: "€100.00", in: app)
-        assertValue("native.goal.needed", includes: "€200.00", in: app)
-        assertValue("native.goal.unassigned", includes: "€400.00", in: app)
+        try assertNativeGoalReadout("native.goal.funded", spoken: "Funded, 100.00 euros", visible: "€100.00", in: app)
+        try assertNativeGoalReadout(
+            "native.goal.needed", spoken: "Still needed, 200.00 euros", visible: "€200.00", in: app)
+        try assertNativeGoalReadout(
+            "native.goal.unassigned", spoken: "Unassigned pool, 400.00 euros", visible: "€400.00", in: app)
         let screen = XCTAttachment(screenshot: app.screenshot())
         screen.name = "Retained Core goal funding100 and need200 EN"
         screen.lifetime = .keepAlways; add(screen)
@@ -59,11 +61,5 @@ final class NativeGoalFundingTests: XCTestCase {
         revealNativeOverview(retained, in: app)
         XCTAssertTrue(retained.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(retained.label.contains("500.00"))
-    }
-
-    private func assertValue(_ identifier: String, includes amount: String, in app: XCUIApplication) {
-        let value = app.shellElement(identifier)
-        XCTAssertTrue(value.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue((value.label + " " + (value.value as? String ?? "")).contains(amount))
     }
 }

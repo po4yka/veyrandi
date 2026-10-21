@@ -173,8 +173,9 @@ extension XCTestCase {
         recognitionPixels.name = "Actual measured text-only recognition pixels"
         recognitionPixels.lifetime = .keepAlways
         add(recognitionPixels)
-        try VNImageRequestHandler(cgImage: recognitionImage, orientation: orientation, options: [:]).perform([request])
-        let lines = (request.results ?? []).sorted { $0.boundingBox.midY > $1.boundingBox.midY }
+        let lines = try NativeExactValuePixels.observedText(
+            in: recognitionImage, orientation: orientation, source: screenshot.image, request: request
+        ).observations.sorted { $0.boundingBox.midY > $1.boundingBox.midY }
         let observations = lines.compactMap { observation in
             observation.topCandidates(1).first.map {
                 ShellTextReading.Line(text: $0.string, bounds: observation.boundingBox)

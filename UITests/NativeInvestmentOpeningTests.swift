@@ -239,11 +239,11 @@ extension NativeInvestmentOpeningTests {
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
         target.press(forDuration: 1)
         var selectAll = app.menuItems["Select All"]
-        let forward = app.buttons["Forward"]
-        if !selectAll.exists, app.menuItems["Select"].exists, forward.exists {
-            XCTAssertTrue(forward.isHittable)
-            XCTAssertTrue(app.frame.contains(forward.frame))
-            forward.tap()
+        let nextPage = app.buttons["Next Page"]
+        if !selectAll.exists, app.menuItems["Select"].exists, nextPage.exists {
+            XCTAssertTrue(nextPage.isHittable)
+            XCTAssertTrue(app.frame.contains(nextPage.frame))
+            nextPage.tap()
             selectAll = app.buttons["Select All"]
         }
         XCTAssertTrue(selectAll.waitForExistence(timeout: shellTimeout)); guard selectAll.exists else { return }

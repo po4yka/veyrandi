@@ -74,28 +74,102 @@ extension XCTestCase {
 
     /// Keyboard reflow must update the native action's activation frame before the one standard tap.
     func waitForNativeAction(_ action: XCUIElement, in app: XCUIApplication) async -> Bool {
+        let observation = NativeActionReadinessObservation()
         let predicate = NSPredicate { _, _ in
-            MainActor.assumeIsolated {
-                guard action.exists, action.isEnabled, action.isHittable else { return false }
-                let frame = action.frame
-                guard !frame.isNull, !frame.isEmpty, frame.minX >= 0, frame.minY >= 0 else { return false }
-                let keyboard = app.keyboards.firstMatch
-                return !keyboard.exists || action.frame.maxY <= keyboard.frame.minY
-            }
+            MainActor.assumeIsolated { observation.evaluate(action, in: app) }
         }
         let expectation = XCTNSPredicateExpectation(predicate: predicate, object: nil)
         let result = await XCTWaiter.fulfillment(of: [expectation], timeout: shellTimeout)
-        let keyboard = app.keyboards.firstMatch
-        let keyboardFrame = keyboard.exists ? String(describing: keyboard.frame) : "absent"
+        let returned = observation.elapsed
         let geometry = XCTAttachment(
-            string: action.exists
-                ? "action: \(action.frame); keyboard: \(keyboardFrame); "
-                    + "enabled: \(action.isEnabled); hittable: \(action.isHittable)"
-                : "action absent; keyboard: \(keyboardFrame)\n" + app.debugDescription)
+            string: "waiter: \(result) (rawValue: \(result.rawValue)); returned: \(returned); "
+                + "evaluations: \(observation.sampleCount); retained last: \(observation.samples.count)\n"
+                + observation.samples.map(\.description).joined(separator: "\n"))
         geometry.name = "Native action keyboard readiness"
         geometry.lifetime = .keepAlways
         add(geometry)
         return result == .completed
+    }
+}
+
+private struct NativeActionReadinessSample {
+    let ordinal: Int
+    let started: Double
+    var snapshotCompleted: Double?
+    var hittableCompleted: Double?
+    var keyboardExistenceCompleted: Double?
+    var keyboardFrameCompleted: Double?
+    var completed = 0.0
+    var exists = false
+    var snapshotFailed = false
+    var enabled: Bool?
+    var hittable: Bool?
+    var frame: CGRect?
+    var keyboardExists: Bool?
+    var keyboardFrame: CGRect?
+    var ready = false
+
+    var description: String {
+        "sample: \(ordinal); started: \(started); completed: \(completed); ready: \(ready); "
+            + "exists: \(exists); snapshotFailed: \(snapshotFailed); enabled: \(String(describing: enabled)); "
+            + "hittable: \(String(describing: hittable)); action: \(String(describing: frame)); "
+            + "keyboardExists: \(String(describing: keyboardExists)); keyboard: \(String(describing: keyboardFrame)); "
+            + "query completions: snapshot=\(String(describing: snapshotCompleted)), "
+            + "hittable=\(String(describing: hittableCompleted)), "
+            + "keyboardExists=\(String(describing: keyboardExistenceCompleted)), "
+            + "keyboardFrame=\(String(describing: keyboardFrameCompleted))"
+    }
+}
+
+@MainActor
+private final class NativeActionReadinessObservation {
+    private let started = ContinuousClock.now
+    private(set) var sampleCount = 0
+    private(set) var samples: [NativeActionReadinessSample] = []
+
+    var elapsed: Double {
+        let parts = started.duration(to: .now).components
+        return Double(parts.seconds) + Double(parts.attoseconds) / 1e18
+    }
+
+    func evaluate(_ action: XCUIElement, in app: XCUIApplication) -> Bool {
+        sampleCount += 1
+        var sample = NativeActionReadinessSample(ordinal: sampleCount, started: elapsed)
+        defer {
+            sample.completed = elapsed
+            if samples.count == 16 { samples.removeFirst() }
+            samples.append(sample)
+        }
+        do {
+            let snapshot = try action.snapshot()
+            sample.snapshotCompleted = elapsed
+            sample.exists = true
+            sample.enabled = snapshot.isEnabled
+            let frame = snapshot.frame
+            sample.frame = frame
+            guard sample.enabled == true else { return false }
+            sample.hittable = action.isHittable
+            sample.hittableCompleted = elapsed
+            guard sample.hittable == true else { return false }
+            guard !frame.isNull, !frame.isEmpty, frame.minX >= 0, frame.minY >= 0 else { return false }
+            let keyboard = app.keyboards.firstMatch
+            let keyboardExists = keyboard.exists
+            sample.keyboardExistenceCompleted = elapsed
+            sample.keyboardExists = keyboardExists
+            if keyboardExists {
+                let keyboardFrame = keyboard.frame
+                sample.keyboardFrameCompleted = elapsed
+                sample.keyboardFrame = keyboardFrame
+                sample.ready = frame.maxY <= keyboardFrame.minY
+            } else {
+                sample.ready = true
+            }
+            return sample.ready
+        } catch {
+            sample.snapshotCompleted = elapsed
+            sample.snapshotFailed = true
+            return false
+        }
     }
 }
 
@@ -121,6 +195,21 @@ enum ShellRoot: Int, CaseIterable {
         case .analytics: "shell.toolbar.askAI"
         case .overview, .planning, .capital: "shell.toolbar.amounts"
         }
+    }
+
+    /// The current content identity shared by UI and e2e fixtures.
+    var acceptedContentIdentifier: String {
+        switch self {
+        case .overview, .capital: "native.accounts"
+        case .transactions: "native.transactions.results"
+        case .planning: "shell.root.planning"
+        case .analytics: "native.report.difference"
+        }
+    }
+
+    /// The scroll owner exists independently of lazily mounted accepted content.
+    var containerIdentifier: String {
+        self == .analytics ? "native.analytics.results" : acceptedContentIdentifier
     }
 
     /// The identifier of the empty state of the root.
@@ -379,7 +468,16 @@ extension XCTestCase {
         XCTAssertTrue(control.waitForExistence(timeout: shellTimeout), "\(identifier) must exist.")
         control.tap()
         let close = app.shellElement("shell.sheet.close")
-        XCTAssertTrue(close.waitForExistence(timeout: shellTimeout), "\(identifier) must open a sheet.")
+        let appeared = close.waitForExistence(timeout: shellTimeout)
+        if !appeared {
+            let facts = XCTAttachment(string: app.debugDescription)
+            facts.name = "Actual state after original sheet-opening timeout"
+            facts.lifetime = .keepAlways; add(facts)
+            let screen = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            screen.name = "Actual screen after original sheet-opening timeout"
+            screen.lifetime = .keepAlways; add(screen)
+        }
+        XCTAssertTrue(appeared, "\(identifier) must open a sheet.")
     }
 
     /// Closes the open sheet with its Close control and waits until the control is gone.
@@ -399,10 +497,79 @@ extension XCTestCase {
         return item
     }
 
-    /// Closes the open menu with a tap outside it, without a choice.
+    /// Cancels the actual native popup with one measured outside tap, without choosing a command.
     func dismissShellMenu(_ item: XCUIElement, root: ShellRoot, in app: XCUIApplication) {
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.7)).tap()
-        XCTAssertTrue(item.waitForNonExistence(timeout: shellTimeout), "The menu must close on \(root).")
+        guard let popup = nativeMenuPopup(containing: item, root: root, in: app) else { return }
+        let window = app.windows.firstMatch
+        guard let target = ShellMenuGeometry.outsideTarget(window: window.frame, popup: popup.viewport) else {
+            XCTFail("The actual native popup must leave a complete44pt outside dismissal region.")
+            return
+        }
+        let sheetIDs = ["shell.sheet.close", "native.settings.form"]
+        let before = sheetIDs.map { app.descendants(matching: .any).matching(identifier: $0).count }
+        let geometry = XCTAttachment(
+            string:
+                "root: \(root); window: \(window.frame); popup content: \(popup.element.frame); "
+                + "viewport: \(popup.viewport); item: \(item.frame); "
+                + "outside target: \(target); sheet IDs: \(sheetIDs); original counts: \(before)\n"
+                + popup.element.debugDescription)
+        geometry.name = "Measured native menu outside dismissal geometry"
+        geometry.lifetime = .keepAlways; add(geometry)
+        let original = XCTAttachment(screenshot: app.screenshot())
+        original.name = "Native popup before one measured outside dismissal"
+        original.lifetime = .keepAlways; add(original)
+        window.coordinate(withNormalizedOffset: .zero).withOffset(
+            CGVector(dx: target.midX - window.frame.minX, dy: target.midY - window.frame.minY)
+        ).tap()
+        let gone = [item, popup.element].map {
+            XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: $0)
+        }
+        let result = XCTWaiter.wait(for: gone, timeout: shellTimeout)
+        XCTAssertEqual(result, .completed, "The original popup and item must close on \(root).")
+        let after = sheetIDs.map { app.descendants(matching: .any).matching(identifier: $0).count }
+        let outcome = XCTAttachment(
+            string: "sheet IDs: \(sheetIDs); before: \(before); after: \(after)\n" + app.debugDescription)
+        outcome.name = "Native menu dismissal preserves the original sheet state"
+        outcome.lifetime = .keepAlways; add(outcome)
+        XCTAssertEqual(after, before, "Outside dismissal must not choose Settings or open another sheet.")
+        XCTAssertTrue(shellTabButton(root, in: app).isSelected, "Dismissal must keep the selected root.")
+        XCTAssertTrue(app.shellElement(root.containerIdentifier).exists)
+    }
+
+    /// The native collection owns the item; its closest container defines the visible menu viewport.
+    private func nativeMenuPopup(
+        containing item: XCUIElement, root: ShellRoot, in app: XCUIApplication
+    ) -> (element: XCUIElement, viewport: CGRect)? {
+        guard let actual = try? item.snapshot(), let tree = try? app.snapshot(), !actual.identifier.isEmpty else {
+            XCTFail("The original menu item needs an actual identified native snapshot.")
+            return nil
+        }
+        let matches: (any XCUIElementSnapshot) -> Bool = {
+            $0.identifier == actual.identifier && $0.elementType == actual.elementType && $0.frame == actual.frame
+        }
+        let chain = tree.chain(toFirst: matches)
+        guard tree.allDescendants.filter(matches).count == 1,
+            let ownerIndex = chain.lastIndex(where: { $0.elementType == .collectionView })
+        else {
+            XCTFail("The original item needs one unambiguous native popup collection.")
+            return nil
+        }
+        let owner = chain[ownerIndex]
+        guard owner.identifier != root.containerIdentifier,
+            let viewport = chain[..<ownerIndex].last(where: { $0.elementType == .other })?.frame,
+            !viewport.isNull, !viewport.isInfinite, !viewport.isEmpty,
+            owner.frame.contains(viewport), viewport.contains(actual.frame)
+        else {
+            XCTFail("The original item needs one unambiguous native popup owner distinct from the root List.")
+            return nil
+        }
+        let candidates = app.collectionViews.containing(.any, identifier: actual.identifier).allElementsBoundByIndex
+            .filter { $0.identifier == owner.identifier && $0.frame == owner.frame }
+        guard candidates.count == 1 else {
+            XCTFail("The observed closest popup owner must resolve to one actual native collection.")
+            return nil
+        }
+        return (candidates[0], viewport)
     }
 
     /// Chooses the item of the open menu and waits until the menu closes.

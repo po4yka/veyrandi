@@ -147,6 +147,131 @@ struct ShellPixelContrastTests {
                 safeFrames: [CGRect(x: 0, y: 0, width: CGFloat.infinity, height: 1)]))
     }
 
+    @Test(
+        "Both original ink polarities preserve exact ratios and the unchanged contrast floor",
+        arguments: [
+            (background: 0xFFFFFF, foreground: 0x000000, ratio: 21.0),
+            (background: 0x000000, foreground: 0xFFFFFF, ratio: 21.0),
+            (background: 0x808080, foreground: 0x606060, ratio: 1.5922587103647814),
+            (background: 0x606060, foreground: 0x808080, ratio: 1.5922587103647814),
+        ])
+    func oppositeInkPolarities(pair: (background: Int, foreground: Int, ratio: Double)) throws {
+        let reading = try #require(
+            ShellPixelContrast.read(
+                rgba: pixels([(pair.foreground, 24)], background: pair.background), width: width, height: height))
+        #expect(reading.backgroundRGB == pair.background)
+        #expect(reading.foregroundRGB == pair.foreground)
+        #expect(abs(reading.ratio - pair.ratio) < 0.000000000001)
+        #expect(reading.flatCoreCount == 24 && reading.foregroundGroupCount == 24)
+        #expect((reading.ratio >= 4.5) == (pair.ratio == 21))
+    }
+
+    @Test("A faint dominant region near one tied canvas cannot be discarded for smaller white ink")
+    func ambiguousFaintInk() throws {
+        let source = modalBorder([0x000000, 0x202020], in: pixels([(0x404040, 60), (0xFFFFFF, 12)], background: 0))
+        let reading = try #require(ShellPixelContrast.read(rgba: source, width: width, height: height))
+        #expect(reading.foregroundRGB == 0x404040 && reading.backgroundRGB == 0x202020)
+        #expect(reading.flatCoreCount == 60 && reading.foregroundGroupCount == 60)
+        #expect(abs(reading.ratio - 1.5714372812515416) < 0.000000000001)
+        #expect(reading.ratio < 4.5)
+    }
+
+    @Test("Bright ink uses the lighter of tied dark canvases regardless of border order")
+    func brightInkCanvasTie() throws {
+        let colors = [0x000000, 0x202020]
+        let source = pixels([(0xFFFFFF, 24)], background: 0)
+        let first = try #require(
+            ShellPixelContrast.read(rgba: modalBorder(colors, in: source), width: width, height: height))
+        let second = try #require(
+            ShellPixelContrast.read(
+                rgba: modalBorder(Array(colors.reversed()), in: source), width: width, height: height))
+        #expect(first == second)
+        #expect(first.foregroundRGB == 0xFFFFFF && first.backgroundRGB == 0x202020)
+        #expect(abs(first.ratio - 16.29325535858735) < 0.000000000001)
+    }
+
+    @Test("A middle-luminance canvas can supply the weakest pair among three tied canvases")
+    func intermediateCanvas() throws {
+        let source = modalBorder([0x000000, 0x404040, 0xFFFFFF], in: pixels([(0x606060, 24)], background: 0))
+        let reading = try #require(ShellPixelContrast.read(rgba: source, width: width, height: height))
+        #expect(reading.foregroundRGB == 0x606060 && reading.backgroundRGB == 0x404040)
+        #expect(abs(reading.ratio - 1.648776150671185) < 0.000000000001)
+    }
+
+    @Test(
+        "The weakest original canvas can be below, above or between the ink luminance",
+        arguments: [
+            (ink: 0x101010, canvas: 0x000000, ratio: 1.1036303340467677),
+            (ink: 0x202020, canvas: 0x000000, ratio: 1.2888768719218509),
+            (ink: 0x303030, canvas: 0x404040, ratio: 1.272919656616147),
+            (ink: 0x606060, canvas: 0x404040, ratio: 1.648776150671185),
+            (ink: 0xF0F0F0, canvas: 0xFFFFFF, ratio: 1.139610887040401),
+        ])
+    func neighboringOriginalCanvases(pair: (ink: Int, canvas: Int, ratio: Double)) throws {
+        let source = modalBorder([0x000000, 0x404040, 0xFFFFFF], in: pixels([(pair.ink, 24)], background: 0))
+        let reading = try #require(ShellPixelContrast.read(rgba: source, width: width, height: height))
+        #expect(reading.foregroundRGB == pair.ink && reading.backgroundRGB == pair.canvas)
+        #expect(abs(reading.ratio - pair.ratio) < 0.000000000001)
+    }
+
+    @Test(
+        "Equal-size original groups choose the weaker contrast in either polarity",
+        arguments: [
+            (background: 0x202020, foreground: 0x808080, ratio: 4.125460017254764),
+            (background: 0x646464, foreground: 0x000000, ratio: 3.548753608712949),
+        ])
+    func symmetricForegroundTie(pair: (background: Int, foreground: Int, ratio: Double)) throws {
+        let groups = [(pair.foreground, 12), (0xFFFFFF, 12)]
+        let first = try #require(
+            ShellPixelContrast.read(rgba: pixels(groups, background: pair.background), width: width, height: height))
+        let second = try #require(
+            ShellPixelContrast.read(
+                rgba: pixels(Array(groups.reversed()), background: pair.background), width: width, height: height))
+        #expect(first == second && first.foregroundRGB == pair.foreground)
+        #expect(abs(first.ratio - pair.ratio) < 0.000000000001)
+        #expect(first.ratio < 4.5)
+    }
+
+    @Test("One weaker original RGB in the winning bright bin participates despite a larger brighter core")
+    func worstBrightSourceColor() throws {
+        let source = pixels([(0xE0E0E1, 30), (0xE0E0E0, 1)], background: 0)
+        let reading = try #require(ShellPixelContrast.read(rgba: source, width: width, height: height))
+        #expect(reading.foregroundRGB == 0xE0E0E0 && reading.backgroundRGB == 0)
+        #expect(reading.flatCoreCount == 30 && reading.foregroundGroupCount == 31)
+        #expect(abs(reading.ratio - 15.908084190807749) < 0.000000000001)
+    }
+
+    @Test("A larger faint bright region cannot be replaced by a smaller white core")
+    func faintBrightDominantInk() throws {
+        let source = pixels([(0x808080, 60), (0xFFFFFF, 12)], background: 0x606060)
+        let reading = try #require(ShellPixelContrast.read(rgba: source, width: width, height: height))
+        #expect(reading.foregroundRGB == 0x808080 && reading.foregroundGroupCount == 60)
+        #expect(abs(reading.ratio - 1.5922587103647001) < 0.000000000001)
+        #expect(reading.ratio < 4.5)
+    }
+
+    @Test("Dark canvases retain blank, opaque-core and identical-core requirements")
+    func insufficientBrightInk() {
+        #expect(ShellPixelContrast.read(rgba: pixels([], background: 0), width: width, height: height) == nil)
+        #expect(
+            ShellPixelContrast.read(
+                rgba: pixels([(0xFFFFFF, 11)], background: 0), width: width, height: height) == nil)
+        var source = pixels([(0xFFFFFF, 24)], background: 0)
+        for offset in 11..<24 { source[((3 + offset / 24) * width + 3 + offset % 24) * 4 + 3] = 254 }
+        #expect(ShellPixelContrast.read(rgba: source, width: width, height: height) == nil)
+        let distinct = (230...245).map { (0xFFFF00 | $0, 1) }
+        #expect(ShellPixelContrast.read(rgba: pixels(distinct, background: 0), width: width, height: height) == nil)
+    }
+
+    private func modalBorder(_ colors: [Int], in source: [UInt8]) -> [UInt8] {
+        var result = source
+        let border = (0..<(width * height)).filter {
+            $0 % width == 0 || $0 % width == width - 1 || $0 / width == 0 || $0 / width == height - 1
+        }
+        for (offset, pixel) in border.enumerated() { set(colors[offset % colors.count], at: pixel, in: &result) }
+        return result
+    }
+
     @Test("Nearby dark source colors beat a larger single pale glass bucket")
     func splitOriginalInk() throws {
         let source = pixels([(0x18181C, 20), (0x19191D, 20), (0x19191C, 20), (0xF4F4F8, 35)], background: 0xFAFAFE)

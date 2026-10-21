@@ -1613,6 +1613,11 @@ Accessibility is part of every screen contract:
   their size and use the Large Content Viewer. A segmented control becomes a
   vertical list. A docked primary action stays on one line. Chart value callouts
   are about half the body size; axis ticks and the average capsule are left out.
+  **Owner decision (2026-10-19):** in a compact-height Transactions window, a
+  record may keep its type, exact amount and complete date on one baseline when
+  all intrinsic text fits at the selected Dynamic Type size. Otherwise it uses
+  the vertical layout. Regular-height windows keep the vertical layout. Preserve
+  all components, notes and reading order; do not truncate or scale the text.
 - Logical VoiceOver order: title and scope, result, chart summary, detail, actions.
   Focus enters tasks predictably and returns to the initiating control.
 - Accessible chart values and relationships, a list/table equivalent, and a map

@@ -1,0 +1,131 @@
+#if os(iOS)
+    import Accessibility
+    import Foundation
+    import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    /// One chart owner exposes the complete series without using narrow visual bins as touch targets.
+    struct NativeOverviewChartAccessibility: AXChartDescriptorRepresentable {
+        let title: String
+        let summary: String
+        private let dates: [String]
+        private let rows: [Row]
+        private let currency: Currency
+        private let expenseTitle: String
+        private let incomeTitle: String
+        private let dateTitle: String
+
+        init(days: [NativeOverviewDay], currency: Currency, locale: Locale, hidden: Bool) {
+            let localizer = Localizer(locale: locale)
+            title = localizer("Daily expense")
+            expenseTitle = localizer("Expense")
+            incomeTitle = localizer("Income")
+            dateTitle = localizer("Date")
+            self.currency = currency
+            guard !hidden else {
+                dates = []; rows = []; summary = localizer("Amounts are hidden")
+                return
+            }
+            let formatter = DateFormatter()
+            formatter.locale = locale
+            formatter.calendar = Calendar(identifier: .gregorian)
+            formatter.timeZone = .gmt
+            formatter.setLocalizedDateFormatFromTemplate("yMMMMd")
+            dates = days.map { Self.date($0.date, formatter: formatter) }
+            rows = zip(days, dates).compactMap { day, date in
+                guard day.canSelect else { return nil }
+                return Row(
+                    date: date,
+                    expense: Self.reading(day.netSpending, day: day, currency: currency, locale: locale),
+                    income: Self.reading(day.income, day: day, currency: currency, locale: locale))
+            }
+            let period = [dates.first, dates.last].compactMap { $0 }.joined(separator: " – ")
+            let unavailable = rows.filter { $0.expense.value == nil || $0.income.value == nil }.map(\.date)
+            summary =
+                ([period, currency.code]
+                + (unavailable.isEmpty
+                    ? [] : [localizer("Unavailable values") + ": " + unavailable.joined(separator: "; ")]))
+                .filter { !$0.isEmpty }.joined(separator: ". ")
+        }
+
+        func makeChartDescriptor() -> AXChartDescriptor {
+            let xAxis = AXCategoricalDataAxisDescriptor(title: dateTitle, categoryOrder: dates)
+            let dataSeries: [AXDataSeriesDescriptor] =
+                rows.isEmpty
+                ? []
+                : [
+                    series(name: expenseTitle, reading: \.expense), series(name: incomeTitle, reading: \.income),
+                ]
+            return AXChartDescriptor(
+                title: title, summary: summary, xAxis: xAxis, yAxis: rows.isEmpty ? nil : amountAxis(),
+                additionalAxes: [], series: dataSeries)
+        }
+
+        func updateChartDescriptor(_ descriptor: AXChartDescriptor) {
+            let updated = makeChartDescriptor()
+            descriptor.title = updated.title
+            descriptor.summary = updated.summary
+            descriptor.xAxis = updated.xAxis
+            descriptor.yAxis = updated.yAxis
+            descriptor.additionalAxes = updated.additionalAxes
+            descriptor.series = updated.series
+        }
+
+        private struct Reading {
+            let value: Double?
+            let spoken: String
+        }
+
+        private struct Row {
+            let date: String
+            let expense: Reading
+            let income: Reading
+        }
+
+        private func series(name: String, reading: KeyPath<Row, Reading>) -> AXDataSeriesDescriptor {
+            AXDataSeriesDescriptor(
+                name: name, isContinuous: false,
+                dataPoints: rows.map { row in
+                    let value = row[keyPath: reading]
+                    return AXDataPoint(x: row.date, y: value.value, label: row.date + ", " + name + ", " + value.spoken)
+                })
+        }
+
+        private func amountAxis() -> AXNumericDataAxisDescriptor {
+            let readings = rows.flatMap { [$0.expense, $0.income] }
+            let values = readings.compactMap(\.value)
+            let lower = min(0, values.min() ?? 0)
+            let upper = max(0, values.max() ?? 0)
+            let unit = currency.code
+            return AXNumericDataAxisDescriptor(
+                title: expenseTitle + " / " + incomeTitle + " · " + unit,
+                range: lower...(upper > lower ? upper : 1), gridlinePositions: []
+            ) { value in
+                // Audio uses Double coordinates. Never invent money text from an interpolated coordinate,
+                // or choose one favorable label when distinct exact amounts share the same coordinate.
+                let matches = readings.filter { $0.value == value }.map(\.spoken)
+                return matches.isEmpty ? unit : Array(Set(matches)).sorted().joined(separator: "; ")
+            }
+        }
+
+        private static func reading(
+            _ quantity: ExactQuantity, day: NativeOverviewDay, currency: Currency, locale: Locale
+        ) -> Reading {
+            guard day.complete, let money = OverviewPresentation.money(quantity), money.currency == currency,
+                let value = OverviewChartGeometry.value(quantity)
+            else { return .init(value: nil, spoken: Localizer(locale: locale)("Unavailable")) }
+            return .init(
+                value: value, spoken: OverviewPresentation.spoken(money, estimated: day.isEstimated, locale: locale))
+        }
+
+        private static func date(_ day: FinancialDate, formatter: DateFormatter) -> String {
+            var calendar = Calendar(identifier: .gregorian)
+            calendar.timeZone = .gmt
+            guard let date = calendar.date(from: DateComponents(year: day.year, month: day.month, day: day.day)) else {
+                return Localizer(locale: formatter.locale)("Unavailable")
+            }
+            return formatter.string(from: date)
+        }
+    }
+#endif

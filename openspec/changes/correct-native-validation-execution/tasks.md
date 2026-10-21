@@ -8,7 +8,11 @@
 ## 2. Native text pixels
 
 - [x] 2.1 Record the existing native complete-phrase OCR red and add geometry regressions for the measured decorative-image and fractional capture boundary.
-- [ ] 2.2 Crop real recognition input to the measured viewport, observe geometry green, and run complete EN/RU Manual methods on phone and iPad with unchanged OCR assertions; inspect captures.
+- [x] 2.2 Crop real recognition input to the measured viewport, observe geometry green, and run complete EN/RU Manual methods on phone and iPad with unchanged OCR assertions; inspect captures.
+- [ ] 2.3 Enclose all observed text in the original measured raster with a fixed two-pixel margin, qualify geometry boundaries and the complete original Budget method, and preserve exact complete-phrase recognition through the full phone and iPad gates.
+
+- [x] 2.4 Reuse bounded mockup selector syntax without caching mutable DOM results; verify current-state semantics, unchanged deadlines and the complete original source gate.
+- [ ] 2.5 Support an explicit ordinary local test artifact directory and retain native exit before export; verify default/external paths, preserved results and failure evidence with unchanged native selection and snapshot comparison.
 
 ## 3. Host Vision
 
@@ -31,8 +35,23 @@
 - [x] 6.2 Qualify a stable opaque semantic background at the original medium detent with the original content, actions and unfiltered audit, then remove the temporary expansion diagnostic.
 
 - [x] 6.3 Inspect actual Add chooser and unsaved-form app-switcher cards, preserve the same real draft across hidden resumes, and verify exact retained input after showing amounts.
+- [ ] 6.4 Resolve rendered Add content missing from native accessibility after presentation; preserve medium, exact Cash use/release and populated chooser assertions, full modal audits and retained input.
 
 ## 7. Export setup readiness
 
 - [x] 7.1 Reproduce the original export fixture failure unchanged, retain a complete SDK result and inspect actual Overview AX and pixels before changing its readiness boundary.
 - [x] 7.2 Verify the original account name, EUR currency and complete500 opening in its revealed native row before export and after relaunch; retain all original scope and no-delivery assertions and pass the complete method.
+
+## 8. Native142 causal corrections
+
+- [x] 8.1 Verify the three complete Goal journeys with separate exact spoken and same-raster visible values, retaining every original correction, relaunch and cash assertion.
+- [x] 8.2 Verify observed-state notification execution plus separate fresh English and Russian first-grant journeys with the original real Allow deadline and complete pending/off route.
+- [ ] 8.3 Correct measured outside-menu dismissal and native viewport fixture causes; retain prior focused evidence, correct the actual240 fractional root-pan regression, and pass the complete Russian header/chrome and selection journeys without retries or removed assertions.
+- [x] 8.4 Preserve exact example Search, exit and Close/reopen behavior through bounded native header positioning; resolve remaining Add and intentional Settings delivery causes from actual runtime evidence.
+- [x] 8.5 Replace narrow daily-chart accessibility bins with complete native chart semantics and Audio Graph, retaining visual geometry, exact values, selection and all original unfiltered audits.
+- [x] 8.6 Resolve both complete investment journeys through confirmed causal evidence without changing their exact20EUR/0.0001/quantity10/ownership50%/cash500 boundaries.
+
+- [x] 8.7 Correct the observed normal/largest compact Budget input overlap using the actual native viewport, then pass both complete original rotation methods without probes or timing, target, text or monetary exceptions.
+- [x] 8.8 Correct the Budget full-audit readiness prerequisite for visible native glyph leaves, execute its original unfiltered system contrast audit and retain the complete existing interval traversal.
+
+- [x] 8.9 Resolve the observed native investment-opening editing-menu page through its actual Next Page control; preserve complete Select All replacement, exact input, save-failure recovery and original method assertions.

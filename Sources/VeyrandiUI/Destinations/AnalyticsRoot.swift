@@ -8,6 +8,7 @@
                 NativeRootHeader()
                 NativeCashFlowPanel(root: .analytics)
             }
+            .accessibilityIdentifier("native.analytics.results")
             .rootChrome(for: .analytics)
         }
     }

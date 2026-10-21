@@ -158,11 +158,22 @@ final class ShellIPadTests: XCTestCase {
             let triggers = app.navigationBars.buttons.matching(NSPredicate(format: "label ==[c] %@", searchLabel))
             XCTAssertEqual(triggers.count, 1, "Transactions must have one native toolbar Search trigger.")
             app.shellElement("shell.toolbar.search").tap()
-            XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: shellTimeout))
+            let field = app.searchFields.firstMatch
+            XCTAssertTrue(field.waitForExistence(timeout: shellTimeout))
             XCTAssertTrue(app.shellElement("shell.space.menu").waitForNonExistence(timeout: shellTimeout))
             XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout), "Search must be active.")
-            let result = app.staticTexts[addLabel == "Add" ? "No matching records" : "Подходящих операций нет"]
+            let originalQuery = field.value as? String
+            let emptyTitle = addLabel == "Add" ? "No matching records" : "Подходящих операций нет"
+            let result = app.staticTexts[emptyTitle]
+            guard materializeNativeBodyElement(result, root: root, in: app) else { return }
             XCTAssertTrue(result.waitForExistence(timeout: shellTimeout))
+            XCTAssertEqual(result.label, emptyTitle)
+            XCTAssertTrue(field.exists, "The positioned empty result must retain native Search.")
+            if field.exists { XCTAssertEqual(field.value as? String, originalQuery) }
+            XCTAssertFalse(app.shellElement("shell.space.menu").exists, "Positioning must keep Search presented.")
+            XCTAssertTrue(shellTabButton(root, in: app).isSelected)
+            XCTAssertTrue(app.shellElement(root.acceptedContentIdentifier).exists)
+            captureNativeHeader(result, root: root, in: app, name: "Exact empty result in retained native Search")
             let closeLabel = addLabel == "Add" ? "close" : "Закрыть"
             let closeButtons = app.navigationBars.buttons.matching(NSPredicate(format: "label ==[c] %@", closeLabel))
             let cancel = closeButtons.firstMatch

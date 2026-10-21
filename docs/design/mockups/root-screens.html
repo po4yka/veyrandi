@@ -506,6 +506,7 @@ svg.pace .ann-sym{color:var(--lead-neg);fill:currentColor}
 .home{position:absolute;left:calc(50% - 72px);bottom:8px;width:144px;height:5px;border-radius:3px;background:var(--label);opacity:.9;z-index:16}
 
 /* larger text review */
+/* Owner decision 2026-10-19: native compact-height transaction records may use one baseline only when all full-size text fits; otherwise stack. These portrait review states keep the vertical layout. See root-screens.handoff.md and DESIGN.md section 11. */
 .app.xl{font-size:21px}
 /* Accessibility sizes (R2S-11, visual-system.md; the class is a11y because .ax is the chart axis): body 21 (xxL) becomes 40 at AX3 and 53 at AX5, and the large title 40 (xxL layout) becomes 52 and 60. axScale() multiplies each text size of the xxL layout by the ratio of these tokens. The toolbar, tab bar, and status bar keep their size (Large Content Viewer), and SVG chart text keeps the xxL size. */
 .app.ax3{--ax-body:40;--ax-title:52;--gk:1.35;--ik:1.45}.app.ax5{--ax-body:53;--ax-title:60;--gk:1.6;--ik:1.9} /* --gk scales the 40 pt entity mark and --ik an inline symbol with the text (R3A-15) */

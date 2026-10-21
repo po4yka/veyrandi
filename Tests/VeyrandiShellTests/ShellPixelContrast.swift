@@ -14,8 +14,11 @@ enum ShellPixelContrast {
         var count: Int
         var flatCoreCount: Int
         var worstRGB: Int
-        var worstLuminance: Double
+        var backgroundRGB: Int
+        var ratio: Double
     }
+
+    private typealias TextCanvas = (rgb: Int, value: Double)
 
     static func read(rgba: [UInt8], width: Int, height: Int) -> Reading? {
         guard width > 0, height > 0, width <= Int.max / height,
@@ -30,44 +33,70 @@ enum ShellPixelContrast {
                 borderColors[rgb, default: 0] += 1
             }
         }
-        guard let background = backgroundColor(borderColors) else { return nil }
-        let backgroundLuminance = luminance(background)
+        guard let largestBorderCount = borderColors.values.max() else { return nil }
+        let canvases = Set(borderColors.filter { $0.value == largestBorderCount }.keys)
+        let palette = textCanvases(canvases)
+        // A maximum border count supplies at least one canvas, retained by the palette.
+        let darkest = palette[0], lightest = palette[palette.count - 1]
         var groups: [Int: InkGroup] = [:]
-        for (rgb, count) in colors {
+        for (rgb, count) in colors where !canvases.contains(rgb) {
             let value = luminance(rgb)
-            guard value < backgroundLuminance - 0.05 else { continue }
+            // Separation from any possible canvas retains faint ink near another possible canvas.
+            let separation = max(abs(value - darkest.value), abs(value - lightest.value))
+            guard separation > 0.05,
+                let pair = weakestTextPair(value, canvases: palette)
+            else { continue }
             let bin = Int((value * 255).rounded(.down))
-            var group = groups[bin] ?? InkGroup(count: 0, flatCoreCount: 0, worstRGB: rgb, worstLuminance: value)
+            var group =
+                groups[bin]
+                ?? InkGroup(
+                    count: 0, flatCoreCount: 0, worstRGB: rgb, backgroundRGB: pair.rgb, ratio: pair.ratio)
             group.count += count
             group.flatCoreCount = max(group.flatCoreCount, count)
-            if value > group.worstLuminance || (value == group.worstLuminance && rgb > group.worstRGB) {
-                group.worstRGB = rgb; group.worstLuminance = value
+            if pair.ratio < group.ratio || (pair.ratio == group.ratio && rgb > group.worstRGB) {
+                group.worstRGB = rgb; group.backgroundRGB = pair.rgb; group.ratio = pair.ratio
             }
             groups[bin] = group
         }
         guard
             let foreground = groups.max(by: { first, second in
                 if first.value.count != second.value.count { return first.value.count < second.value.count }
-                if first.value.worstLuminance != second.value.worstLuminance {
-                    return first.value.worstLuminance < second.value.worstLuminance
-                }
+                if first.value.ratio != second.value.ratio { return first.value.ratio > second.value.ratio }
                 return first.key < second.key
             })?.value, foreground.flatCoreCount >= 12
         else { return nil }
         return Reading(
-            ratio: (backgroundLuminance + 0.05) / (foreground.worstLuminance + 0.05),
-            flatCoreCount: foreground.flatCoreCount, backgroundRGB: background,
-            foregroundRGB: foreground.worstRGB, foregroundGroupCount: foreground.count)
+            ratio: foreground.ratio, flatCoreCount: foreground.flatCoreCount,
+            backgroundRGB: foreground.backgroundRGB, foregroundRGB: foreground.worstRGB,
+            foregroundGroupCount: foreground.count)
     }
 
-    private static func backgroundColor(_ colors: [Int: Int]) -> Int? {
-        // The crop border supplies the actual background. A tied darker color gives the lower contrast.
-        colors.max { first, second in
-            if first.value != second.value { return first.value < second.value }
-            let firstLuminance = luminance(first.key), secondLuminance = luminance(second.key)
-            if firstLuminance != secondLuminance { return firstLuminance > secondLuminance }
-            return first.key > second.key
-        }?.key
+    private static func textCanvases(_ colors: Set<Int>) -> [TextCanvas] {
+        var sorted: [TextCanvas] = colors.map { (rgb: $0, value: luminance($0)) }
+        sorted.sort { first, second in
+            first.value == second.value ? first.rgb < second.rgb : first.value < second.value
+        }
+        var unique: [TextCanvas] = []
+        // Equal luminance gives equal contrast; preserve the lowest actual RGB for the original tie rule.
+        for canvas in sorted where unique.last?.value != canvas.value { unique.append(canvas) }
+        return unique
+    }
+
+    private static func weakestTextPair(_ ink: Double, canvases: [TextCanvas]) -> (rgb: Int, ratio: Double)? {
+        var lower = 0, upper = canvases.count
+        while lower < upper {
+            let middle = lower + (upper - lower) / 2
+            if canvases[middle].value < ink { lower = middle + 1 } else { upper = middle }
+        }
+        var neighbors: [TextCanvas] = []
+        if lower > 0 { neighbors.append(canvases[lower - 1]) }
+        if lower < canvases.count { neighbors.append(canvases[lower]) }
+        // Contrast increases away from the ink luminance on either side, so only these neighbors can win.
+        return neighbors.map { canvas in
+            (rgb: canvas.rgb, ratio: (max(ink, canvas.value) + 0.05) / (min(ink, canvas.value) + 0.05))
+        }.min { first, second in
+            first.ratio == second.ratio ? first.rgb < second.rgb : first.ratio < second.ratio
+        }
     }
 
     private static func luminance(_ rgb: Int) -> Double {

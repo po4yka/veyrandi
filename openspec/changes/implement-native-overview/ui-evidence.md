@@ -592,3 +592,16 @@ The full supplied-input basis sentence wraps at RU AX5 in the canonical secondar
 role. No fixture inputs were edited or saved.
 
 ![Russian AX5 supplied work-input basis](images/phone-ru-ax5-work-basis.png)
+
+
+## Compact-height continuation (2026-10-19)
+
+The owner selected one baseline only when all full-size record text fits; otherwise keep the original stack. DESIGN.md section11 and the root handoff record the decision. These are unchanged original PNG captures, including their orientation metadata, not snapshot baselines or edited mockups. All values are synthetic.
+
+| Actual native state | Observed result | Image |
+| --- | --- | --- |
+| RU largest text, landscape, submitted30,80 Search | Complete original type, exact amount and full date fit on one baseline; original whole-control viewport checks pass | [Record](images/compact-record-ru-ax5.png) |
+| Same accepted record after Hide | The original vertical fallback preserves the date and hidden currency treatment, with no amount, direction or note | [Hidden record](images/compact-record-hidden-ru-ax5.png) |
+| RU largest text, landscape, inherited example exit during Search | The complete original exit remains reachable with the exact retained query; native Search and tab controls remain present | [Example exit](images/compact-demo-search-exit-ru-ax5.png) |
+
+Record images come from native157 `testLargestRussianCompactCommandsAndExactHiddenRecord`, which passed its real Filters/Trash activations, exact original record and hidden-value assertions. Their row, command and banner source hashes still match the final candidate. The exit image comes from native162's complete Russian demo method. Native162 passed both complete original English435.519s and Russian-largest737.652s journeys, with exact2/2 inventory, no skips/expected failures, native/wrapper0, all three SDK exports0 and unchanged source. The actual own-data exit and relaunch were exercised. These bounded passes do not replace repository check, fresh analysis, the full phone gate, iPad or manual VoiceOver Audio Graph verification.

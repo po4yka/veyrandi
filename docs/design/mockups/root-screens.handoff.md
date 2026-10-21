@@ -157,6 +157,18 @@ automation was used to bypass that restriction.
 
 ## Native validation plan and first TDD slice
 
+### Compact-height transaction layout (owner decision, 2026-10-19)
+
+DESIGN.md section 11 permits a native transaction record to put its type, exact
+amount and complete date on one baseline in a compact-height window, including
+the largest accessibility size, only when all intrinsic text fits. Otherwise,
+and in regular height, keep the vertical layout. Preserve every component, note,
+full localized value and reading order without truncation or text scaling.
+The portrait HTML review states retain their vertical accessibility layout; they
+do not simulate the native compact-height fitting decision. Native157 and158
+record the actual fitting record, hidden-value fallback and saved-note fallback;
+these bounded results do not establish full app acceptance.
+
 | Scenario | Proposed native check | Status |
 | --- | --- | --- |
 | Source records match weekly and monthly values | Swift Testing at the report query boundary with independent exact expectations | Proposed, unrun |

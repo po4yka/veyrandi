@@ -11,6 +11,65 @@ private func readingLines(_ text: [String]) -> [ShellTextReading.Line] {
 
 @Suite("Native rendered-text completeness")
 struct ShellTextReadingTests {
+    @Test("The captured iOS caption includes every observed glyph and a fixed physical margin")
+    func observedCaptionTextCrop() {
+        let box = CGRect(
+            x: 0.04525862129293053, y: 0.35256410267399263,
+            width: 0.2155172399572424, height: 0.21794871794871795)
+        #expect(
+            ShellTextReading.observedTextCrop(
+                [box],
+                rasterSize: .init(width: 1110, height: 156), orientation: .up)
+                == CGRect(x: 48, y: 64, width: 244, height: 39))
+    }
+
+    @Test("Every detected line contributes to one word-independent original-pixel crop")
+    func allObservedLinesTextCrop() {
+        let boxes = [
+            CGRect(x: 0.125, y: 0.75, width: 0.25, height: 0.125),
+            CGRect(x: 0.625, y: 0.125, width: 0.25, height: 0.25),
+        ]
+        for order in [boxes, Array(boxes.reversed())] {
+            #expect(
+                ShellTextReading.observedTextCrop(
+                    order, rasterSize: .init(width: 128, height: 256), orientation: .up)
+                    == CGRect(x: 14, y: 30, width: 100, height: 196))
+        }
+    }
+
+    @Test("Native edge estimates keep all available original pixels")
+    func observedTextEdgeEstimate() {
+        #expect(
+            ShellTextReading.observedTextCrop(
+                [.init(x: -0.01, y: -0.01, width: 1.02, height: 1.02)],
+                rasterSize: .init(width: 128, height: 256), orientation: .up)
+                == CGRect(x: 0, y: 0, width: 128, height: 256))
+    }
+
+    @Test(
+        "Missing or invalid observations cannot select a readable subset",
+        arguments: [
+            [CGRect](), [CGRect.zero],
+            [CGRect(x: CGFloat.nan, y: 0, width: 1, height: 1)],
+            [CGRect(x: 0, y: 0, width: CGFloat.infinity, height: 1)],
+            [CGRect(x: 2, y: 2, width: 1, height: 1)],
+            [CGRect(x: 0, y: 0, width: 1, height: 1), CGRect.zero],
+            [CGRect(x: 0.5, y: 0.5, width: -0.25, height: 0.25)],
+            [CGRect(x: 0.5, y: 0.5, width: 0.25, height: -0.25)],
+            [CGRect(x: 0.5, y: 0.5, width: -0.25, height: -0.25)],
+            [CGRect(x: 0, y: 0, width: 1, height: 1), CGRect(x: 0.5, y: 0.5, width: -0.25, height: 0.25)],
+        ])
+    func invalidObservedTextCrop(boxes: [CGRect]) {
+        #expect(
+            ShellTextReading.observedTextCrop(
+                boxes, rasterSize: .init(width: 128, height: 256), orientation: .up) == nil)
+    }
+
+    @Test("A wrong recognized character remains wrong instead of being repaired")
+    func noRecognizedCharacterRepair() {
+        #expect(ShellTextReading.reading(readingLines(["Expense lımit"])) == "expense lımit")
+    }
+
     @Test("The observed fractional Manual title crop excludes the keyboard pixels without removing letters")
     func observedManualRasterCrop() throws {
         let region = try #require(
@@ -44,6 +103,11 @@ struct ShellTextReadingTests {
             ShellTextReading.recognitionCrop(
                 region: CGRect(x: 0.125, y: 0.125, width: 0.25, height: 0.5),
                 rasterSize: CGSize(width: 128, height: 256), orientation: orientation) == expected)
+        #expect(
+            ShellTextReading.observedTextCrop(
+                [CGRect(x: 0.125, y: 0.125, width: 0.25, height: 0.5)],
+                rasterSize: CGSize(width: 128, height: 256), orientation: orientation)
+                == expected.insetBy(dx: -2, dy: -2))
     }
 
     @Test(
@@ -72,6 +136,9 @@ struct ShellTextReadingTests {
         #expect(
             ShellTextReading.recognitionCrop(
                 region: CGRect(x: 0, y: 0, width: 1, height: 1), rasterSize: size, orientation: .up) == nil)
+        #expect(
+            ShellTextReading.observedTextCrop(
+                [CGRect(x: 0, y: 0, width: 1, height: 1)], rasterSize: size, orientation: .up) == nil)
     }
 
     @Test("The native blank leading behind the navigation bar is excluded from visible recognition")
@@ -270,6 +337,96 @@ struct ShellTextReadingTests {
 }
 
 extension ShellTextReadingTests {
+    @Test(
+        "The exact original amount may share one OCR observation with its row caption",
+        arguments: [
+            ("€1.00", "€1.00"), ("€1.00", "Still needed €1.00"),
+            ("€300.00", "Target amount €300.00"), ("€5,000.00", "Target amount €5,000.00"),
+            ("$1.00", "Funded $1.00"), ("−€1.00", "Refund −€1.00"),
+            ("1,00\u{00A0}€", "Осталось 1,00\u{00A0}€"),
+            ("10", "Quantity 10"), ("50%", "Ownership 50%"), ("0.0001", "Cost basis 0.0001"),
+        ])
+    func exactAmountWithCaption(expected: String, actual: String) throws {
+        let range = try #require(ShellTextReading.exactAmountRange(expected, in: actual))
+        #expect(String(actual[range]) == expected)
+    }
+
+    @Test(
+        "A sign, currency prefix, extended number or repeated amount cannot prove the exact original amount",
+        arguments: [
+            ("€1.00", "−€1.00"), ("€1.00", "-€1.00"),
+            ("€1.00", "Still needed − €1.00"), ("€1.00", "Still needed -\u{00A0}€1.00"),
+            ("€1.00", "+€1.00"), ("$1.00", "CA$1.00"), ("€1.00", "USD €1.00"),
+            ("€1.00", "€1.001"), ("€1.00", "€1.00.00"), ("€1.00", "€1.00,50"),
+            ("€1.00", "1€1.00"), ("€1.00", "€1.00 €1.00"),
+            ("€1.00", "Still needed €1.00; €1.00"),
+            ("€1.00", "€1.00 USD"), ("10", "− 10"), ("10", "€10"), ("50", "50%"),
+        ])
+    func rejectsChangedAmountToken(expected: String, actual: String) {
+        #expect(ShellTextReading.exactAmountRange(expected, in: actual) == nil)
+    }
+
+    @Test(
+        "A grouping separator cannot detach a partial amount from the complete original financial token",
+        arguments: [" ", "\u{00A0}", "\u{202F}"])
+    func rejectsGroupedFinancialContinuation(separator: String) {
+        #expect(ShellTextReading.exactAmountRange("100", in: "Quantity 1" + separator + "100") == nil)
+        #expect(ShellTextReading.exactAmountRange("10", in: "Quantity 10" + separator + "000") == nil)
+        #expect(ShellTextReading.exactAmountRange("€1", in: "Amount €1" + separator + "100") == nil)
+        #expect(
+            ShellTextReading.exactAmountRange(
+                "100,00" + separator + "€", in: "Осталось 1" + separator + "100,00" + separator + "€") == nil)
+    }
+
+    @Test(
+        "A complete currency-code amount retains its original code, number and native string range",
+        arguments: [
+            ("CHF10.00", "Price CHF10.00"), ("CHF 10.00", "Price CHF 10.00"),
+            ("10.00 USD", "Price 10.00 USD"), ("−CHF 10.00", "Refund −CHF 10.00"),
+        ])
+    func exactCodeAmountWithCaption(expected: String, actual: String) throws {
+        let range = try #require(ShellTextReading.exactAmountRange(expected, in: actual))
+        #expect(String(actual[range]) == expected)
+    }
+
+    @Test(
+        "Currency-code amounts cannot bypass the complete financial sign and qualifier boundary",
+        arguments: [
+            ("CHF10.00", "−CHF10.00"), ("CHF 10.00", "Refund −CHF 10.00"),
+            ("CHF 10.00", "Refund − CHF 10.00"), ("10.00 USD", "Refund −10.00 USD"),
+            ("CHF 10.00", "Price +CHF 10.00"), ("10.00 USD", "Price 10.00 USD%"),
+            ("CHF 10.00", "Price EUR CHF 10.00"), ("10.00 USD", "Price 10.00 USD EUR"),
+        ])
+    func rejectsChangedCodeAmountToken(expected: String, actual: String) {
+        #expect(ShellTextReading.exactAmountRange(expected, in: actual) == nil)
+    }
+
+    @Test(
+        "General native captions, tabs and complete date pieces retain exact original matching",
+        arguments: [
+            ("Edit", "Edit"), ("Overview", "Overview"), ("Transactions", "Transactions"),
+            ("Planning", "Planning"), ("Capital", "Capital"), ("Analytics", "Analytics"),
+            ("Expense limit", "Expense limit"), ("Original price", "Original price"),
+            ("Selected for valuation", "Selected for valuation"),
+            ("Apr 1", "Apr 1 – May 1"), ("Apr 1", "Apr 1 - May 1"),
+            ("Apr 1 – May 1", "Apr 1 – May 1"), ("Apr 1 - May 1", "Apr 1 - May 1"),
+            ("2026-04-01", "2026-04-01 – 2026-05-01"),
+        ])
+    func exactGeneralCaption(expected: String, actual: String) throws {
+        let range = try #require(ShellTextReading.exactAmountRange(expected, in: actual))
+        #expect(String(actual[range]) == expected)
+    }
+
+    @Test(
+        "General exact captions remain complete and unique without repairing words or date delimiters",
+        arguments: [
+            ("Edit", "Editions"), ("Planning", "RePlanning"), ("Edit", "Edit Edit"),
+            ("Apr 1", "Apr 10 – May 1"), ("Apr 1 – May 1", "Apr 1 - May 1"),
+        ])
+    func rejectsChangedGeneralCaption(expected: String, actual: String) {
+        #expect(ShellTextReading.exactAmountRange(expected, in: actual) == nil)
+    }
+
     @Test("Unrepresented native boundary drift remains inside the captured viewport", arguments: [CGFloat(2), 3])
     func observedBoundaryDrift(scale: CGFloat) {
         let field = CGRect(x: 94, y: 157.00000000000009, width: 686, height: 65)

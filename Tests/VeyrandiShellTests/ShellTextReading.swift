@@ -1,11 +1,72 @@
 import CoreGraphics
+import Foundation
 import ImageIO
 
-/// Test-only reading of native OCR observations. The expected phrase is never an input.
+/// Test-only native OCR geometry and reading. Phrase normalization never takes the expected phrase.
 enum ShellTextReading {
     struct Line: Sendable {
         let text: String
         let bounds: CGRect
+    }
+
+    /// Selects one complete original token without changing the observed text or its native string indices.
+    static func exactAmountRange(_ expected: String, in actual: String) -> Range<String.Index>? {
+        guard !expected.isEmpty, let range = actual.range(of: expected),
+            actual.range(of: expected, range: range.upperBound..<actual.endIndex) == nil
+        else { return nil }
+        let prefix = actual[..<range.lowerBound], suffix = actual[range.upperBound...]
+        guard prefix.last?.isLetter != true, prefix.last?.isNumber != true,
+            suffix.first?.isLetter != true, suffix.first?.isNumber != true
+        else { return nil }
+        if financialToken(expected), !completeFinancialBoundary(prefix: prefix, suffix: suffix) { return nil }
+        return range
+    }
+
+    private static let currencyCodes = Set(Locale.Currency.isoCurrencies.map(\.identifier))
+
+    private static func financialToken(_ text: String) -> Bool {
+        if text.contains(where: currencySymbol) { return true }
+        var number = text[...]
+        if let first = number.first, "+−-".contains(first) { number = number.dropFirst() }
+        let precedingCode = number.prefix(while: \.isLetter)
+        if !precedingCode.isEmpty {
+            guard currencyCodes.contains(String(precedingCode)) else { return false }
+            number = number.dropFirst(precedingCode.count).drop(while: \.isWhitespace)
+            if let first = number.first, "+−-".contains(first) { number = number.dropFirst() }
+        } else {
+            let followingCode = number.reversed().prefix(while: \.isLetter)
+            if !followingCode.isEmpty {
+                guard currencyCodes.contains(String(followingCode.reversed())) else { return false }
+                number = number.dropLast(followingCode.count)
+                while number.last?.isWhitespace == true { number = number.dropLast() }
+            }
+        }
+        if let last = number.last, "%‰".contains(last) { number = number.dropLast() }
+        return number.contains(where: \.isNumber)
+            && number.allSatisfy { $0.isNumber || $0.isWhitespace || ".,".contains($0) }
+    }
+
+    private static func completeFinancialBoundary(prefix: Substring, suffix: Substring) -> Bool {
+        let before = prefix.reversed().drop(while: \.isWhitespace)
+        let after = suffix.drop(while: \.isWhitespace)
+        // Grouping spaces do not detach adjacent digits from the original financial token.
+        for character in [before.first, after.first].compactMap({ $0 }) {
+            if character.isNumber || "+−-–—%‰".contains(character) || currencySymbol(character) { return false }
+        }
+        if let separator = prefix.last, ".,/".contains(separator), prefix.dropLast().last?.isNumber == true {
+            return false
+        }
+        if let separator = suffix.first, ".,/".contains(separator), suffix.dropFirst().first?.isNumber == true {
+            return false
+        }
+        // Inspect actual adjacent qualifiers; never translate a code or symbol into the expected currency.
+        let precedingCode = String(before.prefix(while: \.isLetter).reversed())
+        let followingCode = String(after.prefix(while: \.isLetter))
+        return !currencyCodes.contains(precedingCode) && !currencyCodes.contains(followingCode)
+    }
+
+    private static func currencySymbol(_ character: Character) -> Bool {
+        character.unicodeScalars.contains { $0.properties.generalCategory == .currencySymbol }
     }
 
     /// Projects native point coordinates onto the actual capture grid, removing only unrepresented subpixel drift.
@@ -46,6 +107,28 @@ enum ShellTextReading {
             CGRect(origin: .zero, size: rasterSize).contains(crop)
         else { return nil }
         return crop
+    }
+
+    /// Encloses every observed text region on the original raster; no words select or change this crop.
+    static func observedTextCrop(
+        _ observations: [CGRect], rasterSize: CGSize, orientation: CGImagePropertyOrientation
+    ) -> CGRect? {
+        guard !observations.isEmpty,
+            observations.allSatisfy({ valid($0) && $0.size.width > 0 && $0.size.height > 0 }),
+            rasterSize.width.isFinite, rasterSize.height.isFinite,
+            rasterSize.width > 0, rasterSize.height > 0
+        else { return nil }
+        let union = observations.reduce(CGRect.null) { $0.union($1) }
+            .intersection(CGRect(x: 0, y: 0, width: 1, height: 1))
+        guard valid(union) else { return nil }
+        let display = CGRect(x: union.minX, y: 1 - union.maxY, width: union.width, height: union.height)
+        guard let raw = rawRasterRegion(display, orientation: orientation) else { return nil }
+        let left = max(0, (raw.minX * rasterSize.width).rounded(.down) - 2)
+        let top = max(0, (raw.minY * rasterSize.height).rounded(.down) - 2)
+        let right = min(rasterSize.width, (raw.maxX * rasterSize.width).rounded(.up) + 2)
+        let bottom = min(rasterSize.height, (raw.maxY * rasterSize.height).rounded(.up) + 2)
+        guard right > left, bottom > top else { return nil }
+        return CGRect(x: left, y: top, width: right - left, height: bottom - top)
     }
 
     private static func rawRasterRegion(_ display: CGRect, orientation: CGImagePropertyOrientation) -> CGRect? {

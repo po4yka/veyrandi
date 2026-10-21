@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 
 @MainActor
@@ -31,53 +32,88 @@ extension XCTestCase {
             dismissShellMenu(settings, root: root, in: app)
         }
         XCTAssertTrue(shellTabButton(root, in: app).isSelected, "The menu must preserve the selected root.")
-        XCTAssertTrue(app.shellElement(root.acceptedContentIdentifier).exists)
+        XCTAssertTrue(app.shellElement(root.containerIdentifier).exists)
         return true
     }
 
     func positionNativeRootControl(
         _ header: XCUIElement, root: ShellRoot, in app: XCUIApplication, towardEndWhenAbsent: Bool = false
     ) -> Bool {
+        let scale = XCUIScreen.main.screenshot().image.scale
+        var previousMovementMadeNoProgress = false
+        var lostTravel: CGFloat?
+        var feedbackViewport: CGRect?
+        var feedbackTarget: CGRect?
         for movement in 0...8 {
-            guard let viewport = nativeHeaderViewport(root, in: app) else { break }
-            if header.exists && viewport.contains(header.frame) && header.isHittable { return true }
+            guard scale.isFinite, scale > 0, let viewport = nativeHeaderViewport(root, in: app) else { break }
+            let window = app.windows.firstMatch
+            let viewportPixels = ShellTextReading.pixelFrame(viewport, scale: scale)
+            let windowPixels = ShellTextReading.pixelFrame(window.frame, scale: scale)
+            let positioned = nativeRootControlIsPositioned(
+                header, viewportPixels: viewportPixels, windowPixels: windowPixels, scale: scale)
+            if positioned { return true }
             guard movement < 8, viewport.height > 88 else { break }
+            let maximumDistance = viewport.height - 22 - 1 / scale
             var upward = towardEndWhenAbsent
             var targetBefore: CGRect?
-            var overflow = viewport.height * 0.5
+            var overflow = maximumDistance
             if header.exists {
                 let frame = header.frame
+                let pixels = ShellTextReading.pixelFrame(frame, scale: scale)
                 targetBefore = frame
                 guard !frame.isEmpty, !frame.isNull, !frame.isInfinite,
-                    frame.minX >= viewport.minX, frame.maxX <= viewport.maxX,
-                    frame.height <= viewport.height
+                    pixels.minX >= viewportPixels.minX, pixels.maxX <= viewportPixels.maxX
                 else { break }
-                if frame.minY < viewport.minY {
+                if pixels.minY < viewportPixels.minY {
                     upward = false
-                    overflow = viewport.minY - frame.minY
-                } else if frame.maxY > viewport.maxY {
-                    upward = true; overflow = frame.maxY - viewport.maxY
+                    overflow = (viewportPixels.minY - pixels.minY) / scale
+                } else if pixels.maxY > viewportPixels.maxY {
+                    upward = true; overflow = (pixels.maxY - viewportPixels.maxY) / scale
                 } else {
                     break
                 }
             }
-            guard overflow > 0 else { break }
-            let distance = min(max(overflow, 44), viewport.height * 0.8, viewport.height - 88)
-            guard distance > 0 else { break }
-            let window = app.windows.firstMatch
-            let startY = upward ? viewport.maxY - 44 : viewport.minY + 44
+            let targetBeforePixels = targetBefore.map { ShellTextReading.pixelFrame($0, scale: scale) }
+            let calibrationMatches =
+                feedbackViewport == viewportPixels && nativeRootPanTargetsMatch(feedbackTarget, targetBeforePixels)
+            let calibratedLoss = calibrationMatches ? lostTravel : nil
+            let distance =
+                calibrationMatches && previousMovementMadeNoProgress
+                ? maximumDistance : min(calibratedLoss.map { overflow + $0 } ?? max(overflow, 44), maximumDistance)
+            guard overflow > 0,
+                let startTarget = ShellRootPanGeometry.startTarget(viewport: viewport, upward: upward)
+            else { break }
+            let startY = startTarget.midY
+            let endPoint = CGPoint(x: viewport.midX, y: startY + (upward ? -distance : distance))
+            guard distance > 0, viewport.contains(startTarget), viewport.contains(endPoint),
+                window.frame.contains(startTarget), window.frame.contains(endPoint)
+            else { break }
             let start = window.coordinate(withNormalizedOffset: .zero).withOffset(
                 CGVector(dx: viewport.midX - window.frame.minX, dy: startY - window.frame.minY))
             let started = ProcessInfo.processInfo.systemUptime
             start.press(
-                forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: upward ? -distance : distance)))
+                forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: upward ? -distance : distance)),
+                withVelocity: .slow, thenHoldForDuration: 0.1)
             let returned = ProcessInfo.processInfo.systemUptime
             let targetAfter = header.exists ? header.frame : nil
             let viewportAfter = nativeHeaderViewport(root, in: app)
+            let targetAfterPixels = targetAfter.map { ShellTextReading.pixelFrame($0, scale: scale) }
+            let viewportAfterPixels = viewportAfter.map { ShellTextReading.pixelFrame($0, scale: scale) }
+            let feedback = nativeRootPanFeedback(
+                before: targetBeforePixels, after: targetAfterPixels,
+                viewportStable: viewportAfterPixels == viewportPixels,
+                upward: upward, requested: distance, scale: scale)
+            lostTravel = feedback.lostTravel
+            previousMovementMadeNoProgress = feedback.noProgress
+            feedbackViewport = viewportAfterPixels
+            feedbackTarget = targetAfterPixels
             let observation = XCTAttachment(
-                string: "root: \(root); movement: \(movement + 1)/8; target: \(header.identifier)\n"
+                string: "root: \(root); movement: \(movement + 1)/8\n"
                     + "target before: \(String(describing: targetBefore)); viewport before: \(viewport)\n"
                     + "start: (\(viewport.midX), \(startY)); signed distance: \(upward ? -distance : distance)\n"
+                    + "actual distance: \(String(describing: feedback.actualDistance)); "
+                    + "measured lost travel: \(String(describing: lostTravel)); "
+                    + "used lost travel: \(String(describing: calibratedLoss))\n"
                     + "uptime before: \(started); command returned: \(returned); elapsed: \(returned - started)\n"
                     + "target after: \(String(describing: targetAfter)); "
                     + "viewport after: \(String(describing: viewportAfter)); "
@@ -91,11 +127,38 @@ extension XCTestCase {
         return false
     }
 
+    private func nativeRootPanTargetsMatch(_ before: CGRect?, _ after: CGRect?) -> Bool {
+        guard let before, let after else { return false }
+        return before.minX == after.minX && before.size == after.size
+    }
+
+    private func nativeRootPanFeedback(
+        before: CGRect?, after: CGRect?, viewportStable: Bool, upward: Bool, requested: CGFloat, scale: CGFloat
+    ) -> (lostTravel: CGFloat?, noProgress: Bool, actualDistance: CGFloat?) {
+        guard viewportStable, nativeRootPanTargetsMatch(before, after), let before, let after else {
+            return (nil, false, nil)
+        }
+        let actual = (upward ? before.minY - after.minY : after.minY - before.minY) / scale
+        guard actual.isFinite else { return (nil, false, nil) }
+        if actual <= 0 { return (nil, true, actual) }
+        guard actual <= requested else { return (nil, false, actual) }
+        return (requested - actual, false, actual)
+    }
+
+    private func nativeRootControlIsPositioned(
+        _ header: XCUIElement, viewportPixels: CGRect, windowPixels: CGRect, scale: CGFloat
+    ) -> Bool {
+        guard header.exists else { return false }
+        let frame = header.frame
+        guard !frame.isEmpty, !frame.isNull, !frame.isInfinite,
+            [frame.minX, frame.minY, frame.maxX, frame.maxY].allSatisfy(\.isFinite)
+        else { return false }
+        let pixels = ShellTextReading.pixelFrame(frame, scale: scale)
+        return viewportPixels.contains(pixels) && windowPixels.contains(pixels) && header.isHittable
+    }
+
     func nativeHeaderViewport(_ root: ShellRoot, in app: XCUIApplication) -> CGRect? {
-        let scroll =
-            root == .analytics
-            ? app.collectionViews.containing(.any, identifier: root.acceptedContentIdentifier).firstMatch
-            : app.shellElement(root.acceptedContentIdentifier)
+        let scroll = app.shellElement(root.containerIdentifier)
         let bars = app.navigationBars.matching(NSPredicate(format: "identifier IN %@", root.titles as NSArray))
         guard scroll.exists, bars.count == 1 else { return nil }
         let content = scroll.frame.intersection(app.windows.firstMatch.frame)
@@ -227,6 +290,9 @@ private extension XCTestCase {
     func assertDemoRoots(_ app: XCUIApplication, banner: XCUIElement, russian: Bool) -> Bool {
         for root in ShellRoot.allCases {
             selectShellRoot(root, in: app)
+            XCTAssertTrue(app.shellElement(root.containerIdentifier).waitForExistence(timeout: shellTimeout))
+            guard materializeNativeBodyElement(app.shellElement(root.acceptedContentIdentifier), root: root, in: app)
+            else { return false }
             XCTAssertTrue(app.shellElement(root.acceptedContentIdentifier).waitForExistence(timeout: shellTimeout))
             guard assertNativeSpaceHeader(root, russian: russian, in: app) else { return false }
             let menus = app.buttons.matching(identifier: "shell.space.menu")
@@ -253,7 +319,7 @@ private extension XCTestCase {
         XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(menu.waitForNonExistence(timeout: shellTimeout), "Only the space Menu hides during Search.")
-        XCTAssertTrue(banner.exists, "Search must preserve the inherited example banner.")
+        captureNativeHeader(banner, root: .transactions, in: app, name: "Example banner after native Search opens")
         let query = russian ? "30,80" : "30.80"
         let field = app.searchFields.firstMatch
         let closeLabel = russian ? "Закрыть" : "close"
@@ -267,6 +333,7 @@ private extension XCTestCase {
         XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
         guard assertDemoSearchContext(app, query: query) else { return false }
         guard positionNativeRootControl(banner, root: .transactions, in: app) else { return false }
+        XCTAssertTrue(banner.exists, "Search must preserve the inherited example banner.")
         XCTAssertTrue(banner.isHittable, "The example banner must remain reachable during actual Search.")
         captureNativeHeader(
             banner, root: .transactions, in: app, name: "Example banner with submitted native Search context")
@@ -376,13 +443,14 @@ private extension XCTestCase {
         XCTAssertEqual(close.count, 1)
         XCTAssertTrue(close.firstMatch.isHittable)
         close.firstMatch.tap()
+        guard positionNativeRootControl(menu, root: .transactions, in: app) else { return false }
         XCTAssertTrue(menu.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(app.buttons.matching(identifier: "shell.space.menu").count, 1)
-        guard positionNativeRootControl(menu, root: .transactions, in: app) else { return false }
         XCTAssertTrue(shellTabButton(.transactions, in: app).isSelected)
         XCTAssertTrue(banner.exists)
         captureNativeHeader(menu, root: .transactions, in: app, name: "Space Menu restored beside example banner")
-        XCTAssertNotEqual(field.value as? String, query)
+        let closedValue = field.exists ? field.value as? String : nil
+        XCTAssertNotEqual(closedValue, query)
         XCTAssertFalse(app.buttons[clearLabel].exists)
         app.shellElement("shell.toolbar.search").tap()
         XCTAssertTrue(field.waitForExistence(timeout: shellTimeout))
@@ -398,13 +466,48 @@ private extension XCTestCase {
         XCTAssertEqual(close.count, 1)
         XCTAssertTrue(close.firstMatch.isHittable)
         close.firstMatch.tap()
+        guard positionNativeRootControl(menu, root: .transactions, in: app) else { return false }
         XCTAssertTrue(menu.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(app.buttons.matching(identifier: "shell.space.menu").count, 1)
-        guard positionNativeRootControl(menu, root: .transactions, in: app) else { return false }
         XCTAssertTrue(shellTabButton(.transactions, in: app).isSelected)
         XCTAssertTrue(banner.exists)
         captureNativeHeader(
             menu, root: .transactions, in: app, name: "Close and reopened-empty Search preserve example")
         return true
+    }
+}
+
+@MainActor
+extension XCTestCase {
+    func materializeNativeBodyElement(_ element: XCUIElement, root: ShellRoot, in app: XCUIApplication) -> Bool {
+        let scale = XCUIScreen.main.screenshot().image.scale
+        guard scale.isFinite, scale > 0 else {
+            XCTFail("Native scrolling requires the actual screenshot scale.")
+            return false
+        }
+        for movement in 0...8 {
+            if element.exists { return true }
+            guard movement < 8, let viewport = nativeHeaderViewport(root, in: app), viewport.height > 88 else {
+                break
+            }
+            let window = app.windows.firstMatch
+            let distance = viewport.height - 22 - 1 / scale
+            guard let startTarget = ShellRootPanGeometry.startTarget(viewport: viewport, upward: true) else {
+                break
+            }
+            let startY = startTarget.midY
+            let endPoint = CGPoint(x: viewport.midX, y: startY - distance)
+            guard distance > 0, viewport.contains(startTarget), viewport.contains(endPoint),
+                window.frame.contains(startTarget), window.frame.contains(endPoint)
+            else { break }
+            let start = window.coordinate(withNormalizedOffset: .zero).withOffset(
+                CGVector(dx: viewport.midX - window.frame.minX, dy: startY - window.frame.minY))
+            start.press(
+                forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -distance)),
+                withVelocity: .slow, thenHoldForDuration: 0.1)
+        }
+        captureNativeHeader(element, root: root, in: app, name: "Unmaterialized original native body element")
+        XCTFail("The original native body element must materialize within eight native List movements.")
+        return false
     }
 }

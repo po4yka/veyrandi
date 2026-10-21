@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 
 @MainActor
@@ -26,46 +27,71 @@ extension XCTestCase {
     private func positionNativeSelection(
         _ action: XCUIElement, russian: Bool, in app: XCUIApplication, movements: inout Int
     ) -> Bool {
-        while let viewport = nativeSelectionViewport(russian: russian, in: app) {
-            if action.exists && viewport.contains(action.frame) && action.isHittable { return true }
-            guard movements < 8, viewport.height > 88 else { break }
-            let upward: Bool
-            let overflow: CGFloat
-            if action.exists {
-                let frame = action.frame
-                guard !frame.isNull, !frame.isEmpty, !frame.isInfinite,
-                    frame.width <= viewport.width, frame.height <= viewport.height,
-                    frame.minX >= viewport.minX, frame.maxX <= viewport.maxX
-                else { break }
-                if frame.maxY > viewport.maxY {
-                    upward = true; overflow = frame.maxY - viewport.maxY
-                } else if frame.minY < viewport.minY {
-                    upward = false; overflow = viewport.minY - frame.minY
-                } else {
-                    break
-                }
-            } else {
-                // Select is the first body action, after the optional native space header.
-                upward = false
-                overflow = viewport.height * 0.5
-            }
-            let distance = min(overflow, viewport.height * 0.8, viewport.height - 88)
-            guard distance > 0 else { break }
+        let scale = XCUIScreen.main.screenshot().image.scale
+        var previousMovementMadeNoProgress = false
+        while scale.isFinite, scale > 0, let viewport = nativeSelectionViewport(russian: russian, in: app) {
             let window = app.windows.firstMatch
-            let startY = upward ? viewport.maxY - 44 : viewport.minY + 44
+            let targetBefore = action.exists ? action.frame : nil
+            let viewportPixels = ShellTextReading.pixelFrame(viewport, scale: scale)
+            let targetPixels = targetBefore.flatMap { nativeSelectionPixels($0, scale: scale) }
+            let contained =
+                targetPixels.map {
+                    viewportPixels.contains($0) && ShellTextReading.pixelFrame(window.frame, scale: scale).contains($0)
+                } ?? false
+            if contained && action.isHittable { return true }
+            guard movements < 8, viewport.height > 88 else { break }
+            guard let overflow = nativeSelectionOverflow(targetBefore, viewport: viewport, scale: scale) else { break }
+            let upward = overflow > 0
+            let maximumDistance = viewport.height - 22 - 1 / scale
+            let distance =
+                previousMovementMadeNoProgress && targetBefore != nil
+                ? maximumDistance : min(abs(overflow), maximumDistance)
+            let startY = upward ? viewport.maxY - 22 : viewport.minY + 22
+            let startTarget = CGRect(x: viewport.midX - 22, y: startY - 22, width: 44, height: 44)
+            let endPoint = CGPoint(x: viewport.midX, y: startY + (upward ? -distance : distance))
+            guard distance > 0, viewport.contains(startTarget), viewport.contains(endPoint),
+                window.frame.contains(startTarget), window.frame.contains(endPoint)
+            else { break }
             let start = window.coordinate(withNormalizedOffset: .zero).withOffset(
                 CGVector(dx: viewport.midX - window.frame.minX, dy: startY - window.frame.minY))
             start.press(
-                forDuration: 0.05,
-                thenDragTo: start.withOffset(
-                    CGVector(dx: 0, dy: upward ? -distance : distance)))
+                forDuration: 0.1,
+                thenDragTo: start.withOffset(CGVector(dx: 0, dy: upward ? -distance : distance)),
+                withVelocity: .slow, thenHoldForDuration: 0.1)
             movements += 1
+            let targetAfter = action.exists ? action.frame : nil
+            let viewportAfter = nativeSelectionViewport(russian: russian, in: app)
+            previousMovementMadeNoProgress =
+                targetBefore != nil
+                && targetBefore.flatMap { nativeSelectionPixels($0, scale: scale) }
+                    == targetAfter.flatMap { nativeSelectionPixels($0, scale: scale) }
+                && viewportAfter.map { ShellTextReading.pixelFrame($0, scale: scale) } == viewportPixels
         }
         captureNativeSelection(
             action, russian: russian, in: app, movements: movements,
             name: "Unpositioned native Transactions selection")
         XCTFail("The complete native selection action must be reachable clear of visible navigation and tab bars.")
         return false
+    }
+
+    private func nativeSelectionPixels(_ frame: CGRect, scale: CGFloat) -> CGRect? {
+        guard !frame.isNull, !frame.isEmpty, !frame.isInfinite,
+            [frame.minX, frame.minY, frame.maxX, frame.maxY].allSatisfy(\.isFinite)
+        else { return nil }
+        return ShellTextReading.pixelFrame(frame, scale: scale)
+    }
+
+    private func nativeSelectionOverflow(_ frame: CGRect?, viewport: CGRect, scale: CGFloat) -> CGFloat? {
+        // Select is the first body action, after the optional native space header.
+        guard let frame else { return -viewport.height * 0.5 }
+        guard let pixels = nativeSelectionPixels(frame, scale: scale) else { return nil }
+        let visible = ShellTextReading.pixelFrame(viewport, scale: scale)
+        guard pixels.width <= visible.width, pixels.height <= visible.height,
+            pixels.minX >= visible.minX, pixels.maxX <= visible.maxX
+        else { return nil }
+        if pixels.maxY > visible.maxY { return (pixels.maxY - visible.maxY) / scale }
+        if pixels.minY < visible.minY { return (pixels.minY - visible.minY) / scale }
+        return nil
     }
 
     private func nativeSelectionViewport(russian: Bool, in app: XCUIApplication) -> CGRect? {
@@ -90,7 +116,7 @@ extension XCTestCase {
             }
         }
         guard right - left > 16, bottom - top > 16 else { return nil }
-        return CGRect(x: left + 8, y: top + 8, width: right - left - 16, height: bottom - top - 16)
+        return CGRect(x: left, y: top, width: right - left, height: bottom - top)
     }
 
     private func captureNativeSelection(
