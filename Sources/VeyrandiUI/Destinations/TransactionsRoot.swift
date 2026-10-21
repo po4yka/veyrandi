@@ -8,6 +8,8 @@
         @Environment(ShellState.self) private var shell
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.verticalSizeClass) private var verticalSizeClass
+        @Environment(\.dynamicTypeSize) private var textSize
         @State private var filtersPresented = false
         @State private var reviewingSelection = false
 
@@ -88,10 +90,14 @@
             if let records = try? query.results(in: book, locale: locale, amountsHidden: hidden) {
                 if records.isEmpty {
                     ContentUnavailableView {
-                        Label {
+                        if verticalSizeClass == .compact && textSize.isAccessibilitySize {
                             Text.shell("No matching records")
-                        } icon: {
-                            Image(systemName: "magnifyingglass")
+                        } else {
+                            Label {
+                                Text.shell("No matching records")
+                            } icon: {
+                                Image(systemName: "magnifyingglass")
+                            }
                         }
                     }
                 } else {
