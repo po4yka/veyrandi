@@ -7,7 +7,7 @@
 ## 2. Qualify the public native boundary
 
 - [x] 2.1 Run the unchanged four geometry/audit methods and inspect the actual native captures.
-- [ ] 2.2 Verify all roots with and without the example banner, plus Search hiding only Menu and restoring it on close.
+- [ ] 2.2 Verify all roots with and without the example banner, plus Search hiding only Menu and restoring it on close; the owner-approved empty-result ordering exception in correct-native-empty-search-framing requires its complete original chrome journey and does not qualify active-keyboard empty-result readability.
 - [ ] 2.3 Run relevant build, source, semantic, regular-width and full composed gates; inspect visual comparisons and critique before acceptance.
 
 ## 3. Reconstruct and qualify example Search

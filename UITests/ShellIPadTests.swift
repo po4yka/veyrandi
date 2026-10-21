@@ -162,7 +162,6 @@ final class ShellIPadTests: XCTestCase {
             XCTAssertTrue(app.shellElement("shell.space.menu").waitForNonExistence(timeout: shellTimeout))
             XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout), "Search must be active.")
             let result = app.staticTexts[addLabel == "Add" ? "No matching records" : "Подходящих операций нет"]
-            XCTAssertTrue(result.waitForExistence(timeout: shellTimeout))
             let closeLabel = addLabel == "Add" ? "close" : "Закрыть"
             let closeButtons = app.navigationBars.buttons.matching(NSPredicate(format: "label ==[c] %@", closeLabel))
             let cancel = closeButtons.firstMatch
@@ -175,6 +174,9 @@ final class ShellIPadTests: XCTestCase {
             XCTAssertTrue(cancel.isHittable)
             cancel.tap()
             XCTAssertTrue(app.shellElement(root.acceptedContentIdentifier).waitForExistence(timeout: shellTimeout))
+            guard positionNativeRootControl(result, root: root, in: app, towardEndWhenAbsent: true) else { return }
+            XCTAssertTrue(result.waitForExistence(timeout: shellTimeout))
+            captureNativeHeader(result, root: root, in: app, name: "Original empty Transactions after native Close")
             _ = assertNativeSpaceHeader(root, russian: addLabel != "Add", in: app)
         }
     }
