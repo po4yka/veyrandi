@@ -607,8 +607,64 @@ extension XCTestCase {
 
     /// Closes the open menu with a tap outside it, without a choice.
     func dismissShellMenu(_ item: XCUIElement, root: ShellRoot, in app: XCUIApplication) {
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.7)).tap()
+        let window = app.windows.firstMatch
+        let windowFrame = window.frame
+        let identifier = item.exists ? item.identifier : ""
+        let menus = app.collectionViews.containing(.button, identifier: identifier)
+        let count = identifier.isEmpty ? 0 : menus.count
+        let menuFrame = count == 1 ? menus.firstMatch.frame : CGRect.null
+        let commands = count == 1 ? menus.firstMatch.buttons.allElementsBoundByIndex.map(\.frame) : []
+        let point = nativeMenuDismissalPoint(window: windowFrame, menu: menuFrame, commands: commands)
+        let facts = XCTAttachment(
+            string: "root: \(root); owning collections: \(count); window: \(windowFrame); menu: \(menuFrame); "
+                + "commands: \(commands); outside point: \(String(describing: point))\n\n\(app.debugDescription)")
+        facts.name = "Native menu before outside dismissal geometry"; facts.lifetime = .keepAlways; add(facts)
+        let pixels = XCTAttachment(screenshot: window.screenshot())
+        pixels.name = "Native menu before outside dismissal"; pixels.lifetime = .keepAlways; add(pixels)
+        XCTAssertEqual(count, 1, "The menu item must have one owning native collection.")
+        XCTAssertNotNil(point, "A measured point outside the complete menu and every command must exist.")
+        guard let point else { return }
+        window.coordinate(withNormalizedOffset: .zero).withOffset(
+            CGVector(dx: point.x - windowFrame.minX, dy: point.y - windowFrame.minY)
+        ).tap()
         XCTAssertTrue(item.waitForNonExistence(timeout: shellTimeout), "The menu must close on \(root).")
+    }
+
+    private func nativeMenuDismissalPoint(window: CGRect, menu: CGRect, commands: [CGRect]) -> CGPoint? {
+        let frames = [window, menu] + commands
+        guard !commands.isEmpty,
+            frames.allSatisfy({ frame in
+                !frame.isNull && !frame.isInfinite
+                    && [frame.minX, frame.minY, frame.maxX, frame.maxY, frame.width, frame.height].allSatisfy(
+                        \.isFinite)
+                    && frame.size.width > 0 && frame.size.height > 0
+            }), window.width > 2, window.height > 2, window.intersects(menu)
+        else { return nil }
+        let safeWindow = window.insetBy(dx: 1, dy: 1)
+        let excluded = commands.reduce(menu.intersection(window)) { bounds, command in
+            bounds.union(command.intersection(window))
+        }
+        let bounds = [
+            (safeWindow.minX, safeWindow.minY, excluded.minX, safeWindow.maxY),
+            (excluded.maxX, safeWindow.minY, safeWindow.maxX, safeWindow.maxY),
+            (safeWindow.minX, safeWindow.minY, safeWindow.maxX, excluded.minY),
+            (safeWindow.minX, excluded.maxY, safeWindow.maxX, safeWindow.maxY),
+        ]
+        let strips = bounds.compactMap { bounds -> CGRect? in
+            let (left, top, right, bottom) = bounds
+            let width = right - left, height = bottom - top
+            guard width > 0, height > 0, (width * height).isFinite else { return nil }
+            return CGRect(x: left, y: top, width: width, height: height)
+        }
+        let free = strips.max { left, right in
+            left.width * left.height < right.width * right.height
+        }
+        guard let free else { return nil }
+        let point = CGPoint(x: free.midX, y: free.midY)
+        guard point.x.isFinite, point.y.isFinite, safeWindow.contains(point), !menu.contains(point),
+            commands.allSatisfy({ !$0.contains(point) })
+        else { return nil }
+        return point
     }
 
     /// Chooses the item of the open menu and waits until the menu closes.
