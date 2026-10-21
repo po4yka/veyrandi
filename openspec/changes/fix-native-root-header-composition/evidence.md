@@ -1,5 +1,9 @@
 # Evidence
 
+## Current absent-control diagnostic red
+
+Apple CI 39482273595 on Main 18027b1 records ShellDemoHeaderTests/testRussianLargestTransactionsSubmittedSearchDiagnostic failing after 29.851 seconds at ShellRootHeaderTestSupport.swift:78. The drag observation resolves identifier for the unrealized real transaction ending 000000000084. The complete Russian method also retains the exact query 30,80 but cannot complete the same result reveal. The actual original AX and PNG exports are kept under .local-output/main-18027-ci-terminal/failures/ios-failed-test-diagnostics-39482273595-1-ui-1. No Search parser or dataset cause is established. The guarded identifier read was qualified by the complete current Russian journey below; no result, pose or deadline was waived.
+
 Preparation only, from Main 4ff21edae019052fbc853727b449821494581116 and captured working-tree preimages. No Main, index, native fixture, Simulator or heavy-build change was made.
 
 - Before production edits: `./tools/openspec.sh validate fix-native-root-header-composition --strict --no-interactive` passed. The first invocation failed because artifact output was written in a nested preparation path; the corrected path passed before any Swift edit.
@@ -124,3 +128,17 @@ The reconstructed complete English and largest-Russian methods passed on the fre
 The parent and independent reviewer inspected the 36 English and 41 Russian original captures and actual hierarchies. Current-space checkmarks, Settings commands and complete Menu targets were retained; affected example/Search controls had no actionable clipping finding. The three original iPad navigation/stack methods also passed. Source check, full changed-since analysis and unsigned build returned 0 with source seals equal.
 
 The 17-case producer as a whole closed with exit 1: two separate Budget fixture failures remained. Final source (6295 inputs), signed products, xctestrun and signatures matched; both owned devices were deleted with leases released and no cleanup errors. Original outcome: `.local-output/recovery/budget-final-focused/outcome.json`, SHA-256 `42e9a523d631974ee12a92c9ea478c5eae97b95e31c1431a1b7fb90ba897c635`. Full composed acceptance remains open.
+
+## Complete current Russian Search qualification (2026-10-21)
+
+The unchanged `ShellDemoHeaderTests/testRussianLargestExampleHeaderAndSearchPreserveTheExistingExit` passed in 401.384 seconds on an owned 13-inch M5, iOS 27.0/24A434, Xcode 27.1/27A9275. Command: `BUILD_GATE_TIMEOUT=10800 build-gate -- mise exec -- python3 .local-output/add-search-current-main-preparation/russian-search-after-ipad-three/run.py russian-search`. Both method and complete native-command limits remained 1200 seconds, without an extra diagnostic allowance. All original roots, poses, exact 30,80 query and record 84, native disclosure, Close/reopen-empty, personal exit and relaunch assertions ran.
+
+Receipt `.local-output/russian-search-after-ipad-three/outcome.json`, SHA256 `0011527303b00384ecf3acc0227a0899d459d44b20bb974cba4b8d2580aac8f2`: coordinator exit 0, native exit 0, strict exit 0, exactly 1 pass, no skips or test failures, SDK warnings[], own-AUT matching warning events 0. Normal signed build, compiled eleven-target discovery, diagnostics and attachment export passed. All source, toolchain, product, configuration and 56 deep-signature guards passed. The owned Simulator was deleted, its lease released and cleanup errors were empty. Frozen source: 6565 inputs, SHA256 `8971904699de2c9eb78c54259ccd7bad037f6d6645c30c2acc0e9bcfe7e20af2`.
+
+This qualifies the absent-control observation guard and this complete Russian journey. English, broader composition, final source and semantic acceptance remain separate open checks.
+
+## Source checks for the observation guard
+
+`BUILD_GATE_TIMEOUT=10800 build-gate -- mise exec -- ./tools/check.sh` completed with exit 0 on 2026-10-21: 3156 Python tests, 2789 reported Swift tests across eight package bundles, and production coverage 94.05% against the unchanged 94.02% floor. Strict specifications, lint/format, project and integrity checks passed. Log `.local-output/current-menu-title-search-source-check-20261021/check.log`, SHA256 `fd5512c0903dc35e16b8643fd0795ec81071b2bfa9b3bd0f6511d24c02d38f9d`. The guarded helper was identical in this source check, the complete Russian native run and the reviewed commit patch.
+
+The bounded fix changes diagnostic evaluation only. It adds no import, API, compiler setting, concurrency, module or graph change. Per docs/testing.md, the observed source check and signed native test build and journey cover this fix. Full semantic analysis remains required for the separate crop/API changes and final composed acceptance. Native results above were obtained with the other captured fixture changes present; they do not establish that every unfinished change is complete. The enclosing root-header change remains open.

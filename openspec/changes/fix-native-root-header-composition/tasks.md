@@ -14,3 +14,4 @@
 
 - [x] 3.1 Validate the reconstructed diagnostic contract before fixture edits; prepare complete EN/RU journeys and minimized RU case from committed helper and retained text without borrowing deleted hash/native proof.
 - [ ] 3.2 Run fresh parent-owned original-limit diagnostics, inspect actual query/record/disclosure/Close/exit/relaunch and drag evidence, then qualify complete journeys; retain prior failures and remaining acceptance gaps.
+- [x] 3.3 Guard the absent control identifier in observations and qualify the unchanged complete Russian Search journey with its original 1200-second command limit.

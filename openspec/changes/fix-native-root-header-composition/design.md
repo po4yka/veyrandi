@@ -1,5 +1,7 @@
 ## Context
 
+The Xcode 27.1 run on Main 18027b1 stops the Russian Search diagnostic while writing a drag observation: reading identifier resolves the missing transaction before the bounded reveal can continue. Read the identifier only when the element exists; otherwise record an explicit unrealized-control marker. Preserve all native movements, limits, geometry, exact result and query checks. This repairs diagnostic evaluation, not Search filtering or result acceptance. The complete original Russian method remains required on the current toolchain.
+
 Source baseline: Main 4ff21edae019052fbc853727b449821494581116, including captured working-tree DESIGN and handoff preimages. Reference: docs/design/mockups/root-screens.html at that revision plus the owner's accepted 2026-10-16 header decision. The mockup remains a visual reference; native acceptance is outstanding.
 
 ## Goals / Non-Goals

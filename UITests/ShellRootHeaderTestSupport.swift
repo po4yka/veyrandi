@@ -74,8 +74,9 @@ extension XCTestCase {
             let returned = ProcessInfo.processInfo.systemUptime
             let targetAfter = header.exists ? header.frame : nil
             let viewportAfter = nativeHeaderViewport(root, in: app)
+            let targetIdentifier = header.exists ? header.identifier : "unrealized control"
             let observation = XCTAttachment(
-                string: "root: \(root); movement: \(movement + 1)/8; target: \(header.identifier)\n"
+                string: "root: \(root); movement: \(movement + 1)/8; target: \(targetIdentifier)\n"
                     + "target before: \(String(describing: targetBefore)); viewport before: \(viewport)\n"
                     + "start: (\(viewport.midX), \(startY)); signed distance: \(upward ? -distance : distance)\n"
                     + "uptime before: \(started); command returned: \(returned); elapsed: \(returned - started)\n"
