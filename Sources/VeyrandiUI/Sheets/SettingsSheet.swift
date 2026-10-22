@@ -17,6 +17,16 @@
         var body: some View {
             ScrollViewReader { proxy in
                 Form {
+                    Section {
+                        NavigationLink {
+                            NativeCatalogList()
+                        } label: {
+                            Text.shell("Categories and tags")
+                        }
+                        .accessibilityIdentifier("native.settings.catalog")
+                    } header: {
+                        Text(verbatim: state.space.name)
+                    }
                     privacySettings
                     NativeAppearanceSettings()
                     NativeEntrySettings()

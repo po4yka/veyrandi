@@ -1,0 +1,117 @@
+import XCTest
+
+@MainActor
+final class NativeCatalogLifecycleTests: XCTestCase {
+    func testCategoryAndTagCreationArchiveAndRestart() async {
+        await catalogJourney(arguments: ShellLaunch.english, capture: "Catalog EN normal", archivedLabel: "Archived")
+    }
+
+    func testRussianLargestCatalogCreationArchiveAndRestart() async {
+        await catalogJourney(
+            arguments: ShellLaunch.russian + ShellLaunch.largestText, capture: "Catalog RU largest",
+            archivedLabel: "В архиве", darkLabel: "Тёмная")
+    }
+
+    private func catalogJourney(
+        arguments: [String], capture: String, archivedLabel: String, darkLabel: String? = nil
+    ) async {
+        let app = await launchAcceptedShell(arguments)
+        if let darkLabel {
+            openShellSheet(from: "shell.toolbar.avatar", in: app)
+            let mode = app.shellElement("native.settings.appearanceMode")
+            reveal(mode, in: app); mode.tap()
+            app.buttons[darkLabel].firstMatch.tap()
+            XCTAssertTrue(waitForShell(mode, property: "value", equals: darkLabel))
+            closeShellSheet(in: app)
+        }
+        openCatalog(app)
+        await create("Groceries exact", kind: "category", in: app)
+        await create("Work exact", kind: "tag", in: app)
+        let tag = app.buttons.matching(
+            NSPredicate(
+                format: "identifier BEGINSWITH %@ AND identifier != %@", "native.catalog.tag.", "native.catalog.tag.new"
+            )
+        ).firstMatch
+        reveal(tag, in: app)
+        XCTAssertTrue(tag.label.contains("Work exact"))
+        tag.tap()
+        let archive = app.buttons["native.catalog.archiveAction"]
+        reveal(archive, in: app)
+        archive.tap()
+        XCTAssertEqual(app.staticTexts["native.catalog.archiveState"].label, archivedLabel)
+        await saveEditor(app)
+        revealFully(tag, in: app)
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = capture; screenshot.lifetime = .keepAlways; add(screenshot)
+        app.terminate(); app.launch()
+        XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
+        openCatalog(app)
+        reveal(tag, in: app)
+        XCTAssertTrue(tag.label.contains("Work exact"))
+        tag.tap()
+        XCTAssertTrue(archive.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(app.staticTexts["native.catalog.archiveState"].label, archivedLabel)
+        app.buttons["native.catalog.cancel"].tap()
+        let discard = app.buttons["native.catalog.discard"]
+        XCTAssertTrue(discard.waitForExistence(timeout: shellTimeout)); discard.tap()
+        XCTAssertTrue(app.shellElement("native.catalog.list").waitForExistence(timeout: shellTimeout))
+        app.navigationBars.buttons.firstMatch.tap()
+        let hidden = app.shellElement("shell.settings.amounts")
+        reveal(hidden, in: app); setShellSwitch(hidden, to: "1")
+        let link = app.buttons["native.settings.catalog"]
+        reveal(link, in: app); link.tap()
+        XCTAssertFalse(app.staticTexts["Groceries exact"].exists)
+        XCTAssertFalse(app.staticTexts["Work exact"].exists)
+    }
+
+    private func openCatalog(_ app: XCUIApplication) {
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        let link = app.buttons["native.settings.catalog"]
+        reveal(link, in: app); link.tap()
+        XCTAssertTrue(app.shellElement("native.catalog.list").waitForExistence(timeout: shellTimeout))
+    }
+
+    private func create(_ name: String, kind: String, in app: XCUIApplication) async {
+        let button = app.buttons["native.catalog.\(kind).new"]
+        reveal(button, in: app); button.tap()
+        let field = app.textFields["native.catalog.name"]
+        XCTAssertTrue(field.waitForExistence(timeout: shellTimeout))
+        field.tap(); field.typeText(name)
+        await saveEditor(app)
+    }
+
+    private func saveEditor(_ app: XCUIApplication) async {
+        let review = app.buttons["native.catalog.review"]
+        let ready = await waitForNativeAction(review, in: app)
+        XCTAssertTrue(ready); guard ready else { return }
+        review.tap()
+        let save = app.buttons["native.catalog.save"]
+        XCTAssertTrue(save.waitForExistence(timeout: shellTimeout))
+        reveal(save, in: app); save.tap()
+        XCTAssertTrue(app.shellElement("native.catalog.saved").waitForExistence(timeout: shellTimeout))
+        let done = app.buttons["native.catalog.done"]
+        reveal(done, in: app); done.tap()
+        XCTAssertTrue(app.shellElement("native.catalog.list").waitForExistence(timeout: shellTimeout))
+    }
+
+    private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
+        for _ in 0..<6 {
+            if element.exists && element.isHittable { break }
+            if element.exists, element.frame.midY < app.windows.firstMatch.frame.midY {
+                app.swipeDown()
+            } else {
+                app.swipeUp()
+            }
+        }
+        XCTAssertTrue(element.exists && element.isHittable)
+    }
+
+    private func revealFully(_ element: XCUIElement, in app: XCUIApplication) {
+        for _ in 0..<6 {
+            if element.exists, element.frame.maxY < app.windows.firstMatch.frame.maxY - 80 { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(element.exists && element.isHittable)
+        XCTAssertLessThan(element.frame.maxY, app.windows.firstMatch.frame.maxY - 80)
+    }
+}

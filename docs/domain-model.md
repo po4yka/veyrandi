@@ -141,7 +141,11 @@ interest components; a both category applies to either side. Transfer principal
 and other principal purposes take no category. Renaming
 or moving retains identity; reports use current labels and saved snapshots
 retain their displayed basis. Archive used categories; deletion requires
-reclassification or retained historical identity. Tags are many-to-many.
+reclassification or retained historical identity. The category array in the space catalog is the
+accepted display order. Creation appends; correction and archive retain position.
+An explicit reorder includes every current category exactly once and advances
+all category revisions atomically. Settings and entry use that same order.
+Tags are many-to-many.
 Counterparties use one identity with merchant, recipient, person, or client roles;
 confirmed aliases merge only after review. Ordered classification rules use an explicit rank where the lowest rank wins, and only active rules apply;
 an archived rule is disabled. Budget rules use a `rank` in the same direction. Only the funding `priority`

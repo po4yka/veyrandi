@@ -22,6 +22,7 @@ struct LedgerWireIdentity: Codable {
 
 enum LedgerWireOperation: Codable {
     case account(LedgerWireAccount), unit(LedgerWireUnit), opening(LedgerWireOpening), event(LedgerWireEvent)
+    case tag(LedgerWireTag), reorderCategories([UUID])
     case category(LedgerWireCategory), counterparty(LedgerWireCounterparty)
     case debt(LedgerWireDebtPlan)
     case investmentAsset(LedgerWireInvestmentAsset), investmentHolding(LedgerWireInvestmentHolding)
@@ -43,6 +44,8 @@ enum LedgerWireOperation: Codable {
         case .opening(let record): self = .opening(.init(record))
         case .event(let record): self = .event(.init(record))
         case .category(let record): self = .category(.init(record))
+        case .tag(let record): self = .tag(.init(record))
+        case .reorderCategories(let ids): self = .reorderCategories(ids.map(\.rawValue))
         case .counterparty(let record): self = .counterparty(.init(record))
         case .reviewedInvestmentOpening(let record): self = .reviewedInvestmentOpening(.init(record))
         case .reviewedInvestmentTrade(let record): self = .reviewedInvestmentTrade(.init(record))
@@ -69,6 +72,8 @@ enum LedgerWireOperation: Codable {
         case .opening(let record): return try .opening(record.value(units: units))
         case .event(let record): return try .event(record.value(units: units))
         case .category(let record): return try .category(record.value())
+        case .tag(let record): return try .tag(record.value())
+        case .reorderCategories(let ids): return .reorderCategories(ids.map { .init($0) })
         case .counterparty(let record): return try .counterparty(record.value())
         case .reviewedInvestmentOpening(let record): return try .reviewedInvestmentOpening(record.value())
         case .reviewedInvestmentTrade(let record): return try .reviewedInvestmentTrade(record.value(units: units))

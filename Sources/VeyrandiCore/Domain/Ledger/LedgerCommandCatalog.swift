@@ -1,0 +1,41 @@
+import Foundation
+
+extension LedgerCommandWorkingRead {
+    mutating func updateTag(_ value: Tag, at instant: Date) throws {
+        let old = tags.first { $0.id == value.id }
+        let metadata = try rebasedMetadata(value.metadata, previous: old?.metadata, at: instant)
+        tags.upsert(try Tag(id: value.id, metadata: metadata, name: value.name), id: \.id)
+    }
+
+    mutating func reorderCategories(_ ids: [EntityID<Category>], at instant: Date) throws {
+        guard !ids.isEmpty, ids.count == categories.count, Set(ids) == Set(categories.map(\.id)) else {
+            throw DomainValidationError.invalidValue("category order")
+        }
+        let lookup = Dictionary(uniqueKeysWithValues: categories.map { ($0.id, $0) })
+        categories = try ids.map { id in
+            guard let value = lookup[id] else { throw DomainValidationError.missingReference("ordered category") }
+            return try Category(
+                id: id, metadata: rebasedMetadata(value.metadata, previous: value.metadata, at: instant),
+                name: value.name, parent: value.parent, applicability: value.applicability)
+        }
+    }
+}
+
+extension LedgerBook {
+    func catalogMetadataEntries() -> [(LedgerEntityReference, RecordMetadata)] {
+        catalog.categories.map { (.category(.init(spaceID: spaceID, id: $0.id)), $0.metadata) }
+            + catalog.tags.map { (.tag(.init(spaceID: spaceID, id: $0.id)), $0.metadata) }
+            + catalog.counterparties.map { (.counterparty(.init(spaceID: spaceID, id: $0.id)), $0.metadata) }
+    }
+}
+
+extension LedgerCommandOperation {
+    func requireCatalogSpace(_ spaceID: SpaceID) throws {
+        switch self {
+        case .category(let value): try value.metadata.require(spaceID: spaceID)
+        case .tag(let value): try value.metadata.require(spaceID: spaceID)
+        case .counterparty(let value): try value.metadata.require(spaceID: spaceID)
+        default: throw DomainValidationError.invalidValue("catalog command")
+        }
+    }
+}

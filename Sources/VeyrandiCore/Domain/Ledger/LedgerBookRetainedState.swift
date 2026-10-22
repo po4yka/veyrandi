@@ -1,6 +1,10 @@
 extension LedgerBook {
     func validateCatalog() throws {
         try Category.validateHierarchy(catalog.categories)
+        guard Set(catalog.tags.map(\.id)).count == catalog.tags.count else {
+            throw DomainValidationError.duplicateIdentity
+        }
+        for tag in catalog.tags { try tag.metadata.require(spaceID: spaceID) }
         guard Set(catalog.counterparties.map(\.id)).count == catalog.counterparties.count else {
             throw DomainValidationError.duplicateIdentity
         }
@@ -111,15 +115,14 @@ extension LedgerBook {
             case .unit(let value): try value.metadata.require(spaceID: spaceID)
             case .opening(let value): try value.metadata.require(spaceID: spaceID)
             case .event(let value): try value.metadata.require(spaceID: spaceID)
-            case .category(let value): try value.metadata.require(spaceID: spaceID)
-            case .counterparty(let value): try value.metadata.require(spaceID: spaceID)
+            case .category, .tag, .counterparty: try operation.requireCatalogSpace(spaceID)
             case .reviewedInvestmentOpening, .reviewedInvestmentTrade, .investmentAsset, .investmentHolding,
                 .reviewedDebtSettlement, .debt,
                 .reviewedSubscription, .budget, .fundingTarget, .goal,
                 .receivedCashAssignment,
                 .reviewedFundingUse:
                 try operation.requireFinancialOwnerSpace(spaceID)
-            case .trashEvents, .restore: break
+            case .trashEvents, .restore, .reorderCategories: break
             }
         }
     }

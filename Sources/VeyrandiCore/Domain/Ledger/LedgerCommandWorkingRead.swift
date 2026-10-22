@@ -9,6 +9,7 @@ struct LedgerCommandWorkingRead {
     var events: [LedgerEvent]
     var trash: [LedgerTrashEntry]
     var categories: [Category]
+    var tags: [Tag]
     var counterparties: [Counterparty]
     var debts: [DebtPlan]
     var assets: [InvestmentAsset]
@@ -30,6 +31,7 @@ struct LedgerCommandWorkingRead {
         openings = book.openings
         events = book.events
         trash = book.trash
+        tags = book.catalog.tags
         categories = book.catalog.categories
         counterparties = book.catalog.counterparties
         debts = book.capital.debts; assets = book.capital.assets; holdings = book.capital.holdings
@@ -47,6 +49,7 @@ struct LedgerCommandWorkingRead {
         case .opening(let ref): openings.first { $0.id == ref.id }?.metadata
         case .event(let ref): events.first { $0.id == ref.id }?.metadata
         case .category(let ref): categories.first { $0.id == ref.id }?.metadata
+        case .tag(let ref): tags.first { $0.id == ref.id }?.metadata
         case .counterparty(let ref): counterparties.first { $0.id == ref.id }?.metadata
         case .subscription, .budget, .fundingTarget, .goal, .fundingAllocation, .fundingUse:
             planningMetadata(for: target)
@@ -73,6 +76,8 @@ struct LedgerCommandWorkingRead {
         case .investmentAsset, .investmentHolding, .reviewedInvestmentTrade, .reviewedInvestmentOpening:
             try updateInvestmentOwner(operation, at: instant)
         case .debt, .reviewedDebtSettlement: try updateCapitalOwner(operation, at: instant)
+        case .tag(let value): try updateTag(value, at: instant)
+        case .reorderCategories(let ids): try reorderCategories(ids, at: instant)
         case .account, .unit, .opening, .event, .category, .counterparty:
             try updateLedgerOwner(operation, at: instant)
         case .reviewedSubscription, .budget, .fundingTarget, .goal, .receivedCashAssignment, .reviewedFundingUse:
