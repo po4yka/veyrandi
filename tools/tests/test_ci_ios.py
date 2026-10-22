@@ -1601,18 +1601,66 @@ pathlib.Path(sys.argv[1]).write_text(json.dumps({"pid":child,"pgid":os.getpgrp()
                     arguments = ["ci-ios.py", command, "--identity", str(identity)]
                     if command == "execute": arguments += ["--lane", "ui-0"]
                     seen = []
+                    identities = []
+                    previous = signal.getsignal(signal.SIGALRM)
+                    def current_identity():
+                        identities.append(os.getpid())
+                        self.assertEqual(self.module._active_deadline["phase"], phase)
+                        self.assertEqual(self.module._active_deadline["seconds"], 0.03)
+                        timer.assert_called_once_with(signal.ITIMER_REAL, 0.03)
+                        self.assertIsNot(signal.getsignal(signal.SIGALRM), previous)
+                        return {}
                     def work(*args):
                         seen.append(os.getpid())
-                        time.sleep(30)
+                        self.assertEqual(identities, [os.getpid()])
+                        signal.getsignal(signal.SIGALRM)(signal.SIGALRM, None)
+                        self.fail("The installed handler must expire this admitted phase.")
                     output = io.StringIO()
-                    with patch.object(sys, "argv", arguments), patch.object(self.module, "current_identity", return_value={}), \
+                    with patch.object(self.module.signal, "setitimer", return_value=(0.0, 0.0)) as timer, \
+                         patch.object(sys, "argv", arguments), patch.object(self.module, "current_identity", side_effect=current_identity), \
                          patch.object(self.module, function, side_effect=work), patch.dict(self.module.PHASE_SECONDS, {phase: 0.03}), \
                          patch.dict(os.environ, BUILD_GATE_HELD="1"), contextlib.redirect_stderr(output):
                         self.assertEqual(self.module.main(), 1)
+                        self.assertEqual(timer.call_args_list[-1].args, (signal.ITIMER_REAL, 0))
                     self.assertEqual(seen, [os.getpid()])
                     self.assertIn("admitted", output.getvalue())
                     self.assertIn(phase, output.getvalue())
                     self.assertEqual(signal.getitimer(signal.ITIMER_REAL), (0.0, 0.0))
+                    self.assertIs(signal.getsignal(signal.SIGALRM), previous)
+                    self.assertIsNone(self.module._active_deadline)
+
+    def test_native_public_deadline_can_expire_during_identity_before_work(self):
+        with tempfile.TemporaryDirectory() as directory:
+            identity = pathlib.Path(directory) / "identity.json"; identity.write_text("{}")
+            for command, function, phase in (("prepare", "prepare", "prepare"), ("execute", "execute", "native"),
+                                             ("finalize", "finalize", "finalize"), ("record", "record_candidates", "record")):
+                with self.subTest(command=command):
+                    arguments = ["ci-ios.py", command, "--identity", str(identity)]
+                    if command == "execute": arguments += ["--lane", "ui-0"]
+                    seen = []
+                    previous = signal.getsignal(signal.SIGALRM)
+                    def expire_identity():
+                        seen.append(os.getpid())
+                        self.assertEqual(self.module._active_deadline["phase"], phase)
+                        self.assertEqual(self.module._active_deadline["seconds"], 0.03)
+                        timer.assert_called_once_with(signal.ITIMER_REAL, 0.03)
+                        self.assertIsNot(signal.getsignal(signal.SIGALRM), previous)
+                        signal.getsignal(signal.SIGALRM)(signal.SIGALRM, None)
+                        self.fail("The installed handler must expire identity validation.")
+                    output = io.StringIO()
+                    with patch.object(self.module.signal, "setitimer", return_value=(0.0, 0.0)) as timer, \
+                         patch.object(sys, "argv", arguments), patch.object(self.module, "current_identity", side_effect=expire_identity), \
+                         patch.object(self.module, function) as work, patch.dict(self.module.PHASE_SECONDS, {phase: 0.03}), \
+                         patch.dict(os.environ, BUILD_GATE_HELD="1"), contextlib.redirect_stderr(output):
+                        self.assertEqual(self.module.main(), 1)
+                        work.assert_not_called()
+                        self.assertEqual(timer.call_args_list[-1].args, (signal.ITIMER_REAL, 0))
+                    self.assertEqual(seen, [os.getpid()])
+                    self.assertIn("admitted", output.getvalue())
+                    self.assertIn(phase, output.getvalue())
+                    self.assertEqual(signal.getitimer(signal.ITIMER_REAL), (0.0, 0.0))
+                    self.assertIs(signal.getsignal(signal.SIGALRM), previous)
+                    self.assertIsNone(self.module._active_deadline)
 
     def test_real_inprocess_alarm_does_not_replace_original_cancellation(self):
         previous = signal.signal(signal.SIGTERM, self.module.cancel)
