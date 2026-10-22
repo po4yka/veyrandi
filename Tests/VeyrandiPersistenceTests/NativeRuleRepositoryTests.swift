@@ -133,3 +133,77 @@ struct NativeRuleRepositoryTests {
                         accountUnit: restoredAccount)))
     }
 }
+
+extension NativeRuleRepositoryTests {
+    @Test func payeeCorrectionArchiveAndRestoreRetainIdentityAndHistory() async throws {
+        let fixture = try NativeLedgerFixture()
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent("payees.store")
+        let store = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let initial = try await store.read(spaceID: fixture.space)
+        let seeded = try await store.commit(fixture.setup(), expectedBasis: initial.basis, at: fixture.instant)
+        let payee = try Counterparty(
+            metadata: .init(spaceID: fixture.space, createdAt: fixture.instant), name: "First shop", roles: [.merchant])
+        func command(_ value: Counterparty, read: FinancialEngineRead) throws -> LedgerCommand {
+            try NativeCatalogPreparation.prepare(
+                .counterparty(value), read: read, deviceID: fixture.device, at: fixture.instant, operationID: UUID())
+        }
+        let created = try await store.commit(
+            command(payee, read: seeded.read), expectedBasis: seeded.read.basis, at: fixture.instant)
+        var draft = NativeEntryDraft(spaceID: fixture.space, date: fixture.day)
+        draft.source = .init(spaceID: fixture.space, id: fixture.sourceUnit.id)
+        draft.counterparty = .init(spaceID: fixture.space, id: payee.id)
+        let entry = try NativeEntryPreparation.prepare(
+            draft, amounts: .init(amount: Money("5", currency: .eur)), read: created.read,
+            deviceID: fixture.device, instant: fixture.instant)
+        let posted = try await store.commit(entry.command, expectedBasis: created.read.basis, at: fixture.instant)
+        let renamed = try Counterparty(
+            id: payee.id, metadata: payee.metadata, name: "Renamed shop", roles: [.recipient, .client])
+        let edit = try command(renamed, read: posted.read)
+        let changed = try await store.commit(edit, expectedBasis: posted.read.basis, at: fixture.instant)
+        #expect(throws: DomainValidationError.conflict) {
+            try command(payee, read: changed.read)
+        }
+        func withState(_ state: LifecycleState, read: FinancialEngineRead) throws -> Counterparty {
+            let current = try #require(read.ledger.catalog.counterparties.first)
+            return try .init(
+                id: current.id,
+                metadata: .init(
+                    spaceID: fixture.space, revision: current.metadata.revision, createdAt: fixture.instant,
+                    state: state),
+                name: current.name, roles: current.roles)
+        }
+        let archived = try withState(.archived, read: changed.read)
+        let disabled = try await store.commit(
+            command(archived, read: changed.read), expectedBasis: changed.read.basis, at: fixture.instant)
+        let reopened = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let read = try await reopened.read(spaceID: fixture.space)
+        #expect(read == disabled.read)
+        let retained = try #require(read.ledger.catalog.counterparties.first)
+        #expect(retained.id == payee.id)
+        #expect(retained.name == "Renamed shop")
+        #expect(retained.roles == [.recipient, .client])
+        #expect(retained.metadata.state == .archived)
+        #expect(read.ledger.events == posted.read.ledger.events)
+        #expect(throws: DomainValidationError.self) {
+            try NativeEntryPreparation.prepare(
+                draft, amounts: .init(amount: Money("5", currency: .eur)), read: read,
+                deviceID: fixture.device, instant: fixture.instant)
+        }
+        let original = try #require(read.ledger.events.first)
+        let correction = try NativeEntryDraft.editing(original, book: read.ledger)
+        _ = try NativeEntryPreparation.prepare(
+            correction, amounts: .init(amount: Money("5", currency: .eur)), read: read,
+            deviceID: fixture.device, instant: fixture.instant)
+        let restored = try withState(.active, read: read)
+        let enabled = try await reopened.commit(
+            command(restored, read: read), expectedBasis: read.basis, at: fixture.instant)
+        #expect(enabled.read.ledger.catalog.counterparties.first?.id == payee.id)
+        #expect(enabled.read.ledger.catalog.counterparties.first?.metadata.state == .active)
+        #expect(enabled.read.ledger.events == posted.read.ledger.events)
+    }
+}
