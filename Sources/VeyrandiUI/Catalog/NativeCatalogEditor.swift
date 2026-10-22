@@ -10,10 +10,7 @@
         @Environment(ShellState.self) private var shell
         @Environment(\.dismiss) private var dismiss
         @Environment(\.amountsHidden) private var hidden
-        @State private var name: String
-        @State private var parent: ScopedReference<VeyrandiCore.Category>?
-        @State private var applicability: CategoryApplicability
-        @State private var archived: Bool
+        @State private var input: NativeCatalogEditorValues
         @State private var source: FinancialEngineRead?
         @State private var submission: NativeCorrectionSubmission?
         @State private var operationID = UUID()
@@ -23,10 +20,7 @@
 
         init(route: NativeCatalogEditorRoute) {
             self.route = route
-            _name = State(initialValue: route.category?.name ?? route.tag?.name ?? "")
-            _parent = State(initialValue: route.category?.parent)
-            _applicability = State(initialValue: route.category?.applicability ?? .expense)
-            _archived = State(initialValue: (route.category?.metadata ?? route.tag?.metadata)?.state == .archived)
+            _input = State(initialValue: .init(route: route))
         }
 
         var body: some View {
@@ -56,6 +50,7 @@
                             })
                     } else {
                         fields
+                        if source == nil { NativeCatalogSourceRecovery(source: $source) }
                     }
                     if invalid || submission?.failure != nil {
                         Text.shell(
@@ -65,7 +60,7 @@
                     }
                 }
                 .safeAreaInset(edge: .bottom) { reviewFooter }
-                .navigationTitle(Text.shell(route.isCategory ? "Category" : "Tag"))
+                .navigationTitle(Text.shell(route.title))
                 .toolbarTitleDisplayMode(.inline)
                 .toolbar { controls }
             }
@@ -90,16 +85,17 @@
 
         private var fields: some View {
             Group {
-                TextField(text: $name) { Text.shell("Name") }
+                TextField(text: $input.name) { Text.shell("Name") }
                     .focused($focused).accessibilityIdentifier("native.catalog.name")
                 if route.isCategory { categoryFields }
-                if route.category != nil || route.tag != nil {
-                    Text.shell(archived ? "Archived" : "Active")
+                if route.kind == .payee { NativePayeeRoleFields(roles: $input.roles) }
+                if route.metadata != nil {
+                    Text.shell(input.archived ? "Archived" : "Active")
                         .accessibilityIdentifier("native.catalog.archiveState")
                     Button {
-                        archived.toggle()
+                        input.archived.toggle()
                     } label: {
-                        Text.shell(archived ? "Restore" : "Archive")
+                        Text.shell(input.archived ? "Restore" : "Archive")
                     }
                     .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.catalog.archiveAction")
@@ -123,13 +119,13 @@
                 Text.shell("Review changes").frame(maxWidth: .infinity, minHeight: 44)
             }
             .buttonStyle(.actionCapsule)
-            .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || source == nil)
+            .disabled(input.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || source == nil)
             .accessibilityIdentifier("native.catalog.review")
         }
 
         private var categoryFields: some View {
             Group {
-                Picker(selection: $applicability) {
+                Picker(selection: $input.applicability) {
                     Text.shell("Expense").tag(CategoryApplicability.expense)
                     Text.shell("Income").tag(CategoryApplicability.income)
                     Text.shell("Income and expense").tag(CategoryApplicability.both)
@@ -137,11 +133,11 @@
                     Text.shell("Applies to")
                 }
                 .accessibilityIdentifier("native.catalog.applicability")
-                Picker(selection: $parent) {
+                Picker(selection: $input.parent) {
                     Text.shell("No parent").tag(Optional<ScopedReference<VeyrandiCore.Category>>.none)
                     ForEach(
                         source?.ledger.catalog.categories.filter {
-                            $0.id != route.category?.id && $0.metadata.state.isActive
+                            $0.id != route.category?.id && ($0.metadata.state.isActive || $0.id == input.parent?.id)
                         } ?? [], id: \.id
                     ) { value in
                         Text(verbatim: value.name).tag(
@@ -182,24 +178,8 @@
             focused = false
             guard let source, let submission else { return }
             do {
-                let old =
-                    route.isCategory
-                    ? source.ledger.catalog.categories.first { $0.id == route.category?.id }?.metadata
-                    : source.ledger.catalog.tags.first { $0.id == route.tag?.id }?.metadata
                 let instant = Date()
-                let metadata = try RecordMetadata(
-                    spaceID: source.basis.spaceID, revision: old?.revision ?? .initial,
-                    createdAt: old?.createdAt ?? instant, updatedAt: instant, state: archived ? .archived : .active)
-                let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
-                let change: NativeCatalogChange
-                if route.isCategory {
-                    change = try .category(
-                        .init(
-                            id: route.category?.id ?? .init(route.id), metadata: metadata, name: name,
-                            parent: parent, applicability: applicability))
-                } else {
-                    change = try .tag(.init(id: route.tag?.id ?? .init(route.id), metadata: metadata, name: name))
-                }
+                let change = try input.change(route: route, source: source, at: instant)
                 let command = try NativeCatalogPreparation.prepare(
                     change, read: source, deviceID: ledger.deviceID, at: instant, operationID: operationID)
                 invalid = false

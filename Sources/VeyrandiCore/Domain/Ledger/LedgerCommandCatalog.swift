@@ -25,6 +25,7 @@ extension LedgerBook {
     func catalogMetadataEntries() -> [(LedgerEntityReference, RecordMetadata)] {
         catalog.categories.map { (.category(.init(spaceID: spaceID, id: $0.id)), $0.metadata) }
             + catalog.tags.map { (.tag(.init(spaceID: spaceID, id: $0.id)), $0.metadata) }
+            + catalog.rules.map { (.rule(.init(spaceID: spaceID, id: $0.id)), $0.metadata) }
             + catalog.counterparties.map { (.counterparty(.init(spaceID: spaceID, id: $0.id)), $0.metadata) }
     }
 }
@@ -34,8 +35,33 @@ extension LedgerCommandOperation {
         switch self {
         case .category(let value): try value.metadata.require(spaceID: spaceID)
         case .tag(let value): try value.metadata.require(spaceID: spaceID)
+        case .rule(let value): try value.metadata.require(spaceID: spaceID)
         case .counterparty(let value): try value.metadata.require(spaceID: spaceID)
         default: throw DomainValidationError.invalidValue("catalog command")
+        }
+    }
+}
+
+extension LedgerCommandWorkingRead {
+    func catalogMetadata(for target: LedgerEntityReference) -> RecordMetadata? {
+        switch target {
+        case .category(let ref): categories.first { $0.id == ref.id }?.metadata
+        case .tag(let ref): tags.first { $0.id == ref.id }?.metadata
+        case .rule(let ref): rules.first { $0.id == ref.id }?.metadata
+        case .counterparty(let ref): counterparties.first { $0.id == ref.id }?.metadata
+        default: nil
+        }
+    }
+}
+
+extension LedgerBook {
+    func catalogMetadata(for target: LedgerEntityReference) -> RecordMetadata? {
+        switch target {
+        case .category(let ref): catalog.categories.first { $0.id == ref.id }?.metadata
+        case .tag(let ref): catalog.tags.first { $0.id == ref.id }?.metadata
+        case .rule(let ref): catalog.rules.first { $0.id == ref.id }?.metadata
+        case .counterparty(let ref): catalog.counterparties.first { $0.id == ref.id }?.metadata
+        default: nil
         }
     }
 }

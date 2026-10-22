@@ -76,6 +76,7 @@ private struct SemanticKey: Hashable {
     let feeParty: ScopedReference<Counterparty>?
     let rates: [Rate]
     let classifications: [Classification]
+    let tags: Set<SemanticTag>
     let excluded: Bool
     let place: ScopedReference<Place>?
     init(_ value: NativeEntryRecentOperation) {
@@ -94,6 +95,29 @@ private struct SemanticKey: Hashable {
         }
         excluded = value.event.content.annotations.excludedFromReports
         place = value.event.content.annotations.place
+        tags = Set(value.event.content.tagLinks.map { SemanticTag($0, event: value.event) })
+    }
+}
+
+private struct SemanticTag: Hashable {
+    enum Target: Hashable {
+        case event
+        case component(ComponentPurpose?)
+        case split(ComponentPurpose?, ScopedReference<VeyrandiCore.Category>?, Money?)
+    }
+    let target: Target
+    let tag: ScopedReference<Tag>
+    init(_ link: TagLink, event: LedgerEvent) {
+        tag = link.tag
+        switch link.target {
+        case .event: target = .event
+        case .component(let reference):
+            target = .component(event.components.first { $0.id == reference.id }?.purpose)
+        case .split(let reference):
+            let split = event.content.classifications.first { $0.id == reference.id }
+            target = .split(
+                event.components.first { $0.id == split?.component.id }?.purpose, split?.category, split?.amount)
+        }
     }
 }
 
@@ -118,7 +142,10 @@ extension NativeEntryDraft {
         value.note = operation.event.content.note ?? ""
         value.originalUnits = book.units
         value.template = operation.event
+        value.tags = operation.event.eventTags
+        value.excludedFromReports = operation.event.content.annotations.excludedFromReports
         value.category = operation.event.content.classifications.first?.category
+        value.counterparty = operation.event.components.first { $0.purpose != .fee }?.counterparty
         return value
     }
 }

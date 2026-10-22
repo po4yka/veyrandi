@@ -102,7 +102,10 @@
                     Text.shell("The default account is unavailable. Choose an active account.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
-                if entry.draft?.kind != .transfer || entry.draft?.category != nil { categoryPicker }
+                if entry.draft?.kind != .transfer || entry.draft?.category != nil {
+                    NativeEntryCategoryPicker(entry: entry)
+                }
+                NativeEntryCatalogFields(entry: entry)
                 transferTerms
                 DatePicker(selection: dateBinding, displayedComponents: .date) { Text.shell("Date") }
                     .accessibilityIdentifier("native.entry.date")
@@ -298,14 +301,6 @@
                     entry.updateInput { $0.date = date }
                 })
         }
-        private var entryCategories: [VeyrandiCore.Category] {
-            let purpose: ComponentPurpose = entry.draft?.kind == .income ? .income : .expense
-            return entry.ledger.book?.catalog.categories.filter {
-                $0.metadata.state.isActive
-                    && $0.applicability.permits(
-                        purpose, direction: entry.draft?.kind == .income ? .incoming : .outgoing)
-            } ?? []
-        }
         private func accountPicker(
             _ title: LocalizedStringKey, selection: WritableKeyPath<NativeEntryDraft, ScopedReference<AccountUnit>?>,
             identifier: String
@@ -351,64 +346,11 @@
         private func failureKey(_ failure: NativeEntrySession.Failure) -> LocalizedStringKey {
             switch failure {
             case .draftStorage: "Your draft could not be stored. Keep this form open and retry."
-            case .invalidInput: "Check the amount, accounts, date and conversion rate. Your entries remain available."
+            case .invalidInput: "Check the amounts, accounts and record details. Your entries remain available."
             case .unresolved: "The save outcome is unknown. Retry the original command or check its outcome."
             case .changedSource:
                 "The account or record changed, or the save failed. Review before changing this command."
             }
         }
-    }
-    extension NativeEntryForm {
-        private var unavailableCategory: ScopedReference<VeyrandiCore.Category>? {
-            guard let retained = entry.draft?.category,
-                !entryCategories.contains(where: { $0.id == retained.id })
-            else { return nil }
-            return retained
-        }
-        private var retainedArchivedCategory: VeyrandiCore.Category? {
-            guard let draft = entry.draft, let book = entry.ledger.book, let original = draft.original,
-                book.events.contains(original), let reference = draft.category,
-                reference.spaceID == book.spaceID,
-                let split = original.content.classifications.first, split.category == reference,
-                let component = original.components.first(where: { $0.id == split.component.id }),
-                let category = book.catalog.categories.first(where: { $0.id == reference.id }),
-                category.metadata.state == .archived,
-                category.applicability.permits(
-                    component.purpose,
-                    direction: draft.kind == .income ? .incoming : .outgoing)
-            else { return nil }
-            return category
-        }
-        private var categoryPicker: some View {
-            Group {
-                Picker(selection: binding(\.category, fallback: nil)) {
-                    Text.shell("No category").tag(Optional<ScopedReference<VeyrandiCore.Category>>.none)
-                    if let retained = unavailableCategory {
-                        if let archived = retainedArchivedCategory {
-                            Text.shell("Archived category · \(archived.name)")
-                                .tag(Optional(retained)).disabled(true)
-                        } else {
-                            Text.shell("Unavailable category").tag(Optional(retained)).disabled(true)
-                        }
-                    }
-                    ForEach(entryCategories, id: \.id) { category in
-                        Text(verbatim: category.name).tag(
-                            Optional(
-                                ScopedReference<VeyrandiCore.Category>(spaceID: entry.ledger.spaceID, id: category.id)))
-                    }
-                } label: {
-                    Text.shell("Category")
-                }
-                .accessibilityIdentifier("native.entry.category")
-                if retainedArchivedCategory != nil {
-                    Text.shell(
-                        "The original category is archived. Keep it for this record or choose an active category."
-                    )
-                    .font(.footnote).foregroundStyle(.secondary)
-                    .accessibilityIdentifier("native.entry.category.archived")
-                }
-            }
-        }
-
     }
 #endif

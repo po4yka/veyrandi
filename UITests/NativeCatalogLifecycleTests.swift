@@ -52,7 +52,7 @@ final class NativeCatalogLifecycleTests: XCTestCase {
         XCTAssertTrue(archive.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(app.staticTexts["native.catalog.archiveState"].label, archivedLabel)
         app.buttons["native.catalog.cancel"].tap()
-        let discard = app.buttons["native.catalog.discard"]
+        let discard = app.buttons["native.catalog.discard"].firstMatch
         XCTAssertTrue(discard.waitForExistence(timeout: shellTimeout)); discard.tap()
         XCTAssertTrue(app.shellElement("native.catalog.list").waitForExistence(timeout: shellTimeout))
         app.navigationBars.buttons.firstMatch.tap()
@@ -86,8 +86,9 @@ final class NativeCatalogLifecycleTests: XCTestCase {
         XCTAssertTrue(ready); guard ready else { return }
         review.tap()
         let save = app.buttons["native.catalog.save"]
+        reveal(save, in: app)
         XCTAssertTrue(save.waitForExistence(timeout: shellTimeout))
-        reveal(save, in: app); save.tap()
+        save.tap()
         XCTAssertTrue(app.shellElement("native.catalog.saved").waitForExistence(timeout: shellTimeout))
         let done = app.buttons["native.catalog.done"]
         reveal(done, in: app); done.tap()

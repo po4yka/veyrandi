@@ -55,6 +55,10 @@ struct EntryWireDraft: Codable {
     let source: LedgerWireReference?
     let destination: LedgerWireReference?
     let category: EntryWireCategory
+    let counterparty: EntryWireCounterparty
+    let tags: [LedgerWireReference]
+    let excluded: Bool
+    let ruleChoiceConfirmed: Bool
     let date: LedgerWireDay
     let template: LedgerWireEvent?
     let original: LedgerWireEvent?
@@ -70,6 +74,10 @@ struct EntryWireDraft: Codable {
         source = value.source.map(LedgerWireReference.init)
         destination = value.destination.map(LedgerWireReference.init)
         category = .init(value.category)
+        counterparty = .init(value.counterparty)
+        tags = value.tags.sorted { $0.id.rawValue.uuidString < $1.id.rawValue.uuidString }.map(LedgerWireReference.init)
+        excluded = value.excludedFromReports
+        ruleChoiceConfirmed = value.ruleChoiceConfirmed
         date = .init(value.date); template = value.template.map(LedgerWireEvent.init)
         original = value.original.map(LedgerWireEvent.init)
         originalUnits = value.originalUnits.map(LedgerWireUnit.init)
@@ -92,6 +100,7 @@ struct EntryWireDraft: Codable {
             destinationMovementID: .init(identity.destinationMovement), feeMovementID: .init(identity.feeMovement),
             originalUnits: units, template: template?.value(units: unitMap(units)),
             original: original?.value(units: unitMap(units)), prepared: prepared?.value(),
-            overviewTripID: overviewTripID)
+            overviewTripID: overviewTripID, counterparty: counterparty.reference, tags: Set(tags.map { $0.value() }),
+            excludedFromReports: excluded, ruleChoiceConfirmed: ruleChoiceConfirmed)
     }
 }

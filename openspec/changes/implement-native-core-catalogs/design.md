@@ -16,6 +16,9 @@ Deliver runnable local catalog and Settings routes. Capture, bulk historical rec
 - Category order is the persisted ordered category array of the space. An explicit reorder command requires every current category exactly once and advances their revisions atomically. Settings and entry consume the same array.
 - Hide saved names, rule text and template values in hidden mode; ask to show details before editing. Do not log private inputs.
 - Use the existing exact locale-aware entry parser and current-format wire types. Change schemas directly, with fresh isolated test stores and no data deletion.
+- Store rule entities in the ledger catalog and typed tag links in event content. Rules use category, account unit, tag and exclusion actions. An account unit selects both account and currency. A different currency clears raw monetary inputs instead of reinterpreting them or inventing a conversion. Payee text means the current payee name, with case/accent-insensitive containment. Destination-space actions need a separate authority contract and are outside this local slice. Do not expose a nonworking action.
+- Extend EntryTemplate with an explicit currency, including for a blank optional amount. Reuse AddSheet for template use, as record correction already does; the selected template opens its own unsaved entry session above Settings. Keep original template context inspectable when an explicit account preference requires a different currency. A raw draft's input currency follows deliberate account changes, with incompatible money/conversion fields cleared.
+- Split entry preference mutations by ownership: person-wide mode and current-space account. Retain revision checks and unrelated fields. Existing combined editing is replaced; no compatibility control remains in the root Settings form. Update the owning settings-field documentation with the implementation.
 
 ## Native deviations from mockup
 

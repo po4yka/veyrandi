@@ -54,7 +54,7 @@
                 .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.catalog.category.new")
             } header: {
-                Text.shell("Categories")
+                Text.shell("Categories").foregroundStyle(Color.primary)
             }
 
         }
@@ -78,7 +78,7 @@
                 .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.catalog.tag.new")
             } header: {
-                Text.shell("Tags")
+                Text.shell("Tags").foregroundStyle(Color.primary)
             }
         }
 
@@ -103,15 +103,6 @@
         @ViewBuilder private func label(_ name: String, generic: LocalizedStringKey) -> some View {
             if hidden { Text.shell(generic) } else { Text(verbatim: name) }
         }
-    }
-
-    struct NativeCatalogEditorRoute: Identifiable {
-        let id = UUID()
-        let isCategory: Bool
-        let category: VeyrandiCore.Category?
-        let tag: Tag?
-        init(category: VeyrandiCore.Category?) { isCategory = true; self.category = category; tag = nil }
-        init(tag: Tag?) { isCategory = false; category = nil; self.tag = tag }
     }
 
     private struct NativeCatalogOrderRoute: Identifiable {

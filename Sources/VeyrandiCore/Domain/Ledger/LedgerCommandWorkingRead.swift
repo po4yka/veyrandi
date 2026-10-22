@@ -10,6 +10,7 @@ struct LedgerCommandWorkingRead {
     var trash: [LedgerTrashEntry]
     var categories: [Category]
     var tags: [Tag]
+    var rules: [ClassificationRule]
     var counterparties: [Counterparty]
     var debts: [DebtPlan]
     var assets: [InvestmentAsset]
@@ -32,6 +33,7 @@ struct LedgerCommandWorkingRead {
         events = book.events
         trash = book.trash
         tags = book.catalog.tags
+        rules = book.catalog.rules
         categories = book.catalog.categories
         counterparties = book.catalog.counterparties
         debts = book.capital.debts; assets = book.capital.assets; holdings = book.capital.holdings
@@ -48,23 +50,9 @@ struct LedgerCommandWorkingRead {
         case .unit(let ref): units.first { $0.id == ref.id }?.metadata
         case .opening(let ref): openings.first { $0.id == ref.id }?.metadata
         case .event(let ref): events.first { $0.id == ref.id }?.metadata
-        case .category(let ref): categories.first { $0.id == ref.id }?.metadata
-        case .tag(let ref): tags.first { $0.id == ref.id }?.metadata
-        case .counterparty(let ref): counterparties.first { $0.id == ref.id }?.metadata
+        case .category, .tag, .rule, .counterparty: catalogMetadata(for: target)
         case .subscription, .budget, .fundingTarget, .goal, .fundingAllocation, .fundingUse:
             planningMetadata(for: target)
-        default: nil
-        }
-    }
-
-    private func planningMetadata(for target: LedgerEntityReference) -> RecordMetadata? {
-        switch target {
-        case .subscription(let ref): subscriptions.first { $0.subscription.id == ref.id }?.subscription.metadata
-        case .budget(let ref): budgets.first { $0.budget.id == ref.id }?.budget.metadata
-        case .fundingTarget(let ref): targets.first { $0.id == ref.id }?.metadata
-        case .goal(let ref): goals.first { $0.id == ref.id }?.metadata
-        case .fundingAllocation(let ref): allocations.first { $0.id == ref.id }?.metadata
-        case .fundingUse(let ref): uses.first { $0.id == ref.id }?.metadata
         default: nil
         }
     }
@@ -77,6 +65,7 @@ struct LedgerCommandWorkingRead {
             try updateInvestmentOwner(operation, at: instant)
         case .debt, .reviewedDebtSettlement: try updateCapitalOwner(operation, at: instant)
         case .tag(let value): try updateTag(value, at: instant)
+        case .rule(let value): try updateRule(value, at: instant)
         case .reorderCategories(let ids): try reorderCategories(ids, at: instant)
         case .account, .unit, .opening, .event, .category, .counterparty:
             try updateLedgerOwner(operation, at: instant)
@@ -212,7 +201,7 @@ struct LedgerCommandWorkingRead {
             id: value.id, metadata: metadata, dates: value.dates,
             content: .init(
                 components: components, movements: movements, classifications: classifications,
-                annotations: value.content.annotations))
+                tagLinks: value.content.tagLinks, annotations: value.content.annotations))
     }
 }
 

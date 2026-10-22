@@ -10,6 +10,7 @@ extension NativeEntryDraft {
             operationID: UUID(), eventID: eventID, componentID: componentID, classificationID: classificationID,
             feeID: feeID, sourceMovementID: sourceMovementID, destinationMovementID: destinationMovementID,
             feeMovementID: feeMovementID, originalUnits: originalUnits, template: template, original: original,
-            overviewTripID: overviewTripID)
+            overviewTripID: overviewTripID, counterparty: counterparty, tags: tags,
+            excludedFromReports: excludedFromReports, ruleChoiceConfirmed: ruleChoiceConfirmed)
     }
 }

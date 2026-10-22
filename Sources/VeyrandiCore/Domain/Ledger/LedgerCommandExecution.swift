@@ -35,7 +35,8 @@ extension LedgerBook {
         let book = try LedgerBook(
             spaceID: spaceID, generation: generation.advanced(), accounts: next.accounts,
             units: next.units, openings: next.openings, events: next.events,
-            catalog: .init(categories: next.categories, counterparties: next.counterparties, tags: next.tags),
+            catalog: .init(
+                categories: next.categories, counterparties: next.counterparties, tags: next.tags, rules: next.rules),
             planning: .init(
                 budgets: next.budgets, targets: next.targets, goals: next.goals, allocations: next.allocations,
                 uses: next.uses, subscriptions: next.subscriptions),
@@ -126,9 +127,7 @@ extension LedgerBook {
         case .unit(let ref): units.first { $0.id == ref.id }?.metadata
         case .opening(let ref): openings.first { $0.id == ref.id }?.metadata
         case .event(let ref): events.first { $0.id == ref.id }?.metadata
-        case .category(let ref): catalog.categories.first { $0.id == ref.id }?.metadata
-        case .tag(let ref): catalog.tags.first { $0.id == ref.id }?.metadata
-        case .counterparty(let ref): catalog.counterparties.first { $0.id == ref.id }?.metadata
+        case .category, .tag, .rule, .counterparty: catalogMetadata(for: target)
         case .subscription, .budget, .fundingTarget, .goal, .fundingAllocation, .fundingUse:
             planningMetadata(for: target)
         default: nil

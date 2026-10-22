@@ -24,6 +24,12 @@
                             Text.shell("Categories and tags")
                         }
                         .accessibilityIdentifier("native.settings.catalog")
+                        NavigationLink {
+                            NativePayeeRuleList()
+                        } label: {
+                            Text.shell("Payees and rules")
+                        }
+                        .accessibilityIdentifier("native.settings.payees")
                     } header: {
                         Text(verbatim: state.space.name)
                     }

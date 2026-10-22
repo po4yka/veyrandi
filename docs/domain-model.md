@@ -150,7 +150,10 @@ Counterparties use one identity with merchant, recipient, person, or client role
 confirmed aliases merge only after review. Ordered classification rules use an explicit rank where the lowest rank wins, and only active rules apply;
 an archived rule is disabled. Budget rules use a `rank` in the same direction. Only the funding `priority`
 orders the other way: the highest priority is served first. Equal-rank actions merge field by field: tags are united, exclusion is on when any action is on, and
-categories must agree or be absent. Contradictory categories require review, and the merge gives the same
+categories and account units must agree or be absent. An account action names one
+scoped account unit, including its currency. When a person accepts a different
+currency in a new draft, raw money and conversion inputs are cleared for fresh
+input; no conversion is inferred. Contradictory categories or account units require review, and the merge gives the same
 result for every input order. Suggestions remain
 separate from deterministic rules; no rule silently changes accepted history.
 An event flagged as excluded from reports adds no report row and no report gap; balances, deficits,
