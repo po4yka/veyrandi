@@ -22,5 +22,18 @@ The native CI command helper SHALL retain its unreaped group leader until all li
 
 #### Scenario: Metadata stays scoped to the owned group
 - **WHEN** a command completes or needs cleanup
-- **THEN** metadata observation queries only its exact owned PGID in modern Darwin mode with PID, PGID, effective UID and state
+- **THEN** ordinary group cleanup queries only its exact owned PGID in modern Darwin mode with PID, PGID, effective UID and state
+- **AND** only the separately specified late-exit proof may query its exact direct-child PID with parent identity
 - **AND** a broad query, a different returned group, an unavailable observation or timeout cannot qualify successful cleanup
+
+
+#### Scenario: The direct child exits before kqueue registration
+- **WHEN** the exact owned PID and PROC/NOTE_EXIT registration returns EV_ERROR with ESRCH while Popen has not reaped the child
+- **THEN** observation completes only after a single bounded modern ps query proves exactly one direct zombie child with matching PID, parent PID, PGID equal to PID and effective UID
+- **AND** no wait, poll, group signal, retry or assumed success substitutes for that proof
+- **AND** the unchanged group cleanup still handles all live descendants before reaping the leader and returning its actual zero or nonzero status
+
+#### Scenario: Late-exit ownership proof is not established
+- **WHEN** the event identity, filter, NOTE_EXIT flag or error differs, or the direct-child proof is live, missing, malformed, duplicate, foreign, unknown, unavailable or already reaped
+- **THEN** the original observation error remains a failure and the helper grants no command or native acceptance
+- **AND** metadata timeouts and cancellation propagate unchanged, while existing bounded group cleanup still handles owned descendants, reaps only the owned direct child and preserves cleanup errors
