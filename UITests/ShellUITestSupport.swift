@@ -72,6 +72,184 @@ extension XCTestCase {
             "The native sidebar must close before the single Overview content action.")
     }
 
+    /// Measure native activation at the corners of a 44-point target, outside the observed 38-point AX frame.
+    func probeRussianEntryCommandTargets(amount: XCUIElement, in app: XCUIApplication) -> Bool {
+        let expectedRaw = amount.value as? String
+        let keyboardWasPresent = app.keyboards.firstMatch.exists
+        let cancel = app.buttons["native.entry.cancel"]
+        let method = app.buttons.matching(NSPredicate(format: "label == %@", "Выбрать способ")).firstMatch
+        for command in [cancel, method] {
+            for (horizontal, vertical) in [(-21.5, -21.5), (21.5, -21.5), (-21.5, 21.5), (21.5, 21.5)] {
+                let frame = command.frame
+                let point = CGPoint(x: frame.midX + horizontal, y: frame.midY + vertical)
+                let target = CGRect(x: frame.midX - 22, y: frame.midY - 22, width: 44, height: 44)
+                let window = app.windows.firstMatch
+                let otherCommands = [cancel, method].filter { $0.label != command.label }
+                let keyboard = app.keyboards.firstMatch
+                let clear = !keyboard.exists || !target.intersects(keyboard.frame)
+                let fits =
+                    window.frame.contains(target) && target.contains(point)
+                    && otherCommands.allSatisfy { !target.intersects($0.frame) } && clear
+                XCTAssertTrue(command.isEnabled && command.isHittable)
+                XCTAssertTrue(fits, "The measured target must be clear of the keyboard and other command.")
+                guard fits, command.isEnabled, command.isHittable else { return false }
+                let receipt = "command: \(command.label); AX frame: \(frame); sample square: \(target); point: \(point)"
+                let before = XCTAttachment(string: receipt + "\n" + app.debugDescription)
+                before.name = "Native command corner before tap"; before.lifetime = .keepAlways; add(before)
+                window.coordinate(withNormalizedOffset: .zero).withOffset(
+                    CGVector(dx: point.x - window.frame.minX, dy: point.y - window.frame.minY)
+                ).tap()
+                let keepEditing = app.buttons["Продолжить редактирование"]
+                let opened = keepEditing.waitForExistence(timeout: shellTimeout)
+                let dialog = XCTAttachment(string: receipt + "; opened: \(opened)\n" + app.debugDescription)
+                dialog.name = "Native command corner dialog"; dialog.lifetime = .keepAlways; add(dialog)
+                let pixels = XCTAttachment(screenshot: app.screenshot())
+                pixels.name = "Native command corner dialog"; pixels.lifetime = .keepAlways; add(pixels)
+                XCTAssertTrue(opened, "One corner tap must activate the intended native command: \(receipt)")
+                guard opened else { return false }
+                let correctDialog = app.staticTexts["Оставить черновик?"].exists
+                XCTAssertTrue(correctDialog)
+                guard correctDialog else { return false }
+                keepEditing.tap()
+                let closed = keepEditing.waitForNonExistence(timeout: shellTimeout)
+                XCTAssertTrue(closed)
+                guard closed else { return false }
+                XCTAssertEqual(amount.value as? String, expectedRaw)
+                if keyboardWasPresent, !keyboard.exists { amount.tap() }
+                let restored =
+                    keyboardWasPresent
+                    ? keyboard.waitForExistence(timeout: shellTimeout)
+                    : keyboard.waitForNonExistence(timeout: shellTimeout)
+                XCTAssertTrue(restored, "Keep editing must restore the previous keyboard state.")
+                XCTAssertEqual(amount.value as? String, expectedRaw)
+                let unsaved = !app.shellElement("native.entry.saved").exists
+                XCTAssertTrue(unsaved)
+                guard restored, amount.value as? String == expectedRaw, unsaved else { return false }
+            }
+        }
+        return true
+    }
+
+    /// Keep the localized entry commands reachable in every keyboard phase, regardless of bar axis.
+    func assertRussianEntryCommands(_ phase: String, amount: XCUIElement, in app: XCUIApplication) {
+        let previousFailurePolicy = continueAfterFailure
+        continueAfterFailure = true
+        defer { continueAfterFailure = previousFailurePolicy }
+        let cancel = app.buttons.matching(identifier: "native.entry.cancel")
+        let method = app.buttons.matching(NSPredicate(format: "label == %@", "Выбрать способ"))
+        let commands = cancel.allElementsBoundByIndex + method.allElementsBoundByIndex
+        let observations = commands.map {
+            "identifier: \($0.identifier); label: \($0.label); frame: \($0.frame); "
+                + "enabled: \($0.isEnabled); hittable: \($0.isHittable)"
+        }
+        let window = app.windows.firstMatch.frame
+        let geometry = XCTAttachment(
+            string: "phase: \(phase); window: \(window); Cancel count: \(cancel.count); "
+                + "Choose method count: \(method.count); raw Amount: \(String(describing: amount.value)); "
+                + "navigation: \(app.navigationBars.allElementsBoundByIndex.map(\.frame)); "
+                + "toolbars: \(app.toolbars.allElementsBoundByIndex.map(\.frame))\n"
+                + observations.joined(separator: "\n") + "\n" + app.debugDescription)
+        geometry.name = "Native Entry bar \(phase) AX"; geometry.lifetime = .keepAlways; add(geometry)
+        let pixels = XCTAttachment(screenshot: app.screenshot())
+        pixels.name = "Native Entry bar \(phase) pixels"; pixels.lifetime = .keepAlways; add(pixels)
+        XCTAssertEqual(cancel.count, 1, "Keep one native Cancel command.")
+        XCTAssertEqual(method.count, 1, "Keep one native Choose method command.")
+        if cancel.count == 1 { XCTAssertEqual(cancel.firstMatch.label, "Отменить") }
+        for command in commands {
+            XCTAssertTrue(command.isEnabled)
+            XCTAssertTrue(command.isHittable)
+            XCTAssertTrue(window.contains(command.frame))
+            XCTAssertFalse(command.frame.isEmpty || command.frame.isNull || command.frame.isInfinite)
+        }
+    }
+
+    /// A native setup control must fit clear of navigation, the keyboard, and the fixed action before one tap.
+    func prepareNativeSetupControl(
+        _ control: XCUIElement, before actionIdentifier: String, in app: XCUIApplication
+    ) async -> Bool {
+        let keyboardPlacement = NSPredicate { _, _ in
+            MainActor.assumeIsolated {
+                let keyboard = app.keyboards.firstMatch
+                let action = app.buttons[actionIdentifier]
+                let window = app.windows.firstMatch.frame
+                guard action.exists, !action.frame.isEmpty, window.contains(action.frame) else { return false }
+                guard keyboard.exists else { return true }
+                let frame = keyboard.frame
+                return !frame.isEmpty && window.contains(frame) && action.frame.maxY <= frame.minY
+            }
+        }
+        let keyboardExpectation = XCTNSPredicateExpectation(predicate: keyboardPlacement, object: nil)
+        let placement = await XCTWaiter.fulfillment(of: [keyboardExpectation], timeout: shellTimeout)
+        var movements: [String] = []
+        if placement == .completed {
+            for movement in 0...8 {
+                guard let viewport = nativeSetupViewport(before: actionIdentifier, in: app) else { break }
+                let before = control.exists ? control.frame : nil
+                if let before, viewport.contains(before), control.isHittable { break }
+                guard movement < 8 else { break }
+                var displacement = -viewport.height * 0.5
+                if let before {
+                    guard !before.isEmpty, !before.isNull, !before.isInfinite,
+                        before.minX >= viewport.minX, before.maxX <= viewport.maxX,
+                        before.height <= viewport.height, !viewport.contains(before)
+                    else { break }
+                    displacement = viewport.midY - before.midY
+                }
+                // Gesture endpoints need clear space, not a full control target at each end.
+                let margin = min(44, viewport.height * 0.1)
+                let distance = min(abs(displacement), viewport.height - 2 * margin)
+                guard distance > 0 else { break }
+                let window = app.windows.firstMatch
+                let startY = displacement > 0 ? viewport.minY + margin : viewport.maxY - margin
+                let start = window.coordinate(withNormalizedOffset: .zero).withOffset(
+                    CGVector(dx: viewport.midX - window.frame.minX, dy: startY - window.frame.minY))
+                start.press(
+                    forDuration: 0.05,
+                    thenDragTo: start.withOffset(CGVector(dx: 0, dy: displacement > 0 ? distance : -distance)),
+                    withVelocity: .slow, thenHoldForDuration: 0.1)
+                movements.append(
+                    "movement: \(movement + 1); viewport: \(viewport); before: \(String(describing: before)); "
+                        + "travel: \(displacement > 0 ? distance : -distance); "
+                        + "after: \(control.exists ? String(describing: control.frame) : "absent")")
+            }
+        }
+        let viewport = nativeSetupViewport(before: actionIdentifier, in: app)
+        let keyboard = app.keyboards.firstMatch
+        let action = app.buttons[actionIdentifier]
+        let ready =
+            placement == .completed && control.exists && !control.frame.isEmpty
+            && viewport?.contains(control.frame) == true && control.isHittable
+        let geometry = XCTAttachment(
+            string:
+                "placement: \(placement); control: \(control.exists ? String(describing: control.frame) : "absent"); "
+                + "viewport: \(String(describing: viewport)); window: \(app.windows.firstMatch.frame); "
+                + "action: \(action.exists ? String(describing: action.frame) : "absent"); "
+                + "keyboard: \(keyboard.exists ? String(describing: keyboard.frame) : "absent"); "
+                + "movements: \(movements.count)/8\n" + movements.joined(separator: "\n") + "\n" + app.debugDescription)
+        geometry.name = "Native setup control visibility"; geometry.lifetime = .keepAlways; add(geometry)
+        let capture = XCTAttachment(screenshot: app.screenshot())
+        capture.name = "Native setup control before one tap"; capture.lifetime = .keepAlways; add(capture)
+        XCTAssertTrue(
+            ready, "The complete setup control must be visible and hittable clear of the native bars and keyboard.")
+        return ready
+    }
+
+    private func nativeSetupViewport(before actionIdentifier: String, in app: XCUIApplication) -> CGRect? {
+        let forms = app.collectionViews
+        let form = forms.firstMatch
+        let navigation = app.navigationBars.firstMatch
+        let action = app.buttons[actionIdentifier]
+        guard forms.count == 1, form.exists, navigation.exists, action.exists else { return nil }
+        let content = form.frame.intersection(app.windows.firstMatch.frame)
+        guard !content.isEmpty, !content.isNull, !content.isInfinite else { return nil }
+        let top = max(content.minY, navigation.frame.maxY)
+        var bottom = min(content.maxY, action.frame.minY)
+        let keyboard = app.keyboards.firstMatch
+        if keyboard.exists, content.intersects(keyboard.frame) { bottom = min(bottom, keyboard.frame.minY) }
+        guard bottom > top else { return nil }
+        return CGRect(x: content.minX, y: top, width: content.width, height: bottom - top)
+    }
+
     /// Keyboard reflow must update the native action's activation frame before the one standard tap.
     func waitForNativeAction(_ action: XCUIElement, in app: XCUIApplication) async -> Bool {
         let observation = NativeActionReadinessObservation()
@@ -285,6 +463,15 @@ extension XCUIApplication {
         if cell.exists && cell.isHittable { return cell }
         return buttons.matching(title).firstMatch
     }
+
+    /// Native iOS 27.1 sidebar buttons can expose their system title without an identifier.
+    func shellSidebarToggle() -> XCUIElement {
+        buttons.matching(
+            NSPredicate(
+                format: "identifier ==[c] %@ OR label ==[c] %@ OR label ==[c] %@",
+                "ToggleSidebar", "Toggle sidebar", "Включить или выключить боковое меню")
+        ).firstMatch
+    }
 }
 
 extension XCUIElementSnapshot {
@@ -344,8 +531,14 @@ extension XCTestCase {
     func launchAcceptedShell(_ arguments: [String]) async -> XCUIApplication {
         let app = launchShell(arguments + ["-native-test-store", UUID().uuidString])
         XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap()
-        app.shellElement("native.setup.continue").tap()
+        let currency = app.buttons["EUR"].firstMatch
+        guard await prepareNativeSetupControl(currency, before: "native.setup.continue", in: app) else { return app }
+        currency.tap()
+        let next = app.buttons["native.setup.continue"]
+        let nextReady = await waitForNativeAction(next, in: app)
+        XCTAssertTrue(nextReady)
+        guard nextReady else { return app }
+        next.tap()
 
         let account = app.textFields["native.setup.account"]
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
@@ -353,8 +546,10 @@ extension XCTestCase {
         account.typeText("Shell fixture account")
         let opening = app.textFields["native.setup.opening"]
         XCTAssertTrue(opening.waitForExistence(timeout: shellTimeout))
+        guard await prepareNativeSetupControl(opening, before: "native.setup.save", in: app) else { return app }
         opening.tap()
         opening.typeText("0")
+        XCTAssertEqual(opening.value as? String, "0")
 
         let save = app.buttons["native.setup.save"]
         let ready = await waitForNativeAction(save, in: app)
@@ -431,8 +626,8 @@ extension XCTestCase {
     /// Selects the tab of the root and asserts that it is selected.
     func selectShellRoot(_ root: ShellRoot, in app: XCUIApplication) {
         var tab = shellTabButton(root, in: app)
-        if !tab.isHittable || shellTabOverlapsPaging(tab, in: app) {
-            let sidebar = app.buttons.matching(NSPredicate(format: "identifier ==[c] %@", "ToggleSidebar")).firstMatch
+        if !tab.exists || !tab.isHittable || shellTabOverlapsPaging(tab, in: app) {
+            let sidebar = app.shellSidebarToggle()
             if sidebar.exists && sidebar.isHittable {
                 sidebar.tap()
                 tab = shellTabButton(root, in: app)
@@ -444,9 +639,22 @@ extension XCTestCase {
             format: "selected == true AND identifier != %@ AND (identifier == %@ OR label IN %@)",
             "BackButton", "shell.tab.\(root)", root.titles as NSArray)
         let selectedControl = app.descendants(matching: .any).matching(selected).firstMatch
+        var openedForSelection = false
+        if !selectedControl.exists {
+            let sidebar = app.shellSidebarToggle()
+            if sidebar.exists && sidebar.isHittable {
+                sidebar.tap()
+                openedForSelection = true
+            }
+        }
         XCTAssertTrue(
             selectedControl.waitForExistence(timeout: shellTimeout),
             "The tab of \(root) must be selected after the tap.")
+        if openedForSelection {
+            let sidebar = app.shellSidebarToggle()
+            XCTAssertTrue(sidebar.exists && sidebar.isHittable, "The native sidebar must close after selection review.")
+            sidebar.tap()
+        }
     }
 
     /// A native top-tab page can expose the frame of a clipped tab as hittable. The visible paging button
@@ -621,8 +829,7 @@ extension XCTestCase {
             for root in ShellRoot.allCases {
                 let control = shellTabButton(root, in: app)
                 if !control.exists || !control.isHittable || shellTabOverlapsPaging(control, in: app) {
-                    let sidebar = app.buttons.matching(NSPredicate(format: "identifier ==[c] %@", "ToggleSidebar"))
-                        .firstMatch
+                    let sidebar = app.shellSidebarToggle()
                     XCTAssertTrue(
                         sidebar.waitForExistence(timeout: shellTimeout), "The native sidebar must be available.")
                     XCTAssertTrue(sidebar.isHittable)

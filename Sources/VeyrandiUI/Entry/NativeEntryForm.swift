@@ -7,39 +7,43 @@
     struct NativeEntryForm: View {
         let entry: NativeEntrySession
         @Environment(\.locale) private var locale
+        @Environment(\.verticalSizeClass) private var verticalSizeClass
         @Environment(ShellState.self) private var shell
         @Environment(\.amountsHidden) private var hidden
-        @Environment(\.nativePalette) private var palette
         @FocusState private var focusedField: String?
         @State private var typedFields: Set<String> = []
 
         var body: some View {
-            Form {
-                inputSection
-                NativeOverviewEntryContext(entry: entry)
-                templateSection
-                if entry.defaultsUnavailable {
-                    Section { Text.shell("Entry defaults could not be opened. Your entries remain available.") }
+            ScrollViewReader { proxy in
+                Form {
+                    inputSection
+                    NativeOverviewEntryContext(entry: entry)
+                    templateSection
+                    if entry.defaultsUnavailable {
+                        Section { Text.shell("Entry defaults could not be opened. Your entries remain available.") }
+                    }
+                    reviewSection
+                    failureSection
                 }
-                reviewSection
-                failureSection
+                .accessibilityIdentifier("native.entry.form")
+                .safeAreaInset(edge: .bottom) {
+                    if !usesCompactInputActions { inputActions }
+                }
+                .onGeometryChange(for: CGRect.self) { geometry in
+                    let insets = geometry.safeAreaInsets, size = geometry.size
+                    return CGRect(
+                        x: insets.leading, y: insets.top, width: max(0, size.width - insets.leading - insets.trailing),
+                        height: max(0, size.height - insets.top - insets.bottom))
+                } action: { _ in
+                    if let focusedField { proxy.scrollTo(focusedField, anchor: .center) }
+                }
             }
-            .accessibilityIdentifier("native.entry.form")
-            .safeAreaInset(edge: .bottom) {
-                saveAction.padding().background(.background)
+            .toolbar {
+                if usesCompactInputActions {
+                    inputActions.toolbarContent
+                }
             }
             .navigationTitle(Text.shell(entry.draft?.original == nil ? "New record" : "Edit record"))
-            .toolbar {
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button {
-                        focusedField = nil
-                    } label: {
-                        Text.shell("Done")
-                    }
-                    .accessibilityIdentifier("native.entry.inputDone")
-                }
-            }
             .onAppear {
                 if entry.inputMode == .amountFirst, entry.draft?.amountText.isEmpty == true {
                     focusedField = "native.entry.amount"
@@ -111,7 +115,7 @@
                 } else {
                     TextField(text: binding(\.note, fallback: ""), axis: .vertical) { Text.shell("Note") }
                         .focused($focusedField, equals: "native.entry.note")
-                        .accessibilityIdentifier("native.entry.note")
+                        .accessibilityIdentifier("native.entry.note").id("native.entry.note")
                 }
             }
             .disabled(entry.busy || entry.draft?.prepared != nil)
@@ -139,22 +143,6 @@
             }
         }
 
-        private var saveAction: some View {
-            Button {
-                let amounts = parsedAmounts
-                focusedField = nil
-                Task { await entry.save(amounts: amounts) }
-            } label: {
-                Text.shell(entry.draft?.prepared == nil ? "Save" : "Retry original save")
-                    .font(.headline.weight(.bold))
-                    .foregroundStyle(ShellTint.ink(for: palette))
-                    .frame(maxWidth: .infinity, minHeight: 44)
-            }
-            .buttonStyle(.borderedProminent)
-            .disabled(entry.busy || (entry.draft?.prepared == nil && parsedAmounts == nil))
-            .accessibilityIdentifier("native.entry.save")
-        }
-
         @ViewBuilder private var transferTerms: some View {
             if entry.draft?.kind == .transfer {
                 accountPicker(
@@ -164,8 +152,8 @@
                     TextField(text: projectedInput(\.rateText, identifier: "native.entry.rate")) {
                         Text.shell("Destination per source")
                     }
-                    .keyboardType(.decimalPad).accessibilityIdentifier("native.entry.rate")
-                    .focused($focusedField, equals: "native.entry.rate")
+                    .keyboardType(.numbersAndPunctuation).accessibilityIdentifier("native.entry.rate")
+                    .focused($focusedField, equals: "native.entry.rate").id("native.entry.rate")
                     Text.shell("The exact rate and both original amounts are retained with this transfer.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
@@ -176,6 +164,21 @@
     }
 
     extension NativeEntryForm {
+        private var usesCompactInputActions: Bool { verticalSizeClass == .compact && focusedField != nil }
+
+        private var inputActions: NativeEntryInputActions {
+            NativeEntryInputActions(
+                focused: focusedField != nil, retrying: entry.draft?.prepared != nil,
+                saveUnavailable: entry.busy || (entry.draft?.prepared == nil && parsedAmounts == nil),
+                done: { focusedField = nil }, save: save)
+        }
+
+        private func save() {
+            let amounts = parsedAmounts
+            focusedField = nil
+            Task { await entry.save(amounts: amounts) }
+        }
+
         @ViewBuilder private var kindPicker: some View {
             if hidden {
                 Menu {
@@ -331,9 +334,9 @@
             LabeledContent {
                 HStack {
                     TextField(text: projectedInput(keyPath, identifier: identifier)) { Text.shell(title) }
-                        .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                        .keyboardType(.numbersAndPunctuation).multilineTextAlignment(.trailing)
                         .accessibilityIdentifier(identifier)
-                        .focused($focusedField, equals: identifier)
+                        .focused($focusedField, equals: identifier).id(identifier)
                     Text(
                         verbatim: unit(keyPath == \.receivedText ? entry.draft?.destination : entry.draft?.source)?
                             .currency.code ?? ""
@@ -343,6 +346,7 @@
             } label: {
                 Text.shell(title)
             }
+            .labeledContentStyle(NativeEntryCompactLabeledContentStyle())
         }
         private func failureKey(_ failure: NativeEntrySession.Failure) -> LocalizedStringKey {
             switch failure {

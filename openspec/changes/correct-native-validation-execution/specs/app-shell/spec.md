@@ -121,3 +121,14 @@ Each Budget period SHALL retain its complete start and end dates as a semantic h
 - **THEN** its original full unfiltered system contrast audit passes
 - **AND** the complete existing traversal retains all 13 periods, 59 rows, 103 text leaves, exact values and 365-day horizon
 - **AND** each complete period date range retains the native heading trait without relying on a translucent section-header presentation
+
+### Requirement: Integrated Add keeps the accepted native medium presentation
+
+Toolbar Add SHALL retain its native medium chooser, native expansion, existing large entry forms and accessibility-size large presentation on iPhone and iPad. The owner decision on 2026-10-22 supersedes the earlier full-screen Add candidate from main. Settings and accepted-record Edit keep their own native sheets. The single modal route, explicit current product context, exact raw input, retained drafts, native Close/Back, privacy cover and return focus SHALL remain required.
+
+#### Scenario: Integrate current main without replacing the medium chooser
+- **WHEN** the current main changes are integrated into the Overview follow-up
+- **THEN** ordinary-type Add opens at medium with its native grabber and can expand natively
+- **AND** Manual entry, Keep editing, saved drafts and direct entry defaults retain their existing exact input and native form presentation
+- **AND** the original unfiltered accessibility, cash use/release and app-switcher privacy methods remain enforced on the integrated source
+- **AND** the mockup and native handoff describe the same medium/large contract

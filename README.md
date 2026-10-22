@@ -33,10 +33,10 @@ Financial UI, persistence, durable commands and sync remain Planned.
 
 ## Start
 
-Use macOS with Xcode 27.0 (27A266a), its bundled Swift compiler, and an iOS 27 Simulator.
+Use macOS with Xcode 27.1 (27A9275), its bundled Swift compiler, and the reference iOS 27.0 Simulator.
 OpenSpec needs the Node 24.22.0 runtime pinned in `.mise.toml`.
 The initial app setup was checked with Xcode 27.0 and Swift 6.4. Select a compatible
-Xcode with `xcode-select` before using the tools. Install the versions of XcodeGen
+Xcode with `DEVELOPER_DIR` for the current task or `xcode-select` before using the tools. Install the versions of XcodeGen
 and SwiftLint in `.mise.toml` (`mise install` if you use mise).
 
 ```sh
@@ -63,7 +63,9 @@ the specification. The tool generates under the CI checkout name `veyrandi`, so
 the project does not depend on the name of a clone or worktree directory.
 
 For all unit, UI, e2e, and screenshot tests, use a dedicated iPhone 17 Simulator
-with iOS 27.0 (24A434). A local iOS 26.5 profile also runs under Xcode 27.
+with the exact iOS 27.0 runtime in `config/snapshot-environments.json`.
+Use a separate dedicated iPhone Duo with iOS 27.1 for display and pose acceptance.
+Earlier rendering profiles retain their original toolchain requirements.
 Screenshot profiles require the exact Xcode builds in
 `config/snapshot-environments.json`:
 
@@ -132,7 +134,8 @@ Codex reads the same hooks, agents, command rules, and Xcode MCP bridge from
 `ipad`, `e2e`, or `snapshot` for focused validation of bounded changes. The `ipad`
 lane runs ten adaptive, rendered-text/ink, and Portrait-cleanup cases on a dedicated iPad Simulator. Normal screenshot
 tests use exact comparison and never record references. `./tools/record-snapshots.sh` creates candidates for
-manual review. See [testing commands and baseline review](docs/testing.md) and
+manual review. Set `VEYRANDI_TEST_OUTPUT_ROOT` to put test artifacts and unique
+run logs on a volume with enough free space. See [testing commands and baseline review](docs/testing.md) and
 [framework research](docs/testing-research.md).
 
 The [real on-device analysis capability lane](docs/testing.md#real-on-device-analysis-capability-lane)

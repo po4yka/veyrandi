@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
@@ -109,6 +110,8 @@ fi
             '    shift',
             'done',
             'printf "native output\\n"',
+            'printf "snapshot-artifacts=%s\\n" "$SNAPSHOT_ARTIFACTS"',
+            'printf "record-snapshots=%s\\n" "$VEYRANDI_RECORD_SNAPSHOTS"',
             'exit "${LANE_XCODE_STATUS:-0}"',
         ]))
         self.arguments = self.root / "arguments.txt"
@@ -128,16 +131,18 @@ fi
         path.write_text("#!/bin/bash\nset -euo pipefail\n" + body, encoding="utf-8")
         path.chmod(0o755)
 
-    def run_lane(self, lane, device_type="iPad-Pro-13-inch-M5-12GB", available=True, summary=None, tests=None):
-        self.environment["LANE_SUMMARY_JSON"] = json.dumps(normal_summary() if summary is None else summary)
-        self.environment["LANE_TESTS_JSON"] = json.dumps(ipad_tree() if tests is None else tests)
-        self.environment["LANE_SIMULATORS_JSON"] = json.dumps({"devices": {"iOS-27": [{
+    def run_lane(self, lane, device_type="iPad-Pro-13-inch-M5-12GB", available=True, summary=None, tests=None,
+                 environment=None):
+        environment = dict(self.environment if environment is None else environment)
+        environment["LANE_SUMMARY_JSON"] = json.dumps(normal_summary() if summary is None else summary)
+        environment["LANE_TESTS_JSON"] = json.dumps(ipad_tree() if tests is None else tests)
+        environment["LANE_SIMULATORS_JSON"] = json.dumps({"devices": {"iOS-27": [{
             "udid": "dedicated-device", "isAvailable": available,
             "deviceTypeIdentifier": "com.apple.CoreSimulator.SimDeviceType." + device_type,
         }]}})
         return subprocess.run(
             ["bash", str(self.root / "tools/test-ios.sh"), lane],
-            env=self.environment, capture_output=True, text=True, check=False,
+            env=environment, capture_output=True, text=True, check=False,
         )
 
     def test_artifacts_use_the_default_or_explicit_root_including_spaces(self):
@@ -159,7 +164,7 @@ fi
                     self.assertEqual(pathlib.Path(str(stem) + "-native-exit.txt").read_text(), "0\n")
                     self.assertEqual(json.loads(pathlib.Path(str(stem) + "-summary.json").read_text()), normal_summary())
                     self.assertEqual(json.loads(pathlib.Path(str(stem) + "-tests.json").read_text()), ipad_tree())
-                    self.assertEqual((output / "test-ios.log").read_text(), "native output\n")
+                    self.assertEqual(next(output.glob("tests-*.log")).read_text().splitlines()[0], "native output")
                     environment = (self.root / "environment.txt").read_text().splitlines()
                     differences = bundle.name.replace("tests-ipad-", "snapshot-diffs-").removesuffix(".xcresult")
                     self.assertEqual(pathlib.Path(environment[0]), output / differences)
@@ -194,12 +199,18 @@ fi
                 native_exit_path = pathlib.Path(str(bundle.with_suffix("")) + "-native-exit.txt")
                 self.assertEqual(native_exit_path.read_text(), native_exit + "\n")
                 self.assertEqual((bundle / "raw-marker").read_text(), "original")
-                self.assertEqual((output / "test-ios.log").read_text(), "native output\n")
+                self.assertEqual(next(output.glob("tests-*.log")).read_text().splitlines()[0], "native output")
                 self.assertNotIn("tests passed. Results:", result.stdout)
 
     def test_log_open_failure_does_not_invent_a_native_exit(self):
         output = self.root / "external artifacts"
-        (output / "test-ios.log").mkdir(parents=True)
+        output.mkdir(parents=True)
+        self.command("date", 'printf "fixed\\n"')
+        self.command("mkdir", '''if [ "$1" = -p ]; then /bin/mkdir "$@"; else exit 71; fi
+for path in "$@"; do
+    if [ "$path" != -p ]; then /bin/mkdir -p "$path/tests-ui-fixed-$PPID.log"; fi
+done
+''')
         self.environment["VEYRANDI_TEST_OUTPUT_ROOT"] = str(output)
         result = self.run_lane("ui")
         self.assertNotEqual(result.returncode, 0)
@@ -239,6 +250,71 @@ fi
                 self.assertEqual([argument for argument in arguments if argument.startswith("-only-testing:")],
                                  ["-only-testing:" + bundle for bundle in bundles])
                 self.assertFalse(any(argument.startswith("-skip-testing:") for argument in arguments))
+    def test_external_output_root_routes_all_artifacts_with_spaces(self):
+        output = self.root / "external artifact volume" / "native results"
+        self.environment.pop("VEYRANDI_DERIVED_DATA", None)
+        self.environment["VEYRANDI_TEST_OUTPUT_ROOT"] = str(output)
+        result = self.run_lane("ipad")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        arguments = self.arguments.read_text().splitlines()
+        bundle = pathlib.Path(arguments[arguments.index("-resultBundlePath") + 1])
+        self.assertEqual(bundle.parent, output)
+        self.assertTrue(pathlib.Path(str(bundle).removesuffix(".xcresult") + "-summary.json").exists())
+        self.assertTrue(pathlib.Path(str(bundle).removesuffix(".xcresult") + "-tests.json").exists())
+        logs = list(output.glob("*.log"))
+        self.assertEqual(len(logs), 1)
+        self.assertIn(str(logs[0]), result.stdout)
+        snapshot_line = next(line for line in logs[0].read_text().splitlines()
+                             if line.startswith("snapshot-artifacts="))
+        self.assertEqual(pathlib.Path(snapshot_line.removeprefix("snapshot-artifacts=")).parent, output)
+        self.assertIn("record-snapshots=0", logs[0].read_text())
+        self.assertEqual(arguments[arguments.index("-derivedDataPath") + 1], ".local-output/DerivedData")
+        self.assertFalse((self.root / ".local-output").exists())
+
+    def test_default_output_root_has_one_unique_command_log(self):
+        self.environment.pop("VEYRANDI_TEST_OUTPUT_ROOT", None)
+        result = self.run_lane("unit")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        arguments = self.arguments.read_text().splitlines()
+        self.assertEqual(pathlib.Path(arguments[arguments.index("-resultBundlePath") + 1]).parent,
+                         self.root / ".local-output")
+        logs = list((self.root / ".local-output").glob("*.log"))
+        self.assertEqual(len(logs), 1)
+        self.assertNotEqual(logs[0].name, "test-ios.log")
+        self.assertIn(str(logs[0]), result.stdout)
+
+    def test_concurrent_runs_keep_distinct_logs_and_results_in_one_root(self):
+        output = self.root / "shared external artifacts"
+        environments = []
+        for index in range(2):
+            environments.append(self.environment | {
+                "VEYRANDI_TEST_OUTPUT_ROOT": str(output),
+                "LANE_ARGUMENTS_PATH": str(self.root / f"arguments-{index}.txt"),
+                "LANE_XCRUN_ARGUMENTS_PATH": str(self.root / f"xcrun-{index}.txt"),
+            })
+        with ThreadPoolExecutor(max_workers=2) as workers:
+            results = list(workers.map(lambda env: self.run_lane("ipad", environment=env), environments))
+        for result in results:
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        bundles = []
+        for index in range(2):
+            arguments = (self.root / f"arguments-{index}.txt").read_text().splitlines()
+            bundles.append(arguments[arguments.index("-resultBundlePath") + 1])
+        self.assertEqual(len(set(bundles)), 2)
+        self.assertTrue(all(pathlib.Path(bundle).parent == output for bundle in bundles))
+        logs = list(output.glob("*.log"))
+        self.assertEqual(len(logs), 2)
+        self.assertTrue(all("record-snapshots=0" in log.read_text() for log in logs))
+        self.assertEqual(len(list(output.glob("*-summary.json"))), 2)
+        self.assertEqual(len(list(output.glob("*-tests.json"))), 2)
+
+    def test_unusable_output_root_fails_before_xcodebuild(self):
+        output = self.root / "not a directory"
+        output.write_text("existing file")
+        self.environment["VEYRANDI_TEST_OUTPUT_ROOT"] = str(output)
+        result = self.run_lane("unit")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(self.arguments.exists(), "An unusable artifact volume must fail before native execution.")
 
     def test_the_build_directory_is_the_given_one_or_the_local_default(self):
         explicit = str(self.root / "analysis" / "DerivedData")

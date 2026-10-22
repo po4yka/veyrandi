@@ -1,5 +1,9 @@
 # Evidence
 
+## Current absent-control diagnostic red
+
+Apple CI 39482273595 on Main 18027b1 records ShellDemoHeaderTests/testRussianLargestTransactionsSubmittedSearchDiagnostic failing after 29.851 seconds at ShellRootHeaderTestSupport.swift:78. The drag observation resolves identifier for the unrealized real transaction ending 000000000084. The complete Russian method also retains the exact query 30,80 but cannot complete the same result reveal. The actual original AX and PNG exports are kept under .local-output/main-18027-ci-terminal/failures/ios-failed-test-diagnostics-39482273595-1-ui-1. No Search parser or dataset cause is established. The guarded identifier read was reviewed in source, and the complete current Russian journey passed below; no result, pose or deadline was waived.
+
 Preparation only, from Main 4ff21edae019052fbc853727b449821494581116 and captured working-tree preimages. No Main, index, native fixture, Simulator or heavy-build change was made.
 
 - Before production edits: `./tools/openspec.sh validate fix-native-root-header-composition --strict --no-interactive` passed. The first invocation failed because artifact output was written in a nested preparation path; the corrected path passed before any Swift edit.
@@ -126,3 +130,35 @@ The reconstructed complete English and largest-Russian methods passed on the fre
 The parent and independent reviewer inspected the 36 English and 41 Russian original captures and actual hierarchies. Current-space checkmarks, Settings commands and complete Menu targets were retained; affected example/Search controls had no actionable clipping finding. The three original iPad navigation/stack methods also passed. Source check, full changed-since analysis and unsigned build returned 0 with source seals equal.
 
 The 17-case producer as a whole closed with exit 1: two separate Budget fixture failures remained. Final source (6295 inputs), signed products, xctestrun and signatures matched; both owned devices were deleted with leases released and no cleanup errors. Original outcome: `.local-output/recovery/budget-final-focused/outcome.json`, SHA-256 `42e9a523d631974ee12a92c9ea478c5eae97b95e31c1431a1b7fb90ba897c635`. Full composed acceptance remains open.
+
+## Complete current Russian Search qualification (2026-10-21)
+
+The unchanged `ShellDemoHeaderTests/testRussianLargestExampleHeaderAndSearchPreserveTheExistingExit` passed in 401.384 seconds on an owned 13-inch M5, iOS 27.0/24A434, Xcode 27.1/27A9275. Command: `BUILD_GATE_TIMEOUT=10800 build-gate -- mise exec -- python3 .local-output/add-search-current-main-preparation/russian-search-after-ipad-three/run.py russian-search`. Both method and complete native-command limits remained 1200 seconds, without an extra diagnostic allowance. All original roots, poses, exact 30,80 query and record 84, native disclosure, Close/reopen-empty, personal exit and relaunch assertions ran.
+
+Receipt `.local-output/russian-search-after-ipad-three/outcome.json`, SHA256 `0011527303b00384ecf3acc0227a0899d459d44b20bb974cba4b8d2580aac8f2`: coordinator exit 0, native exit 0, strict exit 0, exactly 1 pass, no skips or test failures, SDK warnings[], own-AUT matching warning events 0. Normal signed build, compiled eleven-target discovery, diagnostics and attachment export passed. All source, toolchain, product, configuration and 56 deep-signature guards passed. The owned Simulator was deleted, its lease released and cleanup errors were empty. Frozen source: 6565 inputs, SHA256 `8971904699de2c9eb78c54259ccd7bad037f6d6645c30c2acc0e9bcfe7e20af2`.
+
+This qualifies the complete Russian journey on the tested iPad. Independent review of all eleven exported native drag observations found no unrealized-control marker: that run did not exercise the new absent-after-drag branch. Source review establishes that the guard avoids the unconditional identifier read; a same-profile reproduction of the hosted phone failure remains unverified. English, broader composition, final source and semantic acceptance remain separate open checks.
+
+## Source checks for the observation guard
+
+`BUILD_GATE_TIMEOUT=10800 build-gate -- mise exec -- ./tools/check.sh` completed with exit 0 on 2026-10-21: 3156 Python tests, 2789 reported Swift tests across eight package bundles, and production coverage 94.05% against the unchanged 94.02% floor. Strict specifications, lint/format, project and integrity checks passed. Log `.local-output/current-menu-title-search-source-check-20261021/check.log`, SHA256 `fd5512c0903dc35e16b8643fd0795ec81071b2bfa9b3bd0f6511d24c02d38f9d`. The guarded helper was identical in this source check, the complete Russian native run and the reviewed commit patch.
+
+The bounded fix changes diagnostic evaluation only. It adds no import, API, compiler setting, concurrency, module or graph change. Per docs/testing.md, the observed source check and signed native test build and journey cover this fix. Full semantic analysis remains required for the separate crop/API changes and final composed acceptance. Native results above were obtained with the other captured fixture changes present; they do not establish that every unfinished change is complete. The enclosing root-header change remains open.
+
+## Approved empty chrome Search ordering (2026-10-21)
+
+The separate original Russian largest phone chrome journey failed240.287s at the empty-result wait, receipt `b300dd9ba01c6324ca6d17f1e83a8a891d009a0d71afa2e9886ce3451399c3de` under `.local-output/russian-phone-chrome-current/`. Search and keyboard were active; actual landscape AX/movie showed only10points of clear List viewport and no materialized empty row after its three preceding native commands. The exact empty-query submit control was disabled. SDK[], emitter0/events0,56 signatures and all source/product/config/cleanup guards passed; this does not turn the failed method green.
+
+The owner explicitly approved moving that unchanged empty-result assertion after the existing single Close and existing bounded root reveal, while preserving Search activation, keyboard, hidden Menu, exact Close, query state, root and both poses. The bounded change `correct-native-empty-search-framing` owns strict validation, test application and future native proof. Active empty Search readability while its keyboard is open remains unverified. No SDK defect, product fix or broad root-header closure is claimed.
+
+## Complete current phone qualification (2026-10-21)
+
+Session50811 closed0: complete original EN336.434s and Russian-largest348.992s methods passed under unchanged600s/1200s limits. Receipt `.local-output/phone-chrome-compact-empty-result-current/outcome.json`, SHA256 `304cbd3c1ccb86a7afc6a7ed74ddebffc3be312fe60b5668939439a2c654e5f1`, binds source6583/ac13a637. Native0/strict0/exact2, no failures/skips, SDK[], emitter0/events0, all56 signature/source/product/config/toolchain guards and owned cleanup passed.
+
+The parent inspected all four complete original after-Close images and geometry; artifact names and dimensions are in `../fix-native-empty-result-compact-layout/evidence.md`. Active-empty-keyboard readability, spoken VoiceOver and broader composition remain open. Current source/compiler results follow below.
+
+## Current complete source and compiler checks (2026-10-21)
+
+`BUILD_GATE_TIMEOUT=10800 build-gate -- mise exec -- ./tools/check.sh` exited0:3156 Python tests in198 workers,2795 Swift tests across8 package bundles and94.05% production coverage (39215/41695), above the unchanged94.02% floor. Strict specifications, lint/format, project and integrity gates passed. Receipt: `.local-output/current-native-bounded-source-gates-20261021/check-outcome.json`; check log SHA256 `d177e728161345af8ea4c3c295bc69bd8039419fcade260b1aeef97e9eb0fbc2`.
+
+The fresh full `./tools/analyze.sh` run through build-gate also exited0. Its unsigned Simulator test build, host build and semantic analysis covered all1473 first-party Swift files (1462iOS and11host), with0 violations. Receipt: `.local-output/current-native-bounded-source-gates-20261021/analysis-outcome.json`; analysis log SHA256 `0a7cb97096585b2054c1f97660b9d2d9f196e25ef5c27224d0ea75ef1e156638`. All6583 source inputs remained unchanged across both gates, manifest SHA256 `18c663c821bddc556c35e738026a7231b09bc680f308c4c5e35b7990f6b8eebc`, at HEAD24477ad. Subsequent edits only record these results. These results do not close active-keyboard empty-result readability, spoken VoiceOver, other profiles, Settings, financial routes or the full composed Simulator/hosted CI gates.

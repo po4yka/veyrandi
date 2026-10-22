@@ -7,6 +7,7 @@ import XCTest
 /// This does not stand in for VoiceOver, other appearances, or every Planning owner.
 @MainActor
 final class NativePlanningContrastTests: XCTestCase {
+    private var originalBudgetRowID: String?
     func testLightGoalRegularValuesAndMeaningfulCaptionContrast() async throws {
         let systemAppearance = try ShellSystemAppearance()
         defer { systemAppearance.restore() }
@@ -113,6 +114,105 @@ final class NativePlanningContrastTests: XCTestCase {
         try auditOriginalBudgetDetail(in: app, amount: amount, caption: caption)
         try confirmBudgetTraversalOpening(in: app, acceptedDates: acceptedDates)
         try await assertAllBudgetText(in: app, acceptedDates: acceptedDates, observation: observation)
+    }
+
+    func testDarkBudgetRegularLimitAndMeaningfulCaptionVisualAudit() async throws {
+        let systemAppearance = try ShellSystemAppearance()
+        addTeardownBlock { @MainActor in systemAppearance.restore() }
+        defer { systemAppearance.restore() }
+        try systemAppearance.set(.dark)
+        let app = await createBudgetDetail()
+        let amount = app.staticTexts["€150.00"].firstMatch
+        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(amount.label, "€150.00")
+        let caption = app.staticTexts["Expense limit"].firstMatch
+        XCTAssertTrue(caption.exists)
+        XCTAssertEqual(caption.label, "Expense limit", "Review the exact complete native caption leaf.")
+        XCTAssertTrue(app.windows.firstMatch.frame.contains(caption.frame), "The complete caption must be visible.")
+        let dark = try await waitForShellCanvas(in: amount, appearance: .dark)
+        XCTAssertTrue(dark, "Review the actual dark canvas, not the requested OS setting alone.")
+        let visibleEdit = NativeBudgetVisibleEdit(
+            app: app, rowID: originalBudgetRowID, darkCanvas: dark, test: self)
+        capture(amount, name: "Dark Budget regular limit EUR150 original pixels")
+        capture(caption, name: "Dark Budget complete expense-limit caption original pixels")
+        let window = app.windows.firstMatch.frame
+        let center = window.insetBy(dx: 8, dy: 200)
+        let periodHeaders = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", " – "))
+            .allElementsBoundByIndex.filter { window.contains($0.frame) }
+        let edgeHeader = try XCTUnwrap(
+            periodHeaders.min { abs($0.frame.midY - center.midY) < abs($1.frame.midY - center.midY) })
+        guard
+            try NativeBudgetConditionalFraming.frame(
+                app, heading: edgeHeader, amount: amount, caption: caption, center: center, test: self)
+        else {
+            return
+        }
+        XCTAssertTrue(center.contains(edgeHeader.frame), "Audit the complete original header clear of scroll edges.")
+        capture(edgeHeader, name: "Dark Budget original period header before full contrast audit")
+        let original = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        original.name = "Dark Budget original full screen before full contrast audit"
+        original.lifetime = .keepAlways; add(original)
+        let hierarchy = XCTAttachment(string: app.debugDescription)
+        hierarchy.name = "Dark Budget complete hierarchy before full contrast audit"
+        hierarchy.lifetime = .keepAlways; add(hierarchy)
+        // The same strict financial-text boundary requires native VO, complete geometry and own glyph proof.
+        let adjudication = NativeBudgetContrastAdjudication(
+            app: app, anchor: edgeHeader,
+            expectedValues: ["spending": "€0.00", "carry": "€0.00", "remaining": "€150.00"], test: self)
+        try app.performAccessibilityAudit(for: .contrast) { issue in
+            let element = issue.element
+            let details = XCTAttachment(
+                string: "type: \(issue.auditType.rawValue); compact: \(issue.compactDescription); "
+                    + "details: \(issue.detailedDescription)\n"
+                    + (element?.debugDescription ?? "No associated accessibility element"))
+            details.name = "Every original Dark Budget contrast issue"
+            details.lifetime = .keepAlways; self.add(details)
+            if let element, element.exists { self.capture(element, name: "Original Dark Budget issue element") }
+            let screen = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            screen.name = "Dark Budget original full screen for original issue"
+            screen.lifetime = .keepAlways; self.add(screen)
+            let tree = XCTAttachment(string: app.debugDescription)
+            tree.name = "Dark Budget complete hierarchy for original issue"
+            tree.lifetime = .keepAlways; self.add(tree)
+            if adjudication.admit(issue) { return true }
+            return visibleEdit.admit(issue)
+        }
+        try await adjudication.revalidate()
+        // Complete every original financial finding before corner probes or any Edit mutation.
+        try await visibleEdit.revalidate()
+    }
+
+    private func createBudgetDetail() async -> XCUIApplication {
+        let app = await createBackingAccount()
+        shellTabButton(.planning, in: app).tap()
+        let create = app.buttons["native.budget.new"]
+        XCTAssertTrue(create.waitForExistence(timeout: shellTimeout))
+        guard create.exists else { return app }
+        create.tap()
+        let name = app.textFields["native.budget.name"]
+        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
+        name.tap()
+        name.typeText("Contrast limit")
+        await selectNativeBudgetEuro(after: name, raw: "Contrast limit", in: app)
+        let limit = app.textFields["native.budget.limit"]
+        limit.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
+        limit.typeText("150")
+        await completeNativeBudgetInput(limit, raw: "150", in: app, numeric: true)
+        let save = app.buttons["native.budget.save"]
+        let ready = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(ready)
+        guard ready else { return app }
+        save.tap()
+        XCTAssertTrue(app.shellElement("native.budget.saved").waitForExistence(timeout: shellTimeout))
+        app.buttons["native.budget.done"].tap()
+        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.row.")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
+        let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.row."))
+        originalBudgetRowID = rows.count == 1 ? row.identifier : nil
+        row.tap()
+        XCTAssertTrue(app.shellElement("native.budget.detail").waitForExistence(timeout: shellTimeout))
+        return app
     }
 
     private func measure(

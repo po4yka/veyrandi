@@ -71,7 +71,10 @@
                     if isSpaceMenuVisible != visible { isSpaceMenuVisible = visible }
                 }
                 .navigationTitle(Text.shell(LocalizedStringKey(destination.titleKey)))
-                .toolbarTitleDisplayMode(.large)
+                .toolbarTitleDisplayMode(
+                    destination == .transactions && isSearchPresented.wrappedValue && horizontalSizeClass == .regular
+                        ? .inline : .large
+                )
                 .toolbar {
                     if destination == .transactions && isSearchPresented.wrappedValue {
                         if horizontalSizeClass == .regular && UIDevice.current.userInterfaceIdiom == .pad {

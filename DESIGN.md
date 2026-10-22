@@ -248,7 +248,9 @@ preparation, licenses, and native integration requirements.
 The section names above are semantic labels; localize interface strings.
 Actions such as Add, Search, and Ask AI are commands within those destinations.
 
-On iPhone, use five native tabs and preserve each section's navigation state.
+On iPhone, use five native tabs at compact width. On iOS 27 and later, use the
+native sidebar at regular width, including the inner display of iPhone Duo.
+Preserve each section's navigation state when the available width changes.
 On iPad, use a native sidebar with the same destinations. The current space stays
 visible near the navigation title or sidebar header. Settings, appearance,
 privacy, and membership controls remain accessible from a consistent account or
@@ -858,10 +860,12 @@ Income, expense, transfer, and planning records retain distinct semantics.
 
 **Design defaults for entry:**
 
-- Add is one sheet with a navigation stack. It opens with the native zoom from the
-  toolbar Add item where available. The chooser uses the medium detent; manual
-  entry or a draft pushes the form and selects the large detent in the same update.
-  Back and dismiss never discard typed input without a Keep editing or Discard question.
+- Add opens a native medium chooser on iPhone and iPad, with native expansion
+  and the grabber (owner decision, 2026-10-22). Entry forms use the large detent
+  within the same flow; accessibility text sizes open large. This supersedes the
+  full-screen candidate from 2026-10-19. Back and dismiss never discard typed
+  input without a Keep editing or Discard question. Settings and accepted-record
+  Edit keep their own native sheet presentation.
 - A sheet with a form has Cancel at the leading edge and its confirm action at the
   trailing edge or in its footer. It has no close button. A read-only sheet has the
   close button. A step of a flow has Back and the close button.
@@ -878,9 +882,10 @@ Income, expense, transfer, and planning records retain distinct semantics.
   A matching payee rule shows its result as selected, with "From rule:" and the
   payee. At AX3 and larger, the form keeps the category row. The data model does not
   yet define a category order; define it before implementation.
-- The amount uses the native field and decimal pad. Group separators apply when
-  editing ends. The figure stays on one line and steps down to the body size; it
-  never truncates or wraps. Validation shows in the helper line, without a shake.
+- The amount uses a native field with the numbers-and-punctuation keyboard.
+  Parsing and locale validation retain the exact entered amount. Group separators
+  apply when editing ends. The figure stays on one line and steps down to the body
+  size; it never truncates or wraps. Validation shows in the helper line, without a shake.
 
 **Owner decision (2026-10-05):** in Amount first, the Payee field sits directly under
 the amount, in caption style. The space and the account stay visible. The full form
@@ -1555,7 +1560,7 @@ native build names them once and tunes them on the device.
 
 | Surface | iPhone | iPad |
 | --- | --- | --- |
-| Navigation | Native five-tab shell | Sidebar, collapsing with available width |
+| Navigation | Five native tabs at compact width; native sidebar at regular width on iOS 27+ | Sidebar, collapsing with available width |
 | Dashboard | Primary blocks full width; compact tiles two in a row | Adaptive columns based on content and window width |
 | Records | List and native detail navigation | Related list/detail panes when space permits |
 | Entry/review | Native sheet or task destination | Native sheet or contained task surface with keyboard support |
@@ -1565,6 +1570,18 @@ native build names them once and tunes them on the device.
 The iPad is an adaptive workspace, not a fixed enlarged phone canvas. Preserve
 selection and drafts on resizing, rotation, keyboard appearance, and sidebar
 collapse. Large text can reduce the number of dashboard columns.
+
+iPhone Duo uses the same task owners and destination identities across its
+displays. Follow the current size class, safe area, and system bar axis; do not
+choose a layout by device name or hinge angle. Native bars can become vertical.
+Keep localized action names available when their visible representation becomes
+a symbol. Preserve unfinished entry, search, review, and hidden amounts while
+opening, closing, rotating, or using another app beside Veyrandi. Standard native
+containers handle reserved camera and fold regions before custom displacement.
+Active Transactions search at regular width uses a native inline title. This
+keeps the title clear of the sidebar control at accessibility text sizes.
+Entry Cancel, Choose method, and saved Done supply localized titles and system
+symbols so the native bar can keep those commands available on either axis.
 
 **Design defaults for iPad:** the thresholds are prototype values until a Simulator
 check confirms them.

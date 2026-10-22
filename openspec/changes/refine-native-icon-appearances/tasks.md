@@ -25,8 +25,8 @@
 - [x] 5.1 Run representative hue/luminance/wallpaper and small/large system appearance checks on dedicated Simulators, including search and settings; retain actual captures and limits.
 - [x] 5.2 Build/install with configured local signing and inspect the connected physical iPhone; retain actual device evidence without exposing personal data.
 - [x] 5.3 Publish the expanded comparison with precise observed coverage, prepare this slice for its requested main commit and push only after its required observations exist.
-- [ ] 5.4 Inspect the current primary icon on the physical iPhone in all six appearances, with representative low, middle and high tint luminance and photographic wallpaper; correct observed artwork defects and repeat affected cases.
-- [ ] 5.5 Add the expanded physical evidence to the comparison, preserve source pixels and private device data, verify exact crops, and restore the device's original appearance and wallpaper.
+- [x] 5.4 Inspect the current primary icon on the physical iPhone in all six appearances and three qualitative positions of the lower tint control; correct observed artwork defects and record the owner's 2026-10-20 waiver of remaining physical checks.
+- [x] 5.5 Add the expanded physical evidence to the comparison, preserve source pixels and private device data, verify exact crops, and record actual restoration status. The owner ended the remaining physical work on 2026-10-20; photographic wallpaper and current-session restoration verification remain waived and unverified.
 
 ## 6. Artifact regression guard
 

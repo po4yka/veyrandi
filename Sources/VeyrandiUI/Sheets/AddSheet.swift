@@ -142,7 +142,11 @@
                     Button {
                         close()
                     } label: {
-                        Text.shell("Done")
+                        Label {
+                            Text.shell("Done")
+                        } icon: {
+                            Image(systemName: "checkmark")
+                        }
                     }
                     .accessibilityIdentifier("native.entry.done")
                 }
@@ -151,7 +155,11 @@
                     Button {
                         returningToChooser = false; askClose = true
                     } label: {
-                        Text.shell("Cancel")
+                        Label {
+                            Text.shell("Cancel")
+                        } icon: {
+                            Image(systemName: "xmark")
+                        }
                     }
                     .disabled(entry.busy).accessibilityIdentifier("native.entry.cancel")
                 }
@@ -159,7 +167,11 @@
                     Button {
                         returningToChooser = true; askClose = true
                     } label: {
-                        Text.shell("Choose method")
+                        Label {
+                            Text.shell("Choose method")
+                        } icon: {
+                            Image(systemName: "square.grid.2x2")
+                        }
                     }
                     .disabled(entry.busy)
                 }

@@ -64,6 +64,13 @@ Each accepted root SHALL render one concrete native space Menu below the system 
 - **THEN** it retains all submitted-query, real-record, disclosure-content, Close/reopen-empty, real-exit and relaunch postconditions above
 - **AND** only unrelated all-root visits and the second pose are omitted for diagnosis; both complete English and Russian journeys remain required with original native limits and no acceptance credit from preparation
 
+#### Scenario: Lazy control absence does not abort observation
+
+- **WHEN** a requested real result, banner or exit is not yet realized after a bounded native movement
+- **THEN** the diagnostic records an explicit unrealized-control marker instead of resolving that absent element's identifier
+- **AND** the existing eight-movement limit, measured viewport, gesture, exact query/result and fatal failure assertions remain unchanged
+- **AND** an absent control cannot be accepted as a successful result or cause a second activation attempt
+
 ## MODIFIED Requirements
 
 ### Requirement: Active space is visible

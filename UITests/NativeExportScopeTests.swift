@@ -1,3 +1,4 @@
+import Foundation
 import XCTest
 
 @MainActor
@@ -61,6 +62,10 @@ final class NativeExportScopeTests: XCTestCase {
         XCTAssertEqual(rows.count, 1)
         XCTAssertTrue(row.label.contains("Export scope account"))
         XCTAssertTrue(row.label.contains("EUR"))
+        let amount = #"(?<![\p{L}\p{N}\p{Sc}.,+−-])€500\.00(?![\p{L}\p{N}\p{Sc}.,+−-])"#
+        XCTAssertNotNil(
+            row.label.range(of: amount, options: .regularExpression),
+            "The accepted positive EUR500 opening balance must survive export selection.")
         XCTAssertTrue(row.staticTexts["€500.00"].waitForExistence(timeout: shellTimeout))
     }
 }

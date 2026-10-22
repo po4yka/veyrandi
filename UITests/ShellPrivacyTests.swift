@@ -125,16 +125,21 @@ final class ShellPrivacyTests: XCTestCase {
 
     private func assertMoreMenuItems(root: ShellRoot, in app: XCUIApplication) {
         let menu = app.collectionViews.containing(.button, identifier: "shell.more.amounts").firstMatch
-        XCTAssertEqual(menu.cells.count, root == .overview ? 2 : 1, "Unexpected commands on \(root).")
-        XCTAssertEqual(
-            menu.cells.element(boundBy: 0).buttons.matching(identifier: "shell.more.amounts").count, 1,
-            "Amount privacy must remain first on \(root).")
-        let customization = menu.buttons.matching(identifier: "native.overview.customize")
-        XCTAssertEqual(customization.count, root == .overview ? 1 : 0)
-        if root == .overview {
-            let second = menu.cells.element(boundBy: 1).buttons.matching(identifier: "native.overview.customize")
-            XCTAssertEqual(second.count, 1, "Overview customization must be the second command.")
-            XCTAssertEqual(second.firstMatch.label, "Customize Overview")
+        let privacy = menu.buttons["shell.more.amounts"].label
+        XCTAssertTrue(["Hide amounts", "Show amounts"].contains(privacy))
+        var expected = [("shell.more.amounts", privacy)]
+        if root == .overview { expected.append(("native.overview.customize", "Customize Overview")) }
+        XCTAssertEqual(menu.cells.count, expected.count, "The More menu must keep its exact commands on \(root).")
+        guard menu.cells.count == expected.count else { return }
+        for (index, command) in expected.enumerated() {
+            let buttons = menu.cells.element(boundBy: index).buttons
+            XCTAssertEqual(buttons.count, 1, "Each menu cell must expose one command.")
+            XCTAssertEqual(buttons.matching(identifier: command.0).count, 1, "Wrong command order on \(root).")
+            XCTAssertEqual(menu.buttons.matching(identifier: command.0).count, 1, "Duplicate command on \(root).")
+            XCTAssertEqual(buttons.firstMatch.label, command.1)
+        }
+        if root != .overview {
+            XCTAssertEqual(menu.buttons.matching(identifier: "native.overview.customize").count, 0)
         }
     }
 

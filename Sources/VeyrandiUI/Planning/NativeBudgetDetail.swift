@@ -81,13 +81,21 @@
                         dateRange(period.definition.dates)
                             .font(.headline)
                             .accessibilityAddTraits(.isHeader)
+                            .accessibilityIdentifier(
+                                "native.budget.period." + period.id.rawValue.uuidString + ".header")
                         if let result = results.first(where: { $0.period == period.id }) {
                             if hidden {
                                 Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
                             } else if result.isComplete {
-                                quantity("Spending", result.spending)
-                                quantity("Outgoing carry", result.carry)
-                                quantity("Remaining", result.remaining)
+                                quantity(
+                                    "Spending", result.spending,
+                                    identifier: "native.budget.period." + period.id.rawValue.uuidString + ".spending")
+                                quantity(
+                                    "Outgoing carry", result.carry,
+                                    identifier: "native.budget.period." + period.id.rawValue.uuidString + ".carry")
+                                quantity(
+                                    "Remaining", result.remaining,
+                                    identifier: "native.budget.period." + period.id.rawValue.uuidString + ".remaining")
                             } else {
                                 Text.shell("Budget source inputs are incomplete.").foregroundStyle(Color.primary)
                             }
@@ -101,7 +109,9 @@
             }
         }
 
-        private func quantity(_ title: LocalizedStringKey, _ value: ExactQuantity?) -> some View {
+        private func quantity(
+            _ title: LocalizedStringKey, _ value: ExactQuantity?, identifier: String
+        ) -> some View {
             let projection = value.flatMap { try? NativeBudgetAnalysis.displayAmount($0) }
             return LabeledContent {
                 if hidden {
@@ -111,11 +121,12 @@
                         verbatim: (projection.quantization.wasRounded ? "≈ " : "")
                             + Localizer(locale: locale).money(projection.money)
                     ).monospacedDigit().foregroundStyle(Color.primary)
+                        .accessibilityIdentifier(identifier + ".value")
                 } else {
                     Text.shell("Unavailable").foregroundStyle(Color.primary)
                 }
             } label: {
-                Text.shell(title)
+                Text.shell(title).accessibilityIdentifier(identifier + ".label")
             }
             .accessibilityElement(children: .combine)
         }

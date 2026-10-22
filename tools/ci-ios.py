@@ -12,6 +12,7 @@ import pathlib
 import platform
 import plistlib
 import re
+import select
 import shutil
 import signal
 import stat
@@ -425,13 +426,13 @@ def current_identity():
     xcode = subprocess.check_output(["xcrun", "xcodebuild", "-version"], text=True, timeout=30).strip().splitlines()
     sdk = subprocess.check_output(["xcrun", "--sdk", "iphonesimulator", "--show-sdk-version"],
                                   text=True, timeout=30).strip()
-    if head != identity["commit"] or not xcode or xcode[-1] != "Build version 27A266a" or sdk != "27.0" or platform.machine() != "arm64":
+    if head != identity["commit"] or not xcode or xcode[-1] != "Build version 27A9275" or sdk != "27.1" or platform.machine() != "arm64":
         raise ValueError("CI source, architecture, Xcode or SDK does not match the required configuration.")
     boot_id = subprocess.check_output(["sysctl", "-n", "kern.bootsessionuuid"], text=True, timeout=30).strip()
     if not boot_id:
         raise ValueError("The private runner host identity is unavailable.")
     identity["host"] = hashlib.sha256((platform.node() + "\0" + boot_id).encode()).hexdigest()
-    identity["sdk"] = {"xcode": "27A266a", "sdk": sdk, "runtime": "24A434", "arch": platform.machine()}
+    identity["sdk"] = {"xcode": "27A9275", "sdk": sdk, "runtime": "24A434", "arch": platform.machine()}
     validate_identity(identity)
     return identity
 
@@ -441,10 +442,58 @@ def require_gate():
         raise ValueError("Invoke this heavy entrypoint through the machine build-gate.")
 
 
-def collect_diagnostics(phase):
+def diagnostic_context(job):
+    if job not in ("source", "prepare", "finalize", "recording", "unit", "e2e", "snapshot", "ipad") \
+            and re.fullmatch(r"ui-[0-7]", job) is None:
+        raise ValueError("Unknown diagnostic job.")
+    identity = {key: os.environ[environment] for key, environment in (
+        ("repository", "GITHUB_REPOSITORY"), ("repository_id", "GITHUB_REPOSITORY_ID"),
+        ("run_id", "GITHUB_RUN_ID"), ("attempt", "GITHUB_RUN_ATTEMPT"), ("commit", "GITHUB_SHA"))}
+    if identity["repository"] != "po4yka/veyrandi" or any(
+        re.fullmatch(r"[1-9][0-9]*", identity[key]) is None for key in ("repository_id", "run_id", "attempt")
+    ) or re.fullmatch(r"[0-9a-f]{40}", identity["commit"]) is None:
+        raise ValueError("Invalid diagnostic workflow identity.")
+    output = ROOT / ".local-output/compact-test-diagnostics" / (identity["run_id"] + "-" + identity["attempt"]) / job
+    reject_symlink_ancestors(output)
+    return identity, output
+
+
+def diagnostic_results(job, identity):
+    if job in ("source", "prepare", "finalize", "recording"):
+        return []
+    child = ROOT / (".local-output/ci-child-" + job)
+    path = child / "receipt.json"
+    reject_symlink_ancestors(path.parent)
+    if not path.exists() or not stat.S_ISREG(path.lstat().st_mode) or path.lstat().st_uid != os.getuid():
+        raise ValueError("The current native diagnostic receipt is missing or not owned.")
+    receipt = json.loads(path.read_text())
+    if not isinstance(receipt, dict):
+        raise ValueError("The current native diagnostic receipt must be an object.")
+    saved = receipt.get("identity")
+    validate_identity(saved)
+    if any(saved[key] != value for key, value in identity.items()) \
+            or receipt.get("id") != job or receipt.get("checkout") != str(ROOT):
+        raise ValueError("The native diagnostic receipt belongs to another workflow or job.")
+    relative = pathlib.PurePosixPath(receipt.get("result", ""))
+    prefix = "tests-" + job + "-"
+    if relative.parent != pathlib.PurePosixPath(".local-output") or not relative.name.startswith(prefix) \
+            or not relative.name.endswith(".xcresult"):
+        raise ValueError("The current native diagnostic result path is unsafe.")
+    uuid.UUID(relative.name.removeprefix(prefix).removesuffix(".xcresult"))
+    result = ROOT / relative
+    reject_symlink_ancestors(result)
+    return [result]
+
+
+def collect_diagnostics(phase, job):
     if phase not in ("compact", "failures"):
         raise ValueError("Unknown bounded diagnostic collector.")
-    command = [sys.executable, str(ROOT / "tools/export-test-diagnostics.py")]
+    identity, output = diagnostic_context(job)
+    results = diagnostic_results(job, identity)
+    command = [sys.executable, str(ROOT / "tools/export-test-diagnostics.py"),
+               "--results-dir", str(ROOT / ".local-output"), "--output-dir", str(output)]
+    for result in results:
+        command += ["--result-bundle", str(result)]
     if phase == "failures":
         command.append("--export-failures")
     return owned_command(command, timeout=60 if phase == "compact" else 180)
@@ -519,40 +568,86 @@ def execution_command(configuration, output, device, lane, expected, result):
     return command + ["test-without-building"]
 
 
+def observe_owned_exit(process, timeout):
+    # Keep the exited leader unreaped, so its PID/group cannot be recycled during cleanup.
+    with contextlib.closing(select.kqueue()) as queue:
+        event = select.kevent(process.pid, filter=select.KQ_FILTER_PROC,
+                              flags=select.KQ_EV_ADD | select.KQ_EV_ONESHOT, fflags=select.KQ_NOTE_EXIT)
+        events = queue.control([event], 1, timeout)
+        if not events:
+            raise subprocess.TimeoutExpired(process.args, timeout)
+        result = events[0]
+        if result.flags & select.KQ_EV_ERROR:
+            raise OSError(result.data, "Owned child exit observation failed.")
+        if result.ident != process.pid or not result.fflags & select.KQ_NOTE_EXIT:
+            raise ValueError("Owned child exit observation returned a different event.")
+
+
+def owned_group_has_live_members(process):
+    if process.returncode is not None:
+        raise ValueError("Refuse group cleanup after the owned leader was reaped.")
+    snapshot = subprocess.run(["ps", "-g", str(process.pid), "-o", "pid=,pgid=,uid=,stat="],
+                              capture_output=True, text=True, timeout=1, check=True,
+                              env=dict(os.environ, COMMAND_MODE="unix2003"))
+    members = []
+    for line in snapshot.stdout.splitlines():
+        fields = line.split()
+        if len(fields) != 4 or not all(value.isdecimal() for value in fields[:3]) or not fields[3]:
+            raise ValueError("Owned group metadata is malformed.")
+        pid, group, uid = map(int, fields[:3])
+        if group != process.pid:
+            raise ValueError("Owned group metadata contains a different process group.")
+        members.append((pid, uid, fields[3]))
+    if sum(pid == process.pid for pid, _uid, _state in members) != 1:
+        raise ValueError("Owned group metadata lacks its unreaped leader.")
+    if any(uid != os.geteuid() for _pid, uid, _state in members):
+        raise PermissionError("Owned group metadata contains a different effective user.")
+    unknown = [(pid, state[:16]) for pid, _uid, state in members if state[0] not in "ADILRSTUWXZ"]
+    if unknown:
+        raise ValueError("Owned group metadata contains an unknown process state: " + repr(unknown[:8]))
+    return any(not state.startswith("Z") for _pid, _uid, state in members)
+
+
 def stop_owned_group(process):
     with defer_phase_deadline(sys.exception()):
         # start_new_session fixes this group to the direct child's PID; never use our group.
         group = process.pid
         if group == os.getpgrp():
             raise ValueError("Refuse cleanup of the CI parent process group.")
+        if process.returncode is not None:
+            raise ValueError("Refuse group cleanup after the owned leader was reaped.")
         pending = []
         previous = {number: signal.signal(number, lambda number, _frame: pending.append(number))
                     for number in (signal.SIGINT, signal.SIGTERM)}
         try:
             for number, allowance in ((signal.SIGINT, 2), (signal.SIGTERM, 2), (signal.SIGKILL, 1)):
+                if not owned_group_has_live_members(process):
+                    break
                 try:
                     os.killpg(group, number)
                 except ProcessLookupError:
                     break
                 except OSError as error:
+                    if isinstance(error, PermissionError):
+                        try:
+                            if not owned_group_has_live_members(process):
+                                break  # A live descendant can exit between the snapshot and signal.
+                        except (OSError, ValueError, subprocess.SubprocessError) as observation_error:
+                            error.add_note("Owned group denial recheck failed: " + str(observation_error))
                     error.add_note(f"Owned process-group signal {number} failed for group {group}.")
                     raise
                 deadline = time.monotonic() + allowance
                 while time.monotonic() < deadline:
-                    process.poll()  # Reap the direct child even while descendants are exiting.
-                    try:
-                        os.killpg(group, 0)
-                    except ProcessLookupError:
+                    if not owned_group_has_live_members(process):
                         break
-                    except OSError as error:
-                        error.add_note(f"Owned process-group liveness probe failed for group {group}.")
-                        raise
                     time.sleep(min(0.02, max(0, deadline - time.monotonic())))
                 else:
                     continue
                 break
+            if owned_group_has_live_members(process):
+                raise subprocess.TimeoutExpired("Owned process-group cleanup", 5)
             process.wait(timeout=1)
-        except (OSError, subprocess.SubprocessError) as group_error:
+        except (OSError, ValueError, subprocess.SubprocessError) as group_error:
             # Group denial is still a failure; it must not skip reaping our direct child.
             try:
                 if process.poll() is None:
@@ -581,7 +676,7 @@ def owned_command(command, *, environment=None, stdout=None, stderr=None, timeou
         with owned_creation_receipt():
             process = subprocess.Popen(command, cwd=ROOT, stdout=stdout, stderr=stderr,
                                        env=environment, start_new_session=True)
-        return process.wait(timeout=timeout)
+        observe_owned_exit(process, timeout)
     except BaseException as caught:
         error = caught
         raise
@@ -595,6 +690,7 @@ def owned_command(command, *, environment=None, stdout=None, stderr=None, timeou
             error.add_note("Owned command cleanup failed: " + str(cleanup_error))
             for note in getattr(cleanup_error, "__notes__", []):
                 error.add_note(note)
+    return process.returncode
 
 
 def logged(command, path, environment=None):
@@ -717,7 +813,7 @@ def execute(base, identity, lane):
     private_directory(output)
     expected = jobs[lane]
     write_json(output / "expected.json", expected)
-    receipt = {"id": lane, "exit_code": 1}
+    receipt = {"id": lane, "exit_code": 1, "identity": identity, "checkout": str(ROOT)}
     original_error = None
     try:
         with OwnedSimulator(identity, ROOT / ".local-output/ci-device", lane) as simulator:
@@ -729,6 +825,8 @@ def execute(base, identity, lane):
             configure_run(master, configuration, output / "snapshot-diffs",
                           "ui" if lane.startswith("ui-") else lane, profile)
             result = ROOT / (".local-output/tests-" + lane + "-" + str(uuid.uuid4()) + ".xcresult")
+            receipt["result"] = str(result.relative_to(ROOT))
+            write_json(output / "receipt.json", receipt)
             command = execution_command(configuration, output, simulator.device, lane, expected, result)
             receipt["exit_code"] = logged(command, ROOT / ".local-output/test-ios.log",
                                           dict(os.environ, TZ="UTC"))
@@ -913,7 +1011,7 @@ class OwnedSimulator:
                    and item.get("isAvailable") and item.get("buildversion") == "24A434"
                    and item.get("version") == "27.0"]
         if len(matches) != 1:
-            raise ValueError("Required exact iOS27 runtime is unavailable.")
+            raise ValueError("Required exact iOS27.0 reference runtime is unavailable.")
         device_type = IPAD_TYPE if self.lane == "ipad" else PHONE_TYPE
         if device_type not in {item["identifier"] for item in matches[0]["supportedDeviceTypes"]}:
             raise ValueError("Required device type is unavailable on the exact runtime.")
@@ -1100,7 +1198,7 @@ def main():
         elif arguments.command == "collect-diagnostics":
             signal.signal(signal.SIGINT, cancel)
             signal.signal(signal.SIGTERM, cancel)
-            return collect_diagnostics(arguments.phase)
+            return collect_diagnostics(arguments.phase, os.environ["VEYRANDI_DIAGNOSTIC_JOB"])
         elif arguments.command in ("prepare", "execute", "finalize", "record", "cleanup-device"):
             phase = {"prepare": "prepare", "execute": "native", "finalize": "finalize", "record": "record"}.get(arguments.command)
             if phase is not None:

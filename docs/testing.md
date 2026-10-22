@@ -101,7 +101,11 @@ runtime acceptance remain future work.
 
 Install the versions in `.mise.toml`, use the selected Xcode, and inspect the
 Simulator inventory. Set the exact UDID of a dedicated iPhone 17 with iOS
-27.0, build `24A434`. The registered local iOS 26.5 profile is also available.
+27.0, build `24A434`, using Xcode 27.1 (`27A9275`) and SDK 27.1.
+The registered Xcode 27.0 profiles remain available with their original toolchain.
+Duo display and pose acceptance uses a separate iPhone Duo with iOS 27.1
+(`24A94425`). That runtime supports only Duo; keep reference phone and iPad tests
+on their exact iOS 27.0 runtime.
 Keep personal and unrelated Simulators out of this lane.
 
 ```sh
@@ -144,6 +148,15 @@ sidecar is written before SDK export, so an unreadable bundle does not erase
 the actual xcodebuild exit. CI preparation uses fresh
 analysis data for one incremental signed build. Native children then reuse its
 immutable signed products with `test-without-building`; the local script is unchanged.
+
+`VEYRANDI_TEST_OUTPUT_ROOT` selects the local test artifact directory. It defaults
+to `.local-output` in the repository. Result bundles, summaries, test trees,
+snapshot differences, and unique per-run command logs stay under this directory.
+The runner prints the log path before native execution. Set this variable to a
+directory on a volume with enough free space for a full run. Paths with spaces
+are supported. This setting does not change DerivedData, the selected tests, or
+strict result acceptance. Concurrent runs still need distinct DerivedData and
+dedicated Simulators.
 
 ```sh
 ./tools/test-ios.sh unit
@@ -244,16 +257,17 @@ entitlement, so only the credential tests that do not call the Keychain run ther
 SnapshotTesting 1.19.6 is an exact, test-only dependency. Images use exact pixel
 comparison. Each baseline profile binds all of these values:
 
-| Profile component | Local iOS 26.5 runtime | Local and hosted current runtime |
-| --- | --- | --- |
-| Profile name | `xcode27-ios26.5` | `xcode27-ios27` |
-| Xcode build | `27A266a` | `27A266a` |
-| iOS Simulator SDK | `27.0` | `27.0` |
-| Simulator runtime | iOS `26.5` / `23F77` | iOS `27.0` / `24A434` |
-| Device type | iPhone 17 Pro | iPhone 17 |
-| Host architecture | ARM64 | ARM64 |
+| Profile component | Prior local runtime | Prior current runtime | Local and hosted current runtime |
+| --- | --- | --- | --- |
+| Profile name | `xcode27-ios26.5` | `xcode27-ios27` | `xcode27.1-ios27.0` |
+| Xcode build | `27A266a` | `27A266a` | `27A9275` |
+| iOS Simulator SDK | `27.0` | `27.0` | `27.1` |
+| Simulator runtime | iOS `26.5` / `23F77` | iOS `27.0` / `24A434` | iOS `27.0` / `24A434` |
+| Device type | iPhone 17 Pro | iPhone 17 | iPhone 17 |
+| Host architecture | ARM64 | ARM64 | ARM64 |
 
-Both profiles use Xcode 27. Earlier toolchain profiles are retired. The graph
+Each profile requires its exact toolchain. Existing profiles and image references
+remain separate from the Xcode 27.1 profile. The graph
 retains locked CustomDump 1.7.0 and XCTestDynamicOverlay 1.11.0. These test helper
 packages and InlineSnapshotTesting are not linked into the app or image test target.
 
@@ -261,10 +275,12 @@ Use `SnapshotTests/Baselines/<profile>/` for each profile. An unsupported toolch
 SDK, runtime build, device type, or architecture fails before comparison.
 Do not choose a newer runtime or another device as a fallback.
 
-For PR13, the owner explicitly accepted `xcode27-ios27` on2026-10-20 as the final
-full phone acceptance profile. Use its exact iOS27.0/24A434/iPhone17/ARM64 bounds
-and normal snapshot comparison. Keep earlier iOS26.5 failures as separate
-unresolved evidence; a canonical-profile pass does not resolve their cause.
+For PR13, the owner explicitly accepted `xcode27.1-ios27.0` on 2026-10-22 for
+final phone acceptance: Xcode 27A9275, SDK 27.1 and the unchanged
+iOS 27.0/24A434/iPhone 17/ARM64 destination. Use the separate references from
+main in normal comparison mode. This replaces the earlier Xcode 27 selection;
+preserve its profiles and earlier iOS 26.5 failures as separate unresolved
+evidence. A current-profile pass does not resolve their cause.
 
 Six render contracts cover phone light, phone dark, phone at the largest
 accessibility text category (`.accessibility5`, with a wrapping space name), phone in

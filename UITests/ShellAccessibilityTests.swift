@@ -2,8 +2,8 @@ import UIKit
 import XCTest
 
 /// Runs the system accessibility audit on the installed app. The audit is the engine of the Accessibility Inspector
-/// audit. It does not speak. VoiceOver speech, the reading order by ear, and the focus return after a sheet need a
-/// person with VoiceOver.
+/// audit. It does not speak. A separate ShellSheetTests check reads current VoiceOver speech after Close on
+/// iOS 27. Reviewing the reading order by ear still needs a person with VoiceOver.
 ///
 /// Enforces the four existing semantic audit types. Contrast and complete native text pixels have separate
 /// checks; this fixture keeps its audit scope unchanged while reaching the actual accepted screens.
@@ -231,17 +231,21 @@ final class ShellAccessibilityTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.overview.customization").waitForNonExistence(timeout: shellTimeout))
     }
 
-    /// Opens the Add sheet, the Settings sheet, the More menu, and the space menu in turn and audits each one.
+    /// Opens native Add, the Settings sheet, the More menu, and the space menu in turn and audits each one.
     private func auditSheetsAndMenus(launching arguments: [String]) async throws {
         let app = await launchAcceptedShell(arguments)
         selectShellRoot(.overview, in: app)
 
-        openShellSheet(from: "shell.toolbar.add", in: app)
+        openNativeAdd(in: app)
         try auditPresentedSurface(in: app)
         closeShellSheet(in: app)
 
         openShellSheet(from: "shell.toolbar.avatar", in: app)
-        try auditPresentedSurface(in: app)
+        captureSettingsAudit(in: app, checkpoint: "Before audit")
+        try app.performAccessibilityAudit(for: Self.enforced) { issue in
+            self.captureSettingsIssue(issue, in: app)
+            return false
+        }
         closeShellSheet(in: app)
 
         let item = openShellMoreMenu(root: .overview, in: app)
@@ -283,6 +287,68 @@ final class ShellAccessibilityTests: XCTestCase {
             self.add(screen)
             return false
         }
+    }
+
+    private func captureSettingsAudit(in app: XCUIApplication, checkpoint: String) {
+        let pixels = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        pixels.name = "Settings original full screen: \(checkpoint)"
+        pixels.lifetime = .keepAlways
+        add(pixels)
+        let tree = XCTAttachment(string: app.debugDescription)
+        tree.name = "Settings original full hierarchy: \(checkpoint)"
+        tree.lifetime = .keepAlways
+        add(tree)
+    }
+
+    private func captureSettingsIssue(_ issue: XCUIAccessibilityAuditIssue, in app: XCUIApplication) {
+        var facts =
+            "audit type: \(issue.auditType.rawValue)\n"
+            + "compact: \(issue.compactDescription)\ndetail: \(issue.detailedDescription)\n"
+        if let element = issue.element {
+            facts += "element frame: \(element.frame)\n" + element.debugDescription
+        } else {
+            facts += "element: nil"
+        }
+        let attachment = XCTAttachment(string: facts)
+        attachment.name = "Settings original public audit issue"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        captureSettingsAudit(in: app, checkpoint: "Reported issue")
+    }
+
+    private func openNativeAdd(in app: XCUIApplication) {
+        let roots = app.navigationBars.containing(.button, identifier: "shell.toolbar.add")
+        XCTAssertTrue(roots.firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(roots.count, 1, "The originating Add control must have one native navigation owner.")
+        let rootFrame = roots.firstMatch.frame
+        let rootWindow = app.windows.firstMatch.frame
+        openShellSheet(from: "shell.toolbar.add", in: app)
+        let bars = app.navigationBars.containing(.button, identifier: "shell.sheet.close")
+        XCTAssertTrue(bars.firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(bars.count, 1, "The Add Close command must have one native navigation owner.")
+        let bar = bars.firstMatch.frame
+        let window = app.windows.firstMatch.frame
+        let capture = XCUIScreen.main.screenshot()
+        let scale = capture.image.scale
+        let pixels = XCTAttachment(screenshot: capture)
+        pixels.name = "Add original full screen before audit"
+        pixels.lifetime = .keepAlways
+        add(pixels)
+        let tree = XCTAttachment(
+            string: "root window: \(rootWindow); root bar: \(rootFrame); "
+                + "Add window: \(window); Add bar: \(bar); capture scale: \(scale)\n" + app.debugDescription)
+        tree.name = "Add original hierarchy and native presentation geometry before audit"
+        tree.lifetime = .keepAlways
+        add(tree)
+        XCTAssertTrue(scale.isFinite)
+        XCTAssertGreaterThan(scale, 0)
+        XCTAssertFalse(window.isEmpty)
+        XCTAssertFalse(rootFrame.isEmpty)
+        XCTAssertFalse(bar.isEmpty)
+        let windowPixels = ShellTextReading.pixelFrame(window, scale: scale)
+        let barPixels = ShellTextReading.pixelFrame(bar, scale: scale)
+        XCTAssertEqual(windowPixels, ShellTextReading.pixelFrame(rootWindow, scale: scale))
+        XCTAssertTrue(windowPixels.contains(barPixels), "The complete Add navigation bar must fit the app window.")
     }
 
     /// Selects each root in turn, waits for its actual accepted content, and audits it.

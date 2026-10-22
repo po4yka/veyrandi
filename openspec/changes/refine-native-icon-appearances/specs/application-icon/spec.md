@@ -35,9 +35,10 @@ System captures MUST state runtime, device, wallpaper, tint, brightness, and siz
 #### Scenario: Inspect the physical primary icon across appearances
 
 - **WHEN** the connected signed iPhone shows the current primary icon in Default, Dark, Clear Light, Clear Dark, Tinted Light and Tinted Dark
-- **THEN** the review records each observed appearance, representative low, middle and high tint luminance, and photographic wallpaper
+- **THEN** the review records each observed appearance and representative endpoint, middle and opposite endpoint positions of the lower tint control, without inventing numeric luminance
 - **AND** any corrected artwork is checked again in the affected conditions without losing source details
-- **AND** only isolated icon crops are published and the original device appearance and wallpaper are restored
+- **AND** only isolated icon crops are published
+- **AND** the owner's 2026-10-20 acceptance excludes photographic wallpaper and final restoration verification for this delivery, while the review retains both as unverified
 
 ### Requirement: Deterministic icon artifact validation
 

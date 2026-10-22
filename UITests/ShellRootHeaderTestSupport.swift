@@ -50,7 +50,8 @@ extension XCTestCase {
             let viewportPixels = ShellTextReading.pixelFrame(viewport, scale: scale)
             let windowPixels = ShellTextReading.pixelFrame(window.frame, scale: scale)
             let positioned = nativeRootControlIsPositioned(
-                header, viewportPixels: viewportPixels, windowPixels: windowPixels, scale: scale)
+                header, viewport: viewport, window: window.frame,
+                viewportPixels: viewportPixels, windowPixels: windowPixels, scale: scale)
             if positioned { return true }
             guard movement < 8, viewport.height > 88 else { break }
             let maximumDistance = viewport.height - 22 - 1 / scale
@@ -58,11 +59,11 @@ extension XCTestCase {
             var targetBefore: CGRect?
             var overflow = maximumDistance
             if header.exists {
-                let frame = header.frame
-                let pixels = ShellTextReading.pixelFrame(frame, scale: scale)
-                targetBefore = frame
-                guard !frame.isEmpty, !frame.isNull, !frame.isInfinite,
-                    pixels.minX >= viewportPixels.minX, pixels.maxX <= viewportPixels.maxX
+                let observed = header.frame
+                targetBefore = observed
+                let compared = ShellFrameContainment.comparisonFrame(observed, in: viewport)
+                    .map { ShellTextReading.pixelFrame($0, scale: scale) }
+                guard let pixels = compared, pixels.minX >= viewportPixels.minX, pixels.maxX <= viewportPixels.maxX
                 else { break }
                 if pixels.minY < viewportPixels.minY {
                     upward = false
@@ -107,8 +108,9 @@ extension XCTestCase {
             previousMovementMadeNoProgress = feedback.noProgress
             feedbackViewport = viewportAfterPixels
             feedbackTarget = targetAfterPixels
+            let targetIdentifier = header.exists ? header.identifier : "unrealized control"
             let observation = XCTAttachment(
-                string: "root: \(root); movement: \(movement + 1)/8\n"
+                string: "root: \(root); movement: \(movement + 1)/8; target: \(targetIdentifier)\n"
                     + "target before: \(String(describing: targetBefore)); viewport before: \(viewport)\n"
                     + "start: (\(viewport.midX), \(startY)); signed distance: \(upward ? -distance : distance)\n"
                     + "actual distance: \(String(describing: feedback.actualDistance)); "
@@ -146,7 +148,8 @@ extension XCTestCase {
     }
 
     private func nativeRootControlIsPositioned(
-        _ header: XCUIElement, viewportPixels: CGRect, windowPixels: CGRect, scale: CGFloat
+        _ header: XCUIElement, viewport: CGRect, window: CGRect,
+        viewportPixels: CGRect, windowPixels: CGRect, scale: CGFloat
     ) -> Bool {
         guard header.exists else { return false }
         let frame = header.frame
@@ -154,7 +157,8 @@ extension XCTestCase {
             [frame.minX, frame.minY, frame.maxX, frame.maxY].allSatisfy(\.isFinite)
         else { return false }
         let pixels = ShellTextReading.pixelFrame(frame, scale: scale)
-        return viewportPixels.contains(pixels) && windowPixels.contains(pixels) && header.isHittable
+        return ShellFrameContainment.contains(frame, in: viewport) && ShellFrameContainment.contains(frame, in: window)
+            && viewportPixels.contains(pixels) && windowPixels.contains(pixels) && header.isHittable
     }
 
     func nativeHeaderViewport(_ root: ShellRoot, in app: XCUIApplication) -> CGRect? {

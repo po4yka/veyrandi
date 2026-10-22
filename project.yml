@@ -1,7 +1,7 @@
 name: Veyrandi
 options:
   minimumXcodeGenVersion: 2.46.0
-  xcodeVersion: "27.0"
+  xcodeVersion: "27.1"
   createIntermediateGroups: true
   deploymentTarget:
     iOS: "26.0"
@@ -195,6 +195,7 @@ targets:
       - path: Tests/VeyrandiShellTests/ShellRootPanGeometry.swift
       - path: Tests/VeyrandiShellTests/ShellPixelContrast.swift
       - path: Tests/VeyrandiShellTests/ShellBudgetRowContext.swift
+      - path: Tests/VeyrandiShellTests/ShellFrameContainment.swift
     dependencies:
       - target: Veyrandi
     settings:

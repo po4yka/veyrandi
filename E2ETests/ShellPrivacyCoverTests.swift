@@ -154,6 +154,63 @@ final class ShellPrivacyCoverTests: XCTestCase {
         XCTAssertTrue(waitForShell(amounts, property: "label", equals: "Hide amounts"))
     }
 
+    func testAddPrivacyCoverRetainsIncompleteDraftInTheAppSwitcher() async throws {
+        let app = await launchAcceptedShell(ShellLaunch.english)
+        openShellSheet(from: "shell.toolbar.add", in: app)
+        let visible = try captureCard(in: app, checkpoint: "Add chooser with amounts shown")
+        // Vision can include the adjacent keyboard glyph in the same observation as Manual.
+        XCTAssertTrue(
+            visible.phrases.contains { $0.split(whereSeparator: \.isWhitespace).contains("Manual") },
+            "The positive control must read the actual Add chooser.")
+        restore(app)
+        closeShellSheet(in: app)
+        let amounts = shellContextItem(.overview, in: app)
+        amounts.tap()
+        XCTAssertTrue(waitForShell(amounts, property: "label", equals: "Show amounts"))
+        openShellSheet(from: "shell.toolbar.add", in: app)
+        let manual = app.shellElement("native.entry.manual")
+        XCTAssertTrue(manual.waitForExistence(timeout: shellTimeout))
+        manual.tap()
+        let form = app.shellElement("native.entry.form")
+        let amount = app.textFields["native.entry.amount"]
+        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
+        amount.tap()
+        amount.typeText("12.")
+
+        for cycle in 1...2 {
+            try captureCard(in: app, checkpoint: "Add unfinished entry with amounts hidden · cycle \(cycle)")
+                .assertCover()
+            restore(app)
+            XCTAssertTrue(form.waitForExistence(timeout: shellTimeout))
+            XCTAssertFalse(app.shellElement("native.entry.saved").exists)
+            XCTAssertFalse(app.shellElement("native.entry.save").isEnabled)
+        }
+        app.buttons["native.entry.cancel"].tap()
+        let pause = app.buttons["Save draft and close"]
+        XCTAssertTrue(pause.waitForExistence(timeout: shellTimeout))
+        pause.tap()
+        XCTAssertTrue(form.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(amounts.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(waitForShell(amounts, property: "label", equals: "Show amounts"))
+        amounts.tap()
+        XCTAssertTrue(waitForShell(amounts, property: "label", equals: "Hide amounts"))
+        openShellSheet(from: "shell.toolbar.add", in: app)
+        let drafts = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.draft."))
+        XCTAssertTrue(drafts.firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(drafts.count, 1)
+        drafts.firstMatch.tap()
+        XCTAssertTrue(form.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(amount.value as? String, "12.", "Showing amounts must reveal the exact retained draft input.")
+        XCTAssertFalse(app.shellElement("native.entry.saved").exists)
+        XCTAssertFalse(app.shellElement("native.entry.save").isEnabled)
+        attach(XCUIScreen.main.screenshot(), name: "Add resumed draft after explicitly showing amounts")
+    }
+
+}
+
+@MainActor
+extension ShellPrivacyCoverTests {
     private func fillUnsavedAddForm(in app: XCUIApplication) async {
         let account = app.shellElement("native.entry.account")
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
@@ -271,6 +328,35 @@ final class ShellPrivacyCoverTests: XCTestCase {
         )
         var card = cards.firstMatch
         XCTAssertTrue(card.waitForExistence(timeout: shellTimeout))
+        let entryCard = card
+        let thumbnail = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in
+                MainActor.assumeIsolated {
+                    guard entryCard.exists else { return false }
+                    let frame = entryCard.frame
+                    let viewport = content.frame
+                    let screen = springboard.frame
+                    return frame.width > 0 && frame.height > 0
+                        && frame.width < viewport.width && frame.height < viewport.height
+                        && frame.width < screen.width && frame.height < screen.height
+                }
+            }, object: nil)
+        let entered = XCTWaiter.wait(for: [thumbnail], timeout: shellTimeout)
+        if entered != .completed {
+            attachSwitcher(springboard, checkpoint: checkpoint + " · switcher entry failed")
+            let frames = XCTAttachment(
+                string: "Switcher readiness: \(entered); card: \(card.frame); "
+                    + "content: \(content.frame); screen: \(springboard.frame)")
+            frames.name = checkpoint + " · switcher entry geometry"
+            frames.lifetime = .keepAlways
+            add(frames)
+        }
+        XCTAssertEqual(entered, .completed, "The native app card must shrink before the snapshot is inspected.")
+        guard entered == .completed else {
+            throw NSError(
+                domain: "VeyrandiE2ETests.SwitcherEntry", code: 1,
+                userInfo: [NSLocalizedDescriptionKey: "Native app-switcher thumbnail was not reached: \(entered)"])
+        }
         for movement in 0..<3 {
             let viewport = content.frame
             let target = card.frame
@@ -320,9 +406,30 @@ final class ShellPrivacyCoverTests: XCTestCase {
         XCTAssertGreaterThan(card.frame.width, 0)
         XCTAssertGreaterThan(card.frame.height, 0)
         XCTAssertTrue(springboard.frame.contains(card.frame), "The whole card must be within the native screen frame.")
+        let cardFrame = card.frame
         let screenshot = card.screenshot()
         attach(screenshot, name: checkpoint + " · app card")
-        let image = try XCTUnwrap(screenshot.image.cgImage)
+        return try inspectCard(
+            screenshot, cardFrame: cardFrame, screen: springboard.frame,
+            checkpoint: checkpoint, titleRegion: titleRegion)
+    }
+
+    private func inspectCard(
+        _ screenshot: XCUIScreenshot, cardFrame: CGRect, screen: CGRect,
+        checkpoint: String, titleRegion: CGRect?
+    ) throws -> SwitcherImageInspection {
+        let rendered = screenshot.image
+        let image = try XCTUnwrap(rendered.cgImage)
+        let context = SwitcherCardContext(
+            screen: screen, card: cardFrame, imageScale: rendered.scale,
+            isPad: UIDevice.current.userInterfaceIdiom == .pad, orientationUp: rendered.imageOrientation == .up)
+        let actual = XCTAttachment(
+            string: "UIImage orientation: \(rendered.imageOrientation.rawValue); size: \(rendered.size); "
+                + "scale: \(rendered.scale); raster: \(image.width)×\(image.height); card: \(cardFrame); "
+                + "screen: \(context.screen); isPad: \(context.isPad); "
+                + "reviewed decoration: \(context.matchesReviewedM5(image: image))")
+        actual.name = checkpoint + " · actual card image metadata"
+        actual.lifetime = .keepAlways; add(actual)
         let inspection: SwitcherImageInspection
         if let titleRegion {
             let orientation = try recognitionOrientation(screenshot.image.imageOrientation)
@@ -344,7 +451,8 @@ final class ShellPrivacyCoverTests: XCTestCase {
             add(cropped)
             inspection = try SwitcherImageInspection(image: pixels, orientation: orientation)
         } else {
-            inspection = try SwitcherImageInspection(image: image)
+            inspection = try SwitcherImageInspection(
+                image: image, orientation: try recognitionOrientation(rendered.imageOrientation), context: context)
         }
         let observations = inspection.text.map { observation in
             let candidates = observation.topCandidates(3).map {

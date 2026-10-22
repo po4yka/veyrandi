@@ -165,15 +165,9 @@ final class ShellIPadTests: XCTestCase {
             let originalQuery = field.value as? String
             let emptyTitle = addLabel == "Add" ? "No matching records" : "Подходящих операций нет"
             let result = app.staticTexts[emptyTitle]
-            guard materializeNativeBodyElement(result, root: root, in: app) else { return }
-            XCTAssertTrue(result.waitForExistence(timeout: shellTimeout))
-            XCTAssertEqual(result.label, emptyTitle)
-            XCTAssertTrue(field.exists, "The positioned empty result must retain native Search.")
-            if field.exists { XCTAssertEqual(field.value as? String, originalQuery) }
-            XCTAssertFalse(app.shellElement("shell.space.menu").exists, "Positioning must keep Search presented.")
+            XCTAssertTrue(field.exists, "Native Search must retain its original field before Close.")
+            XCTAssertEqual(field.value as? String, originalQuery)
             XCTAssertTrue(shellTabButton(root, in: app).isSelected)
-            XCTAssertTrue(app.shellElement(root.acceptedContentIdentifier).exists)
-            captureNativeHeader(result, root: root, in: app, name: "Exact empty result in retained native Search")
             let closeLabel = addLabel == "Add" ? "close" : "Закрыть"
             let closeButtons = app.navigationBars.buttons.matching(NSPredicate(format: "label ==[c] %@", closeLabel))
             let cancel = closeButtons.firstMatch
@@ -186,6 +180,10 @@ final class ShellIPadTests: XCTestCase {
             XCTAssertTrue(cancel.isHittable)
             cancel.tap()
             XCTAssertTrue(app.shellElement(root.acceptedContentIdentifier).waitForExistence(timeout: shellTimeout))
+            guard positionNativeRootControl(result, root: root, in: app, towardEndWhenAbsent: true) else { return }
+            XCTAssertTrue(result.waitForExistence(timeout: shellTimeout))
+            XCTAssertEqual(result.label, emptyTitle)
+            captureNativeHeader(result, root: root, in: app, name: "Original empty Transactions after native Close")
             _ = assertNativeSpaceHeader(root, russian: addLabel != "Add", in: app)
         }
     }
