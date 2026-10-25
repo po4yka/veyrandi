@@ -113,3 +113,50 @@ At the reviewed head, all three failed hosted Security jobs report that they did
 not start because an Actions budget blocks use. The Apple CI check is still in
 progress. These statuses do not establish a code failure or a CI pass. No budget,
 workflow, or permission settings were changed.
+
+
+## Test-suite and policy follow-up
+
+No production behavior changed, so new behavior tests or an artificial red cycle
+were not needed. The test-value policy now lives in docs/testing.md; AGENTS.md,
+the TDD procedure, and OpenSpec context route agents there. Vendored skills stay
+unchanged; the project policy also applies to their suggested temporary checks.
+
+| Removed or simplified check | Retained useful coverage |
+| --- | --- |
+| Two tests of identity parsers after string replacement | `AppIdentityTests.test_constants_match_project_settings` compares the real identity and project settings; finance category remains checked |
+| Duplicate generated-color drift check | `WriteAndCheckTests.test_check_names_drifted_colorsets` still requires CLI exit 1 and names ShellTint; parity, all appearances, and alpha checks remain |
+| Exact frame JavaScript spelling and two script-tag counts | Executed frame/no-frame and unchanged-state checks remain, with CSS, offline-resource, and license checks |
+| Duplicated FX empty-fetch journey | `FXCacheWritePathTests.emptyRefreshResultDoesNotReplaceCachedObservations` now also checks network origin before empty output and cache fallback |
+| Brute-force valid-code generation in the FX query limit test | Literal 200/201 limits and a fixture prerequisite remain; `CurrencyTests.pinnedCodeSet` retains the independent literal accepted-code list |
+
+`PYTHONPATH=tools/tests python3 -m unittest test_app_identity test_color_asset_parity test_design_index test_design_index_screens test_color_tokens`
+passed before (53 tests, 8.219 seconds) and after (50 tests, 5.017 seconds).
+These are single runs, not a timing benchmark. Deterministic savings: three
+Python tests, two color-tool CLI executions, one duplicate Swift journey, and
+17,576 trial currency initializations in query fixture setup. No production
+abstraction, test runner, coverage floor, or CI inventory was changed.
+
+Strict swift-format lint passed for the three edited Swift test files. Policy
+link targets, including `testing.md#test-value`, resolve. Strict OpenSpec change
+validation and `git diff --check` passed. The source diff preserves the cache's
+empty/nonempty, source-validation, cancellation, and 50-repeat LRU regressions.
+`BUILD_GATE_TIMEOUT=300 build-gate -- swift test --jobs 4 --filter 'FXQueryTests|FXCacheTests|FXCacheWritePathTests|CurrencyTests'`
+initially exited 75 after waiting 300 seconds: both machine-wide slots remained
+occupied by other sessions, so that attempt started no compiler or test process.
+The follow-up command used `BUILD_GATE_TIMEOUT=0` with the same gate, Swift
+arguments, and filter. It acquired a slot, compiled the package, and exited 0:
+37 tests in six suites passed (27 Application, eight Core, two Persistence).
+All four requested suites passed. The filter also matched HistoryCurrencyTests
+and NativeSubscriptionCurrencyTests. No failures required code changes.
+The log is `.local-output/test-value-swift-final.log`. The Swift task is complete.
+
+Local autoreview (`--mode local`) passed its TruffleHog scan (3.6 seconds) and
+one 23,314-byte review pass with exit 0 and no P0 findings at its default threshold.
+No findings required a code fix. Lower-severity findings were outside that run.
+
+Before publishing the test cleanup, strict change validation and `git diff --check`
+passed again. Existing hosted checks on head `a61ff94e` remain separate: Apple CI
+failed during source checkout before tests, with missing local-action follow-up
+errors; hosted Security jobs were blocked by the Actions budget. These are not
+passing CI evidence. No runner, budget, or workflow settings were changed.

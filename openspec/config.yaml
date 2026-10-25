@@ -13,7 +13,7 @@ context: |
   Repository specs and changes stay local to this repository; no external store.
   Feature and bug changes require specification-driven development and TDD.
   Simple text and link corrections need no separate change or evidence file.
-  Select local validation by risk through docs/testing.md; normal CI keeps its full gate.
+  Use docs/testing.md for test value and local checks; normal CI keeps its full gate.
   Build one vertical slice at a time: scenario, observed red test, minimal green.
   Refactor only with green tests and rerun the affected checks.
   No database migrations or backward compatibility before confirmed App Store publication.

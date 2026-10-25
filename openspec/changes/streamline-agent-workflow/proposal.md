@@ -12,6 +12,9 @@ hooks repeat Git queries, and project guides repeat procedures and stale status.
 - Shorten project guidance and correct stale architecture/CI descriptions.
 - Select targeted local checks for guidance and agent hooks; retain full CI and
   repository checks for shared validation or build configuration changes.
+- Consolidate demonstrated duplicate tests and remove incidental source assertions.
+- Require tests and temporary checks to cover an identified gap; prefer extending
+  existing tests and keep expectations independent of implementation.
 - Vendor Ponytail's core, review, and audit skills at one upstream revision,
   with licenses and hashes, for both clients through existing discovery paths.
 
@@ -23,9 +26,9 @@ None.
 
 ### Modified Capabilities
 
-- `development-workflow`: compact shared startup feedback and local Ponytail discovery.
+- `development-workflow`: compact shared startup feedback, local Ponytail discovery, and test-value policy.
 
 ## Impact
 
-Agent hooks, their command tests, shared instructions, skill inventory and lock.
+Agent hooks, Python tooling and FX tests, shared instructions, skill inventory and lock.
 No application behavior, production dependency, CI gate, permission, or device change.

@@ -143,23 +143,6 @@ struct FXCacheTests {
         let loaded = try await cache.load(Self.query())
         #expect(loaded?.observations.isEmpty == true)
     }
-
-    @Test func emptyFetchIsReturnedButDoesNotHideLaterCacheFallback() async throws {
-        let cache = try FXMemoryCache()
-        let rich = try Self.table(retrievedAt: 10)
-        try await cache.save(rich, for: Self.query())
-        let provider = ScriptedProvider(results: [
-            .success(try Self.table(retrievedAt: 20, rows: 0)), .failure(.transport),
-        ])
-        let service = try FXRateService(providers: [provider], cache: cache, enabledSources: [.nbg])
-        let day = try Self.day()
-        let first = try await service.read(Self.query(), asOf: day, policy: FXReadPolicy())
-        #expect(first.origin == .network)
-        #expect(first.table.observations.isEmpty)
-        let second = try await service.read(Self.query(), asOf: day, policy: FXReadPolicy())
-        #expect(second.origin == .cache)
-        #expect(second.table.observations.count == 1)
-    }
 }
 
 actor ScriptedProvider: FXRateProvider {

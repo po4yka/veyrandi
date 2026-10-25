@@ -68,8 +68,9 @@ it does not establish scope approval or prove behavior.
 ## 2. Implement one vertical TDD slice
 
 1. Select one authorized scenario and its public test boundary from the design.
-2. Write one behavior test. Use Swift Testing for portable Swift behavior and
-   XCTest UI automation for application interaction. Use synthetic financial data.
+2. Apply the [test-value policy](testing.md#test-value): reuse an existing test
+   or extend it for the uncovered behavior. Use Swift Testing for portable rules,
+   XCTest UI automation for app interaction, and synthetic financial data.
 3. Run the test and observe **red** for the expected missing or incorrect
    behavior. A compiler error, missing tool, or broken fixture is not that evidence.
 4. Record the test name, exact command, expected failure, and observed result in
@@ -79,10 +80,8 @@ it does not establish scope approval or prove behavior.
 6. Review and refactor with green tests; rerun affected checks. Select the next
    scenario only after this slice is complete.
 
-Test behavior through public interfaces. Derive expected values from the spec
-or an independent worked example. Cover failure paths and numeric boundaries
-when relevant. Do not test private methods or mock internal collaborators only
-to match the implementation. Do not write all tests, then all implementation.
+Test behavior through public interfaces under the test-value policy. Keep the
+vertical sequence; do not write all tests, then all implementation.
 
 Use `docs/testing.md` to select local checks. A focused lane can complete a
 bounded change; broad app changes and normal CI use the full Simulator gate.
@@ -122,10 +121,11 @@ If no spec-level contract changes in such a change, mark its
 `.openspec.yaml` with `skip_specs: true`, as supported by the installed CLI;
 do not invent product requirements merely to satisfy validation.
 
-For a pure refactor, preserve existing scenario tests and run the affected gates.
+For a pure refactor, preserve behavior coverage under the test-value policy and
+run the affected checks. Test cleanup needs no new test or artificial red cycle.
 For documentation or dependency-only work, record why production TDD is not
-applicable. If tooling behavior changes, add regression tests at the existing
-public tool boundary and observe the relevant failure before the fix.
+applicable. If tooling behavior changes, use the relevant public-boundary
+regression test and observe the expected failure before the fix.
 Never claim a red/green cycle that did not run.
 
 ## CI and limitations
