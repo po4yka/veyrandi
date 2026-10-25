@@ -16,7 +16,7 @@ public enum FXDateText {
         return try FinancialDate(year: parts[0], month: parts[1], day: parts[2])
     }
     static func day(_ instant: Date) throws -> FinancialDate {
-        var calendar = Calendar(identifier: .gregorian); calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? .gmt
+        var calendar = Calendar(identifier: .gregorian); calendar.timeZone = .gmt
         let parts = calendar.dateComponents([.year, .month, .day], from: instant)
         guard let year = parts.year, let month = parts.month, let day = parts.day else { throw FXError.invalidResponse }
         return try FinancialDate(year: year, month: month, day: day)

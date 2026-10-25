@@ -67,10 +67,10 @@ public enum PlanCostEngine {
         try context.requireCurrent(current)
         try validate(input, context: context)
         let context = try context.capturing(
-            [PlanningEngineCapture.record(input.plan.id, input.plan.metadata)]
-                + input.descendants.map { PlanningEngineCapture.record($0.id, $0.metadata) }
-                + input.variants.map { PlanningEngineCapture.record($0.id, $0.metadata) }
-                + input.components.map { PlanningEngineCapture.record($0.id, $0.metadata) }
+            [FinancialInputCapture.record(input.plan.id, metadata: input.plan.metadata)]
+                + input.descendants.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
+                + input.variants.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
+                + input.components.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
                 + input.revisions.map(capture))
         guard input.plan.metadata.state.hasFinancialEffect else {
             return try FinancialCalculationResult(

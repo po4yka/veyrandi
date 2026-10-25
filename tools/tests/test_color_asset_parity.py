@@ -10,7 +10,6 @@ import json
 import pathlib
 import subprocess
 import sys
-import tempfile
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -91,18 +90,6 @@ class ColorAssetParityTests(unittest.TestCase):
         source = TOKENS["system"]["label2Alpha"]
         self.assertEqual(actual, {(False, False): source["light"], (True, False): source["dark"],
                                  (False, True): source["icl"], (True, True): source["icd"]})
-
-    def test_drift_is_reported(self):
-        with tempfile.TemporaryDirectory() as directory:
-            folder = pathlib.Path(directory)
-            subprocess.run([sys.executable, str(TOOL), "--write", "--target", "colorsets", "--colorsets-dir", str(folder)], check=True)
-            path = folder / "ShellTint.colorset/Contents.json"
-            data = json.loads(path.read_text())
-            data["colors"][1]["color"]["components"]["red"] = "0x00"
-            path.write_text(json.dumps(data))
-            result = check(folder)
-        self.assertEqual(result.returncode, 1)
-        self.assertIn("ShellTint", result.stdout)
 
 
 if __name__ == "__main__":

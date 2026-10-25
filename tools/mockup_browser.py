@@ -19,11 +19,6 @@ PIN = json.loads(pathlib.Path(__file__).with_name('mockup-browser.json').read_te
 SETUP = 'Run python3 tools/mockup_browser.py install from the repository.'
 
 
-def browser_path(repo_root=ROOT):
-    return (pathlib.Path(repo_root) / '.local-output/mockup-browser' / PIN['version']
-            / PIN['bundle'] / PIN['executable'])
-
-
 def verify_bundle(bundle, files, executable):
     """Validate every file before accepting an installed or staged bundle."""
     bundle = pathlib.Path(bundle)

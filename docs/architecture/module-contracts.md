@@ -1,26 +1,18 @@
 # Module contracts
 
-Status: target architecture with four implemented shared modules. Persistence
-remains planned. Currency rate acquisition implements the first Application and
-Integrations boundary; see [runtime API](../currency-rate-integrations.md).
-
 Use the [architecture overview](../architecture.md) for the document map and
 [application structure](application-structure.md) for destinations and task state.
 The [product brief](../product-brief.md) and [feature registry](../features/README.md)
 set scope. A catalog item does not authorize every module at once.
 
-## Current graph and target graph
+## Module dependencies
 
-[Package.swift](../../Package.swift) currently declares `VeyrandiCore`,
-`VeyrandiApplication`, `VeyrandiIntegrations` and `VeyrandiUI`. Core contains
-identity, all business model families and pure local checks. See the [code inventory](../business-models.md). UI contains the app shell,
-the summary card, and typography.
-Application depends on Core. Integrations depends on Application and Core.
-UI depends on Core. The app composes the UI product; rate services are available
-for future app composition. Financial screens, persistent records and AI execution
-remain planned.
+[Package.swift](../../Package.swift) owns shared products, target dependencies,
+and module settings. [project.yml](../../project.yml) owns app composition and
+Xcode test targets. Inspect [Sources/](../../Sources/) and [App/](../../App/) for
+the implementation; a target declaration does not prove runtime acceptance.
 
-The target graph has five Swift modules and one application composition root:
+These boundaries allow five shared modules and one application composition root:
 
 ```mermaid
 flowchart TD
@@ -44,9 +36,8 @@ that Persistence and Integrations satisfy. UI cannot import those concrete
 adapters. Persistence and Integrations do not import each other. No module imports
 App. This keeps the graph free of cycles.
 
-Create `VeyrandiPersistence` only when an authorized vertical slice needs it. Keep
-existing product names for Core and UI. [project.yml](../../project.yml) owns the
-Xcode graph; platform declarations alone do not prove another app exists.
+Add a module only when an authorized vertical slice needs it. Platform
+declarations alone do not prove another app exists.
 
 ## Responsibilities and exclusions
 
@@ -56,7 +47,7 @@ Xcode graph; platform declarations alone do not prove another app exists.
 | Application | Use cases, scope/authority checks, orchestration, command/query results, adapter interfaces | Concrete database/network clients, views, duplicated finance formulas |
 | Persistence | Local store adapter, record loading/commit, attachments and approved durable queues | Financial policy, remote provider SDKs, navigation, UI state |
 | Integrations | Platform and remote adapters, authorization, source capture, normalized external evidence | Direct ledger mutation, domain totals, presentation state, authorization bypass |
-| UI | Native presentation, scoped observable state, navigation, drafts and review controls; today the app shell (destinations, stacks, sheets, Hide amounts) and the summary card | Authoritative balances, database writes, secret storage, raw provider calls |
+| UI | Native presentation, scoped observable state, navigation, drafts and review controls | Authoritative balances, database writes, secret storage, raw provider calls |
 | App | Concrete construction, dependency injection, scene and lifecycle wiring, capability composition | Finance calculations and duplicated use-case orchestration |
 
 A module can contain several cohesive implementations behind a small interface.

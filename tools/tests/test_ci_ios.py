@@ -1699,12 +1699,27 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn("build-gate -- python3 tools/ci-ios.py run-phase --phase semantic -- ./tools/analyze.sh", jobs["prepare"])
         self.assertIn("build-gate -- python3 tools/ci-ios.py prepare", jobs["prepare"])
 
+    def test_ready_pr_events_keep_main_checks_without_path_skips(self):
+        header = (ROOT / ".github/workflows/ci.yml").read_text().split("\njobs:\n", 1)[0]
+        activity = re.search(r"(?m)^    types: \[([^]]+)\]$", header)
+        self.assertIsNotNone(activity, "Ready PRs need an explicit ready_for_review trigger")
+        self.assertEqual({value.strip() for value in activity[1].split(",")},
+                         {"opened", "synchronize", "reopened", "ready_for_review"})
+        for event in ("pull_request", "push"):
+            self.assertIn(event + ":\n    branches: [main]", header)
+        self.assertIn("  schedule:", header)
+        self.assertIn("  workflow_dispatch:", header)
+        self.assertNotRegex(header, r"(?m)^\s+paths(?:-ignore)?:")
+
     def test_every_private_job_keeps_security_predicate_and_always_finalization(self):
         jobs = self.jobs()
         self.assertEqual(set(jobs), {"source", "prepare", "native", "finalize", "record"})
         for name, job in jobs.items():
             with self.subTest(name=name):
                 self.assertIn("github.event.pull_request.head.repo.full_name == github.repository", job)
+                if name != "record":
+                    self.assertTrue("!github.event.pull_request.draft" in job,
+                                    f"{name} must defer heavy draft-PR execution")
                 self.assertIn("dependabot[bot]", job)
                 self.assertIn("renovate[bot]", job)
                 self.assertIn("runs-on: xcode-27", job)

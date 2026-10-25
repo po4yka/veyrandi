@@ -41,16 +41,18 @@ public enum SubscriptionCostEngine {
         try validate(input, context: context)
         let context = try context.capturing(
             [
-                PlanningEngineCapture.record(input.subscription.id, input.subscription.metadata),
-                PlanningEngineCapture.record(input.rule.id, input.rule.metadata),
+                FinancialInputCapture.record(input.subscription.id, metadata: input.subscription.metadata),
+                FinancialInputCapture.record(input.rule.id, metadata: input.rule.metadata),
             ]
-                + input.records.recurrenceTerms.map { PlanningEngineCapture.record($0.terms.id, $0.terms.metadata) }
-                + input.records.terms.map { PlanningEngineCapture.record($0.id, $0.metadata) }
-                + input.records.access.map { PlanningEngineCapture.record($0.id, $0.metadata) }
-                + input.records.subscriptions.map { PlanningEngineCapture.record($0.id, $0.metadata) }
-                + input.records.actualLinks.map { PlanningEngineCapture.record($0.id, $0.metadata) }
-                + input.records.calendar.existing.map { PlanningEngineCapture.record($0.id, $0.metadata) }
-                + PlanningEngineCapture.ledger(input.ledger))
+                + input.records.recurrenceTerms.map {
+                    FinancialInputCapture.record($0.terms.id, metadata: $0.terms.metadata)
+                }
+                + input.records.terms.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
+                + input.records.access.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
+                + input.records.subscriptions.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
+                + input.records.actualLinks.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
+                + input.records.calendar.existing.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
+                + FinancialLedgerCapture.records(input.ledger))
         guard input.subscription.metadata.state.hasFinancialEffect else {
             return try FinancialCalculationResult(
                 context: context, formula: "subscription-cost-v1", value: nil,

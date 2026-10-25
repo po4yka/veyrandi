@@ -20,7 +20,7 @@ For launch, memory, networking, or code speed measurements, use
 | --- | --- |
 | `./tools/check.sh` | Static checks, skill and project verification, and portable Swift package tests |
 | `./tools/lint.sh` | SwiftLint and swift-format only (also part of `check.sh`) |
-| `./tools/analyze.sh` | Fresh unsigned `build-for-testing` with raw compiler diagnostics, for compiler, concurrency, API, module, or build graph changes ([code quality](../../../docs/code-quality.md)) |
+| `./tools/analyze.sh` | Fresh compiler logs and semantic checks; select through [local acceptance](../../../docs/testing.md#select-local-checks) and [code quality](../../../docs/code-quality.md#semantic-analysis) |
 | `./tools/build.sh` | Unsigned iOS Simulator app build |
 | `./tools/test-ios.sh <lane>` | Simulator tests: `all` (the default and the full Simulator gate), `unit`, `ui`, `ipad`, `e2e`, or `snapshot` |
 | `./tools/record-snapshots.sh` | Explicit screenshot recording; creates review candidates, never a test pass |

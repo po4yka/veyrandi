@@ -61,9 +61,9 @@ public enum BudgetEngine {
         let captured =
             try [budgetCapture(input)]
             + input.periods.map { try periodCapture($0, input: input) }
-            + input.selection.rules.map { PlanningEngineCapture.record($0.id, $0.metadata) }
-            + input.selection.contextLinks.map { PlanningEngineCapture.record($0.id, $0.metadata) }
-            + PlanningEngineCapture.ledger(input.ledger) + captureFunding(input)
+            + input.selection.rules.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
+            + input.selection.contextLinks.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
+            + FinancialLedgerCapture.records(input.ledger) + captureFunding(input)
         let context = try context.capturing(captured)
         guard input.budget.metadata.state.hasFinancialEffect else {
             return try FinancialCalculationResult(

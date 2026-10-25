@@ -7,7 +7,7 @@ review_by: 2027-07-01
 
 # Architecture Fitness Functions
 
-A fitness function is an ordinary test that enforces an architectural rule instead of a behavior. It lives in the app's own test target, runs under every existing test gate forever, and turns "the agent said it's fine" into an exit code. This is the gauntlet's answer for invariants no unit test of behavior can see: a file quietly importing a framework it must not touch, a registry drifting from its documented size, user-facing copy breaking its format contract.
+A fitness function is an ordinary test that enforces an architectural rule instead of a behavior. It lives in an existing test target, runs when that target is selected, and turns "the agent said it's fine" into an exit code. This is the gauntlet's answer for invariants no unit test of behavior can see: a file quietly importing a framework it must not touch, a registry drifting from its documented size, user-facing copy breaking its format contract.
 
 ## When This Skill Activates
 
@@ -33,7 +33,7 @@ Key rules (learned in production):
 - **Compare full sets, not counts** — the failure message then names the drifted file.
 - **Exclude non-shipping directories deliberately** (DEBUG-only spikes, generated code) and say why in a comment: the guarantee is about what ships.
 - **The allowlist is a fence, not a headcount.** Widening it is a legitimate, *documented* decision: when a new file genuinely belongs inside the boundary, the test failing is the system working — record why in the allowlist comment, then add it.
-- **Add a companion API-surface scan** for bypass routes the import check can't see. An import-only check misses a file calling the underlying API directly (every file already imports Foundation, which is enough to reach `URLSession` without importing the fenced framework). Scan for the raw API strings (`URLSession(`, `URLSession.shared`) outside the boundary too.
+- **Cover an actual bypass route** when existing checks do not already protect it. An import-only check misses a file calling the underlying API directly (every file already imports Foundation, which is enough to reach `URLSession` without importing the fenced framework). Scan for the raw API strings (`URLSession(`, `URLSession.shared`) outside the boundary too.
 
 Template: `templates/ImportBoundaryTests.swift`
 
@@ -64,7 +64,7 @@ Pins facts that must change *deliberately*, never by drift.
 #expect(PartyOccasion.bigParty.modes.filter(\.usesDJEngine).count == 10)
 ```
 
-The comment trail is mandatory: each pinned number carries its history, so updating the pin is a reviewed decision with a written reason, not a chore silenced with an edit.
+Pin counts only when the exact count is a contract. Cite that contract and the reason for a deliberate update; avoid a history ledger in code.
 
 **Copy-contract pins** — structural rules on user-facing content, iterated over `CaseIterable` so new cases are covered automatically:
 
@@ -84,7 +84,7 @@ Template: `templates/ContractPinTests.swift`
 
 ### Phase 1: Identify the Invariant
 
-Read `AGENTS.md`, `docs/architecture/module-contracts.md`, the OpenSpec specs, and file-header comments for hard rules currently enforced by nothing. Good candidates state a *set or bound*: "only", "never", "exactly", "at most", "every".
+Name the violated or unprotected contract in `AGENTS.md`, module contracts, or OpenSpec. Check existing behavior tests and tooling under [test value](../../../docs/testing.md#test-value) before adding a detector. A prose rule alone does not require another test.
 
 ### Phase 2: Pick the Pattern
 
@@ -96,21 +96,20 @@ Read `AGENTS.md`, `docs/architecture/module-contracts.md`, the OpenSpec specs, a
 
 ### Phase 3: Write the Suite
 
-Copy the matching template into the existing unit-test target and adapt. One suite per invariant; name it after the guarantee (`OfflineGuaranteeTests`), not the mechanism. Every failure message must tell the fixer **which side to change** — the code or the contract — and where the contract is documented.
+Reuse or extend the relevant suite when coverage is missing. The matching template can help; name the test after the guarantee (`OfflineGuaranteeTests`), not the mechanism. Every failure message must tell the fixer **which side to change** — the code or the contract — and where the contract is documented.
 
-### Phase 4: Prove It Red (Deliberate-Break Drill)
+### Phase 4: Verify Detection
 
-A fitness function that has never failed is unverified. Before you mark the task done:
-
-1. Introduce the violation for real (add the forbidden import to one file; change a pinned count).
-2. Run the suite — it MUST fail, with a message that names the offender.
-3. Revert. Run again — green.
-
-Record the red/green pair in the OpenSpec change's `evidence.md`. Repeat the drill whenever the suite's scanning logic (not its data) changes.
+Use existing detector tests or recorded failures to verify that a real violation
+fails with a useful diagnostic. If that evidence is missing, use an isolated
+violation fixture or a reversible deliberate-break drill, then verify the valid
+case. Do not alter unrelated work or repeat a demonstrated failure for a ritual.
+Select the affected checks through [local acceptance](../../../docs/testing.md#select-local-checks)
+and record actual results and any gap in the change's evidence.
 
 ### Phase 5: Ship in the Test Target
 
-The suite ships in the normal test target. No special CI wiring — every existing `test` gate now enforces the rule. Commit only when the user requests it.
+Keep the suite in the relevant existing test target. Select local execution by risk; normal CI retains its full gate. Commit only when the user requests it.
 
 ## Output Format
 
@@ -120,7 +119,7 @@ The suite ships in the normal test target. No special CI wiring — every existi
 - **Rule source**: AGENTS.md rule / module contract / OpenSpec requirement / [file header]
 - **Pattern**: import-boundary | runtime sentinel | contract pin
 - **Suite**: Tests/[Name]Tests.swift
-- **Deliberate-break drill**: [what was broken] → failed with "[message]" → reverted → green
+- **Detection evidence**: [existing detector test, observed failure, or selected drill] and actual result
 ```
 
 ## Common Pitfalls
@@ -129,13 +128,13 @@ The suite ships in the normal test target. No special CI wiring — every existi
 |---------|---------|----------|
 | `contains("import X")` matching | Comments about the rule count as violations | Compare exact trimmed lines |
 | Hardcoded source paths | Breaks on other checkouts/CI | Derive root from `#filePath` |
-| Pinning counts without history | Updating the pin becomes a mindless chore | Comment trail explaining every number |
-| Import check only | Direct API calls bypass the fence | Add the API-surface companion scan |
-| Never proven red | Scan bug silently passes everything | Deliberate-break drill before the task is done |
+| Pinning incidental counts | Refactors cause irrelevant failures | Pin only a documented contract and cite its reason |
+| Import check only | Direct API calls bypass the fence | Cover relevant bypass routes when not already checked |
+| No detection evidence | Scan bug silently passes everything | Reuse detector tests or verify a representative violation |
 | Allowlist grows without comment | Fence decays into a headcount | Each entry documents why it's inside the boundary |
 
 ## References
 
-- `docs/development-workflow.md` — the project TDD procedure and evidence rules
+- `docs/development-workflow.md` — implementation and evidence rules
 - `docs/code-quality.md` — the lint and size budgets
 - `tools/verify-coverage.py` — the package coverage floor

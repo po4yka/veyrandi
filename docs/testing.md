@@ -12,8 +12,35 @@ iPad lane. Its final gate requires the exact discovered passed union. See
 It does not include `./tools/check.sh`, `./tools/build.sh`, or
 `./tools/analyze.sh`; the selection table below lists those separately.
 Use [the development workflow](development-workflow.md) for OpenSpec scenarios,
-TDD, and observed evidence. See [framework research](testing-research.md) for
-the source-based selection.
+implementation, and observed evidence. See [framework research](testing-research.md)
+for the source-based selection.
+
+## Test value
+
+Before adding or extending a test, name the concrete behavior or regression and
+check whether existing coverage already protects it. Reuse adequate coverage;
+otherwise prefer extending the relevant test. A changed file, function, or branch
+alone does not justify another test. This rule also applies to temporary
+assertions and smoke scripts, including tests suggested by skills.
+
+Use test-first work when it helps expose an uncovered behavior or regression,
+or when requested. For a bug, reproduce the failure when practical before the
+fix. It is not a prerequisite for every edit. Refactors, documentation, and
+trivial wiring can use adequate existing coverage and selected checks without
+new tests, temporary assertions, or an artificial red/green cycle.
+
+- Check application or public tool results against literal contract values or an
+  independent worked example. Do not derive the expected answer with the same
+  production function, algorithm, or mapping that produces the actual answer.
+- Use test doubles at necessary external or failure boundaries. Exercise the real
+  application/service behavior; a stub returning its configured result is not
+  evidence for that behavior. Retain separate integration evidence where needed.
+- Prefer observable results over exact source spelling, helper names, call order,
+  or file layout. Keep source checks when the structure is itself an explicit
+  architecture or security contract, not an incidental implementation choice.
+- Keep fixtures and scaffolding proportional. Do not add production abstractions
+  solely to test trivial wiring. Before removing a test or assertion, identify
+  retained coverage for its useful behavior, including failure and boundary cases.
 
 ## Mockup renderer setup
 
@@ -53,21 +80,44 @@ check; it cannot verify Keychain access or retained encrypted delivery.
 
 ## Select local checks
 
+Finish related edits for a behavior slice before validation. Choose checks from
+its affected behavior and inputs, not from the number of edited files.
+
 | Change | Local acceptance |
 | --- | --- |
-| Simple wording or links | Review the edited text and links; `git diff --check` |
-| Agent guidance, skills, workflow contracts, tooling, or configuration | `./tools/check.sh`; strict spec validation when a contract changes |
-| Isolated shared behavior | Relevant regression tests and `./tools/check.sh` |
-| One screen's appearance | `./tools/check.sh`, unsigned app build, and inspection of the changed screen; compare affected existing snapshots |
-| One app interaction | Repository check, app build, and the relevant UI or e2e lane |
-| Shared navigation, persistence, privacy, app graph, or release validation | Repository check, app build, full Simulator gate, and relevant manual checks |
+| Wording, instructions, or links | Review text/links and `git diff --check`; strict specs for changed workflow contracts |
+| Skills, agent hooks, or tooling | Affected command regression tests and the relevant validators, such as skill integrity, strict specs, plist lint, or workflow syntax/security checks |
+| Isolated shared Swift behavior or tests | Relevant package regression tests and lint/format for affected Swift files; compile the actual platform when its APIs or conditional code require it |
+| One screen or app interaction | Affected UI, e2e, or snapshot checks and observed flow/layout; the test action includes its build |
+| Broad impact across navigation, persistence, privacy, or graph; release validation | Full repository check, full Simulator gate, and relevant manual/build checks |
 
-Add `./tools/analyze.sh` for compiler, concurrency, API, module, or build graph
-changes. Its fresh test build also supplies compilation evidence; no extra
-`build.sh` run is needed when analysis has already built the affected targets.
-Reuse a passed check unless new edits or unresolved results require another run.
-New snapshot baselines are useful for stable screens with regression risk; they
-are not mandatory for every visual edit. Keep existing assertions and normal CI.
+Use the full repository check when coverage scope, dependencies, toolchain,
+build configuration, quality budgets, or broad impact require it. Normal CI
+retains its full gate. A control-flow or diagnostic change to a tool can use its
+command-boundary regression tests without compiling unrelated application code.
+Select semantic analysis when changed semantic rules, concurrency/lifetime
+behavior, compiler diagnostics, or module/build graph changes need compiler-log
+evidence; see [code quality](code-quality.md#semantic-analysis).
+
+Reuse a successful check while its relevant source, tests, configuration,
+dependencies, toolchain, and environment remain unchanged. An unrelated document
+edit does not invalidate a Swift result. After a failure, inspect its diagnostic,
+fix the relevant cause, and rerun that check; expand only for changed impact,
+new evidence, or a required gate. Stop when the selected acceptance is satisfied.
+No result ledger or automatic cache is needed.
+
+`test-ios.sh` uses `xcodebuild test`, which builds its products. Analysis also
+supplies compilation evidence. Run `build.sh` only for a compilation-only or
+manual-inspection need not already met by the selected action. Reuse ordinary
+build products; do not clean DerivedData or SwiftPM scratch data routinely.
+Clean only for an observed stale-artifact problem or a gate that requires fresh
+compiler logs. Do not erase unrelated data.
+
+Start UI checks with the affected screen and a representative configuration.
+Add devices, orientations, languages, appearance, text sizes, or assistive settings
+when the changed behavior, an observed defect, or a required gate needs them.
+New snapshot baselines are not mandatory for every visual edit; preserve existing
+comparison assertions and normal CI.
 
 For layout changes, inspect the affected screen at normal and one larger text
 size. Select other accessibility checks from
@@ -106,15 +156,14 @@ The registered Xcode 27.0 profiles remain available with their original toolchai
 Duo display and pose acceptance uses a separate iPhone Duo with iOS 27.1
 (`24A94425`). That runtime supports only Duo; keep reference phone and iPad tests
 on their exact iOS 27.0 runtime.
-Keep personal and unrelated Simulators out of this lane.
+Keep personal and unrelated Simulators out of this lane. For example, after
+selecting the UI lane:
 
 ```sh
 xcrun simctl list devices available
 xcrun simctl list runtimes
 export VEYRANDI_SIMULATOR_ID='<dedicated-simulator-udid>'
-./tools/check.sh
-./tools/build.sh
-./tools/test-ios.sh
+./tools/test-ios.sh ui
 ```
 
 `./tools/check.sh` uses four compilation jobs and a Swift Testing parallelization

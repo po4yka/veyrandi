@@ -1,12 +1,4 @@
 enum PlanningEngineCapture {
-    static func record<Record: DomainEntity>(
-        _ id: EntityID<Record>, _ metadata: RecordMetadata
-    ) -> CalculationInputRevision {
-        FinancialInputCapture.record(id, metadata: metadata)
-    }
-    static func ledger(_ book: LedgerBook) -> [CalculationInputRevision] {
-        FinancialLedgerCapture.records(book)
-    }
     static func merge(
         _ context: FinancialCalculationContext, _ other: FinancialCalculationContext
     ) throws -> FinancialCalculationContext {

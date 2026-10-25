@@ -44,7 +44,7 @@ extension FXProviderClient {
     ) async throws -> FXTable {
         let context = FXNormalization(source: source, query: query, retrievedAt: dependencies.now())
         let head = try treasuryPageInfo(first.data)
-        guard head.pages <= options.maximumRequests, head.pages - 1 <= remaining else { throw FXError.resourceLimit }
+        guard head.pages - 1 <= remaining else { throw FXError.resourceLimit }
         var tables = [try context.treasury(first.data, mappings: options.treasuryMappings)]
         var rowCount = head.rows
         if head.pages > 1 {

@@ -48,12 +48,12 @@ This directory holds the HTML design prototypes of Veyrandi. It contains offline
 2. Change the artifact.
 3. Update its handoff in the same change. Add or update a dated section with the sources, states, simulated outcomes, and unrun checks.
 4. For a new artifact or a changed responsibility, follow the [new artifact checklist](README.md#checklist-for-a-new-artifact).
-5. Add or extend the template test in `tools/tests/` for the changed behavior. `tools/tests/mockup_runtime.cjs` runs the real artifact script in a minimal DOM. It checks generated content, labels, and events. It does not check layout.
+5. Apply [test value](../testing.md#test-value): reuse adequate coverage; otherwise extend the relevant test in `tools/tests/` for a concrete behavior gap. `tools/tests/mockup_runtime.cjs` runs the real artifact script in a minimal DOM. It checks generated content, labels, and events. It does not check layout.
 
 ## Verification
 
 - During work, run the module for the changed area, for example `python3 -m unittest discover -s tools/tests -p 'test_root_mockup_budget.py'`. Run `-p 'test_design_index*.py'` when the index or a registration changes.
-- Before completion, run `python3 tools/run-python-tests.py`. It runs the whole suite in parallel workers and names each failed test. `./tools/check.sh` runs the same command with the other repository checks.
+- Select checks and reuse results under [local acceptance](../testing.md#select-local-checks). Use `python3 tools/run-python-tests.py` for broad Python impact or a required full gate; `./tools/check.sh` already includes it. Stop when scoped acceptance is satisfied.
 - When the Thinking Orbs sources change, run `python3 tools/embed-thinking-orbs.py`. Without `--write`, it only checks the embedded copy.
 - When colors change, run `python3 tools/color_tokens.py --check --gate` and, for each changed page, `python3 .agents/skills/ios-html-mockup/scripts/token-matrix.py docs/design/mockups/<file>.html --gate --fail-only`. Both are failing gates: the matrix output must end with `Gate: 0 failure(s)`. The floors are 4.5:1 for text (7:1 with Increase Contrast) and 3:1 for graphics.
 - In a browser, render the changed states at normal and one larger text size. Check both appearances when colors change. A `file:` URL is enough for one artifact. To let the index read the own keys of an embed, serve the directory with `python3 -m http.server --directory docs/design`. Record the observed results in the handoff or the OpenSpec evidence. The template tests do not prove geometry, focus, or VoiceOver. The [render check](../../.agents/skills/ios-html-mockup/references/render-check.md) gives the state procedure and an audit script for hit regions, overflow, and clipping.
