@@ -90,8 +90,26 @@ tests, and coverage did not run. They are not selected for this instruction/hook
 boundary. To run the full gate separately: `build-gate -- ./tools/check.sh`.
 No Simulator or app build is selected for this tooling-only change.
 
-The structured autoreview helper could not run because TruffleHog is absent.
-Its safety prerequisite was not bypassed. Independent source review found no introduced behavior or security defect. A
-stale section reference found in review was repaired by retaining the referenced
-Skill maintenance heading. Source review and the repository's existing secret
-scan are separate evidence, not a successful autoreview result.
+The initial structured review was blocked by missing TruffleHog. Independent
+source review repaired a stale section reference by retaining the Skill maintenance
+heading; it did not replace the structured review.
+
+## Follow-up review, 2026-10-25
+
+After TruffleHog 3.99.7 was installed, ran:
+`/Users/po4yka/.codex/skills/autoreview/scripts/autoreview --mode branch --base origin/main --stream-engine-output`
+with Markdown and JSON output files in an external temporary directory.
+Reviewed commit `c667567310a8d0fbed869382b162cc99a68897c8` against `origin/main`
+(`40ea7071992ea03eac402d3523516b801cfcbad1`), covering the complete 23-file PR.
+TruffleHog passed in 7.4 seconds. The 94,919-byte bundle used one review pass.
+The helper exited 0 with no findings at its default P0 threshold:
+`autoreview clean: no accepted/actionable findings reported`.
+No findings were accepted or rejected, and no code fix was needed. Lower-severity
+findings were outside this run's threshold. The existing 44 hook-test and 47-skill
+results remain applicable; source and tests did not change. This follow-up changes
+only this evidence text, checked with `git diff --check`; no extra build is selected.
+
+At the reviewed head, all three failed hosted Security jobs report that they did
+not start because an Actions budget blocks use. The Apple CI check is still in
+progress. These statuses do not establish a code failure or a CI pass. No budget,
+workflow, or permission settings were changed.
