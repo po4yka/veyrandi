@@ -18,7 +18,7 @@ Active for the whole session until the user says "stop ponytail" or "normal mode
 
 ## Before you write
 
-Read the task and the code it touches. List every place your change must reach: callers, tests, fixtures, config, exports. Check what your change could break for users: data it would destroy or expose, callers that stop working. That is scope. Extra features are not.
+Follow [project investigation guidance](../../../AGENTS.md#read-by-task). Trace the affected responsibilities and callers, reusing valid findings. Check data loss, disclosure, and broken callers; expand only for a fact needed to complete the task.
 
 ## The smallest complete change
 

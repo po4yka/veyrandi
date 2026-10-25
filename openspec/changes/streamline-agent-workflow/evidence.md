@@ -227,3 +227,33 @@ rituals and eager Python Ruff hook, plus Codex's generic focused-test prohibitio
 These user-level files remain unchanged; the Codex guide gives project rules
 precedence. The worktree was removed externally during editing; the same branch
 and edits were recovered, with a patch copy kept outside the checkout.
+
+
+## Investigation and execution follow-up
+
+A bounded review of this project's October 25 Codex trace found 8 direct core
+Ponytail reads, 7 root-guide reads, 2 complete skills-guide reads and 34 truncated
+output items before this audit. The eight Ponytail loads precede its policy
+edit; Git history shows its only prior content change was the initial vendor
+commit. These counts identify repeated loading and output pressure, not proof
+that every reread was unnecessary. Workspace recovery inventories and reads
+after changed inputs remain justified. No duplicate worker implementation was
+established, so no concurrency tooling was changed.
+
+Two sampled Claude records (`876add96` and `f8c71f01`) each exposed only a Read
+and StructuredOutput call. They do not establish repeated investigation; the
+observed waste comes from the richer project Codex trace. Raw histories stay
+outside Git.
+
+The shared guide now owns targeted retrieval, bounded output, valid finding
+reuse and independent substantial delegation. Ponytail core/review route there
+instead of prescribing a fresh broad read. No executable tool, new skill,
+or orchestration/monitoring system was added. Expected savings are fewer
+unnecessary reads and less output; no elapsed-time or cost improvement was measured.
+
+Source trace: Codex session `01a171b5-2d95-7022-8daa-29bb99630950`.
+`python3 tools/verify-skills.py` passed for 47 skills and shared discovery.
+Strict validation passed for the canonical development-workflow spec and the
+streamline-agent-workflow change through the pinned wrapper under mise.
+Final source/link review and `git diff --check` passed. No executable behavior or
+discovery path changed, so no build, new test, or fresh client session was selected.

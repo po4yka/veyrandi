@@ -33,3 +33,9 @@
 - [x] 6.1 Replace conflicting root, workflow and scoped rules with selective coverage and validation.
 - [x] 6.2 Align shared skills and Ponytail; preserve discovery, attribution and integrity.
 - [x] 6.3 Review loading paths and global conflicts; validate specs, skills and the final diff.
+
+## 7. Proportional investigation
+
+- [x] 7.1 Sample available sessions and identify concrete repeated work.
+- [x] 7.2 Update shared investigation and Ponytail guidance; preserve freshness and required gates.
+- [x] 7.3 Validate affected instructions and record evidence and limits.

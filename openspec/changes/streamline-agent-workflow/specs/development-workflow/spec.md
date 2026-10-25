@@ -303,3 +303,39 @@ stop later gate stages and preserve the first failure output.
 - **WHEN** a page fails its token-matrix gate
 - **THEN** the gate reports that first run's failure diagnostics and exits nonzero
 - **AND** the page is evaluated once and later Swift tests do not start
+
+
+### Requirement: Proportional investigation and execution
+
+Contributors SHALL start investigation at the affected boundary, reuse findings
+while their relevant inputs remain unchanged, and bound retrieved output.
+Investigation SHALL expand when a missing fact can change correctness, impact,
+or completion. Authorized delegation SHALL use independent substantial tasks.
+The requested outcome and selected acceptance SHALL determine when work stops.
+
+#### Scenario: Reuse loaded guidance and findings
+
+- **WHEN** relevant instructions and source findings are already available and their inputs are unchanged
+- **THEN** the contributor reuses them instead of repeating inventories or file reads
+- **AND** refreshes missing or stale context and checks workspace identity after a handoff or directory change
+
+#### Scenario: Retrieve a large source or log
+
+- **WHEN** investigation needs a fact from a large file or command result
+- **THEN** the contributor selects matching paths or lines and reads the relevant range
+- **AND** retains full diagnostic logs separately while reporting the useful result
+- **AND** narrows a truncated query rather than repeating the same wide dump
+
+#### Scenario: Select parallel work
+
+- **WHEN** delegation is authorized and independent substantial work can proceed concurrently
+- **THEN** each worker receives a distinct boundary and file responsibility
+- **AND** the parent uses its findings without repeating the investigation unless inputs changed, evidence is missing, or findings conflict
+- **AND** the parent still reviews the combined change and selected validation
+
+#### Scenario: Complete a small task
+
+- **WHEN** the requested outcome is bounded and its uncertainty is resolved
+- **THEN** the contributor implements directly without extra planning or review rounds
+- **AND** stops when the outcome and selected checks are complete
+- **AND** requested reviews, material risks and required gates still receive their relevant checks

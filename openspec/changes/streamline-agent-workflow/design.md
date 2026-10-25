@@ -74,3 +74,9 @@ shared skills and generated integrations. Preserve skill licenses and pins, and
 record local adaptations in docs/skills.md with updated integrity hashes.
 Instruction-only changes use text/link review, strict specs, shared discovery
 and skill integrity checks. No application TDD or compilation is selected.
+
+## Investigation follow-up
+
+Keep investigation policy in the shared guide, with short routes from Ponytail
+core and review. Existing Git/search/file tools are sufficient. Use the existing
+workflow change to record bounded session evidence and text/integrity checks.

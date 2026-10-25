@@ -43,3 +43,10 @@ Replace remaining blanket TDD, new-test, matrix and verification-loop rules at
 their local sources. Keep docs/testing.md as the shared test and acceptance
 policy; align Ponytail and scoped skills, preserve required CI and safety gates,
 and report user-level conflicts without modifying global files.
+
+## Investigation follow-up
+
+Reduce repeated guidance loads and wide output observed in project sessions.
+Reuse valid findings, scope searches and reads, and delegate only independent
+substantial work. Keep workspace freshness, required reviews and selected gates;
+add no orchestration or monitoring tool.

@@ -809,7 +809,7 @@
     "ponytail": {
       "files_sha256": {
         "LICENSE": "fb1bc6909ac3ef82d5c22106e32ef682b0cff66788fa915fb9b53b15c9d2f3ab",
-        "SKILL.md": "ecb4d00cda8438e46a673fd92b7f19c6ed9e179082e0f7a8ae4a8ca2bae0ae08"
+        "SKILL.md": "971456f572dcd29c9ddad6f9a3723e5a7eb5add2551846b6fc64967b259f5c0c"
       },
       "license": "MIT",
       "source": {
@@ -818,12 +818,12 @@
         "revision": "09c434ab73ca43761c5d8b0c5d341926c2fba710",
         "type": "github"
       },
-      "tree_sha256": "d68f0d875c02c20f14301dad015b2bf07a6034d42a40406af1124cac76ba21f3"
+      "tree_sha256": "1b2e4645cf764cfca92f46545a8c830d17b5646d56c80b972c1c398d57a5318a"
     },
     "ponytail-review": {
       "files_sha256": {
         "LICENSE": "fb1bc6909ac3ef82d5c22106e32ef682b0cff66788fa915fb9b53b15c9d2f3ab",
-        "SKILL.md": "f0976fb6014a258ac73e38451f3f307661e4b6690b0ac382b7fd14288fe351af"
+        "SKILL.md": "29a63988b828bf48a2c1e7889d1b9276a09d52c67663790993b88856f8fff487"
       },
       "license": "MIT",
       "source": {
@@ -832,7 +832,7 @@
         "revision": "09c434ab73ca43761c5d8b0c5d341926c2fba710",
         "type": "github"
       },
-      "tree_sha256": "74c3a3dc62ca869c641f2b771b6f847e69058401ac1a1ece64042cd3595d3a21"
+      "tree_sha256": "d3282f9fb4f4f7768b20979f4499e65faa16d9920bc8f951aa2fd2eaa6b49156"
     },
     "ponytail-audit": {
       "files_sha256": {

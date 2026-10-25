@@ -20,7 +20,8 @@ check the directory, branch, and Git status; preserve other contributors' work.
 Use the language of the latest user message, the existing language in files,
 and Simplified Technical English for new English technical text.
 
-For coding tasks, read `.agents/skills/ponytail/SKILL.md`. Keep project rules here;
+For coding tasks, load `.agents/skills/ponytail/SKILL.md` when first needed.
+Reuse it while unchanged. Keep project rules here;
 do not copy Ponytail into another guide. A requested audit or review reports
 findings; an explicit implementation request also authorizes scoped fixes.
 
@@ -31,13 +32,26 @@ Pushes, PRs, destructive operations, history rewrites, external writes, purchase
 account changes, signing, and deployment need explicit authorization. Explain a
 new production dependency's purpose and impact, then ask for approval.
 
-When parallel work is authorized, assign bounded tasks and file ownership. Tell
-workers they share the checkout; the parent reviews the combined diff and runs
-final checks. Model and permission settings stay under the user's control.
+Delegate only authorized, independent, substantial work with distinct boundaries
+and file ownership; do small or dependent work directly. Tell workers they share
+the checkout. Use their findings without repeating the investigation unless
+inputs changed, evidence is missing, or findings conflict. The parent reviews
+the combined diff and selected checks. Model and permissions stay user-controlled.
 
 ## Read by task
 
-Load only the sources relevant to the changed boundary:
+Start with the affected path, symbol, or behavior. Reuse loaded guidance and
+findings while their source inputs remain unchanged. Refresh missing context or
+suspected drift; check workspace identity after a handoff or directory change.
+Expand investigation only for a missing fact that can change the outcome.
+
+Use `rg --files <path>` for discovery, `rg -n` for content, and `rg -l` for paths.
+Read relevant line ranges. Save long logs in `.local-output/` and report focused
+results; narrow truncated queries instead of repeating wide dumps. Keep required
+diagnostics available. A small task needs no extra plan or review loop beyond
+its contract, material risks, and selected acceptance.
+
+Load only the sources relevant to that boundary:
 
 | Task | Source of truth |
 | --- | --- |

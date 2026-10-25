@@ -441,7 +441,8 @@ Local policy adaptations on 2026-10-25:
 
 - `ponytail`, `ponytail-review`, and `ponytail-audit` use the project's test-value
   and acceptance policy. New syntax or a single implementation is not evidence
-  of a test gap or an unnecessary boundary. Upstream MIT notices and pins remain.
+  of a test gap or an unnecessary boundary. Core and review also route to the
+  shared guide for bounded investigation and reuse. Upstream MIT notices and pins remain.
 - Native mockup, privacy, performance and fitness skills use selected checks and
   coverage instead of blanket TDD, full matrices, or fixed critique rounds.
   `swiftui-pro` limits Duo matrix checks to affected surfaces and relevant risks.
