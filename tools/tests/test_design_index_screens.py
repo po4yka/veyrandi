@@ -141,7 +141,6 @@ class ScreensWallTests(unittest.TestCase):
                 for hidden in ("body.frame header.top", "body.frame aside", "body.frame .stage .meta", "body.frame .stage .foot"):
                     self.assertIn(hidden, source)
                 self.assertIn("html:has(body.frame){background:transparent}", source)
-                self.assertIn("if (h.get('frame') === '1') document.body?.classList.add('frame');", source)
                 self.assert_node(script, str(DESIGN / f"mockups/{name}.html"))
 
     def test_wall_styles_clip_inside_their_own_container_and_stay_neutral(self):
@@ -197,7 +196,6 @@ class ScreensWallTests(unittest.TestCase):
         section = source[source.index('<section id="screens">'):source.index('<section id="open">')]
         self.assertLess(section.index('id="wall"'), section.index('id="artifacts"'))
         self.assertNotRegex(source, r"https?://")
-        self.assertEqual(source.count("<script>"), 1)
         for name in MOCKUPS:
             self.assertIn(f"file: 'mockups/{name}.html'", source)
         decision = re.search(r"area: 'Design hub', state: 'applied', item: 'Screens wall by the 2026-10-08 audit \(finding IX-7\)", source)

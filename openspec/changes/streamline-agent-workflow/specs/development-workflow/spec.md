@@ -87,6 +87,22 @@ checkout.
 - **THEN** startup reports a count without loading or listing each change's tasks
 - **AND** environment warnings remain visible
 
+### Requirement: Observed test-first implementation
+
+Contributors MUST implement behavior in vertical TDD slices. Each slice SHALL
+start with a test of an authorized scenario through its public boundary. The
+test MUST fail for the expected missing behavior before minimal implementation
+makes it pass. Refactoring SHALL preserve meaningful behavior coverage and passing checks;
+redundant tests MAY be removed when their useful behavior has retained coverage.
+
+#### Scenario: Implement one scenario
+
+- **WHEN** a contributor implements an authorized scenario
+- **THEN** the contributor observes the test fail for the expected behavior
+- **AND** records the red command, test, and failure reason
+- **AND** writes minimal implementation and observes the same test pass
+- **AND** records the green command and result
+
 ### Requirement: Proportional local acceptance
 
 Contributors MUST select local checks for the changed boundary and risk. Focused
@@ -132,3 +148,31 @@ its text. Installation SHALL NOT require user-level settings or global files.
 - **THEN** it can read the core, review, and audit skill frontmatter and body
 - **AND** both paths resolve to the same tracked files
 - **AND** skill integrity validation checks their pinned provenance and licenses
+
+### Requirement: Tests cover a demonstrated behavior gap
+
+Before adding or extending a test, contributors MUST identify a concrete behavior
+or regression that existing coverage does not adequately protect. Contributors
+SHALL prefer extending a relevant test. The same rule SHALL apply to temporary
+assertions and smoke scripts. Scaffolding SHALL be proportional; production
+abstractions SHALL NOT be added solely to test trivial wiring.
+
+#### Scenario: Existing coverage protects the behavior
+
+- **WHEN** an existing test adequately protects the requested behavior
+- **THEN** the contributor reuses that coverage without adding a duplicate test,
+  temporary assertion, or smoke script
+
+#### Scenario: A regression needs coverage
+
+- **WHEN** a concrete regression is not adequately covered
+- **THEN** the contributor extends a relevant test where practical
+- **AND** checks the application or public tool result against an independent expectation
+- **AND** uses test doubles only at necessary boundaries, not as the behavior under test
+
+#### Scenario: Remove a redundant or structural test
+
+- **WHEN** a test duplicates coverage or checks incidental implementation structure
+- **THEN** the contributor identifies the retained behavior coverage before removing it
+- **AND** preserves meaningful failure, boundary, privacy, and security checks
+- **AND** retains source checks for explicit architecture or security contracts

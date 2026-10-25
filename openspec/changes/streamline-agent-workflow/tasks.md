@@ -13,3 +13,10 @@
 ## 3. Integration
 
 - [x] 3.1 Run the selected local checks, strict spec validation, and final diff review; record the attempted broad gate and its limits before preparing the PR.
+
+## 4. Test value and suite simplification
+
+- [x] 4.1 Remove the demonstrated Python duplicates and incidental assertions; verify the five affected/retained modules.
+- [x] 4.2 Put the test-value rule in docs/testing.md and route agent/TDD guidance there; validate the workflow contract.
+- [x] 4.3 Consolidate the FX empty-refresh flow and simplify query inputs; verify the targeted Swift suites.
+- [x] 4.4 Review the test diff and record targeted check results and material gaps.

@@ -69,8 +69,9 @@ and dependency-only work state why production TDD does not apply. Simple wording
 and link corrections need no separate change. Verify tasks and evidence before
 archiving; checked task boxes alone do not prove completion.
 
-`docs/testing.md` owns test selection, layers, screenshot review, and local
-acceptance. Preserve synthetic-data isolation, failure checks, and meaningful
+Before writing tests or temporary checks, read the test-value policy in
+`docs/testing.md`. It also owns local acceptance, test layers, and screenshot
+review. Preserve synthetic-data isolation, failure checks, and meaningful
 assertions. Snapshot recording creates review candidates; inspect them and then
 run comparison mode. Normal CI must compare without recording or accepting images.
 

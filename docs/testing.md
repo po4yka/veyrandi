@@ -15,6 +15,27 @@ Use [the development workflow](development-workflow.md) for OpenSpec scenarios,
 TDD, and observed evidence. See [framework research](testing-research.md) for
 the source-based selection.
 
+## Test value
+
+Before adding or extending a test, name the concrete behavior or regression and
+check whether existing coverage already protects it. Reuse adequate coverage;
+otherwise prefer extending the relevant test. A changed file, function, or branch
+alone does not justify another test. This rule also applies to temporary
+assertions and smoke scripts, including tests suggested by skills.
+
+- Check application or public tool results against literal contract values or an
+  independent worked example. Do not derive the expected answer with the same
+  production function, algorithm, or mapping that produces the actual answer.
+- Use test doubles at necessary external or failure boundaries. Exercise the real
+  application/service behavior; a stub returning its configured result is not
+  evidence for that behavior. Retain separate integration evidence where needed.
+- Prefer observable results over exact source spelling, helper names, call order,
+  or file layout. Keep source checks when the structure is itself an explicit
+  architecture or security contract, not an incidental implementation choice.
+- Keep fixtures and scaffolding proportional. Do not add production abstractions
+  solely to test trivial wiring. Before removing a test or assertion, identify
+  retained coverage for its useful behavior, including failure and boundary cases.
+
 ## Mockup renderer setup
 
 The layout tests use official Chrome headless-shell 155.0.8059.79 on macOS

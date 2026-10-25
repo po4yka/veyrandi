@@ -24,6 +24,24 @@ for discovery and content loading. Documentation and vendored prompts do not
 change app behavior, so production Swift TDD does not apply. Preserve existing
 Swift coverage and CI gates; no app build or Simulator run is needed.
 
+## Test-suite follow-up
+
+Keep test-value policy in docs/testing.md. Route the agent guide, TDD procedure,
+and generated OpenSpec context there; leave vendored skills unchanged. Existing
+coverage can satisfy generic skill advice to add a test or assertion.
+
+Remove the two identity-helper self-tests while retaining real project/identity
+comparisons; retain the color-token CLI drift case instead of a second copy.
+Remove exact JavaScript spelling and script-count assertions where the same
+contracts already run in Node. Keep CSS, offline-resource and attribution checks.
+Merge the duplicated FX empty-refresh journey into its existing write-path test,
+including network origin, and use the catalog as query-boundary fixture input.
+Keep the independent literal currency-catalog check and the 200/201 limits.
+
+This is a test refactor and policy change, not new production behavior. No new
+red/green test is required; run retained affected tests. No production abstraction,
+coverage floor, test runner, application code, or CI inventory is changed.
+
 ## Risks
 
 Client discovery refresh may need a new session. Static path checks prove shared

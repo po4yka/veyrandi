@@ -48,24 +48,6 @@ class AppIdentityTests(unittest.TestCase):
             "public.app-category.finance",
             app_target_setting(self.project, "INFOPLIST_KEY_LSApplicationCategoryType"))
 
-    def test_a_renamed_bundle_identifier_is_detected(self):
-        renamed = self.project.replace(
-            "PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi\n",
-            "PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi2\n", 1)
-        self.assertNotEqual(renamed, self.project)
-        self.assertNotEqual(
-            swift_constant(self.identity, "bundleIdentifier"),
-            app_target_setting(renamed, "PRODUCT_BUNDLE_IDENTIFIER"))
-
-    def test_a_renamed_display_name_is_detected(self):
-        renamed = self.project.replace(
-            "INFOPLIST_KEY_CFBundleDisplayName: Veyrandi\n",
-            "INFOPLIST_KEY_CFBundleDisplayName: Veyrandi Beta\n", 1)
-        self.assertNotEqual(renamed, self.project)
-        self.assertNotEqual(
-            swift_constant(self.identity, "name"),
-            app_target_setting(renamed, "INFOPLIST_KEY_CFBundleDisplayName"))
-
 
 if __name__ == "__main__":
     unittest.main()

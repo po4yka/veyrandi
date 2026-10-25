@@ -71,6 +71,7 @@ struct FXCacheWritePathTests {
         let service = try FXRateService(providers: [provider], cache: cache, enabledSources: [.nbg])
         let day = try FXCacheTests.day()
         let first = try await service.read(FXCacheTests.query(), asOf: day, policy: FXReadPolicy())
+        #expect(first.origin == .network)
         #expect(first.table.observations.isEmpty)
         let second = try await service.read(FXCacheTests.query(), asOf: day, policy: FXReadPolicy())
         #expect(second.origin == .cache)
