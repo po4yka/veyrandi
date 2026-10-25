@@ -189,11 +189,11 @@ The shared privacy fixture SHALL resolve the existing normalized opening gesture
 
 ### Requirement: Owner-approved canonical final phone acceptance
 
-The final full phone gate for PR13 SHALL use the owner-approved `xcode27-ios27` profile: Xcode27A266a, iOS Simulator SDK27.0, runtime27.0/24A434, iPhone17 and ARM64. It SHALL run all eleven targets with normal exact snapshot comparison. Earlier iOS26.5 failures SHALL remain separate unresolved evidence and SHALL NOT become passed results through this profile decision.
+The final full phone gate for PR13 SHALL use the owner-approved `xcode27.1-ios27.0` profile: Xcode27A9275, iOS Simulator SDK27.1, runtime27.0/24A434, iPhone17 and ARM64. It SHALL use the separate references from main and run all eleven targets with normal exact snapshot comparison. Earlier iOS26.5 failures SHALL remain separate unresolved evidence and SHALL NOT become passed results through this profile decision.
 
 #### Scenario: Explicit acceptance-profile decision
 
-- **WHEN** the final phone gate runs after the owner's2026-10-20 decision
+- **WHEN** the final phone gate runs after the owner's2026-10-22 toolchain decision
 - **THEN** it verifies the exact canonical profile and runs the complete original inventory without skips, recording mode or weakened assertions
 - **AND** the original complete Root, Add and Settings privacy methods must pass on that profile
 - **AND** earlier26.5 failures, later same-profile focused passes and unresolved cause limits remain distinct

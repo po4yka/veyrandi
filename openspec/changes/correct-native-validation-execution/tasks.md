@@ -17,7 +17,7 @@
 ## 3. Host Vision
 
 - [x] 3.1 Requalify the real card recognition boundary, compare automatic with explicit supported device execution on the same pixels, and record actual results and limits.
-- [x] 3.2 Preserve original request configuration when no request defect reproduces, and pass the complete card boundary with original accuracy and semantic assertions.
+- [ ] 3.2 Preserve original request configuration when no request defect reproduces, and pass the complete card boundary with original accuracy and semantic assertions.
 
 ## 4. Integration
 

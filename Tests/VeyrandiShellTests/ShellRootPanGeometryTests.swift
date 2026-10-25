@@ -2,6 +2,44 @@ import CoreGraphics
 import Testing
 
 struct ShellRootPanGeometryTests {
+    @Test(arguments: [
+        (
+            CGRect(x: 78, y: 108, width: 718, height: 64),
+            CGRect(x: 0, y: 108.00000000000006, width: 874, height: 229.99999999999994)
+        ),
+        (
+            CGRect(x: 78, y: 77.99999999999994, width: 718, height: 218),
+            CGRect(x: 0, y: 78, width: 874, height: 260)
+        ),
+    ])
+    func capturedNative250EdgesStillRequireMovement(target: CGRect, viewport: CGRect) throws {
+        #expect(!ShellFrameContainment.contains(target, in: viewport))
+        let correction = try #require(ShellRootPanGeometry.verticalCorrection(target: target, in: viewport))
+        #expect(!correction.upward)
+        #expect(correction.overflow == viewport.minY - target.minY)
+        #expect(correction.overflow > 0)
+    }
+
+    @Test func bottomOverflowUsesTheSamePointBounds() throws {
+        let viewport = CGRect(x: 0, y: 78, width: 874, height: 260)
+        let correction = try #require(
+            ShellRootPanGeometry.verticalCorrection(
+                target: CGRect(x: 78, y: 300, width: 718, height: 38.25), in: viewport))
+        #expect(correction.upward)
+        #expect(correction.overflow == 0.25)
+    }
+
+    @Test func containedOrInvalidTargetsDoNotRequestMovement() {
+        let viewport = CGRect(x: 0, y: 78, width: 874, height: 260)
+        for target in [
+            CGRect(x: 78, y: 78, width: 718, height: 218),
+            CGRect(x: 78, y: viewport.minY.nextDown, width: 718, height: 218),
+            CGRect(x: -1, y: 77, width: 718, height: 218), .null, .infinite, .zero,
+        ] {
+            #expect(ShellRootPanGeometry.verticalCorrection(target: target, in: viewport) == nil)
+        }
+    }
+
     @Test("The retained native240 top edge must permit its complete original 44-point start target")
     func capturedFractionalTopEdge() throws {
         let viewport = CGRect(x: 0, y: 116.00000000000001, width: 402, height: 675)

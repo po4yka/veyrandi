@@ -61,18 +61,10 @@ extension XCTestCase {
             if header.exists {
                 let observed = header.frame
                 targetBefore = observed
-                let compared = ShellFrameContainment.comparisonFrame(observed, in: viewport)
-                    .map { ShellTextReading.pixelFrame($0, scale: scale) }
-                guard let pixels = compared, pixels.minX >= viewportPixels.minX, pixels.maxX <= viewportPixels.maxX
+                guard let correction = ShellRootPanGeometry.verticalCorrection(target: observed, in: viewport)
                 else { break }
-                if pixels.minY < viewportPixels.minY {
-                    upward = false
-                    overflow = (viewportPixels.minY - pixels.minY) / scale
-                } else if pixels.maxY > viewportPixels.maxY {
-                    upward = true; overflow = (pixels.maxY - viewportPixels.maxY) / scale
-                } else {
-                    break
-                }
+                upward = correction.upward
+                overflow = correction.overflow
             }
             let targetBeforePixels = targetBefore.map { ShellTextReading.pixelFrame($0, scale: scale) }
             let calibrationMatches =
