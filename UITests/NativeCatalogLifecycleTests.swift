@@ -56,19 +56,17 @@ final class NativeCatalogLifecycleTests: XCTestCase {
         let discard = app.buttons["native.catalog.discard"].firstMatch
         XCTAssertTrue(discard.waitForExistence(timeout: shellTimeout)); discard.tap()
         XCTAssertTrue(app.shellElement("native.catalog.list").waitForExistence(timeout: shellTimeout))
-        app.navigationBars.buttons.firstMatch.tap()
+        returnToSettingsRoot(in: app)
         let hidden = app.shellElement("shell.settings.amounts")
-        reveal(hidden, in: app); setShellSwitch(hidden, to: "1")
-        let link = app.buttons["native.settings.catalog"]
-        reveal(link, in: app); link.tap()
+        showCoreControl(hidden, in: app, searchUpward: true); setShellSwitch(hidden, to: "1")
+        openSettingsPage("catalog", in: app)
         XCTAssertFalse(app.staticTexts["Groceries exact"].exists)
         XCTAssertFalse(app.staticTexts["Work exact"].exists)
     }
 
     private func openCatalog(_ app: XCUIApplication) {
         openShellSheet(from: "shell.toolbar.avatar", in: app)
-        let link = app.buttons["native.settings.catalog"]
-        reveal(link, in: app); link.tap()
+        openSettingsPage("catalog", in: app)
         XCTAssertTrue(app.shellElement("native.catalog.list").waitForExistence(timeout: shellTimeout))
     }
 
