@@ -332,6 +332,7 @@ final class NativeOverviewTests: XCTestCase {
         let app = launchShell(arguments)
         XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
         openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("privacy", in: app)
         let lock = app.shellElement("native.settings.lock")
         XCTAssertTrue(lock.waitForExistence(timeout: shellTimeout))
         setShellSwitch(lock, to: "1")

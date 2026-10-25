@@ -17,15 +17,31 @@
             NavigationStack {
                 content
                     .toolbarTitleDisplayMode(.inline)
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button(role: .close) {
-                                dismiss()
-                            }
+                    .settingsSheetClose()
+            }
+            .environment(\.settingsSheetDismiss, dismiss)
+        }
+    }
+    extension EnvironmentValues {
+        @Entry var settingsSheetDismiss: DismissAction?
+    }
+
+    extension View {
+        func settingsSheetClose() -> some View { modifier(SettingsSheetClose()) }
+    }
+
+    private struct SettingsSheetClose: ViewModifier {
+        @Environment(\.settingsSheetDismiss) private var dismiss
+        func body(content: Content) -> some View {
+            content.toolbar {
+                if let dismiss {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button(role: .close) { dismiss() }
                             .accessibilityIdentifier("shell.sheet.close")
-                        }
                     }
+                }
             }
         }
     }
+
 #endif

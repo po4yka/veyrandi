@@ -14,7 +14,7 @@ struct LedgerScopedModelTests {
             category: ScopedReference<VeyrandiCore.Category>? = nil, associations: DraftAssociations = .init()
         ) throws -> EntryTemplate {
             try EntryTemplate(
-                metadata: fixture.metadata, name: name,
+                metadata: fixture.metadata, name: name, currency: .eur,
                 candidate: .init(accountUnit: unit, category: category),
                 details: .init(associations: associations))
         }

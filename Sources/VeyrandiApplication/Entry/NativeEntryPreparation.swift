@@ -25,10 +25,13 @@ public enum NativeEntryPreparation {
         }
         let source = try activeUnit(draft.source, book: book)
         try NativeEntryCounterparty.requireAvailable(draft, in: book)
+        if let currency = draft.amountCurrency, currency != source.currency {
+            throw DomainValidationError.currencyMismatch
+        }
         guard source.currency == amounts.amount.currency else { throw DomainValidationError.currencyMismatch }
         try amounts.amount.requirePositive(); try amounts.amount.requireEntryPrecision()
         let original = try checkedOriginal(draft.original, book: book)
-        _ = try checkedOriginal(draft.template, book: book)
+        _ = try checkedOriginal(draft.repeatedEvent, book: book)
         let metadata = try RecordMetadata(
             spaceID: book.spaceID, createdAt: original?.metadata.createdAt ?? instant,
             updatedAt: instant)
@@ -101,7 +104,7 @@ public enum NativeEntryPreparation {
             if let fee = amounts.fee, !fee.isZero {
                 let feeComponent = try EventComponent(
                     id: draft.feeID, metadata: metadata, purpose: .fee, amount: fee,
-                    counterparty: (draft.original ?? draft.template)?.components.first { $0.purpose == .fee }?
+                    counterparty: (draft.original ?? draft.repeatedEvent)?.components.first { $0.purpose == .fee }?
                         .counterparty)
                 components.append(feeComponent)
                 movements.append(
@@ -113,7 +116,7 @@ public enum NativeEntryPreparation {
         } else if amounts.fee != nil || amounts.received != nil || amounts.rate != nil {
             throw DomainValidationError.invalidValue("nontransfer terms")
         }
-        let prior = (draft.original ?? draft.template)?.content.annotations
+        let prior = (draft.original ?? draft.repeatedEvent)?.content.annotations
         let annotations = LedgerEventAnnotations(
             note: draft.note.isEmpty ? nil : draft.note,
             conversionRates: amounts.rate.map { [$0] } ?? [], excludedFromReports: draft.excludedFromReports,
@@ -130,7 +133,7 @@ public enum NativeEntryPreparation {
     ) throws -> [ClassificationSplit] {
         guard let category = draft.category else { return [] }
         try category.require(spaceID: draft.spaceID)
-        let context = draft.original ?? draft.template
+        let context = draft.original ?? draft.repeatedEvent
         let prior = context?.content.classifications.first
         let component: EventComponent?
         if let prior, let context {

@@ -28,6 +28,7 @@ Deliver runnable local catalog and Settings routes. Capture, bulk historical rec
 | In-memory session catalog | Reviewed durable ledger commands | Real replay, failure and restart |
 | Scope headings with space name | Native section headings and current space identity | Scope remains visible |
 | Review controls | Isolated test inputs only | No test controls in product |
+| Current-space export shortcut | Existing Local data page in the person-wide group | This working page selects books and owns encrypted backup, restore and retained deliveries. Keep its explicit multi-space scope visible. |
 
 ## Risks / Trade-offs
 

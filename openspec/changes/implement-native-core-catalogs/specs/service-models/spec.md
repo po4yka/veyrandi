@@ -58,6 +58,16 @@ A native template SHALL retain expense or income type, currency, optional accoun
 - **THEN** its selected currency remains available for editing and reuse
 - **AND** choosing an account in a different currency clears incompatible raw monetary inputs instead of converting or relabeling them
 
+#### Scenario: Focused template input
+- **WHEN** a person edits template text with the keyboard open
+- **THEN** the form keeps the input area available and presents Review after input ends
+- **AND** Done retains the raw input without saving a template or a financial record
+
+#### Scenario: Preference read failure before template use
+- **WHEN** current entry preferences cannot be read while opening a template
+- **THEN** no draft is created from cached preferences
+- **AND** Retry retains the selected template and opens it after the current preferences are read
+
 ### Requirement: Native scoped Settings navigation
 Settings SHALL group working commands by current space, person in the space and person across spaces. Catalog, defaults, appearance, privacy, interface, notification and local-data pages SHALL open inside its own navigation stack. Back SHALL return to Settings. Hidden mode SHALL mask saved private catalog content.
 

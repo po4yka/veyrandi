@@ -36,6 +36,7 @@ final class NativeNotificationTests: XCTestCase {
         save.tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("notifications", in: app)
         let optIn = app.switches["native.settings.dailyLogging"]
         guard positionNotification("native.settings.dailyLogging", in: app, attempts: 8) else { return }
         XCTAssertTrue(optIn.waitForExistence(timeout: shellTimeout))
@@ -103,6 +104,7 @@ final class NativeNotificationTests: XCTestCase {
         app.terminate(); app.launch()
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("notifications", in: app)
         guard positionNotification("native.settings.dailyLogging", in: app, attempts: 8) else { return }
         XCTAssertTrue(waitForShell(optIn, property: "value", equals: "1"))
         guard positionNotification("native.settings.notificationSchedule", in: app, attempts: 8) else { return }
@@ -116,7 +118,7 @@ final class NativeNotificationTests: XCTestCase {
         "native.settings.dailyLogging", "native.settings.dailyLoggingTime", "native.settings.dailyLoggingZone",
         "native.settings.saveDailyLogging", "native.settings.notificationAuthorization",
         "native.settings.notificationSchedule", "native.settings.pendingDailyTime", "native.settings.pendingDailyZone",
-        "native.settings.notificationPermission", "native.settings.notificationReconcile", "native.settings.data",
+        "native.settings.notificationPermission", "native.settings.notificationReconcile",
     ]
 
     private func positionNotification(

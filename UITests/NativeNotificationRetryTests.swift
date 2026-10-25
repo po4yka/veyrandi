@@ -25,6 +25,7 @@ final class NativeNotificationRetryTests: XCTestCase {
         app.buttons["native.setup.save"].tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("notifications", in: app)
         let retry = app.buttons["native.settings.notificationRetry"]
         reveal(retry, in: app)
         XCTAssertTrue(app.staticTexts["Notification settings could not be opened."].exists)

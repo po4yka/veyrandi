@@ -1,7 +1,6 @@
 #if os(iOS)
     import Foundation
     import SwiftUI
-    import VeyrandiApplication
     import VeyrandiCore
 
     struct NativeCatalogEditor: View {
@@ -16,7 +15,7 @@
         @State private var operationID = UUID()
         @State private var invalid = false
         @State private var discard = false
-        @FocusState private var focused: Bool
+        @FocusState private var focused: NativeCatalogInputField?
 
         init(route: NativeCatalogEditorRoute) {
             self.route = route
@@ -54,7 +53,7 @@
                     }
                     if invalid || submission?.failure != nil {
                         Text.shell(
-                            "Changes were not saved. Check the name, hierarchy and current source. Your input is kept."
+                            "Changes were not saved. Check the fields and current source. Your input is kept."
                         )
                         .accessibilityIdentifier("native.catalog.failure")
                     }
@@ -80,14 +79,17 @@
             .task {
                 if submission == nil { submission = .init(ledger: ledger); source = ledger.financialRead }
             }
-            .onChange(of: hidden) { focused = false }
+            .onChange(of: hidden) { focused = nil }
         }
 
         private var fields: some View {
             Group {
                 TextField(text: $input.name) { Text.shell("Name") }
-                    .focused($focused).accessibilityIdentifier("native.catalog.name")
+                    .focused($focused, equals: .name).accessibilityIdentifier("native.catalog.name")
                 if route.isCategory { categoryFields }
+                if route.kind == .template, let book = source?.ledger {
+                    NativeTemplateFields(input: $input.template, book: book, focused: $focused)
+                }
                 if route.kind == .payee { NativePayeeRoleFields(roles: $input.roles) }
                 if route.metadata != nil {
                     Text.shell(input.archived ? "Archived" : "Active")
@@ -106,10 +108,32 @@
             }
         }
 
+        private var editingTemplateInput: Bool { route.kind == .template && focused != nil }
+
         @ViewBuilder private var reviewFooter: some View {
-            if !hidden, submission?.saved != true, submission?.pending == nil {
-                reviewButton.padding().background(.background)
+            if !hidden, !editingTemplateInput, submission?.saved != true, submission?.pending == nil {
+                VStack(alignment: .leading) {
+                    if let hint = templateHint { Text.shell(hint).font(.footnote).foregroundStyle(Color.primary) }
+                    reviewButton
+                }.padding().background(.background)
             }
+        }
+
+        private var templateHint: LocalizedStringKey? {
+            guard route.kind == .template else { return nil }
+            if input.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return "Enter a name to continue." }
+            if input.name.count > 40 { return "Use 40 characters or fewer." }
+            let name = input.name.trimmingCharacters(in: .whitespacesAndNewlines)
+            if source?.ledger.catalog.templates.contains(where: {
+                $0.id != route.template?.id
+                    && $0.name.compare(
+                        name, options: [.caseInsensitive], locale: .init(identifier: "en_US_POSIX")) == .orderedSame
+            }) == true {
+                return "The name is already used in this space."
+            }
+            if input.template.currency == nil { return "Choose currency" }
+            if !input.template.canReview { return "Check the amount for the selected currency." }
+            return nil
         }
 
         private var reviewButton: some View {
@@ -119,7 +143,10 @@
                 Text.shell("Review changes").frame(maxWidth: .infinity, minHeight: 44)
             }
             .buttonStyle(.actionCapsule)
-            .disabled(input.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || source == nil)
+            .disabled(
+                input.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || source == nil
+                    || templateHint != nil
+            )
             .accessibilityIdentifier("native.catalog.review")
         }
 
@@ -156,7 +183,7 @@
             if submission?.saved != true {
                 ToolbarItem(placement: .cancellationAction) {
                     Button {
-                        focused = false; discard = true
+                        focused = nil; discard = true
                     } label: {
                         Text.shell("Cancel")
                     }
@@ -167,7 +194,7 @@
             ToolbarItemGroup(placement: .keyboard) {
                 Spacer()
                 Button {
-                    focused = false
+                    focused = nil
                 } label: {
                     Text.shell("Done")
                 }
@@ -175,13 +202,12 @@
         }
 
         private func prepare() async {
-            focused = false
+            focused = nil
             guard let source, let submission else { return }
             do {
                 let instant = Date()
-                let change = try input.change(route: route, source: source, at: instant)
-                let command = try NativeCatalogPreparation.prepare(
-                    change, read: source, deviceID: ledger.deviceID, at: instant, operationID: operationID)
+                let command = try input.command(
+                    route: route, source: source, deviceID: ledger.deviceID, at: instant, operationID: operationID)
                 invalid = false
                 _ = await submission.prepare(command, source: source, at: instant)
             } catch { invalid = true }

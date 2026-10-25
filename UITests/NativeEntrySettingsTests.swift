@@ -19,12 +19,17 @@ final class NativeEntrySettingsTests: XCTestCase {
         save.tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("entryMode", in: app)
         let mode = app.shellElement("native.settings.entryMode")
         XCTAssertTrue(mode.waitForExistence(timeout: shellTimeout))
         guard mode.exists else { return }
         if !mode.isHittable { app.swipeUp() }
         mode.tap()
         app.buttons["Amount first"].tap()
+        app.shellElement("native.settings.saveEntryDefaults").tap()
+        XCTAssertTrue(app.shellElement("native.settings.entryDefaultsSaved").waitForExistence(timeout: shellTimeout))
+        returnToSettingsRoot(in: app)
+        openSettingsPage("account", in: app)
         let account = app.shellElement("native.settings.defaultAccount")
         if !account.isHittable { app.swipeUp() }
         account.tap()

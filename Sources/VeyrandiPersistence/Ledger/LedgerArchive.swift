@@ -35,6 +35,7 @@ struct LedgerWireBook: Codable {
     let categories: [LedgerWireCategory]
     let tags: [LedgerWireTag]
     let rules: [LedgerWireRule]
+    let templates: [LedgerWireTemplate]
     let counterparties: [LedgerWireCounterparty]
     let debts: [LedgerWireDebtPlan]
     let assets: [LedgerWireInvestmentAsset]
@@ -56,6 +57,7 @@ struct LedgerWireBook: Codable {
         categories = value.catalog.categories.map(LedgerWireCategory.init)
         tags = value.catalog.tags.map(LedgerWireTag.init)
         rules = value.catalog.rules.map(LedgerWireRule.init)
+        templates = value.catalog.templates.map(LedgerWireTemplate.init)
         counterparties = value.catalog.counterparties.map(LedgerWireCounterparty.init)
         debts = value.capital.debts.map(LedgerWireDebtPlan.init)
         assets = value.capital.assets.map(LedgerWireInvestmentAsset.init)
@@ -82,7 +84,8 @@ struct LedgerWireBook: Codable {
             events: events.map { try $0.value(units: lookup) },
             catalog: .init(
                 categories: categories.map { try $0.value() }, counterparties: counterparties.map { try $0.value() },
-                tags: tags.map { try $0.value() }, rules: rules.map { try $0.value() }),
+                tags: tags.map { try $0.value() }, rules: rules.map { try $0.value() },
+                templates: templates.map { try $0.value() }),
             planning: .init(
                 budgets: budgets.map { try $0.value() }, targets: targets.map { try $0.value() },
                 goals: goals.map { try $0.value() }, allocations: allocations.map { try $0.value() },

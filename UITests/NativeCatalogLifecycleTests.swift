@@ -18,6 +18,7 @@ final class NativeCatalogLifecycleTests: XCTestCase {
         let app = await launchAcceptedShell(arguments)
         if let darkLabel {
             openShellSheet(from: "shell.toolbar.avatar", in: app)
+            openSettingsPage("appearance", in: app)
             let mode = app.shellElement("native.settings.appearanceMode")
             reveal(mode, in: app); mode.tap()
             app.buttons[darkLabel].firstMatch.tap()
@@ -81,6 +82,7 @@ final class NativeCatalogLifecycleTests: XCTestCase {
     }
 
     private func saveEditor(_ app: XCUIApplication) async {
+        finishCoreInput(in: app)
         let review = app.buttons["native.catalog.review"]
         let ready = await waitForNativeAction(review, in: app)
         XCTAssertTrue(ready); guard ready else { return }

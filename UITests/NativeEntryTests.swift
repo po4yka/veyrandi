@@ -288,6 +288,7 @@ final class NativeEntryTests: XCTestCase {
 
     private func setEntryMode(_ value: String, in app: XCUIApplication) async {
         openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("entryMode", in: app)
         let mode = app.shellElement("native.settings.entryMode")
         for _ in 0..<4 {
             if mode.exists && mode.isHittable { break }

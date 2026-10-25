@@ -1,0 +1,48 @@
+#if os(iOS)
+    import SwiftUI
+
+    struct NativeSettingsPage: View {
+        enum Kind: String {
+            case appearance, entryMode, currency, privacy, interface, notifications
+            var title: LocalizedStringKey {
+                switch self {
+                case .appearance: "Appearance"
+                case .entryMode: "Entry mode"
+                case .currency: "Currency and rates"
+                case .privacy: "Privacy"
+                case .interface: "Language and region"
+                case .notifications: "Notifications"
+                }
+            }
+        }
+        let kind: Kind
+        @Environment(\.locale) private var locale
+        @Environment(\.nativeCurrencySession) private var currency
+        @State private var rateEditor: NativeManualRateEditorSelection?
+
+        var body: some View {
+            ScrollViewReader { proxy in
+                Form {
+                    switch kind {
+                    case .appearance: NativeAppearanceSettings()
+                    case .entryMode: NativeEntrySettings(page: .mode)
+                    case .currency: NativeCurrencySettings(onEdit: { rateEditor = $0 })
+                    case .privacy: NativePrivacySettings()
+                    case .interface: NativeInterfaceSettings()
+                    case .notifications: NativeNotificationSettings()
+                    }
+                }
+                .onChange(of: locale.identifier) {
+                    if kind == .interface { proxy.scrollTo("native.settings.language", anchor: .center) }
+                }
+            }
+            .navigationTitle(Text.shell(kind.title)).toolbarTitleDisplayMode(.inline)
+            .settingsSheetClose()
+            .sheet(item: $rateEditor) { selection in
+                if let currency {
+                    NativeCurrencyRateEditor(session: currency, selection: selection, inputLocale: locale)
+                }
+            }
+        }
+    }
+#endif

@@ -5,7 +5,7 @@ enum NativeEntryTagPreparation {
     static func links(
         _ draft: NativeEntryDraft, components: [EventComponent], splits: [ClassificationSplit], book: LedgerBook
     ) throws -> [TagLink] {
-        let context = draft.original ?? draft.template
+        let context = draft.original ?? draft.repeatedEvent
         var links = try draft.tags.sorted { $0.id.rawValue.uuidString < $1.id.rawValue.uuidString }.map {
             try TagLink(target: .event(.init(spaceID: draft.spaceID, id: draft.eventID)), tag: $0)
         }

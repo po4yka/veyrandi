@@ -50,6 +50,8 @@ When a change adds a reusable native view for a mockup element, add a row in the
 | Customize Overview | `NativeOverviewCustomization` | `Sources/VeyrandiUI/Overview/NativeOverviewCustomization.swift` | Draft with Cancel/Done, drag, menus, and revision checks. |
 | Trip and event cards | `NativeOverviewTripsSection` | `Sources/VeyrandiUI/OverviewContent/NativeOverviewTripsSection.swift` | Scoped durable noncash context and linked accepted records. |
 | Work-equivalent insight | `NativeOverviewInsightSection` | `Sources/VeyrandiUI/OverviewContent/NativeOverviewInsightSection.swift` | Explicit price, net pay, hours and calculation period. |
+| Template list, editor and reuse | `NativeTemplateList` / `NativeTemplateFields` / `NativeEntryTemplateContext` | `Sources/VeyrandiUI/Catalog/NativeTemplateList.swift` | Reviewed durable template; existing entry form opens an unsaved draft with explicit original currency. |
+| Settings scope groups and preference pages | `SettingsSheet` / `NativeSettingsPage` / `NativeEntrySettings` | `Sources/VeyrandiUI/Sheets/SettingsSheet.swift` | Current space, person here and person across spaces; independent preference saves. |
 
 Mockup elements with no row have no native view yet: rows, lists, charts, cards, entry forms,
 calendars, and widgets. Build them in the change that needs them, and add their rows.

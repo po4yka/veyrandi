@@ -6,8 +6,9 @@
 
     /// Add owns its navigation and close policy so the shared sheet chrome cannot discard raw input.
     struct AddSheet: View {
-        var initialEvent: LedgerEvent?
-        init(initialEvent: LedgerEvent? = nil) { self.initialEvent = initialEvent }
+        enum InitialSource { case edit(LedgerEvent), template(EntryTemplate) }
+        var initial: InitialSource?
+        init(initial: InitialSource? = nil) { self.initial = initial }
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
         @Environment(\.locale) private var locale
@@ -68,8 +69,12 @@
             .task {
                 if entry == nil { entry = NativeEntrySession(ledger: ledger) }
                 await entry?.loadDrafts()
-                if let initialEvent, entry?.draft == nil {
-                    await entry?.beginEdit(initialEvent, locale: locale)
+                if let initial, entry?.draft == nil {
+                    switch initial {
+                    case .edit(let event): await entry?.beginEdit(event, locale: locale)
+                    case .template(let template):
+                        if let date = today { await entry?.startTemplate(template, date: date, locale: locale) }
+                    }
                     if entry?.draft != nil { openForm() }
                 } else if !appliedOpeningDefault {
                     appliedOpeningDefault = true
@@ -206,7 +211,14 @@
                 Section {
                     Text.shell("Entry defaults could not be opened. Manual entry remains available.")
                     Button {
-                        Task { await entry.loadDefaults() }
+                        Task {
+                            if case .template(let template) = initial, let date = today {
+                                await entry.startTemplate(template, date: date, locale: locale)
+                                if entry.draft != nil { openForm() }
+                            } else {
+                                await entry.loadDefaults()
+                            }
+                        }
                     } label: {
                         Text.shell("Retry")
                     }
