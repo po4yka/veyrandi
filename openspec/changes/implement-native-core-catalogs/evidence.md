@@ -158,3 +158,10 @@ Template and scoped Settings cases are expected missing-route reds in that combi
 - Added the current input-currency/context fields, strict typed draft codecs and explicit account selection that clears incompatible amount/received/fee/rate input. Renamed the repeated accepted event to `repeatedEvent`; all current callers change directly, without a compatibility path. Compilation first found one remaining data-archive caller; fixed it and validated new raw association scopes there.
 - `templates-currency-green-2.log`: 14 persistence tests plus 7 Application tests passed. These include both template cases, durable draft restart with original context, money clearing, explicit account precedence, rule regression, repeat/correction tags and entry defaults. Host execution does not cover the iOS-only entry-session suite.
 - `rules-native-9` failed before rule editing because the visibility helper queried the identifier of a not-yet-materialized control. It now checks existence before reading that identifier. No RU rule green is claimed.
+
+## Supported native rule purposes
+
+- `rule-purpose-red.log`: the parameterized public preparation/matching test failed once (0.018 s). Expense, income and transfer principal matched new drafts; preparation incorrectly accepted fee, which no current manual draft can match.
+- The native picker and preparation now share the three supported purposes. The Core rule model remains generic.
+- `rule-purpose-green.log`: seven rule tests in two suites and six Core rule-audit tests passed. The positive cases produce suggestions without financial events.
+- The new native menu case saw the three supported choices and no Fee, then failed when it read the selection from value alone. Its next run checks the full native control label and value. No full native menu pass is claimed here.

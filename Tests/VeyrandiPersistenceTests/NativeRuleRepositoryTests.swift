@@ -207,3 +207,28 @@ extension NativeRuleRepositoryTests {
         #expect(enabled.read.ledger.events == posted.read.ledger.events)
     }
 }
+
+extension NativeRuleRepositoryTests {
+    @Test(arguments: [ComponentPurpose.expense, .income, .transferPrincipal, .fee])
+    func nativePurposeConditionsMatchAvailableManualEntry(purpose: ComponentPurpose) throws {
+        let fixture = try NativeLedgerFixture()
+        let book = try LedgerBook(spaceID: fixture.space)
+        let read = try fixture.read(book)
+        let rule = try ClassificationRule(
+            metadata: .init(spaceID: fixture.space, createdAt: fixture.instant), rank: 1,
+            conditions: [.purpose(purpose)], action: .init(excludedFromReports: true))
+        func prepare() throws -> LedgerCommand {
+            try NativeRulePreparation.prepare(
+                rule, read: read, deviceID: fixture.device, at: fixture.instant, operationID: UUID())
+        }
+        if purpose == .fee {
+            #expect(throws: DomainValidationError.invalidValue("native rule purpose")) { try prepare() }
+        } else {
+            let accepted = try book.applying(prepare(), at: fixture.instant).book
+            let kind: NativeEntryKind = purpose == .expense ? .expense : purpose == .income ? .income : .transfer
+            let draft = NativeEntryDraft(spaceID: fixture.space, date: fixture.day, kind: kind)
+            #expect(try NativeRuleSuggestion.resolve(draft, in: accepted) == .suggested(rule.action))
+            #expect(accepted.events.isEmpty)
+        }
+    }
+}

@@ -19,7 +19,12 @@ The app SHALL let the person create, edit, archive and restore categories and ta
 ### Requirement: Native payees and classification rules
 The app SHALL manage scoped payees and ranked rules. Only active rules SHALL affect new draft suggestions. Lower rank SHALL win; equal-rank contradictory categories SHALL require a person choice. Rules SHALL NOT change accepted history without a separate explicit command.
 
-Native rule conditions SHALL use account, currency, payee, purpose and payee-text conditions. A text condition SHALL search the current payee name without case or accent sensitivity. An account action SHALL name one scoped account unit and its currency. Compatible tag actions SHALL merge and report exclusion SHALL use OR. Contradictory account units at equal rank SHALL require a person choice. A person SHALL inspect and accept suggested defaults before they enter a new record. Tags SHALL be retained as typed event links without another financial movement.
+Native rule conditions SHALL use account, currency, payee, purpose and payee-text conditions. The native purpose picker and preparation SHALL accept only expense, income and transfer principal, which the current manual entry can match. A text condition SHALL search the current payee name without case or accent sensitivity. An account action SHALL name one scoped account unit and its currency. Compatible tag actions SHALL merge and report exclusion SHALL use OR. Contradictory account units at equal rank SHALL require a person choice. A person SHALL inspect and accept suggested defaults before they enter a new record. Tags SHALL be retained as typed event links without another financial movement.
+
+#### Scenario: Reachable record types
+- **WHEN** a person prepares a rule for expense, income or transfer principal
+- **THEN** the matching new manual draft can receive its suggested action
+- **AND** a purpose that the manual entry cannot match is not offered or accepted by native rule preparation
 
 #### Scenario: Account action and currency
 - **WHEN** a person accepts a rule that selects another currency
