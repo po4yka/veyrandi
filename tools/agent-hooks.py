@@ -112,15 +112,9 @@ def locked_state(path):
 def session_start(root, data):
     lines = []
     changes = root / "openspec" / "changes"
-    active = []
-    if changes.is_dir():
-        for folder in sorted(p for p in changes.iterdir() if p.is_dir() and p.name != "archive"):
-            tasks = folder / "tasks.md"
-            text = tasks.read_text(errors="replace") if tasks.is_file() else ""
-            done = len(re.findall(r"^\s*- \[[xX]\]", text, re.MULTILINE))
-            total = done + len(re.findall(r"^\s*- \[ \]", text, re.MULTILINE))
-            active.append(f"{folder.name} ({done}/{total} tasks)")
-    lines.append("Active OpenSpec changes: " + (", ".join(active) if active else "none") + ".")
+    active = sum(1 for folder in changes.iterdir() if folder.is_dir() and folder.name != "archive") \
+        if changes.is_dir() else 0
+    lines.append(f"Active OpenSpec changes: {active}. Run ./tools/openspec.sh list --json for task progress.")
     if os.environ.get("VEYRANDI_SIMULATOR_ID"):
         lines.append("VEYRANDI_SIMULATOR_ID is set; ./tools/test-ios.sh uses that dedicated Simulator.")
     else:
@@ -300,18 +294,22 @@ def stop(root, data):
     with locked_state(state_path(root, data.get("session_id"))) as state:
         paths = [p for p in state["paths"] if (root / p).is_file()]
         findings = []
+        tracked_paths = []
         for relative in paths:
             is_tracked = tracked(root, relative)
-            for line in added_lines(root, relative, is_tracked):
-                for pattern, label in patterns_for(relative):
-                    if pattern.search(line):
-                        findings.append(shorten(f"{relative}: {label}: {line.strip()}", LINE_LIMIT))
-            if not is_tracked:
+            patterns = patterns_for(relative)
+            if patterns:
+                for line in added_lines(root, relative, is_tracked):
+                    for pattern, label in patterns:
+                        if pattern.search(line):
+                            findings.append(shorten(f"{relative}: {label}: {line.strip()}", LINE_LIMIT))
+            if is_tracked:
+                tracked_paths.append(relative)
+            else:
                 # `git diff --check` skips untracked files; compare a new file with an empty one.
                 code, output = run(["git", "diff", "--no-index", "--check", "--", os.devnull, relative], root)
                 if code and output:
                     findings.append(f"git diff --check {relative}:\n{output}")
-        tracked_paths = [p for p in paths if tracked(root, p)]
         if tracked_paths:
             code, output = run(["git", "diff", "HEAD", "--check", "--", *tracked_paths], root)
             if code and output:

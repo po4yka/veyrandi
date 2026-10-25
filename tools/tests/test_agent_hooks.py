@@ -104,19 +104,36 @@ class HookTestCase(unittest.TestCase):
 
 
 class SessionStartTests(HookTestCase):
-    def test_reports_active_changes_with_task_progress(self):
+    def test_reports_active_change_count_and_progress_command(self):
         self.checkout.write("openspec/changes/alpha/tasks.md", "- [x] 1.1 One\n- [ ] 1.2 Two\n- [x] 1.3 Three\n")
         self.checkout.write("openspec/changes/archive/2026-01-01-old/tasks.md", "- [x] 1.1 Done\n")
         result = self.checkout.run("session-start", {"session_id": "s1", "source": "startup"})
         context = self.context(result)
         self.assertEqual(json.loads(result.stdout)["hookSpecificOutput"]["hookEventName"], "SessionStart")
-        self.assertIn("alpha (2/3 tasks)", context)
+        self.assertIn("Active OpenSpec changes: 1.", context)
+        self.assertIn("./tools/openspec.sh list --json", context)
+        self.assertNotIn("alpha", context)
         self.assertNotIn("old", context)
         self.assertIn("VEYRANDI_SIMULATOR_ID is not set", context)
 
     def test_reports_dedicated_simulator(self):
         result = self.checkout.run("session-start", {"session_id": "s1"}, {"VEYRANDI_SIMULATOR_ID": "ABC"})
-        self.assertIn("VEYRANDI_SIMULATOR_ID is set", self.context(result))
+        context = self.context(result)
+        self.assertIn("VEYRANDI_SIMULATOR_ID is set", context)
+        self.assertIn("Active OpenSpec changes: 0.", context)
+
+    def test_large_inventory_keeps_context_bounded_and_environment_warnings(self):
+        for index in range(250):
+            (self.checkout.root / "openspec/changes" / f"change-{index}").mkdir(parents=True)
+        self.checkout.write("openspec/changes/archive/old/tasks.md", "- [x] Done\n")
+        self.checkout.write("project.yml", "name: Veyrandi\n")
+        context = self.context(self.checkout.run("session-start", {"session_id": "s1"}))
+        self.assertIn("Active OpenSpec changes: 250.", context)
+        self.assertIn("./tools/openspec.sh list --json", context)
+        self.assertNotIn("change-", context)
+        self.assertIn("VEYRANDI_SIMULATOR_ID is not set", context)
+        self.assertIn("Swift LSP index is not prepared", context)
+        self.assertLess(len(context), 1000)
 
 
 class SwiftEditTests(HookTestCase):
@@ -286,6 +303,27 @@ class StopScopeTests(HookTestCase):
         self.checkout.edit("docs/new.md", "bad  \n")
         self.assertIn("docs/new.md", self.reason(self.checkout.stop()))
 
+    def test_documentation_stop_checks_whitespace_with_bounded_git_commands(self):
+        self.checkout.edit("docs/notes.md", "bad  \n")
+        self.checkout.edit("docs/new.md", "bad  \n")
+        real_git = shutil.which("git")
+        self.checkout.fake_tool("bin/git", textwrap.dedent(f"""\
+            #!{sys.executable}
+            import json, os, sys
+            with open("git-calls.jsonl", "a") as output:
+                output.write(json.dumps(sys.argv[1:]) + "\\n")
+            os.execv({real_git!r}, [{real_git!r}, *sys.argv[1:]])
+            """))
+        result = self.checkout.run("stop", {"session_id": "s1"}, {
+            "PATH": str(self.checkout.root / "bin") + os.pathsep + os.environ["PATH"],
+        })
+        reason = self.reason(result)
+        self.assertIn("docs/notes.md", reason)
+        self.assertIn("docs/new.md", reason)
+        calls = [json.loads(line) for line in (self.checkout.root / "git-calls.jsonl").read_text().splitlines()]
+        # One HEAD check, one classification per path, and both whitespace checks.
+        self.assertLessEqual(len(calls), 5, calls)
+
     def test_parallel_edits_keep_every_path(self):
         names = [f"docs/parallel-{index}.md" for index in range(16)]
         with concurrent.futures.ThreadPoolExecutor(max_workers=16) as pool:
@@ -426,7 +464,7 @@ class RootDetectionTests(HookTestCase):
         with tempfile.TemporaryDirectory() as other:
             result = self.checkout.run("session-start", {"session_id": "s1", "cwd": str(self.checkout.root)},
                                        {"CLAUDE_PROJECT_DIR": other})
-        self.assertIn("alpha (0/1 tasks)", self.context(result))
+        self.assertIn("Active OpenSpec changes: 1.", self.context(result))
 
     def test_root_comes_from_git_without_project_variable(self):
         self.checkout.write("openspec/changes/alpha/tasks.md", "- [ ] 1.1 One\n")
@@ -434,7 +472,7 @@ class RootDetectionTests(HookTestCase):
         subdirectory.mkdir()
         result = self.checkout.run("session-start", {"session_id": "s1", "cwd": str(subdirectory)},
                                    project_variable=False, cwd=subdirectory)
-        self.assertIn("alpha (0/1 tasks)", self.context(result))
+        self.assertIn("Active OpenSpec changes: 1.", self.context(result))
 
 
 class UsageTests(unittest.TestCase):
