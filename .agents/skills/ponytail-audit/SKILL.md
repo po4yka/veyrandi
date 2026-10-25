@@ -38,8 +38,9 @@ tested and fixed later. This is a report the user asked for, so give it in full.
 3. **Scale:** fine for one user, wrong for many: check-then-write races, the
    same work done by every process, memory or lists that only grow, a query
    per item, O(n^2) on big input, per-process state that must be shared.
-4. **Missing test:** risky logic (a branch, a parser, money, security, data
-   writes) with no test that fails when it breaks. One good test, not coverage.
+4. **Missing test:** a concrete risky behavior or regression lacks adequate
+   existing coverage under [project test value](../../../docs/testing.md#test-value).
+   A new branch, file, or implementation detail alone is not a test gap.
 5. **Speed:** big slowdowns are problems. Small wins (work repeated in a hot
    loop) are suggestions; some software counts every millisecond.
 6. **Lean:** code that should not exist or should be smaller.
@@ -47,8 +48,8 @@ tested and fixed later. This is a report the user asked for, so give it in full.
    - reuse: two helpers doing the same thing (keep one, name the path)
    - stdlib / native: the standard library or platform already does it;
      a dependency doing what a few lines or the platform can do
-   - yagni: interface with one implementation, factory with one product,
-     wrapper that only passes calls through
+   - yagni: interfaces, factories or wrappers with no useful current boundary;
+     one implementation alone does not prove excess
    - merge: near-copies that must change together
    - split: one function or class doing several unrelated jobs, so it is
      hard to read or test. Split by job, never by line count, and never into

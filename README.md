@@ -83,12 +83,10 @@ Simulator work. For a physical device, set your own team in an ignored
 
 ## Development workflow
 
-Use **SDD through OpenSpec** and **TDD** for features and bug fixes. Define and
-validate the change first, then implement one scenario at a time with an observed
-failing test and minimal code that makes it pass. Refactor with green tests.
-Keep a short validation report with the change; archive only completed work.
-Simple text and link corrections need no separate OpenSpec change. Select local
-checks by the changed boundary in `docs/testing.md`; normal CI retains the full gate.
+Use [OpenSpec](docs/development-workflow.md) for changed product or workflow
+contracts. Implement the smallest complete slice, select coverage and validation
+through [docs/testing.md](docs/testing.md), and reuse results while their inputs
+remain unchanged. Archive only completed work. Normal CI retains its full gate.
 
 OpenSpec 1.14.0 is a locked development dependency. Use the local wrapper:
 
@@ -146,7 +144,8 @@ mandatory service boundary tests; an omitted capability test proves no generatio
 
 Unit tests cover business models; UI, e2e and screenshot tests cover the current
 shell. Financial workflows, storage and external services need their own observed
-acceptance through OpenSpec and TDD. Tablet renders do not prove tablet interaction; native macOS and watchOS targets still need adaptation.
+acceptance. Tablet renders do not prove tablet interaction; native macOS and
+watchOS targets still need adaptation.
 
 ## Project guide
 
@@ -168,7 +167,7 @@ acceptance through OpenSpec and TDD. Tablet renders do not prove tablet interact
 - [Bounded numerical analytics](docs/numerical-analytics.md)
 - [Security and recovery](docs/architecture/security-and-recovery.md)
 
-- [SDD and TDD development procedure](docs/development-workflow.md)
+- [Development workflow](docs/development-workflow.md)
 - [Swift lint and static analysis](docs/code-quality.md)
 - [Testing strategy and commands](docs/testing.md)
 - [Testing framework research](docs/testing-research.md)

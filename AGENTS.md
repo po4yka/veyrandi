@@ -55,25 +55,16 @@ Load only the sources relevant to the changed boundary:
 
 ## Specifications and tests
 
-For product behavior or workflow contract changes, read
-`docs/development-workflow.md` and the relevant `openspec/specs/` contracts.
-Define and strictly validate one bounded change before implementation. Use
-`./tools/openspec.sh` for every OpenSpec command; keep policy in this guide and
-`openspec/config.yaml`, not generated skills.
+For product behavior or workflow contracts, use `docs/development-workflow.md`
+and the relevant `openspec/specs/` contracts. Reuse one bounded change, validate
+its completed plan before changing behavior, and use `./tools/openspec.sh` for
+all specification commands. Verify tasks and evidence before archiving.
 
-Use TDD at the specified public boundary: observe the expected behavior failure,
-implement the smallest passing slice, then refactor with green tests. Record
-commands, test names, results, scenario coverage, and material gaps briefly in
-`evidence.md`. Tooling behavior uses its public command boundary. Documentation
-and dependency-only work state why production TDD does not apply. Simple wording
-and link corrections need no separate change. Verify tasks and evidence before
-archiving; checked task boxes alone do not prove completion.
-
-Before writing tests or temporary checks, read the test-value policy in
-`docs/testing.md`. It also owns local acceptance, test layers, and screenshot
-review. Preserve synthetic-data isolation, failure checks, and meaningful
-assertions. Snapshot recording creates review candidates; inspect them and then
-run comparison mode. Normal CI must compare without recording or accepting images.
+`docs/testing.md` owns test value, implementation checks, result reuse, and
+stopping. Select existing coverage before adding tests; skills supply technique,
+not extra testing or build gates. Preserve synthetic-data isolation, meaningful
+failure assertions, and snapshot comparison. Inspect recorded snapshot
+candidates before comparison; normal CI never records or accepts images.
 
 ## Apple and data boundaries
 

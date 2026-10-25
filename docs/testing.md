@@ -12,8 +12,8 @@ iPad lane. Its final gate requires the exact discovered passed union. See
 It does not include `./tools/check.sh`, `./tools/build.sh`, or
 `./tools/analyze.sh`; the selection table below lists those separately.
 Use [the development workflow](development-workflow.md) for OpenSpec scenarios,
-TDD, and observed evidence. See [framework research](testing-research.md) for
-the source-based selection.
+implementation, and observed evidence. See [framework research](testing-research.md)
+for the source-based selection.
 
 ## Test value
 
@@ -22,6 +22,12 @@ check whether existing coverage already protects it. Reuse adequate coverage;
 otherwise prefer extending the relevant test. A changed file, function, or branch
 alone does not justify another test. This rule also applies to temporary
 assertions and smoke scripts, including tests suggested by skills.
+
+Use test-first work when it helps expose an uncovered behavior or regression,
+or when requested. For a bug, reproduce the failure when practical before the
+fix. It is not a prerequisite for every edit. Refactors, documentation, and
+trivial wiring can use adequate existing coverage and selected checks without
+new tests, temporary assertions, or an artificial red/green cycle.
 
 - Check application or public tool results against literal contract values or an
   independent worked example. Do not derive the expected answer with the same
@@ -83,7 +89,7 @@ its affected behavior and inputs, not from the number of edited files.
 | Skills, agent hooks, or tooling | Affected command regression tests and the relevant validators, such as skill integrity, strict specs, plist lint, or workflow syntax/security checks |
 | Isolated shared Swift behavior or tests | Relevant package regression tests and lint/format for affected Swift files; compile the actual platform when its APIs or conditional code require it |
 | One screen or app interaction | Affected UI, e2e, or snapshot checks and observed flow/layout; the test action includes its build |
-| Shared navigation, persistence, privacy, graph, or release validation | Full repository check, full Simulator gate, and relevant manual/build checks |
+| Broad impact across navigation, persistence, privacy, or graph; release validation | Full repository check, full Simulator gate, and relevant manual/build checks |
 
 Use the full repository check when coverage scope, dependencies, toolchain,
 build configuration, quality budgets, or broad impact require it. Normal CI

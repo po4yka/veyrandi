@@ -27,3 +27,9 @@
 - [x] 5.2 Extend the existing gate command test for token failure, observe red, capture its first output, and pass that module.
 - [x] 5.3 Consolidate input-based local check selection and batching guidance; review links and strictly validate the workflow contract.
 - [x] 5.4 Review the combined diff and record actual checks and limitations once.
+
+## 6. Effective instruction consolidation
+
+- [x] 6.1 Replace conflicting root, workflow and scoped rules with selective coverage and validation.
+- [x] 6.2 Align shared skills and Ponytail; preserve discovery, attribution and integrity.
+- [x] 6.3 Review loading paths and global conflicts; validate specs, skills and the final diff.

@@ -27,32 +27,38 @@ that leave these contracts unchanged SHALL need no separate OpenSpec change.
 
 ### Requirement: Observed test-first implementation
 
-Contributors MUST implement behavior in vertical TDD slices. Each slice SHALL
-start with a test of an authorized scenario through its public boundary. The
-test MUST fail for the expected missing behavior before minimal implementation
-makes it pass. Refactoring SHALL preserve the green tests.
+Contributors MUST implement authorized behavior in bounded slices and select
+coverage under docs/testing.md. Adequate existing tests SHALL be reused.
+Test-first work MAY be selected for an uncovered behavior or regression, or
+requested by the user; it SHALL NOT be a prerequisite for every edit.
+Refactoring SHALL preserve meaningful coverage and passing relevant checks.
 
 #### Scenario: Implement one scenario
 
 - **WHEN** a contributor implements an authorized scenario
-- **THEN** the contributor observes the test fail for the expected behavior
-- **AND** records the red command, test, and failure reason
-- **AND** writes minimal implementation and observes the same test pass
-- **AND** records the green command and result
+- **THEN** the contributor checks existing coverage and makes the smallest complete change
+- **AND** adds or extends a test only for a concrete behavior gap
+- **AND** runs selected checks and reports observed results and material gaps
+
+#### Scenario: Select test-first work
+
+- **WHEN** test-first work is useful for the uncovered behavior or explicitly requested
+- **THEN** the contributor observes the expected behavior failure before the fix
+- **AND** records the actual red and green results without inventing a failure cycle
 
 ### Requirement: Truthful completion evidence
 
 A completed behavior or workflow change MUST include a concise evidence report
 of the relevant checks, observed results, and material gaps. Behavior changes
-SHALL map scenarios to tests or manual checks. Documentation-only contract changes
-SHALL state why production TDD is not applicable. Contributors MUST verify their
+SHALL map scenarios to tests or manual checks. Evidence SHALL describe the checks actually selected; red/green records
+SHALL be required only for selected test-first work. Contributors MUST verify their
 tasks before archiving. Unrun checks MUST NOT be reported as passed.
 
 #### Scenario: Complete a setup change
 
 - **WHEN** a change modifies only documentation and development tooling
 - **THEN** evidence records the relevant checks and material gaps
-- **AND** records that no production red-to-green cycle was required
+- **AND** records no artificial test-first or application validation requirement
 - **AND** does not claim unrun application or remote checks succeeded
 
 ### Requirement: Reproducible local specification tooling
@@ -132,21 +138,47 @@ source files. An unsupported command argument MUST fail before build actions.
 
 Contributors MUST select local checks for the changed boundary and risk. Focused
 tests SHALL be sufficient for bounded changes. Broad app changes and release
-validation SHALL use the full Simulator gate. Normal CI SHALL retain its full
-gate. Semantic analysis SHALL be selected for compiler, concurrency, API, module,
-or build graph changes, rather than every visual edit.
+validation SHALL use the full Simulator gate. Related edits SHALL be batched;
+checks SHALL stop after the selected acceptance is satisfied, unless relevant
+inputs change, a failure remains unresolved, or a required gate demands more. Normal CI SHALL retain its full
+gate. Semantic analysis SHALL be selected when semantic rules, compiler diagnostics,
+concurrency/lifetime behavior, or module/build graph changes need compiler evidence,
+rather than for every visual or API edit.
 
 #### Scenario: Change an isolated rule
 
 - **WHEN** a change affects one shared rule without app or build graph changes
-- **THEN** local acceptance runs the repository check and the relevant regression tests
+- **THEN** local acceptance runs the relevant regression tests and affected static checks
 - **AND** it does not require an unrelated Simulator or semantic analysis run
 
 #### Scenario: Change shared navigation or save behavior
 
-- **WHEN** a change affects shared app navigation, persistence, privacy, or the build graph
+- **WHEN** a change has broad impact across shared navigation, persistence, privacy, or the build graph
 - **THEN** local acceptance includes the full Simulator gate and the relevant build checks
 - **AND** any blocked check remains explicit in the handoff
+
+#### Scenario: Change only agent instructions or hooks
+
+- **WHEN** a change affects only agent guidance, skill text/discovery, or agent hooks and leaves
+  application code, executable skill tools, build configuration, and shared validation scripts unchanged
+- **THEN** local acceptance checks edited text and links, affected hook regression
+  tests, skill integrity and discovery when affected, and strict specs for contract changes
+- **AND** it does not require unrelated Swift compilation, artwork renders, or Simulator runs
+- **AND** normal CI retains its full gate
+
+#### Scenario: Reuse a successful result
+
+- **WHEN** a check passed and its relevant source, test, configuration, toolchain,
+  dependency and environment inputs have not changed
+- **THEN** the result is reused across unrelated edits
+- **AND** broader checks run only for changed impact, new failures, or a required gate
+
+#### Scenario: Build evidence and local iteration
+
+- **WHEN** a selected test or analysis action already compiles the affected products
+- **THEN** a separate unsigned build is not required for the same compilation claim
+- **AND** ordinary local builds reuse products without routine cleaning
+- **AND** fresh semantic compiler-log builds and full CI requirements remain intact
 
 ### Requirement: Project routing for HTML artifacts
 
@@ -218,14 +250,14 @@ their contract meaning.
 
 A screen artifact handoff MUST identify source scenarios, native components,
 states, expected data, decisions, and evidence gaps. It SHALL select relevant
-unit, UI, e2e, and screenshot checks by risk and identify the first TDD slice.
+unit, UI, e2e, and screenshot checks by risk and identify a bounded implementation slice.
 HTML evidence SHALL NOT prove native behavior. Decisions that require system
 interaction MUST use an authorized native prototype or remain explicitly unverified.
 
 #### Scenario: Hand off a bounded screen flow
 
 - **WHEN** a contributor delivers an HTML flow for later native implementation
-- **THEN** the handoff maps affected scenarios to proposed native checks and the first public test boundary
+- **THEN** the handoff maps affected scenarios to proposed native checks and the relevant public behavior boundary
 - **AND** it distinguishes browser observations, simulated outcomes, and unrun native checks
 - **AND** an iOS design reference does not change the supported OS version
 
@@ -365,29 +397,30 @@ native glass screenshots for comparison.
 
 ### Requirement: Claude Code project automation gives feedback without restriction
 
-The repository SHALL provide Claude Code hooks that report project context and
-validation results to the agent. A hook MUST NOT deny a tool call, and MUST NOT
-stop a session more than one time for the same set of findings. A hook SHALL
-skip a check when its pinned tool is absent and SHALL ignore paths outside the
-checkout.
+The repository SHALL provide shared agent hooks for project context, edit-path
+tracking, migration reminders, and stop feedback. A hook MUST NOT deny a tool
+call or stop a session more than once for the same finding set. Edit hooks SHALL
+NOT format files, generate projects, or run validation commands. Contributors
+SHALL run selected checks after a related edit batch under local acceptance.
+Paths outside the checkout SHALL be ignored.
 
 #### Scenario: A session starts
 
 - **WHEN** a Claude Code session starts in the checkout
-- **THEN** the hook reports each active OpenSpec change with its completed and
-  total task counts, and excludes archived changes
+- **THEN** the hook reports the number of active OpenSpec changes, excludes archived changes,
+  and gives `./tools/openspec.sh list --json` for detailed progress
 - **AND** it reports whether `VEYRANDI_SIMULATOR_ID` is set
 
 #### Scenario: The agent edits a Swift file
 
 - **WHEN** the agent writes a Swift file in a linted source directory
-- **THEN** the hook formats the file with the repository swift-format settings
-- **AND** it reports remaining SwiftLint or swift-format violations to the agent
+- **THEN** the hook records its path without formatting or linting it
+- **AND** selected Swift checks run after the related edit batch
 
 #### Scenario: The agent edits a clean Swift file
 
-- **WHEN** the edited Swift file has no remaining violation
-- **THEN** the hook returns no feedback
+- **WHEN** an edited Swift file needs no migration reminder
+- **THEN** the hook records its path and returns no validation feedback
 
 #### Scenario: New Swift code adds a migration API
 
@@ -398,17 +431,20 @@ checkout.
 #### Scenario: The agent edits the project specification
 
 - **WHEN** the agent edits `project.yml`
-- **THEN** the hook regenerates the Xcode project with `tools/verify-project.py --write`
+- **THEN** the hook records the path without regenerating the project
+- **AND** the agent runs `tools/verify-project.py --write` after the graph edit batch
 
 #### Scenario: The agent edits an active OpenSpec change
 
-- **WHEN** the agent edits a file in an active OpenSpec change
-- **THEN** the hook reports a failed strict validation as context
+- **WHEN** the agent edits a file in an active change
+- **THEN** the hook records its path without validating incomplete artifacts
+- **AND** strict validation runs on the completed artifact batch before production behavior changes
 
 #### Scenario: The agent writes an invalid property list
 
-- **WHEN** the agent writes an invalid property list
-- **THEN** the hook reports the `plutil` error
+- **WHEN** a property list is edited
+- **THEN** the hook records its path without running `plutil`
+- **AND** the selected batch checks validate the affected property list
 
 #### Scenario: The session stops with review findings
 
@@ -431,8 +467,9 @@ checkout.
 
 #### Scenario: A check tool is absent
 
-- **WHEN** the tool for a check is not on `PATH`
-- **THEN** the hook skips that check and writes no traceback
+- **WHEN** a validator is absent from PATH
+- **THEN** edit tracking still works without starting that validator or writing a traceback
+- **AND** required explicit validation reports its missing-tool limit
 
 #### Scenario: The session stops without findings
 
@@ -444,6 +481,18 @@ checkout.
 - **WHEN** the hook script receives an unknown event name
 - **THEN** it exits with status 2 and prints usage without hook output
 
+#### Scenario: Large active change inventory
+
+- **WHEN** hundreds of active changes exist
+- **THEN** startup reports a count without loading or listing each change's tasks
+- **AND** environment warnings remain visible
+
+#### Scenario: A related edit batch is written
+
+- **WHEN** the agent edits Swift, project, OpenSpec, skill, workflow, or plist files
+- **THEN** paths are recorded without rewriting source or starting validators
+- **AND** the agent selects checks after the batch rather than after each file edit
+
 ### Requirement: Codex project automation shares the agent hooks
 
 The repository SHALL give Codex the same session, edit, and stop feedback as
@@ -454,13 +503,13 @@ edit and a Codex `apply_patch` edit, and SHALL find the checkout root without
 #### Scenario: Codex applies a patch to several files
 
 - **WHEN** an `apply_patch` edit adds one Swift file and updates another
-- **THEN** the hook checks each file in the patch
-- **AND** it reports lint feedback for the file that has a violation
+- **THEN** the hook records each file in the patch without starting validators
+- **AND** Stop review can inspect every recorded file
 
 #### Scenario: Codex patches from a subdirectory
 
 - **WHEN** the session directory is a subdirectory and the patch names a path relative to it
-- **THEN** the hook checks the file at that path
+- **THEN** the hook records the file at that path
 
 #### Scenario: A checkout has no shared hook script
 
@@ -470,7 +519,7 @@ edit and a Codex `apply_patch` edit, and SHALL find the checkout root without
 #### Scenario: Codex moves or deletes a file
 
 - **WHEN** a patch moves a file to a new path or deletes a file
-- **THEN** the hook checks the new path and ignores the deleted file
+- **THEN** the hook records the new path and ignores the deleted file
 
 #### Scenario: A patch adds a migration API
 
@@ -507,3 +556,60 @@ label weights, symbol size, vertical positions, and glass edge and fill.
 - **WHEN** a reviewer presses a tab and then selects it with full motion
 - **THEN** the capsule shows under the pressed tab and scales up slightly, then travels to the new tab
 - **AND** with Reduce Motion the capsule does not scale
+
+### Requirement: Shared local Ponytail instructions
+
+The repository SHALL provide pinned Ponytail core, review, and audit skills in
+its shared skill tree with upstream licenses and integrity hashes. Both clients
+SHALL reach the same skill contents through repository-local discovery paths.
+The shared guide SHALL route coding tasks to the core skill without duplicating
+its text. Installation SHALL NOT require user-level settings or global files. Local
+adaptations SHALL retain upstream attribution and route test selection,
+validation and stopping to docs/testing.md instead of adding a second policy.
+
+#### Scenario: Fresh checkout skill discovery
+
+- **WHEN** either client loads project skills from a fresh checkout
+- **THEN** it can read the core, review, and audit skill frontmatter and body
+- **AND** both paths resolve to the same tracked files
+- **AND** skill integrity validation checks their pinned provenance and licenses
+
+### Requirement: Tests cover a demonstrated behavior gap
+
+Before adding or extending a test, contributors MUST identify a concrete behavior
+or regression that existing coverage does not adequately protect. Contributors
+SHALL prefer extending a relevant test. The same rule SHALL apply to temporary
+assertions and smoke scripts. Scaffolding SHALL be proportional; production
+abstractions SHALL NOT be added solely to test trivial wiring.
+
+#### Scenario: Existing coverage protects the behavior
+
+- **WHEN** an existing test adequately protects the requested behavior
+- **THEN** the contributor reuses that coverage without adding a duplicate test,
+  temporary assertion, or smoke script
+
+#### Scenario: A regression needs coverage
+
+- **WHEN** a concrete regression is not adequately covered
+- **THEN** the contributor extends a relevant test where practical
+- **AND** checks the application or public tool result against an independent expectation
+- **AND** uses test doubles only at necessary boundaries, not as the behavior under test
+
+#### Scenario: Remove a redundant or structural test
+
+- **WHEN** a test duplicates coverage or checks incidental implementation structure
+- **THEN** the contributor identifies the retained behavior coverage before removing it
+- **AND** preserves meaningful failure, boundary, privacy, and security checks
+- **AND** retains source checks for explicit architecture or security contracts
+
+### Requirement: Failed validation retains its first diagnostic result
+
+The repository gate SHALL report a failed token-matrix result without evaluating
+the failed page a second time solely to print diagnostics. Failure SHALL still
+stop later gate stages and preserve the first failure output.
+
+#### Scenario: Token matrix fails
+
+- **WHEN** a page fails its token-matrix gate
+- **THEN** the gate reports that first run's failure diagnostics and exits nonzero
+- **AND** the page is evaluated once and later Swift tests do not start

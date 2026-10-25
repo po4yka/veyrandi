@@ -11,11 +11,10 @@ context: |
   Artifact language: Simplified Technical English. Conversation language: the language of the user's latest message.
   Use ./tools/openspec.sh for all CLI commands, including bare openspec examples.
   Repository specs and changes stay local to this repository; no external store.
-  Feature and bug changes require specification-driven development and TDD.
+  Use OpenSpec for changed product or workflow contracts; reuse an existing bounded change.
   Simple text and link corrections need no separate change or evidence file.
   Use docs/testing.md for test value, batched checks and input-based reuse; normal CI keeps its full gate.
-  Build one vertical slice at a time: scenario, observed red test, minimal green.
-  Refactor only with green tests and rerun the affected checks.
+  Implement the smallest complete slice. Test-first work is selected, not mandatory for every edit.
   No database migrations or backward compatibility before confirmed App Store publication.
   OpenSpec templates about migration never override this pre-release policy.
   Publishing, signing, account changes, commits, and pushes follow explicit user authority.
@@ -33,16 +32,14 @@ rules:
     - Identify public test boundaries, state ownership, concurrency, and platform constraints.
     - Keep pre-release schema changes direct; do not add migration or compatibility plans.
   tasks:
-    - For each behavior slice, put a failing-test task before its minimal implementation task.
-    - Test through the public boundary stated in the authorized specification.
-    - Keep evidence.md concise; record actual red and green results for behavior changes and relevant checks for contract changes.
-    - For documentation or dependency-only changes, record TDD as not applicable with a reason.
+    - Name the implementation slice and reuse or extend coverage under docs/testing.md.
+    - Record selected checks and actual results; red/green evidence applies only to selected test-first work.
     - Mark a task done only after its stated check was run and observed.
 
 operations:
   apply:
     guidance:
-      - Read docs/development-workflow.md; honor the spec and one red-to-green slice at a time.
+      - Honor the spec; use docs/testing.md for coverage, selected checks, result reuse and stopping.
       - Use ./tools/openspec.sh instead of a global CLI or downloading npx invocation.
       - Never weaken a test or quality gate to make the result green.
   archive:

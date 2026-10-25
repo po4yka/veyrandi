@@ -3,8 +3,9 @@
 ## Shared instructions and skills
 
 `AGENTS.md` owns project rules. `CLAUDE.md` imports it with `@AGENTS.md`.
-`docs/development-workflow.md` owns OpenSpec and TDD; `docs/testing.md` owns check
-selection. Follow those sources instead of maintaining a second task checklist.
+`docs/development-workflow.md` owns OpenSpec mechanics; `docs/testing.md` owns
+test value, check selection, result reuse and stopping. Follow those sources
+instead of maintaining a second task checklist.
 Use separate worktrees for concurrent sessions.
 
 Both clients load one tracked skill tree:
@@ -22,23 +23,26 @@ project authority.
 
 ## Ponytail
 
-The shared guide routes coding tasks to `ponytail`. The unchanged upstream
-`ponytail-review` and `ponytail-audit` skills provide optional review and audit;
+The shared guide routes coding tasks to `ponytail`.
+`ponytail-review` and `ponytail-audit` provide optional review and audit;
 they do not add a mandatory review loop. Use `$ponytail-review` or
 `$ponytail-audit` in Codex, and `/ponytail-review` or `/ponytail-audit` in Claude
 Code. The core skill accepts lite, full, ultra, and off for the current session.
 
-These three prompts and MIT notices are vendored at commit
+These three prompts and MIT notices originate at commit
 `09c434ab73ca43761c5d8b0c5d341926c2fba710`. This follows upstream's
 [skill-only installation](https://github.com/DietrichGebert/ponytail/blob/09c434ab73ca43761c5d8b0c5d341926c2fba710/INSTALL.md#skills-cli).
 The existing shared guide supplies the load instruction. No plugin installation,
 user-level settings, lifecycle injection, usage board, or mode-state file is
-required. Project specifications, financial rules, security, accessibility, and
-explicit user requests take priority over skill advice.
+required. Local policy adaptations are recorded in
+[skill provenance](skills.md#local-audit-corrections).
+Project specifications, financial rules, security, accessibility, and explicit
+user requests take priority over skill advice.
 
-To verify a fresh checkout, run the skill verifier, confirm `.claude/skills`
-resolves inside the checkout, then ask each client to discover the three names
-and read their `SKILL.md` files. Reading a file proves loading; it does not prove
+For installation or discovery changes, run the skill verifier and confirm each
+client can discover and read the three skills. Ordinary text edits need integrity
+and link checks; they do not require another pair of client sessions. Reading a
+file proves loading; it does not prove
 better task outcomes. Keep such checks read-only and do not change user settings.
 
 ## Shared automation

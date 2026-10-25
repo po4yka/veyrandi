@@ -200,3 +200,30 @@ and two evaluations to one for a failed token page. These are command counts,
 not measured end-to-end time/cost savings. No application build or Simulator
 matrix was selected for these hook/orchestration and instruction changes.
 Passed test modules were reused across documentation edits; they were not rerun.
+
+
+## Effective instruction consolidation
+
+README, the shared guide, OpenSpec context/specs, design-scoped rules, and shared
+skills now route to docs/testing.md for test value, selected validation, reuse
+and stopping. Test-first work is selected rather than a prerequisite for every
+edit. Ponytail keeps its pinned MIT source with recorded local adaptations.
+Generated skills and Claude commands retain matching batching/authority guidance.
+No runtime hook, application code, CI workflow, permission or global setting changed.
+
+- `python3 tools/verify-skills.py`: 47 skills, licenses, resources and shared
+  discovery link passed. Claude imports AGENTS.md and reaches the same skill
+  tree; both clients use the shared subagent bodies. No fresh client sessions
+  were needed for text-only changes; runtime activation was not re-tested.
+- `mise exec -- ./tools/openspec.sh validate development-workflow --type spec --strict --no-interactive`
+  and `mise exec -- ./tools/openspec.sh validate streamline-agent-workflow --strict --no-interactive`
+  passed after correcting a duplicate-section error in the canonical update.
+- Final text/link/source review and `git diff --check` passed. A second source
+  review found stale generated reread/authorization rules; both paired copies
+  were corrected. No new tests, app build or Simulator run was selected.
+
+Read-only global review found Claude's universal compilation rule, task/check-in
+rituals and eager Python Ruff hook, plus Codex's generic focused-test prohibition.
+These user-level files remain unchanged; the Codex guide gives project rules
+precedence. The worktree was removed externally during editing; the same branch
+and edits were recovered, with a patch copy kept outside the checkout.

@@ -15,7 +15,7 @@ hooks repeat Git queries, and project guides repeat procedures and stale status.
 - Reuse stop-hook tracking results and scan Swift markers only in Swift files.
 - Shorten project guidance and correct stale architecture/CI descriptions.
 - Select targeted local checks for guidance and agent hooks; retain full CI and
-  repository checks for shared validation or build configuration changes.
+  repository checks when broad impact or build inputs require them.
 - Consolidate demonstrated duplicate tests and remove incidental source assertions.
 - Require tests and temporary checks to cover an identified gap; prefer extending
   existing tests and keep expectations independent of implementation.
@@ -36,3 +36,10 @@ None.
 
 Agent hooks, Python tooling and FX tests, shared instructions, skill inventory and lock.
 No application behavior, production dependency, CI gate, permission, or device change.
+
+## Instruction consolidation follow-up
+
+Replace remaining blanket TDD, new-test, matrix and verification-loop rules at
+their local sources. Keep docs/testing.md as the shared test and acceptance
+policy; align Ponytail and scoped skills, preserve required CI and safety gates,
+and report user-level conflicts without modifying global files.

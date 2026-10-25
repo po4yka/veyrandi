@@ -144,25 +144,32 @@ edit and a Codex `apply_patch` edit, and SHALL find the checkout root without
 
 ### Requirement: Observed test-first implementation
 
-Contributors MUST implement behavior in vertical TDD slices. Each slice SHALL
-start with a test of an authorized scenario through its public boundary. The
-test MUST fail for the expected missing behavior before minimal implementation
-makes it pass. Refactoring SHALL preserve meaningful behavior coverage and passing checks;
-redundant tests MAY be removed when their useful behavior has retained coverage.
+Contributors MUST implement authorized behavior in bounded slices and select
+coverage under docs/testing.md. Adequate existing tests SHALL be reused.
+Test-first work MAY be selected for an uncovered behavior or regression, or
+requested by the user; it SHALL NOT be a prerequisite for every edit.
+Refactoring SHALL preserve meaningful coverage and passing relevant checks.
 
 #### Scenario: Implement one scenario
 
 - **WHEN** a contributor implements an authorized scenario
-- **THEN** the contributor observes the test fail for the expected behavior
-- **AND** records the red command, test, and failure reason
-- **AND** writes minimal implementation and observes the same test pass
-- **AND** records the green command and result
+- **THEN** the contributor checks existing coverage and makes the smallest complete change
+- **AND** adds or extends a test only for a concrete behavior gap
+- **AND** runs selected checks and reports observed results and material gaps
+
+#### Scenario: Select test-first work
+
+- **WHEN** test-first work is useful for the uncovered behavior or explicitly requested
+- **THEN** the contributor observes the expected behavior failure before the fix
+- **AND** records the actual red and green results without inventing a failure cycle
 
 ### Requirement: Proportional local acceptance
 
 Contributors MUST select local checks for the changed boundary and risk. Focused
 tests SHALL be sufficient for bounded changes. Broad app changes and release
-validation SHALL use the full Simulator gate. Normal CI SHALL retain its full
+validation SHALL use the full Simulator gate. Related edits SHALL be batched;
+checks SHALL stop after the selected acceptance is satisfied, unless relevant
+inputs change, a failure remains unresolved, or a required gate demands more. Normal CI SHALL retain its full
 gate. Semantic analysis SHALL be selected when semantic rules, compiler diagnostics,
 concurrency/lifetime behavior, or module/build graph changes need compiler evidence,
 rather than for every visual or API edit.
@@ -175,7 +182,7 @@ rather than for every visual or API edit.
 
 #### Scenario: Change shared navigation or save behavior
 
-- **WHEN** a change affects shared app navigation, persistence, privacy, or the build graph
+- **WHEN** a change has broad impact across shared navigation, persistence, privacy, or the build graph
 - **THEN** local acceptance includes the full Simulator gate and the relevant build checks
 - **AND** any blocked check remains explicit in the handoff
 
@@ -202,6 +209,42 @@ rather than for every visual or API edit.
 - **AND** ordinary local builds reuse products without routine cleaning
 - **AND** fresh semantic compiler-log builds and full CI requirements remain intact
 
+### Requirement: Truthful completion evidence
+
+A completed behavior or workflow change MUST include a concise evidence report
+of the relevant checks, observed results, and material gaps. Behavior changes
+SHALL map scenarios to tests or manual checks. Evidence SHALL describe the checks actually selected; red/green records
+SHALL be required only for selected test-first work. Contributors MUST verify their
+tasks before archiving. Unrun checks MUST NOT be reported as passed.
+
+#### Scenario: Complete a setup change
+
+- **WHEN** a change modifies only documentation and development tooling
+- **THEN** evidence records the relevant checks and material gaps
+- **AND** records no artificial test-first or application validation requirement
+- **AND** does not claim unrun application or remote checks succeeded
+
+### Requirement: Native handoff separates design from acceptance
+
+A screen artifact handoff MUST identify source scenarios, native components,
+states, expected data, decisions, and evidence gaps. It SHALL select relevant
+unit, UI, e2e, and screenshot checks by risk and identify a bounded implementation slice.
+HTML evidence SHALL NOT prove native behavior. Decisions that require system
+interaction MUST use an authorized native prototype or remain explicitly unverified.
+
+#### Scenario: Hand off a bounded screen flow
+
+- **WHEN** a contributor delivers an HTML flow for later native implementation
+- **THEN** the handoff maps affected scenarios to proposed native checks and the relevant public behavior boundary
+- **AND** it distinguishes browser observations, simulated outcomes, and unrun native checks
+- **AND** an iOS design reference does not change the supported OS version
+
+#### Scenario: A decision depends on native interaction
+
+- **WHEN** the answer depends on VoiceOver, keyboard behavior, gestures, motion interruption, or real glass rendering
+- **THEN** the contributor routes the question to the native prototype workflow within authorized scope
+- **AND** browser screenshots alone do not mark that behavior accepted
+
 ## ADDED Requirements
 
 ### Requirement: Shared local Ponytail instructions
@@ -210,7 +253,9 @@ The repository SHALL provide pinned Ponytail core, review, and audit skills in
 its shared skill tree with upstream licenses and integrity hashes. Both clients
 SHALL reach the same skill contents through repository-local discovery paths.
 The shared guide SHALL route coding tasks to the core skill without duplicating
-its text. Installation SHALL NOT require user-level settings or global files.
+its text. Installation SHALL NOT require user-level settings or global files. Local
+adaptations SHALL retain upstream attribution and route test selection,
+validation and stopping to docs/testing.md instead of adding a second policy.
 
 #### Scenario: Fresh checkout skill discovery
 
