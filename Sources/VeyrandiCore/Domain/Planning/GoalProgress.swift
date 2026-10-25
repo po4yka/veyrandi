@@ -23,11 +23,11 @@ public enum GoalProgress {
         }
         let context = try context.capturing(
             [
-                PlanningEngineCapture.record(goal.id, goal.metadata),
-                PlanningEngineCapture.record(target.id, target.metadata),
+                FinancialInputCapture.record(goal.id, metadata: goal.metadata),
+                FinancialInputCapture.record(target.id, metadata: target.metadata),
             ]
-                + funding.read.records.allocations.map { PlanningEngineCapture.record($0.id, $0.metadata) }
-                + funding.read.records.uses.map { PlanningEngineCapture.record($0.id, $0.metadata) })
+                + funding.read.records.allocations.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
+                + funding.read.records.uses.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) })
         guard goal.metadata.state.hasFinancialEffect, target.metadata.state.hasFinancialEffect else {
             return try FinancialCalculationResult(
                 context: context, formula: "goal-progress-v2", value: nil,
