@@ -75,9 +75,12 @@ gitleaks scans the full Git history with the default rules and
 `.github/actionlint.yaml`.
 
 gitleaks replaces GitHub secret scanning after a commit exists. It does not block
-a push. `./tools/check.sh` scans the full local history, so run it before a
-push. It does not scan uncommitted files. The shallow Apple CI checkout scans
-only the current commit. A detected secret must be revoked; removing
+a push. Before publishing new commits, use the existing committed-history scan:
+`gitleaks git --no-banner --redact --exit-code 1 --config .gitleaks.toml .`.
+`./tools/check.sh` already includes it; reuse a passed scan while that history
+and scanner configuration remain unchanged. This does not require the other
+local CI lanes for every push. The history scan does not inspect uncommitted
+files. The shallow Apple CI checkout scans only the current commit. A detected secret must be revoked; removing
 it from the next commit does not remove it from history.
 
 No Swift, script, or Actions code scanning runs. zizmor covers workflow security.

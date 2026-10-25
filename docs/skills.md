@@ -14,6 +14,8 @@ reference file. A vendored reference is guidance, not proof of platform support.
 
 | Skill | Use | Source and license |
 | --- | --- | --- |
+| `ponytail` | Smallest complete coding change; loaded by the shared guide | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail/tree/09c434ab73ca43761c5d8b0c5d341926c2fba710), MIT |
+| `ponytail-review`, `ponytail-audit` | On-demand change review and repository audit | Same pinned upstream, MIT |
 | `swiftui-expert-skill` | State, composition, navigation, layout, rendering, performance | [AvdLee/SwiftUI-Agent-Skill 5.2.1](https://github.com/AvdLee/SwiftUI-Agent-Skill/tree/9897311e3e42cc77e87603226e74bea711092fbd/skills/swiftui-expert-skill), MIT |
 | `swift-concurrency` | Swift 6 isolation, tasks, actors, Sendable, cancellation | [AvdLee/Swift-Concurrency-Agent-Skill](https://github.com/AvdLee/Swift-Concurrency-Agent-Skill/tree/d5770817d2622e1585b1f7eaebc791a9cb0959c8/skills/swift-concurrency), MIT |
 | `swift-testing-expert` | Swift Testing, async tests, isolation, parameterized tests | [AvdLee/Swift-Testing-Agent-Skill 1.2.0](https://github.com/AvdLee/Swift-Testing-Agent-Skill/tree/798e9b1a2bcac164d4f0c781908199e754f0bab6/swift-testing-expert), MIT |
@@ -213,7 +215,7 @@ The project documents own the decisions. Use each skill for API and technique on
 | `app-intents` | The automation features, for example F-021, F-227, F-229, F-233, and F-237, own intent scope. Intents that expose financial values need an `ios-privacy` review |
 | `foundation-models` | [Foundation Models notes](ai/foundation-models.md) and F-160 own model selection. Private Cloud Compute follows F-188, and third-party models follow [BYOK providers](ai/byok-providers.md); both need F-076 consent. A local failure never moves a request off the device |
 | `widget-generator` | DESIGN.md section 16 and F-084 own widget content, hidden mode, and the Lock Screen and StandBy rules. Do not copy its App Group `UserDefaults` or network templates; shared storage needs an `ios-privacy` review |
-| `fitness-functions` | Take rules from `AGENTS.md`, [module contracts](architecture/module-contracts.md), and OpenSpec specs, not from `CLAUDE.md`, `APP.md`, or `/apple:review`. Add each test through the TDD workflow |
+| `fitness-functions` | Take rules from `AGENTS.md`, [module contracts](architecture/module-contracts.md), and OpenSpec specs, not from `CLAUDE.md`, `APP.md`, or `/apple:review`. Select meaningful architecture coverage under [test value](testing.md#test-value) |
 
 The skills also name upstream skills that are not installed, for example
 `design/animation-patterns` or `foundation/attributed-string`. Use the project
@@ -312,7 +314,7 @@ uses SwiftUI; HTML is used only when a standalone artifact is the deliverable.
 The collection needs no app dependency, global package, or plugin installation.
 Its optional public sharing tools remain uninstalled. Sharing or hosting an
 artifact needs separate authorization. The existing project rules on authority,
-privacy, SDD/TDD, and pre-release data remain in force.
+privacy, selective validation, and pre-release data remain in force.
 
 ## OpenSpec integrations
 
@@ -333,8 +335,8 @@ fails when a command changes, appears, or disappears.
 [Generator source](https://github.com/Fission-AI/OpenSpec/tree/94ca9c1eb15d1b49c06c988419b75c3d95f8b2b5).
 
 Use `./tools/openspec.sh` for every CLI example in these generated files.
-Keep TDD, authority, and pre-release rules in `AGENTS.md`,
-`openspec/config.yaml`, and `docs/development-workflow.md`. They take priority
+Keep test value and validation in `docs/testing.md`, authority in `AGENTS.md`,
+and specification mechanics in `docs/development-workflow.md`. They take priority
 over generic generated examples. Regeneration must preserve the directory link
 and existing skills; use the upgrade procedure in the development workflow.
 
@@ -432,8 +434,23 @@ the result here.
   `.local-output/` instead of `~/Desktop` and `/tmp`.
 - `fitness-functions`: rule sources are `AGENTS.md`, the module contracts, and the
   OpenSpec specs instead of `CLAUDE.md`, `APP.md`, and `/apple:review`; the
-  red/green pair goes to `evidence.md`; Phase 5 no longer commits; references to
+  detector evidence follows the test-value policy; Phase 5 no longer commits; references to
   uninstalled skills point to the project workflow, lint, and coverage files.
+
+Local policy adaptations on 2026-10-25:
+
+- `ponytail`, `ponytail-review`, and `ponytail-audit` use the project's test-value
+  and acceptance policy. New syntax or a single implementation is not evidence
+  of a test gap or an unnecessary boundary. Core and review also route to the
+  shared guide for bounded investigation and reuse. Upstream MIT notices and pins remain.
+- Native mockup, privacy, performance and fitness skills use selected checks and
+  coverage instead of blanket TDD, full matrices, or fixed critique rounds.
+  `swiftui-pro` limits Duo matrix checks to affected surfaces and relevant risks.
+- Generated OpenSpec skills and matching Claude commands refresh progress after
+  related batches or when dependencies/concurrent edits require it. Update applies
+  authorized edits without asking again for each artifact; propose preserves an
+  existing implementation request after planning. Reapply these
+  local adaptations after regeneration; retain authoritative task checks.
 
 ## Integrity and updates
 

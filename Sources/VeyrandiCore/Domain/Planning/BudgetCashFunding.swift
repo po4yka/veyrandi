@@ -108,9 +108,9 @@ extension BudgetEngine {
 
     static func captureFunding(_ input: BudgetCalculationInput) -> [CalculationInputRevision] {
         input.retained.cashFunding.values.flatMap {
-            $0.funding.read.records.targets.map { PlanningEngineCapture.record($0.id, $0.metadata) }
-                + $0.funding.read.records.allocations.map { PlanningEngineCapture.record($0.id, $0.metadata) }
-                + $0.funding.read.records.uses.map { PlanningEngineCapture.record($0.id, $0.metadata) }
+            $0.funding.read.records.targets.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
+                + $0.funding.read.records.allocations.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
+                + $0.funding.read.records.uses.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
         }
     }
 }

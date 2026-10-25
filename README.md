@@ -46,10 +46,12 @@ git lfs pull
 npm ci --ignore-scripts --no-audit --no-fund
 python3 tools/mockup_browser.py install
 ./tools/check.sh
-./tools/build.sh
-./tools/analyze.sh
 open Veyrandi.xcodeproj
 ```
+
+The setup check above is an initial full gate. For later edits, select checks
+from [the testing procedure](docs/testing.md#select-local-checks); build, test, and
+analysis commands are not a mandatory sequence.
 
 Graphics and artwork bundles use Git LFS. Install the pinned tool before cloning,
 or run the commands above after a clone made with smudging disabled. Stage intentional
@@ -81,12 +83,10 @@ Simulator work. For a physical device, set your own team in an ignored
 
 ## Development workflow
 
-Use **SDD through OpenSpec** and **TDD** for features and bug fixes. Define and
-validate the change first, then implement one scenario at a time with an observed
-failing test and minimal code that makes it pass. Refactor with green tests.
-Keep a short validation report with the change; archive only completed work.
-Simple text and link corrections need no separate OpenSpec change. Select local
-checks by the changed boundary in `docs/testing.md`; normal CI retains the full gate.
+Use [OpenSpec](docs/development-workflow.md) for changed product or workflow
+contracts. Implement the smallest complete slice, select coverage and validation
+through [docs/testing.md](docs/testing.md), and reuse results while their inputs
+remain unchanged. Archive only completed work. Normal CI retains its full gate.
 
 OpenSpec 1.14.0 is a locked development dependency. Use the local wrapper:
 
@@ -116,10 +116,10 @@ node tools/test-swift-lsp.mjs
 Restart the agent client after setup. See [Swift LSP setup](docs/swift-lsp.md)
 for tool discovery, index refresh, and limitations. The `veyrandi-automation`
 plugin adds Claude Code hooks and subagents; see
-[Claude Code automation](docs/agent-workflow.md#claude-code-automation).
+[Claude Code automation](docs/agent-workflow.md#shared-automation).
 Codex reads the same hooks, agents, command rules, and Xcode MCP bridge from
 `.codex/` in a trusted project; review the hooks once with `/hooks`. See
-[Codex automation](docs/agent-workflow.md#codex-automation).
+[Codex automation](docs/agent-workflow.md#shared-automation).
 
 ## Tests
 
@@ -144,7 +144,8 @@ mandatory service boundary tests; an omitted capability test proves no generatio
 
 Unit tests cover business models; UI, e2e and screenshot tests cover the current
 shell. Financial workflows, storage and external services need their own observed
-acceptance through OpenSpec and TDD. Tablet renders do not prove tablet interaction; native macOS and watchOS targets still need adaptation.
+acceptance. Tablet renders do not prove tablet interaction; native macOS and
+watchOS targets still need adaptation.
 
 ## Project guide
 
@@ -166,7 +167,7 @@ acceptance through OpenSpec and TDD. Tablet renders do not prove tablet interact
 - [Bounded numerical analytics](docs/numerical-analytics.md)
 - [Security and recovery](docs/architecture/security-and-recovery.md)
 
-- [SDD and TDD development procedure](docs/development-workflow.md)
+- [Development workflow](docs/development-workflow.md)
 - [Swift lint and static analysis](docs/code-quality.md)
 - [Testing strategy and commands](docs/testing.md)
 - [Testing framework research](docs/testing-research.md)

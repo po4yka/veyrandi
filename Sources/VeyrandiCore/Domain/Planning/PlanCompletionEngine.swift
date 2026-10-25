@@ -66,20 +66,21 @@ public enum PlanCompletionEngine {
         try validate(input, space: current.spaceID)
         guard input.plan.metadata.state.hasFinancialEffect else {
             return try FinancialCalculationResult(
-                context: context.capturing([PlanningEngineCapture.record(input.plan.id, input.plan.metadata)]),
+                context: context.capturing([FinancialInputCapture.record(input.plan.id, metadata: input.plan.metadata)]
+                ),
                 formula: "plan-completion-v1", value: nil, gaps: ["trashed plan"])
         }
         let context = try context.capturing(
-            [PlanningEngineCapture.record(input.plan.id, input.plan.metadata)]
-                + input.records.descendants.map { PlanningEngineCapture.record($0.id, $0.metadata) }
-                + input.records.variants.map { PlanningEngineCapture.record($0.id, $0.metadata) }
-                + input.records.costs.map { PlanningEngineCapture.record($0.id, $0.metadata) }
-                + input.records.stages.map { PlanningEngineCapture.record($0.id, $0.metadata) }
+            [FinancialInputCapture.record(input.plan.id, metadata: input.plan.metadata)]
+                + input.records.descendants.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
+                + input.records.variants.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
+                + input.records.costs.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
+                + input.records.stages.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
                 + input.records.obligations.map {
-                    PlanningEngineCapture.record($0.obligation.id, $0.obligation.metadata)
+                    FinancialInputCapture.record($0.obligation.id, metadata: $0.obligation.metadata)
                 }
-                + input.records.fulfilment.map { PlanningEngineCapture.record($0.id, $0.metadata) }
-                + input.records.milestones.map { PlanningEngineCapture.record($0.id, $0.metadata) })
+                + input.records.fulfilment.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
+                + input.records.milestones.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) })
         let counted = countedCosts(input)
         let missing = missingCosts(input, counted: counted)
         let unsettled = unsettledStages(input, counted: counted)

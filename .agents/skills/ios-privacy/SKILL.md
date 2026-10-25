@@ -5,14 +5,14 @@ description: Review data collection, storage, permissions, networking, diagnosti
 
 # Veyrandi privacy
 
-The initial shell has no data collection, tracking, network client, or protected
-resource access. Read `docs/architecture.md` for the current data and release
-boundaries. Review the actual feature and dependencies before adding declarations.
+Read `docs/architecture.md` for data and release boundaries. Inspect the actual
+feature and dependencies before adding declarations; a planning document does
+not establish current data access.
 
 For each new data flow, record the value, purpose, source, storage, retention,
 recipient, and user control. Collect the smallest data needed for the feature.
 Use synthetic data for examples and tests. Keep diagnostics free of credentials,
-raw user content, and stable identifiers. Future secrets belong in Keychain.
+raw user content, and stable identifiers. Keep secrets in Keychain.
 
 Treat derived values, trends, category labels, and feedback as possible disclosures,
 even when exact money is hidden. Inspect visible text, spoken values and hints,
@@ -42,6 +42,7 @@ need and authorization for the associated external action. MetricKit reports and
 performance signposts are diagnostics; sending a report off the device is
 collection. See [field metrics](../ios-performance/references/launch-and-field-metrics.md#field-metrics-metrickit).
 
-Run `./tools/check.sh` and the affected behavior tests. Inspect declaration values
-and the final diff. Report changed data flows and tests, and distinguish local
-checks from unverified App Store declarations or live service behavior.
+Select checks through [local acceptance](../../../docs/testing.md#select-local-checks)
+and reuse adequate coverage under [test value](../../../docs/testing.md#test-value).
+Inspect affected declaration values and the diff. Report data flows, actual
+checks, and unverified App Store declarations or live service behavior.

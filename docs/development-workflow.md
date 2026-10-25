@@ -1,9 +1,9 @@
-# Specification-driven and test-driven development
+# Development workflow
 
-Veyrandi uses **SDD through OpenSpec** to define the contract and **TDD** to
-implement observable behavior. This policy applies to features and bug fixes.
-The pre-release warning and data policy in `AGENTS.md` remain in force until the
-first confirmed App Store publication.
+OpenSpec defines product and workflow contracts. [Testing policy](testing.md)
+owns coverage, validation, result reuse, and stopping. Use the smallest complete
+implementation for the authorized scope. The pre-release data policy in
+`AGENTS.md` remains in force.
 
 ## Install and use the project tools
 
@@ -21,9 +21,9 @@ its process, and stops with installation instructions if the CLI is absent.
 These tools are not linked into the Swift application.
 
 The standard `spec-driven` schema is configured in `openspec/config.yaml`.
-Project context, artifact rules, and operation guidance add TDD and the current
-privacy and pre-release constraints. Generated OpenSpec skills remain upstream
-output; project policy stays in the config, agent guide, and this document.
+Project context and artifact rules route implementation and validation to the
+shared project policy. Generated OpenSpec skills retain upstream provenance and the recorded local
+adaptations in docs/skills.md; project policy stays in its owning documents.
 
 ## 1. Define the change
 
@@ -65,31 +65,20 @@ For the native implementation, follow
 Pass strict validation before implementing behavior. OpenSpec checks structure;
 it does not establish scope approval or prove behavior.
 
-## 2. Implement one vertical TDD slice
+## 2. Implement a bounded slice
 
-1. Select one authorized scenario and its public test boundary from the design.
-2. Write one behavior test. Use Swift Testing for portable Swift behavior and
-   XCTest UI automation for application interaction. Use synthetic financial data.
-3. Run the test and observe **red** for the expected missing or incorrect
-   behavior. A compiler error, missing tool, or broken fixture is not that evidence.
-4. Record the test name, exact command, expected failure, and observed result in
-   `evidence.md`. Keep large logs and screenshots in `.local-output/`.
-5. Write the smallest implementation that passes the same test. Run it and
-   record **green**. Do not weaken assertions, skip tests, or hide failures.
-6. Review and refactor with green tests; rerun affected checks. Select the next
-   scenario only after this slice is complete.
+Select the authorized behavior and inspect its callers and existing coverage.
+Apply [test value](testing.md#test-value), make the smallest complete change,
+and batch related edits before [selected checks](testing.md#select-local-checks).
+Preserve meaningful assertions and failure handling; fix failures at their cause.
 
-Test behavior through public interfaces. Derive expected values from the spec
-or an independent worked example. Cover failure paths and numeric boundaries
-when relevant. Do not test private methods or mock internal collaborators only
-to match the implementation. Do not write all tests, then all implementation.
+When test-first work is selected, observe the expected behavior failure, make
+the smallest fix, and observe the same test pass. Record those actual results;
+a compiler error or broken fixture is not a behavior failure. Other work does
+not need an artificial red/green cycle or a TDD applicability statement.
 
-Use `docs/testing.md` to select local checks. A focused lane can complete a
-bounded change; broad app changes and normal CI use the full Simulator gate.
-Run `./tools/analyze.sh` for compiler, concurrency, API, module, or graph changes.
-Read `docs/code-quality.md` for analyzer scope and local exceptions.
-For screen changes, compare existing references when they are affected.
-Initial baseline recording is setup evidence, not a behavior red/green cycle.
+For screen changes, inspect affected behavior and existing references. HTML and
+snapshot recording do not establish native behavior or a comparison pass.
 
 ## 3. Verify and archive
 
@@ -99,8 +88,10 @@ scenarios can share one result. Keep logs in `.local-output/`. Mark
 tasks complete only after their stated checks pass. Review the diff for scope,
 privacy, incorrect data handling, and the current pre-release policy.
 
+Reuse valid local results. When ready to archive, validate any changed specs,
+archive the completed change, and check the resulting specs:
+
 ```sh
-./tools/check.sh
 ./tools/openspec.sh validate <change-name> --strict --no-interactive
 ./tools/openspec.sh archive <change-name> --yes
 npm run spec:check
@@ -122,11 +113,9 @@ If no spec-level contract changes in such a change, mark its
 `.openspec.yaml` with `skip_specs: true`, as supported by the installed CLI;
 do not invent product requirements merely to satisfy validation.
 
-For a pure refactor, preserve existing scenario tests and run the affected gates.
-For documentation or dependency-only work, record why production TDD is not
-applicable. If tooling behavior changes, add regression tests at the existing
-public tool boundary and observe the relevant failure before the fix.
-Never claim a red/green cycle that did not run.
+For refactors, tooling, documentation and dependency edits, select checks by
+the affected boundary under docs/testing.md. Keep actual results and material
+gaps; do not add tests or evidence files solely to satisfy a generic template.
 
 ## CI and limitations
 
@@ -135,9 +124,8 @@ CI installs the pinned runtime through mise and npm dependencies through
 and archived-task checks, tooling regression tests, and the existing Swift gates.
 An invalid spec or incomplete archived task fails the gate.
 
-Automation cannot prove that tests were written first. Review recorded evidence
-and scenario coverage. A remote CI pass, signed device build, or App Store
-publication must be reported only after it is observed.
+Review recorded evidence and scenario coverage. Report a remote CI pass, signed
+device build, or App Store publication only after it is observed.
 
 ## Sources and upgrades
 

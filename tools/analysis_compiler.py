@@ -3,9 +3,9 @@ import pathlib
 import shlex
 
 
-def expand(arguments, root, active=()):
+def expand(arguments, root):
     result = []
-    pending = [(argument, active) for argument in reversed(arguments)]
+    pending = [(argument, ()) for argument in reversed(arguments)]
     while pending:
         argument, ancestry = pending.pop()
         if argument == '-Xlinker':

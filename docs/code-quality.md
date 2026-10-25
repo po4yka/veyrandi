@@ -1,11 +1,11 @@
 # Swift code quality
 
-Run `./tools/lint.sh` for fast read-only checks. `./tools/check.sh` includes this
-command, tooling regressions, spec/integrity checks and host Swift tests with
-warnings as errors. Run `./tools/analyze.sh` for compiler, concurrency, API,
-module, or build graph changes. Small visual edits can use lint, the app build,
-and focused inspection. Normal CI runs both gates. These tools do not record
-images or execute UI tests.
+Select local checks through [the testing procedure](testing.md#select-local-checks).
+`./tools/lint.sh` checks all Swift sources without compiling; bounded edits can
+lint/format the affected files. `./tools/check.sh` includes lint, tooling and
+integrity checks, and host package tests with warnings as errors. Select semantic
+analysis when its compiler evidence is needed. Normal CI retains both gates.
+These commands do not record images or execute UI tests.
 
 ## Tools and scope
 
@@ -126,7 +126,9 @@ and untracked files. A change to a `.swiftlint.yml` file,
 `Package.resolved` file, an `.xcconfig` file, a file in `Veyrandi.xcodeproj/`,
 `.mise.toml`, `.github/workflows/ci.yml`, or an analysis tool selects all files.
 This scope cannot find an import that becomes unused in an unchanged file;
-the full analysis finds it. Use the full analysis for local acceptance.
+the full analysis finds it. For bounded local analysis, use this scope when the
+changed inputs permit it. Shared inputs select all files automatically; broad
+acceptance and the full CI runs retain full analysis.
 
 In CI, a pull request analyzes the files changed since the base branch tip, and
 a push to `main` the files changed since the previous `main` tip. A push without

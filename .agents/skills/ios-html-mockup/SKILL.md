@@ -113,12 +113,13 @@ Report a conflict when a lower source would change a higher decision.
    - Check for unintended horizontal overflow at the smallest layout in scope.
    - Run sections A to C and the quick tests of the [taste review](references/taste-review.md)
      on the changed screens. Record the findings, or "No findings", with the handoff evidence.
-   - For a new screen or flow, an Overhaul, or a change to a root screen, run the
-     [independent critique](references/critique.md): one critic agent, at least two rounds, and
-     its stop rule. Record the scores with the handoff evidence.
+   - Use [independent critique](references/critique.md) when requested or a material visual
+     question remains. Stop when scoped acceptance is met; repeat only for unresolved findings
+     or relevant edits. Record actual findings with the handoff evidence.
 7. Deliver the companion [native handoff](references/native-handoff.md): connect sources,
    states, expected data, components, decisions, and browser evidence to the selected native
-   checks and the first proposed TDD slice. Name unrun checks. A mockup does not prove native
+   behavior checks and existing coverage using [test value](../../../docs/testing.md#test-value).
+   Name coverage gaps and unrun checks. A mockup does not prove native
    behavior, real Liquid Glass rendering, VoiceOver output, or performance. Route decisions
    that require those behaviors to the existing native prototype skill within authorized scope.
    Native work reads the handoff through
