@@ -1,0 +1,34 @@
+# Design
+
+## Context
+
+Reference: docs/design/mockups/root-screens.html and root-screens.handoff.md at c235fb2c; DESIGN.md sections 3, 6, 11 and 12 decide. NativeLedgerSession and NativeCorrectionSubmission already retain exact commands and recover unknown outcomes. LedgerCatalog currently retains only categories and counterparties.
+
+## Goals / Non-Goals
+
+Deliver runnable local catalog and Settings routes. Capture, bulk historical reclassification, shared transport, provider settings and Help content remain separate features; do not add placeholders for them.
+
+## Decisions
+
+- Extend the existing typed catalog and individual ledger operations, using existing entity references and revision checks. Do not create a parallel settings database for ledger-owned entities.
+- Use the public Application preparation boundary, LedgerBook.applying and SwiftDataLedgerRepository commit/read for behavioral TDD. Use installed XCTest routes for native reachability and restart. These are the repository's specified public seams.
+- Use NativeCorrectionSubmission for immutable reviews, retry and guarded abandonment. Main-actor UI owns raw input; accepted projections read the ledger.
+- Category order is the persisted ordered category array of the space. An explicit reorder command requires every current category exactly once and advances their revisions atomically. Settings and entry consume the same array.
+- Hide saved names, rule text and template values in hidden mode; ask to show details before editing. Do not log private inputs.
+- Use the existing exact locale-aware entry parser and current-format wire types. Change schemas directly, with fresh isolated test stores and no data deletion.
+- Store rule entities in the ledger catalog and typed tag links in event content. Rules use category, account unit, tag and exclusion actions. An account unit selects both account and currency. A different currency clears raw monetary inputs instead of reinterpreting them or inventing a conversion. Payee text means the current payee name, with case/accent-insensitive containment. Destination-space actions need a separate authority contract and are outside this local slice. Do not expose a nonworking action.
+- Extend EntryTemplate with an explicit currency, including for a blank optional amount. Reuse AddSheet for template use, as record correction already does; the selected template opens its own unsaved entry session above Settings. Keep original template context inspectable when an explicit account preference requires a different currency. A raw draft's input currency follows deliberate account changes, with incompatible money/conversion fields cleared.
+- Split entry preference mutations by ownership: person-wide mode and current-space account. Retain revision checks and unrelated fields. Existing combined editing is replaced; no compatibility control remains in the root Settings form. Update the owning settings-field documentation with the implementation.
+
+## Native deviations from mockup
+
+| Mockup | Native | Reason |
+| --- | --- | --- |
+| CSS rows, menus and sheets | List, Form, NavigationLink and native sheet | Native layout, keyboard and accessibility |
+| In-memory session catalog | Reviewed durable ledger commands | Real replay, failure and restart |
+| Scope headings with space name | Native section headings and current space identity | Scope remains visible |
+| Review controls | Isolated test inputs only | No test controls in product |
+
+## Risks / Trade-offs
+
+Catalog format changes invalidate unreleased archives; no compatibility is authorized. Concurrent unrelated edits stay untouched. Full Simulator and compiler gates can be long; preserve their actual outcomes separately from focused red/green runs.

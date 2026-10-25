@@ -153,9 +153,25 @@ function loadMockup(path) {
     history: { replaceState(_state, _title, url) { location.hash = url; } },
     console, setTimeout, clearTimeout, requestAnimationFrame: callback => callback(),
   });
-  const run = expression => vm.runInContext(expression, context, { timeout: 3000 });
+  const evaluate = (expression, phase) => {
+    const started = process.hrtime.bigint(), cpuStarted = process.cpuUsage();
+    try {
+      return vm.runInContext(expression, context, { timeout: 3000 });
+    } catch (error) {
+      if (error?.code === 'ERR_SCRIPT_EXECUTION_TIMEOUT') {
+        try {
+          const cpu = process.cpuUsage(cpuStarted);
+          process.stderr.write('mockup-vm-timeout ' + JSON.stringify({ phase,
+            wall_ms: Number(process.hrtime.bigint() - started) / 1e6,
+            cpu_user_us: cpu.user, cpu_system_us: cpu.system }) + '\n');
+        } catch { /* Diagnostic output must not replace the original VM error. */ }
+      }
+      throw error;
+    }
+  };
+  const run = expression => evaluate(expression, 'run');
   const startup = script.lastIndexOf('\nreadHash();');
-  run(startup < 0 ? script : script.slice(0, startup));
+  evaluate(startup < 0 ? script : script.slice(0, startup), 'init');
   const nodes = new Proxy({}, { get: (_target, id) => document.getElementById(id) });
   return { run, document, nodes, location, source };
 }

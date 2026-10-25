@@ -16,6 +16,10 @@ public struct NativeEntryDraft: Hashable, Sendable {
     public var source: ScopedReference<AccountUnit>?
     public var destination: ScopedReference<AccountUnit>?
     public var category: ScopedReference<VeyrandiCore.Category>?
+    public var counterparty: ScopedReference<Counterparty>?
+    public var tags: Set<ScopedReference<Tag>> = []
+    public var excludedFromReports = false
+    public var ruleChoiceConfirmed = false
     public var date: FinancialDate
     public var note: String
     public var overviewTripID: UUID?
@@ -46,6 +50,7 @@ public struct NativeEntryDraft: Hashable, Sendable {
         feeText = ""
         rateText = ""
         note = ""
+        counterparty = nil
         operationID = UUID()
         eventID = .init()
         componentID = .init()
@@ -67,11 +72,15 @@ public struct NativeEntryDraft: Hashable, Sendable {
         sourceMovementID: EntityID<AccountMovement>,
         destinationMovementID: EntityID<AccountMovement>, feeMovementID: EntityID<AccountMovement>,
         originalUnits: [AccountUnit] = [], template: LedgerEvent? = nil, original: LedgerEvent? = nil,
-        prepared: NativeEntryPrepared? = nil, overviewTripID: UUID? = nil
+        prepared: NativeEntryPrepared? = nil, overviewTripID: UUID? = nil,
+        counterparty: ScopedReference<Counterparty>? = nil, tags: Set<ScopedReference<Tag>> = [],
+        excludedFromReports: Bool = false, ruleChoiceConfirmed: Bool = false
     ) throws {
         try source?.require(spaceID: spaceID)
         try destination?.require(spaceID: spaceID)
         try category?.require(spaceID: spaceID)
+        try counterparty?.require(spaceID: spaceID)
+        for tag in tags { try tag.require(spaceID: spaceID) }
         try original?.metadata.require(spaceID: spaceID)
         try template?.metadata.require(spaceID: spaceID)
         for unit in originalUnits { try unit.metadata.require(spaceID: spaceID) }
@@ -88,6 +97,10 @@ public struct NativeEntryDraft: Hashable, Sendable {
         self.source = source
         self.destination = destination
         self.category = category
+        self.counterparty = counterparty
+        self.tags = tags
+        self.excludedFromReports = excludedFromReports
+        self.ruleChoiceConfirmed = ruleChoiceConfirmed
         self.date = date
         self.note = note
         self.overviewTripID = overviewTripID

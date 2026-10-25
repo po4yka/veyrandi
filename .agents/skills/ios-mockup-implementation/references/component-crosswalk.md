@@ -26,6 +26,11 @@ When a change adds a reusable native view for a mockup element, add a row in the
 | Add chooser and entry flow | `AddSheet` | `Sources/VeyrandiUI/Sheets/AddSheet.swift` | Native entry methods, recent records, retained drafts, editable form and saved confirmation. |
 | Add and transaction Edit presentation | `NativeAddSheetPresentation` | `Sources/VeyrandiUI/Sheets/NativeAddSheetPresentation.swift` | One native page-sheet owner; ordinary chooser starts at medium, forms use large, and unsaved forms prevent interactive dismissal. |
 | Settings by scope | `SettingsSheet` | `Sources/VeyrandiUI/Sheets/SettingsSheet.swift` | Only the Hide amounts row works now. |
+| Categories and tags, create/edit/archive and reorder | `NativeCatalogList` | `Sources/VeyrandiUI/Catalog/NativeCatalogList.swift` | Durable scoped catalog with reviewed commands; category order is shared with entry. |
+| Payees and ranked rules | `NativePayeeRuleList` | `Sources/VeyrandiUI/Catalog/NativePayeeRuleList.swift` | Scoped payee and rule lists; reviewed creation, correction, archive and restore. |
+| Rule conditions and actions | `NativeRuleEditor` | `Sources/VeyrandiUI/Catalog/NativeRuleEditor.swift` | Retains each condition and previews the exact command before Save. |
+| Rule suggestions in manual entry | `NativeEntryCatalogFields` | `Sources/VeyrandiUI/Entry/NativeEntryCatalogFields.swift` | Explicit rule or manual choice; accepted history stays unchanged. |
+| Tag choices in entry and rule forms | `NativeCatalogTagSelection` | `Sources/VeyrandiUI/Catalog/NativeCatalogTagSelection.swift` | Reuses scoped tag identities and retains selected archived values for correction. |
 | Hidden amounts (`••••`) | `amountsHidden` | `Sources/VeyrandiUI/Privacy/AmountsHidden.swift` | The environment value; spoken text is hidden too. |
 | App cover when the scene is not active | `PrivacyCover` | `Sources/VeyrandiUI/Privacy/PrivacyCover.swift` | App name only (DESIGN.md section 12). |
 | Root with no data | `RootEmptyState` | `Sources/VeyrandiUI/Destinations/RootEmptyState.swift` | |

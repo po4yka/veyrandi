@@ -12,3 +12,10 @@
 - [x] 2.1 Observe the public owned_command narrow-query regression red on the whole-machine query while preserving the actual Main full-check timeout evidence.
 - [x] 2.2 Apply exact modern group selection and reject wrong-PGID metadata after strict validation; pass both complete CI-helper/test-lane Python modules with command exits and unrelated process isolation retained.
 - [x] 2.3 Run the full repository check on the selected final source after capacity is available; keep native qualification pending until its own exact gates pass.
+
+
+## 3. Register after a direct child has exited
+
+- [x] 3.1 Retain the real own-process zombie/ESRCH and public owned_command zero/nonzero RED; strictly validate the bounded direct-child proof before behavior edits.
+- [x] 3.2 Review the minimal candidate and qualify the public fast-child zero/nonzero, lingering-descendant and fail-closed event/metadata regression boundaries without early reap or foreign signals.
+- [ ] 3.3 Apply the reviewed source, pass complete CI-helper/test-lane modules and current repository checks; requalify the affected native signature/build path separately.

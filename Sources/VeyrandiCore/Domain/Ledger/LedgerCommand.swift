@@ -6,6 +6,9 @@ public enum LedgerCommandOperation: Hashable, Sendable {
     case opening(AccountOpening)
     case event(LedgerEvent)
     case category(Category)
+    case tag(Tag)
+    case rule(ClassificationRule)
+    case reorderCategories([EntityID<Category>])
     case counterparty(Counterparty)
     case budget(BudgetPlan)
     case reviewedSubscription(ReviewedSubscriptionOwner)
@@ -29,6 +32,8 @@ public enum LedgerCommandOperation: Hashable, Sendable {
         case .opening(let value): .opening(.init(spaceID: value.metadata.spaceID, id: value.id))
         case .event(let value): .event(.init(spaceID: value.metadata.spaceID, id: value.id))
         case .category(let value): .category(.init(spaceID: value.metadata.spaceID, id: value.id))
+        case .tag(let value): .tag(.init(spaceID: value.metadata.spaceID, id: value.id))
+        case .rule(let value): .rule(.init(spaceID: value.metadata.spaceID, id: value.id))
         case .counterparty(let value): .counterparty(.init(spaceID: value.metadata.spaceID, id: value.id))
         case .reviewedSubscription(let value):
             .subscription(.init(spaceID: value.basis.spaceID, id: value.plan.subscription.id))
@@ -48,7 +53,7 @@ public enum LedgerCommandOperation: Hashable, Sendable {
             .fundingAllocation(.init(spaceID: value.basis.spaceID, id: value.allocation.id))
         case .reviewedFundingUse(let value):
             .fundingUse(.init(spaceID: value.basis.spaceID, id: value.use.id))
-        case .trashEvents, .restore: nil
+        case .trashEvents, .restore, .reorderCategories: nil
         }
     }
 }
@@ -130,9 +135,16 @@ public struct LedgerExecutionState: Hashable, Sendable {
 public struct LedgerCatalog: Hashable, Sendable {
     public let categories: [Category]
     public let counterparties: [Counterparty]
+    public let tags: [Tag]
+    public let rules: [ClassificationRule]
 
-    public init(categories: [Category] = [], counterparties: [Counterparty] = []) {
+    public init(
+        categories: [Category] = [], counterparties: [Counterparty] = [], tags: [Tag] = [],
+        rules: [ClassificationRule] = []
+    ) {
         self.categories = categories
         self.counterparties = counterparties
+        self.tags = tags
+        self.rules = rules
     }
 }
