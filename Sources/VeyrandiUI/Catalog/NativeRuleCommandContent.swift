@@ -13,6 +13,7 @@
                 VStack(alignment: .leading, spacing: 12) {
                     VStack(alignment: .leading) {
                         Text.shell("When all conditions match").font(.headline)
+                            .accessibilityIdentifier("native.rules.review.conditions")
                         ForEach(Array(value.conditions.enumerated()), id: \.offset) { _, condition in
                             NativeRuleConditionContent(condition: condition)
                         }
@@ -86,6 +87,8 @@
                                     for: reference, in: book, hidden: false, locale: locale))
                                     ?? Localizer(locale: locale)("Unavailable")
                             ).foregroundStyle(.primary)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .accessibilityIdentifier("native.rules.review.accountName")
                         } else {
                             Text.shell("Unavailable")
                         }

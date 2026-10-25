@@ -135,3 +135,29 @@ extension NativeTemplateRepositoryTests {
         #expect(read.ledger.events.isEmpty)
     }
 }
+
+extension NativeTemplateRepositoryTests {
+    @Test func invalidNativePurposeAndCategoryFailBeforeAnyLedgerChange() throws {
+        let fixture = try NativeLedgerFixture()
+        let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)
+        let category = try VeyrandiCore.Category(metadata: metadata, name: "Expenses", applicability: .expense)
+        let book = try LedgerBook(spaceID: fixture.space, catalog: .init(categories: [category]))
+        let read = try fixture.read(book)
+        let transfer = try EntryTemplate(
+            metadata: metadata, name: "Unsupported transfer", currency: .eur,
+            candidate: .init(purpose: .transferPrincipal))
+        #expect(throws: DomainValidationError.invalidValue("template fields")) {
+            try NativeTemplatePreparation.prepare(
+                transfer, read: read, deviceID: fixture.device, at: fixture.instant, operationID: UUID())
+        }
+        let income = try EntryTemplate(
+            metadata: metadata, name: "Income with expense category", currency: .eur,
+            candidate: .init(purpose: .income, category: .init(spaceID: fixture.space, id: category.id)))
+        #expect(throws: DomainValidationError.invalidValue("template category applicability")) {
+            try NativeTemplatePreparation.prepare(
+                income, read: read, deviceID: fixture.device, at: fixture.instant, operationID: UUID())
+        }
+        #expect(read.ledger == book)
+        #expect(book.catalog.templates.isEmpty && book.events.isEmpty)
+    }
+}

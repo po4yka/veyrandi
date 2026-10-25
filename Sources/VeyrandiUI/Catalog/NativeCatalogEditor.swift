@@ -24,44 +24,25 @@
 
         var body: some View {
             NavigationStack {
-                Form {
-                    if submission?.saved == true {
-                        Text.shell("Saved").accessibilityIdentifier("native.catalog.saved")
-                        Button {
-                            dismiss()
-                        } label: {
-                            Text.shell("Done")
+                ScrollViewReader { proxy in
+                    Form { formContent }
+                        .safeAreaInset(edge: .bottom) { reviewFooter }
+                        .onChange(of: focused) { _, field in
+                            if field == .amount { proxy.scrollTo(NativeCatalogInputField.amount, anchor: .center) }
                         }
-                        .accessibilityIdentifier("native.catalog.done")
-                    } else if hidden {
-                        Text.shell("Show details to edit this item.")
-                        Button {
-                            shell.setAmountsHidden(false)
-                        } label: {
-                            Text.shell("Show amounts")
+                        .onGeometryChange(for: CGRect.self) { geometry in
+                            let insets = geometry.safeAreaInsets, size = geometry.size
+                            return CGRect(
+                                x: insets.leading, y: insets.top,
+                                width: max(0, size.width - insets.leading - insets.trailing),
+                                height: max(0, size.height - insets.top - insets.bottom))
+                        } action: { _ in
+                            if focused == .amount { proxy.scrollTo(NativeCatalogInputField.amount, anchor: .center) }
                         }
-                    } else if let review = submission?.pending {
-                        NativeReviewedCommandContent(review: review)
-                        NativeCatalogReviewActions(
-                            submission: submission,
-                            onEdit: {
-                                operationID = UUID(); source = ledger.financialRead
-                            })
-                    } else {
-                        fields
-                        if source == nil { NativeCatalogSourceRecovery(source: $source) }
-                    }
-                    if invalid || submission?.failure != nil {
-                        Text.shell(
-                            "Changes were not saved. Check the fields and current source. Your input is kept."
-                        )
-                        .accessibilityIdentifier("native.catalog.failure")
-                    }
+                        .navigationTitle(Text.shell(route.title))
+                        .toolbarTitleDisplayMode(.inline)
+                        .toolbar { controls }
                 }
-                .safeAreaInset(edge: .bottom) { reviewFooter }
-                .navigationTitle(Text.shell(route.title))
-                .toolbarTitleDisplayMode(.inline)
-                .toolbar { controls }
             }
             .interactiveDismissDisabled(submission?.saved != true)
             .confirmationDialog(Text.shell("Discard these changes?"), isPresented: $discard) {
@@ -80,6 +61,41 @@
                 if submission == nil { submission = .init(ledger: ledger); source = ledger.financialRead }
             }
             .onChange(of: hidden) { focused = nil }
+        }
+
+        @ViewBuilder private var formContent: some View {
+            if submission?.saved == true {
+                Text.shell("Saved").accessibilityIdentifier("native.catalog.saved")
+                Button {
+                    dismiss()
+                } label: {
+                    Text.shell("Done")
+                }
+                .accessibilityIdentifier("native.catalog.done")
+            } else if hidden {
+                Text.shell("Show details to edit this item.")
+                Button {
+                    shell.setAmountsHidden(false)
+                } label: {
+                    Text.shell("Show amounts")
+                }
+            } else if let review = submission?.pending {
+                NativeReviewedCommandContent(review: review)
+                NativeCatalogReviewActions(
+                    submission: submission,
+                    onEdit: {
+                        operationID = UUID(); source = ledger.financialRead
+                    })
+            } else {
+                fields
+                if source == nil { NativeCatalogSourceRecovery(source: $source) }
+            }
+            if invalid || submission?.failure != nil {
+                Text.shell(
+                    "Changes were not saved. Check the fields and current source. Your input is kept."
+                )
+                .accessibilityIdentifier("native.catalog.failure")
+            }
         }
 
         private var fields: some View {
@@ -140,7 +156,7 @@
             Button {
                 Task { await prepare() }
             } label: {
-                Text.shell("Review changes").frame(maxWidth: .infinity, minHeight: 44)
+                Text.shell("Review").frame(maxWidth: .infinity, minHeight: 44)
             }
             .buttonStyle(.actionCapsule)
             .disabled(

@@ -82,7 +82,7 @@ final class NativeCatalogLifecycleTests: XCTestCase {
     }
 
     private func saveEditor(_ app: XCUIApplication) async {
-        finishCoreInput(in: app)
+        await finishCoreInput(in: app)
         let review = app.buttons["native.catalog.review"]
         let ready = await waitForNativeAction(review, in: app)
         XCTAssertTrue(ready); guard ready else { return }

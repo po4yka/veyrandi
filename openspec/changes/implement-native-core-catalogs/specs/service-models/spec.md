@@ -16,6 +16,10 @@ The app SHALL let the person create, edit, archive and restore categories and ta
 - **WHEN** saving fails or the accepted source changes after review
 - **THEN** no partial catalog or financial change is accepted and the reviewed operation remains recoverable
 
+#### Scenario: Consecutive catalog input completion
+- **WHEN** a person saves a category, opens a tag editor and selects Done after typing its name
+- **THEN** Done ends the active editor input without saving, and Review remains available
+
 ### Requirement: Native payees and classification rules
 The app SHALL manage scoped payees and ranked rules. Only active rules SHALL affect new draft suggestions. Lower rank SHALL win; equal-rank contradictory categories SHALL require a person choice. Rules SHALL NOT change accepted history without a separate explicit command.
 
@@ -25,6 +29,11 @@ Native rule conditions SHALL use account, currency, payee, purpose and payee-tex
 - **WHEN** a person prepares a rule for expense, income or transfer principal
 - **THEN** the matching new manual draft can receive its suggested action
 - **AND** a purpose that the manual entry cannot match is not offered or accepted by native rule preparation
+
+#### Scenario: Complete account in native review
+- **WHEN** a person reviews a rule at an accessibility text size
+- **THEN** the review shows the full selected account name and currency without an ellipsis
+- **AND** no rule or financial record is saved before explicit Save
 
 #### Scenario: Account action and currency
 - **WHEN** a person accepts a rule that selects another currency
@@ -60,7 +69,7 @@ A native template SHALL retain expense or income type, currency, optional accoun
 
 #### Scenario: Focused template input
 - **WHEN** a person edits template text with the keyboard open
-- **THEN** the form keeps the input area available and presents Review after input ends
+- **THEN** the form keeps the complete active raw input above the keyboard and its Done action and presents Review after input ends
 - **AND** Done retains the raw input without saving a template or a financial record
 
 #### Scenario: Preference read failure before template use

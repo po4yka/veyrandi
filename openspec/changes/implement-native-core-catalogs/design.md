@@ -25,6 +25,9 @@ Deliver runnable local catalog and Settings routes. Capture, bulk historical rec
 | Mockup | Native | Reason |
 | --- | --- | --- |
 | CSS rows, menus and sheets | List, Form, NavigationLink and native sheet | Native layout, keyboard and accessibility |
+| Single-line selected account value | Menu with a native Picker and a wrapping account label | Keep the full selected name and currency readable at accessibility sizes. |
+| Amount and toolbar ink | A native amount section with a stable scroll anchor; the existing palette symbol renderer shared by Add and the method chooser | Keep active input above the keyboard and preserve measured ink in native toolbar chrome. |
+| Rule review account value | A native labeled row with an unconstrained text height | The full conditions/actions context compresses the value to an ellipsis without this height. |
 | In-memory session catalog | Reviewed durable ledger commands | Real replay, failure and restart |
 | Scope headings with space name | Native section headings and current space identity | Scope remains visible |
 | Review controls | Isolated test inputs only | No test controls in product |

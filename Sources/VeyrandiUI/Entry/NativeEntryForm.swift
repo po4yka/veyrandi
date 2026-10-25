@@ -282,20 +282,13 @@
             _ title: LocalizedStringKey, selection: WritableKeyPath<NativeEntryDraft, ScopedReference<AccountUnit>?>,
             identifier: String
         ) -> some View {
-            Picker(selection: binding(selection, fallback: nil)) {
-                Text.shell("Choose account").tag(Optional<ScopedReference<AccountUnit>>.none)
-                if let selected = entry.draft?[keyPath: selection], !units.contains(where: { $0.id == selected.id }) {
-                    Text.shell("Unavailable account").tag(Optional(selected)).disabled(true)
-                }
-                ForEach(units, id: \.id) { unit in
-                    Text(verbatim: accountUnitLabel(unit))
-                        .tag(Optional(ScopedReference<AccountUnit>(spaceID: entry.ledger.spaceID, id: unit.id)))
-                }
-            } label: {
-                Text.shell(title)
-            }
+            NativeAccountUnitPicker(
+                title: title, placeholder: "Choose account", selection: binding(selection, fallback: nil),
+                units: units, unitLabel: accountUnitLabel
+            )
             .accessibilityIdentifier(identifier)
         }
+
         private func accountUnitLabel(_ unit: AccountUnit) -> String {
             guard let book = entry.ledger.book else { return Localizer(locale: locale)("Unavailable") }
             return

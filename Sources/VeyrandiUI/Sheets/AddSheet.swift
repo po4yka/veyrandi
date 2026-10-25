@@ -11,6 +11,9 @@
         init(initial: InitialSource? = nil) { self.initial = initial }
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
+        @Environment(\.nativePalette) private var palette
+        @Environment(\.colorScheme) private var colorScheme
+        @Environment(\.displayScale) private var displayScale
         @Environment(\.locale) private var locale
         @Environment(\.dismiss) private var dismiss
         @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -157,7 +160,9 @@
                         Label {
                             Text.shell("Choose method")
                         } icon: {
-                            Image(systemName: "square.grid.2x2")
+                            NativeToolbarInkSymbol.image(
+                                systemName: "square.grid.2x2", palette: palette,
+                                colorScheme: colorScheme, displayScale: displayScale)
                         }
                     }
                     .disabled(entry.busy)

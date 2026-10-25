@@ -35,25 +35,46 @@ extension XCTestCase {
         await saveCoreCatalogEditor(app, rule: false)
     }
 
-    func finishCoreInput(in app: XCUIApplication) {
+    func finishCoreInput(in app: XCUIApplication) async {
         let keyboard = app.keyboards.firstMatch
         guard keyboard.exists else { return }
-        let done = app.toolbars.buttons.matching(NSPredicate(format: "label IN %@", ["Done", "Готово"]))
-            .firstMatch
-        XCTAssertTrue(done.exists && done.isHittable)
-        guard done.exists && done.isHittable else { return }
+        let done = app.toolbars.buttons.matching(
+            NSPredicate(format: "label IN %@", ["Done", "Готово"])
+        ).firstMatch
+        let ready = await waitForNativeAction(done, in: app)
+        XCTAssertTrue(ready)
+        guard ready else { return }
+        captureCore(app, "Before catalog input Done")
         done.tap()
-        XCTAssertTrue(keyboard.waitForNonExistence(timeout: shellTimeout))
+        let ended = keyboard.waitForNonExistence(timeout: shellTimeout)
+        if !ended { captureCore(app, "Input remains after Done") }
+        XCTAssertTrue(ended)
     }
 
     func saveCoreCatalogEditor(
-        _ app: XCUIApplication, rule: Bool, captureName: String = "EN", reviewCapture: String? = nil
+        _ app: XCUIApplication, rule: Bool, captureName: String = "EN", reviewCapture: String? = nil,
+        expectedAccountWords: [String] = []
     ) async {
-        finishCoreInput(in: app)
+        await finishCoreInput(in: app)
         let review = app.buttons[rule ? "native.rules.review" : "native.catalog.review"]
         let ready = await waitForNativeAction(review, in: app)
         XCTAssertTrue(ready); guard ready else { return }
         review.tap()
+        XCTAssertTrue(review.waitForNonExistence(timeout: shellTimeout))
+        if rule {
+            let conditions = app.staticTexts["native.rules.review.conditions"]
+            showCoreControl(conditions, in: app, searchUpward: true)
+            captureCore(app, "Rule review conditions \(captureName)")
+        }
+        if !expectedAccountWords.isEmpty {
+            let value = app.staticTexts["native.rules.review.accountName"]
+            showCoreControl(value, in: app, completeFrame: true)
+            captureCore(app, "Rule full account in complete review \(captureName)")
+            do {
+                let image = try XCTUnwrap(value.screenshot().image.cgImage)
+                for word in expectedAccountWords { _ = try NativeExactValuePixels.exactValue(word, in: image) }
+            } catch { XCTFail("The complete reviewed account must remain readable: \(error)") }
+        }
         let save = app.buttons["native.catalog.save"]
         showCoreControl(save, in: app)
         XCTAssertTrue(save.waitForExistence(timeout: shellTimeout))
@@ -67,20 +88,23 @@ extension XCTestCase {
         showCoreControl(done, in: app); done.tap()
     }
 
-    func showCoreControl(_ element: XCUIElement, in app: XCUIApplication, searchUpward: Bool = false) {
+    func showCoreControl(
+        _ element: XCUIElement, in app: XCUIApplication, searchUpward: Bool = false, completeFrame: Bool = false
+    ) {
         for _ in 0..<12 {
             let viewport = coreControlViewport(in: app, for: element)
             let frame = element.exists ? element.frame : .zero
             let rendered = !frame.isEmpty && frame.minY.isFinite && frame.maxY.isFinite
-            if rendered && element.isHittable && viewport.contains(coreActivationFrame(element)) {
+            let activation = completeFrame ? frame : (rendered ? coreActivationFrame(element) : .zero)
+            if rendered && element.isHittable && viewport.contains(activation) {
                 print("Core target \(element.identifier): frame \(frame); viewport \(viewport)")
                 return
             }
             let distance: CGFloat
-            if rendered, coreActivationFrame(element).minY < viewport.minY {
-                distance = min(viewport.height * 0.4, viewport.minY - coreActivationFrame(element).minY + 16)
+            if rendered, activation.minY < viewport.minY {
+                distance = min(viewport.height * 0.4, viewport.minY - activation.minY + 16)
             } else if rendered {
-                distance = -min(viewport.height * 0.4, max(44, coreActivationFrame(element).maxY - viewport.maxY + 16))
+                distance = -min(viewport.height * 0.4, max(44, activation.maxY - viewport.maxY + 16))
             } else {
                 distance = (searchUpward ? 1 : -1) * viewport.height * 0.4
             }

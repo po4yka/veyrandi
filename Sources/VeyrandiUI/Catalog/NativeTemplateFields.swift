@@ -36,17 +36,20 @@
                 VStack(alignment: .leading, spacing: 8) {
                     Text.shell("Note").accessibilityHidden(true)
                     TextField(text: $input.note, axis: .vertical) { Text.shell("Note") }
-                        .focused(focused, equals: .note).accessibilityIdentifier("native.templates.note")
+                        .focused(focused, equals: .note).accessibilityIdentifier(
+                            "native.templates.note")
                 }
                 currencyPicker
-                LabeledContent {
-                    TextField(text: $input.amount) { Text.shell("Amount (optional)") }
-                        .keyboardType(.numbersAndPunctuation).focused(focused, equals: .amount)
-                        .multilineTextAlignment(.trailing).accessibilityIdentifier("native.templates.amount")
-                } label: {
-                    Text.shell("Amount (optional)")
-                }
-                .labeledContentStyle(NativeEntryCompactLabeledContentStyle())
+            }
+            Section {
+                TextField(text: $input.amount) { Text.shell("Amount (optional)") }
+                    .keyboardType(.numbersAndPunctuation).focused(focused, equals: .amount)
+                    .multilineTextAlignment(.trailing).accessibilityIdentifier("native.templates.amount")
+            } header: {
+                Text.shell("Amount (optional)").font(.body).foregroundStyle(Color.primary)
+            }
+            .id(NativeCatalogInputField.amount)
+            Section {
                 LabeledContent {
                     Text(verbatim: input.inputLocale.decimalSeparator ?? ".").foregroundStyle(Color.primary)
                 } label: {
@@ -65,22 +68,18 @@
             }
         }
         private var accountPicker: some View {
-            Picker(selection: Binding(get: { input.account }, set: { input.selectAccount($0, in: book) })) {
-                Text.shell("Choose when used").tag(Optional<ScopedReference<AccountUnit>>.none)
-                ForEach(units, id: \.id) { unit in
-                    let reference = ScopedReference<AccountUnit>(spaceID: book.spaceID, id: unit.id)
-                    Text(
-                        verbatim: (try? NativeAccountUnitLabel.text(
-                            for: reference, in: book, hidden: false, locale: locale))
-                            ?? Localizer(locale: locale)("Unavailable")
-                    )
-                    .tag(Optional(reference))
+            NativeAccountUnitPicker(
+                title: "Account", placeholder: "Choose when used",
+                selection: Binding(get: { input.account }, set: { input.selectAccount($0, in: book) }), units: units,
+                unitLabel: { unit in
+                    (try? NativeAccountUnitLabel.text(
+                        for: .init(spaceID: book.spaceID, id: unit.id), in: book, hidden: false, locale: locale))
+                        ?? Localizer(locale: locale)("Unavailable")
                 }
-            } label: {
-                Text.shell("Account")
-            }
+            )
             .accessibilityIdentifier("native.templates.account")
         }
+
         private var categoryPicker: some View {
             Picker(selection: $input.category) {
                 Text.shell("No category").tag(Optional<ScopedReference<VeyrandiCore.Category>>.none)
