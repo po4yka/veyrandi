@@ -209,7 +209,7 @@ public actor FXRateService {
     private static func latestCutoff(table: FXTable, query: FXQuery, asOf: FinancialDate) -> FinancialDate {
         guard FXCapabilities.describe(query.source).stampsUTCDay(variant: query.variant) else { return asOf }
         var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? .gmt
+        calendar.timeZone = .gmt
         let parts = calendar.dateComponents([.year, .month, .day], from: table.retrievedAt)
         guard let year = parts.year, let month = parts.month, let day = parts.day,
             let retrievalDay = try? FinancialDate(year: year, month: month, day: day),
