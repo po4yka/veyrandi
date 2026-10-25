@@ -42,6 +42,22 @@ This is a test refactor and policy change, not new production behavior. No new
 red/green test is required; run retained affected tests. No production abstraction,
 coverage floor, test runner, application code, or CI inventory is changed.
 
+## Validation-work follow-up
+
+Keep edit hooks limited to session-path tracking and cheap migration reminders.
+Formatting, project generation, lint, specs, skills, workflow and plist checks run
+explicitly after an edit batch. Preserve stop safeguards and all required CI
+checks. Removing eager commands avoids partial-spec failures and source rewrites
+between edits without adding result caches, timers, or a validation scheduler.
+
+Use docs/testing.md for input-based reuse and narrow local acceptance. A test
+action already builds its products; an extra unsigned build is not required.
+Normal builds/tests remain incremental. Fresh semantic builds remain necessary
+for complete compiler logs, and normal CI retains its full inventory.
+Capture the first token-matrix result on failure instead of running it again.
+Extend existing command-boundary tests for these changed tool behaviors; no app
+or Simulator build is needed for this workflow-only slice.
+
 ## Risks
 
 Client discovery refresh may need a new session. Static path checks prove shared

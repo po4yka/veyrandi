@@ -301,6 +301,9 @@ class PackageCheckCommandTests(unittest.TestCase):
     def test_coverage_failure_preserves_the_combined_report_before_verification(self):
         self.assert_check_command(coverage_status=9)
 
+    def test_token_failure_runs_once_and_stops_before_swift(self):
+        self.assert_check_command(token_status=1)
+
     def test_ci_always_retains_the_exact_combined_coverage_report(self):
         workflow = (ROOT / ".github/actions/retain-ios-results/action.yml").read_text(encoding="utf-8")
         retention = workflow.split("    - name: Retain test results and diagnostics\n", 1)[1]
@@ -310,7 +313,7 @@ class PackageCheckCommandTests(unittest.TestCase):
         self.assertIn("          .local-output/tests-*-summary.json\n", retention)
         self.assertIn("          .local-output/tests-*-tests.json\n", retention)
 
-    def assert_check_command(self, coverage_status):
+    def assert_check_command(self, coverage_status=0, token_status=0):
         with tempfile.TemporaryDirectory() as temporary:
             root = pathlib.Path(temporary)
             (root / "tools").mkdir()
@@ -337,6 +340,12 @@ class PackageCheckCommandTests(unittest.TestCase):
                 "if name == 'swift' and '--show-codecov-path' in sys.argv:\n"
                 "    print(os.environ['CHECK_REPORT'])\n"
                 "if name == 'xcrun': print('{}')\n"
+                "if name == 'python3' and any(argument.endswith('/token-matrix.py') for argument in sys.argv):\n"
+                "    if int(os.environ['CHECK_TOKEN_STATUS']):\n"
+                "        print('FAIL controlled token contrast')\n"
+                "        print('Gate: 1 failure(s), 0 warning(s).')\n"
+                "        print('controlled token stderr', file=sys.stderr)\n"
+                "    sys.exit(int(os.environ['CHECK_TOKEN_STATUS']))\n"
                 "if name == 'python3' and 'tools/verify-coverage.py' in sys.argv:\n"
                 "    retained = pathlib.Path('.local-output/package-coverage.json')\n"
                 "    if retained.exists():\n"
@@ -353,14 +362,25 @@ class PackageCheckCommandTests(unittest.TestCase):
                 "CHECK_REPORT": str(codecov / "Module6Tests.json"),
                 "CHECK_SEEN_REPORT": str(root / "seen-report.json"),
                 "CHECK_COVERAGE_STATUS": str(coverage_status),
+                "CHECK_TOKEN_STATUS": str(token_status),
             })
             result = subprocess.run(
                 ["bash", str(root / "tools/check.sh")], env=environment,
                 capture_output=True, text=True, check=False,
             )
-            self.assertEqual(result.returncode, coverage_status, result.stderr)
+            self.assertEqual(result.returncode, token_status or coverage_status, result.stderr)
             invocations = [json.loads(line) for line in calls.read_text().splitlines()]
             swift_calls = [call for call in invocations if call[0] == "swift"]
+            if token_status:
+                token_calls = [call for call in invocations if any(
+                    argument.endswith("/token-matrix.py") for argument in call)]
+                self.assertEqual(len(token_calls), 1, token_calls)
+                self.assertEqual(invocations[-1], token_calls[0], invocations)
+                self.assertEqual(swift_calls, [])
+                self.assertIn("FAIL controlled token contrast", result.stderr)
+                self.assertIn("Gate: 1 failure(s), 0 warning(s).", result.stderr)
+                self.assertIn("controlled token stderr", result.stderr)
+                return
             self.assertEqual(swift_calls, [
                 ["swift", "test", "--jobs", "4", "--experimental-maximum-parallelization-width", "4",
                  "--enable-code-coverage", "-Xswiftc", "-Xllvm", "-Xswiftc",

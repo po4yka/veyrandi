@@ -103,8 +103,8 @@ distribution need an explicit request and access.
 
 ## Validation and handoff
 
-Select checks by boundary in `docs/testing.md`. `check.sh` includes package
-tests; do not repeat a passed check without a new edit or unresolved result.
+Batch related edits, then select checks and reuse passed results under
+`docs/testing.md`. `check.sh` already includes package tests.
 Analysis already supplies compilation evidence for the affected targets.
 List Simulators before installation/tests and use a dedicated destination;
 ask before a device action that can affect unrelated work or personal data.

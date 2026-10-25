@@ -16,8 +16,10 @@ python3 tools/verify-skills.py
 # Color tokens: every generated copy equals docs/design/color-tokens.json, and the values and rendered tokens meet the floors.
 python3 tools/color_tokens.py --check --gate
 for page in docs/design/index.html docs/design/mockups/{root-screens,upcoming-calendar,widgets,card-use-cases,difference-card}.html; do
-  python3 .agents/skills/ios-html-mockup/scripts/token-matrix.py "$page" --gate --fail-only > /dev/null || {
-    python3 .agents/skills/ios-html-mockup/scripts/token-matrix.py "$page" --gate --fail-only | grep -E '^(FAIL|Gate)' >&2; exit 1; }
+  if ! matrix_output="$(python3 .agents/skills/ios-html-mockup/scripts/token-matrix.py "$page" --gate --fail-only)"; then
+    printf '%s\n' "$matrix_output" >&2
+    exit 1
+  fi
 done
 plutil -lint App/PrivacyInfo.xcprivacy
 ./tools/lint.sh

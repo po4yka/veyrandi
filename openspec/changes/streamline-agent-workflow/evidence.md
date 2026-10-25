@@ -160,3 +160,43 @@ passed again. Existing hosted checks on head `a61ff94e` remain separate: Apple C
 failed during source checkout before tests, with missing local-action follow-up
 errors; hosted Security jobs were blocked by the Actions budget. These are not
 passing CI evidence. No runner, budget, or workflow settings were changed.
+
+
+## Validation-work follow-up
+
+A bounded session review did not establish pointless clean/full-build reruns with
+unchanged inputs. The sampled retries followed changed graph/fixture inputs,
+coverage failures, or a gate timeout before compilation. The concrete causes were
+eager edit-hook validators, broad local check selection, duplicate build examples,
+and a failed token-matrix rerun used only to recover diagnostics.
+
+Edit hooks now only track paths and give cheap migration reminders. Stop/root
+safeguards remain. Formatting, project generation, specs, skills, workflow, and
+plist checks run explicitly after a batch. No result cache, scheduler, new runner,
+hook registration, or permission change was introduced. The local check policy
+now reuses results by relevant inputs and avoids an extra unsigned build before
+an action that already compiles. Fresh semantic compiler-log builds, full CI,
+coverage exports, signing, and exact test inventory remain intact.
+
+- Hook command tests observed red (two expected failures): source was rewritten
+  and an eight-path batch started nine eager commands. The same two tests passed
+  after the change with zero eager commands, source unchanged, and all paths
+  retained for real Stop feedback.
+- `python3 -m unittest discover -s tools/tests -p test_agent_hooks.py`:
+  39 passed in 6.626 seconds. Migration, path/root, concurrency, and Stop checks remain.
+- `PackageCheckCommandTests.test_token_failure_runs_once_and_stops_before_swift`:
+  red because the failing page ran twice; green after capturing its first output.
+  The complete `test_test_lanes.py` module passed 22 tests in 8.606 seconds.
+  It checks retained stdout/stderr diagnostics, one evaluation, and no later stage.
+- `bash -n tools/check.sh`, strict change validation, and scoped diff checks passed.
+- The existing build skill now routes selection to docs/testing.md; its derived
+  lock hashes were updated. `python3 tools/verify-skills.py` verified all 47 skills.
+- Runtime code autoreview passed its TruffleHog scan (2.3 seconds) and one
+  52,019-byte pass with exit 0 and no P0 findings. Only the local skill's routing
+  text/derived hashes and evidence changed after that review; integrity passed.
+
+Deterministic reductions: nine eager commands to zero in the mixed-edit fixture,
+and two evaluations to one for a failed token page. These are command counts,
+not measured end-to-end time/cost savings. No application build or Simulator
+matrix was selected for these hook/orchestration and instruction changes.
+Passed test modules were reused across documentation edits; they were not rerun.

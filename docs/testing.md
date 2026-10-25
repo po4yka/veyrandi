@@ -74,25 +74,44 @@ check; it cannot verify Keychain access or retained encrypted delivery.
 
 ## Select local checks
 
+Finish related edits for a behavior slice before validation. Choose checks from
+its affected behavior and inputs, not from the number of edited files.
+
 | Change | Local acceptance |
 | --- | --- |
-| Simple wording or links | Review the edited text and links; `git diff --check` |
-| Agent guidance, skill text/discovery, or agent hooks only | Review text/links and `git diff --check`; `python3 tools/verify-skills.py` for skills or discovery; affected hook regression tests for hooks; strict spec validation for workflow contracts |
-| Executable skill tools, shared validation scripts, build/CI configuration, or other tooling | `./tools/check.sh`; strict spec validation when a contract changes |
-| Isolated shared behavior | Relevant regression tests and `./tools/check.sh` |
-| One screen's appearance | `./tools/check.sh`, unsigned app build, and inspection of the changed screen; compare affected existing snapshots |
-| One app interaction | Repository check, app build, and the relevant UI or e2e lane |
-| Shared navigation, persistence, privacy, app graph, or release validation | Repository check, app build, full Simulator gate, and relevant manual checks |
+| Wording, instructions, or links | Review text/links and `git diff --check`; strict specs for changed workflow contracts |
+| Skills, agent hooks, or tooling | Affected command regression tests and the relevant validators, such as skill integrity, strict specs, plist lint, or workflow syntax/security checks |
+| Isolated shared Swift behavior or tests | Relevant package regression tests and lint/format for affected Swift files; compile the actual platform when its APIs or conditional code require it |
+| One screen or app interaction | Affected UI, e2e, or snapshot checks and observed flow/layout; the test action includes its build |
+| Shared navigation, persistence, privacy, graph, or release validation | Full repository check, full Simulator gate, and relevant manual/build checks |
 
-Add `./tools/analyze.sh` for compiler, concurrency, API, module, or build graph
-changes. Its fresh test build also supplies compilation evidence; no extra
-`build.sh` run is needed when analysis has already built the affected targets.
-Reuse a passed check unless new edits or unresolved results require another run.
-Instruction and hook-only edits do not select Swift compilation, artwork renders,
-or Simulator checks. Run the full repository check if they also change shared
-validation, build configuration, or application code. Normal CI keeps its full gate.
-New snapshot baselines are useful for stable screens with regression risk; they
-are not mandatory for every visual edit. Keep existing assertions and normal CI.
+Use the full repository check when coverage scope, dependencies, toolchain,
+build configuration, quality budgets, or broad impact require it. Normal CI
+retains its full gate. A control-flow or diagnostic change to a tool can use its
+command-boundary regression tests without compiling unrelated application code.
+Select semantic analysis when changed semantic rules, concurrency/lifetime
+behavior, compiler diagnostics, or module/build graph changes need compiler-log
+evidence; see [code quality](code-quality.md#semantic-analysis).
+
+Reuse a successful check while its relevant source, tests, configuration,
+dependencies, toolchain, and environment remain unchanged. An unrelated document
+edit does not invalidate a Swift result. After a failure, inspect its diagnostic,
+fix the relevant cause, and rerun that check; expand only for changed impact,
+new evidence, or a required gate. Stop when the selected acceptance is satisfied.
+No result ledger or automatic cache is needed.
+
+`test-ios.sh` uses `xcodebuild test`, which builds its products. Analysis also
+supplies compilation evidence. Run `build.sh` only for a compilation-only or
+manual-inspection need not already met by the selected action. Reuse ordinary
+build products; do not clean DerivedData or SwiftPM scratch data routinely.
+Clean only for an observed stale-artifact problem or a gate that requires fresh
+compiler logs. Do not erase unrelated data.
+
+Start UI checks with the affected screen and a representative configuration.
+Add devices, orientations, languages, appearance, text sizes, or assistive settings
+when the changed behavior, an observed defect, or a required gate needs them.
+New snapshot baselines are not mandatory for every visual edit; preserve existing
+comparison assertions and normal CI.
 
 For layout changes, inspect the affected screen at normal and one larger text
 size. Select other accessibility checks from
@@ -131,15 +150,14 @@ The registered Xcode 27.0 profiles remain available with their original toolchai
 Duo display and pose acceptance uses a separate iPhone Duo with iOS 27.1
 (`24A94425`). That runtime supports only Duo; keep reference phone and iPad tests
 on their exact iOS 27.0 runtime.
-Keep personal and unrelated Simulators out of this lane.
+Keep personal and unrelated Simulators out of this lane. For example, after
+selecting the UI lane:
 
 ```sh
 xcrun simctl list devices available
 xcrun simctl list runtimes
 export VEYRANDI_SIMULATOR_ID='<dedicated-simulator-udid>'
-./tools/check.sh
-./tools/build.sh
-./tools/test-ios.sh
+./tools/test-ios.sh ui
 ```
 
 `./tools/check.sh` uses four compilation jobs and a Swift Testing parallelization

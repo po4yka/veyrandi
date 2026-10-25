@@ -20,3 +20,10 @@
 - [x] 4.2 Put the test-value rule in docs/testing.md and route agent/TDD guidance there; validate the workflow contract.
 - [x] 4.3 Consolidate the FX empty-refresh flow and simplify query inputs; verify the targeted Swift suites.
 - [x] 4.4 Review the test diff and record targeted check results and material gaps.
+
+## 5. Proportional validation work
+
+- [x] 5.1 Extend command tests and observe red, then remove eager edit validators while preserving tracking and stop safety; pass hook tests.
+- [x] 5.2 Extend the existing gate command test for token failure, observe red, capture its first output, and pass that module.
+- [x] 5.3 Consolidate input-based local check selection and batching guidance; review links and strictly validate the workflow contract.
+- [x] 5.4 Review the combined diff and record actual checks and limitations once.

@@ -77,16 +77,17 @@ it does not establish scope approval or prove behavior.
    `evidence.md`. Keep large logs and screenshots in `.local-output/`.
 5. Write the smallest implementation that passes the same test. Run it and
    record **green**. Do not weaken assertions, skip tests, or hide failures.
-6. Review and refactor with green tests; rerun affected checks. Select the next
-   scenario only after this slice is complete.
+6. Review and refactor with green tests. Batch related edits within the slice and
+   use [local check selection and reuse](testing.md#select-local-checks). Select
+   the next scenario only after this slice is complete.
 
 Test behavior through public interfaces under the test-value policy. Keep the
 vertical sequence; do not write all tests, then all implementation.
 
 Use `docs/testing.md` to select local checks. A focused lane can complete a
 bounded change; broad app changes and normal CI use the full Simulator gate.
-Run `./tools/analyze.sh` for compiler, concurrency, API, module, or graph changes.
-Read `docs/code-quality.md` for analyzer scope and local exceptions.
+Select `./tools/analyze.sh` when compiler-log evidence is needed under that
+policy; `docs/code-quality.md` defines its scope and fresh-log requirement.
 For screen changes, compare existing references when they are affected.
 Initial baseline recording is setup evidence, not a behavior red/green cycle.
 
@@ -98,8 +99,9 @@ scenarios can share one result. Keep logs in `.local-output/`. Mark
 tasks complete only after their stated checks pass. Review the diff for scope,
 privacy, incorrect data handling, and the current pre-release policy.
 
+Run the selected local checks once, then:
+
 ```sh
-./tools/check.sh
 ./tools/openspec.sh validate <change-name> --strict --no-interactive
 ./tools/openspec.sh archive <change-name> --yes
 npm run spec:check

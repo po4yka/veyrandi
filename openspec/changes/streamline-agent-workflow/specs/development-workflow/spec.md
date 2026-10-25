@@ -2,11 +2,12 @@
 
 ### Requirement: Claude Code project automation gives feedback without restriction
 
-The repository SHALL provide Claude Code hooks that report project context and
-validation results to the agent. A hook MUST NOT deny a tool call, and MUST NOT
-stop a session more than one time for the same set of findings. A hook SHALL
-skip a check when its pinned tool is absent and SHALL ignore paths outside the
-checkout.
+The repository SHALL provide shared agent hooks for project context, edit-path
+tracking, migration reminders, and stop feedback. A hook MUST NOT deny a tool
+call or stop a session more than once for the same finding set. Edit hooks SHALL
+NOT format files, generate projects, or run validation commands. Contributors
+SHALL run selected checks after a related edit batch under local acceptance.
+Paths outside the checkout SHALL be ignored.
 
 #### Scenario: A session starts
 
@@ -18,13 +19,13 @@ checkout.
 #### Scenario: The agent edits a Swift file
 
 - **WHEN** the agent writes a Swift file in a linted source directory
-- **THEN** the hook formats the file with the repository swift-format settings
-- **AND** it reports remaining SwiftLint or swift-format violations to the agent
+- **THEN** the hook records its path without formatting or linting it
+- **AND** selected Swift checks run after the related edit batch
 
 #### Scenario: The agent edits a clean Swift file
 
-- **WHEN** the edited Swift file has no remaining violation
-- **THEN** the hook returns no feedback
+- **WHEN** an edited Swift file needs no migration reminder
+- **THEN** the hook records its path and returns no validation feedback
 
 #### Scenario: New Swift code adds a migration API
 
@@ -35,17 +36,20 @@ checkout.
 #### Scenario: The agent edits the project specification
 
 - **WHEN** the agent edits `project.yml`
-- **THEN** the hook regenerates the Xcode project with `tools/verify-project.py --write`
+- **THEN** the hook records the path without regenerating the project
+- **AND** the agent runs `tools/verify-project.py --write` after the graph edit batch
 
 #### Scenario: The agent edits an active OpenSpec change
 
-- **WHEN** the agent edits a file in an active OpenSpec change
-- **THEN** the hook reports a failed strict validation as context
+- **WHEN** the agent edits a file in an active change
+- **THEN** the hook records its path without validating incomplete artifacts
+- **AND** strict validation runs on the completed artifact batch before production behavior changes
 
 #### Scenario: The agent writes an invalid property list
 
-- **WHEN** the agent writes an invalid property list
-- **THEN** the hook reports the `plutil` error
+- **WHEN** a property list is edited
+- **THEN** the hook records its path without running `plutil`
+- **AND** the selected batch checks validate the affected property list
 
 #### Scenario: The session stops with review findings
 
@@ -68,8 +72,9 @@ checkout.
 
 #### Scenario: A check tool is absent
 
-- **WHEN** the tool for a check is not on `PATH`
-- **THEN** the hook skips that check and writes no traceback
+- **WHEN** a validator is absent from PATH
+- **THEN** edit tracking still works without starting that validator or writing a traceback
+- **AND** required explicit validation reports its missing-tool limit
 
 #### Scenario: The session stops without findings
 
@@ -86,6 +91,56 @@ checkout.
 - **WHEN** hundreds of active changes exist
 - **THEN** startup reports a count without loading or listing each change's tasks
 - **AND** environment warnings remain visible
+
+#### Scenario: A related edit batch is written
+
+- **WHEN** the agent edits Swift, project, OpenSpec, skill, workflow, or plist files
+- **THEN** paths are recorded without rewriting source or starting validators
+- **AND** the agent selects checks after the batch rather than after each file edit
+
+### Requirement: Codex project automation shares the agent hooks
+
+The repository SHALL give Codex the same session, edit, and stop feedback as
+Claude Code through one hook script. The script SHALL accept a Claude Code file
+edit and a Codex `apply_patch` edit, and SHALL find the checkout root without
+`CLAUDE_PROJECT_DIR`. Codex command rules MUST NOT forbid a command.
+
+#### Scenario: Codex applies a patch to several files
+
+- **WHEN** an `apply_patch` edit adds one Swift file and updates another
+- **THEN** the hook records each file in the patch without starting validators
+- **AND** Stop review can inspect every recorded file
+
+#### Scenario: Codex patches from a subdirectory
+
+- **WHEN** the session directory is a subdirectory and the patch names a path relative to it
+- **THEN** the hook records the file at that path
+
+#### Scenario: A checkout has no shared hook script
+
+- **WHEN** a registered hook command runs where `tools/agent-hooks.py` is absent
+- **THEN** it exits 0 without output
+
+#### Scenario: Codex moves or deletes a file
+
+- **WHEN** a patch moves a file to a new path or deletes a file
+- **THEN** the hook records the new path and ignores the deleted file
+
+#### Scenario: A patch adds a migration API
+
+- **WHEN** a patch adds a schema migration API to a Swift file
+- **THEN** the hook adds the pre-release data policy reminder for that file
+
+#### Scenario: The project directory variable is absent
+
+- **WHEN** a hook runs without `CLAUDE_PROJECT_DIR` from a directory inside the checkout
+- **THEN** it uses the Git top-level directory as the checkout root
+
+#### Scenario: Codex runs a repository command
+
+- **WHEN** Codex checks a Git, GitHub CLI, or repository tool command against the project rules
+- **THEN** the rules allow it
+
 
 ### Requirement: Observed test-first implementation
 
@@ -108,13 +163,14 @@ redundant tests MAY be removed when their useful behavior has retained coverage.
 Contributors MUST select local checks for the changed boundary and risk. Focused
 tests SHALL be sufficient for bounded changes. Broad app changes and release
 validation SHALL use the full Simulator gate. Normal CI SHALL retain its full
-gate. Semantic analysis SHALL be selected for compiler, concurrency, API, module,
-or build graph changes, rather than every visual edit.
+gate. Semantic analysis SHALL be selected when semantic rules, compiler diagnostics,
+concurrency/lifetime behavior, or module/build graph changes need compiler evidence,
+rather than for every visual or API edit.
 
 #### Scenario: Change an isolated rule
 
 - **WHEN** a change affects one shared rule without app or build graph changes
-- **THEN** local acceptance runs the repository check and the relevant regression tests
+- **THEN** local acceptance runs the relevant regression tests and affected static checks
 - **AND** it does not require an unrelated Simulator or semantic analysis run
 
 #### Scenario: Change shared navigation or save behavior
@@ -131,6 +187,20 @@ or build graph changes, rather than every visual edit.
   tests, skill integrity and discovery when affected, and strict specs for contract changes
 - **AND** it does not require unrelated Swift compilation, artwork renders, or Simulator runs
 - **AND** normal CI retains its full gate
+
+#### Scenario: Reuse a successful result
+
+- **WHEN** a check passed and its relevant source, test, configuration, toolchain,
+  dependency and environment inputs have not changed
+- **THEN** the result is reused across unrelated edits
+- **AND** broader checks run only for changed impact, new failures, or a required gate
+
+#### Scenario: Build evidence and local iteration
+
+- **WHEN** a selected test or analysis action already compiles the affected products
+- **THEN** a separate unsigned build is not required for the same compilation claim
+- **AND** ordinary local builds reuse products without routine cleaning
+- **AND** fresh semantic compiler-log builds and full CI requirements remain intact
 
 ## ADDED Requirements
 
@@ -176,3 +246,15 @@ abstractions SHALL NOT be added solely to test trivial wiring.
 - **THEN** the contributor identifies the retained behavior coverage before removing it
 - **AND** preserves meaningful failure, boundary, privacy, and security checks
 - **AND** retains source checks for explicit architecture or security contracts
+
+### Requirement: Failed validation retains its first diagnostic result
+
+The repository gate SHALL report a failed token-matrix result without evaluating
+the failed page a second time solely to print diagnostics. Failure SHALL still
+stop later gate stages and preserve the first failure output.
+
+#### Scenario: Token matrix fails
+
+- **WHEN** a page fails its token-matrix gate
+- **THEN** the gate reports that first run's failure diagnostics and exits nonzero
+- **AND** the page is evaluated once and later Swift tests do not start

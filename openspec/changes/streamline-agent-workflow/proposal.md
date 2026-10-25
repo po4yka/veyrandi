@@ -8,6 +8,10 @@ hooks repeat Git queries, and project guides repeat procedures and stale status.
 ## What Changes
 
 - Replace the startup inventory with a count and an on-demand list command.
+- Record edits without eager formatting, validation, or project generation; run
+  selected checks once after related edits. Keep migration and stop feedback.
+- Reuse successful results while relevant inputs are unchanged; avoid a separate
+  unsigned build before a test action and a second failed token-matrix run.
 - Reuse stop-hook tracking results and scan Swift markers only in Swift files.
 - Shorten project guidance and correct stale architecture/CI descriptions.
 - Select targeted local checks for guidance and agent hooks; retain full CI and

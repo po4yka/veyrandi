@@ -46,10 +46,12 @@ git lfs pull
 npm ci --ignore-scripts --no-audit --no-fund
 python3 tools/mockup_browser.py install
 ./tools/check.sh
-./tools/build.sh
-./tools/analyze.sh
 open Veyrandi.xcodeproj
 ```
+
+The setup check above is an initial full gate. For later edits, select checks
+from [the testing procedure](docs/testing.md#select-local-checks); build, test, and
+analysis commands are not a mandatory sequence.
 
 Graphics and artwork bundles use Git LFS. Install the pinned tool before cloning,
 or run the commands above after a clone made with smudging disabled. Stage intentional

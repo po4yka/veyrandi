@@ -50,18 +50,18 @@ call. Stop feedback appears once for each distinct finding set.
 | Event | Feedback |
 | --- | --- |
 | Session start | Active change count and on-demand progress command; Simulator, tool, and Swift index warnings |
-| Swift edit | Format, lint, and pre-release migration reminder |
-| `project.yml` edit | Regenerate with `python3 tools/verify-project.py --write` |
-| Active OpenSpec edit | Failed strict validation |
-| Workflow edit | actionlint and zizmor findings |
-| Property list edit | `plutil -lint` errors |
-| Skill or lock edit | Skill integrity errors |
+| Edit | Record session paths; add a pre-release reminder for new Swift migration APIs |
 | Stop | Added snapshot recording, skipped tests, unowned TODO/FIXME in applicable Swift files, and whitespace errors in edited files |
 
+Edit hooks do not format files, regenerate the project, or start validators.
+After related edits, run the selected commands once under
+[local acceptance](testing.md#select-local-checks). Regenerate after a graph-edit
+batch with `python3 tools/verify-project.py --write`; validate completed spec and
+skill batches with their existing tools. CI keeps all required checks.
+
 The stop hook uses session paths in `.local-output/claude-hooks/` and compares
-with `HEAD`; concurrent edits to the same path also count. Formatting can rewrite
-a file: reread it before an exact patch. Missing tools skip their hook check;
-hook errors report one stderr line. Repository gates still require their tools.
+with `HEAD`; concurrent edits to the same path also count. Hook errors report
+one stderr line. Repository gates still require their tools.
 
 Claude loads the local `veyrandi-automation` plugin through
 `.claude/settings.json` and `.claude/plugins/`. Reload plugins or start a new
