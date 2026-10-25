@@ -1,181 +1,97 @@
 # Agent workflow
 
-## Repository layers
+## Shared instructions and skills
 
-`AGENTS.md` is the shared project guide. Codex reads it directly. `CLAUDE.md`
-imports it with `@AGENTS.md`, which also works on Claude Code releases that do
-not read `AGENTS.md` directly. Imports keep the rules in one file. Project
-instructions guide the model; runtime permissions control access. See the
-[Codex instruction guide](https://learn.chatgpt.com/docs/agent-configuration/agents-md)
-and [Claude Code memory guide](https://code.claude.com/docs/en/memory).
+`AGENTS.md` owns project rules. `CLAUDE.md` imports it with `@AGENTS.md`.
+`docs/development-workflow.md` owns OpenSpec and TDD; `docs/testing.md` owns check
+selection. Follow those sources instead of maintaining a second task checklist.
+Use separate worktrees for concurrent sessions.
 
-| Layer | Location | Purpose |
-| --- | --- | --- |
-| Shared guide | `AGENTS.md` | Identity, boundaries, validation, and authority |
-| Claude entry point | `CLAUDE.md` | Import the shared guide |
-| Task references | `docs/` | Design choices and research, read when needed |
-| Shared skills | `.agents/skills/` | Task-specific procedures and references |
-| Claude skill link | `.claude/skills` | Relative directory link to shared skills |
-| Repository checks | `tools/` | Repeatable validation |
-| Swift language intelligence | `.claude/plugins/`, `.codex/config.toml` | Native Claude LSP and a Codex MCP bridge |
-| Claude automation | `.claude/plugins/veyrandi-automation/` | Hooks that report context and check results, and project subagents |
-| Claude permissions | `.claude/settings.json` | Allow Git, GitHub CLI, and repository tools without prompts |
-| Xcode tools | `.mcp.json`, `.codex/config.toml` | Xcode MCP bridge (`xcrun mcpbridge`) for both clients |
-| PR review | `.github/workflows/claude-review.yml`, `.github/workflows/codex-review.yml` | Opt-in Claude and Codex reviews of pull requests |
-| Shared hooks | `tools/agent-hooks.py` | One hook script for Claude Code and Codex |
-| Codex automation | `.codex/hooks.json`, `.codex/agents/`, `.codex/rules/` | Codex hooks, subagents, and command rules |
+Both clients load one tracked skill tree:
 
-Codex discovers repository skills in `.agents/skills`. Claude Code discovers
-them in `.claude/skills`; both tools support symlinked skill folders. Keep link
-targets inside the checkout so a fresh clone does not depend on another local
-repository. See the [Codex skills guide](https://learn.chatgpt.com/docs/build-skills)
-and [Claude Code skills guide](https://code.claude.com/docs/en/skills).
+```text
+.agents/skills/          Codex discovery
+.claude/skills          -> ../.agents/skills (Claude Code discovery)
+```
 
-## Task procedure
+Read skills when their descriptions match the task. `docs/skills.md` lists
+purpose and provenance; `skills-lock.json` pins content and licenses. After
+changes, run `python3 tools/verify-skills.py`. Refresh client discovery in a new
+session if needed. Client trust and runtime permissions remain separate from
+project authority.
 
-For Swift definitions, references, types, or LSP setup, read `docs/swift-lsp.md`.
-The two clients share SourceKit-LSP and the prepared Xcode index. Their runtime
-registration differs. Install the tracked tools and restart the client after
-configuration changes; verify the tool catalog before claiming availability.
+## Ponytail
 
-For implementation, follow the mandatory OpenSpec SDD and TDD procedure in
-`docs/development-workflow.md`. Canonical behavior contracts live in
-`openspec/specs/`; active changes and their evidence live in `openspec/changes/`.
+The shared guide routes coding tasks to `ponytail`. The unchanged upstream
+`ponytail-review` and `ponytail-audit` skills provide optional review and audit;
+they do not add a mandatory review loop. Use `$ponytail-review` or
+`$ponytail-audit` in Codex, and `/ponytail-review` or `/ponytail-audit` in Claude
+Code. The core skill accepts lite, full, ultra, and off for the current session.
 
-Describe the outcome, affected platform, and observable acceptance criteria.
-For a complex change, identify interfaces and risks before implementation.
-For a small correction, inspect only the files needed for that correction.
+These three prompts and MIT notices are vendored at commit
+`09c434ab73ca43761c5d8b0c5d341926c2fba710`. This follows upstream's
+[skill-only installation](https://github.com/DietrichGebert/ponytail/blob/09c434ab73ca43761c5d8b0c5d341926c2fba710/INSTALL.md#skills-cli).
+The existing shared guide supplies the load instruction. No plugin installation,
+user-level settings, lifecycle injection, usage board, or mode-state file is
+required. Project specifications, financial rules, security, accessibility, and
+explicit user requests take priority over skill advice.
 
-Use the commands in `README.md` to verify the result. The shared guide routes
-checks to `./tools/check.sh`, `swift test`, `./tools/build.sh`, and
-`./tools/test-ios.sh`. The check script includes package tests; the test script
-needs `VEYRANDI_SIMULATOR_ID` for a dedicated Simulator. UI acceptance also
-needs an observed Simulator flow or render. Give the final report the
-commands, outcomes, and material checks that did not run.
+To verify a fresh checkout, run the skill verifier, confirm `.claude/skills`
+resolves inside the checkout, then ask each client to discover the three names
+and read their `SKILL.md` files. Reading a file proves loading; it does not prove
+better task outcomes. Keep such checks read-only and do not change user settings.
 
-For independent investigations or implementation tasks, use subagents when the
-user or applicable workflow authorizes them. Give each agent a question or file
-boundary and a completion condition. Collect concise findings with evidence;
-the parent owns combined validation. Anthropic recommends isolated subagents
-for investigation and independent verification. See
-[Claude Code best practices](https://code.claude.com/docs/en/best-practices).
+## Shared automation
 
-## Claude Code automation
+`tools/agent-hooks.py` serves both clients. Command tests live in
+`tools/tests/test_agent_hooks.py`. Hooks report feedback and never deny a tool
+call. Stop feedback appears once for each distinct finding set.
 
-The local plugin `veyrandi-automation` gives Claude Code project feedback. Its
-hooks never deny a tool call. Claude Code loads the plugin in place from the
-checkout, so an edit takes effect in the next session or after `/reload-plugins`.
-The plugin runs the shared hook script `tools/agent-hooks.py`, which Codex also
-uses; its regression tests are in `tools/tests/test_agent_hooks.py`.
-
-| Event | What the hook does |
+| Event | Feedback |
 | --- | --- |
-| Session start | Reports active OpenSpec changes with task progress, the `VEYRANDI_SIMULATOR_ID` state, pinned tools that are not on `PATH`, and a missing Swift LSP index |
-| Swift edit in a linted directory | Formats the file with swift-format, then reports SwiftLint and swift-format violations; reminds the agent of the pre-release data policy when new code adds a migration API |
-| `project.yml` edit | Regenerates the Xcode project with `python3 tools/verify-project.py --write` |
-| Active OpenSpec change edit | Reports a failed strict validation |
-| Workflow edit | Reports actionlint and zizmor findings |
-| Property list edit | Reports `plutil -lint` errors |
-| Skill or skill lock edit | Reports a `tools/verify-skills.py` failure |
-| Stop | One time per finding set, asks the agent to fix or explain findings in the files that the session edited: snapshot recording and skipped tests in Swift test sources, `TODO` or `FIXME` without an owner in linted Swift sources, and whitespace errors in any edited file |
+| Session start | Active change count and on-demand progress command; Simulator, tool, and Swift index warnings |
+| Swift edit | Format, lint, and pre-release migration reminder |
+| `project.yml` edit | Regenerate with `python3 tools/verify-project.py --write` |
+| Active OpenSpec edit | Failed strict validation |
+| Workflow edit | actionlint and zizmor findings |
+| Property list edit | `plutil -lint` errors |
+| Skill or lock edit | Skill integrity errors |
+| Stop | Added snapshot recording, skipped tests, unowned TODO/FIXME in applicable Swift files, and whitespace errors in edited files |
 
-The stop hook reads only paths that the session edited, which it records in
-`.local-output/claude-hooks/`. It compares those files with `HEAD`, so changes
-that another session made to the same file before the stop also count. The
-Swift format step rewrites the file after an edit; read the file again before
-the next exact edit. A missing tool skips its check, and a hook error writes one
-line to stderr and does not stop the session.
+The stop hook uses session paths in `.local-output/claude-hooks/` and compares
+with `HEAD`; concurrent edits to the same path also count. Formatting can rewrite
+a file: reread it before an exact patch. Missing tools skip their hook check;
+hook errors report one stderr line. Repository gates still require their tools.
 
-Plugin subagents have the `veyrandi-automation:` prefix:
+Claude loads the local `veyrandi-automation` plugin through
+`.claude/settings.json` and `.claude/plugins/`. Reload plugins or start a new
+session after a change. Codex registers the same events in `.codex/hooks.json`;
+review and trust project hooks through `/hooks`. Each worktree is a separate
+trusted path. This integration does not bypass trust.
 
-| Agent | Use |
-| --- | --- |
-| `simulator-runner` | Run one `./tools/test-ios.sh` lane and return a short summary |
-| `ci-triager` | Find why a GitHub Actions run failed and the local reproduction command |
-| `money-reviewer` | Review amounts and calculations against the numerical contracts |
-| `spec-verifier` | Map OpenSpec scenarios to tests and done tasks to evidence |
-| `privacy-reviewer` | Review data access, entitlements, logs, and the privacy manifest |
+The plugin's `agents/` directory owns `simulator-runner`, `ci-triager`,
+`money-reviewer`, `spec-verifier`, and `privacy-reviewer` instructions. Codex's
+`.codex/agents/*.toml` files refer to those same files. Assign a subagent only
+when authorized; the parent owns combined verification.
 
-Project permissions allow Git, the GitHub CLI, the `tools/` scripts, and the
-Swift, Xcode, and lint commands without a prompt. Runtime permission does not
-change authority: `AGENTS.md` still decides when an agent may push, rewrite
-history, or delete work.
+`.claude/settings.json` and `.codex/rules/veyrandi.rules` permit repository
+commands without changing Git or device authority. Rules have no globs; add
+new tool scripts explicitly. Check a rule with
+`codex execpolicy check --rules .codex/rules/veyrandi.rules -- <command>`.
 
-`.mcp.json` adds the Xcode MCP bridge. It connects to the Xcode that
-`xcode-select` selects; Xcode must run, and its setting for external agent access
-must be on. Project settings approve the server with `enabledMcpjsonServers`
-after the user trusts the folder.
+## Language and Xcode tools
 
-## Codex automation
+For SourceKit-LSP setup, Swift navigation, and index freshness, read
+`swift-lsp.md`. The Claude plugin and Codex MCP bridge share the Xcode index.
+Verify the runtime tool catalog; configuration alone does not prove availability.
 
-Codex reads these files from `.codex/` only when the user trusts the project.
-
-- `hooks.json` runs `tools/agent-hooks.py` at session start, after each
-  `apply_patch` edit, and at stop. The checks are the same as in the Claude Code
-  table above; for a patch, each added, updated, or moved file is checked.
-  Codex runs a project hook only after the user reviews and trusts it with
-  `/hooks`. A changed hook needs a new review, and each worktree is a separate
-  trusted path with its own review. When swift-format changes a file, the hook
-  says so; read the file again before the next patch.
-- `agents/*.toml` defines `simulator-runner`, `ci-triager`, `money-reviewer`,
-  `spec-verifier`, and `privacy-reviewer`. Each agent follows the Claude agent
-  file with the same name in `.claude/plugins/veyrandi-automation/agents/`, so
-  edit the instructions there. The three reviewers run read-only. Codex starts a
-  subagent when the user, this guide, or a skill asks for it.
-- `rules/veyrandi.rules` allows Git, the GitHub CLI, each `tools/` script, and
-  the Swift, Xcode, lint, and npm commands without a prompt. It forbids
-  nothing. `xcrun simctl erase` and `delete` keep the normal prompt. Rules have no globs, so add each new `tools/` script. Check a command
-  with `codex execpolicy check --rules .codex/rules/veyrandi.rules -- <command>`.
-- `config.toml` adds the Xcode MCP bridge next to the Swift LSP bridge.
-
-The repository has no Codex plugin: project files give the same hooks and MCP
-servers without an install step, and a Codex plugin cannot hold agents.
-
-Use the other client for an independent review. For work that Claude Code
-wrote, run `codex review --uncommitted` or `codex review --base main`. For work
-that Codex wrote, ask Claude Code for a review or one of the
-`veyrandi-automation` reviewers. Use Codex goals for a long OpenSpec `apply`
-run, and a separate worktree for each concurrent session, because sessions
-share this checkout.
-
-## Model snapshot
-
-Official documentation checked on **2026-10-03**. This is a documentation
-snapshot, not a check of the user's account, subscription, installed client,
-or enabled models. Keep the project guides model-independent. Select a model
-in the client; no repository model pin or shared permission bypass is needed.
-
-| Tool | Documented families and use |
-| --- | --- |
-| Codex | GPT-6.1 Sol for complex coding; GPT-6 Astra for the hardest workflows; GPT-6 Luna for clear, repeatable tasks. Availability depends on the account and client. |
-| Claude Code | Sonnet for daily coding; Opus for complex reasoning; Haiku for simple tasks; Fable for the hardest and longest tasks. The fetched English guide maps Anthropic API aliases to Sonnet 5.5, Opus 5.5, and Fable 5.1. Other providers can map aliases to older versions. |
-
-The model selectors are authoritative for the current session. Start with the
-client's default reasoning effort and adjust for the task. A stronger model
-does not change access or authorize a new action. See the
-[Codex models guide](https://learn.chatgpt.com/docs/models) and
-[Claude Code model configuration](https://code.claude.com/docs/en/model-config).
-
-The root instructions use outcome and completion criteria rather than a long
-script for each model. OpenAI's GPT-6 Astra guidance recommends short skill
-descriptions, task-specific document pointers, and detailed references loaded
-only when needed. See
-[Rethinking skills and prompts for GPT-6 Astra](https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra).
+`.mcp.json` and `.codex/config.toml` register `xcrun mcpbridge`. Xcode must run
+with external agent access enabled. Select models and reasoning effort in the
+client; this repository does not pin them or change permission settings.
 
 ## Skill maintenance
 
-Use `docs/skills.md` and `skills-lock.json` for each skill's purpose, origin,
-revision, license, and local changes. Review an upstream update before
-copying it. Keep scripts and resources that the skill calls. Remove references
-to sibling checkouts, missing commands, unsupported SDKs, and unrelated release
-workflows.
-
-Descriptions must state the task that triggers the skill. Prefer a small skill
-set that covers the project over many overlapping skills. Validate frontmatter,
-links, resources, and discovery after a change. For a procedure change, run a
-representative task and check that the skill produces the stated evidence.
-
-Model names, releases, and tool discovery rules can change. Refresh this
-snapshot from official pages when changing model setup or upgrading the agent
-harness. Use current English pages when translated pages lag. Keep model
-versions in this dated reference rather than the always-loaded guide.
+Review upstream diffs and licenses before updates. Keep skill resources inside
+the checkout, preserve project adaptations, update the affected lock entry, and
+run the verifier. Load detailed references only for their task. Remove stale
+status claims and point to manifests and sources for current implementation.

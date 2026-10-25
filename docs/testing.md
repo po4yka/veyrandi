@@ -56,7 +56,8 @@ check; it cannot verify Keychain access or retained encrypted delivery.
 | Change | Local acceptance |
 | --- | --- |
 | Simple wording or links | Review the edited text and links; `git diff --check` |
-| Agent guidance, skills, workflow contracts, tooling, or configuration | `./tools/check.sh`; strict spec validation when a contract changes |
+| Agent guidance, skill text/discovery, or agent hooks only | Review text/links and `git diff --check`; `python3 tools/verify-skills.py` for skills or discovery; affected hook regression tests for hooks; strict spec validation for workflow contracts |
+| Executable skill tools, shared validation scripts, build/CI configuration, or other tooling | `./tools/check.sh`; strict spec validation when a contract changes |
 | Isolated shared behavior | Relevant regression tests and `./tools/check.sh` |
 | One screen's appearance | `./tools/check.sh`, unsigned app build, and inspection of the changed screen; compare affected existing snapshots |
 | One app interaction | Repository check, app build, and the relevant UI or e2e lane |
@@ -66,6 +67,9 @@ Add `./tools/analyze.sh` for compiler, concurrency, API, module, or build graph
 changes. Its fresh test build also supplies compilation evidence; no extra
 `build.sh` run is needed when analysis has already built the affected targets.
 Reuse a passed check unless new edits or unresolved results require another run.
+Instruction and hook-only edits do not select Swift compilation, artwork renders,
+or Simulator checks. Run the full repository check if they also change shared
+validation, build configuration, or application code. Normal CI keeps its full gate.
 New snapshot baselines are useful for stable screens with regression risk; they
 are not mandatory for every visual edit. Keep existing assertions and normal CI.
 
