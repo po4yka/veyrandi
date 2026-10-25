@@ -205,8 +205,7 @@ extension XCTestCase {
         let keyboardFrame = keyboard.exists ? String(describing: keyboard.frame) : "absent"
         let originalGeometry =
             action.exists
-            ? "action: \(action.frame); keyboard: \(keyboardFrame); "
-                + "enabled: \(action.isEnabled); hittable: \(action.isHittable)"
+            ? "action: \(action.frame); keyboard: \(keyboardFrame); enabled: \(action.isEnabled)"
             : "action absent; keyboard: \(keyboardFrame)\n" + app.debugDescription
         let geometry = XCTAttachment(
             string: originalGeometry
@@ -255,22 +254,23 @@ private final class NativeActionReadinessObservation {
         let enabled = action.isEnabled
         phase("action.isEnabled", value: String(enabled))
         guard enabled else { return false }
-        let hittable = action.isHittable
-        phase("action.isHittable", value: String(hittable))
-        guard hittable else { return false }
         let frame = action.frame
         phase("action.frame", value: String(describing: frame))
-        guard !frame.isNull, !frame.isEmpty, frame.minX >= 0, frame.minY >= 0 else { return false }
+        let window = app.windows.firstMatch.frame
+        phase("window.frame", value: String(describing: window))
+        guard !frame.isNull, !frame.isInfinite, !frame.isEmpty,
+            [frame.minX, frame.minY, frame.maxX, frame.maxY].allSatisfy(\.isFinite), window.contains(frame)
+        else { return false }
         let keyboard = app.keyboards.firstMatch
         let keyboardExists = keyboard.exists
         phase("keyboard.exists", value: String(keyboardExists))
         if keyboardExists {
             let keyboardFrame = keyboard.frame
             phase("keyboard.frame", value: String(describing: keyboardFrame))
-            ready = frame.maxY <= keyboardFrame.minY
-        } else {
-            ready = true
+            guard frame.maxY <= keyboardFrame.minY else { return false }
         }
+        ready = action.isHittable
+        phase("action.isHittable", value: String(ready))
         return ready
     }
 }
