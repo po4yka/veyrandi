@@ -50,3 +50,12 @@ Reduce repeated guidance loads and wide output observed in project sessions.
 Reuse valid findings, scope searches and reads, and delegate only independent
 substantial work. Keep workspace freshness, required reviews and selected gates;
 add no orchestration or monitoring tool.
+
+## Publication and CI follow-up
+
+Keep logical checkpoints local and publish one complete authorized batch through
+one branch owner. Batch later review fixes; allow earlier authorized publication
+for concrete collaboration or remote-only validation. Apple CI keeps ready PR,
+main-push, manual and full-scope nightly validation, defers heavy draft jobs,
+and shares cancellation only for the same workflow/ref and validation purpose.
+Security schedules and all normal acceptance jobs remain.

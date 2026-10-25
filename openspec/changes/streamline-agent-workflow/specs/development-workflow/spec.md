@@ -339,3 +339,67 @@ The requested outcome and selected acceptance SHALL determine when work stops.
 - **THEN** the contributor implements directly without extra planning or review rounds
 - **AND** stops when the outcome and selected checks are complete
 - **AND** requested reviews, material risks and required gates still receive their relevant checks
+
+
+### Requirement: Publication uses a complete authorized batch
+
+Logical commits and checkpoints SHALL stay local unless publication is requested.
+A task with publication authority SHALL publish one complete reviewable batch
+after appropriate local checks through one branch owner. Subagents SHALL NOT
+push independently. Review fixes SHALL be batched before another publication.
+Earlier authorized publication MAY serve a concrete collaboration or remote-only
+validation need. A commit, worker completion or session end SHALL NOT imply push
+authority. Contributors SHALL NOT use blanket CI-skip markers or rewrite shared
+history to reduce CI runs.
+
+#### Scenario: Complete a local task
+
+- **WHEN** the task does not request publication
+- **THEN** commits and changes remain local after selected checks
+
+#### Scenario: Publish a requested batch
+
+- **WHEN** the agreed scope and selected local checks are complete and publication is authorized
+- **THEN** one branch owner pushes the complete batch once
+- **AND** later actionable review findings are addressed together before another push
+
+#### Scenario: Validate remotely before completion
+
+- **WHEN** authorized collaboration or genuinely remote-only validation needs an earlier revision
+- **THEN** the owner states that reason and publishes the needed checkpoint
+- **AND** avoids unchanged reruns unless a concrete failure, new input or required gate justifies them
+
+### Requirement: CI selects current validation without duplicate iteration
+
+Apple CI SHALL validate ready pull requests to main, main pushes and explicit
+manual requests with the existing full source, Release, semantic and native
+acceptance jobs. Heavy draft-PR jobs SHALL be skipped; ready_for_review SHALL
+trigger normal validation. Full-scope nightly semantic coverage SHALL remain separate from
+changed-scope PR/main validation. Security's daily changing-advisory scan SHALL remain.
+Named required-check results SHALL NOT be left pending by top-level path filters.
+Superseded validation SHALL cancel only within the same workflow/ref and
+purpose. Manual and scheduled full-scope runs SHALL share a group; changed-scope
+validation and explicit recording SHALL each have separate groups.
+
+#### Scenario: Iterate on a draft PR
+
+- **WHEN** a draft PR to main opens or changes
+- **THEN** named Apple jobs skip without running on the private Mac
+- **AND** making it ready triggers the full normal jobs with their existing trust restrictions
+
+#### Scenario: Validate the final revision
+
+- **WHEN** a ready same-repository non-bot PR changes or main receives a push
+- **THEN** normal Apple and Security acceptance remains available without path filtering
+- **AND** Release exclusions and the exact native result union remain required workflow checks
+
+#### Scenario: Supersede a normal validation
+
+- **WHEN** newer validation targets the same workflow, ref and purpose
+- **THEN** it cancels the equivalent earlier run, including manual/scheduled full-scope duplicates
+- **AND** it does not cancel another ref, workflow or validation/recording purpose
+
+#### Scenario: Scan changing security inputs
+
+- **WHEN** the daily Security schedule runs on an unchanged revision
+- **THEN** dependency advisories and the existing history/workflow checks still run

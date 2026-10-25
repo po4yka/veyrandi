@@ -7,6 +7,8 @@
 test value, check selection, result reuse and stopping. Follow those sources
 instead of maintaining a second task checklist.
 Use separate worktrees for concurrent sessions.
+Publication follows the [shared Git policy](../AGENTS.md#work-and-authority):
+one branch owner publishes an authorized complete batch; local checkpoints stay local.
 
 Both clients load one tracked skill tree:
 

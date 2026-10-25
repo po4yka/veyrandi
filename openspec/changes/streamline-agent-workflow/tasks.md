@@ -39,3 +39,9 @@
 - [x] 7.1 Sample available sessions and identify concrete repeated work.
 - [x] 7.2 Update shared investigation and Ponytail guidance; preserve freshness and required gates.
 - [x] 7.3 Validate affected instructions and record evidence and limits.
+
+## 8. Batch publication and CI
+
+- [x] 8.1 Audit publication sources, workflow events and current branch rules.
+- [x] 8.2 Observe workflow-contract failures, narrow Apple events/draft execution and cancellation, then pass targeted checks.
+- [x] 8.3 Consolidate publishing/CI guidance and record validation; leave the batch local.

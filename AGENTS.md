@@ -32,6 +32,16 @@ Pushes, PRs, destructive operations, history rewrites, external writes, purchase
 account changes, signing, and deployment need explicit authorization. Explain a
 new production dependency's purpose and impact, then ask for approval.
 
+Keep logical commits and checkpoints local. When publication is authorized,
+finish the agreed reviewable batch and appropriate local checks, then push once.
+One owner publishes each branch; subagents return local results and never push
+independently. Batch later fixes and review responses before the next push.
+A commit, worker completion or session end does not trigger publication.
+Earlier authorized publication needs a concrete collaboration or remote-only
+validation reason. Reuse current CI results; rerun only for changed inputs,
+a concrete failure reason or a required gate. Keep final-revision checks;
+use no blanket CI-skip marker or shared-history rewrite to reduce runs.
+
 Delegate only authorized, independent, substantial work with distinct boundaries
 and file ownership; do small or dependent work directly. Tell workers they share
 the checkout. Use their findings without repeating the investigation unless

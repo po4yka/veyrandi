@@ -257,3 +257,48 @@ Strict validation passed for the canonical development-workflow spec and the
 streamline-agent-workflow change through the pinned wrapper under mise.
 Final source/link review and `git diff --check` passed. No executable behavior or
 discovery path changed, so no build, new test, or fresh client session was selected.
+
+
+## Publication and CI follow-up
+
+The previous Apple and Security triggers were PRs to main, main pushes, daily
+schedules and manual dispatch. Feature-branch push events were already absent.
+Apple's event-keyed cancellation kept manual full-scope runs separate from the
+same-ref nightly full run, while manual normal validation and manual recording
+shared a cancellation group. Default PR activities ran heavy draft jobs and omitted ready_for_review.
+
+No automatic remote push hook/script or subagent publishing instruction was
+found. The Git LFS pre-push hook remains necessary for tracked media. The security
+guide did require all of check.sh before publication; it now selects the existing
+committed-history gitleaks scan and reuses valid results. The shared guide owns
+local checkpoints, complete authorized batches, one publishing owner and batched
+review fixes, including explicit collaboration/remote-validation exceptions.
+
+Only Apple CI changed: it adds ready_for_review, skips its four normal heavy jobs
+on draft PRs, and groups equivalent runs by workflow/ref and record/full/changed
+purpose. Source, Release, semantic, native lanes, final exact-union checks, cleanup,
+trust predicates, permissions and job names remain. PR/main contexts differ,
+nightly semantic analysis covers otherwise unchanged files, and Security's daily
+advisories change; those events remain. Both paid review workflows stay opt-in.
+
+- Read-only GitHub API inspection on 2026-10-25: main was not protected (404),
+  with no repository rulesets or active branch rules. No merge queue applies and
+  no remote configuration was changed. Enabling one needs merge_group triggers.
+- Existing workflow contract tests observed the expected red: missing ready event
+  plus four missing draft guards (2 tests, 5 failed cases). They passed after the edit.
+- `PYTHONPATH=tools/tests python3 -m unittest test_ci_ios.WorkflowContractTests test_ci_phase_budgets`:
+  9 passed. These are explicit workflow/security contracts, not app runtime tests.
+- `mise exec -- actionlint`: passed. `mise exec -- zizmor --offline --no-progress --strict-collection --collect workflows actions dependabot -- .github`:
+  no findings, 7 existing suppressions. No workflow permissions or Action pins changed.
+- Focused source review found no confirmed issue. GitHub's current condition,
+  pending-check and concurrency docs were checked through Context7; source links
+  are in docs/ci.md. No custom filter, scheduler or CI expression framework was added.
+
+Hosted event/cancellation behavior has not run; no push, dispatch, rerun, live
+cancellation or remote setting write was performed. No local Apple build was
+selected for workflow event/condition and instruction changes. This batch stays local.
+
+Strict canonical development-workflow and active-change validation passed through
+`mise exec -- ./tools/openspec.sh validate ... --strict --no-interactive`.
+Final `git diff --check` passed. Passed workflow tests/validators were reused
+across the later documentation-only edits; no relevant workflow input changed.

@@ -80,3 +80,25 @@ and skill integrity checks. No application TDD or compilation is selected.
 Keep investigation policy in the shared guide, with short routes from Ponytail
 core and review. Existing Git/search/file tools are sufficient. Use the existing
 workflow change to record bounded session evidence and text/integrity checks.
+
+## Publication and CI follow-up
+
+No push hook or local script needs removal. Keep publication policy beside Git
+authority in AGENTS.md, and route workflow guidance there. Replace the security
+guide's full check.sh-before-push instruction with its existing committed-history
+scan, reusing valid scan results without requiring a full local CI cycle.
+
+PR and main events validate different revision contexts and remain. The Apple
+nightly run checks all semantic files, unlike normal changed-scope analysis, so
+it remains. Security's daily audit has changing advisory inputs and remains.
+Job-level draft conditions retain named check conclusions; ready_for_review
+starts full normal acceptance. Avoid top-level path filters and keep current job
+names, Mac trust predicates, Release/semantic/native checks and final union gate.
+Scheduled and manual full-scope validation share workflow/ref cancellation;
+changed-scope validation and explicit recording each have separate groups. No protected rule or merge queue is configured
+in the read-only branch-rule inspection; no remote setting is changed.
+
+Extend the existing workflow contract tests for these event, draft and
+cancellation guarantees. Check their expected failure before the workflow edit,
+then run affected contract/budget tests and existing actionlint/zizmor checks.
+No app build is selected for trigger/policy changes.
