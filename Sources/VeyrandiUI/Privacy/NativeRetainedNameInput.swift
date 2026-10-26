@@ -8,6 +8,7 @@ public struct NativeRetainedNameInput {
     }
     public mutating func replace(_ value: String, hidden: Bool, focused: Bool) -> String? {
         guard !hidden || focused else { return nil }
+        if hidden && activeReplacement == nil && value.isEmpty { return nil }
         activeReplacement = hidden ? value : nil
         return value
     }
