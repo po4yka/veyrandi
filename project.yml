@@ -194,6 +194,7 @@ targets:
         excludes: [.swiftlint.yml]
       - path: Tests/VeyrandiShellTests/ShellTextReading.swift
       - path: Tests/VeyrandiShellTests/ShellFrameContainment.swift
+      - path: Tests/VeyrandiShellTests/ShellRootPanGeometry.swift
     dependencies:
       - target: Veyrandi
     settings:

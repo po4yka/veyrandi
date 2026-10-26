@@ -34,6 +34,7 @@ Deliver runnable local catalog and Settings routes. Capture, bulk historical rec
 | In-memory session catalog | Reviewed durable ledger commands | Real replay, failure and restart |
 | Scope headings with space name | Native section headings and current space identity | Scope remains visible |
 | Review controls | Isolated test inputs only | No test controls in product |
+| Failure feedback after long Investment facts | Outcome and recovery beside the existing pinned Save | Keep the failed operation and its safe next action visible without scrolling. |
 | Current-space export shortcut | Existing Local data page in the person-wide group | This working page selects books and owns encrypted backup, restore and retained deliveries. Keep its explicit multi-space scope visible. |
 
 ## Risks / Trade-offs
@@ -45,3 +46,19 @@ Catalog format changes invalidate unreleased archives; no compatibility is autho
 The Goal fixtures must match complete independent spoken-currency literals on unique native owners, with strict positive token boundaries. Keep the original target, funding, cash, correction and restart values. Reuse the relevant oracle correction from the current spoken-fixture work without importing its separate input/rotation work.
 
 The Investment hang starts at the keyboard-toolbar Done while entering quantity. Move that same focus-clearing command into the native confirmation toolbar only while a field is focused, in both creation and opening correction. Keep the existing Save/Review controls, handlers, eligibility and exact financial inputs. Validate the four original Investment opening methods and the four affected Goal methods, then run the complete gate on the frozen combined committed input. Preserve the separate ongoing accessibility/rotation candidates in the primary checkout.
+
+
+The complete native gate also exercises retained Investment save failure, hidden-account reachability and device notification state. Reuse the qualified Investment feedback placement from the Overview branch: keep the failed reviewed operation and its recovery action beside the unchanged pinned Save. Require complete visible feedback at normal and largest text sizes; preserve the original facts, recovery, cash and ownership checks. Reveal the existing lazy Overview account before its privacy assertions. Notification fixtures must distinguish actual first authorization from an already authorized device, which is independent of a new ledger store. Give each Settings detail Form its own stable identity and measure that Form below its own navigation bar instead of selecting a background collection or inventing a 140-point viewport inset.
+
+
+Additional aggregate diagnostics establish two validation boundaries. Keep every native action frame, enabled, hittable and keyboard-clear assertion. Read initial readiness before starting the bounded transition waiter, because one actual AX discovery took 12.5 seconds and returned true after the waiter's deadline. Search Close also waits for its existing native action to become ready after focus; it retains one normal activation, query, result, tab and reopen checks. The transaction layout retains the existing vertical accessibility design. Its three complete facts are read in sequence through the native scroll viewport; financial formatting and data remain unchanged.
+
+
+Root positioning reuses the existing Overview pan implementation and its small shared geometry helper. Each start has a complete 44-point target, each endpoint stays inside the measured viewport, and observed movement calibrates later travel within the unchanged eight-movement limit. Keep complete point and raster containment, hittability and finite bounds. Current Main b7914943 retains the immediate-neighbor comparison policy; import that commit and keep regression cases beyond one neighbor negative. Do not import the Overview branch's wider shared-edge tolerance. The captured native69 11-point overflow must still request movement. Regenerate the Xcode graph for the helper and its tests, then run fresh complete semantic analysis.
+
+
+The owner selected the existing vertical AX5 layout on 2026-10-26. Remove the horizontal production candidate. The Search fixture checks each complete original text leaf in the clear viewport, retains the query, unique record identity and selected tab, and opens that record through a measured complete 44-point activation region. The detail must retain the same three facts; Back must retain the query. Whole-frame point and raster checks remain on bounded root controls and on each text leaf. A composite row may be taller than the viewport.
+
+The native76 activation red shows a real row hit-region gap: the accessible button fills the list row, but its HStack content shape has only intrinsic content width. Expand that existing label to the row width before its content shape. Retain the vertical AX5 layout and the measured 44-point activation test.
+
+Native84 reaches the record and Back, then exposes the expanded banner's long scroll distance. Use a normal fast native fling only while the target is unrealized; once it is realized, retain slow measured interior positioning. Keep all eight-movement, point/raster, field, query, record and exit assertions.
