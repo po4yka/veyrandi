@@ -200,9 +200,15 @@ final class NativeBackupTests: XCTestCase {
         XCTAssertTrue(nameReady)
         guard nameReady else { return false }
         name.tap(); name.typeText(destinationName)
+        let enteredDestination = name.value as? String
+        XCTAssertEqual(enteredDestination, destinationName)
+        guard enteredDestination == destinationName else { return false }
         let code = app.secureTextFields["native.data.restore.code"]
         code.tap(); code.typeText(originalRecoveryCode)
         guard await dismissRestoreInput(in: app) else { return false }
+        let retainedDestination = name.value as? String
+        XCTAssertEqual(retainedDestination, destinationName, "Done must retain the new destination.")
+        guard retainedDestination == destinationName else { return false }
         let review = app.buttons["native.data.restore.review"]
         let reviewReady = await waitForNativeAction(review, in: app)
         XCTAssertTrue(reviewReady)
@@ -213,8 +219,7 @@ final class NativeBackupTests: XCTestCase {
 
     private func dismissRestoreInput(in app: XCUIApplication) async -> Bool {
         let code = app.secureTextFields["native.data.restore.code"]
-        let name = app.textFields["native.data.restore.name"]
-        let secureValue = code.value as? String, destinationValue = name.value as? String
+        let secureValue = code.value as? String
         let codePresent = secureValue?.isEmpty == false
         XCTAssertTrue(codePresent, "Restore must have secure input before Done.")
         guard codePresent,
@@ -229,13 +234,11 @@ final class NativeBackupTests: XCTestCase {
         let result = await XCTWaiter.fulfillment(of: [dismissed], timeout: shellTimeout)
         XCTAssertEqual(result, .completed, "Restore input and its accessory must dismiss before Review.")
         let codeRetained = code.value as? String == secureValue
-        let destinationRetained = name.value as? String == destinationValue
         XCTAssertTrue(codeRetained, "Done must retain secure input until the original Review.")
-        XCTAssertTrue(destinationRetained, "Done must retain the destination.")
         XCTAssertTrue(code.exists); XCTAssertTrue(app.buttons["native.data.restore.review"].exists)
         XCTAssertFalse(app.shellElement("native.data.restore.scope").exists)
         XCTAssertFalse(app.shellElement("native.data.restore.saved").exists)
-        return result == .completed && codeRetained && destinationRetained
+        return result == .completed && codeRetained
     }
 
     private func chooseOriginalBackup(in app: XCUIApplication) -> Bool {
@@ -478,7 +481,9 @@ extension NativeBackupTests {
         XCTAssertTrue(codeReady)
         guard codeReady else { return }
         code.tap(); code.typeText(originalRecoveryCode)
+        XCTAssertFalse(app.textFields["native.data.restore.name"].exists)
         guard await dismissRestoreInput(in: app) else { return }
+        XCTAssertFalse(app.textFields["native.data.restore.name"].exists)
         let review = app.buttons["native.data.restore.review"]
         let reviewReady = await waitForNativeAction(review, in: app)
         XCTAssertTrue(reviewReady)
