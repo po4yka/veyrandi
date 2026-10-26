@@ -32,8 +32,48 @@ Keep the zero-deviation, full-opacity and exact name-only assertions. For the ob
 
 This checks all visible application pixels. Pixels physically occluded by an opaque system decoration cannot be observed in the screenshot. Keep the native full-system/card originals and template provenance. Icon or OS-layout changes require fresh review rather than automatic re-recording. No privacy production change is justified by this fixture defect.
 
+## Historical default-off original image representation diagnostic
+
+This section records the earlier diagnostic contract. Its original-first rule remains the authority for those historical results; the approved normal measurement below supersedes it only for new runs.
+
+The original Add positive control retains a complete Manual label in the actual 614x820 card, but its iOS OCR array contains only Personal and Add. The bounded Mac comparison reads Manual from the original and both uniform 2x variants. That result does not justify a resampling repair or establish a size cause.
+
+The runner-only flag admits one five-observation sequence: the existing original first result, an immutable same-size RGBA8/sRGB copy, a PNG encode/decode of that copy, a uniform nearest-neighbor 2x RGBA copy, and the same original image again. The first original result alone still supplies every existing assertion. Each additional request uses the same accurate en-US configuration without language correction, custom words, expected text, cropping or phrase filtering. The attachment retains every raw phrase array, request revision, image format and image/provider identity. No diagnostic image replaces the source used by the raw opacity, uniformity or exact decoration checks.
+
+The original/copy input is limited to 2,097,152 pixels, the 2x output to 8,388,608 pixels and encoded PNG data to 8 MiB. Integer overflow is checked before allocation. Errors stop additional probes and remain visible in the attachment. The same-size and 2x normalized copies supply a resolution comparison. The raw-to-normalized comparison still combines color conversion and provider materialization; one sequence cannot prove model causality. No privacy fix or native acceptance follows from these observations.
+
+The original native case remains bounded at 600 seconds. A diagnostic-only coordinator may separately allow the known 600-second SDK result-finalization overhead. It must retain the original failure, report diagnostic scope and keep native acceptance false.
+
+## Approved uniform OCR measurement (2026-10-26)
+
+The user approved the reviewed uniform2x proposal after the closed H8 five-observation diagnostic. Its original-first Manual failure remains RED. This approval changes the normal OCR measurement rule; it does not claim unchanged test acceptance or a native privacy fix.
+
+For every captured card, independently of expected words or state, make one direct whole-card nearest-neighbor2x RGBA8/sRGB copy from the original raster and use that copy for the sole normal Vision request. Keep accurate en-US recognition with language correction off, no custom or expected words, crop, region, phrase filter, retry, warmup or fallback. A copy or normal recognition failure throws. Only that first normal request supplies all positive-content and name-only text assertions.
+
+Keep the original raster as the sole input to all opacity, uniformity, corner and exact unscaled decoration-template checks. Map normalized OCR name bounds to the original dimensions as before. Preserve all eight checker controls, complete-word Manual and private-text oracles, system gestures, unfinished-draft facts and original600-second case limits. The original source cap is2,097,152pixels and the2x output cap is8,388,608pixels, with reporting-overflow guards for area, dimensions and row stride before allocation. The optional diagnostic PNG round-trip retains its8MiB cap. No new dependency or product data flow is added.
+
+The runner diagnostic remains default-off and admits one sequence: the first normal nearest2x measurement, original-after-acceptance, same-size RGBA8/sRGB, PNG round-trip of that copy, and original-again. All five requests keep the same recognizer settings. Diagnostic phrases never replace the first normal result; errors remain visible and stop probes.
+
+The observed positive H8 probe drew2x from its normalized1x copy. The approved normal path instead draws2x directly from the original, so that exact path needs new native qualification. Run all three original Root/Settings/Add methods and all eight unchanged checker controls at the same source. Inspect original cover pixels with the new name-bound mapping, retain actual warnings/emitter/guards, and keep acceptance open until the complete original flows pass. No historical result is reclassified.
+
 ## Validation and risks
+
+The owner approved the exact dark-decoration amendment on2026-10-26. The original light asset remains unchanged. Three independent hidden cards have identical6000-byte RGBA regions at the existing60x25 coordinates; their189 mismatches against the light asset account for the native failure. The observed black canvas is a supported appearance; geometry alone does not identify its decoration profile.
+
+Select the exact fixture from the existing original-image background sample: opaque white or opaque black. Reject any other canvas and reject unsupported selector dimensions before sampling. Keep the entire original pixel loop, masks, thresholds and2x OCR path. The dark asset is a direct RGBA8/sRGB crop; no pixel in the region becomes exempt. Keep the eight original controls and add two controls for exact selection and rejection, including changed/shifted/missing decoration, nearby/interior marks, transparency and a tiny image. Complete native qualification remains required; the earlier189-pixel failures remain RED.
 
 A presenter-specific binding could clear another modal route or lose focus return; keep the single route and verify both Add and Settings dismissal. Full-screen presentation can affect privacy cover and adaptive navigation; run the relevant installed-app checks and the full Simulator gate. Source acceptance requires check.sh, full analyze.sh and an unsigned build. Keep unrelated existing failures explicit rather than relaxing their gates.
 
 No schema or stored-format change is needed. No migration, compatibility adapter, entitlement or network change is part of this view-host update.
+
+## First-account fixture keyboard precondition
+
+G14 privacy validation passed Add, Root and all ten checker controls. Settings stopped in shared launchAcceptedShell before opening Settings: its Create account readiness observation saw no keyboard and a Save frame at y1237.5, then the post-Save failure hierarchy retained a focused opening field with raw0!, a keyboard at y1028 and disabled Create account at y910.5. The original value0 assertion had passed. The exact synthesized hit coordinate is not measured; these facts support a missing keyboard input precondition, not a confirmed SDK defect.
+
+Reuse one XCTestCase waitForNativeKeyboard(in app: XCUIApplication) -> Bool. It waits for actual app.keyboards.firstMatch existence with the unchanged shellTimeout, asserts the result and returns that result. Guard it after each original opening.tap at all61 observed first-account input sites in53 test files. This includes launchAcceptedShell and both Overview and Investment-general setup sites, as well as the other independently owned fixtures. Stop only that setup operation on failure. Only then send the original single numeric typeText. Keep every original raw value, assertion, native readiness, command count, success condition and time bound. In launchAcceptedShell, retain raw0, one Save tap and the native.accounts ten-second wait. The unsaved lock-input test retains no Save. Do not change generic readiness, add a tap, Done, dismissal, retry or timeout, or alter production. Each owner changes only its assigned input sites; no route or general UI refactor is part of this correction.
+
+G16 retained all61 pre-input presence guards but all three privacy setup journeys failed after Save. The normal SDK binds each failure hierarchy to raw0! and the shifted, disabled Create account. Before Save, the original readiness trace accepted an absent keyboard and action y1237.5; the later keyboard starts at y1028 and action at y910.5. The pre-opening screenshot retains Name focus and an alphabetic keyboard that also has a0 key, so a key-specific check cannot establish numeric readiness. The exact extra-character event coordinate is not measured.
+
+Add requiresVisibleKeyboard: Bool = false to the existing action readiness context. All60 saved first-account input routes set it true only for their original Save after opening input. The one unsaved Lock route retains its original absence of Save. This context rejects an absent or invalid keyboard and requires its full current frame inside the actual application window with ShellFrameContainment. It then keeps the existing action-above-keyboard and other action checks. Default false preserves legitimate keyboard-free actions. Retain all61 pre-input guards, original10-second waits, raw0 assertion and one Save. No production or keyboard-layout change is part of this fixture correction.
+
+The shared helper is compiled by both native UI and E2E targets. Include the existing test-only ShellFrameContainment source in E2E as in UI, with project.yml as the graph source and normal XcodeGen regeneration. Keep one numerical policy and all existing helper and resource memberships.

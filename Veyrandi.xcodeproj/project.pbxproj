@@ -468,6 +468,7 @@
 		96F076E6CB7FD38F3871F51D /* DifferenceIncompleteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0A6E23CC3344466D57E34EC /* DifferenceIncompleteTests.swift */; };
 		9760DD224BD04C2284D6838B /* PlanningLifecycleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A914209EF02184D66FCB3FF4 /* PlanningLifecycleTests.swift */; };
 		977607590FD0E365A047EE69 /* StatementValidationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43FDC78FB85D2F801A20DF77 /* StatementValidationTests.swift */; };
+		977A7827082C3F9D214F4684 /* M5SwitcherIconCapDark.png in Resources */ = {isa = PBXBuildFile; fileRef = D2720EA624935A1BB1CF30EA /* M5SwitcherIconCapDark.png */; };
 		98096021AECDC30ECE672694 /* NativeOverviewTesting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B1EE9B94E82CE4DA0C6FBFE /* NativeOverviewTesting.swift */; };
 		98B83B920F3FC9961E1B8D1A /* NativeLedgerConcurrencyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D67CD417201DDCAA99333E0A /* NativeLedgerConcurrencyTests.swift */; };
 		98EECFC1FCFE234DE2EFE9B7 /* FinancialLinkedLifecycleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31B015AD0E3C77C082BD004D /* FinancialLinkedLifecycleTests.swift */; };
@@ -1380,6 +1381,7 @@
 		D1ECCB0C01C979F7042D2AD2 /* NativeInterfaceSessionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeInterfaceSessionTests.swift; sourceTree = "<group>"; };
 		D1F98AE4799986A3F1C642CD /* ForecastRunTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForecastRunTests.swift; sourceTree = "<group>"; };
 		D20F3D0A9E21A251A6CAF233 /* ObligationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ObligationTests.swift; sourceTree = "<group>"; };
+		D2720EA624935A1BB1CF30EA /* M5SwitcherIconCapDark.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = M5SwitcherIconCapDark.png; sourceTree = "<group>"; };
 		D366540EB4FC6E40E46F0555 /* NativeRuleRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeRuleRepositoryTests.swift; sourceTree = "<group>"; };
 		D3D6BBFA18F8724504CA1F7E /* TypedIdentityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TypedIdentityTests.swift; sourceTree = "<group>"; };
 		D400A2F9D37C6F44A93036BC /* NativeSetupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeSetupTests.swift; sourceTree = "<group>"; };
@@ -2627,6 +2629,7 @@
 			isa = PBXGroup;
 			children = (
 				C0019466CF6EC5894E2F416B /* M5SwitcherIconCap.png */,
+				D2720EA624935A1BB1CF30EA /* M5SwitcherIconCapDark.png */,
 			);
 			path = Fixtures;
 			sourceTree = "<group>";
@@ -3075,6 +3078,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				EFF7AA95C81265A2458F1D19 /* M5SwitcherIconCap.png in Resources */,
+				977A7827082C3F9D214F4684 /* M5SwitcherIconCapDark.png in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

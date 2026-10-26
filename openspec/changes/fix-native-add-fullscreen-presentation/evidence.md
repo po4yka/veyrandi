@@ -107,3 +107,110 @@ evidence. No unchanged checker rerun is needed merely to recover this evidence.
 The temporary Settings cover control `.local-output/add-settings-fullscreen-six-control-after-budget/` passed the complete ordinary M5 English method (native 0 / strict 0, SDK warnings empty). The largest English method passed the full-screen Add geometry and original Add audit, then failed at the Settings audit on line 78 with “Potentially inaccessible text” (native 65 / strict 1, SDK warnings empty). Original Settings screenshot `case-2-attachments/80BA2367-AF6D-4B28-AE4C-CAA0A9DE03B1.png` shows an opaque full-window Settings surface. The issue description supplies no element or rectangle; the retained full hierarchy belongs to the earlier Add checkpoint. No offender or production cause is established. The runner failed fast, retained all final guards and cleaned its owned M5. AppShell was restored to canonical SHA `413cb76fa8f6af8b14ac1220669506c30f9060125d9fa05d22f113391da7a7e5`. This does not approve full-screen Settings or qualify all six methods.
 
 The existing Settings audit now retains an original full-screen screenshot and full application hierarchy before the audit and for every reported issue, plus the four public issue fields and associated element frame/debug description when present. Every issue callback returns false; audit types, public selectors, ordering, readiness and timeouts are unchanged. TDD is not applicable to this measurement-only instrumentation. Scoped formatting/lint and whitespace checks qualify source preparation only; the same largest method on the canonical Settings sheet still needs native execution.
+
+## Original Add card OCR diagnostic boundary (2026-10-26)
+
+G2 `.local-output/post-name-native-privacy/outcome.json`, SHA256 `226d020cdb71fcea421aecc5e425143d34d0eac442a3ec1a6064a8140e2b3eb0`, closes root1/native124 after the 600-second result-finalization limit. The actual original Add privacy body fails at its unchanged Manual positive control in 42.187 seconds, before hidden-cover or draft cycles. The restarted runner executes zero tests. The SDK bundle lacks Info.plist; its ordinary summary/attachments exports fail, so no SDK acceptance is claimed. Emitter0/events0 and final source/product/config/toolchain/signature/device-preservation guards pass.
+
+The bounded read-only raw-payload diagnostic preserves the unfinished bundle. Its origin SHA256 is `7ec19a8ed79d420b30deb90b9f6b6891386624073e9a181eb9cbef41e3e7eae0`; binding SHA256 is `fad47563176e35df027862ac63ca5c58e1cc9ec38390b45f2a195fdcd26a844f`. The original activity graph binds the exact Add card and OCR attachments. The intact 614x820 PNG SHA256 `8295727b9e3b170dedacc0f2ebd571f41febb2b677261f0ee78ab0ceb55c7e4d` visibly contains Manual. Actual metadata records only Personal and Add, upright UIImage0, scale2, card(638.125,145,307.875,410.5) and screen1032x1376. This is a diagnostic recovery of original bytes, not a published SDK result or proof of a size, color or model cause.
+
+One gated Mac comparison closes compile0/9.370 seconds and three-variant Vision0/48.470 seconds, receipt SHA256 `08717d1400f7c3e07dba18b24f477ee968a8b5619365c0b96f507083993084ab`. Original, uniform nearest2x and high-quality2x all read Personal, Manual and Add on macOS27.0.1. The original Mac control therefore does not reproduce the iOS omission. No resampling fix is accepted. The new default-off iOS sequence is measurement-only; original first results and every privacy assertion remain authoritative. Current iOS diagnostic execution remains pending.
+
+Strict validation of the five-observation contract returned 0 before the helper edit. Main now checks only the runner flag `VEYRANDI_SWITCHER_IMAGE_DIAGNOSTIC`; its default is off. A standard-library Mutex admits one diagnostic sequence. The existing first request still assigns `self.text` unchanged, before the observer runs. The sequence records that first result, same-size RGBA8/sRGB, PNG round-trip of that copy, uniform nearest2x of the normalized copy and the same original again. All additional requests preserve accurate en-US recognition with language correction off and no custom or expected words, crop or phrase filtering. Every phrase array, request revision, bit depth, color space, alpha, stride, dimensions and image/provider identity is retained. Diagnostic errors stop extra probes and remain visible; no later result replaces the baseline.
+
+Pixel allocation is bounded by the original 2,097,152-pixel and scaled 8,388,608-pixel limits with reporting-overflow checks for area, dimensions and row stride; PNG data is limited to 8 MiB. The original case, app flow and all opacity/uniformity/decoration code remain unchanged. Scoped strict swift-format and hierarchical SwiftLint returned 0. An exact inverse removes only the new imports, observer call and private diagnostic enum and restores checker SHA256 `979639dc1ed1ce47bdf796847f18ee1210ce62fe99f275a55e7fe7615a27f3ca`. ShellPrivacyCoverTests retains SHA256 `71d50b9b5eacc259a2078cf6a650002d045bb797011693c19d1785efbcd3032c`. No build, native execution, staging or commit was performed. This prepares bounded diagnosis, not a privacy fix or native acceptance; task3.2 remains open.
+
+Prepared checker SHA256: `186bc9c0d879e40b24ebc92e31785f356ebac245c4b49c16d73b2a8a59da7536`.
+
+## Diagnostic actor isolation compiler correction (2026-10-26)
+
+The fresh H4 build failed before native execution. Its `.local-output/combined-native-v4-build/outcome.json` in `/Users/po4yka/.codex/worktrees/native-account-name-qualification/veyrandi` has SHA256 `80e97685b0fda09ca15741b5e58dd3f66c1c39d61201e6a9255528e1029a3170`. The original signed-build.log identifies the new helper's synchronous nonisolated call to main-actor XCTest.runActivity and rejects the non-Sendable Vision baseline captured by that actor's closure. This is an observed compiler failure in the diagnostic; no native result is inferred.
+
+The only initializer caller is the existing main-actor ShellPrivacyCoverTests.captureCard. Strict validation passed before the correction. The checker initializer and diagnostic capture method now explicitly use MainActor, keeping the original recognition, stored first result and additional probes in that existing actor. There is no task hop, unsafe isolation assertion, Sendable bypass or baseline replacement. Removing exactly these two annotations restores the preceding checker SHA256 `186bc9c0d879e40b24ebc92e31785f356ebac245c4b49c16d73b2a8a59da7536`; all requests, original privacy checks and negative pixel controls are byte-identical to that candidate.
+
+Corrected checker SHA256 is `af9c583dbd1216ea7ddc475628c3cfc4204dd99b1259ed1f69d290e0efb40fab`. Scoped strict swift-format and hierarchical SwiftLint returned0. ShellPrivacyCoverTests remains `71d50b9b5eacc259a2078cf6a650002d045bb797011693c19d1785efbcd3032c`. A fresh compiler run and the original iOS diagnostic remain required; this correction does not claim native privacy acceptance or close task3.2.
+
+## Closed iOS five-observation diagnostic (2026-10-26)
+
+H S8 `.local-output/final-current-v8-privacy_diagnostic/outcome.json` in
+`/Users/po4yka/.codex/worktrees/native-account-name-qualification/veyrandi`
+closed root1/native65/strict1. Receipt SHA256 is
+`4db81ecd0e43f7eb6edb43385af32878226b23573f061c520ca7bc8dd3d8d85b`.
+The unchanged Add method failed its Manual positive control at line67 in
+45.478 seconds, before the hidden-cover and retained-draft cycles. The native
+phase lasted664.679 seconds: the SDK reported a600-second diagnostic-collection
+timeout, then published a valid result. Official summary, test, diagnostic and
+attachment exports each returned0. They report exactly one failed method,
+zero passed, skipped or expected-failure methods, and no SDK runtime warnings.
+This run is diagnostic-only; native acceptance remains false and task3.2 stays
+open.
+
+The official five-observation attachment
+`case-1-attachments/6198BE50-3C5E-4B81-832A-6B3C9EC106A6.txt` has SHA256
+`9b7db59dc00958a3230e2b077ff2fd62ebbd3fced844881367956ec0bb5f5123`.
+It is byte-identical to the earlier read-only recovered packet. The original
+614x820 card, same-size RGBA8/sRGB copy, PNG round-trip and second request on
+that same original image/provider each read Personal and Add. Only uniform
+nearest2x, at1228x1640, also reads Manual. All five requests use revision3,
+8-bit components and sRGB. This isolates a resolution-sensitive observation;
+normalization and a repeated original request did not recover the control.
+It does not establish a product defect or approve replacement of the first
+recognition result. The official original card
+`case-1-attachments/F940BD91-1B54-4DA5-BEE4-F2D37D3D754A.png` has SHA256
+`7c68f116261a42d70e350ba7b18a4011620edce6f8257a369db63a74c7c3d42d`.
+
+The frozen6750-file source manifest remains
+`2216324116a7d69d298498e53dcb4e7fbf29ee4e220748164f90bd157c6e7966`;
+the diagnostic checker is `af9c583dbd1216ea7ddc475628c3cfc4204dd99b1259ed1f69d290e0efb40fab`.
+All initial/final source, product, configuration, toolchain and signature
+guards passed. The full-window, positive-AUT-PID emitter returned0 with zero
+matching invalid-frame events. The persistent M5 and its light appearance
+were preserved, the lease was released and cleanup errors are empty. These
+bounded observations do not qualify the unexecuted privacy cycles or the
+complete application. No production or assertion change was made for this
+result.
+
+
+## Approved uniform2x measurement candidate (2026-10-26)
+
+The user approved the concrete reviewed proposal in Main `.local-output/privacy-ocr-2x-proposal-20261026`. Candidate patch SHA256 is `b64005eb59b64a59559aff6296ed62ee4d7bc26192f5d5e561a6726611e625ec`; contract patch SHA256 is `d2ec8b56fb7ea6677cc69431d37863eccaae11b97092b4b908f4c5045b0d7d7b`. Before source edits the checker matches the reviewed input `af9c583dbd1216ea7ddc475628c3cfc4204dd99b1259ed1f69d290e0efb40fab`, both patch checks pass and the approved contract is strictly validated.
+
+The chosen normal measurement changes from the original raster to one uniform direct whole-card nearest2x RGBA8/sRGB copy for every card. That first request alone supplies text assertions; the original raster remains the sole pixel-check input. Complete-word Manual, exact private-text/cover assertions, all eight checker controls, original gestures/draft facts and600-second case limits remain unchanged. Bounds remain2,097,152original pixels,8,388,608scaled pixels and8MiB diagnostic PNG, with checked integer arithmetic before raster allocation. No content/word branch, crop, region, phrase filter, retry, warmup or fallback is added.
+
+This is an approved change to the normal OCR measurement rule, not unchanged acceptance, a production privacy repair or a native pass. Historical H8 receipt `4db81ecd0e43f7eb6edb43385af32878226b23573f061c520ca7bc8dd3d8d85b` remains1/native65/strict1 with the original45.478-second Manual failure, even though all five diagnostic observations and later SDK exports were retained. The exact direct-original2x path, original-grid name-bound pixel checks and all complete current Root/Settings/Add flows still need native qualification. Existing unresolved native and integration tasks stay open.
+
+The exact approved checker postimage is `88732bcc4496b96b96e2e3eee97ddfa54de9fe132783366f988e39a77894d5ea`. Direct byte comparisons against historical checker `af9c583dbd1216ea7ddc475628c3cfc4204dd99b1259ed1f69d290e0efb40fab` confirm that all original phrases/pixel-check/context code and the complete eight-control test block are unchanged. ShellPrivacyCoverTests remains `71d50b9b5eacc259a2078cf6a650002d045bb797011693c19d1785efbcd3032c`. The exact patch keeps the reviewed default-off diagnostic sequence and all bounds.
+
+Scoped strict swift-format, hierarchical SwiftLint and diff checks return0. Strict OpenSpec validation returns0 before and after the checker edit; the CLI separately reports the existing archive-only issue that the app-shell canonical target does not exist for this delta's MODIFIED requirements. The reviewed patch does not change that classification, and no archive is attempted. Tasks4.1–4.2 record source preparation only; task4.3, historical unresolved task3.2 and all native/integration gates remain open. No compiler, native test, device, result bundle or frozen snapshot was changed for this edit. The next normal profile must run all three unchanged privacy methods plus all eight unchanged checker controls at this same source, preserve every original600-second case bound, and inspect original-grid name/decoration pixels with actual strict/warning/emitter/cleanup evidence.
+
+## Exact dark decoration amendment (2026-10-26)
+
+The complete G12 privacy profile exits1/native65/strict1: all three cover methods report189 deviations and all eight checker controls pass. Receipt `7333c351dad02a32c81e8820c4bc3d3ea3607517ab0ec26ab53d4670d9c9c441` retains empty SDK warnings, emitter0/events0, successful SDK exports, final source/product/configuration/signature checks and owned cleanup. The normal Add positive control now reads Personal, Manual and Add. Complete privacy and draft-resume acceptance remains open.
+
+All189 deviations are inside the existing60x25 system-decoration region. The three original hidden-card regions have identical6000-byte RGBA content, SHA256 `9669c54bdb549c2e38188c5aafd343c6cab3aeaac450e36aceb96566d108bb20`; a light fixture was applied to a black canvas. The fixture does not force Light, while its geometry gate alone cannot identify appearance. No privacy production change follows from this mismatch.
+
+The user approved the reviewed separate exact dark profile before application. Strict validation passed before editing the checker. Its current SHA256 is `e5ad85fb8ee8308583082d41ccd625f559e400a866423ef22d297b30dd9ba8fb`; the new direct-crop RGBA8/sRGB asset is `d59bf5f27415db4fa5408c98feaae9c10410f37169bb28c11932a5647b97c2f5`. The light asset remains `6c0253ee97af352045028a7a856bd0d1af284c5a33202f2d0c77073bfc93266a`. Original eight control bodies and inputs remain unchanged; two additional methods cover exact selection and rejection, including unsupported canvas/dimensions. The existing RGBA loop, masks, thresholds and normal OCR remain intact. Project regeneration adds only the four dark-resource entries beyond the existing pending graph changes. Scoped format, hierarchical lint, strict validation and diff checks pass0. Compilation and the complete13-method native profile remain pending; no native GREEN or automatic baseline acceptance is recorded.
+
+## G14 privacy13 and first-account fixture RED (2026-10-26)
+
+Closed native-remediation-current `.local-output/final-current-v14-privacy_ipad/outcome.json`, SHA256 `d6346aab84e37c0605fcfef68dea2abfc4ecc62ee6eaa4bc47d0e95e4347e99b`, records aggregate1/native65/strict1: twelve passed and one failed, with no skipped method. Add passed101.350seconds, Root82.426seconds and all ten checker controls passed, including exact DARK1.432seconds and DARK rejection5.141seconds. Settings failed32.519seconds at shared helper line473, waiting for native.accounts after its original Save. It never reached Settings or a Settings privacy card. SDK runtimeWarnings[], emitter0/events0 over the full native window and all three positive AUT PIDs, diagnostics0/all13 exports0 and final source/manifest/toolchain/product/configuration/signature guards passed. M5 remained Booted/light, appearance restored, lease released and device cleanup errors empty. The complete privacy gate remains RED.
+
+The four original hidden Root/Add card PNGs were inspected. Their opaque black backgrounds and all1500 ROI pixels match the approved DARK asset exactly, with the original Veyrandi name and no exposed financial content. The source-image and negative checker assertions passed; this does not close missing Settings coverage.
+
+Original Settings setup failure AX `EF2B6830-955C-4FF0-9718-785F34689BD7.txt`, SHA256 `927fff722ea70b96974704d4bd3817898800fda3d74f5366a83d38d0d959ffbe`, shows opening value0! at line60 and a disabled Create account at line84. Original readiness `299DB8B6-E68C-4768-BDC5-7F667F23C195.txt`, SHA256 `20a61f597cbb8fb5c97c4af5810de51e981b4b126f6fa09376493c8a96f21f08`, observed keyboard absent, enabled/hittable Save at(16,1237.5,1000,46.5), and initial readiness completed in0.197seconds. The later hierarchy has the keyboard at y1028 and Save at y910.5. The exact raw0 assertion before Save passed. No synthesized tap coordinate or SDK root cause is claimed.
+
+Caller review found that launchAcceptedShell serves21 consumer files, including all three privacy methods. Its opening tap/type sequence lacks a keyboard wait. A bounded exact-ID scan of UITests/E2ETests found74 query lines that resolve to61 unique numeric input sites in53 test files. The parent assigned identical input-guard edits to their file owners, including both Overview setup sites and both Investment-general sites. One shared XCTestCase waitForNativeKeyboard(in:) Bool guard supplies native keyboard.waitForExistence(shellTimeout), assertion and result. Every original financial value, command count, success condition and timeout is retained, including the intentionally unsaved lock-input test with no Save. Strict Add contract validation precedes the fixture edit. Original current-source privacy/native and integration gates remain open.
+
+The shared guard is implemented in ShellUITestSupport, SHA256 `5bf45f75450f2676abb80f468807ca01237aff31fc4ed2b457354512c8fa3818`. Removing only the new Bool helper and its launchAcceptedShell guard restores the complete committed readiness/menu source SHA256 `f994f9773b344a65389fac03100aacd9952aa61fd66f541fc196656b16c1d494`. The original generic action helper is unchanged. A final target-receiver-aware exact-ID scan found61 numeric input sites in53 files and61 guards before their original inputs, with no missing site.
+
+The three assigned owners completed scoped format/lint/diff checks: shared plus22 files and23 independent guards; the other owner applied33 guards in27 files; the Investment owner applied4 guards in3 files. Original financial literals, assertions, event order and Save counts remain intact, including invalid-input and unsaved tests. Only the unchanged first-account setup blocks in CashUse and Notification were moved to private helpers to keep existing length/complexity limits; guard failure still stops the outer operation. No lint limit was raised. CashUse helper SHA256 is `0f94826b9d012883edbc5dad20d69ce647de74c2d28f8cd9fb99a7021cb3f8a0`. Inverse checks retain each owner’s original fixture content after removing guards and inlining those setup blocks.
+
+Strict Add validation passed before source edits and after the final contract update. Owned scoped swift-format, hierarchical SwiftLint, whitespace and diff checks returned0. The validator still emits the existing informational warning that app-shell has no canonical archive target; this record does not claim archive readiness. No build, native rerun, frozen G14 edit, staging, commit or push was performed for this correction. Complete privacy13 and current-source integration qualification remain open.
+
+G16 privacy13 closed actual1 with native65 and strict1; receipt `.local-output/final-current-v16-privacy_ipad/outcome.json` SHA-256 `51a8484bb7e9e3a239af12fd08242f46dcd8cd4a485fbb105698a337e9b0cd96` is retained in the native-remediation-current checkout. All10 checker controls passed; the three complete cover methods stopped at shared first-account setup. Normal SDK summary, tests, diagnostics and13 attachment exports passed. Runtime warnings are empty, emitter0/events0 covers the full window and positive PID scope, source/product/config/toolchain/signature guards pass, and owned cleanup is empty with the M5 retained Booted/light and lease released. No cover-route acceptance follows from these setup failures.
+
+The normal SDK byte-binds15 recovered original attachments in ignored `.local-output/privacy-g16-first-account-raw-diagnostic/official-sdk-binding.json` (SHA-256 `7f9a6392b25cf8c0f7c9133f75fbb22a4b99b353c935651c23b5727d14db5cdd`). Each Save readiness trace accepts keyboard absent and an enabled, hittable action at y1237.5, then each failure hierarchy contains opening0!, a focused field, keyboard y1028 and disabled action y910.5. The original pre-opening screenshot shows Name focus; its alphabetic keyboard also contains0. A specific extra-character hit coordinate is not proven.
+
+The explicit post-input visible-keyboard context was strictly validated before source changes. Scoped swift-format and pinned SwiftLint pass for ShellUITestSupport. The caller trace finds61 guarded first-account numeric sites in53 files:60 reach Save through the existing action helper, with no direct unguarded Save, and one lock route retains no Save. All60 saved first-account routes now select the required context; the one unsaved Lock route retains no Save. The three owners passed scoped format, pinned SwiftLint and whitespace checks. Removing the new call arguments restores all52 nonshared source files to their G16 token streams with whitespace and statement separators ignored; the Overview statement separator preserves its existing guard boundary and Save order. Existing presence guards and every original financial value, command and time bound remain. Native qualification of this new context is pending.
+
+The graph review found that the E2E target compiles ShellUITestSupport without the existing ShellFrameContainment source. The contract was strictly validated before adding that same test-only source to E2E in project.yml. Normal `mise exec -- python3 tools/verify-project.py --write` and the following non-writing comparison both pass. The graph delta is one YAML source membership and two generated PBX entries; all previous RootPanGeometry, Goal, Investment and dark-resource references remain unchanged. Final graph and change diff checks pass. No duplicate geometry code, module, dependency or product source was added; native compilation remains pending.
