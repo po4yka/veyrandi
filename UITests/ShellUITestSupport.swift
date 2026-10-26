@@ -199,8 +199,14 @@ extension XCTestCase {
         let predicate = NSPredicate { _, _ in
             MainActor.assumeIsolated { observation.evaluate(action, in: app) }
         }
-        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: nil)
-        let result = await XCTWaiter.fulfillment(of: [expectation], timeout: shellTimeout)
+        // The first AX snapshot can outlast the transition wait even when the action is ready.
+        let result: XCTWaiter.Result
+        if observation.evaluate(action, in: app) {
+            result = .completed
+        } else {
+            let expectation = XCTNSPredicateExpectation(predicate: predicate, object: nil)
+            result = await XCTWaiter.fulfillment(of: [expectation], timeout: shellTimeout)
+        }
         let keyboard = app.keyboards.firstMatch
         let keyboardFrame = keyboard.exists ? String(describing: keyboard.frame) : "absent"
         let originalGeometry =
@@ -211,7 +217,7 @@ extension XCTestCase {
             string: originalGeometry
                 + "\nwaiter result: \(result) (raw \(result.rawValue)); "
                 + "trace limit: 32; overflow: \(observation.overflow)\n"
-                + "Monotonic seconds from wait entry; phase elapsed includes local guard overhead.\n"
+                + "Monotonic seconds from readiness entry; phase elapsed includes local guard overhead.\n"
                 + observation.evaluations.joined(separator: "\n"),
         )
         geometry.name = "Native action keyboard readiness"
@@ -609,19 +615,24 @@ extension XCTestCase {
     func dismissShellMenu(_ item: XCUIElement, root: ShellRoot, in app: XCUIApplication) {
         let window = app.windows.firstMatch
         let windowFrame = window.frame
+        let bars = window.navigationBars.matching(NSPredicate(format: "identifier IN %@", root.titles))
+        let navigation = bars.count == 1 ? bars.firstMatch.frame : CGRect.null
         let identifier = item.exists ? item.identifier : ""
         let menus = app.collectionViews.containing(.button, identifier: identifier)
         let count = identifier.isEmpty ? 0 : menus.count
         let menuFrame = count == 1 ? menus.firstMatch.frame : CGRect.null
         let commands = count == 1 ? menus.firstMatch.buttons.allElementsBoundByIndex.map(\.frame) : []
-        let point = nativeMenuDismissalPoint(window: windowFrame, menu: menuFrame, commands: commands)
+        let point = nativeMenuDismissalPoint(
+            window: windowFrame, navigation: navigation, menu: menuFrame, commands: commands)
         let facts = XCTAttachment(
             string: "root: \(root); owning collections: \(count); window: \(windowFrame); menu: \(menuFrame); "
-                + "commands: \(commands); outside point: \(String(describing: point))\n\n\(app.debugDescription)")
+                + "navigation bars/frame: \(bars.count)/\(navigation); commands: \(commands); "
+                + "outside point: \(String(describing: point))\n\n\(app.debugDescription)")
         facts.name = "Native menu before outside dismissal geometry"; facts.lifetime = .keepAlways; add(facts)
         let pixels = XCTAttachment(screenshot: window.screenshot())
         pixels.name = "Native menu before outside dismissal"; pixels.lifetime = .keepAlways; add(pixels)
         XCTAssertEqual(count, 1, "The menu item must have one owning native collection.")
+        XCTAssertEqual(bars.count, 1, "The dismissal surface must have one native root navigation bar.")
         XCTAssertNotNil(point, "A measured point outside the complete menu and every command must exist.")
         guard let point else { return }
         window.coordinate(withNormalizedOffset: .zero).withOffset(
@@ -630,17 +641,22 @@ extension XCTestCase {
         XCTAssertTrue(item.waitForNonExistence(timeout: shellTimeout), "The menu must close on \(root).")
     }
 
-    private func nativeMenuDismissalPoint(window: CGRect, menu: CGRect, commands: [CGRect]) -> CGPoint? {
-        let frames = [window, menu] + commands
+    private func nativeMenuDismissalPoint(
+        window: CGRect, navigation: CGRect, menu: CGRect, commands: [CGRect]
+    ) -> CGPoint? {
+        let frames = [window, navigation, menu] + commands
         guard !commands.isEmpty,
             frames.allSatisfy({ frame in
                 !frame.isNull && !frame.isInfinite
                     && [frame.minX, frame.minY, frame.maxX, frame.maxY, frame.width, frame.height].allSatisfy(
                         \.isFinite)
                     && frame.size.width > 0 && frame.size.height > 0
-            }), window.width > 2, window.height > 2, window.intersects(menu)
+            }), window.width > 2, window.height > 2, window.contains(navigation), window.intersects(menu)
         else { return nil }
-        let safeWindow = window.insetBy(dx: 1, dy: 1)
+        let top = max(window.minY, navigation.minY)
+        let body = CGRect(x: window.minX, y: top, width: window.width, height: window.maxY - top)
+        guard body.height > 2 else { return nil }
+        let safeWindow = body.insetBy(dx: 1, dy: 1)
         let excluded = commands.reduce(menu.intersection(window)) { bounds, command in
             bounds.union(command.intersection(window))
         }
