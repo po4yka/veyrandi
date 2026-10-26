@@ -400,22 +400,6 @@ final class NativeOverviewTests: XCTestCase {
         image.name = name; image.lifetime = .keepAlways; add(image)
     }
 
-    private func createAccount(_ app: XCUIApplication) async {
-        XCTAssertTrue(app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap()
-        app.buttons["native.setup.continue"].tap()
-        let name = app.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        name.tap(); name.typeText("Overview source")
-        let opening = app.textFields["native.setup.opening"]
-        opening.tap(); opening.typeText("1000")
-        let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app)
-        XCTAssertTrue(ready)
-        guard ready else { return }
-        save.tap()
-        XCTAssertTrue(app.buttons["shell.toolbar.add"].waitForExistence(timeout: shellTimeout))
-    }
 }
 
 @MainActor
@@ -568,6 +552,23 @@ extension NativeOverviewTests {
 
 @MainActor
 private extension NativeOverviewTests {
+    func createAccount(_ app: XCUIApplication) async {
+        XCTAssertTrue(app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
+        app.buttons["EUR"].firstMatch.tap()
+        app.buttons["native.setup.continue"].tap()
+        let name = app.textFields["native.setup.account"]
+        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
+        name.tap(); name.typeText("Overview source")
+        let opening = app.textFields["native.setup.opening"]
+        opening.tap(); opening.typeText("1000")
+        let save = app.buttons["native.setup.save"]
+        let ready = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(ready)
+        guard ready else { return }
+        save.tap()
+        XCTAssertTrue(app.buttons["shell.toolbar.add"].waitForExistence(timeout: shellTimeout))
+    }
+
     func openOverviewTrips(in app: XCUIApplication) {
         let trips = app.buttons["native.overview.trips.open"]
         revealNativeOverview(trips, in: app); trips.tap()
