@@ -13,9 +13,11 @@ final class NativeExportScopeTests: XCTestCase {
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         name.tap(); name.typeText("Export scope account")
         let opening = app.textFields["native.setup.opening"]
-        opening.tap(); opening.typeText("500")
+        opening.tap()
+        guard waitForNativeKeyboard(in: app) else { return }
+        opening.typeText("500")
         let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app)
+        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready)
         guard ready else { return }
         save.tap()

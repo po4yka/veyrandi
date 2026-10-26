@@ -89,8 +89,10 @@ final class NativeCorrectionRecoveryTests: XCTestCase {
         let name = app.textFields["native.setup.account"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout)); name.tap(); name.typeText("Intent cash")
         let opening = app.textFields["native.setup.opening"]
-        opening.tap(); opening.typeText("500")
-        let ready = await waitForNativeAction(app.buttons["native.setup.save"], in: app)
+        opening.tap()
+        guard waitForNativeKeyboard(in: app) else { return }
+        opening.typeText("500")
+        let ready = await waitForNativeAction(app.buttons["native.setup.save"], in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready); guard ready else { return }; app.buttons["native.setup.save"].tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
     }

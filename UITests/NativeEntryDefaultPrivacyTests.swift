@@ -14,8 +14,9 @@ final class NativeEntryDefaultPrivacyTests: XCTestCase {
         name.typeText("Salary EUR900 more income")
         let opening = app.textFields["native.setup.opening"]
         opening.tap()
+        guard waitForNativeKeyboard(in: app) else { return }
         opening.typeText("500")
-        let ready = await waitForNativeAction(app.buttons["native.setup.save"], in: app)
+        let ready = await waitForNativeAction(app.buttons["native.setup.save"], in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready)
         guard ready else { return }
         app.buttons["native.setup.save"].tap()

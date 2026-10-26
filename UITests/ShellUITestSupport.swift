@@ -193,15 +193,25 @@ extension XCTestCase {
         return CGRect(x: content.minX, y: top, width: content.width, height: bottom - top)
     }
 
+    func waitForNativeKeyboard(in app: XCUIApplication) -> Bool {
+        let ready = app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout)
+        XCTAssertTrue(ready, "The native keyboard must exist before financial input.")
+        return ready
+    }
+
     /// Keyboard reflow must update the native action's activation frame before the one standard tap.
-    func waitForNativeAction(_ action: XCUIElement, in app: XCUIApplication) async -> Bool {
+    func waitForNativeAction(
+        _ action: XCUIElement, in app: XCUIApplication, requiresVisibleKeyboard: Bool = false
+    ) async -> Bool {
         let observation = NativeActionReadinessObservation()
         let predicate = NSPredicate { _, _ in
-            MainActor.assumeIsolated { observation.evaluate(action, in: app) }
+            MainActor.assumeIsolated {
+                observation.evaluate(action, in: app, requiresVisibleKeyboard: requiresVisibleKeyboard)
+            }
         }
         // The first AX snapshot can outlast the transition wait even when the action is ready.
         let result: XCTWaiter.Result
-        if observation.evaluate(action, in: app) {
+        if observation.evaluate(action, in: app, requiresVisibleKeyboard: requiresVisibleKeyboard) {
             result = .completed
         } else {
             let expectation = XCTNSPredicateExpectation(predicate: predicate, object: nil)
@@ -214,7 +224,7 @@ extension XCTestCase {
             ? "action: \(action.frame); keyboard: \(keyboardFrame); enabled: \(action.isEnabled)"
             : "action absent; keyboard: \(keyboardFrame)\n" + app.debugDescription
         let geometry = XCTAttachment(
-            string: originalGeometry
+            string: originalGeometry + "; requires visible keyboard: \(requiresVisibleKeyboard)"
                 + "\nwaiter result: \(result) (raw \(result.rawValue)); "
                 + "trace limit: 32; overflow: \(observation.overflow)\n"
                 + "Monotonic seconds from readiness entry; phase elapsed includes local guard overhead.\n"
@@ -233,7 +243,7 @@ private final class NativeActionReadinessObservation {
     private(set) var evaluations: [String] = []
     private(set) var overflow = 0
 
-    func evaluate(_ action: XCUIElement, in app: XCUIApplication) -> Bool {
+    func evaluate(_ action: XCUIElement, in app: XCUIApplication, requiresVisibleKeyboard: Bool) -> Bool {
         let started = ProcessInfo.processInfo.systemUptime
         var phaseStarted = started
         var phases: [String] = []
@@ -270,9 +280,13 @@ private final class NativeActionReadinessObservation {
         let keyboard = app.keyboards.firstMatch
         let keyboardExists = keyboard.exists
         phase("keyboard.exists", value: String(keyboardExists))
+        guard !requiresVisibleKeyboard || keyboardExists else { return false }
         if keyboardExists {
             let keyboardFrame = keyboard.frame
             phase("keyboard.frame", value: String(describing: keyboardFrame))
+            if requiresVisibleKeyboard {
+                guard ShellFrameContainment.contains(keyboardFrame, in: window) else { return false }
+            }
             guard frame.maxY <= keyboardFrame.minY else { return false }
         }
         ready = action.isHittable
@@ -463,11 +477,12 @@ extension XCTestCase {
         XCTAssertTrue(opening.waitForExistence(timeout: shellTimeout))
         guard await prepareNativeSetupControl(opening, before: "native.setup.save", in: app) else { return app }
         opening.tap()
+        guard waitForNativeKeyboard(in: app) else { return app }
         opening.typeText("0")
         XCTAssertEqual(opening.value as? String, "0")
 
         let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app)
+        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready, "The native first-account save must be ready above the keyboard.")
         save.tap()
         XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))

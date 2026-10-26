@@ -13,9 +13,11 @@ final class NativeInterfaceTests: XCTestCase {
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         name.tap(); name.typeText("Reserve exact name")
         let opening = app.textFields["native.setup.opening"]
-        opening.tap(); opening.typeText("0")
+        opening.tap()
+        guard waitForNativeKeyboard(in: app) else { return }
+        opening.typeText("0")
         let saveAccount = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(saveAccount, in: app)
+        let ready = await waitForNativeAction(saveAccount, in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready)
         saveAccount.tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))

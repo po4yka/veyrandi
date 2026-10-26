@@ -24,9 +24,11 @@ final class NativeCapitalTests: XCTestCase {
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         name.tap(); name.typeText(savedName)
         let initial = app.textFields["native.setup.opening"]
-        initial.tap(); initial.typeText("500")
+        initial.tap()
+        guard waitForNativeKeyboard(in: app) else { return }
+        initial.typeText("500")
         let setupSave = app.buttons["native.setup.save"]
-        let setupReady = await waitForNativeAction(setupSave, in: app)
+        let setupReady = await waitForNativeAction(setupSave, in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(setupReady); guard setupReady else { return }; setupSave.tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openShellSheet(from: "shell.toolbar.avatar", in: app)
@@ -120,9 +122,11 @@ final class NativeCapitalTests: XCTestCase {
         let name = app.textFields["native.setup.account"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         name.tap(); name.typeText("Capital source")
-        app.textFields["native.setup.opening"].tap(); app.textFields["native.setup.opening"].typeText("500")
+        app.textFields["native.setup.opening"].tap()
+        guard waitForNativeKeyboard(in: app) else { return }
+        app.textFields["native.setup.opening"].typeText("500")
         let save = app.buttons["native.setup.save"]
-        let setupReady = await waitForNativeAction(save, in: app)
+        let setupReady = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(setupReady); save.tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
         app.shellRootControl(.capital).tap()

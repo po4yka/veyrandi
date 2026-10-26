@@ -27,23 +27,7 @@ final class NativeNotificationTests: XCTestCase {
         arguments: [String], notRequested: String, authorized: String, pendingLabel: String, off: String
     ) async {
         let app = launchShell(arguments + ["-native-test-store", UUID().uuidString])
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap()
-        app.shellElement("native.setup.continue").tap()
-        let name = app.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        name.tap(); name.typeText("Synthetic notification account")
-        app.textFields["native.setup.opening"].tap()
-        app.textFields["native.setup.opening"].typeText("0")
-        let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app)
-        XCTAssertTrue(ready)
-        save.tap()
-        XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
-        openShellSheet(from: "shell.toolbar.avatar", in: app)
-        openSettingsPage("notifications", in: app)
-        let optIn = app.switches["native.settings.dailyLogging"]
-        guard positionNotification("native.settings.dailyLogging", in: app, attempts: 8) else { return }
+        guard let optIn = await prepareNotificationAccount(in: app) else { return }
         XCTAssertTrue(optIn.waitForExistence(timeout: shellTimeout))
         guard optIn.exists else { return }
         XCTAssertTrue(waitForShell(optIn, property: "value", equals: "0"))
@@ -85,6 +69,28 @@ final class NativeNotificationTests: XCTestCase {
         queued.lifetime = .keepAlways
         add(queued)
         verifyRestoredSchedule(in: app, pendingLabel: pendingLabel, off: off)
+    }
+
+    private func prepareNotificationAccount(in app: XCUIApplication) async -> XCUIElement? {
+        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
+        app.buttons["EUR"].firstMatch.tap()
+        app.shellElement("native.setup.continue").tap()
+        let name = app.textFields["native.setup.account"]
+        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
+        name.tap(); name.typeText("Synthetic notification account")
+        app.textFields["native.setup.opening"].tap()
+        guard waitForNativeKeyboard(in: app) else { return nil }
+        app.textFields["native.setup.opening"].typeText("0")
+        let save = app.buttons["native.setup.save"]
+        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
+        XCTAssertTrue(ready)
+        save.tap()
+        XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("notifications", in: app)
+        let optIn = app.switches["native.settings.dailyLogging"]
+        guard positionNotification("native.settings.dailyLogging", in: app, attempts: 8) else { return nil }
+        return optIn
     }
 
     private func captureInitialAuthorization(

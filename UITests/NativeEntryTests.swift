@@ -227,9 +227,11 @@ final class NativeEntryTests: XCTestCase {
         let name = app.textFields["native.setup.account"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         name.tap(); name.typeText("Transfer destination")
-        app.textFields["native.setup.opening"].tap(); app.textFields["native.setup.opening"].typeText("100")
+        app.textFields["native.setup.opening"].tap()
+        guard waitForNativeKeyboard(in: app) else { return }
+        app.textFields["native.setup.opening"].typeText("100")
         let setupSave = app.buttons["native.setup.save"]
-        let setupReady = await waitForNativeAction(setupSave, in: app)
+        let setupReady = await waitForNativeAction(setupSave, in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(setupReady); setupSave.tap()
         XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
         app.shellElement("shell.toolbar.add").tap()
@@ -331,10 +333,12 @@ final class NativeEntryTests: XCTestCase {
         name.tap(); name.typeText("Entry source")
         let opening = app.textFields["native.setup.opening"]
         guard await prepareNativeSetupControl(opening, before: "native.setup.save", in: app) else { return }
-        opening.tap(); opening.typeText("500")
+        opening.tap()
+        guard waitForNativeKeyboard(in: app) else { return }
+        opening.typeText("500")
         XCTAssertEqual(opening.value as? String, "500")
         let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app)
+        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready)
         save.tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
@@ -491,9 +495,11 @@ extension NativeEntryTests {
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         name.tap(); name.typeText("Transfer destination")
         let opening = app.textFields["native.setup.opening"]
-        opening.tap(); opening.typeText("100")
+        opening.tap()
+        guard waitForNativeKeyboard(in: app) else { return }
+        opening.typeText("100")
         let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app)
+        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready)
         guard ready else { return }
         save.tap()

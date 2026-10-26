@@ -251,6 +251,7 @@
 		4F6308DB421176FAA6471A3D /* LedgerReadIntegrityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D18B61BE038A053420B56F64 /* LedgerReadIntegrityTests.swift */; };
 		4FC52AD48A836FBBD12C3C73 /* FundingContributionEdgeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5807D0ADB027C9A65F50E59C /* FundingContributionEdgeTests.swift */; };
 		4FEA14D5AC10509B7F40FAFC /* RemainingBudgetSelectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F727F2496BFC3C06C5EBEE11 /* RemainingBudgetSelectionTests.swift */; };
+		500A26E2B0BEB9E4C52EC714 /* ShellFrameContainment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D189E9E623F6464C901C8CB /* ShellFrameContainment.swift */; };
 		5116AD524896C65A4CB6E60B /* BudgetRolloverTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1EC569F261F3AA430651D6F /* BudgetRolloverTests.swift */; };
 		513BD580FC3632966843E326 /* HoldingSameDayActionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0245F03C904E2014EC3BF613 /* HoldingSameDayActionTests.swift */; };
 		51FDCCA2A61F7284FD3F4B4F /* ObligationCalendarSameRevisionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7839D2F6BF9679D48708FA74 /* ObligationCalendarSameRevisionTests.swift */; };
@@ -3873,6 +3874,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				8CF8840F1FE9E85C59EF5F0B /* AppLifecycleTests.swift in Sources */,
+				500A26E2B0BEB9E4C52EC714 /* ShellFrameContainment.swift in Sources */,
 				6E0E0ED2FFF21008F694E47A /* ShellPrivacyCoverTests.swift in Sources */,
 				8CA9AE90BEBE8C4064A523A6 /* ShellUITestSupport.swift in Sources */,
 				8847B9B53B9B6A9758467C91 /* SwitcherImageInspection.swift in Sources */,

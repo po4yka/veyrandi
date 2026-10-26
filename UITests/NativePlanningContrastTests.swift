@@ -248,9 +248,10 @@ final class NativePlanningContrastTests: XCTestCase {
         name.typeText("Contrast backing")
         let opening = app.textFields["native.setup.opening"]
         opening.tap()
+        guard waitForNativeKeyboard(in: app) else { return app }
         opening.typeText("500")
         let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app)
+        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready)
         if ready { save.tap() }
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))

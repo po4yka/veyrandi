@@ -11,8 +11,9 @@ final class NativeCatalogTests: XCTestCase {
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         name.tap(); name.typeText("Catalog cash")
         app.textFields["native.setup.opening"].tap()
+        guard waitForNativeKeyboard(in: app) else { return }
         app.textFields["native.setup.opening"].typeText("100")
-        let ready = await waitForNativeAction(app.buttons["native.setup.save"], in: app)
+        let ready = await waitForNativeAction(app.buttons["native.setup.save"], in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready)
         guard ready else { return }
         app.buttons["native.setup.save"].tap()

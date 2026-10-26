@@ -12,9 +12,10 @@ final class NativeEntrySettingsTests: XCTestCase {
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         name.tap(); name.typeText("Default source")
         app.textFields["native.setup.opening"].tap()
+        guard waitForNativeKeyboard(in: app) else { return }
         app.textFields["native.setup.opening"].typeText("0")
         let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app)
+        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready)
         save.tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))

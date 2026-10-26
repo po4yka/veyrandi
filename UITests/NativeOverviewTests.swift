@@ -77,9 +77,13 @@ final class NativeOverviewTests: XCTestCase {
         guard name.exists else { return }
         name.tap(); name.typeText("Replacement example account")
         let opening = app.textFields["native.setup.opening"]
-        opening.tap(); opening.typeText("100")
+        opening.tap()
+        guard waitForNativeKeyboard(in: app) else { return }
+        opening.typeText("100")
         let save = app.buttons["native.setup.save"]
-        guard await waitForNativeAction(save, in: app) else { XCTFail("Account review must be ready"); return }
+        guard await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true) else {
+            XCTFail("Account review must be ready"); return
+        }
         save.tap()
         XCTAssertTrue(app.buttons["shell.toolbar.add"].waitForExistence(timeout: shellTimeout))
         let currentMonth = Date().formatted(.dateTime.locale(Locale(identifier: "en_US_POSIX")).year().month(.wide))
@@ -403,9 +407,11 @@ final class NativeOverviewTests: XCTestCase {
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         name.tap(); name.typeText("Overview source")
         let opening = app.textFields["native.setup.opening"]
-        opening.tap(); opening.typeText("1000")
+        opening.tap()
+        guard waitForNativeKeyboard(in: app) else { return }
+        opening.typeText("1000")
         let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app)
+        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready)
         guard ready else { return }
         save.tap()
