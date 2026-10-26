@@ -2,6 +2,11 @@ import CoreGraphics
 
 /// Test-only comparison of native frame coordinates. Gesture coordinates stay unchanged.
 enum ShellFrameContainment {
+    /// Same native edges in both directions, under the existing immediate-neighbor policy.
+    static func equivalentFrame(_ frame: CGRect, _ other: CGRect) -> Bool {
+        contains(frame, in: other) && contains(other, in: frame)
+    }
+
     static func contains(_ frame: CGRect, in viewport: CGRect) -> Bool {
         guard let frame = comparisonFrame(frame, in: viewport) else { return false }
         return viewport.contains(frame)

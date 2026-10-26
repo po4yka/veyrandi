@@ -44,6 +44,62 @@ struct ShellFrameContainmentTests {
         #expect(ShellFrameContainment.comparisonFrame(header, in: viewport)?.minY == viewport.minY)
     }
 
+    @Test("The observed Investment Form shares the immediately adjacent Window bottom")
+    func observedInvestmentWindowBoundary() {
+        let window = CGRect(x: 0, y: 0, width: 402, height: 874)
+        let form = CGRect(x: 0, y: 62, width: 402, height: 812.0000000000001)
+        #expect(form.maxY == CGFloat(874).nextUp)
+        #expect(!window.contains(form))
+        #expect(ShellFrameContainment.contains(form, in: window))
+        for bottom in [CGFloat(874).nextUp.nextUp, CGFloat(874.01), CGFloat(874) + 1.0 / 3.0] {
+            let overflow = CGRect(x: 0, y: 62, width: 402, height: bottom - 62)
+            #expect(!ShellFrameContainment.contains(overflow, in: window))
+        }
+    }
+
+    @Test("The observed Goal cell cancellation preserves its adjacent bottom edge")
+    func observedGoalShapeBoundary() {
+        let before = CGRect(x: 16, y: 260.33333333333337, width: 370, height: 93.99999999999994)
+        let sameShape = CGRect(x: 16, y: before.minY, width: 370, height: 94)
+        #expect(before.size != sameShape.size)
+        #expect(before.maxY.nextUp == sameShape.maxY)
+        #expect(ShellFrameContainment.equivalentFrame(before, sameShape))
+        #expect(ShellFrameContainment.equivalentFrame(sameShape, before))
+        for bottom in [before.maxY.nextUp.nextUp, before.maxY + 0.01, before.maxY + 1.0 / 3.0] {
+            let changed = CGRect(x: before.minX, y: before.minY, width: before.width, height: bottom - before.minY)
+            #expect(!ShellFrameContainment.equivalentFrame(before, changed))
+            #expect(!ShellFrameContainment.equivalentFrame(changed, before))
+        }
+        let movedX = CGRect(x: 16.01, y: before.minY, width: 370, height: 94)
+        #expect(!ShellFrameContainment.equivalentFrame(before, movedX))
+    }
+
+    @Test("Frame equivalence is symmetric only for exact or immediately adjacent edges")
+    func equivalentSharedEdges() {
+        #expect(ShellFrameContainment.equivalentFrame(viewport, viewport))
+        for edge in Edge.allCases {
+            let original = edge.frame(at: edge.boundary)
+            let neighbor = edge.frame(at: edge.outwardNeighbor)
+            #expect(ShellFrameContainment.equivalentFrame(original, neighbor))
+            #expect(ShellFrameContainment.equivalentFrame(neighbor, original))
+            let second =
+                edge == .left || edge == .top ? edge.outwardNeighbor.nextDown : edge.outwardNeighbor.nextUp
+            let changed = edge.frame(at: second)
+            #expect(!ShellFrameContainment.equivalentFrame(original, changed))
+            #expect(!ShellFrameContainment.equivalentFrame(changed, original))
+        }
+    }
+
+    @Test("Physical edge changes cannot pass frame equivalence", arguments: [CGFloat(0.01), CGFloat(1.0 / 3.0)])
+    func inequivalentPhysicalEdges(distance: CGFloat) {
+        for edge in Edge.allCases {
+            let original = edge.frame(at: edge.boundary)
+            let changed = edge.frame(at: edge.boundary + (edge == .left || edge == .top ? -distance : distance))
+            #expect(!ShellFrameContainment.equivalentFrame(original, changed))
+            #expect(!ShellFrameContainment.equivalentFrame(changed, original))
+        }
+    }
+
     @Test("Exact boundaries and interior frames remain contained")
     func exactBoundaries() {
         #expect(ShellFrameContainment.contains(viewport, in: viewport))
@@ -97,6 +153,8 @@ struct ShellFrameContainmentTests {
         for frame in invalid {
             #expect(!ShellFrameContainment.contains(frame, in: viewport))
             #expect(!ShellFrameContainment.contains(viewport, in: frame))
+            #expect(!ShellFrameContainment.equivalentFrame(frame, viewport))
+            #expect(!ShellFrameContainment.equivalentFrame(viewport, frame))
         }
     }
 }
