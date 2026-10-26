@@ -77,14 +77,11 @@ final class NativeOverviewTests: XCTestCase {
         guard name.exists else { return }
         name.tap(); name.typeText("Replacement example account")
         let opening = app.textFields["native.setup.opening"]
-        opening.tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        opening.typeText("100")
+        opening.tap(); guard waitForNativeKeyboard(in: app) else { return }; opening.typeText("100")
         let save = app.buttons["native.setup.save"]
         guard await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true) else {
             XCTFail("Account review must be ready"); return
-        }
-        save.tap()
+        }; save.tap()
         XCTAssertTrue(app.buttons["shell.toolbar.add"].waitForExistence(timeout: shellTimeout))
         let currentMonth = Date().formatted(.dateTime.locale(Locale(identifier: "en_US_POSIX")).year().month(.wide))
         let period = app.staticTexts["native.overview.period"]
@@ -177,10 +174,24 @@ final class NativeOverviewTests: XCTestCase {
     }
 
     func testTripCreationEditingAndAcceptedLinksSurviveRelaunch() async {
-        let arguments = ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"]
+        await verifyTripInputJourney(largest: false)
+    }
+
+    func testLargestTripInputDonePreservesAcceptedBudgetAndLinks() async {
+        restoreShellPortrait(); addTeardownBlock { restoreShellPortrait() }
+        await verifyTripInputJourney(largest: true)
+    }
+}
+
+@MainActor
+extension NativeOverviewTests {
+    private func verifyTripInputJourney(largest: Bool) async {
+        let arguments =
+            ShellLaunch.english + (largest ? ShellLaunch.largestText : [])
+            + ["-native-test-store", UUID().uuidString, "-native-test-demo"]
         let app = launchShell(arguments)
-        XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
-        openOverviewTrips(in: app)
+        XCTAssertTrue(waitForOverviewInputRoot(largest: largest, in: app))
+        openOverviewTrips(in: app, largest: largest)
         app.buttons["native.overview.trip.new"].tap()
         let editor = "native.overview.trip.editor"
         enterOverviewText("Lake weekend", field: "native.overview.trip.name", editor: editor, in: app, replacing: false)
@@ -209,8 +220,8 @@ final class NativeOverviewTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Lake weekend revised"].waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.staticTexts["€350.25"].waitForExistence(timeout: shellTimeout))
         app.terminate(); app.launchArguments = arguments; app.launch()
-        XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
-        openOverviewTrips(in: app)
+        XCTAssertTrue(waitForOverviewInputRoot(largest: largest, in: app))
+        openOverviewTrips(in: app, largest: largest)
         let restored = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Lake weekend revised")).firstMatch
         XCTAssertTrue(restored.waitForExistence(timeout: shellTimeout)); restored.tap()
         XCTAssertTrue(app.navigationBars["Lake weekend revised"].waitForExistence(timeout: shellTimeout))
@@ -228,14 +239,34 @@ final class NativeOverviewTests: XCTestCase {
         XCTAssertEqual(
             restoredSource.value as? String, "1", "The same accepted event must remain linked after relaunch.")
         capture(app, name: "Native trip retains edited budget and accepted event link")
+        if !largest {
+            verifyHiddenOverviewInput(
+                in: app, editor: editor, arguments: arguments,
+                values: [("name", "Lake weekend revised"), ("budget", "350.25")])
+            let link = app.shellElement(editor).buttons["native.overview.trip.link"]
+            revealOverviewEditor(link, editor: editor, in: app); link.tap()
+            XCTAssertEqual(app.switches[sourceIdentity].value as? String, "1")
+        }
     }
 
     func testWorkInsightEditedInputsAndCalculatedHoursSurviveRelaunch() async {
-        let arguments = ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"]
+        await verifyWorkInputJourney(largest: false)
+    }
+
+    func testLargestWorkInputDonePreservesAcceptedInputsAndHours() async {
+        restoreShellPortrait(); addTeardownBlock { restoreShellPortrait() }
+        await verifyWorkInputJourney(largest: true)
+    }
+
+    private func verifyWorkInputJourney(largest: Bool) async {
+        let arguments =
+            ShellLaunch.english + (largest ? ShellLaunch.largestText : [])
+            + ["-native-test-store", UUID().uuidString, "-native-test-demo"]
         let app = launchShell(arguments)
-        XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(waitForOverviewInputRoot(largest: largest, in: app))
         let insight = app.buttons["native.overview.insight.open"]
-        revealNativeOverview(insight, in: app); insight.tap()
+        guard let command = overviewInputCommand(insight, largest: largest, in: app) else { return }
+        command.tap()
         XCTAssertTrue(app.buttons["native.overview.insight.edit"].waitForExistence(timeout: shellTimeout))
         app.buttons["native.overview.insight.edit"].tap()
         let editor = "native.overview.insight.editor"
@@ -247,9 +278,9 @@ final class NativeOverviewTests: XCTestCase {
         XCTAssertTrue(hours.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(waitForShell(hours, property: "label", equals: "36"))
         app.terminate(); app.launchArguments = arguments; app.launch()
-        XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
-        revealNativeOverview(insight, in: app)
-        XCTAssertTrue(insight.label.contains("Studio laptop")); insight.tap()
+        XCTAssertTrue(waitForOverviewInputRoot(largest: largest, in: app))
+        guard let restoredCommand = overviewInputCommand(insight, largest: largest, in: app) else { return }
+        XCTAssertTrue(insight.label.contains("Studio laptop")); restoredCommand.tap()
         XCTAssertTrue(hours.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(waitForShell(hours, property: "label", equals: "36"))
         app.buttons["native.overview.insight.edit"].tap()
@@ -259,6 +290,11 @@ final class NativeOverviewTests: XCTestCase {
             XCTAssertEqual(input.value as? String, value, "Accepted work-equivalent inputs must survive relaunch.")
         }
         capture(app, name: "Native work equivalent retains supplied inputs and exact 36 hours")
+        if !largest {
+            verifyHiddenOverviewInput(
+                in: app, editor: editor, arguments: arguments,
+                values: [("name", "Studio laptop"), ("cost", "900"), ("pay", "3000"), ("paidHours", "120")])
+        }
     }
 
     func testDemoRussianLargestTextAndHiddenAmounts() async {
@@ -407,9 +443,7 @@ final class NativeOverviewTests: XCTestCase {
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         name.tap(); name.typeText("Overview source")
         let opening = app.textFields["native.setup.opening"]
-        opening.tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        opening.typeText("1000")
+        opening.tap(); guard waitForNativeKeyboard(in: app) else { return }; opening.typeText("1000")
         let save = app.buttons["native.setup.save"]
         let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready)
@@ -567,12 +601,6 @@ extension NativeOverviewTests {
 
 @MainActor
 private extension NativeOverviewTests {
-    func openOverviewTrips(in app: XCUIApplication) {
-        let trips = app.buttons["native.overview.trips.open"]
-        revealNativeOverview(trips, in: app); trips.tap()
-        XCTAssertTrue(app.buttons["native.overview.trip.new"].waitForExistence(timeout: shellTimeout))
-    }
-
     func revealOverviewEditor(_ element: XCUIElement, editor: String, in app: XCUIApplication) {
         let form = app.shellElement(editor)
         XCTAssertTrue(form.waitForExistence(timeout: shellTimeout))
@@ -631,12 +659,16 @@ private extension NativeOverviewTests {
         }
         input.typeText(value)
         XCTAssertEqual(input.value as? String, value)
-        let done = app.buttons[field + ".done"]
+        let action = app.buttons[field + ".done"]
         let ready = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "exists == true AND hittable == true"), object: done)
+            predicate: NSPredicate(format: "exists == true AND hittable == true"), object: action)
         XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: shellTimeout), .completed)
+        guard let done = verifiedOverviewDone(field: field, editor: editor, in: app) else { return }
         done.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(done.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.shellElement(editor).exists)
+        XCTAssertEqual(input.value as? String, value)
     }
 
     func saveOverviewEditor(_ saveID: String, editor: String, in app: XCUIApplication) async {
@@ -646,5 +678,150 @@ private extension NativeOverviewTests {
         XCTAssertTrue(
             app.shellElement(editor).waitForNonExistence(timeout: shellTimeout),
             "The editor dismisses only after durable Overview acceptance.")
+    }
+
+    func verifiedOverviewDone(field: String, editor: String, in app: XCUIApplication) -> XCUIElement? {
+        guard let done = verifiedNativeInputDone(in: app, identifier: field + ".done", capturingWindow: true)
+        else { return nil }
+        let windows = app.windows.containing(.button, identifier: field + ".done")
+        let bars = app.navigationBars.containing(.button, identifier: field + ".done")
+        guard windows.count == 1, bars.count == 1 else { return nil }
+        let window = windows.firstMatch, bar = bars.firstMatch
+        let fields = window.textFields.matching(identifier: field)
+        let saves = bar.buttons.matching(identifier: editor.replacingOccurrences(of: ".editor", with: ".save"))
+        let cancels = bar.buttons.matching(NSPredicate(format: "label == %@", "Cancel"))
+        let keyboard = app.keyboards.firstMatch
+        let assistants = app.otherElements.matching(
+            NSPredicate(format: "identifier == %@ OR label == %@", "SystemInputAssistantView", "Typing Predictions")
+        ).allElementsBoundByIndex.map(\.frame).filter { !$0.isEmpty && $0.intersects(window.frame) }
+        let obstructions = [keyboard.frame] + assistants
+        let actions = [done] + saves.allElementsBoundByIndex + cancels.allElementsBoundByIndex
+        let frames =
+            [window.frame, bar.frame] + fields.allElementsBoundByIndex.map(\.frame)
+            + actions.map(\.frame) + obstructions
+        let facts = XCTAttachment(
+            string: "field/Save/Cancel: \(fields.count)/\(saves.count)/\(cancels.count); "
+                + "window/bar/field/actions/obstructions: \(frames)\n\n" + app.debugDescription)
+        facts.name = field + " original focused group geometry and full AX"
+        facts.lifetime = .keepAlways; add(facts)
+        let finite = frames.allSatisfy {
+            !$0.isNull && !$0.isEmpty && !$0.isInfinite
+                && [$0.minX, $0.minY, $0.width, $0.height].allSatisfy(\.isFinite)
+        }
+        XCTAssertEqual(fields.count, 1); XCTAssertEqual(saves.count, 1); XCTAssertEqual(cancels.count, 1)
+        XCTAssertTrue(finite)
+        guard fields.count == 1, saves.count == 1, cancels.count == 1, finite else { return nil }
+        let input = fields.firstMatch, save = saves.firstMatch, cancel = cancels.firstMatch
+        let cancelPixels = cancel.screenshot(), crop = XCTAttachment(screenshot: cancelPixels)
+        crop.name = field + " original Cancel target pixels"; crop.lifetime = .keepAlways; add(crop)
+        let clear =
+            window.frame.contains(input.frame) && input.frame.minY >= bar.frame.maxY
+            && obstructions.allSatisfy { !input.frame.intersects($0) && input.frame.maxY <= $0.minY }
+        let usable = actions.allSatisfy { action in
+            action.frame.width >= 44 && action.frame.height >= 44 && action.isEnabled && action.isHittable
+                && bar.frame.contains(action.frame) && window.frame.contains(action.frame)
+                && obstructions.allSatisfy { !action.frame.intersects($0) }
+        }
+        let separate =
+            !done.frame.intersects(save.frame) && !done.frame.intersects(cancel.frame)
+            && !save.frame.intersects(cancel.frame)
+        XCTAssertEqual(save.label, "Save"); XCTAssertEqual(cancel.label, "Cancel")
+        XCTAssertTrue(clear); XCTAssertTrue(usable); XCTAssertTrue(separate); XCTAssertTrue(input.isHittable)
+        do { _ = try NativeExactValuePixels.exactValue("Cancel", in: XCTUnwrap(cancelPixels.image.cgImage)) } catch {
+            XCTFail("The complete Cancel label must fit its original native target: \(error)"); return nil
+        }
+        return clear && usable && separate && input.isHittable && save.label == "Save" && cancel.label == "Cancel"
+            ? done : nil
+    }
+
+    func verifyHiddenOverviewInput(
+        in app: XCUIApplication, editor: String, arguments: [String], values: [(String, String)]
+    ) {
+        app.terminate(); app.launchArguments = arguments; app.launch()
+        openAcceptedOverviewEditor(editor, in: app)
+        let saveID = editor.replacingOccurrences(of: ".editor", with: ".save")
+        let visibleBars = app.navigationBars.containing(.button, identifier: saveID)
+        XCTAssertEqual(visibleBars.count, 1); guard visibleBars.count == 1 else { return }
+        visibleBars.firstMatch.buttons["Cancel"].tap()
+        XCTAssertTrue(app.shellElement(editor).waitForNonExistence(timeout: shellTimeout))
+        selectShellRoot(.capital, in: app)
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        let hidden = app.switches["shell.settings.amounts"]
+        XCTAssertTrue(hidden.waitForExistence(timeout: shellTimeout)); XCTAssertEqual(hidden.value as? String, "0")
+        setShellSwitch(hidden, to: "1"); XCTAssertEqual(hidden.value as? String, "1")
+        closeShellSheet(in: app); selectShellRoot(.overview, in: app)
+        let prefix = editor.replacingOccurrences(of: ".editor", with: ".")
+        let edit = app.buttons[prefix + "edit"]
+        XCTAssertTrue(edit.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(app.buttons.matching(identifier: prefix + "edit").count, 1)
+        if editor == "native.overview.trip.editor" {
+            XCTAssertTrue(app.shellElement("native.overview.trip.detail").waitForExistence(timeout: shellTimeout))
+        }
+        edit.tap()
+        XCTAssertTrue(app.shellElement(editor).waitForExistence(timeout: shellTimeout))
+        for (index, entry) in values.enumerated() {
+            let field = prefix + entry.0, input = app.textFields[prefix + entry.0]
+            revealOverviewEditor(input, editor: editor, in: app)
+            let fields = app.textFields.matching(identifier: field)
+            XCTAssertEqual(fields.count, 1); guard fields.count == 1 else { return }
+            captureOverviewPrivacy(in: app, checkpoint: field + " before focus")
+            XCTAssertFalse((input.value as? String ?? "").contains(entry.1))
+            input.tap()
+            XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
+            captureOverviewPrivacy(in: app, checkpoint: field + " focus only")
+            XCTAssertFalse((input.value as? String ?? "").contains(entry.1), "Focus cannot disclose saved input.")
+            let replacement = entry.0 == "name" ? "Private replacement" : String(21 + index)
+            input.typeText(replacement); XCTAssertEqual(input.value as? String, replacement)
+            guard let done = verifiedOverviewDone(field: field, editor: editor, in: app) else { return }
+            done.tap()
+            XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
+            XCTAssertTrue(done.waitForNonExistence(timeout: shellTimeout))
+            XCTAssertTrue(app.shellElement(editor).exists)
+            captureOverviewPrivacy(in: app, checkpoint: field + " after one Done")
+            XCTAssertFalse((input.value as? String ?? "").contains(replacement))
+        }
+        let bars = app.navigationBars.containing(
+            .button, identifier: editor.replacingOccurrences(of: ".editor", with: ".save"))
+        XCTAssertEqual(bars.count, 1); guard bars.count == 1 else { return }
+        bars.firstMatch.buttons["Cancel"].tap()
+        XCTAssertTrue(app.shellElement(editor).waitForNonExistence(timeout: shellTimeout))
+        app.terminate(); app.launchArguments = arguments; app.launch()
+        XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
+        let privacy = shellContextItem(.overview, in: app)
+        XCTAssertTrue(privacy.waitForExistence(timeout: shellTimeout)); XCTAssertEqual(privacy.label, "Hide amounts")
+        openAcceptedOverviewEditor(editor, in: app)
+        for (field, value) in values {
+            let input = app.textFields[prefix + field]
+            revealOverviewEditor(input, editor: editor, in: app)
+            XCTAssertEqual(input.value as? String, value, "Cancel must preserve every accepted original input.")
+        }
+        capture(app, name: editor + " hidden replacement canceled without Save")
+    }
+
+    func captureOverviewPrivacy(in app: XCUIApplication, checkpoint: String) {
+        capture(app, name: checkpoint)
+        let tree = XCTAttachment(string: app.debugDescription)
+        tree.name = checkpoint + " original full AX"; tree.lifetime = .keepAlways; add(tree)
+    }
+
+    func openAcceptedOverviewEditor(_ editor: String, in app: XCUIApplication) {
+        if editor == "native.overview.trip.editor" {
+            openOverviewTrips(in: app)
+            let trip = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Lake weekend revised"))
+                .firstMatch
+            XCTAssertTrue(trip.waitForExistence(timeout: shellTimeout)); trip.tap()
+            XCTAssertTrue(app.navigationBars["Lake weekend revised"].waitForExistence(timeout: shellTimeout))
+            XCTAssertTrue(app.staticTexts["€350.25"].waitForExistence(timeout: shellTimeout))
+            app.buttons["native.overview.trip.edit"].tap()
+        } else {
+            let insight = app.buttons["native.overview.insight.open"]
+            revealNativeOverview(insight, in: app)
+            XCTAssertTrue(insight.label.contains("Studio laptop")); insight.tap()
+            XCTAssertTrue(
+                waitForShell(app.shellElement("native.overview.insight.hours"), property: "label", equals: "36"))
+            XCTAssertTrue(app.buttons["native.overview.insight.edit"].waitForExistence(timeout: shellTimeout))
+            app.buttons["native.overview.insight.edit"].tap()
+        }
+        XCTAssertTrue(app.shellElement(editor).waitForExistence(timeout: shellTimeout))
     }
 }

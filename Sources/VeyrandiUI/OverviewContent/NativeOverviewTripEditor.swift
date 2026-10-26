@@ -26,6 +26,7 @@
         @State private var failure: SaveFailure?
         @State private var initialized = false
         @State private var editRevision: Revision?
+        @FocusState private var focused: String?
 
         init(original: NativeOverviewTrip?) {
             self.original = original
@@ -96,13 +97,24 @@
                     } label: {
                         Text.shell("Cancel")
                     }
+                    .frame(minHeight: 44).contentShape(Rectangle())
                 }
-                ToolbarItem(placement: .confirmationAction) {
+                ToolbarItemGroup(placement: .confirmationAction) {
+                    if let identifier = focused {
+                        Button {
+                            focused = nil
+                        } label: {
+                            Text.shell("Done")
+                        }
+                        .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                        .accessibilityIdentifier(identifier + ".done")
+                    }
                     Button {
                         Task { await save() }
                     } label: {
                         Text.shell("Save")
                     }
+                    .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
                     .disabled(content?.isSaving != false)
                     .accessibilityIdentifier("native.overview.trip.save")
                 }
@@ -122,7 +134,8 @@
         private var fields: some View {
             Group {
                 Section {
-                    NativeOverviewPrivateField(title: "Name", text: $name, identifier: "native.overview.trip.name")
+                    NativeOverviewPrivateField(
+                        title: "Name", text: $name, identifier: "native.overview.trip.name", focus: $focused)
                     Picker(selection: $kind) {
                         Text.shell("Trip").tag(ContextKind.trip)
                         Text.shell("Event").tag(ContextKind.event)
@@ -137,7 +150,9 @@
                     TextField(text: $currencyCode) { Text.shell("Currency code") }
                         .textInputAutocapitalization(.characters).autocorrectionDisabled()
                     NativeOverviewPrivateField(
-                        title: "Planned budget", text: $budget, identifier: "native.overview.trip.budget", decimal: true
+                        title: "Planned budget", text: $budget, identifier: "native.overview.trip.budget",
+                        focus: $focused,
+                        decimal: true
                     )
                 }
                 Section {
