@@ -29,6 +29,10 @@ final class ShellAccessibilityTests: XCTestCase {
     }
 
     func testSheetsAndMenusPassTheAuditAtTheLargestTextSize() async throws {
+        if ProcessInfo.processInfo.environment["VEYRANDI_SETTINGS_BASELINE_VOICEOVER"] == "1" {
+            try await auditSettingsBaselineVoiceOver()
+            return
+        }
         try await auditSheetsAndMenus(launching: ShellLaunch.english + ShellLaunch.largestText)
     }
 
@@ -103,8 +107,64 @@ final class ShellAccessibilityTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.overview.customization").waitForNonExistence(timeout: shellTimeout))
     }
 
+    private func auditSettingsBaselineVoiceOver() async throws {
+        let environment = ProcessInfo.processInfo.environment
+        let conflicts = [
+            "VEYRANDI_SETTINGS_STAGED_SCROLL", "VEYRANDI_SETTINGS_FOREGROUND_SCROLL",
+            "VEYRANDI_SETTINGS_INSPECTOR_PAUSE",
+        ]
+        guard !conflicts.contains(where: { environment[$0] == "1" }) else {
+            XCTFail("The baseline VoiceOver diagnostic must not share another diagnostic flag.")
+            throw NSError(domain: "VeyrandiUITests.SettingsVoiceOver", code: 1)
+        }
+        guard #available(iOS 27, *) else {
+            XCTFail("The explicit baseline VoiceOver diagnostic requires the public iOS 27 service.")
+            throw NSError(domain: "VeyrandiUITests.SettingsVoiceOver", code: 1)
+        }
+        let app = await launchAcceptedShell(ShellLaunch.english + ShellLaunch.largestText)
+        selectShellRoot(.overview, in: app)
+        openFullScreenAdd(in: app)
+        try app.performAccessibilityAudit(for: Self.enforced)
+        closeShellSheet(in: app)
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        let continuation = continueAfterFailure
+        defer { continueAfterFailure = continuation }
+        continueAfterFailure = true
+        captureSettingsAudit(in: app, checkpoint: "VoiceOver diagnostic baseline before audit")
+        var originalError: (any Error)?
+        var observationError: (any Error)?
+        var count = 0
+        do {
+            try app.performAccessibilityAudit(for: Self.enforced) { issue in
+                count += 1
+                self.captureSettingsIssue(issue, in: app)
+                return false
+            }
+        } catch { originalError = error }
+        let facts = XCTAttachment(
+            string: "diagnostic_only: true; native_acceptance: false; unhandled baseline issues: \(count); "
+                + "original audit error: \(String(describing: originalError))")
+        facts.name = "Settings baseline VoiceOver diagnostic original audit result"
+        facts.lifetime = .keepAlways
+        add(facts)
+        do { try await observeSettingsBaselineVoiceOver(in: app) } catch {
+            observationError = error
+            let failure = XCTAttachment(string: "VoiceOver observation error: \(error)")
+            failure.name = "Settings baseline VoiceOver diagnostic observation failed"
+            failure.lifetime = .keepAlways
+            add(failure)
+            captureSettingsAudit(in: app, checkpoint: "VoiceOver diagnostic observation failed")
+        }
+        if let originalError { throw originalError }
+        if let observationError { throw observationError }
+    }
+
     /// Opens full-screen Add, the Settings sheet, the More menu, and the space menu in turn and audits each one.
     private func auditSheetsAndMenus(launching arguments: [String]) async throws {
+        if ProcessInfo.processInfo.environment["VEYRANDI_SETTINGS_STAGED_SCROLL"] == "1" {
+            try await auditStagedSettings(launching: arguments)
+            return
+        }
         let app = await launchAcceptedShell(arguments)
         selectShellRoot(.overview, in: app)
 
@@ -114,9 +174,14 @@ final class ShellAccessibilityTests: XCTestCase {
 
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         captureSettingsAudit(in: app, checkpoint: "Before audit")
-        try app.performAccessibilityAudit(for: Self.enforced) { issue in
-            self.captureSettingsIssue(issue, in: app)
-            return false
+        let foregroundScroll = ProcessInfo.processInfo.environment["VEYRANDI_SETTINGS_FOREGROUND_SCROLL"] == "1"
+        if ProcessInfo.processInfo.environment["VEYRANDI_SETTINGS_INSPECTOR_PAUSE"] == "1" || foregroundScroll {
+            try await auditSettingsForInspector(in: app, foregroundScroll: foregroundScroll)
+        } else {
+            try app.performAccessibilityAudit(for: Self.enforced) { issue in
+                self.captureSettingsIssue(issue, in: app)
+                return false
+            }
         }
         closeShellSheet(in: app)
 
@@ -130,33 +195,6 @@ final class ShellAccessibilityTests: XCTestCase {
         let settings = app.shellElement("shell.space.settings")
         XCTAssertTrue(settings.waitForExistence(timeout: shellTimeout), "The space menu must open.")
         try app.performAccessibilityAudit(for: Self.enforced)
-    }
-
-    private func captureSettingsAudit(in app: XCUIApplication, checkpoint: String) {
-        let pixels = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-        pixels.name = "Settings original full screen: \(checkpoint)"
-        pixels.lifetime = .keepAlways
-        add(pixels)
-        let tree = XCTAttachment(string: app.debugDescription)
-        tree.name = "Settings original full hierarchy: \(checkpoint)"
-        tree.lifetime = .keepAlways
-        add(tree)
-    }
-
-    private func captureSettingsIssue(_ issue: XCUIAccessibilityAuditIssue, in app: XCUIApplication) {
-        var facts =
-            "audit type: \(issue.auditType.rawValue)\n"
-            + "compact: \(issue.compactDescription)\ndetail: \(issue.detailedDescription)\n"
-        if let element = issue.element {
-            facts += "element frame: \(element.frame)\n" + element.debugDescription
-        } else {
-            facts += "element: nil"
-        }
-        let attachment = XCTAttachment(string: facts)
-        attachment.name = "Settings original public audit issue"
-        attachment.lifetime = .keepAlways
-        add(attachment)
-        captureSettingsAudit(in: app, checkpoint: "Reported issue")
     }
 
     private func openFullScreenAdd(in app: XCUIApplication) {
@@ -206,6 +244,404 @@ final class ShellAccessibilityTests: XCTestCase {
             XCTAssertTrue(content.waitForExistence(timeout: shellTimeout), "\(root) must show its state.")
             try app.performAccessibilityAudit(for: Self.enforced)
         }
+    }
+}
+
+private extension ShellAccessibilityTests {
+    func auditSettingsForInspector(in app: XCUIApplication, foregroundScroll: Bool) async throws {
+        let previousContinuation = continueAfterFailure
+        continueAfterFailure = true
+        defer { continueAfterFailure = previousContinuation }
+        var originalIssues: [String] = []
+        var originalError: (any Error)?
+        do {
+            try app.performAccessibilityAudit(for: Self.enforced) { issue in
+                originalIssues.append(self.captureSettingsIssue(issue, in: app))
+                return false
+            }
+        } catch {
+            originalError = error
+        }
+        var diagnosticError: (any Error)?
+        if foregroundScroll {
+            do {
+                try auditSettingsAfterForegroundScroll(in: app)
+            } catch {
+                diagnosticError = error
+            }
+        } else if !originalIssues.isEmpty, let ready = settingsInspectorReadiness(in: app, issues: originalIssues) {
+            let attachment = XCTAttachment(string: ready)
+            attachment.name = "Settings Inspector original failure readiness"
+            attachment.lifetime = .keepAlways
+            add(attachment)
+            print(ready)
+            do {
+                try await Task.sleep(for: .seconds(300))
+            } catch {
+                diagnosticError = error
+            }
+        }
+        if let originalError { throw originalError }
+        if let diagnosticError { throw diagnosticError }
+    }
+
+    func auditSettingsAfterForegroundScroll(in app: XCUIApplication) throws {
+        let forms = app.collectionViews.matching(identifier: "native.settings.form")
+        let bars = app.navigationBars.matching(identifier: "Settings")
+        let closes = app.buttons.matching(identifier: "shell.sheet.close")
+        let windows = app.windows.containing(.collectionView, identifier: "native.settings.form")
+            .containing(.navigationBar, identifier: "Settings").containing(.button, identifier: "shell.sheet.close")
+        let rows = forms.firstMatch.buttons.matching(identifier: "native.settings.payees")
+        let pid: (String) -> Int32? = { header in
+            guard let marker = header.range(of: "pid: ") else { return nil }
+            return Int32(header[marker.upperBound...].prefix(while: \.isNumber))
+        }
+        let finite: (CGRect) -> Bool = { frame in
+            !frame.isNull && !frame.isEmpty && !frame.isInfinite
+                && [frame.minX, frame.minY, frame.width, frame.height].allSatisfy(\.isFinite)
+        }
+        guard forms.count == 1, bars.count == 1, closes.count == 1, windows.count == 1, rows.count == 1,
+            let originalPID = pid(String(app.debugDescription.prefix { $0 != "\n" })), originalPID > 0
+        else {
+            captureSettingsAudit(in: app, checkpoint: "Foreground comparison owner unavailable")
+            XCTFail("One current Settings window, Form, bar, Close and observed Payees row must own the comparison.")
+            return
+        }
+        let window = windows.firstMatch, form = forms.firstMatch
+        let before = [window.frame, form.frame, bars.firstMatch.frame, closes.firstMatch.frame, rows.firstMatch.frame]
+        let body = before[1].intersection(before[0])
+        let top = max(body.minY, before[2].maxY)
+        let clear = CGRect(x: body.minX, y: top, width: body.width, height: max(0, body.maxY - top))
+        captureSettingsAudit(in: app, checkpoint: "Foreground comparison before one scroll")
+        guard before.allSatisfy(finite), finite(clear), clear.height > 88,
+            before[0].contains(before[1]), before[0].contains(before[2]), before[2].contains(before[3]),
+            clear.intersects(before[4]), form.isHittable, !app.keyboards.firstMatch.exists
+        else {
+            XCTFail("The measured Settings body and original row must support one clear native foreground drag.")
+            return
+        }
+        let origin = window.coordinate(withNormalizedOffset: .zero)
+        let start = origin.withOffset(
+            CGVector(dx: clear.midX - before[0].minX, dy: clear.minY + clear.height * 0.75 - before[0].minY))
+        let end = origin.withOffset(
+            CGVector(dx: clear.midX - before[0].minX, dy: clear.minY + clear.height * 0.25 - before[0].minY))
+        start.press(forDuration: 0.05, thenDragTo: end)
+        captureSettingsAudit(in: app, checkpoint: "Foreground comparison after one scroll")
+        guard forms.count == 1, bars.count == 1, closes.count == 1, windows.count == 1, rows.count == 1,
+            pid(String(app.debugDescription.prefix { $0 != "\n" })) == originalPID, !app.keyboards.firstMatch.exists
+        else {
+            XCTFail("The same Settings owners and application PID must remain after the one foreground scroll.")
+            return
+        }
+        let after = [window.frame, form.frame, bars.firstMatch.frame, closes.firstMatch.frame, rows.firstMatch.frame]
+        guard after.allSatisfy(finite), before.prefix(4) == after.prefix(4), clear.intersects(after[4]),
+            after[4].minY < before[4].minY, after[4].minX == before[4].minX,
+            after[4].size == before[4].size
+        else {
+            XCTFail("Only the identified foreground row may move upward; the Settings host geometry must stay fixed.")
+            return
+        }
+        try XCTContext.runActivity(named: "Settings foreground-scroll diagnostic: second unhandled audit") { _ in
+            try app.performAccessibilityAudit(for: Self.enforced) { issue in
+                self.captureSettingsIssue(issue, in: app)
+                return false
+            }
+        }
+    }
+
+    func settingsInspectorReadiness(in app: XCUIApplication, issues: [String]) -> String? {
+        let application = String(app.debugDescription.prefix { $0 != "\n" })
+        guard let marker = application.range(of: "pid: "),
+            let appPID = Int32(application[marker.upperBound...].prefix(while: \.isNumber)), appPID > 0
+        else {
+            let attachment = XCTAttachment(string: "Application PID unavailable; no Inspector pause.\n" + application)
+            attachment.name = "Settings Inspector readiness unavailable"
+            attachment.lifetime = .keepAlways
+            add(attachment)
+            return nil
+        }
+        let checkpoint =
+            ProcessInfo.processInfo.environment["VEYRANDI_SETTINGS_INSPECTOR_SOURCE_CHECKPOINT"]
+            ?? "not supplied"
+        return "SETTINGS_INSPECTOR_READY app_pid=\(appPID) pause_seconds=300 issues=\(issues.count)\n"
+            + "route checkpoint: original Add audit -> Close -> Settings original audit finding\n"
+            + "fixture source: \(#fileID):\(#line); source checkpoint: \(checkpoint)\n"
+            + "application snapshot: \(application)\n" + issues.joined(separator: "\n---\n")
+    }
+
+    func captureSettingsAudit(in app: XCUIApplication, checkpoint: String) {
+        let pixels = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        pixels.name = "Settings original full screen: \(checkpoint)"
+        pixels.lifetime = .keepAlways
+        add(pixels)
+        let tree = XCTAttachment(string: app.debugDescription)
+        tree.name = "Settings original full hierarchy: \(checkpoint)"
+        tree.lifetime = .keepAlways
+        add(tree)
+    }
+
+    @discardableResult
+    func captureSettingsIssue(_ issue: XCUIAccessibilityAuditIssue, in app: XCUIApplication) -> String {
+        var facts =
+            "audit type: \(issue.auditType.rawValue)\n"
+            + "compact: \(issue.compactDescription)\ndetail: \(issue.detailedDescription)\n"
+        if let element = issue.element {
+            facts += "element frame: \(element.frame)\n" + element.debugDescription
+        } else {
+            facts += "element: nil"
+        }
+        let attachment = XCTAttachment(string: facts)
+        attachment.name = "Settings original public audit issue"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        captureSettingsAudit(in: app, checkpoint: "Reported issue")
+        return facts
+    }
+
+}
+
+private extension ShellAccessibilityTests {
+    func auditStagedSettings(launching arguments: [String]) async throws {
+        let environment = ProcessInfo.processInfo.environment
+        guard environment["VEYRANDI_SETTINGS_INSPECTOR_PAUSE"] != "1",
+            environment["VEYRANDI_SETTINGS_FOREGROUND_SCROLL"] != "1"
+        else {
+            XCTFail("The staged Settings diagnostic must not share another diagnostic flag.")
+            return
+        }
+        let continuation = continueAfterFailure
+        defer { continueAfterFailure = continuation }
+        var originalError: (any Error)?
+        var shiftedError: (any Error)?
+        for stage in SettingsScrollStage.allCases {
+            let app = await launchAcceptedShell(arguments)
+            selectShellRoot(.overview, in: app)
+            openFullScreenAdd(in: app)
+            do {
+                try app.performAccessibilityAudit(for: Self.enforced)
+            } catch {
+                shiftedError = shiftedError ?? error
+                app.terminate()
+                continue
+            }
+            closeShellSheet(in: app)
+            openShellSheet(from: "shell.toolbar.avatar", in: app)
+            continueAfterFailure = true
+            do {
+                try stagedSettingsAudit(in: app, checkpoint: "\(stage) baseline")
+            } catch {
+                originalError = originalError ?? error
+            }
+            if arrangeSettingsStage(stage, in: app) {
+                do {
+                    try stagedSettingsAudit(in: app, checkpoint: "\(stage) shifted")
+                } catch {
+                    shiftedError = shiftedError ?? error
+                }
+            }
+            app.terminate()
+        }
+        if let originalError { throw originalError }
+        if let shiftedError { throw shiftedError }
+    }
+
+    func stagedSettingsAudit(in app: XCUIApplication, checkpoint: String) throws {
+        captureSettingsAudit(in: app, checkpoint: "Staged \(checkpoint)")
+        var count = 0
+        defer {
+            let facts = XCTAttachment(string: "stage checkpoint: \(checkpoint); unhandled issue count: \(count)")
+            facts.name = "Settings staged audit count: \(checkpoint)"
+            facts.lifetime = .keepAlways
+            add(facts)
+        }
+        try XCTContext.runActivity(named: "Settings staged localization: \(checkpoint)") { _ in
+            try app.performAccessibilityAudit(for: Self.enforced) { issue in
+                count += 1
+                self.captureSettingsIssue(issue, in: app)
+                return false
+            }
+        }
+    }
+
+    func arrangeSettingsStage(_ stage: SettingsScrollStage, in app: XCUIApplication) -> Bool {
+        guard let initial = settingsStageObservation(in: app), let target = initial.target(stage),
+            initial.targets.allSatisfy({ frame in frame.map { initial.clear.contains($0) } == true })
+        else {
+            captureSettingsAudit(in: app, checkpoint: "Staged \(stage) original owners unavailable")
+            XCTFail("The staged comparison needs unique, finite and fully visible original Settings anchors.")
+            return false
+        }
+        var current = initial
+        var unconsumed: CGFloat = 0
+        for movement in 0...4 {
+            let travel = initial.row.minY - current.row.minY
+            let projected = target.offsetBy(dx: 0, dy: -travel)
+            captureSettingsStage(
+                in: app, stage: stage, movement: movement,
+                facts: "initial: \(initial)\ncurrent: \(current)\nprojected target: \(projected)\n"
+                    + "actual target: \(String(describing: current.target(stage)))\n"
+                    + "observed travel: \(travel); preceding unconsumed travel: \(unconsumed)")
+            guard current.matches(initial, travel: travel),
+                current.target(stage).map({ ShellFrameContainment.equivalentFrame($0, projected) }) ?? true
+            else {
+                XCTFail("The two actual Settings anchors must agree on travel, shapes, PID and native owners.")
+                return false
+            }
+            if projected.maxY <= current.clear.minY {
+                let retained = current.retainsFollowing(stage, from: initial, travel: travel)
+                XCTAssertTrue(retained, "The stage must keep every required following footer/header fully visible.")
+                return retained
+            }
+            guard movement < 4 else { break }
+            let requested = min(projected.maxY - current.clear.minY + unconsumed, current.clear.height / 2)
+            guard requested.isFinite, requested > 0, requested <= current.clear.height / 2 else { break }
+            let origin = app.windows.containing(.collectionView, identifier: "native.settings.form")
+                .firstMatch.coordinate(withNormalizedOffset: .zero)
+            let startY = current.clear.minY + current.clear.height * 0.75
+            var panFacts = "requested: \(requested); start/end Y: \(startY)/\(startY - requested)"
+            let laneX = current.panX(from: startY, to: startY - requested, facts: &panFacts)
+            captureSettingsStage(in: app, stage: stage, movement: movement, facts: panFacts)
+            guard let laneX else {
+                XCTFail("The staged drag needs a measured clear Form lane outside every current realized cell.")
+                return false
+            }
+            let start = origin.withOffset(
+                CGVector(
+                    dx: laneX - current.hosts[0].minX,
+                    dy: startY - current.hosts[0].minY))
+            let end = origin.withOffset(
+                CGVector(
+                    dx: laneX - current.hosts[0].minX,
+                    dy: startY - requested - current.hosts[0].minY))
+            start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.1)
+            guard let next = settingsStageObservation(in: app) else {
+                captureSettingsAudit(in: app, checkpoint: "Staged \(stage) moved owners unavailable")
+                XCTFail("The moved Settings anchors must remain unique and measurable.")
+                return false
+            }
+            let observed = current.row.minY - next.row.minY
+            unconsumed = max(0, requested - observed)
+            captureSettingsStage(
+                in: app, stage: stage, movement: movement + 1,
+                facts: "requested: \(requested); observed: \(observed); unconsumed: \(unconsumed)")
+            guard observed.isFinite, observed > 0 else {
+                XCTFail("Each measured Settings drag must move the same actual row upward.")
+                return false
+            }
+            current = next
+        }
+        XCTFail("Four measured native drags must establish the exact staged boundary.")
+        return false
+    }
+
+    func captureSettingsStage(in app: XCUIApplication, stage: SettingsScrollStage, movement: Int, facts: String) {
+        let attachment = XCTAttachment(string: facts)
+        attachment.name = "Settings staged geometry: \(stage) movement \(movement)"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        captureSettingsAudit(in: app, checkpoint: "Staged \(stage) movement \(movement)")
+    }
+
+    func settingsStageObservation(in app: XCUIApplication) -> SettingsStageObservation? {
+        let forms = app.collectionViews.matching(identifier: "native.settings.form")
+        let bars = app.navigationBars.matching(identifier: "Settings")
+        let closes = app.buttons.matching(identifier: "shell.sheet.close")
+        let windows = app.windows.containing(.collectionView, identifier: "native.settings.form")
+            .containing(.navigationBar, identifier: "Settings").containing(.button, identifier: "shell.sheet.close")
+        let form = forms.firstMatch
+        let scopes = form.staticTexts.matching(identifier: "native.settings.scope.space")
+        let headers = form.cells.containing(.staticText, identifier: "native.settings.scope.space")
+        let rows = form.buttons.matching(identifier: "native.settings.payees")
+        let toggles = form.switches.matching(identifier: "shell.settings.amounts")
+        let footer = "Hides amounts across the app. The setting resets when the app restarts."
+        let footers = form.staticTexts.matching(identifier: footer)
+        let application = String(app.debugDescription.prefix { $0 != "\n" })
+        guard forms.count == 1, bars.count == 1, closes.count == 1, windows.count == 1,
+            scopes.count == 1, headers.count == 1, rows.count == 1, toggles.count <= 1, footers.count <= 1,
+            app.staticTexts.matching(identifier: "native.settings.scope.space").count == scopes.count,
+            app.buttons.matching(identifier: "native.settings.payees").count == rows.count,
+            app.switches.matching(identifier: "shell.settings.amounts").count == toggles.count,
+            app.staticTexts.matching(identifier: footer).count == footers.count,
+            let marker = application.range(of: "pid: "),
+            let pid = Int32(application[marker.upperBound...].prefix(while: { $0.isNumber })), pid > 0,
+            form.isHittable, !app.keyboards.firstMatch.exists
+        else { return nil }
+        let hosts = [windows.firstMatch.frame, form.frame, bars.firstMatch.frame, closes.firstMatch.frame]
+        let body = hosts[0].intersection(hosts[1])
+        let top = max(body.minY, hosts[2].maxY)
+        let clear = CGRect(x: body.minX, y: top, width: body.width, height: body.maxY - top)
+        let observation = SettingsStageObservation(
+            pid: pid, hosts: hosts, clear: clear, cells: form.cells.allElementsBoundByIndex.map(\.frame),
+            toggle: toggles.count == 1 ? toggles.firstMatch.frame : nil,
+            footer: footers.count == 1 ? footers.firstMatch.frame : nil,
+            scope: headers.firstMatch.frame, row: rows.firstMatch.frame)
+        return observation.valid ? observation : nil
+    }
+}
+
+private enum SettingsScrollStage: Int, CaseIterable {
+    case toggle, footer, scope
+}
+
+private struct SettingsStageObservation {
+    let pid: Int32
+    let hosts: [CGRect]
+    let clear: CGRect
+    let cells: [CGRect]
+    let toggle: CGRect?
+    let footer: CGRect?
+    let scope: CGRect
+    let row: CGRect
+
+    var targets: [CGRect?] { [toggle, footer, scope] }
+
+    var valid: Bool {
+        let frames = hosts + [clear, scope, row] + cells + targets.compactMap { $0 }
+        return !cells.isEmpty
+            && frames.allSatisfy { frame in
+                !frame.isNull && !frame.isInfinite && !frame.isEmpty
+                    && [frame.minX, frame.minY, frame.maxX, frame.maxY].allSatisfy { $0.isFinite }
+            } && clear.height > 88 && hosts[0].contains(hosts[1]) && hosts[0].contains(hosts[2])
+            && hosts[2].contains(hosts[3]) && clear.intersects(row)
+    }
+
+    func target(_ stage: SettingsScrollStage) -> CGRect? { targets[stage.rawValue] }
+
+    func panX(from startY: CGFloat, to endY: CGFloat, facts: inout String) -> CGFloat? {
+        facts += "\nOwned current Form cells: \(cells); Form/clear viewport: \(hosts[1])/\(clear)"
+        guard let edge = cells.map(\.minX).min(), edge > clear.minX else { return nil }
+        let laneX = clear.minX + (edge - clear.minX) / 2
+        let start = CGPoint(x: laneX, y: startY), end = CGPoint(x: laneX, y: endY)
+        let low = min(startY, endY), high = max(startY, endY)
+        let outside = cells.allSatisfy {
+            laneX < $0.minX || laneX > $0.maxX || high < $0.minY || low > $0.maxY
+        }
+        let inside =
+            clear.contains(start) && clear.contains(end)
+            && hosts[1].contains(start) && hosts[1].contains(end)
+        facts +=
+            "\nLeading strip: \(clear.minX)..\(edge); X: \(laneX); start/end: \(start)/\(end); "
+            + "inside Form/clear viewport: \(inside); outside every realized cell: \(outside)"
+        guard laneX.isFinite, startY.isFinite, endY.isFinite,
+            laneX > clear.minX, laneX < edge, inside, outside
+        else { return nil }
+        return laneX
+    }
+
+    func retainsFollowing(_ stage: SettingsScrollStage, from initial: Self, travel: CGFloat) -> Bool {
+        zip(targets, initial.targets).dropFirst(stage.rawValue + 1).allSatisfy { current, original in
+            guard let current, let original else { return false }
+            return clear.contains(current)
+                && ShellFrameContainment.equivalentFrame(current, original.offsetBy(dx: 0, dy: -travel))
+        }
+    }
+
+    func matches(_ initial: Self, travel: CGFloat) -> Bool {
+        pid == initial.pid && hosts.count == initial.hosts.count && travel.isFinite && travel >= 0
+            && zip(hosts, initial.hosts).allSatisfy { ShellFrameContainment.equivalentFrame($0, $1) }
+            && ShellFrameContainment.equivalentFrame(clear, initial.clear)
+            && ShellFrameContainment.equivalentFrame(scope, initial.scope.offsetBy(dx: 0, dy: -travel))
+            && ShellFrameContainment.equivalentFrame(row, initial.row.offsetBy(dx: 0, dy: -travel))
     }
 }
 
