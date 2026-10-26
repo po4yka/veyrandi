@@ -39,3 +39,9 @@ Deliver runnable local catalog and Settings routes. Capture, bulk historical rec
 ## Risks / Trade-offs
 
 Catalog format changes invalidate unreleased archives; no compatibility is authorized. Concurrent unrelated edits stay untouched. Full Simulator and compiler gates can be long; preserve their actual outcomes separately from focused red/green runs.
+
+## Remaining native integration repairs
+
+The Goal fixtures must match complete independent spoken-currency literals on unique native owners, with strict positive token boundaries. Keep the original target, funding, cash, correction and restart values. Reuse the relevant oracle correction from the current spoken-fixture work without importing its separate input/rotation work.
+
+The Investment hang starts at the keyboard-toolbar Done while entering quantity. Move that same focus-clearing command into the native confirmation toolbar only while a field is focused, in both creation and opening correction. Keep the existing Save/Review controls, handlers, eligibility and exact financial inputs. Validate the four original Investment opening methods and the four affected Goal methods, then run the complete gate on the frozen combined committed input. Preserve the separate ongoing accessibility/rotation candidates in the primary checkout.

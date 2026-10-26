@@ -197,6 +197,7 @@ extension NativeInvestmentOpeningTests {
         selectAll.tap(); target.typeText(text)
         let done = app.buttons["native.investment.opening.inputDone"]
         let ready = await waitForNativeAction(done, in: app)
+        if ready { attach(app, named: "Native opening input before Done") }
         XCTAssertTrue(ready); if ready { done.tap() }
     }
     private func assertCash(in app: XCUIApplication) {
@@ -229,6 +230,7 @@ extension NativeInvestmentOpeningTests {
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout)); target.typeText(text)
         let done = app.buttons["native.investment.inputDone"]
         let ready = await waitForNativeAction(done, in: app)
+        if ready { attach(app, named: "Native holding input before Done") }
         XCTAssertTrue(ready); if ready { done.tap() }
     }
     private func reach(_ target: XCUIElement, in app: XCUIApplication) {

@@ -98,3 +98,12 @@ The entry-mode page SHALL change only the person-wide mode. The default-account 
 - **WHEN** a person saves a default account in one space and then changes entry mode
 - **THEN** the account choice remains attached to that space and all other space choices remain unchanged
 - **AND** a stale page cannot overwrite a newer preference revision
+
+### Requirement: Investment input completion during native integration
+Investment creation and opening correction SHALL provide one native Done action while an input is focused. Done SHALL end input without saving or changing raw values. Save, review, acceptance status and retained recovery SHALL keep their existing authority.
+
+#### Scenario: Complete original Investment correction and recovery
+- **WHEN** a holding with quantity 10, cost 100 and ownership 50 percent is corrected to quantity 12 and cost 0.0001
+- **THEN** input completion, review, Save and restart finish without a stalled keyboard-toolbar transition
+- **AND** exact corrected facts and ownership remain attached to the single holding while cash remains 500
+- **AND** a real failed save retains its original review and can finish after restart without a duplicate operation
