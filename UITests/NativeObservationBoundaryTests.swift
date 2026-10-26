@@ -13,6 +13,21 @@ final class NativeObservationBoundaryTests: XCTestCase {
         try await observation.ping(in: self)
     }
 
+    func testStagedRequestKeepsServiceAliveUntilPublication() async throws {
+        let observation = try NativeObservationRequestSupport()
+        let app = launchShell(observation.launchArguments)
+        let currency = app.shellElement("native.setup.currency")
+        XCTAssertTrue(currency.waitForExistence(timeout: shellTimeout))
+        _ = try XCTUnwrap(currency.exists ? true : nil)
+        try await observation.ping(in: self)
+        try await observation.assertStagedPublicationWaitsForCommit(in: self)
+        XCTAssertEqual(app.state, .runningForeground)
+    }
+
+    func testConcurrentFinalRequestEntryIsNotReplaced() async throws {
+        try await NativeObservationRequestSupport().assertPublicationDoesNotReplaceConcurrentEntry(in: self)
+    }
+
     func testMissingObservationFlagRejectsRequest() async throws {
         try await assertRejected(.missingObservationFlag)
     }

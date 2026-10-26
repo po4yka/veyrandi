@@ -270,7 +270,8 @@ final class NativeObservationRequestSupport {
     }
 
     private func exchange(
-        operation: String, fields: [String: Any] = [:], in test: XCTestCase
+        operation: String, fields: [String: Any] = [:],
+        beforePublication: (@MainActor () async throws -> Void)? = nil, in test: XCTestCase
     ) async throws -> [String: Any] {
         try Self.requireDirectory(directory)
         _ = try XCTUnwrap((1...65).contains(sequence) ? true : nil)
@@ -278,7 +279,7 @@ final class NativeObservationRequestSupport {
         var body = requestBody(operation: operation, nonce: request.uuidString)
         for (key, value) in fields { body[key] = value }
         let bytes = try JSONSerialization.data(withJSONObject: body, options: [.sortedKeys])
-        try writeRequest(bytes, in: test)
+        try await writeRequest(bytes, beforePublication: beforePublication, in: test)
         let responseURL = directory.appending(path: "response-\(sequence).json")
         let predicate = NSPredicate { _, _ in
             FileManager.default.fileExists(atPath: responseURL.path)
@@ -324,12 +325,14 @@ final class NativeObservationRequestSupport {
         ]
     }
 
-    private func writeRequest(_ bytes: Data, in test: XCTestCase) throws {
+    private func writeRequest(
+        _ bytes: Data, beforePublication: (@MainActor () async throws -> Void)? = nil, in test: XCTestCase
+    ) async throws {
         try Self.requireDirectory(directory)
         _ = try XCTUnwrap(bytes.count <= byteLimit ? true : nil)
         let request = directory.appending(path: "request-\(sequence).json")
         _ = try XCTUnwrap(try entry(at: request) == nil ? true : nil)
-        try bytes.write(to: request, options: .atomic)
+        try await publishRequest(bytes, at: request, beforePublication: beforePublication)
         retain(bytes, name: "Actual synthetic observation request", in: test)
     }
 
@@ -403,7 +406,7 @@ extension NativeObservationRequestSupport {
         } else {
             XCTAssertNil(original)
         }
-        try publishFault(fault, in: test)
+        try await publishFault(fault, in: test)
         let predicate = NSPredicate { _, _ in
             MainActor.assumeIsolated {
                 do { return try self.entry(at: response) != original } catch { return true }
@@ -428,7 +431,7 @@ extension NativeObservationRequestSupport {
         XCTAssertFalse(files.contains { $0.hasPrefix(".response-1-") }, "No publication temporary may remain.")
     }
 
-    private func publishFault(_ fault: Fault, in test: XCTestCase) throws {
+    private func publishFault(_ fault: Fault, in test: XCTestCase) async throws {
         if fault == .fifoRequest {
             let request = directory.appending(path: "request-1.json")
             _ = try XCTUnwrap(try entry(at: request) == nil ? true : nil)
@@ -445,7 +448,7 @@ extension NativeObservationRequestSupport {
         if fault == .duplicateJSONKeys {
             bytes = Data("{\"operation\":\"ping\",".utf8) + bytes.dropFirst()
         }
-        try writeRequest(bytes, in: test)
+        try await writeRequest(bytes, in: test)
     }
 
     private func entry(at url: URL) throws -> Entry? {
@@ -458,5 +461,83 @@ extension NativeObservationRequestSupport {
             status.st_mode & S_IFMT == S_IFLNK
             ? try FileManager.default.destinationOfSymbolicLink(atPath: url.path) : nil
         return Entry(device: Int64(status.st_dev), inode: UInt64(status.st_ino), mode: status.st_mode, link: link)
+    }
+}
+
+private extension NativeObservationRequestSupport {
+    func publishRequest(
+        _ bytes: Data, at request: URL, beforePublication: (@MainActor () async throws -> Void)?
+    ) async throws {
+        // Foundation atomic-write temporaries use the reserved request prefix.
+        let temporary = directory.appending(
+            path: ".\(request.deletingPathExtension().lastPathComponent)-\(UUID().uuidString).tmp")
+        let descriptor = temporary.path.withCString {
+            open($0, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0o600)
+        }
+        _ = try XCTUnwrap(descriptor >= 0 ? true : nil, "Request staging must be exclusive and nonsymlink.")
+        let file = FileHandle(fileDescriptor: descriptor, closeOnDealloc: true)
+        do {
+            try file.write(contentsOf: bytes)
+            try file.close()
+            if let beforePublication { try await beforePublication() }
+            try FileManager.default.linkItem(at: temporary, to: request)
+        } catch {
+            try? file.close()
+            try FileManager.default.removeItem(at: temporary)
+            throw error
+        }
+        try FileManager.default.removeItem(at: temporary)
+    }
+}
+
+extension NativeObservationRequestSupport {
+    func assertStagedPublicationWaitsForCommit(in test: XCTestCase) async throws {
+        let request = directory.appending(path: "request-\(sequence).json")
+        let response = directory.appending(path: "response-\(sequence).json")
+        let existing = Set(try FileManager.default.contentsOfDirectory(atPath: directory.path))
+        _ = try await exchange(
+            operation: "ping",
+            beforePublication: {
+                let names = Set(try FileManager.default.contentsOfDirectory(atPath: self.directory.path))
+                XCTAssertTrue(existing.isSubset(of: names))
+                let staged = names.subtracting(existing)
+                XCTAssertEqual(staged.count, 1)
+                XCTAssertFalse(staged.contains { $0.hasPrefix("request-") || $0.hasPrefix("response-") })
+                XCTAssertNil(try self.entry(at: request)); XCTAssertNil(try self.entry(at: response))
+                let appeared = XCTNSPredicateExpectation(
+                    predicate: NSPredicate { _, _ in FileManager.default.fileExists(atPath: response.path) },
+                    object: nil)
+                appeared.isInverted = true
+                let result = await XCTWaiter.fulfillment(of: [appeared], timeout: 10)
+                XCTAssertEqual(result, .completed, "A staged request must not produce a response.")
+                _ = try XCTUnwrap(result == .completed ? true : nil)
+            }, in: test)
+    }
+
+    func assertPublicationDoesNotReplaceConcurrentEntry(in test: XCTestCase) async throws {
+        let request = directory.appending(path: "request-1.json")
+        let retained = Data("existing synthetic entry".utf8)
+        var collisionCreated = false
+        do {
+            try await writeRequest(
+                Data("replacement synthetic entry".utf8),
+                beforePublication: {
+                    collisionCreated = FileManager.default.createFile(
+                        atPath: request.path, contents: retained, attributes: [.posixPermissions: 0o600])
+                    XCTAssertTrue(collisionCreated)
+                }, in: test)
+            XCTFail("Publication must fail when the final entry already exists.")
+        } catch {
+            let failure = error as NSError
+            let underlying = failure.userInfo[NSUnderlyingErrorKey] as? NSError
+            let exists =
+                (failure.domain == NSPOSIXErrorDomain && failure.code == Int(EEXIST))
+                || (underlying?.domain == NSPOSIXErrorDomain && underlying?.code == Int(EEXIST))
+                || (failure.domain == NSCocoaErrorDomain && failure.code == CocoaError.fileWriteFileExists.rawValue)
+            XCTAssertTrue(exists, "The failure must identify the existing final entry.")
+        }
+        XCTAssertTrue(collisionCreated)
+        XCTAssertEqual(try Data(contentsOf: request), retained)
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: directory.path), ["request-1.json"])
     }
 }

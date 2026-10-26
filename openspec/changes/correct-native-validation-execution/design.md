@@ -299,3 +299,8 @@ Native259 also shows that Settings opens after its original Menu tap, but its la
 The latest direct instruction for PR13 retains the native medium Add chooser. This supersedes the earlier Main full-screen candidate for this change. Full-screen results from another working tree do not qualify this medium route. Keep the existing native expansion, original actions, retained drafts and complete system audits.
 
 Main1f6f811f is integrated in38b6a0bf. Its focused native Done actions are retained, together with the existing investment footer/failure layout and secret-safe Restore checks. Goal tests keep all12 exact purpose-specific spoken and original-raster visible checks; Main adds unique accessibility ownership. The complete Budget suffix is unchanged by this merge.
+
+
+## Observation publication race (2026-10-26)
+
+The current M5 Light journey fails on request8. The app logs request rejection48ms before the final canonical file is created; the preceding seven requests succeeded, and responses2–7 have identical11068-byte size. An independent bounded Foundation writer observed temporary names such as request-8.json.sb-* in the reserved namespace during Data.write(.atomic). The receiver correctly rejects those incomplete names. Use the existing response publication pattern for requests: exclusively create an owned hidden staging entry, write and close, link the final entry without replacement and remove the owned staging file. Keep the consumer and10-second deadline unchanged. A deterministic installed-app staging barrier and collision test qualify this boundary before the original Budget journey.

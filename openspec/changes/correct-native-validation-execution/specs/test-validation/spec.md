@@ -242,3 +242,21 @@ The entry point SHALL retain the actual native xcodebuild exit before it attempt
 - **WHEN** xcodebuild returns a failure and SDK export also fails
 - **THEN** validation fails and the original native exit is retained independently
 - **AND** the incomplete bundle and raw log remain available as failed evidence
+
+
+### Requirement: Synthetic observation requests have complete exclusive publication
+
+For ordinary observations, the synthetic Simulator observation client SHALL publish only complete canonical requests under the reserved request filename. It SHALL stage bytes in an exclusively created owned hidden file outside the request/response namespace, close the file, publish the final entry without replacing an existing entry and remove only its own staging file. The installed-app consumer SHALL retain every directory, ownership, size, canonical JSON, nonce, sequence and operation check and the existing10-second response deadline.
+
+#### Scenario: An observation request is still staged
+
+- **WHEN** a matching ping response confirms the installed observation service is active and the client holds its next complete request in a private staging entry
+- **THEN** the installed app emits no response and continues waiting through the original bounded observation window
+- **WHEN** the same complete request is published
+- **THEN** the app answers with the exact original matching response within10 seconds
+
+#### Scenario: Another final entry appears before publication
+
+- **WHEN** a final request entry appears after staging but before publication
+- **THEN** publication fails without replacing that entry and removes only its own staging file
+- **AND** the complete existing rejection cases and original Budget glyph/contrast journey remain required
