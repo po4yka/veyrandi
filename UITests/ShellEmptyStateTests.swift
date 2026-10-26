@@ -54,23 +54,31 @@ final class ShellEmptyStateTests: XCTestCase {
         }
     }
 
-    /// The native unavailable Label combines its decorative magnifier and complete title in one AX crop.
+    /// Compact accessibility content omits the decorative image; other native size classes retain it.
     private func unavailableTitleIconFrame(
         _ title: XCUIElement, root: ShellRoot, in app: XCUIApplication
-    ) throws -> CGRect {
+    ) throws -> CGRect? {
         let containers = app.collectionViews.matching(identifier: root.acceptedContentIdentifier)
             .allElementsBoundByAccessibilityElement
         let container = try XCTUnwrap(
             containers.count == 1 ? containers.first : nil, "The selected native result collection must be unique.")
         let candidates = container.images.allElementsBoundByAccessibilityElement
         let matches = candidates.filter { $0.identifier == "magnifyingglass" || $0.label == "magnifyingglass" }
+        let sizeClass = container.verticalSizeClass
         let geometry = XCTAttachment(
             string: "root: \(root.acceptedContentIdentifier); content: \(container.frame); title: \(title.frame); "
+                + "vertical size class: \(sizeClass.rawValue); "
                 + "native images: \(candidates.map { "\($0.identifier) \($0.label) \($0.frame)" })\n"
                 + container.debugDescription)
         geometry.name = "Native unavailable title decorative image"
         geometry.lifetime = .keepAlways
         add(geometry)
+        if sizeClass == .compact {
+            XCTAssertEqual(matches.count, 0, "Compact accessibility content must omit its decorative magnifyingglass.")
+            return nil
+        }
+        _ = try XCTUnwrap(
+            sizeClass == .regular ? sizeClass : nil, "The selected native collection must have a known size class.")
         XCTAssertEqual(matches.count, 1, "The unavailable content must expose one exact native magnifyingglass image.")
         let icon = try XCTUnwrap(matches.count == 1 ? matches.first : nil)
         let frame = icon.frame
