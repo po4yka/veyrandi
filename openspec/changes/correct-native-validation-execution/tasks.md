@@ -56,4 +56,4 @@
 
 - [x] 8.9 Resolve the observed native investment-opening editing-menu page through its actual Next Page control; preserve complete Select All replacement, exact input, save-failure recovery and original method assertions.
 
-- [ ] 8.10 Preserve complete native Back glyph observations by exclusive request publication outside the reserved namespace; qualify staged waiting, no replacement, all seven existing transport cases and the unchanged original Light Budget journey without retries or deadline changes.
+- [x] 8.10 Preserve complete native Back glyph observations by exclusive request publication outside the reserved namespace; qualify staged waiting, no replacement, all seven existing transport cases and the unchanged original Light Budget journey without retries or deadline changes.
