@@ -1,3 +1,4 @@
+import Foundation
 import XCTest
 
 /// Recovery uses an isolated real Overview store and accepted example ledger sources.
@@ -96,8 +97,8 @@ final class NativeOverviewRecoveryTests: XCTestCase {
         XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
         let goal = app.buttons["native.overview.tile.goals"]
         revealNativeOverview(goal, in: app); goal.tap()
-        assertGoalValue("target", includes: "€5,000.00", in: app)
-        assertGoalValue("funded", includes: "€3,000.00", in: app)
+        assertGoalValue("target", spoken: "5,000.00 euros", in: app)
+        assertGoalValue("funded", spoken: "3,000.00 euros", in: app)
         app.buttons["native.goal.edit"].tap()
         let target = app.textFields["native.goal.amount"]
         XCTAssertTrue(target.waitForExistence(timeout: shellTimeout))
@@ -112,9 +113,9 @@ final class NativeOverviewRecoveryTests: XCTestCase {
         XCTAssertTrue(ready); save.tap()
         XCTAssertTrue(app.shellElement("native.goal.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.goal.done"].tap()
-        assertGoalValue("target", includes: "€3,001.00", in: app)
-        assertGoalValue("funded", includes: "€3,000.00", in: app)
-        assertGoalValue("needed", includes: "€1.00", in: app)
+        assertGoalValue("target", spoken: "3,001.00 euros", in: app)
+        assertGoalValue("funded", spoken: "3,000.00 euros", in: app)
+        assertGoalValue("needed", spoken: "1.00 euros", in: app)
         capture(app, name: "Near-complete goal accepted owner values after native target edit")
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.scrollViews["native.accounts"].waitForExistence(timeout: shellTimeout))
@@ -122,10 +123,22 @@ final class NativeOverviewRecoveryTests: XCTestCase {
         capture(app, name: "Overview near-complete 99 percent goal ring inspection candidate")
     }
 
-    private func assertGoalValue(_ field: String, includes amount: String, in app: XCUIApplication) {
-        let value = app.shellElement("native.goal." + field)
-        XCTAssertTrue(value.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue((value.label + " " + (value.value as? String ?? "")).contains(amount))
+    private func assertGoalValue(_ field: String, spoken: String, in app: XCUIApplication) {
+        let identifier = "native.goal." + field
+        let matches = app.descendants(matching: .any).matching(identifier: identifier)
+        XCTAssertTrue(matches.firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(matches.count, 1, "The goal value must have one native accessibility owner.")
+        guard matches.count == 1 else { return }
+        let value = matches.firstMatch
+        let actual = value.label + " " + (value.value as? String ?? "")
+        // Independent fixed English financial expectations match the complete grouped spoken amount.
+        // Do not derive the oracle from the production formatter or normalize the observed accessibility text.
+        let pattern =
+            #"(?<![\p{L}\p{N}\p{Sc}.,+−-])"# + NSRegularExpression.escapedPattern(for: spoken)
+            + #"(?![\p{L}\p{N}\p{Sc}.,+−-])"#
+        XCTAssertNotNil(
+            actual.range(of: pattern, options: .regularExpression),
+            "Expected exact spoken amount \(spoken) on \(identifier); actual AX: \(actual)")
     }
 
     private func goalInspectionViewport(in app: XCUIApplication) -> CGRect {

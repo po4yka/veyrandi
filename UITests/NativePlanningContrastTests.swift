@@ -1,3 +1,4 @@
+import Foundation
 import UIKit
 import XCTest
 
@@ -35,12 +36,8 @@ final class NativePlanningContrastTests: XCTestCase {
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.goal.row.")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
         row.tap()
-        let target = app.shellElement("native.goal.target")
-        XCTAssertTrue(target.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(target.label.contains("€300.00"))
-        let funded = app.shellElement("native.goal.funded")
-        XCTAssertTrue(funded.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(funded.label.contains("€0.00"))
+        let target = try exactGoalSpokenValue("native.goal.target", spoken: "300.00 euros", in: app)
+        let funded = try exactGoalSpokenValue("native.goal.funded", spoken: "0.00 euros", in: app)
         let caption = app.staticTexts["Saving a goal does not assign cash."]
         XCTAssertTrue(caption.exists)
         let light = try await waitForShellCanvas(in: target, appearance: .light)
@@ -50,6 +47,22 @@ final class NativePlanningContrastTests: XCTestCase {
         capture(caption, name: "Goal meaningful footnote caption on light row")
         captureScreen(app, name: "Light goal exact values and meaningful caption")
         try app.performAccessibilityAudit(for: .contrast)
+    }
+
+    private func exactGoalSpokenValue(
+        _ identifier: String, spoken amount: String, in app: XCUIApplication
+    ) throws -> XCUIElement {
+        let matches = app.descendants(matching: .any).matching(identifier: identifier)
+        XCTAssertTrue(matches.firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(matches.count, 1, "The exact goal amount must have one native accessibility owner.")
+        let value = try XCTUnwrap(matches.count == 1 ? matches.firstMatch : nil)
+        let pattern =
+            #"(?<![\p{L}\p{N}\p{Sc}.,+−-])"# + NSRegularExpression.escapedPattern(for: amount)
+            + #"(?![\p{L}\p{N}\p{Sc}.,+−-])"#
+        XCTAssertNotNil(
+            value.label.range(of: pattern, options: .regularExpression),
+            "Expected exact positive spoken amount \(amount) on \(identifier); actual AX: \(value.label)")
+        return value
     }
 
     func testLightBudgetRegularLimitAndMeaningfulCaptionContrast() async throws {

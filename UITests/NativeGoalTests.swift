@@ -1,3 +1,4 @@
+import Foundation
 import XCTest
 
 @MainActor
@@ -35,8 +36,8 @@ final class NativeGoalTests: XCTestCase {
         shellTabButton(.planning, in: app).tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.goal.row.")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
-        assertValue("native.goal.target", includes: "€300.00", in: app)
-        assertValue("native.goal.funded", includes: "€0.00", in: app)
+        assertValue("native.goal.target", spoken: "300.00 euros", in: app)
+        assertValue("native.goal.funded", spoken: "0.00 euros", in: app)
         app.buttons["native.goal.edit"].tap()
         let corrected = app.textFields["native.goal.amount"]
         XCTAssertTrue(corrected.waitForExistence(timeout: shellTimeout))
@@ -52,8 +53,8 @@ final class NativeGoalTests: XCTestCase {
         app.terminate(); app.launchArguments = args; app.launch()
         shellTabButton(.planning, in: app).tap()
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
-        assertValue("native.goal.target", includes: "€400.00", in: app)
-        assertValue("native.goal.funded", includes: "€0.00", in: app)
+        assertValue("native.goal.target", spoken: "400.00 euros", in: app)
+        assertValue("native.goal.funded", spoken: "0.00 euros", in: app)
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "Native retained goal target and Core progress EN"
         screenshot.lifetime = .keepAlways; add(screenshot)
@@ -65,9 +66,19 @@ final class NativeGoalTests: XCTestCase {
         XCTAssertTrue(retainedAccount.label.contains("500.00"))
     }
 
-    private func assertValue(_ identifier: String, includes amount: String, in app: XCUIApplication) {
-        let value = app.shellElement(identifier)
-        XCTAssertTrue(value.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue((value.label + " " + (value.value as? String ?? "")).contains(amount))
+    private func assertValue(_ identifier: String, spoken amount: String, in app: XCUIApplication) {
+        let matches = app.descendants(matching: .any).matching(identifier: identifier)
+        XCTAssertTrue(matches.firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(matches.count, 1, "The goal value must have one native accessibility owner.")
+        guard matches.count == 1 else { return }
+        let value = matches.firstMatch
+        let actual = value.label + " " + (value.value as? String ?? "")
+        // AX speaks the complete currency name. Match the full amount, never a suffix of a larger or signed value.
+        let pattern =
+            #"(?<![\p{L}\p{N}\p{Sc}.,+−-])"# + NSRegularExpression.escapedPattern(for: amount)
+            + #"(?![\p{L}\p{N}\p{Sc}.,+−-])"#
+        XCTAssertNotNil(
+            actual.range(of: pattern, options: .regularExpression),
+            "Expected exact spoken amount \(amount) on \(identifier); actual AX: \(actual)")
     }
 }
