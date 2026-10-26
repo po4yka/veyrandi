@@ -25,8 +25,9 @@ final class NativeGoalTests: XCTestCase {
         newGoal.tap()
         let name = app.textFields["native.goal.name"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
+        guard NativeGoalInputArrangement.prepareName(aligningName: false, in: app, test: self) else { return }
         name.tap(); name.typeText("Trip")
-        app.shellElement("native.goal.currency").tap(); app.buttons["EUR"].firstMatch.tap()
+        guard await NativeGoalInputReflow.selectEuros(name: "Trip", in: app, test: self) else { return }
         let target = app.textFields["native.goal.amount"]
         target.tap(); target.typeText("300")
         let save = app.buttons["native.goal.save"]
@@ -43,7 +44,13 @@ final class NativeGoalTests: XCTestCase {
         app.buttons["native.goal.edit"].tap()
         let corrected = app.textFields["native.goal.amount"]
         XCTAssertTrue(corrected.waitForExistence(timeout: shellTimeout))
-        corrected.tap(); corrected.press(forDuration: 1)
+        corrected.tap()
+        guard
+            await NativeGoalInputReflow.wait(
+                field: "native.goal.amount", raw: "300.00", control: "native.goal.amount", title: "Edit goal",
+                in: app, test: self)
+        else { return }
+        corrected.press(forDuration: 1)
         let selectAll = app.menuItems["Select All"]
         XCTAssertTrue(selectAll.waitForExistence(timeout: shellTimeout))
         guard selectAll.exists else { return }

@@ -19,10 +19,10 @@ final class NativePlanningContrastTests: XCTestCase {
         create.tap()
         let name = app.textFields["native.goal.name"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
+        guard NativeGoalInputArrangement.prepareName(aligningName: false, in: app, test: self) else { return }
         name.tap()
         name.typeText("Contrast goal")
-        app.shellElement("native.goal.currency").tap()
-        app.buttons["EUR"].firstMatch.tap()
+        guard await NativeGoalInputReflow.selectEuros(name: "Contrast goal", in: app, test: self) else { return }
         let amount = app.textFields["native.goal.amount"]
         amount.tap()
         amount.typeText("300")

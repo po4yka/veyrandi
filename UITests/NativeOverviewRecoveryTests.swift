@@ -102,7 +102,13 @@ final class NativeOverviewRecoveryTests: XCTestCase {
         app.buttons["native.goal.edit"].tap()
         let target = app.textFields["native.goal.amount"]
         XCTAssertTrue(target.waitForExistence(timeout: shellTimeout))
-        target.tap(); target.press(forDuration: 1)
+        target.tap()
+        guard
+            await NativeGoalInputReflow.wait(
+                field: "native.goal.amount", raw: "5,000.00", control: "native.goal.amount", title: "Edit goal",
+                in: app, test: self)
+        else { return }
+        target.press(forDuration: 1)
         let selectAll = app.menuItems["Select All"]
         XCTAssertTrue(selectAll.waitForExistence(timeout: shellTimeout)); selectAll.tap()
         target.typeText("3001")

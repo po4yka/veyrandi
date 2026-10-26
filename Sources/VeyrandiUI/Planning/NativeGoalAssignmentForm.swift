@@ -8,7 +8,7 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
         @Environment(\.dismiss) private var dismiss
-        @Environment(\.nativePalette) private var palette
+        @Environment(\.verticalSizeClass) private var verticalSizeClass
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var displayLocale
         @State private var input: NativeGoalAssignmentInput
@@ -62,15 +62,7 @@
                             }
                             .disabled(busy || failure == .unknownOutcome)
                         }
-                        ToolbarItemGroup(placement: .keyboard) {
-                            Spacer()
-                            Button {
-                                focused = false
-                            } label: {
-                                Text.shell("Done")
-                            }
-                            .accessibilityIdentifier("native.goal.assignment.inputDone")
-                        }
+                        if usesCompactInputActions { inputActions.toolbarContent }
                     }
                 }
             }
@@ -150,17 +142,17 @@
             }
             .accessibilityIdentifier("native.goal.assignment.form")
             .safeAreaInset(edge: .bottom) {
-                Button {
-                    save()
-                } label: {
-                    Text.shell(prepared == nil ? "Save" : "Retry original save")
-                        .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .buttonStyle(.borderedProminent)
-                .disabled(busy || ledger.isSaving || ledger.isLoading || (prepared == nil && amount == nil))
-                .accessibilityIdentifier("native.goal.assignment.save").padding().background(.background)
+                if !usesCompactInputActions { inputActions }
             }
+        }
+
+        private var usesCompactInputActions: Bool { verticalSizeClass == .compact && focused }
+
+        private var inputActions: NativeGoalInputActions {
+            NativeGoalInputActions(
+                focused: focused, retrying: prepared != nil,
+                saveUnavailable: busy || ledger.isSaving || ledger.isLoading || (prepared == nil && amount == nil),
+                identifier: "native.goal.assignment", done: { focused = false }, save: save)
         }
 
         private var sourcePicker: some View {
@@ -189,7 +181,7 @@
                             typedAmount = true; amountText = value
                         })
                 ) { Text.shell("Assignment amount") }
-                .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                .keyboardType(.numbersAndPunctuation).autocorrectionDisabled().multilineTextAlignment(.trailing)
                 .focused($focused).accessibilityIdentifier("native.goal.assignment.amount")
             } label: {
                 Text.shell("Assignment amount")
