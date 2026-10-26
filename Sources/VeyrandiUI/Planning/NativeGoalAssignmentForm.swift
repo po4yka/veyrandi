@@ -168,6 +168,8 @@
             } label: {
                 Text.shell("Funding source")
             }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
             .accessibilityIdentifier("native.goal.assignment.source")
         }
 

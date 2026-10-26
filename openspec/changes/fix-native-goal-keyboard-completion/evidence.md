@@ -584,3 +584,64 @@ original financial/action/rotation/relaunch oracle and unaffected helper. Only
 the intended source preparation, readiness and shared movement accounting change.
 No compiler/native rerun, frozen G18 edit, staging, commit or push is performed.
 Complete current phone/M5 qualification and aggregate gates remain open.
+
+## G19 ordinary Assignment source target RED (2026-10-27)
+
+Official G19 `.local-output/final-current-v19-goal_ipad/outcome.json`, SHA256
+`09304ab5229eb607c4b2853a9c119a88d743c19e7aca51d0bcd0a967926dafd4`,
+retains aggregate1/native65/strict1. The ordinary method fails62.769seconds at
+source readiness; the largest passes191.738seconds. Official SDK summary, tests,
+diagnostics and both exports pass; warnings are empty, the scoped emitter passes
+with zero events, and final guards and cleanup pass.
+
+Ordinary facts/AX `C6AF356B-7F45-49B0-840F-F448052053B4.txt`, SHA256
+`aee47ba5eebb62c1977809d1f7440daf2a0b996cce3fc6d0ef77f60d28e11fbf`,
+bind exact Form/bar/footer/Button/window counts1/1/1/1/1 and own
+Button/Cell/caption/value counts1/1/1/1 to PID50401. The Button is
+(258,622,516,34.5), its Cell is(242,613,548,52), caption is
+(258,628.75,118,20.5), value is(581,629,177,20.5), and clear viewport is
+(226,422,580,522). All three targets fit the viewport. The exact Button-height
+guard rejects34.5before movement logging, a source pan or the original tap.
+The52-point Cell does not satisfy the existing44-point Button requirement.
+
+The bound original source-window PNG `843E3C16-1415-4DB6-95D2-C64CD913AE17.png`,
+SHA256 `8987b5980db6445d6ff72658760aef6faaf8f5cae1294171db0167903087b844`,
+was reviewed. It shows the ordinary inline native Picker and complete text.
+It does not prove a physical hit region beyond the reported Button frame.
+The minimal candidate adds only native Picker minimum height and rectangular
+hit content. Exact Button geometry and complete current journeys remain open;
+no fixture floor, financial assertion, action count or native deadline changes.
+
+Strict validation passes before source edits and after them. Scoped swift-format,
+hierarchical SwiftLint and diff checks pass0. Removing exactly the two new
+modifiers restores source preimage
+`61e1e059c2d7fb32709f81f819626f92df90bc7c474148a934163991de0b5606`.
+No native rerun, frozen G19 edit, staging, commit or push is performed.
+
+## G20 source target observation (2026-10-27)
+
+The signed G20 build passes with source manifest
+`2a8ac642c5e947cbfc41d65618bafe38e620b2f4a0d3936931075bd7b82eecbf`.
+The ordinary M5 funding method passes in 108.837 seconds before any debugger
+attachment. Its original source-readiness facts
+`B2C2C396-0ED4-4A21-BA98-DB74415DB3D2.txt`, SHA256
+`d3d7b536483439d7e5dce29771719493f476312fa102b6cef651b226368b9e4b`,
+report the exact source Button at (258,628,516,44). The separate Cell is
+74 points high. The caption is (258,639.8,118,20.5), and the value is
+(581,640,177,20.5); readiness and complete-text checks pass. Original PNG
+`710CF489-1E3C-483E-BF37-A3226BD66191.png`, SHA256
+`6eb663b6d83ce492a714ba2e6fbd3f8c557a90b1f5ca9155b24f0ef4cafa11ce`,
+was reviewed: the complete caption and value are clear. This confirms the
+ordinary exact-control correction, not the full Goal acceptance gate.
+
+The later largest method reaches its unchanged 600-second watchdog after
+repeated animation-completion waits. A public read-only debugger attempt did
+not produce an animation inventory. The debugger was detached. The whole
+profile is diagnostic only because of that intervention; its receipt does not
+encode the external attachment. The original receipt remains unchanged:
+`.local-output/final-current-v20-goal_ipad/outcome.json`, SHA256
+`98445325e6e1330c142c136083836b7b776125db4481b5f7d40ce21d09ed6b7c`.
+Aggregate/native/strict exits are 1/65/1. SDK exports pass, warnings are empty,
+the scoped emitter has zero events, and final guards and cleanup pass.
+The animation-wait cause, complete phone/M5 qualification, task 9.12 and
+aggregate gates remain open. No deadline or assertion was changed.
