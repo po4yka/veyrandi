@@ -21,6 +21,7 @@
         private var failure: NativeLedgerSession.Failure? { submission?.failure }
         @State private var invalid = false
         @State private var discard = false
+        @State private var nameDisplay = NativeRetainedNameInput()
         @State private var newlyTyped = false
         @FocusState private var focused: String?
 
@@ -64,7 +65,12 @@
                 .toolbar { controls }
             }
             .interactiveDismissDisabled(!saved)
-            .onChange(of: focused) { _, _ in newlyTyped = false }
+            .onChange(of: focused) { _, _ in
+                newlyTyped = false; nameDisplay.reset()
+            }
+            .onChange(of: hidden) { _, _ in
+                focused = nil; nameDisplay.reset()
+            }
             .confirmationDialog(Text.shell("Discard account changes?"), isPresented: $discard) {
                 Button(role: .destructive) {
                     Task { if await submission?.reviewAgain() != false { dismiss() } }
@@ -80,7 +86,7 @@
 
         private var fields: some View {
             Section {
-                TextField(text: $name) { Text.shell("Account name") }
+                TextField(text: nameText) { Text.shell("Account name") }
                     .focused($focused, equals: "name")
                 LabeledContent {
                     Text.shell(LocalizedStringKey(source.account.type.rawValue.capitalized))
@@ -93,9 +99,12 @@
                 } label: {
                     Text.shell("Currency")
                 }
-                TextField(text: amountBinding) { Text.shell("Opening balance") }
-                    .keyboardType(.numbersAndPunctuation).focused($focused, equals: "amount")
-                    .accessibilityIdentifier("native.accountCorrection.opening")
+                TextField(text: amountBinding, prompt: openingMasked ? Text(verbatim: "••••") : nil) {
+                    Text.shell("Opening balance")
+                }
+                .keyboardType(.numbersAndPunctuation).focused($focused, equals: "amount")
+                .accessibilityLabel(Text.shell("Opening balance"))
+                .accessibilityIdentifier("native.accountCorrection.opening")
                 DatePicker(selection: $date, displayedComponents: .date) { Text.shell("Balance date") }
             }
             .disabled(busy || command != nil)
@@ -111,14 +120,16 @@
                     }
                     .disabled(submission?.canClose == false)
                 }
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button {
-                        focused = nil
-                    } label: {
-                        Text.shell("Done")
+                if focused != nil {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button {
+                            focused = nil
+                        } label: {
+                            Text.shell("Done")
+                        }
+                        .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                        .accessibilityIdentifier("native.accountCorrection.inputDone")
                     }
-                    .accessibilityIdentifier("native.accountCorrection.inputDone")
                 }
             }
         }
@@ -152,20 +163,8 @@
                 opening.amount.currency == source.opening.amount.currency
             else { invalid = true; return }
             source = .init(account: account, opening: opening, read: read)
+            nameDisplay.reset()
             action = NativeAccountCorrection(); invalid = false
-        }
-
-        private var amountBinding: Binding<String> {
-            .init(
-                get: { hidden && !(focused == "amount" && newlyTyped) ? "••••" : amount },
-                set: { value in
-                    if hidden && !newlyTyped { amount = ""; newlyTyped = true }
-                    amount = value.replacingOccurrences(of: "•", with: "")
-                })
-        }
-
-        private var parsed: Money? {
-            try? LocalizedMoneyInput.parse(amount, currency: source.opening.amount.currency, locale: inputLocale)
         }
 
         private func submit() {
@@ -191,6 +190,34 @@
                     await model.submit(at: Date())
                 } catch { invalid = true }
             }
+        }
+    }
+
+    extension NativeAccountCorrectionForm {
+        private var nameText: Binding<String> {
+            Binding(
+                get: { nameDisplay.text(name, hidden: hidden, focused: focused == "name") },
+                set: { value in
+                    guard
+                        let replacement = nameDisplay.replace(value, hidden: hidden, focused: focused == "name")
+                    else { return }
+                    name = replacement
+                })
+        }
+
+        private var openingMasked: Bool { hidden && !(focused == "amount" && newlyTyped) }
+
+        private var amountBinding: Binding<String> {
+            .init(
+                get: { openingMasked ? "" : amount },
+                set: { value in
+                    if hidden { newlyTyped = true }
+                    amount = value
+                })
+        }
+
+        private var parsed: Money? {
+            try? LocalizedMoneyInput.parse(amount, currency: source.opening.amount.currency, locale: inputLocale)
         }
     }
 #endif

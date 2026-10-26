@@ -29,6 +29,9 @@
                 .safeAreaInset(edge: .bottom) {
                     if !usesCompactInputActions { inputActions }
                 }
+                .onChange(of: !entry.busy && entry.failure != nil) { _, failed in
+                    if failed { proxy.scrollTo("native.entry.failure", anchor: .center) }
+                }
                 .onGeometryChange(for: CGRect.self) { geometry in
                     let insets = geometry.safeAreaInsets, size = geometry.size
                     return CGRect(
@@ -118,8 +121,12 @@
 
         @ViewBuilder private var failureSection: some View {
             if let failure = entry.failure {
-                Section { Text.shell(failureKey(failure)).foregroundStyle(.secondary) }
-                    .accessibilityIdentifier("native.entry.failure")
+                Section {
+                    Text.shell(failureKey(failure))
+                        .foregroundStyle(Color("ShellSecondaryLabel", bundle: VeyrandiTypography.localizationBundle))
+                        .accessibilityIdentifier("native.entry.failure")
+                }
+                .id("native.entry.failure")
             }
         }
 

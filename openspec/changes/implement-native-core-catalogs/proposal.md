@@ -9,6 +9,7 @@ The native app can record money but cannot manage its classification catalogs fr
 - Add native category and tag creation, correction, archive and restore with stable identities.
 - Add payee correction and ranked classification-rule management; apply rules to new drafts only, with explicit conflict review.
 - Add named entry templates that create editable unsaved drafts and never post money on selection.
+- Keep failed entry saves visible in the shared manual/template form while retaining the draft and reviewed operation.
 - Group Settings by current space, person in that space and person across spaces, with native detail navigation.
 - Extend current-format durable catalog and command representations directly. No migration or old-format decoder is added.
 

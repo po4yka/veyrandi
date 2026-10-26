@@ -275,6 +275,7 @@ private struct NativeActionReadinessSample {
     let started: Double
     var snapshotCompleted: Double?
     var hittableCompleted: Double?
+    var windowFrameCompleted: Double?
     var keyboardExistenceCompleted: Double?
     var keyboardFrameCompleted: Double?
     var completed = 0.0
@@ -283,6 +284,7 @@ private struct NativeActionReadinessSample {
     var enabled: Bool?
     var hittable: Bool?
     var frame: CGRect?
+    var windowFrame: CGRect?
     var keyboardExists: Bool?
     var keyboardFrame: CGRect?
     var ready = false
@@ -292,6 +294,7 @@ private struct NativeActionReadinessSample {
             + "exists: \(exists); snapshotFailed: \(snapshotFailed); enabled: \(String(describing: enabled)); "
             + "hittable: \(String(describing: hittable)); action: \(String(describing: frame)); "
             + "keyboardExists: \(String(describing: keyboardExists)); keyboard: \(String(describing: keyboardFrame)); "
+            + "window: \(String(describing: windowFrame)); window query: \(String(describing: windowFrameCompleted)); "
             + "query completions: snapshot=\(String(describing: snapshotCompleted)), "
             + "hittable=\(String(describing: hittableCompleted)), "
             + "keyboardExists=\(String(describing: keyboardExistenceCompleted)), "
@@ -326,10 +329,12 @@ private final class NativeActionReadinessObservation {
             let frame = snapshot.frame
             sample.frame = frame
             guard sample.enabled == true else { return false }
-            sample.hittable = action.isHittable
-            sample.hittableCompleted = elapsed
-            guard sample.hittable == true else { return false }
-            guard !frame.isNull, !frame.isEmpty, frame.minX >= 0, frame.minY >= 0 else { return false }
+            let window = app.windows.firstMatch.frame
+            sample.windowFrame = window
+            sample.windowFrameCompleted = elapsed
+            guard !frame.isNull, !frame.isInfinite, !frame.isEmpty,
+                [frame.minX, frame.minY, frame.maxX, frame.maxY].allSatisfy(\.isFinite), window.contains(frame)
+            else { return false }
             let keyboard = app.keyboards.firstMatch
             let keyboardExists = keyboard.exists
             sample.keyboardExistenceCompleted = elapsed
@@ -338,10 +343,11 @@ private final class NativeActionReadinessObservation {
                 let keyboardFrame = keyboard.frame
                 sample.keyboardFrameCompleted = elapsed
                 sample.keyboardFrame = keyboardFrame
-                sample.ready = frame.maxY <= keyboardFrame.minY
-            } else {
-                sample.ready = true
+                guard frame.maxY <= keyboardFrame.minY else { return false }
             }
+            sample.hittable = action.isHittable
+            sample.hittableCompleted = elapsed
+            sample.ready = sample.hittable == true
             return sample.ready
         } catch {
             sample.snapshotCompleted = elapsed
