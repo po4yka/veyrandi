@@ -292,3 +292,10 @@ The owner explicitly selected Xcode27.1/27A9275, SDK27.1, the existing iOS27.0/2
 The owner approved a maximum0.000001-point shared-edge comparison with all other checks retained. Native259 shows the complete Menu at189.0 while the navigation boundary is189.0000000000003. Seven downward movements return the same native resting frames; both edges map to raster row567. Replace the one-neighbor comparison with this explicit limit for point containment and scroll direction only. Keep original finite positive frames, complete raster containment, hittability, gesture coordinates and eight movements. Retain negative cases at0.01 point and one physical pixel. The original Russian demo-header method remains the installed-app acceptance boundary.
 
 Native259 also shows that Settings opens after its original Menu tap, but its largest landscape Form has not yet realized the privacy switch. Mainf2f5b593 moves the unchanged switch into the first Settings section. Integrate that product change and retain the original root/rotation assertions. Remove the prepared Form-scrolling fixture because the new Settings structure makes it unnecessary.
+
+
+## Current Add decision and integration boundary (2026-10-26)
+
+The latest direct instruction for PR13 retains the native medium Add chooser. This supersedes the earlier Main full-screen candidate for this change. Full-screen results from another working tree do not qualify this medium route. Keep the existing native expansion, original actions, retained drafts and complete system audits.
+
+Main1f6f811f is integrated in38b6a0bf. Its focused native Done actions are retained, together with the existing investment footer/failure layout and secret-safe Restore checks. Goal tests keep all12 exact purpose-specific spoken and original-raster visible checks; Main adds unique accessibility ownership. The complete Budget suffix is unchanged by this merge.

@@ -22,7 +22,7 @@
 ## 4. Integration
 
 - [ ] 4.1 Pass repository checks, fresh analysis, the full phone Simulator gate and complete iPad lane with comparison mode; inspect affected native renders.
-- [ ] 4.2 Review scoped diffs, record evidence, validate specifications, commit and push intended changes and make PR 13 ready for review without hosted CI.
+- [ ] 4.2 Review scoped diffs, record evidence, validate specifications, commit and push intended changes, make PR 13 ready for review and merge it into main without hosted CI.
 
 ## 5. Space menu delivery
 

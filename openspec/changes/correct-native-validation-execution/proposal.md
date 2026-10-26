@@ -14,7 +14,7 @@ Local acceptance of the native Overview is blocked by real iPhone rotation, Russ
 - Place the original native space Menu in the first scrollable content header after repeated native large-subtitle delivery failures. Preserve the example banner, native Search and plain inline space context; qualify actual center taps and collapse behavior.
 - Give the populated Add chooser a stable semantic background while retaining its medium detent, native navigation, recent records and accessibility labels.
 - Keep Budget's native scroll owner inside the actual safe area and restore its grouped canvas behind native chrome, without replacing system glass, rows, exact facts or the full audit.
-- Run the local repository, compiler, phone and iPad checks before making PR 13 ready for review. Hosted CI is excluded by user instruction.
+- Run the local repository, compiler, phone and iPad checks before making PR 13 ready for review and merging it into main. Hosted CI is excluded by user instruction.
 - Use the owner-approved canonical iOS27/iPhone17 profile for the final full phone gate; retain earlier26.5 failures separately. The accepted Budget fixture checks the original exact readouts before and after its separate geometry-qualified full-audit pose, with all original audit/traversal requirements and the shared ten-pan limit retained.
 
 ## Capabilities
