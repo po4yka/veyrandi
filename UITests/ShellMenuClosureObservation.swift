@@ -1,5 +1,5 @@
 import Foundation
-import XCTest
+import XCUIAutomation
 
 /// Requires both original menu elements to disappear within one shared native wait budget.
 @MainActor
