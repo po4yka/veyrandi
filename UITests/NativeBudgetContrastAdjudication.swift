@@ -637,8 +637,10 @@ enum NativeBudgetConditionalFraming {
                 }
             }
             let content = CGRect(x: frame.minX, y: top, width: frame.width, height: bottom - top)
-            let text = try detail.snapshot().allDescendants.filter { $0.elementType == .staticText }
-                .map(\.frame).filter { !$0.isEmpty }
+            let text = try detail.snapshot().allDescendants.filter {
+                $0.elementType == .staticText
+                    && !$0.allDescendants.contains { $0.elementType == .staticText }
+            }.map(\.frame).filter { !$0.isEmpty }
             let geometry = ConditionalBudgetAuditGeometry(
                 window: frame, content: content, center: center, heading: heading.frame,
                 required: [amount.frame, caption.frame], text: text)

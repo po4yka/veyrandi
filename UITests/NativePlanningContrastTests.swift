@@ -465,13 +465,7 @@ extension NativePlanningContrastTests {
     }
 
     private func budgetViewport(in app: XCUIApplication) throws -> CGRect {
-        let window = app.windows.firstMatch.frame
-        let navigation = app.navigationBars.firstMatch, tabs = app.tabBars.firstMatch
-        XCTAssertTrue(navigation.exists && tabs.exists)
-        let top = max(window.minY, navigation.frame.maxY) + 8
-        let bottom = min(window.maxY, tabs.frame.minY) - 8
-        let viewport = CGRect(x: window.minX, y: top, width: window.width, height: bottom - top)
-        return try XCTUnwrap(viewport.height > 0 ? viewport : nil, "The native content viewport must be nonempty.")
+        try NativeBudgetRootChromeTestSupport.observe(in: app).viewport()
     }
 
     private func measureBudgetLeaf(_ leaf: XCUIElement, expected: String, viewport: CGRect, name: String) throws {
@@ -491,7 +485,8 @@ extension NativePlanningContrastTests {
     private func measureBudgetChrome(
         in app: XCUIApplication, step: Int, observation: NativeObservationRequestSupport
     ) async throws {
-        let navigation = app.navigationBars.firstMatch, tabs = app.tabBars.firstMatch
+        let chrome = try NativeBudgetRootChromeTestSupport.observe(in: app)
+        let navigation = chrome.navigation
         let title = navigation.staticTexts["Contrast limit"].firstMatch
         try measureBudgetTitle(title, in: app, viewport: navigation.frame, step: step)
         let edit = navigation.buttons["native.budget.edit"].firstMatch
@@ -504,10 +499,10 @@ extension NativePlanningContrastTests {
         // Fresh complete native coverage identifies membership; all colors come from this pose's whole Back.
         let reading = try await observation.nativeGlyph(in: app, test: self, step: step)
         XCTAssertGreaterThanOrEqual(reading.ratio, 4.5, "Actual native Back chevron glyphs must meet DESIGN.md.")
-        let buttons = tabs.buttons.allElementsBoundByIndex
+        let buttons = chrome.controls
         XCTAssertEqual(buttons.map(\.label), ["Overview", "Transactions", "Planning", "Capital", "Analytics"])
         for button in buttons {
-            XCTAssertTrue(button.isHittable && tabs.frame.contains(button.frame))
+            XCTAssertTrue(button.isHittable && chrome.owner.frame.contains(button.frame))
             try measure(button, expected: button.label, name: "Budget native tab \(button.label) step \(step)")
         }
     }

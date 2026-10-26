@@ -36,13 +36,10 @@
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
                 if let plan, plan.budget.metadata.state.isActive {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button {
+                    ToolbarItem(placement: .primaryAction) {
+                        NativeBudgetEditButton(title: String(localized: "Edit", bundle: .module, locale: locale)) {
                             if let input = try? NativeBudgetInput(editing: plan) { editor = .init(input: input) }
-                        } label: {
-                            Text.shell("Edit").foregroundStyle(Color.primary)
                         }
-                        .accessibilityIdentifier("native.budget.edit")
                     }
                 }
             }

@@ -249,3 +249,36 @@ This changes a test acceptance contract only. Production TDD is not applicable b
 ## Exact retained device binding correction
 
 The approved proposal names the qualified M5 profile. Its retained bare-control outcome `3d701f33c072a3c9f5eb98f800ca3fca7e4a4ac4c63f172e9be0d10208ff7318`, owner receipt and summary all bind the 13-inch M5 to window1032×1376 at2×. The later 11-inch/model17,2 description was an implementation mapping error, not an additional approved profile. The current installed 13-inch profile identifies iPad17,4; 11-inch iPad17,2 remains unsupported. First run the corrected public policy expectations and the unchanged Dark Budget journey on the retained 13-inch hardware with the original helper. Only after the expected policy red may the helper model constant change. Do not assume that the separate 11-inch framing failure reproduces on13-inch. All original audit, financial, glyph4.5, physical44, speech, editor, persistence and cleanup requirements stay unchanged.
+
+
+## Native253 measured M5 fixture causes (2026-10-25)
+
+The original Light and Dark methods both failed on the exact13-inch M5/iPad17,4 profile with Xcode27.1, SDK27.1 and iOS27.0/24A434. Native exit65; all three SDK exports passed; runtimeWarnings was empty. Preserve this result at `/Volumes/SanDisk512/Veyrandi-PR13-SDK-20261019-fmnowu41/native253-m5-27.1.jtbc29je`.
+
+Light assumed a bottom TabBar although the actual five native root controls are visible in the top strip with ToggleSideBar. Qualify that positive native owner and all five terminal controls, retaining every original label/glyph/pose check. Use the unique actual detail/window/navigation geometry and original8-point inner margins.
+
+Dark already has its original amount/caption/header in place. Its51 StaticText nodes include15 combined parents and36 actual leaves. The only clipped rectangle is a duplicate parent at1355…1407; its children1370.75…1391.25 are wholly outside the140…1356 detail viewport. Every actual text leaf passes at the original pose. Apply the same complete terminal-text predicate already used by Light. Keep simultaneous readouts, all ten allowed movements and the unchanged full SDK audit; no split, source layout change or issue filter follows. The original Dark audit was not reached and remains unqualified until it actually runs.
+
+
+## Native255 original phone outcome and control-owner comparison (2026-10-25)
+
+The original Light method passed in 861.706 seconds with its complete audit, financial traversal and native chrome checks. The original Dark method failed in 127.184 seconds with one contrast finding on the enabled, hittable `native.budget.edit` Button at (327,66,55,36). Its original image shows complete white Edit text on the dark native capsule. Both SDK methods were retained, with native exit 65, all three export exits 0, no skips, no runtime warnings, unchanged source guards and phone shutdown. Preserve this failed pair at `/Volumes/SanDisk512/Veyrandi-PR13-SDK-20261019-fmnowu41/native255-phone-budget27.1.b39pl_jw`.
+
+Compare one minimal production representation: move the existing semantic primary foreground from the nested Text to its owning native Button. Keep the same title, confirmationAction, identifier, action, system glass and primary role. The contract does not require the modifier to be on Text. This is not the rejected tint substitution, a new color, a wider conditional admission or a relaxed audit. Run the complete original Dark phone method unchanged. A native pass and original-pixel review are required before this candidate is retained; source inspection cannot prove SDK metadata behavior.
+
+
+## Native257 rejected owner foreground and native action role
+
+The owner deleted the previous external artifact root on 2026-10-25. Native256 has no surviving result and remains unverified. Requalification native257 used the same admitted source with local retained output. The original Dark phone method failed in 129.477 seconds on the same Edit Button at (327,66,55,36). Native exit was 65; all SDK exports passed; runtime warnings were empty; source guards and phone shutdown passed. Its original crop retains complete white Edit text on the dark native capsule. Moving the primary modifier to Button did not resolve the finding and was reverted. The later wait was native Simulator diagnostic collection, confirmed by a one-second process sample; diagnostics were preserved.
+
+Edit opens the editor from a pushed detail page. Apple's primaryAction describes the contextual primary action, while confirmationAction describes confirmation in a modal interface. Both use the trailing navigation edge on iOS/iPadOS. Use primaryAction for the existing editor-opening Button, retaining its exact title, semantic primary label, identifier, action, native glass and trailing placement. This corrects the native action role; the unchanged public audit must determine whether it also resolves the finding. No wider admission or different color follows. Sources: [primaryAction](https://developer.apple.com/documentation/swiftui/toolbaritemplacement/primaryaction), [confirmationAction](https://developer.apple.com/documentation/swiftui/toolbaritemplacement/confirmationaction).
+
+
+## Native258 action role and native control boundary
+
+The original Dark phone method still failed with primaryAction in 113.785 seconds. Native exit was 65; all SDK exports and source guards passed. The retained local result is `.local-output/overview/native258-edit-primary-action/results/native258-edit-primary-action27.1.b_yyrfpb`. Keep the semantically correct editor-opening action role and its trailing position; it does not establish a contrast fix.
+
+Use a narrow iOS-only UIViewRepresentable for the actual UIKit UIButton at this one toolbar boundary. UIKit owns its title, semantic label foreground, enabled state and primary-action event. A coordinator updates the existing editor closure on each SwiftUI update. The plain control keeps the native toolbar's shared glass instead of drawing another material. Preserve the same localization, identifier, editor route and minimum44-point target. No shared business state, platform target, dependency, audit handler or conditional scope changes. Inspect native output and retain this representation only if the original unfiltered phone audit and existing editor journeys pass.
+
+
+The first real UIKit control passed the original unhandled phone audit (native260), but its full-screen capture exposed a wide toolbar item. The representable must report the native UIButton intrinsic size with the existing44-point minimum. It must not occupy unused toolbar width, impose a fixed title width, cap its font or add another glass material. This sizing is a current native layout requirement and still needs installed qualification.

@@ -12,12 +12,9 @@ struct ShellRootPanGeometryTests {
             CGRect(x: 0, y: 78, width: 874, height: 260)
         ),
     ])
-    func capturedNative250EdgesStillRequireMovement(target: CGRect, viewport: CGRect) throws {
-        #expect(!ShellFrameContainment.contains(target, in: viewport))
-        let correction = try #require(ShellRootPanGeometry.verticalCorrection(target: target, in: viewport))
-        #expect(!correction.upward)
-        #expect(correction.overflow == viewport.minY - target.minY)
-        #expect(correction.overflow > 0)
+    func capturedNative250SharedEdgesDoNotRequireMovement(target: CGRect, viewport: CGRect) {
+        #expect(ShellFrameContainment.contains(target, in: viewport))
+        #expect(ShellRootPanGeometry.verticalCorrection(target: target, in: viewport) == nil)
     }
 
     @Test func bottomOverflowUsesTheSamePointBounds() throws {

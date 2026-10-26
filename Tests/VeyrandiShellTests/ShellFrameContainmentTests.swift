@@ -44,6 +44,15 @@ struct ShellFrameContainmentTests {
         #expect(ShellFrameContainment.comparisonFrame(header, in: viewport)?.minY == viewport.minY)
     }
 
+    @Test("The retained native259 shared edge is complete despite accumulated roundoff")
+    func observedRestoredHeaderBoundary() {
+        let header = CGRect(x: 16, y: 189, width: 370, height: 90.66666666666669)
+        let viewport = CGRect(x: 0, y: 189.0000000000003, width: 402, height: 601.9999999999997)
+        #expect(!viewport.contains(header))
+        #expect(ShellFrameContainment.contains(header, in: viewport))
+        #expect(ShellFrameContainment.comparisonFrame(header, in: viewport)?.minY == viewport.minY)
+    }
+
     @Test("Exact boundaries and interior frames remain contained")
     func exactBoundaries() {
         #expect(ShellFrameContainment.contains(viewport, in: viewport))
@@ -53,7 +62,7 @@ struct ShellFrameContainmentTests {
         }
     }
 
-    @Test("Only the immediate representable neighbor is a shared edge")
+    @Test("The immediate representable neighbor is a shared edge")
     func adjacentBoundaries() {
         for edge in Edge.allCases {
             let frame = edge.frame(at: edge.outwardNeighbor)
@@ -62,12 +71,19 @@ struct ShellFrameContainmentTests {
         }
     }
 
-    @Test("Two outward representable neighbors remain clipping on every edge")
-    func twoNeighborClipping() {
+    @Test("Shared edges inside the approved limit remain contained on every edge")
+    func approvedRoundoff() {
         for edge in Edge.allCases {
-            let first = edge.outwardNeighbor
-            let second = edge == .left || edge == .top ? first.nextDown : first.nextUp
-            #expect(!ShellFrameContainment.contains(edge.frame(at: second), in: viewport))
+            let coordinate = edge.boundary + (edge == .left || edge == .top ? -0.0000005 : 0.0000005)
+            #expect(ShellFrameContainment.contains(edge.frame(at: coordinate), in: viewport))
+        }
+    }
+
+    @Test("Coordinates beyond the approved limit remain clipping on every edge")
+    func beyondApprovedRoundoff() {
+        for edge in Edge.allCases {
+            let coordinate = edge.boundary + (edge == .left || edge == .top ? -0.000002 : 0.000002)
+            #expect(!ShellFrameContainment.contains(edge.frame(at: coordinate), in: viewport))
         }
     }
 

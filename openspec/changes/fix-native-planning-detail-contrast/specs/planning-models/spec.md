@@ -41,7 +41,7 @@ Budget and goal detail owners SHALL project financial fact values with semantic 
 
 #### Scenario: Budget native chrome
 - **WHEN** the accepted Budget detail is checked in light appearance
-- **THEN** its native title, original Edit text and five native tab labels meet 4.5:1 on their separate exact glyph pixels at every actual traversal pose
+- **THEN** its native title, original Edit text and five native root labels in their actual system tab bar or top strip meet 4.5:1 on their separate exact glyph pixels at every actual traversal pose
 - **AND** the original native Back control retains its Planning spoken label, remains visible and hittable, and its actual icon ink meets 4.5:1 at every actual traversal pose
 - **AND** Edit and Back retain their original identities, native placement and actions
 - **AND** Edit keeps its native button form and system glass with a semantic primary text label
@@ -263,3 +263,19 @@ Only the ordinary-text English Dark Budget detail on the qualified 13-inch M5 iP
 - **WHEN** the original visible Edit finding is evaluated on the ordinary English Dark iPad17,4 Simulator with iOS27, scale2 and actual window1032×1376
 - **THEN** the exact profile may qualify only if every other unchanged admission and positive-proof condition also passes
 - **AND** iPad17,2, an11-inch window, or any other model/window tuple remains unhandled
+
+
+### Requirement: Budget qualification follows actual native chrome and text leaves
+Budget pixel qualification SHALL identify the unique Budget detail collection and navigation bar and measure all five original root labels in their actual native owner. It SHALL retain the existing pixel floors, complete financial inventory, audit types, traversal poses and movement limits. A missing TabBar alone SHALL NOT qualify an alternative owner.
+
+#### Scenario: Native iPad top strip
+- **WHEN** the native shell exposes its five root controls in a top strip with ToggleSideBar instead of a bottom TabBar
+- **THEN** qualification identifies their actual common native owner and one terminal Button for each exact root identifier, without counting nested wrappers twice
+- **AND** all five exact labels, their order, selected Planning state, enabled and hittable controls, whole-frame containment and each original glyph measurement remain required at every traversal pose
+- **AND** the content viewport uses the actual detail, window and intersecting native chrome with the original inner margins
+
+#### Scenario: Combined accessibility parents duplicate actual text leaves
+- **WHEN** a native detail StaticText contains descendant StaticText elements
+- **THEN** the audit-position predicate checks every terminal StaticText rather than checking its duplicate combined parent rectangle as another glyph
+- **AND** the original simultaneous amount, caption and selected-heading requirements, ten-movement limit and complete SDK contrast audit remain unchanged
+- **AND** every SDK finding and complete hierarchy remains retained under its original admission rules

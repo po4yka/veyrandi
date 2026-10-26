@@ -655,3 +655,45 @@ Exact run prefix for RED, GREEN and boundary GREEN: `DEVELOPER_DIR=/Volumes/Veyr
 The reviewed optimization precomputes sorted original canvas luminances and selects the exact closest lower/upper canvas by binary search. ANY separation uses the two extrema; equal-luminance canvas colors retain the same lowest-RGB tie. Final focused suite:38 tests passed, exit0, including five worked foreground/canvas cases exercising both neighboring directions and both outer ends. `optimized-final.log` retains the actual result. The first added neighbor example incorrectly expected gray32 to prefer gray64 over black; independent sRGB calculation showed black is weaker (1.2888768719218509 versus1.5714372812515416). The retained `optimized.log` failure records that test-data error. The final cases retain gray32/black and add gray48/gray64 (1.272919656616147); no reader, floor or earlier assertion was relaxed to address it. Full `tools/lint.sh`, final two-file strict format lint and `git diff --check` pass. Complete glyph-support extension remains byte-identical.
 
 The complete repository gate after the final sampler patch also passed: native246 `check.log`, actual exit0;3144 Python tests,2856 Swift tests, unchanged94.05% coverage above94.02%, full lint/format/spec checks. This does not complete the installed Dark Budget or full integration tasks.
+
+
+## Native253 fixture RED and corrected boundary (2026-10-25)
+
+- Exact13-inch M5/iPad17,4, iOS27.0/24A434, Xcode27.1/27A9275 and SDK27.1: original Light and Dark Budget methods failed2/2, native65, SDK exports0/0/0, runtimeWarnings[]. Original results remain at `/Volumes/SanDisk512/Veyrandi-PR13-SDK-20261019-fmnowu41/native253-m5-27.1.jtbc29je`.
+- Light failed its mandatory bottom-TabBar prerequisite; actual AX and original2064×2752 image show all five original controls in the native top strip. Dark exhausted ten identical pull-down poses on one duplicate combined AX parent; all36 terminal StaticText leaves already satisfy the original simultaneous readout predicate.
+- Strict spec validation passed before the test-only fixes. Light now binds its original measurements to the positively observed native root owner; Dark uses the same complete terminal-text predicate as Light. Public Goal/Light/Dark method bodies, all glyph floors, full audits, complete financial inventory and gesture limits are unchanged.
+- Scoped SwiftLint, strict swift-format, generated-project verification and diff-check passed. These source checks do not establish native GREEN. The next original phone pair and exact M5 pair remain required. M5 was subsequently booted by a foreign Runner and was left untouched.
+
+
+## Native255 original phone pair
+
+- `BUILD_GATE_TIMEOUT=0 build-gate -- python3 .local-output/overview/native255-phone-budget/run.py`: failed, native exit 65; original Dark failed in 127.184 seconds on its one Edit finding; original Light passed in 861.706 seconds. All SDK exports passed; no skips, expected failures or runtime warnings.
+- Source, runner, Git and admission guards passed; reference phone shut down. The retained bundle is `native255-phone-budget27.1.b39pl_jw` under the same external artifact root. Light passes only on this source; M5 and the complete gate remain pending.
+- Original issue `7340E099-38C9-4CE9-8C4A-E9E39553BC77.txt` binds Edit at (327,66,55,36); original crop `0709C416-D6E9-4014-AC74-F8C9AD71C945.png` was inspected. M5-only admission correctly rejected this phone finding.
+
+
+## Native257 retained comparison and artifact availability
+
+- Previous SanDisk artifact root: owner-confirmed deletion. Earlier observed results remain historical records; original files at those paths are no longer available. Native256 has no surviving terminal evidence and is unverified.
+- `BUILD_GATE_TIMEOUT=0 build-gate -- python3 .local-output/overview/native257-edit-owner-role/run.py`: native exit 65; one original Dark method failed in 129.477 seconds; SDK exports 0/0/0, no skips or runtime warnings, all source/runner/admission guards passed and phone shut down. Source matched native256's admission.
+- Retained local result: `.local-output/overview/native257-edit-owner-role/results/native257-edit-owner-role27.1.4dk2ywzn`. Finding `8FC4756E-4314-41AA-9F87-8701B4C75152.txt` and inspected original crop `1A439011-C82E-4E49-B3E4-EE85BBE5E1F2.png` bind the same Edit Button. The failed Button-owner modifier was reverted.
+- A process sample identifies the post-failure wait as XCTHarness Simulator diagnostic collection. No diagnostic suppression or test retry was added.
+
+
+## Native258 primary-action outcome
+
+- Original Dark phone method: failed in 113.785 seconds; native exit65; SDK exports0/0/0; all source guards passed. Local result: `.local-output/overview/native258-edit-primary-action/results/native258-edit-primary-action27.1.b_yyrfpb`. The native role correction does not resolve the audit.
+- The next scoped comparison uses the real UIKit control with the original action and unhandled audit; no successful result is claimed before execution.
+
+
+## Native260 UIKit control and observed sizing
+
+- Original Dark phone method passed in 135.883 seconds. Native and runner exits0; SDK exports0/0/0; no skips, expected failures, runtime warnings or original contrast findings. All source/runner/admission guards passed and the phone shut down. Result: `.local-output/overview/native260-edit-uikit/results/native260-edit-uikit27.1.8gbom89l`.
+- Original full-screen image `4D063F15-589B-4E30-B11A-D8E45196CFDC.png` was inspected. Native glass and title were present, but the representable accepted the remaining toolbar width. This visual defect prevents adoption of that sizing. Return the UIButton's actual intrinsic size with the required44-point minimum, then repeat the same audit and inspect its render.
+
+
+## Native261 intrinsic control qualification
+
+- Original Dark phone method passed in 138.663 seconds; native/runner exits0; SDK exports0/0/0; no skips, expected failures or runtime warnings; all source/runner/admission guards passed and the phone shut down.
+- Result: `.local-output/overview/native261-edit-intrinsic/results/native261-edit-intrinsic27.1.j05oa7z9`. Original full-screen image `79891793-B277-42B2-9151-745239538D2E.png` was inspected: compact trailing native glass button, complete Edit text and centered navigation title. No finding required conditional handling.
+- Independent source review found no actionable lifecycle, enabled-state, locale, callback or platform-boundary defect. Actual editor correction/relaunch, larger/Russian layout, M5 and final full gates remain required.

@@ -108,7 +108,14 @@ Goal fixtures SHALL compare exact purpose-bearing full-currency speech separatel
 
 - **WHEN** the actual root viewport has a fractional edge, including the retained top116.00000000000001
 - **THEN** the fixture builds the complete44-point start region directly within the original viewport and derives its gesture center from that region
-- **AND** it preserves raw geometry validation, the original distance and endpoint guards, the eight-movement bound and every complete-header assertion without epsilon or extra space
+- **AND** it preserves raw geometry validation, the original distance and endpoint guards, the eight-movement bound and every complete-header assertion without added gesture space
+
+#### Scenario: Native shared edges contain floating-point roundoff
+
+- **WHEN** complete native control and viewport edges differ by at most 0.000001 point
+- **THEN** point containment and scroll direction may coalesce only the exterior shared edges within that limit
+- **AND** raw finite positive geometry, complete raster containment, native hittability and the original eight-movement bound remain required
+- **AND** clipping of 0.01 point or one physical pixel remains rejected on every edge
 
 #### Scenario: Native editing menu pages its original commands
 

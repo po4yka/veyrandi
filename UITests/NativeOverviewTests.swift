@@ -369,7 +369,11 @@ final class NativeOverviewTests: XCTestCase {
         XCTAssertTrue(confirm.waitForExistence(timeout: shellTimeout))
         confirm.tap()
         XCTAssertTrue(app.shellElement("native.data.delete.saved").waitForExistence(timeout: shellTimeout))
-        app.buttons["native.data.delete.continue"].tap()
+        let next = app.buttons["native.data.delete.continue"]
+        guard await waitForNativeAction(next, in: app) else {
+            XCTFail("Deletion completion must be ready"); return false
+        }
+        next.tap()
         let name = app.textFields["native.localBooks.name"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         guard name.exists else { return false }
