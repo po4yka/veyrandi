@@ -32,8 +32,21 @@ extension XCTestCase {
             dismissShellMenu(settings, root: root, in: app)
         }
         XCTAssertTrue(shellTabButton(root, in: app).isSelected, "The menu must preserve the selected root.")
-        XCTAssertTrue(app.shellElement(root.acceptedContentIdentifier).exists)
-        return true
+        return assertNativeRootContent(root, in: app)
+    }
+
+    func assertNativeRootContent(_ root: ShellRoot, in app: XCUIApplication) -> Bool {
+        let content = app.shellElement(root.acceptedContentIdentifier)
+        if root == .analytics {
+            let list = app.collectionViews["native.analytics"]
+            let loaded = list.waitForExistence(timeout: shellTimeout)
+            XCTAssertTrue(loaded, "The selected Analytics list must load.")
+            guard loaded else { return false }
+            for _ in 0..<8 where !content.exists { list.swipeUp() }
+        }
+        let ready = content.waitForExistence(timeout: shellTimeout)
+        XCTAssertTrue(ready, "The original accepted root content must be available after native scrolling.")
+        return ready
     }
 
     func positionNativeRootControl(
@@ -158,7 +171,7 @@ extension XCTestCase {
     func nativeHeaderViewport(_ root: ShellRoot, in app: XCUIApplication) -> CGRect? {
         let scroll =
             root == .analytics
-            ? app.collectionViews.containing(.any, identifier: root.acceptedContentIdentifier).firstMatch
+            ? app.collectionViews["native.analytics"]
             : app.shellElement(root.acceptedContentIdentifier)
         let bars = app.navigationBars.matching(NSPredicate(format: "identifier IN %@", root.titles as NSArray))
         guard scroll.exists, bars.count == 1 else { return nil }
@@ -295,11 +308,11 @@ private extension XCTestCase {
     func assertDemoRoots(_ app: XCUIApplication, banner: XCUIElement, russian: Bool) -> Bool {
         for root in ShellRoot.allCases {
             selectShellRoot(root, in: app)
-            XCTAssertTrue(app.shellElement(root.acceptedContentIdentifier).waitForExistence(timeout: shellTimeout))
+            guard assertNativeRootContent(root, in: app) else { return false }
             guard assertNativeSpaceHeader(root, russian: russian, in: app) else { return false }
             let menus = app.buttons.matching(identifier: "shell.space.menu")
-            XCTAssertEqual(menus.count, 1, "The example must keep exactly one space Menu on every root.")
             guard positionNativeRootControl(menus.firstMatch, root: root, in: app) else { return false }
+            XCTAssertEqual(menus.count, 1, "The example must keep exactly one space Menu on every root.")
             XCTAssertEqual(app.staticTexts.matching(identifier: "native.overview.demo.label").count, 1)
             guard positionNativeRootControl(banner, root: root, in: app) else { return false }
             XCTAssertTrue(banner.isHittable)

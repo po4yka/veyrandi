@@ -62,3 +62,7 @@ The owner selected the existing vertical AX5 layout on 2026-10-26. Remove the ho
 The native76 activation red shows a real row hit-region gap: the accessible button fills the list row, but its HStack content shape has only intrinsic content width. Expand that existing label to the row width before its content shape. Retain the vertical AX5 layout and the measured 44-point activation test.
 
 Native84 reaches the record and Back, then exposes the expanded banner's long scroll distance. Use a normal fast native fling only while the target is unrealized; once it is realized, retain slow measured interior positioning. Keep all eight-movement, point/raster, field, query, record and exit assertions.
+
+The Analytics list needs its own stable native identity. Its Difference card is lazy content, so it cannot identify the scroll container at AX5 landscape. Keep the original accepted-card assertion: reveal that card through the identified list before checking it, and use the list identity for header viewport geometry. Other bounded controls retain whole-frame checks.
+
+After revealing a lazy report, materialize the space header before its exact-one count. The count, selected-root, complete header, banner and menu checks remain unchanged.
