@@ -4,6 +4,7 @@ import XCTest
 final class NativeBackupTests: XCTestCase {
     private var originalRecoveryCode = ""
     private var originalBackupFilename = ""
+    private static let systemFileDestinationTimeout = 60.0
     func testLocalEncryptedBackupCanBeReviewedWithoutCloudConfiguration() async {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         await createVerifiedLocalBackup(in: app)
@@ -217,9 +218,15 @@ final class NativeBackupTests: XCTestCase {
     }
 
     private func dismissRestoreInput(in app: XCUIApplication) async -> Bool {
-        let done = app.buttons["native.data.restore.inputDone"]
-        XCTAssertTrue(done.waitForExistence(timeout: shellTimeout))
-        guard done.exists else { return false }
+        let code = app.secureTextFields["native.data.restore.code"]
+        let name = app.textFields["native.data.restore.name"]
+        let secureValue = code.value as? String, destinationValue = name.value as? String
+        let codePresent = secureValue?.isEmpty == false
+        XCTAssertTrue(codePresent, "Restore must have secure input before Done.")
+        guard codePresent,
+            let done = verifiedNativeInputDone(
+                in: app, identifier: "native.data.restore.inputDone", capturingWindow: false)
+        else { return false }
         done.tap()
         let dismissed = XCTNSPredicateExpectation(
             predicate: NSPredicate { _, _ in
@@ -227,7 +234,14 @@ final class NativeBackupTests: XCTestCase {
             }, object: nil)
         let result = await XCTWaiter.fulfillment(of: [dismissed], timeout: shellTimeout)
         XCTAssertEqual(result, .completed, "Restore input and its accessory must dismiss before Review.")
-        return result == .completed
+        let codeRetained = code.value as? String == secureValue
+        let destinationRetained = name.value as? String == destinationValue
+        XCTAssertTrue(codeRetained, "Done must retain secure input until the original Review.")
+        XCTAssertTrue(destinationRetained, "Done must retain the destination.")
+        XCTAssertTrue(code.exists); XCTAssertTrue(app.buttons["native.data.restore.review"].exists)
+        XCTAssertFalse(app.shellElement("native.data.restore.scope").exists)
+        XCTAssertFalse(app.shellElement("native.data.restore.saved").exists)
+        return result == .completed && codeRetained && destinationRetained
     }
 
     private func chooseOriginalBackup(in app: XCUIApplication) -> Bool {
@@ -342,7 +356,7 @@ final class NativeBackupTests: XCTestCase {
         guard saveReady else { return }
         save.tap()
         let systemSave = app.buttons["Save"].firstMatch
-        let presented = systemSave.waitForExistence(timeout: shellTimeout)
+        let presented = systemSave.waitForExistence(timeout: Self.systemFileDestinationTimeout)
         let hierarchy = XCTAttachment(string: app.debugDescription)
         hierarchy.name = "Synthetic backup destination hierarchy"
         hierarchy.lifetime = .keepAlways
