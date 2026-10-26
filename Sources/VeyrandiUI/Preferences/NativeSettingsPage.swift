@@ -32,6 +32,7 @@
                     case .notifications: NativeNotificationSettings()
                     }
                 }
+                .accessibilityIdentifier("native.settings.page.\(kind.rawValue)")
                 .onChange(of: locale.identifier) {
                     if kind == .interface { proxy.scrollTo("native.settings.language", anchor: .center) }
                 }
