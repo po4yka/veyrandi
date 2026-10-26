@@ -26,6 +26,7 @@
         @State private var failure: SaveFailure?
         @State private var initialized = false
         @State private var editRevision: Revision?
+        @FocusState private var focused: String?
 
         init(original: NativeOverviewTrip?) {
             self.original = original
@@ -87,6 +88,8 @@
                     }
                 }
             }
+            .accessibilityIdentifier("native.overview.trip.editor")
+            .safeAreaInset(edge: .bottom, spacing: 0) { NativeOverviewInputDone(focus: $focused) }
             .navigationTitle(Text.shell(original == nil ? "New trip or event" : "Edit trip or event"))
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
@@ -107,7 +110,6 @@
                     .accessibilityIdentifier("native.overview.trip.save")
                 }
             }
-            .accessibilityIdentifier("native.overview.trip.editor")
             .interactiveDismissDisabled()
             .onAppear {
                 guard !initialized else { return }
@@ -122,7 +124,8 @@
         private var fields: some View {
             Group {
                 Section {
-                    NativeOverviewPrivateField(title: "Name", text: $name, identifier: "native.overview.trip.name")
+                    NativeOverviewPrivateField(
+                        title: "Name", text: $name, identifier: "native.overview.trip.name", focus: $focused)
                     Picker(selection: $kind) {
                         Text.shell("Trip").tag(ContextKind.trip)
                         Text.shell("Event").tag(ContextKind.event)
@@ -137,7 +140,9 @@
                     TextField(text: $currencyCode) { Text.shell("Currency code") }
                         .textInputAutocapitalization(.characters).autocorrectionDisabled()
                     NativeOverviewPrivateField(
-                        title: "Planned budget", text: $budget, identifier: "native.overview.trip.budget", decimal: true
+                        title: "Planned budget", text: $budget, identifier: "native.overview.trip.budget",
+                        decimal: true,
+                        focus: $focused
                     )
                 }
                 Section {

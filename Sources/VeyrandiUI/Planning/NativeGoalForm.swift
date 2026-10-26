@@ -66,14 +66,10 @@
                             }
                             .disabled(busy || failure == .unknownOutcome)
                         }
-                        ToolbarItemGroup(placement: .keyboard) {
-                            Spacer()
-                            Button {
-                                focused = nil
-                            } label: {
-                                Text.shell("Done")
+                        if focused != nil {
+                            ToolbarItem(placement: .confirmationAction) {
+                                inputDoneAction
                             }
-                            .accessibilityIdentifier("native.goal.inputDone")
                         }
                     }
                 }
@@ -276,5 +272,15 @@
     struct GoalEditorRoute: Identifiable {
         let input: NativeGoalInput
         var id: UUID { input.operationID }
+    }
+    extension NativeGoalForm {
+        private var inputDoneAction: some View {
+            Button {
+                focused = nil
+            } label: {
+                Text.shell("Done")
+            }
+            .accessibilityIdentifier("native.goal.inputDone")
+        }
     }
 #endif

@@ -23,6 +23,7 @@
         @State private var failure: SaveFailure?
         @State private var initialized = false
         @State private var editRevision: Revision?
+        @FocusState private var focused: String?
 
         init(original: NativeOverviewWorkInsight?) {
             self.original = original
@@ -75,6 +76,8 @@
                     }
                 }
             }
+            .accessibilityIdentifier("native.overview.insight.editor")
+            .safeAreaInset(edge: .bottom, spacing: 0) { NativeOverviewInputDone(focus: $focused) }
             .navigationTitle(Text.shell("Work equivalent"))
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
@@ -96,25 +99,27 @@
                 }
             }
             .onAppear { initializeInputs() }
-            .accessibilityIdentifier("native.overview.insight.editor")
             .interactiveDismissDisabled()
         }
 
         private var fields: some View {
             Group {
                 Section {
-                    NativeOverviewPrivateField(title: "Name", text: $name, identifier: "native.overview.insight.name")
+                    NativeOverviewPrivateField(
+                        title: "Name", text: $name, identifier: "native.overview.insight.name", focus: $focused)
                     TextField(text: $currencyCode) { Text.shell("Price currency code") }
                         .textInputAutocapitalization(.characters).autocorrectionDisabled()
                     NativeOverviewPrivateField(
-                        title: "Purchase price", text: $cost, identifier: "native.overview.insight.cost", decimal: true)
+                        title: "Purchase price", text: $cost, identifier: "native.overview.insight.cost", decimal: true,
+                        focus: $focused)
                     TextField(text: $payCurrencyCode) { Text.shell("Earnings currency code") }
                         .textInputAutocapitalization(.characters).autocorrectionDisabled()
                     NativeOverviewPrivateField(
-                        title: "Net earnings", text: $pay, identifier: "native.overview.insight.pay", decimal: true)
+                        title: "Net earnings", text: $pay, identifier: "native.overview.insight.pay", decimal: true,
+                        focus: $focused)
                     NativeOverviewPrivateField(
                         title: "Paid hours", text: $hours, identifier: "native.overview.insight.paidHours",
-                        decimal: true)
+                        decimal: true, focus: $focused)
                     DatePicker(selection: $start, displayedComponents: .date) { Text.shell("From date") }
                     DatePicker(selection: $end, displayedComponents: .date) { Text.shell("Through date") }
                 } footer: {

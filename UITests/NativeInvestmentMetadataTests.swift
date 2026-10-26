@@ -110,7 +110,7 @@ final class NativeInvestmentMetadataTests: XCTestCase {
         let amount = app.textFields["native.investment.price.amount"]
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout)); amount.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout)); amount.typeText("20")
-        let keyboardDone = app.buttons["Done"].firstMatch
+        let keyboardDone = app.buttons["native.investment.price.inputDone"]
         let doneReady = await waitForNativeAction(keyboardDone, in: app)
         XCTAssertTrue(doneReady); guard doneReady else { return }; keyboardDone.tap()
         let review = app.buttons["native.investment.price.review"]

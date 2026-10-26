@@ -207,12 +207,14 @@
                     .disabled(submission?.canClose == false)
                 }
             }
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button {
-                    focused = nil
-                } label: {
-                    Text.shell("Done")
+            if focused != nil {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button {
+                        focused = nil
+                    } label: {
+                        Text.shell("Done")
+                    }
+                    .accessibilityIdentifier("native.catalog.inputDone")
                 }
             }
         }
