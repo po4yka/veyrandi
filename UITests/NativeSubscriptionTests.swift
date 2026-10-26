@@ -30,7 +30,7 @@ final class NativeSubscriptionTests: XCTestCase {
         let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
         let app = launchShell(args)
         await setup(app)
-        let (amount, doneInput) = try await createAnnualOwner(app)
+        let (amount, _) = try await createAnnualOwner(app)
         await reviewAndSave(app, normalized: "10", button: "native.subscription.save")
         await finish(app)
         app.terminate(); app.launchArguments = args; app.launch(); openOwner(app)
@@ -40,7 +40,13 @@ final class NativeSubscriptionTests: XCTestCase {
         let selectAll = app.menuItems["Select All"]
         XCTAssertTrue(selectAll.waitForExistence(timeout: shellTimeout)); guard selectAll.exists else { return }
         selectAll.tap(); amount.typeText("180")
-        XCTAssertTrue(doneInput.waitForExistence(timeout: shellTimeout)); doneInput.tap()
+        guard await completeSyntheticNativeInput(in: app, identifier: "native.subscription.inputDone") else {
+            return
+        }
+        XCTAssertEqual(amount.value as? String, "180")
+        XCTAssertTrue(amount.exists); XCTAssertTrue(app.buttons["native.subscription.save"].exists)
+        XCTAssertFalse(app.shellElement("native.subscription.saved").exists)
+        XCTAssertFalse(app.shellElement("native.subscription.proposed.normalized").exists)
         await reviewAndSave(app, normalized: "15", button: "native.subscription.save")
         await finish(app)
         app.terminate(); app.launchArguments = args; app.launch(); openOwner(app)
@@ -73,7 +79,13 @@ final class NativeSubscriptionTests: XCTestCase {
         let amount = app.textFields["native.subscription.amount"]
         amount.tap(); amount.typeText("120")
         let doneInput = app.buttons["native.subscription.inputDone"]
-        XCTAssertTrue(doneInput.waitForExistence(timeout: shellTimeout)); doneInput.tap()
+        guard await completeSyntheticNativeInput(in: app, identifier: "native.subscription.inputDone") else {
+            throw NativeSubscriptionFixtureFailure.inputCompletionFailed
+        }
+        XCTAssertEqual(amount.value as? String, "120")
+        XCTAssertTrue(amount.exists); XCTAssertTrue(app.buttons["native.subscription.save"].exists)
+        XCTAssertFalse(app.shellElement("native.subscription.saved").exists)
+        XCTAssertFalse(app.shellElement("native.subscription.proposed.normalized").exists)
         let cycle = app.shellElement("native.subscription.cycle")
         let form = app.collectionViews["native.subscription.form"]
         let footer = app.buttons["native.subscription.save"]
@@ -155,6 +167,7 @@ final class NativeSubscriptionTests: XCTestCase {
 }
 
 private enum NativeSubscriptionFixtureFailure: Error {
+    case inputCompletionFailed
     case annualCycleUnavailable
     case annualOwnerUnavailable
 }

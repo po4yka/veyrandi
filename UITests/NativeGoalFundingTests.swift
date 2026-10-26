@@ -48,10 +48,13 @@ final class NativeGoalFundingTests: XCTestCase {
         shellTabButton(.planning, in: app).tap()
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
         try assertNativeGoalReadout("native.goal.funded", spoken: "Funded, 100.00 euros", visible: "€100.00", in: app)
+        XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "native.goal.funded").count, 1)
         try assertNativeGoalReadout(
             "native.goal.needed", spoken: "Still needed, 200.00 euros", visible: "€200.00", in: app)
+        XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "native.goal.needed").count, 1)
         try assertNativeGoalReadout(
             "native.goal.unassigned", spoken: "Unassigned pool, 400.00 euros", visible: "€400.00", in: app)
+        XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "native.goal.unassigned").count, 1)
         let screen = XCTAttachment(screenshot: app.screenshot())
         screen.name = "Retained Core goal funding100 and need200 EN"
         screen.lifetime = .keepAlways; add(screen)

@@ -37,10 +37,14 @@ final class NativePlanningContrastTests: XCTestCase {
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.goal.row.")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
         row.tap()
-        let target = app.shellElement("native.goal.target")
+        let targets = app.descendants(matching: .any).matching(identifier: "native.goal.target")
+        let target = targets.firstMatch
         XCTAssertTrue(target.waitForExistence(timeout: shellTimeout))
-        let funded = app.shellElement("native.goal.funded")
+        XCTAssertEqual(targets.count, 1, "The exact goal amount must have one native accessibility owner.")
+        let fundedValues = app.descendants(matching: .any).matching(identifier: "native.goal.funded")
+        let funded = fundedValues.firstMatch
         XCTAssertTrue(funded.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(fundedValues.count, 1, "The exact goal amount must have one native accessibility owner.")
         capture(target, name: "Goal target regular value EUR300 on light row")
         capture(funded, name: "Goal funded regular zero value on light row")
         XCTAssertEqual(target.label, "Target amount, 300.00 euros")

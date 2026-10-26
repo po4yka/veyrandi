@@ -98,8 +98,10 @@ final class NativeOverviewRecoveryTests: XCTestCase {
         revealNativeOverview(goal, in: app); goal.tap()
         try assertNativeGoalReadout(
             "native.goal.target", spoken: "Target amount, 5,000.00 euros", visible: "€5,000.00", in: app)
+        XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "native.goal.target").count, 1)
         try assertNativeGoalReadout(
             "native.goal.funded", spoken: "Funded, 3,000.00 euros", visible: "€3,000.00", in: app)
+        XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "native.goal.funded").count, 1)
         app.buttons["native.goal.edit"].tap()
         let target = app.textFields["native.goal.amount"]
         XCTAssertTrue(target.waitForExistence(timeout: shellTimeout))
@@ -116,9 +118,12 @@ final class NativeOverviewRecoveryTests: XCTestCase {
         app.buttons["native.goal.done"].tap()
         try assertNativeGoalReadout(
             "native.goal.target", spoken: "Target amount, 3,001.00 euros", visible: "€3,001.00", in: app)
+        XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "native.goal.target").count, 1)
         try assertNativeGoalReadout(
             "native.goal.funded", spoken: "Funded, 3,000.00 euros", visible: "€3,000.00", in: app)
+        XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "native.goal.funded").count, 1)
         try assertNativeGoalReadout("native.goal.needed", spoken: "Still needed, 1.00 euros", visible: "€1.00", in: app)
+        XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "native.goal.needed").count, 1)
         capture(app, name: "Near-complete goal accepted owner values after native target edit")
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.scrollViews["native.accounts"].waitForExistence(timeout: shellTimeout))

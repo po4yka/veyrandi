@@ -63,14 +63,15 @@
                                 }
                                 .disabled(busy || unknown)
                             }
-                            ToolbarItemGroup(placement: .keyboard) {
-                                Spacer()
-                                Button {
-                                    focused = nil
-                                } label: {
-                                    Text.shell("Done")
+                            if focused != nil {
+                                ToolbarItem(placement: .confirmationAction) {
+                                    Button {
+                                        focused = nil
+                                    } label: {
+                                        Text.shell("Done")
+                                    }
+                                    .accessibilityIdentifier("native.investment.opening.inputDone")
                                 }
-                                .accessibilityIdentifier("native.investment.opening.inputDone")
                             }
                         }
                     }

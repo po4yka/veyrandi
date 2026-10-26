@@ -68,15 +68,7 @@
                             }
                             .disabled(busy || failure == .unknownOutcome)
                         }
-                        ToolbarItemGroup(placement: .keyboard) {
-                            Spacer()
-                            Button {
-                                focused = nil
-                            } label: {
-                                Text.shell("Done")
-                            }
-                            .accessibilityIdentifier("native.budget.cash.inputDone")
-                        }
+                        inputCompletion
                     }
                 }
             }
@@ -214,6 +206,20 @@
     }
 
     extension NativeCashBudgetForm {
+        @ToolbarContentBuilder private var inputCompletion: some ToolbarContent {
+            if focused != nil {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button {
+                        focused = nil
+                    } label: {
+                        Text.shell("Done")
+                    }
+                    .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                    .accessibilityIdentifier("native.budget.cash.inputDone")
+                }
+            }
+        }
+
         private var nameText: Binding<String> {
             Binding(
                 get: { nameDisplay.text(input.name, hidden: hidden, focused: focused == "name") },
