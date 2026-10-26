@@ -1,0 +1,51 @@
+# Evidence
+
+Source review found the accepted name copied at NativeAccountCorrectionForm initialization and bound directly to the Account name field, while the opening uses a hidden projection. DESIGN.md section12 and the active Account label/row contracts supply the privacy rule. The older four-owner input change does not provide an Account editor exception.
+
+This is selected test-first work. The existing hidden Account method used a neutral name and checked opening privacy only. The extension uses Salary500more and retains original native PNG/full AX before the name assertions.
+
+Strict validation passed before the test edit. The existing method now captures original native PNG/full AX before its new field-existence and disclosure assertions, checks the original name before focus and after focus alone, and checks the original name on the same account after relaunch. Its opening400, one Done, known failed Save, discard, original500 and unfinished-intent assertions remain unchanged. The qualified ordinary/largest methods and all existing helpers remain byte-identical. Scoped swift-format, hierarchical SwiftLint, strict validation and diff checking returned0.
+
+## Observed native red
+
+The parent ran the complete hidden method against unchanged Account production in `/Users/po4yka/.codex/worktrees/native-account-name-qualification/veyrandi`. Its `.local-output/account-name-red-account_name_red/outcome.json` has SHA256 `bdbafc826f928b7eec7b620139655677c102a893a17cd771911060698a75e086`. The native test returned65 and strict validation returned1. The single test failed after34.072 seconds at NativeCapitalTests.swift:52: `Hidden Edit must not show the saved name.` It did not reach later focus or financial assertions.
+
+Independent review of original attachment `case-1-attachments/CECDC21F-3E46-49B2-AD41-9BF09FC17EC6.png` confirms Salary500more visible in the name field while the opening is masked. Original full AX `9C2BC470-8CBE-41C8-8CA6-5921EE0384D7.txt` line143 exposes that saved name; line176 exposes only four bullets for the opening. This confirms Hide amounts was active. The unchanged Account source SHA256 was `7695b4ef2b223fbbcc1304c4fc9f94fb028bc90605a1e54743fe31f2bb55e3fe`; fixture SHA256 remains `2368ed28e5295fea5c00f513f89ba79c0ee22edb044774ca2d7cf6240ddb0435`.
+
+All other runner phases returned0. Final source, product, configuration and toolchain equality checks passed, and final signatures passed. Runtime warnings were empty; the exact-emitter query returned0 with no matching events. The owned device was preserved, its appearance restored and lease released, with no cleanup errors. These checks establish the original failing revision, not native acceptance.
+
+## Source fix and pending native checks
+
+After review of the native red and another strict contract validation, Account correction now uses the existing NativeRetainedNameInput projection. Its raw name remains the command value. Focus changes, hidden-display changes and successful source review reset display permission. The opening binding, commands, eligibility, Done, Save and Cancel remain unchanged. No new strings, identifiers, API or dependency were added. The fixture remains byte-identical.
+
+Selected source format, hierarchical lint, strict specification validation and diff checks passed after the fix. No compiler, device action or native test ran for this source fix. The same complete hidden method and affected ordinary/largest journeys remain pending; tasks2.2 and2.3 stay open. No unknown-outcome or protected-device acceptance is claimed.
+
+## Initial empty retained-name update
+
+The next Account-only iPad run in `/Users/po4yka/.codex/worktrees/native-account-mask-qualification/veyrandi` closed with native65 and strict1. Its `.local-output/account-mask-native-ipad/outcome.json` SHA256 is `41f2c69bc0417f5d25180741b6f087857dc63c6d3f0355482f22e5f1feb1442a`. Ordinary and largest Account corrections passed. The unchanged hidden method passed original-name concealment, raw400, one Done and remasking, then failed after46.083 seconds at line80 because the opening remained enabled.
+
+The exact hidden-method export manifest binds movie `case-3-attachments/CAFCA4ED-98B4-4ABB-B06A-6D973272E5DC.mp4`, SHA256 `c6c3ebe1398c5592f29c2c5aefced524281afe705165477dd1ab2e17d76c67d0`. Its original error screen shows plain Save with the generic account error, rather than either Retry command. Thus no pending correction reached the injected read-only executor. The generic label alone did not establish a known Save failure. The later explicit failure AX capture did not execute after the assertion stopped the method.
+
+The shared projection accepts a first empty update from a focused hidden field and can replace its retained raw name. The native recording does not expose that setter call. The public helper regression isolates this input boundary before changing production; it also preserves exact replacement, deliberate deletion after replacement, reset and visible empty edits. No Account disabled-state assertion or failure injection changes.
+
+The extended shared contract passed `./tools/openspec.sh validate fix-native-account-retained-name-privacy --strict --no-interactive` with exit0 before the regression edit. The exact focused command is `BUILD_GATE_TIMEOUT=10800 build-gate -- mise exec -- swift test --jobs 4 --experimental-maximum-parallelization-width 4 -Xswiftc -warnings-as-errors --filter NativeRetainedNameInputTests`. It waited for a genuine machine slot without bypassing admission.
+
+The RED command returned1 after a successful build. Swift Testing ran two tests in one suite. The retained-name test failed with five owner parameters and20 issues: the first empty replacement returned a value instead of nil, the caller's raw name became empty, and another initial empty update after reset was accepted. The Account parameter was Salary500more. The log is `.local-output/account-retained-name-initial-empty-unit-20261026/red.log`. The production helper remained unchanged through that observed result.
+
+One shared guard now rejects an empty hidden update when no active replacement exists. All six direct consumers already keep their raw value when the helper returns nil, including the Overview private-field wrapper. The existing inactive guard, exact replacement, deletion after replacement, reset and visible edits remain available. No Account field, parser, command, native assertion or failure injection changed in this slice.
+
+The identical GREEN command returned0. Its build completed in6.80 seconds; both tests in one suite passed, including all five retained-owner parameters. The log is `.local-output/account-retained-name-initial-empty-unit-20261026/green.log`. Scoped swift-format, hierarchical SwiftLint, strict OpenSpec validation and diff checking returned0. This proves the shared input boundary only. The frozen I run predates this guard; complete current-source Account native qualification remains open in tasks2.2 and2.3.
+
+## Current complete native privacy qualification
+
+The guarded projection `f79a54d1…`, Account form `0bd7f2c0…` and unchanged Capital fixture `2368ed28…` now pass all three complete Account methods on phone and M5. Exact receipts, source/toolchain pins, commands, full check and independently reviewed original PNG/AX are in [current Account qualification](../fix-native-account-input-completion/evidence.md#current-account-native-and-visual-qualification--26-october-2026). Phone/M5 hidden methods passed in 66.942/69.535 seconds with SDK warnings empty, emitter 0/events 0, final guards/signatures and clean retained-device release.
+
+Original before-focus and known-failure full AX contain no saved Salary500more name; PNGs retain the opening mask before input, after one Done and after the known Save failure. Unchanged assertions establish no disclosure on name focus alone, fresh400, no Done save, no false acknowledgement, exact same-account Salary500more/original positive500 after discard/relaunch and zero unfinished intents. Final relaunch facts come from native assertions; no separate hidden relaunch image is claimed. Task2.2 is complete. Task2.3 stays open for full analysis/integration; unknown-outcome, device-lock and full-Simulator acceptance remain unclaimed. No source or test changed in this update.
+
+## Post-label privacy confirmation (2026-10-26)
+
+The newer exact-label fixture and Account form pass all three original methods on both devices, as recorded in [post-label Account qualification](../fix-native-account-input-completion/evidence.md#post-label-phone-and-m5-qualification-2026-10-26). Hidden bodies pass66.685/68.275seconds, native/strict0, SDK warnings[], full-window emitter0/events0 and complete final guards/cleanup. Main form d20714dc, fixture fcb51cfe and unchanged projection f79a54d1 match that sealed source. Original before-focus/failure PNG/AX still conceal the accepted name and opening, while the exact Opening balance label persists through fresh400, Done and actual known failure. Discard/relaunch preserves the same original account500 and no unfinished intent through unchanged native assertions. No hidden relaunch image or actual VoiceOver speech is claimed. The later Account-only integration closure below completes task 2.3 without extending this native scope.
+
+## Account scope integration closure (2026-10-26)
+
+The [Account closure record](../fix-native-account-input-completion/evidence.md#account-scope-integration-closure-2026-10-26) independently matches the current form d20714dc, fixture fcb51cfe, shared projection f79a54d1 and public unit regression 7af2896c against H6, S7 and S8. The parent observed full S7 check and full S8 analysis exit 0; their exact logs, source hashes, 3165 Python/2814 Swift tests, coverage and all 1539 analyzed files are retained there. All six H6 ordinary/largest/hidden bodies pass with their original privacy, failure, financial and lifecycle checks. Task 2.3 is complete for these exact Account files. The full latest Main composition, hosted CI, full Simulator, speech, unknown outcomes and protected states are not granted acceptance. Historical pending entries above describe their earlier slices; this closure changes documentation only.
