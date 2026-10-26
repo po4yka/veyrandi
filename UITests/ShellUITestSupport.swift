@@ -167,19 +167,13 @@ extension XCTestCase {
     func prepareNativeSetupControl(
         _ control: XCUIElement, before actionIdentifier: String, in app: XCUIApplication
     ) async -> Bool {
+        let observation = ShellSetupReadiness(identifier: actionIdentifier, requiresEnabled: false)
         let keyboardPlacement = NSPredicate { _, _ in
-            MainActor.assumeIsolated {
-                let keyboard = app.keyboards.firstMatch
-                let action = app.buttons[actionIdentifier]
-                let window = app.windows.firstMatch.frame
-                guard action.exists, !action.frame.isEmpty, window.contains(action.frame) else { return false }
-                guard keyboard.exists else { return true }
-                let frame = keyboard.frame
-                return !frame.isEmpty && window.contains(frame) && action.frame.maxY <= frame.minY
-            }
+            MainActor.assumeIsolated { observation.evaluate(in: app) }
         }
         let keyboardExpectation = XCTNSPredicateExpectation(predicate: keyboardPlacement, object: nil)
         let placement = await XCTWaiter.fulfillment(of: [keyboardExpectation], timeout: shellTimeout)
+        observation.retain(result: placement, name: "Native setup placement same-evaluation readiness", in: self)
         var movements: [String] = []
         if placement == .completed {
             for movement in 0...8 {
@@ -221,7 +215,8 @@ extension XCTestCase {
             && viewport?.contains(control.frame) == true && control.isHittable
         let geometry = XCTAttachment(
             string:
-                "placement: \(placement); control: \(control.exists ? String(describing: control.frame) : "absent"); "
+                "placement: \(placement); post-wait geometry (not the placement evaluation): "
+                + "control: \(control.exists ? String(describing: control.frame) : "absent"); "
                 + "viewport: \(String(describing: viewport)); window: \(app.windows.firstMatch.frame); "
                 + "action: \(action.exists ? String(describing: action.frame) : "absent"); "
                 + "keyboard: \(keyboard.exists ? String(describing: keyboard.frame) : "absent"); "
@@ -541,7 +536,7 @@ extension XCTestCase {
         guard await prepareNativeSetupControl(currency, before: "native.setup.continue", in: app) else { return app }
         currency.tap()
         let next = app.buttons["native.setup.continue"]
-        let nextReady = await waitForNativeAction(next, in: app)
+        let nextReady = await waitForNativeSetupAction("native.setup.continue", in: app)
         XCTAssertTrue(nextReady)
         guard nextReady else { return app }
         next.tap()
@@ -558,7 +553,7 @@ extension XCTestCase {
         XCTAssertEqual(opening.value as? String, "0")
 
         let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app)
+        let ready = await waitForNativeSetupAction("native.setup.save", in: app)
         XCTAssertTrue(ready, "The native first-account save must be ready above the keyboard.")
         save.tap()
         XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
@@ -735,11 +730,20 @@ extension XCTestCase {
         window.coordinate(withNormalizedOffset: .zero).withOffset(
             CGVector(dx: target.midX - window.frame.minX, dy: target.midY - window.frame.minY)
         ).tap()
-        let gone = [item, popup.element].map {
-            XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: $0)
+        let observation = ShellMenuClosureObservation()
+        let closed = observation.waitForClosure(item: item, popup: popup.element, timeout: shellTimeout)
+        let trace = XCTAttachment(string: "closed: \(closed)\n" + observation.report)
+        trace.name = "Original native menu closure observations"
+        trace.lifetime = .keepAlways; add(trace)
+        if !closed {
+            let hierarchy = XCTAttachment(string: "Post-wait diagnostic only\n" + app.debugDescription)
+            hierarchy.name = "Native menu state after original closure timeout"
+            hierarchy.lifetime = .keepAlways; add(hierarchy)
+            let pixels = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            pixels.name = "Native menu screen after original closure timeout"
+            pixels.lifetime = .keepAlways; add(pixels)
         }
-        let result = XCTWaiter.wait(for: gone, timeout: shellTimeout)
-        XCTAssertEqual(result, .completed, "The original popup and item must close on \(root).")
+        XCTAssertTrue(closed, "The original popup and item must close on \(root).")
         let after = sheetIDs.map { app.descendants(matching: .any).matching(identifier: $0).count }
         let outcome = XCTAttachment(
             string: "sheet IDs: \(sheetIDs); before: \(before); after: \(after)\n" + app.debugDescription)
@@ -777,7 +781,8 @@ extension XCTestCase {
             XCTFail("The original item needs one unambiguous native popup owner distinct from the root List.")
             return nil
         }
-        let candidates = app.collectionViews.containing(.any, identifier: actual.identifier).allElementsBoundByIndex
+        let candidates = app.collectionViews.containing(.any, identifier: actual.identifier)
+            .allElementsBoundByAccessibilityElement
             .filter { $0.identifier == owner.identifier && $0.frame == owner.frame }
         guard candidates.count == 1 else {
             XCTFail("The observed closest popup owner must resolve to one actual native collection.")

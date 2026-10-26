@@ -64,6 +64,29 @@ Native export fixtures SHALL verify accepted setup and relaunch through the uniq
 
 Goal fixtures SHALL compare exact purpose-bearing full-currency speech separately from exact visible money on the same original row capture. Notification fixtures SHALL establish the actual pre-command authorization and preserve complete pending, Recheck, relaunch and off behavior. Menu cancellation SHALL use one measured complete 44-point target outside the actual entire popup presentation viewport and SHALL preserve the original logical popup owner, item-disappearance, sheet-state and selected-root assertions. Reachability SHALL use the actual unobscured native viewport with original finite movement limits.
 
+#### Scenario: A pushed Notifications page has a separate Form
+
+- **WHEN** Notifications opens from the Settings root
+- **THEN** positioning uses its actual unique page and native collection owner rather than a root-only identifier
+- **AND** its viewport is the actual page collection intersected with its window below its own navigation bar
+- **AND** an underlying root navigation bar or an arbitrary window inset cannot replace those observed boundaries
+- **AND** the complete control, original tap point, hittability, movement limit and deadlines remain required
+
+#### Scenario: Native popup disappearance observations share one deadline
+
+- **WHEN** the original measured outside tap dismisses a native popup
+- **THEN** the original item and its original native popup owner must both be observed absent within one shared ten-second deadline
+- **AND** each public non-existence wait receives only its positive remaining budget
+- **AND** a late result or an unobserved element fails, with no extra tap or extended wait
+- **AND** sheet state and the selected root remain unchanged
+- **AND** complete geometry, the original tap point, movement caps, authorization deadline and all pending, relaunch and off assertions remain required
+
+#### Scenario: Large native fields are outside their lazy viewport
+
+- **WHEN** the selected account is committed but AX5 amount input is below the Form viewport, or Note is under the Save footer
+- **THEN** the fixture uses its existing bounded full-control reveal before the original single tap and input
+- **AND** it preserves exact input, failed-save recovery, discard, cash and privacy assertions
+
 #### Scenario: Spoken Goal currency differs from its visible symbol
 - **WHEN** the original Goal journeys create, assign, correct and reopen their exact synthetic values
 - **THEN** their full-currency spoken labels and original visible symbol amounts are checked independently
@@ -222,6 +245,17 @@ The test-only mockup runtime SHALL reuse a bounded selector syntax plan for repe
 - **THEN** they retain every original method, assertion and deadline without retries or skip filters
 - **AND** earlier timeout results remain failed evidence; isolated profiles do not supply full-check acceptance or prove an unobserved scheduling cause
 
+
+### Requirement: Ordinary iPad selection has one complete exact inventory
+
+The ordinary local iPad lane, CI planning and result verification SHALL use the same explicit twelve-case registry. It SHALL retain the ten original cases and both EntryMethodInk appearance cases. The verifier SHALL reject missing, unknown, duplicate, failed, skipped and expected-failure executions. Expanding a selected test class SHALL NOT silently change this inventory.
+
+#### Scenario: The native Add ink class gains method-ink cases
+
+- **WHEN** ordinary iPad selection and result verification run against the current sources
+- **THEN** both Add ink cases and both EntryMethodInk cases execute with the original remaining eight iPad cases
+- **AND** the SDK result must match all twelve distinct passed identities
+- **AND** the full phone lane still includes every compiled test in all eleven bundles
 
 ### Requirement: Select an explicit local test artifact directory
 The ordinary local iOS test entry point SHALL accept an explicit artifact directory through VEYRANDI_TEST_OUTPUT_ROOT. An unset value SHALL use the existing .local-output directory. Logs, native exit evidence, result bundles, SDK exports and snapshot differences SHALL use the selected directory. Existing result bundles SHALL remain intact. A path containing spaces SHALL retain its exact argument boundaries. The selected directory SHALL NOT change the destination, selected test inventory, job ceiling, snapshot comparison mode or assertions.

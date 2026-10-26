@@ -57,3 +57,6 @@
 - [x] 8.9 Resolve the observed native investment-opening editing-menu page through its actual Next Page control; preserve complete Select All replacement, exact input, save-failure recovery and original method assertions.
 
 - [x] 8.10 Preserve complete native Back glyph observations by exclusive request publication outside the reserved namespace; qualify staged waiting, no replacement, all seven existing transport cases and the unchanged original Light Budget journey without retries or deadline changes.
+- [ ] 8.11 Resolve the observed Template amount displacement and28 form runtime warnings through a controlled native completion-owner correction; preserve exact input, focus, draft, privacy, review and Save behavior, medium Add and all original Goal and Template assertions.
+- [ ] 8.12 Correct confirmed Notifications, AX5 amount and clipped Note fixture owners, and qualify slow setup observations without late-pass credit, extra taps or changed10-second waits; run all original failed methods and retain their red SDK evidence.
+- [ ] 8.13 Use one complete twelve-case iPad registry, retain all original cases and exact inventory rejection, and resolve the original M5 Planning popup dismissal through actual native evidence without changing its single outside tap or closure assertions.

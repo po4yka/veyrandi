@@ -16,7 +16,15 @@ final class NativeLockTests: XCTestCase {
         let amount = app.textFields["native.entry.amount"]
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
         amount.tap(); amount.typeText("12.50")
+        let inputDone = app.buttons["native.entry.inputDone"]
+        XCTAssertTrue(inputDone.waitForExistence(timeout: shellTimeout))
+        let doneReady = await waitForNativeAction(inputDone, in: app)
+        XCTAssertTrue(doneReady)
+        guard doneReady else { return }
+        inputDone.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
         let note = app.textFields["native.entry.note"]
+        showCoreControl(note, in: app, completeFrame: true)
         note.tap(); note.typeText("Private receipt 12.50 EUR")
         let save = app.buttons["native.entry.save"]
         let ready = await waitForNativeAction(save, in: app)

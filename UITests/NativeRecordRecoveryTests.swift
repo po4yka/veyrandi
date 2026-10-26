@@ -103,6 +103,7 @@ extension NativeEntryTests {
         app.buttons["native.entry.manual"].tap()
         chooseAccount(app)
         let amount = app.textFields["native.entry.amount"]
+        showCoreControl(amount, in: app, completeFrame: true)
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
         amount.tap(); amount.typeText(russian ? "12,50" : "12.50")
         await finishAmountInput(in: app)

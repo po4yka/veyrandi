@@ -18,6 +18,8 @@ IPAD_CASES = [
     "ShellIPadTests/testNativeChromeAndSheetsAtLargestRussianTextSize()",
     "ShellAddInkTests/testAddInkInLightAppearance()",
     "ShellAddInkTests/testAddInkInDarkAppearance()",
+    "ShellAddInkTests/testEntryMethodInkInLightAppearance()",
+    "ShellAddInkTests/testEntryMethodInkInDarkAppearance()",
     "ShellEmptyStateTests/testEnglishNoMatchingRecordsIsFullyRendered()",
     "ShellEmptyStateTests/testRussianNoBudgetRecordsIsFullyRendered()",
     "ShellSheetTests/testManualChooserTextStaysInsideTheSheetAtTheLargestTextSize()",
@@ -27,7 +29,7 @@ IPAD_CASES = [
 
 
 def normal_summary(**updates):
-    summary = {"totalTestCount": 10, "passedTests": 10, "failedTests": 0, "skippedTests": 0,
+    summary = {"totalTestCount": len(IPAD_CASES), "passedTests": len(IPAD_CASES), "failedTests": 0, "skippedTests": 0,
                "expectedFailures": 0, "result": "Passed", "testFailures": []}
     summary.update(updates)
     return summary
@@ -333,15 +335,31 @@ done
         self.assertEqual(result.returncode, 0, result.stderr)
         arguments = self.arguments.read_text(encoding="utf-8").splitlines()
         selections = [argument for argument in arguments if argument.startswith("-only-testing:")]
-        self.assertEqual(selections, [
-            "-only-testing:VeyrandiUITests/ShellIPadTests",
-            "-only-testing:VeyrandiUITests/ShellAddInkTests",
-            "-only-testing:VeyrandiUITests/ShellEmptyStateTests",
-            "-only-testing:VeyrandiUITests/ShellOrientationTests/testRotationFixturesReturnToPortraitAfterEverySupportedPose",
-            "-only-testing:VeyrandiUITests/ShellSheetTests/testManualChooserTextStaysInsideTheSheetAtTheLargestTextSize",
-            "-only-testing:VeyrandiUITests/ShellSheetTests/testRussianManualChooserTextStaysInsideTheSheetAtTheLargestTextSize",
-        ])
+        self.assertEqual(len(IPAD_CASES), 12)
+        self.assertEqual(selections, ["-only-testing:VeyrandiUITests/" + identifier.removesuffix("()")
+                                     for identifier in sorted(IPAD_CASES)])
         self.assertIn("platform=iOS Simulator,id=dedicated-device", arguments)
+
+    def test_ipad_selection_generation_failure_cannot_start_native_execution(self):
+        (self.root / "tools/verify-test-results.py").write_text(
+            "print('-only-testing:VeyrandiUITests/ShellIPadTests/testOther')\nraise SystemExit(73)\n",
+            encoding="utf-8",
+        )
+        result = self.run_lane("ipad")
+        self.assertEqual(result.returncode, 73, result.stdout + result.stderr)
+        self.assertFalse(self.arguments.exists())
+        self.assertNotIn("xcresulttool", self.xcrun_arguments.read_text())
+
+    def test_empty_or_class_only_ipad_selection_cannot_start_native_execution(self):
+        for output in ("", "-only-testing:VeyrandiUITests/ShellIPadTests"):
+            with self.subTest(output=output):
+                (self.root / "tools/verify-test-results.py").write_text(
+                    "print(" + repr(output) + ")\n", encoding="utf-8",
+                )
+                result = self.run_lane("ipad")
+                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertFalse(self.arguments.exists())
+                self.assertNotIn("xcresulttool", self.xcrun_arguments.read_text())
 
     def test_every_normal_lane_rejects_zero_executed_tests(self):
         for lane in ("all", "unit", "ui", "e2e", "snapshot", "ipad"):
@@ -350,9 +368,16 @@ done
                 self.assertNotEqual(result.returncode, 0, "Zero executed tests must not earn a lane pass")
                 self.assertNotIn("tests passed. Results:", result.stdout)
 
-    def test_ipad_lane_rejects_nine_passed_cases(self):
-        result = self.run_lane("ipad", summary=normal_summary(totalTestCount=9, passedTests=9))
-        self.assertNotEqual(result.returncode, 0)
+    def test_ipad_lane_rejects_missing_or_extra_passed_cases(self):
+        original = [identifier for identifier in IPAD_CASES if "/testEntryMethodInk" not in identifier]
+        self.assertEqual(len(original), 10)
+        for identifiers in (original, IPAD_CASES[:-1], IPAD_CASES + ["UnknownTests/testOther()"]):
+            with self.subTest(identifiers=identifiers):
+                result = self.run_lane(
+                    "ipad", summary=normal_summary(totalTestCount=len(identifiers), passedTests=len(identifiers)),
+                    tests=ipad_tree(identifiers),
+                )
+                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_normal_lane_rejects_successful_xcode_with_skips_or_expected_failures(self):
         for count in ("skippedTests", "expectedFailures", "failedTests"):

@@ -686,3 +686,34 @@ The complete9-case NativeObservationBoundaryTests class passed on the actual M5:
 
 
 The unchanged original M5 Budget pair now passes on0f7ee431 after the publication correction: Dark108.942s, Light757.363s; native/runner0, SDK exports0/0/0,2/2 exact methods, no skips, expected failures or runtime warnings. Complete13-inch/iPad17,4 identity,1032×1376 window and2064×2752 original captures qualify. Both full-screen originals were inspected. All source/runner/admission guards pass and the original Booted state is retained. No original contrast finding occurred; no conditional branch execution is claimed. Result: `.local-output/overview/native262-m5/results/native262-m5-27.1.skm94sez`. Together with all9 boundary cases this closes8.10. Full current-source repository, analysis, phone all11 and iPad10 acceptance remain pending.
+# Native267 complete integrated result (2026-10-26)
+
+Source919902890aee1a39f2a5d0f462b7c0e801ecb178 remained unchanged for the complete pipeline. Results are in `.local-output/overview/native267-final/results/native267-final27.1.11mbi20h/`; raw SDK bundles and attachments are in `/Volumes/SanDisk512/Veyrandi-PR13-SDK-27.1-20261026/native267-final27.1.11mbi20h/`.
+
+- `check.sh`: exit0;3177 Python tests,2891 Swift tests in eight bundles,70 real card/Vision tests in18 suites; coverage94.03% against94.02%.
+- Fresh `analyze.sh`: exit0;1559 first-party files, zero violations.
+- Ordinary phone all: actual native65, entrypoint1, all SDK exports0/0/0. SDK3167 total,3156 passed,11 failed, zero skipped or expected failures. The actual compiled inventory matches all eleven bundles. All34 snapshot methods passed in comparison mode; both original Budget methods and all four privacy-cover methods passed.
+- Ordinary M5: actual native65, entrypoint1, SDK exports0/0/0;12 selected cases,11 passed, one original Planning popup closure failed. The exact verifier still declares ten while the local script selects twelve; neither gate is relabeled passed.
+- All28 Invalid frame dimension warnings have exact test and time attribution. Both Budget methods have zero. The three original Goal journeys each have one. No warning has a recorded source file, usable stack or attachment; a zero stack address and line1 are not a callsite. Mapping: `.local-output/overview/native267-warning-map/`.
+- Input failures and original movie frames: `.local-output/overview/native267-input-triage/mapping.json`. AX5 recovery amount is below the lazy viewport after a committed account selection. Note is clipped under Save. Five setup failures retain their timeout results; a late ready/hittable evaluation is not a pass.
+- Notifications captures confirm a separate actual page Form and an absent root-only Settings identifier. Template recording confirms a real post-input displacement under Done/keyboard; its failure is not waived by an app-only PNG that omits the keyboard.
+- The controller exited1. Source, HEAD, logical index and porcelain guards passed. Cleanup preserved the M5 initial Booted state and shut down the owned phone. The inactive host compilation cache was retired only after completed analysis and an empty open-file check; logs, scopes, native DerivedData and all SDK results remain.
+
+The full gate remains RED. Tasks8.11–8.13 define the next bounded corrections. Hosted CI remains excluded by the owner's instruction. Medium Add is unchanged.
+## Native269 controlled forms
+
+The owned iPhone17/iOS27.0 run used Xcode27.1/SDK27.1 and unchanged admitted source. Native exit65 and controller exit1 are retained. All three SDK exports passed. Eight original methods produced six passes and two Notifications failures, with no skipped tests and an empty complete runtime-warning array. All three Goal methods, both AX5 recovery methods and the populated privacy method passed. Notifications fails at Recheck positioning after its real authorization and exact pending-schedule checks. The full gate remains unqualified. Local result: `.local-output/overview/native269-controlled-forms/results/native269-controlled-forms27.1.dykdk9t5`.
+
+## Native270 and Native271 original owner regressions
+
+Native270 used unchanged admitted source and the owned iPhone17/iOS27.0 with Xcode27.1/SDK27.1. Its thirteen complete original methods produced nine passes and four failures, no skips or expected failures, and an empty SDK runtime-warning array. Native exit65, controller exit1 and exports0/0/0 are retained. Both Notifications methods and all three Template methods pass. The five former setup-timeout boundaries pass; transaction context, all-root audit, English empty-result OCR and Ask AI rotation complete. Trip recovery, Trip editing and Work insight stop at the propagated footer identifier. Recovery AX shows an enabled visible Done with editor ID rather than its original field Done ID. Capital menu closure returns both absence results at10.211seconds, after the shared original waiter expires. Original captures show the popup gone; late absence does not qualify acceptance.
+
+Native271 runs the complete original M5 native-chrome method on the same frozen source. Its one method passes, native/controller0, exports0/0/0, no skips or expected failures and no runtime warnings. All source, runner, admission, device-owner and external-root guards pass. The existing M5 Booted state is preserved. This bounded result does not complete the twelve-case iPad gate.
+
+Artifacts: `/Volumes/SanDisk512/Veyrandi-PR13-SDK-27.1-20261026/native270-owner-regressions27.1.41ttmpcj` and `/Volumes/SanDisk512/Veyrandi-PR13-SDK-27.1-20261026/native271-m5-popup27.1.ufyn4ade`. The parent inspected regular English and Russian AX5 Template captures; the exact amount remains clear of the measured header and keyboard. Original failure evidence remains red.
+
+## Native272 editor and menu qualification
+
+All four complete original phone methods pass on the revised source: concurrent trip-link recovery, trip editing/relaunch, Work insight editing/relaunch and More-menu privacy across roots. Native/controller0, SDK exports0/0/0, four exact passed leaves, no skips or expected failures, and no runtime warnings. Source, runner, admission, phone-owner and external-root guards pass; the owned phone is shut down. The native popup waits retain both original elements and one shared ten-second deadline. Artifact: `/Volumes/SanDisk512/Veyrandi-PR13-SDK-27.1-20261026/native272-editor-menu27.1.ux6com3m`.
+
+The subsequent Native274 M5 preflight cannot acquire the existing Simulator lease held by another task. It exits1 before native execution, preserves the initial Booted state and all source/ownership guards, and produces no native result. This is an unexecuted device check. The ordinary final twelve-case iPad lane must still qualify the revised helper; Native271's earlier positive result is retained separately. Preflight artifact: `/Volumes/SanDisk512/Veyrandi-PR13-SDK-27.1-20261026/native274-m5-menu27.1.3phjpe_m`.

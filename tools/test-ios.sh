@@ -40,14 +40,20 @@ selection=(-parallel-testing-enabled NO)
 case "$lane" in
     unit) selection+=(-only-testing:VeyrandiCoreTests -only-testing:VeyrandiMotionTests -only-testing:VeyrandiTypographyTests -only-testing:VeyrandiCardTests -only-testing:VeyrandiShellTests -only-testing:VeyrandiApplicationTests -only-testing:VeyrandiIntegrationsTests -only-testing:VeyrandiPersistenceTests) ;;
     ui) selection+=(-only-testing:VeyrandiUITests) ;;
-    ipad) selection+=(
-        -only-testing:VeyrandiUITests/ShellIPadTests
-        -only-testing:VeyrandiUITests/ShellAddInkTests
-        -only-testing:VeyrandiUITests/ShellEmptyStateTests
-        -only-testing:VeyrandiUITests/ShellOrientationTests/testRotationFixturesReturnToPortraitAfterEverySupportedPose
-        -only-testing:VeyrandiUITests/ShellSheetTests/testManualChooserTextStaysInsideTheSheetAtTheLargestTextSize
-        -only-testing:VeyrandiUITests/ShellSheetTests/testRussianManualChooserTextStaysInsideTheSheetAtTheLargestTextSize
-    ) ;;
+    ipad)
+        # Assignment preserves generator failures; process substitution would hide them.
+        ipad_selectors="$(python3 tools/verify-test-results.py ipad-selectors)"
+        if [ -z "$ipad_selectors" ]; then
+            echo "The ipad registry must select its explicit test methods." >&2
+            exit 1
+        fi
+        while IFS= read -r selector; do
+            case "$selector" in
+                -only-testing:VeyrandiUITests/*/test*) selection+=("$selector") ;;
+                *) echo "Invalid explicit ipad test selector: $selector" >&2; exit 1 ;;
+            esac
+        done <<< "$ipad_selectors"
+        ;;
     e2e) selection+=(-only-testing:VeyrandiE2ETests) ;;
     snapshot) selection+=(-only-testing:VeyrandiSnapshotTests) ;;
 esac

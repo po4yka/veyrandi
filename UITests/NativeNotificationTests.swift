@@ -187,7 +187,8 @@ final class NativeNotificationTests: XCTestCase {
         var positioned = false
         for attempt in 0...attempts {
             guard let viewport = notificationViewport(in: app) else { break }
-            let contained = control.exists && viewport.contains(control.frame)
+            let frame = control.exists ? control.frame : .null
+            let contained = validNotificationFrame(frame) && viewport.contains(frame)
             let tapContained = contained && viewport.contains(notificationTapPoint(control))
             if tapContained && control.isHittable {
                 positioned = true
@@ -223,14 +224,28 @@ final class NativeNotificationTests: XCTestCase {
     }
 
     private func notificationViewport(in app: XCUIApplication) -> CGRect? {
-        let scroll = app.shellElement("native.settings.form")
+        let owners = app.collectionViews.containing(NSPredicate(format: "identifier IN %@", notificationRowOrder))
+        let bars = app.navigationBars.containing(.button, identifier: "shell.sheet.close")
+        guard owners.count == 1, bars.count == 1 else { return nil }
+        let scroll = owners.firstMatch
         guard scroll.exists else { return nil }
-        let safe = app.windows.firstMatch.frame.insetBy(dx: 0, dy: 140)
-        let navigationBottom = app.navigationBars.allElementsBoundByIndex.last?.frame.maxY ?? safe.minY
-        let top = max(safe.minY, navigationBottom)
-        let unobscured = CGRect(x: safe.minX, y: top, width: safe.width, height: max(0, safe.maxY - top))
-        let viewport = scroll.frame.intersection(unobscured)
-        return viewport.isEmpty ? nil : viewport
+        let window = app.windows.firstMatch.frame
+        let content = scroll.frame
+        let navigation = bars.firstMatch.frame
+        guard [window, content, navigation].allSatisfy(validNotificationFrame), window.intersects(navigation) else {
+            return nil
+        }
+        let visible = content.intersection(window)
+        guard validNotificationFrame(visible) else { return nil }
+        let top = max(visible.minY, navigation.maxY)
+        let viewport = CGRect(x: visible.minX, y: top, width: visible.width, height: visible.maxY - top)
+        return validNotificationFrame(viewport) ? viewport : nil
+    }
+
+    private func validNotificationFrame(_ frame: CGRect) -> Bool {
+        !frame.isNull && !frame.isInfinite && frame.size.width > 0 && frame.size.height > 0
+            && [frame.minX, frame.minY, frame.maxX, frame.maxY, frame.size.width, frame.size.height].allSatisfy(
+                \.isFinite)
     }
 
     private func notificationTapPoint(_ control: XCUIElement) -> CGPoint {

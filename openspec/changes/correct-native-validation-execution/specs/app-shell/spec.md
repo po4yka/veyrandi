@@ -1,5 +1,22 @@
 ## ADDED Requirements
 
+### Requirement: Focused form input has one unobscured native completion owner
+
+Financial forms SHALL keep their complete raw input clear of native bars, completion controls and the keyboard. Ending input SHALL clear focus without saving, preparing review, changing the entered value or discarding a draft. A correction to keyboard-hosted completion SHALL use the established native form presentation and preserve explicit Cancel, review, Save and privacy behavior. Ordinary Add SHALL remain medium.
+
+#### Scenario: A focused Template amount changes its native viewport
+
+- **WHEN** the keyboard opens or the form viewport changes while the Template amount is focused
+- **THEN** the complete original amount remains visible outside native chrome and completion controls
+- **AND** Done ends input without saving or changing its exact value
+- **AND** the original English and Russian creation, relaunch and editable-use journeys remain required
+
+#### Scenario: A new Goal editor presents before input
+
+- **WHEN** the original Goal editor opens and the user edits its input
+- **THEN** native completion introduces no invalid-frame runtime warning
+- **AND** the complete original Goal spoken, visible, financial, correction and relaunch checks remain required
+
 ### Requirement: Native space menu owns a complete touch target
 
 The native space Menu SHALL occupy the first scrollable content header on each root and provide a label touch target of at least 44 by 44 points. The existing app header, including the example-data banner and exit action, SHALL follow it. A normal center tap SHALL open its original active-space picker and Settings command on every root. The shell SHALL use the native inline subtitle placement for the plain space name after the Menu leaves the scroll viewport. It SHALL show no duplicate visible space name at expanded or collapsed rest. Transactions SHALL retain its native navigation-bar search drawer before this content header. Active Search SHALL hide the Menu and retain the existing example banner. It SHALL NOT forward touches from another view or require an alternate tap coordinate.
