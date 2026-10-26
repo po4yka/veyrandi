@@ -449,10 +449,19 @@ extension XCTestCase {
     /// bounded wait, because the test stops at its first failure.
     func launchShell(_ arguments: [String]) -> XCUIApplication {
         continueAfterFailure = false
-        let app = XCUIApplication()
+        let bundleIdentifier = "dev.po4yka.veyrandi"
+        let app = XCUIApplication(bundleIdentifier: bundleIdentifier)
         app.launchArguments = arguments
         app.launch()
         addTeardownBlock { app.terminate() }
+        let header = String(app.debugDescription.prefix { $0 != "\n" })
+        guard header.hasPrefix("Attributes: Application,"), let marker = header.range(of: "pid: "),
+            let pid = Int32(header[marker.upperBound...].prefix(while: \.isNumber)), pid > 0
+        else {
+            XCTFail("The exact launched AUT must provide a positive public Application-header PID.")
+            return app
+        }
+        print("VEYRANDI_AUT_PID bundle=\(bundleIdentifier) pid=\(pid) origin=launchShell")
         return app
     }
 

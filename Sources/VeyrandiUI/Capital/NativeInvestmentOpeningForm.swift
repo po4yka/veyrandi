@@ -16,6 +16,8 @@
         @Environment(NativeLedgerSession.self) var ledger
         @Environment(\.dismiss) var dismiss
         @Environment(\.amountsHidden) var hidden
+        @Environment(\.verticalSizeClass) private var verticalSizeClass
+        @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.nativePalette) var palette
         let locale: Locale
         let asset: InvestmentAsset
@@ -63,16 +65,7 @@
                                 }
                                 .disabled(busy || unknown)
                             }
-                            if focused != nil {
-                                ToolbarItem(placement: .confirmationAction) {
-                                    Button {
-                                        focused = nil
-                                    } label: {
-                                        Text.shell("Done")
-                                    }
-                                    .accessibilityIdentifier("native.investment.opening.inputDone")
-                                }
-                            }
+                            if usesToolbarDone { inputActions.toolbarContent }
                         }
                     }
             }
@@ -94,28 +87,37 @@
             }
         }
         private var editor: some View {
-            Form {
-                if let pending {
-                    NativeInvestmentOpeningFacts(
-                        value: pending, originalAccount: originalAccount, locale: locale, spaceName: spaceName)
-                } else {
-                    fields
+            ScrollViewReader { proxy in
+                Form {
+                    if let pending {
+                        NativeInvestmentOpeningFacts(
+                            value: pending, originalAccount: originalAccount, locale: locale, spaceName: spaceName)
+                    } else {
+                        fields
+                    }
+                    if unsupported {
+                        Text.shell("Opening changes need another correction route.")
+                    } else if failed && pending == nil {
+                        Text.shell(unknown ? "Save status is unknown" : "Changes were not saved")
+                    }
                 }
-                if unsupported {
-                    Text.shell("Opening changes need another correction route.")
-                } else if failed && pending == nil {
-                    Text.shell(unknown ? "Save status is unknown" : "Changes were not saved")
+                .accessibilityIdentifier("native.investment.opening.form")
+                .safeAreaInset(edge: .bottom) {
+                    VStack(spacing: 8) {
+                        VStack(alignment: .leading, spacing: 12) { reviewFeedback }
+                            .padding(.horizontal)
+                        if !usesToolbarSave { inputActions }
+                    }
+                    .background(.background)
                 }
-            }
-            .accessibilityIdentifier("native.investment.opening.form")
-            .safeAreaInset(edge: .bottom) {
-                VStack(alignment: .leading, spacing: 12) {
-                    reviewFeedback
-                    saveAction
+                .onScrollGeometryChange(for: CGSize.self) { geometry in
+                    geometry.visibleRect.size
+                } action: { _, _ in
+                    if let focused { proxy.scrollTo(focused, anchor: .center) }
                 }
-                .padding().background(.background)
             }
         }
+
         @ViewBuilder private var reviewFeedback: some View {
             if failed && pending != nil {
                 Text.shell(unknown ? "Save status is unknown" : "Changes were not saved")
@@ -130,7 +132,23 @@
                 }
             }
         }
-        private var saveAction: some View {
+
+        private var usesToolbarDone: Bool {
+            focused != nil && (verticalSizeClass == .compact || textSize.isAccessibilitySize)
+        }
+
+        private var usesToolbarSave: Bool {
+            focused != nil && verticalSizeClass == .compact
+        }
+
+        private var inputActions: NativeInvestmentInputActions<some View, some View> {
+            NativeInvestmentInputActions(
+                showsFooterDone: focused != nil && !usesToolbarDone, saveInToolbar: usesToolbarSave,
+                doneIdentifier: "native.investment.opening.inputDone", done: { focused = nil },
+                regularSave: regularSave, compactSave: compactSave)
+        }
+
+        private var regularSave: some View {
             Button {
                 Task { await advance() }
             } label: {
@@ -148,6 +166,20 @@
                 retained ? "native.investment.opening.save" : "native.investment.opening.review"
             )
         }
+
+        private var compactSave: some View {
+            Button {
+                Task { await advance() }
+            } label: {
+                Text.shell(
+                    retained ? (unknown ? "Check save status" : "Save") : "Review opening changes"
+                )
+            }
+            .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+            .disabled(busy || ledger.isSaving || ledger.isLoading || unsupported || (pending == nil && parsed == nil))
+            .accessibilityIdentifier(retained ? "native.investment.opening.save" : "native.investment.opening.review")
+        }
+
         private var completion: some View {
             Form {
                 Text.shell("Opening corrected").accessibilityIdentifier("native.investment.opening.saved")

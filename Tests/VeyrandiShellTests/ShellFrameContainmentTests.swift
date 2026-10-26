@@ -57,6 +57,34 @@ struct ShellFrameContainmentTests {
         }
     }
 
+    @Test("Captured Review hosts compare through their actual Window without widening raw equivalence")
+    func observedInvestmentHostWindowComparison() throws {
+        let window = CGRect(x: 0, y: 0, width: 402, height: 874)
+        let above = CGRect(x: 0, y: 62, width: 402, height: CGFloat(812).nextUp)
+        let below = CGRect(x: 0, y: 62, width: 402, height: CGFloat(812).nextDown)
+        #expect(above.maxY == window.maxY.nextUp)
+        #expect(below.maxY == window.maxY.nextDown)
+        #expect(!ShellFrameContainment.equivalentFrame(above, below))
+        #expect(!ShellFrameContainment.equivalentFrame(below, above))
+        let normalizedAbove = try #require(ShellFrameContainment.comparisonFrame(above, in: window))
+        let normalizedBelow = try #require(ShellFrameContainment.comparisonFrame(below, in: window))
+        #expect(window.contains(normalizedAbove))
+        #expect(window.contains(normalizedBelow))
+        #expect(ShellFrameContainment.equivalentFrame(normalizedAbove, normalizedBelow))
+        #expect(ShellFrameContainment.equivalentFrame(normalizedBelow, normalizedAbove))
+        for bottom in [
+            window.maxY.nextUp.nextUp, window.maxY.nextDown.nextDown,
+            window.maxY + 0.01, window.maxY - 0.01,
+            window.maxY + 1.0 / 3.0, window.maxY - 1.0 / 3.0,
+        ] {
+            let changed = CGRect(x: 0, y: 62, width: 402, height: bottom - 62)
+            let normalized = try #require(ShellFrameContainment.comparisonFrame(changed, in: window))
+            if bottom > window.maxY { #expect(!window.contains(normalized)) }
+            #expect(!ShellFrameContainment.equivalentFrame(normalizedAbove, normalized))
+            #expect(!ShellFrameContainment.equivalentFrame(normalized, normalizedAbove))
+        }
+    }
+
     @Test("The observed Goal cell cancellation preserves its adjacent bottom edge")
     func observedGoalShapeBoundary() {
         let before = CGRect(x: 16, y: 260.33333333333337, width: 370, height: 93.99999999999994)

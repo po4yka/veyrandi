@@ -197,6 +197,26 @@ struct ShellTextReadingTests {
         #expect(ShellTextReading.reading(lines) != "планирование пока недоступно")
     }
 
+    @Test("Complete wrapped native action lines retain their entire phrase")
+    func wrappedActionReading() {
+        let lines = readingLines(["Save", "holding"])
+        #expect(ShellTextReading.reading(lines) == "save holding")
+        #expect(ShellTextReading.reading(Array(lines.reversed())) == "save holding")
+        #expect(ShellTextReading.reading(readingLines(["Done"])) == "done")
+        #expect(ShellTextReading.reading(readingLines(["Review opening", "changes"])) == "review opening changes")
+    }
+
+    @Test(
+        "Partial, missing, duplicate and extra native action ink cannot match the complete phrase",
+        arguments: [
+            ["Sav", "holding"], ["Save", "hold"], ["Save"], ["holding"],
+            ["Save", "Save", "holding"], ["Save", "holding", "holding"],
+            ["Save", "holding", "Cancel"], ["•Save", "holding"], ["holding", "Save"],
+        ])
+    func incompleteActionReading(text: [String]) {
+        #expect(ShellTextReading.reading(readingLines(text)) != "save holding")
+    }
+
     @Test("The observed Cyrillic case-only OCR error retains all letters")
     func observedCaseOnlyError() {
         #expect(
