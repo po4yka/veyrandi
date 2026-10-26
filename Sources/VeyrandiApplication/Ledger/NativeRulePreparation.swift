@@ -2,10 +2,18 @@ public import Foundation
 public import VeyrandiCore
 
 public enum NativeRulePreparation {
+    /// These purposes can match the current native manual entry.
+    public static let supportedPurposes: [ComponentPurpose] = [.expense, .income, .transferPrincipal]
+
     public static func prepare(
         _ value: ClassificationRule, read: FinancialEngineRead, deviceID: UUID, at instant: Date, operationID: UUID
     ) throws -> LedgerCommand {
         try value.metadata.require(spaceID: read.ledger.spaceID)
+        for condition in value.conditions {
+            if case .purpose(let purpose) = condition, !supportedPurposes.contains(purpose) {
+                throw DomainValidationError.invalidValue("native rule purpose")
+            }
+        }
         let old = read.ledger.catalog.rules.first { $0.id == value.id }
         let expected = try NativeCatalogCommandContext.revision(
             .rule(.init(spaceID: read.ledger.spaceID, id: value.id)), value.metadata, old?.metadata)

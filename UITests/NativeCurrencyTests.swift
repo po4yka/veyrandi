@@ -32,6 +32,7 @@ final class NativeCurrencyTests: XCTestCase {
         saveAccount.tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("currency", in: app)
         let currency = app.shellElement("native.settings.reportingCurrency")
         for _ in 0..<4 {
             if currency.exists && currency.isHittable { break }
@@ -69,6 +70,7 @@ final class NativeCurrencyTests: XCTestCase {
         app.terminate(); app.launch()
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("currency", in: app)
         for _ in 0..<4 {
             if currency.exists && currency.isHittable { break }
             app.swipeUp()
@@ -139,6 +141,7 @@ final class NativeCurrencyTests: XCTestCase {
         try systemAppearance.set(.light)
         let app = await launchAcceptedShell(ShellLaunch.english)
         openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("currency", in: app)
         let caption = app.staticTexts[expected].firstMatch
         let viewport = app.windows.firstMatch.frame.insetBy(dx: 0, dy: 130)
         for _ in 0..<12 {

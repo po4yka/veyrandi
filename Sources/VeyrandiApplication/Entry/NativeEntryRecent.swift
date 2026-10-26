@@ -141,7 +141,8 @@ extension NativeEntryDraft {
         value.rateText = operation.event.content.conversionRates.first?.rate.canonicalString ?? ""
         value.note = operation.event.content.note ?? ""
         value.originalUnits = book.units
-        value.template = operation.event
+        value.repeatedEvent = operation.event
+        value.amountCurrency = operation.amount.currency
         value.tags = operation.event.eventTags
         value.excludedFromReports = operation.event.content.annotations.excludedFromReports
         value.category = operation.event.content.classifications.first?.category

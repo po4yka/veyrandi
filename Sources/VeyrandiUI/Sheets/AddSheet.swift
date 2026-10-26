@@ -7,20 +7,24 @@
 
     /// Add owns its navigation and close policy so the shared sheet chrome cannot discard raw input.
     struct AddSheet: View {
-        var initialEvent: LedgerEvent?
+        enum InitialSource { case edit(LedgerEvent), template(EntryTemplate) }
+        var initial: InitialSource?
         let close: () -> Void
         let configurePresentation: (NativeAddSheetOptions) -> Void
 
         init(
-            initialEvent: LedgerEvent? = nil, close: @escaping () -> Void,
+            initial: InitialSource? = nil, close: @escaping () -> Void,
             configurePresentation: @escaping (NativeAddSheetOptions) -> Void
         ) {
-            self.initialEvent = initialEvent
+            self.initial = initial
             self.close = close
             self.configurePresentation = configurePresentation
         }
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
+        @Environment(\.nativePalette) private var palette
+        @Environment(\.colorScheme) private var colorScheme
+        @Environment(\.displayScale) private var displayScale
         @Environment(\.locale) private var locale
         @Environment(\.dynamicTypeSize) private var dynamicTypeSize
         @Environment(\.amountsHidden) private var hidden
@@ -77,8 +81,12 @@
             .task {
                 if entry == nil { entry = NativeEntrySession(ledger: ledger) }
                 await entry?.loadDrafts()
-                if let initialEvent, entry?.draft == nil {
-                    await entry?.beginEdit(initialEvent, locale: locale)
+                if let initial, entry?.draft == nil {
+                    switch initial {
+                    case .edit(let event): await entry?.beginEdit(event, locale: locale)
+                    case .template(let template):
+                        if let date = today { await entry?.startTemplate(template, date: date, locale: locale) }
+                    }
                     if entry?.draft != nil { openForm() }
                 } else if !appliedOpeningDefault {
                     appliedOpeningDefault = true
@@ -93,7 +101,7 @@
 
         private var presentationOptions: NativeAddSheetOptions {
             NativeAddSheetOptions(
-                largeOnly: dynamicTypeSize.isAccessibilitySize || form || (initialEvent != nil && entry?.draft == nil),
+                largeOnly: dynamicTypeSize.isAccessibilitySize || form || (initial != nil && entry?.draft == nil),
                 preventsDismiss: form && entry?.saved != true
             )
         }
@@ -170,7 +178,9 @@
                         Label {
                             Text.shell("Choose method")
                         } icon: {
-                            Image(systemName: "square.grid.2x2")
+                            NativeToolbarInkSymbol.image(
+                                systemName: "square.grid.2x2", palette: palette,
+                                colorScheme: colorScheme, displayScale: displayScale)
                         }
                     }
                     .disabled(entry.busy)
@@ -224,7 +234,14 @@
                 Section {
                     Text.shell("Entry defaults could not be opened. Manual entry remains available.")
                     Button {
-                        Task { await entry.loadDefaults() }
+                        Task {
+                            if case .template(let template) = initial, let date = today {
+                                await entry.startTemplate(template, date: date, locale: locale)
+                                if entry.draft != nil { openForm() }
+                            } else {
+                                await entry.loadDefaults()
+                            }
+                        }
                     } label: {
                         Text.shell("Retry")
                     }

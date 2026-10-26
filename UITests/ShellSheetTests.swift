@@ -349,7 +349,7 @@ final class ShellSheetTests: XCTestCase {
         XCTAssertTrue(toggle.isEnabled)
         let form = app.collectionViews.containing(.switch, identifier: "shell.settings.amounts").firstMatch
         let nodes = try form.snapshot().allDescendants
-        for text in [title, section, footer] {
+        for text in [title, footer] {
             XCTAssertEqual(
                 nodes.filter { $0.elementType == .staticText && $0.label == text }.count, 1,
                 "The original privacy phrase must appear exactly once in Settings (\(root)).")
@@ -365,8 +365,11 @@ final class ShellSheetTests: XCTestCase {
             }.count, 1, "The Privacy group must contain one identified amounts switch.")
         XCTAssertEqual(privacy.allDescendants.filter { $0.elementType == .button }.count, 0)
         XCTAssertTrue(privacy.isEnabled)
-        XCTAssertTrue(
-            app.shellElement("native.settings.appearanceMode").exists,
-            "The implemented appearance preferences remain in the complete Settings form.")
+        let privacyLink = app.buttons["native.settings.privacy"]
+        showCoreControl(privacyLink, in: app)
+        XCTAssertEqual(privacyLink.label, section)
+        let appearanceLink = app.buttons["native.settings.appearance"]
+        showCoreControl(appearanceLink, in: app)
+        XCTAssertTrue(appearanceLink.exists && appearanceLink.isHittable)
     }
 }

@@ -125,7 +125,7 @@
                 Button {
                     Task { await prepare() }
                 } label: {
-                    Text.shell("Review changes").frame(maxWidth: .infinity, minHeight: 44)
+                    Text.shell("Review").frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.actionCapsule).disabled(!input.canReview || source == nil)
                 .accessibilityIdentifier("native.rules.review").padding().background(.background)

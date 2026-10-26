@@ -45,12 +45,7 @@ public enum NativeRuleSuggestion: Hashable, Sendable {
         guard case .suggested(let action) = try resolve(draft, in: book) else { throw DomainValidationError.conflict }
         var result = draft
         if let accountUnit = action.accountUnit {
-            let previous = book.units.first { $0.id == draft.source?.id }
-            let next = book.units.first { $0.id == accountUnit.id }
-            if previous?.currency != next?.currency {
-                result.amountText = ""; result.receivedText = ""; result.feeText = ""; result.rateText = ""
-            }
-            result.source = accountUnit
+            result = try result.selectingSource(accountUnit, in: book)
         }
         if let category = action.category { result.category = category }
         result.tags.formUnion(action.tags)

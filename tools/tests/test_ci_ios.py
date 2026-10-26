@@ -1144,16 +1144,25 @@ class AdmittedPhaseTests(unittest.TestCase):
     def test_late_exit_proof_preserves_admitted_deadline_and_signal_cancellation(self):
         original_run = self.module.subprocess.run
         original_spawn = self.module.subprocess.Popen
+        original_timer = self.module.signal.setitimer
         for boundary in ("deadline", "signal"):
             with self.subTest(boundary=boundary):
-                children = []
+                children = []; proofs = []; initial_arms = []
                 def spawn(*args, **kwargs):
                     child = original_spawn(*args, **kwargs)
                     if kwargs.get("start_new_session"): children.append(child)
                     return child
+                def timer(which, seconds, *args):
+                    # Arm at the proof boundary; process creation must not consume the test's 30 ms.
+                    if which == signal.ITIMER_REAL and seconds > 0 and not initial_arms:
+                        initial_arms.append((which, seconds, args))
+                        return (0.0, 0.0)
+                    return original_timer(which, seconds, *args)
                 def metadata(command, **kwargs):
                     if command[:2] == ["ps", "-p"]:
-                        if boundary == "signal": os.kill(os.getpid(), signal.SIGTERM)
+                        proofs.append(command)
+                        if boundary == "deadline": original_timer(signal.ITIMER_REAL, self.module.PHASE_SECONDS["native"])
+                        else: os.kill(os.getpid(), signal.SIGTERM)
                         time.sleep(0.1)
                     return original_run(command, **kwargs)
                 previous = signal.signal(signal.SIGTERM, self.module.cancel)
@@ -1161,6 +1170,7 @@ class AdmittedPhaseTests(unittest.TestCase):
                     with patch.object(self.module.select, "kqueue", return_value=self.observation_error_queue()), \
                          patch.object(self.module.subprocess, "Popen", side_effect=spawn), \
                          patch.object(self.module.subprocess, "run", side_effect=metadata), \
+                         patch.object(self.module.signal, "setitimer", side_effect=timer), \
                          patch.dict(self.module.PHASE_SECONDS, native=0.03):
                         expected = subprocess.TimeoutExpired if boundary == "deadline" else self.module.CIInterrupted
                         with self.assertRaises(expected) as error:
@@ -1169,6 +1179,8 @@ class AdmittedPhaseTests(unittest.TestCase):
                                                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                     if boundary == "deadline": self.assertEqual(error.exception.cmd, "admitted native execution")
                     else: self.assertEqual(error.exception.code, 143)
+                    self.assertEqual(initial_arms, [(signal.ITIMER_REAL, 0.03, ())])
+                    self.assertEqual(len(proofs), 1, "Cancellation must occur inside the exact late-exit proof.")
                     self.assertEqual(len(children), 1)
                     self.assertIsNotNone(children[0].returncode, "Interrupted observation must still reap its child.")
                 finally:

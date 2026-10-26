@@ -18,7 +18,7 @@
                 Form {
                     inputSection
                     NativeOverviewEntryContext(entry: entry)
-                    templateSection
+                    NativeEntryTemplateContext(entry: entry)
                     if entry.defaultsUnavailable {
                         Section { Text.shell("Entry defaults could not be opened. Your entries remain available.") }
                     }
@@ -52,32 +52,6 @@
             .onChange(of: focusedField) { _, _ in typedFields.removeAll() }
             .onChange(of: hidden) { _, _ in
                 focusedField = nil; typedFields.removeAll()
-            }
-        }
-
-        @ViewBuilder private var templateSection: some View {
-            if let principal = entry.draft?.template?.components.first(where: { $0.purpose != .fee }) {
-                Section {
-                    LabeledContent {
-                        Text(verbatim: principal.amount.currency.code)
-                    } label: {
-                        Text.shell("Original currency")
-                    }
-                    .accessibilityIdentifier("native.entry.originalCurrency")
-                    if !hidden {
-                        LabeledContent {
-                            Text(verbatim: Localizer(locale: locale).money(principal.amount)).monospacedDigit()
-                        } label: {
-                            Text.shell("Original amount")
-                        }
-                        .accessibilityIdentifier("native.entry.originalAmount")
-                    }
-                    if entry.draft?.source == nil {
-                        Text.shell("Choose an account and review the original currency before saving this record.")
-                            .font(.footnote).foregroundStyle(.secondary)
-                            .accessibilityIdentifier("native.entry.defaultNeedsChoice")
-                    }
-                }
             }
         }
 
@@ -116,9 +90,12 @@
                         Text.shell("Note")
                     }
                 } else {
-                    TextField(text: binding(\.note, fallback: ""), axis: .vertical) { Text.shell("Note") }
-                        .focused($focusedField, equals: "native.entry.note")
-                        .accessibilityIdentifier("native.entry.note").id("native.entry.note")
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text.shell("Note").accessibilityHidden(true)
+                        TextField(text: binding(\.note, fallback: ""), axis: .vertical) { Text.shell("Note") }
+                            .focused($focusedField, equals: "native.entry.note")
+                            .accessibilityIdentifier("native.entry.note").id("native.entry.note")
+                    }
                 }
             }
             .disabled(entry.busy || entry.draft?.prepared != nil)
@@ -268,7 +245,7 @@
         ) throws -> ExchangeRateBasis {
             let value = try NativeEntryRateInput.parse(draft.rateText, locale: inputLocale)
             let pair = CurrencyPair(source: source.currency, destination: destination.currency)
-            let captured = (draft.original ?? draft.template)?.content.conversionRates.first {
+            let captured = (draft.original ?? draft.repeatedEvent)?.content.conversionRates.first {
                 $0.pair == pair && $0.rate == value
             }
             if let captured { return captured }
@@ -305,17 +282,13 @@
             _ title: LocalizedStringKey, selection: WritableKeyPath<NativeEntryDraft, ScopedReference<AccountUnit>?>,
             identifier: String
         ) -> some View {
-            Picker(selection: binding(selection, fallback: nil)) {
-                Text.shell("Choose account").tag(Optional<ScopedReference<AccountUnit>>.none)
-                ForEach(units, id: \.id) { unit in
-                    Text(verbatim: accountUnitLabel(unit))
-                        .tag(Optional(ScopedReference<AccountUnit>(spaceID: entry.ledger.spaceID, id: unit.id)))
-                }
-            } label: {
-                Text.shell(title)
-            }
+            NativeAccountUnitPicker(
+                title: title, placeholder: "Choose account", selection: binding(selection, fallback: nil),
+                units: units, unitLabel: accountUnitLabel
+            )
             .accessibilityIdentifier(identifier)
         }
+
         private func accountUnitLabel(_ unit: AccountUnit) -> String {
             guard let book = entry.ledger.book else { return Localizer(locale: locale)("Unavailable") }
             return
@@ -334,9 +307,9 @@
                         .focused($focusedField, equals: identifier).id(identifier)
                     Text(
                         verbatim: unit(keyPath == \.receivedText ? entry.draft?.destination : entry.draft?.source)?
-                            .currency.code ?? ""
+                            .currency.code ?? (keyPath == \.amountText ? entry.draft?.amountCurrency?.code : nil) ?? ""
                     )
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.primary)
                 }
             } label: {
                 Text.shell(title)

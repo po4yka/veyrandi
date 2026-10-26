@@ -319,12 +319,14 @@ public struct EntryTemplate: Hashable, DomainEntity {
     public let id: EntityID<EntryTemplate>
     public let metadata: RecordMetadata
     public let name: String
+    public let currency: Currency
     public let candidate: DraftCandidate
     public let details: DraftReviewDetails
     public init(
         id: EntityID<EntryTemplate> = .init(), metadata: RecordMetadata,
-        name: String, candidate: DraftCandidate, details: DraftReviewDetails = .init()
+        name: String, currency: Currency, candidate: DraftCandidate, details: DraftReviewDetails = .init()
     ) throws {
+        if let amount = candidate.amount, amount.currency != currency { throw DomainValidationError.currencyMismatch }
         try candidate.accountUnit?.require(spaceID: metadata.spaceID)
         try candidate.category?.require(spaceID: metadata.spaceID)
         try details.associations.require(spaceID: metadata.spaceID)
@@ -334,6 +336,7 @@ public struct EntryTemplate: Hashable, DomainEntity {
         self.id = id
         self.metadata = metadata
         self.name = name
+        self.currency = currency
         self.candidate = candidate
         self.details = details
     }

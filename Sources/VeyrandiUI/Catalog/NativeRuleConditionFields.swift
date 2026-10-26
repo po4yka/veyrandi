@@ -1,5 +1,6 @@
 #if os(iOS)
     import SwiftUI
+    import VeyrandiApplication
     import VeyrandiCore
 
     struct NativeRuleConditionFields: View {
@@ -14,6 +15,7 @@
             } label: {
                 Text.shell("Condition")
             }
+            .accessibilityIdentifier("native.rules.conditionKind.\(input.id.uuidString)")
             switch input.kind {
             case .payee: payeePicker
             case .account: accountPicker
@@ -22,12 +24,13 @@
                     .textInputAutocapitalization(.characters).autocorrectionDisabled().focused(focused)
             case .purpose:
                 Picker(selection: $input.purpose) {
-                    ForEach(ComponentPurpose.allCases, id: \.self) { value in
+                    ForEach(NativeRulePreparation.supportedPurposes, id: \.self) { value in
                         Text.shell(LocalizedStringKey(value.nativeTitle)).tag(value)
                     }
                 } label: {
                     Text.shell("Record type")
                 }
+                .accessibilityIdentifier("native.rules.purpose")
             case .payeeContains:
                 TextField(text: $input.text) { Text.shell("Payee name contains") }
                     .focused(focused).accessibilityIdentifier("native.rules.text")

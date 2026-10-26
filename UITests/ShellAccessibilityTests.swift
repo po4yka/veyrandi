@@ -211,6 +211,44 @@ final class ShellAccessibilityTests: XCTestCase {
         pixels.name = "Add detent " + phase; pixels.lifetime = .keepAlways; add(pixels)
     }
 
+    func testCoreCatalogEditorsAndScopedPreferencesPassAudit() async throws {
+        let app = await launchAcceptedShell(ShellLaunch.english)
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        let editors = [
+            ("catalog", "native.catalog.category.new", "native.catalog.name"),
+            ("payees", "native.rules.new", "native.rules.payee"),
+            ("templates", "native.templates.new", "native.catalog.name"),
+        ]
+        for (page, creation, field) in editors {
+            openSettingsPage(page, in: app)
+            let add = app.buttons[creation]
+            XCTAssertTrue(add.waitForExistence(timeout: shellTimeout))
+            showCoreControl(add, in: app)
+            try auditCorePage(app, checkpoint: "\(page) list")
+            add.tap()
+            let ready = app.shellElement(field)
+            XCTAssertTrue(ready.waitForExistence(timeout: shellTimeout))
+            try auditCorePage(app, checkpoint: "\(page) editor")
+            app.buttons["Cancel"].firstMatch.tap()
+            app.buttons["Discard changes"].firstMatch.tap()
+            XCTAssertTrue(ready.waitForNonExistence(timeout: shellTimeout))
+            returnToSettingsRoot(in: app)
+        }
+        for page in ["appearance", "entryMode", "account", "privacy"] {
+            openSettingsPage(page, in: app)
+            try auditCorePage(app, checkpoint: page)
+            returnToSettingsRoot(in: app)
+        }
+    }
+
+    private func auditCorePage(_ app: XCUIApplication, checkpoint: String) throws {
+        captureCore(app, "Core accessibility \(checkpoint)")
+        try app.performAccessibilityAudit(for: Self.enforced) { issue in
+            self.captureSettingsIssue(issue, in: app)
+            return false
+        }
+    }
+
     private func auditPopulatedOverview(launching arguments: [String], showingAction: String) throws {
         let app = launchShell(arguments + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
         let banner = app.staticTexts["native.overview.demo.label"]

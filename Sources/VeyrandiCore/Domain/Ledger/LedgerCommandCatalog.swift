@@ -26,6 +26,7 @@ extension LedgerBook {
         catalog.categories.map { (.category(.init(spaceID: spaceID, id: $0.id)), $0.metadata) }
             + catalog.tags.map { (.tag(.init(spaceID: spaceID, id: $0.id)), $0.metadata) }
             + catalog.rules.map { (.rule(.init(spaceID: spaceID, id: $0.id)), $0.metadata) }
+            + catalog.templates.map { (.template(.init(spaceID: spaceID, id: $0.id)), $0.metadata) }
             + catalog.counterparties.map { (.counterparty(.init(spaceID: spaceID, id: $0.id)), $0.metadata) }
     }
 }
@@ -36,6 +37,7 @@ extension LedgerCommandOperation {
         case .category(let value): try value.metadata.require(spaceID: spaceID)
         case .tag(let value): try value.metadata.require(spaceID: spaceID)
         case .rule(let value): try value.metadata.require(spaceID: spaceID)
+        case .template(let value): try value.metadata.require(spaceID: spaceID)
         case .counterparty(let value): try value.metadata.require(spaceID: spaceID)
         default: throw DomainValidationError.invalidValue("catalog command")
         }
@@ -48,6 +50,7 @@ extension LedgerCommandWorkingRead {
         case .category(let ref): categories.first { $0.id == ref.id }?.metadata
         case .tag(let ref): tags.first { $0.id == ref.id }?.metadata
         case .rule(let ref): rules.first { $0.id == ref.id }?.metadata
+        case .template(let ref): templates.first { $0.id == ref.id }?.metadata
         case .counterparty(let ref): counterparties.first { $0.id == ref.id }?.metadata
         default: nil
         }
@@ -60,6 +63,7 @@ extension LedgerBook {
         case .category(let ref): catalog.categories.first { $0.id == ref.id }?.metadata
         case .tag(let ref): catalog.tags.first { $0.id == ref.id }?.metadata
         case .rule(let ref): catalog.rules.first { $0.id == ref.id }?.metadata
+        case .template(let ref): catalog.templates.first { $0.id == ref.id }?.metadata
         case .counterparty(let ref): catalog.counterparties.first { $0.id == ref.id }?.metadata
         default: nil
         }

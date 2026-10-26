@@ -34,6 +34,9 @@
                 item(value.name, metadata: value.metadata)
                 ForEach(value.roles.sorted { $0.rawValue < $1.rawValue }, id: \.self) { Text.shell($0.nativeRoleTitle) }
             case .rule(let value): NativeRuleCommandContent(value: value)
+            case .template(let value):
+                item(value.name, metadata: value.metadata)
+                NativeTemplateCommandContent(value: value)
             case .reorderCategories(let ids):
                 ForEach(ids, id: \.self) { id in
                     if let value = ledger.book?.catalog.categories.first(where: { $0.id == id }) {

@@ -11,6 +11,7 @@ extension LedgerBook {
         for category in catalog.categories { try category.metadata.require(spaceID: spaceID) }
         for counterparty in catalog.counterparties { try counterparty.metadata.require(spaceID: spaceID) }
         try validateRules()
+        try validateTemplates()
         try validateEventTags()
         let categories = Dictionary(uniqueKeysWithValues: catalog.categories.map { ($0.id, $0) })
         let counterparties = Dictionary(uniqueKeysWithValues: catalog.counterparties.map { ($0.id, $0) })
@@ -117,7 +118,7 @@ extension LedgerBook {
             case .unit(let value): try value.metadata.require(spaceID: spaceID)
             case .opening(let value): try value.metadata.require(spaceID: spaceID)
             case .event(let value): try value.metadata.require(spaceID: spaceID)
-            case .category, .tag, .rule, .counterparty: try operation.requireCatalogSpace(spaceID)
+            case .category, .tag, .rule, .template, .counterparty: try operation.requireCatalogSpace(spaceID)
             case .reviewedInvestmentOpening, .reviewedInvestmentTrade, .investmentAsset, .investmentHolding,
                 .reviewedDebtSettlement, .debt,
                 .reviewedSubscription, .budget, .fundingTarget, .goal,

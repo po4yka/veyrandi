@@ -12,12 +12,12 @@
 
     extension View {
         func nativeAddSheet(
-            isPresented: Binding<Bool>, initialEvent: LedgerEvent? = nil,
+            isPresented: Binding<Bool>, initial: AddSheet.InitialSource? = nil,
             onDismiss: @escaping () -> Void = {}, onPresentationChange: @escaping (Bool) -> Void = { _ in }
         ) -> some View {
             background {
                 NativeAddSheetPresentation(
-                    isPresented: isPresented, initialEvent: initialEvent,
+                    isPresented: isPresented, initial: initial,
                     onDismiss: onDismiss, onPresentationChange: onPresentationChange
                 )
             }
@@ -26,7 +26,7 @@
 
     private struct NativeAddSheetPresentation: UIViewControllerRepresentable {
         @Binding var isPresented: Bool
-        let initialEvent: LedgerEvent?
+        let initial: AddSheet.InitialSource?
         let onDismiss: () -> Void
         let onPresentationChange: (Bool) -> Void
         @Environment(\.self) private var environment
@@ -41,7 +41,7 @@
             _ controller: NativeAddSheetController, context: UIViewControllerRepresentableContext<Self>
         ) {
             controller.request(
-                isPresented: $isPresented, initialEvent: initialEvent,
+                isPresented: $isPresented, initial: initial,
                 environment: NativeAddSheetEnvironment(environment, ledger: ledger, shell: shell),
                 onDismiss: onDismiss, onPresentationChange: onPresentationChange
             )
@@ -57,7 +57,7 @@
     private final class NativeAddSheetController: UIViewController, UIAdaptivePresentationControllerDelegate {
         private var binding: Binding<Bool>?
         private var environment: NativeAddSheetEnvironment?
-        private var initialEvent: LedgerEvent?
+        private var initial: AddSheet.InitialSource?
         private var onDismiss: () -> Void = {}
         private var onPresentationChange: (Bool) -> Void = { _ in }
         private var pending: Task<Void, Never>?
@@ -87,12 +87,12 @@
         }
 
         func request(
-            isPresented: Binding<Bool>, initialEvent: LedgerEvent?, environment: NativeAddSheetEnvironment,
+            isPresented: Binding<Bool>, initial: AddSheet.InitialSource?, environment: NativeAddSheetEnvironment,
             onDismiss: @escaping () -> Void, onPresentationChange: @escaping (Bool) -> Void
         ) {
             guard mounted else { return }
             binding = isPresented
-            self.initialEvent = initialEvent
+            self.initial = initial
             self.environment = environment
             self.onDismiss = onDismiss
             self.onPresentationChange = onPresentationChange
@@ -138,7 +138,7 @@
         private func content(_ environment: NativeAddSheetEnvironment) -> AnyView {
             environment.content(
                 AddSheet(
-                    initialEvent: initialEvent, close: { [weak self] in self?.close() },
+                    initial: initial, close: { [weak self] in self?.close() },
                     configurePresentation: { [weak self] in self?.configure($0) }
                 )
             )
@@ -150,16 +150,16 @@
             let currentToken = token
             presentedGeneration = generation
             dismissal = onDismiss
-            let initial = NativeAddSheetOptions(
-                largeOnly: environment.dynamicTypeSize.isAccessibilitySize || initialEvent != nil,
-                preventsDismiss: initialEvent != nil
+            let initialOptions = NativeAddSheetOptions(
+                largeOnly: environment.dynamicTypeSize.isAccessibilitySize || initial != nil,
+                preventsDismiss: initial != nil
             )
             let controller = UIHostingController(rootView: content(environment))
             controller.modalPresentationStyle = .pageSheet
             controller.view.backgroundColor = .systemGroupedBackground
             host = controller
             options = nil
-            configure(initial)
+            configure(initialOptions)
             controller.presentationController?.delegate = self
             presenting = true
             onPresentationChange(true)

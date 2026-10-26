@@ -69,6 +69,10 @@ When a change adds a reusable native view for a mockup element, add a row in the
 | Work-equivalent insight | `NativeOverviewInsightSection` | `Sources/VeyrandiUI/OverviewContent/NativeOverviewInsightSection.swift` | Explicit price, net pay, hours, and period; opens detail or the creation editor. |
 | Work-equivalent detail | `NativeOverviewWorkInsightDetail` | `Sources/VeyrandiUI/OverviewContent/NativeOverviewInsightSection.swift` | Calculation basis, edit, and reviewed removal of saved inputs. |
 | Work-equivalent editor | `NativeOverviewWorkInsightEditor` | `Sources/VeyrandiUI/OverviewContent/NativeOverviewWorkInsightEditor.swift` | Saves explicit inputs through the scoped content session; no ledger movement. |
+| Long selected account name | `NativeAccountUnitPicker` | `Sources/VeyrandiUI/Entry/NativeAccountUnitPicker.swift` | Wrapping native Menu label; native Picker options keep the current scoped account and currency. |
+| Toolbar symbol ink | `NativeToolbarInkSymbol` | `Sources/VeyrandiUI/Chrome/NativeToolbarInkSymbol.swift` | Resolves palette, appearance and scale before native toolbar rendering. |
+| Template list, editor and reuse | `NativeTemplateList` / `NativeTemplateFields` / `NativeEntryTemplateContext` | `Sources/VeyrandiUI/Catalog/NativeTemplateList.swift` | Reviewed durable template; existing entry form opens an unsaved draft with explicit original currency. |
+| Settings scope groups and preference pages | `SettingsSheet` / `NativeSettingsPage` / `NativeEntrySettings` | `Sources/VeyrandiUI/Sheets/SettingsSheet.swift` | Current space, person here and person across spaces; independent preference saves. |
 
 Mockup elements with no row have no native view yet: rows, lists, charts, cards, entry forms,
 calendars, and widgets. Build them in the change that needs them, and add their rows.

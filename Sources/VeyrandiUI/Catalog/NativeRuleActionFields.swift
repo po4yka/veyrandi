@@ -40,26 +40,15 @@
             }
         }
         private var accountPicker: some View {
-            VStack(alignment: .leading, spacing: 8) {
-                Text.shell("Account").accessibilityHidden(true)
-                Picker(selection: $input.accountUnit) {
-                    Text.shell("Not set").tag(Optional<ScopedReference<AccountUnit>>.none)
-                    ForEach(units, id: \.id) { unit in
-                        let reference = ScopedReference<AccountUnit>(spaceID: book.spaceID, id: unit.id)
-                        Text(
-                            verbatim: (try? NativeAccountUnitLabel.text(
-                                for: reference, in: book, hidden: false, locale: locale))
-                                ?? Localizer(locale: locale)("Unavailable")
-                        )
-                        .tag(Optional(reference))
-                    }
-                } label: {
-                    Text.shell("Account")
+            NativeAccountUnitPicker(
+                title: "Account", placeholder: "Not set", selection: $input.accountUnit, units: units,
+                unitLabel: { unit in
+                    (try? NativeAccountUnitLabel.text(
+                        for: .init(spaceID: book.spaceID, id: unit.id), in: book, hidden: false, locale: locale))
+                        ?? Localizer(locale: locale)("Unavailable")
                 }
-                .labelsHidden()
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityIdentifier("native.rules.account")
-            }
+            )
+            .accessibilityIdentifier("native.rules.account")
         }
     }
 #endif

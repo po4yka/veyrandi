@@ -1700,8 +1700,10 @@ currency and rate sources, privacy and lock, language and region, notifications,
 backup, sync, and connections. Since 2026-10-05, the person on all spaces also owns
 haptics. The
 person in one space owns the dashboard layout and the default account.
-The product decisions and the data model do not yet define a default account for a
-person in one space; update them before implementation.
+Entry mode is a person-wide preference. The default account is one explicit account
+unit for this person in this space; it includes the currency. Selecting it requires
+an active unit and account. If it later becomes unavailable, entry asks for a new
+choice. Saving either preference preserves the other scopes.
 
 Space membership follows [shared-book authority](docs/features/experience/f-070-shared-books.md).
 Show members and permitted actions. Invite previews identify the exact space and

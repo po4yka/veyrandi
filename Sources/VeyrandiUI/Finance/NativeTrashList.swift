@@ -4,7 +4,9 @@
     import VeyrandiCore
 
     struct NativeTrashList: View {
+        enum NavigationContext { case root, settings }
         let spaceID: UUID
+        let context: NavigationContext
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
 
@@ -15,21 +17,9 @@
                         Text.shell("Trash is empty")
                     }
                     ForEach(book.trash, id: \.group.id) { entry in
-                        Button {
-                            shell.open(
-                                .trashedRecord(
-                                    root: .transactions, spaceID: spaceID,
-                                    groupID: entry.group.id.rawValue))
-                        } label: {
-                            VStack(alignment: .leading) {
-                                ForEach(entry.priorEvents, id: \.id) { event in
-                                    NativeTransactionRow(event: event)
-                                }
-                            }
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("native.trash.group.\(entry.group.id.rawValue.uuidString)")
+                        groupLink(entry)
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("native.trash.group.\(entry.group.id.rawValue.uuidString)")
                     }
                 } else {
                     Text.shell("This record is no longer available.")
@@ -37,6 +27,28 @@
             }
             .navigationTitle(Text.shell("Trash"))
         }
+        @ViewBuilder private func groupLink(_ entry: LedgerTrashEntry) -> some View {
+            switch context {
+            case .settings:
+                NavigationLink {
+                    NativeTrashDetail(spaceID: spaceID, groupID: entry.group.id.rawValue)
+                } label: {
+                    groupRow(entry)
+                }
+            case .root:
+                Button {
+                    shell.open(.trashedRecord(root: .transactions, spaceID: spaceID, groupID: entry.group.id.rawValue))
+                } label: {
+                    groupRow(entry)
+                }
+            }
+        }
+        private func groupRow(_ entry: LedgerTrashEntry) -> some View {
+            VStack(alignment: .leading) {
+                ForEach(entry.priorEvents, id: \.id) { event in NativeTransactionRow(event: event) }
+            }.contentShape(Rectangle())
+        }
+
     }
 
     struct NativeTrashDetail: View {

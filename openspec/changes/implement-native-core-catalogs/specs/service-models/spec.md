@@ -16,10 +16,24 @@ The app SHALL let the person create, edit, archive and restore categories and ta
 - **WHEN** saving fails or the accepted source changes after review
 - **THEN** no partial catalog or financial change is accepted and the reviewed operation remains recoverable
 
+#### Scenario: Consecutive catalog input completion
+- **WHEN** a person saves a category, opens a tag editor and selects Done after typing its name
+- **THEN** Done ends the active editor input without saving, and Review remains available
+
 ### Requirement: Native payees and classification rules
 The app SHALL manage scoped payees and ranked rules. Only active rules SHALL affect new draft suggestions. Lower rank SHALL win; equal-rank contradictory categories SHALL require a person choice. Rules SHALL NOT change accepted history without a separate explicit command.
 
-Native rule conditions SHALL use account, currency, payee, purpose and payee-text conditions. A text condition SHALL search the current payee name without case or accent sensitivity. An account action SHALL name one scoped account unit and its currency. Compatible tag actions SHALL merge and report exclusion SHALL use OR. Contradictory account units at equal rank SHALL require a person choice. A person SHALL inspect and accept suggested defaults before they enter a new record. Tags SHALL be retained as typed event links without another financial movement.
+Native rule conditions SHALL use account, currency, payee, purpose and payee-text conditions. The native purpose picker and preparation SHALL accept only expense, income and transfer principal, which the current manual entry can match. A text condition SHALL search the current payee name without case or accent sensitivity. An account action SHALL name one scoped account unit and its currency. Compatible tag actions SHALL merge and report exclusion SHALL use OR. Contradictory account units at equal rank SHALL require a person choice. A person SHALL inspect and accept suggested defaults before they enter a new record. Tags SHALL be retained as typed event links without another financial movement.
+
+#### Scenario: Reachable record types
+- **WHEN** a person prepares a rule for expense, income or transfer principal
+- **THEN** the matching new manual draft can receive its suggested action
+- **AND** a purpose that the manual entry cannot match is not offered or accepted by native rule preparation
+
+#### Scenario: Complete account in native review
+- **WHEN** a person reviews a rule at an accessibility text size
+- **THEN** the review shows the full selected account name and currency without an ellipsis
+- **AND** no rule or financial record is saved before explicit Save
 
 #### Scenario: Account action and currency
 - **WHEN** a person accepts a rule that selects another currency
@@ -52,6 +66,16 @@ A native template SHALL retain expense or income type, currency, optional accoun
 - **WHEN** a person saves a template without an amount and restarts
 - **THEN** its selected currency remains available for editing and reuse
 - **AND** choosing an account in a different currency clears incompatible raw monetary inputs instead of converting or relabeling them
+
+#### Scenario: Focused template input
+- **WHEN** a person edits template text with the keyboard open
+- **THEN** the form keeps the complete active raw input above the keyboard and its Done action and presents Review after input ends
+- **AND** Done retains the raw input without saving a template or a financial record
+
+#### Scenario: Preference read failure before template use
+- **WHEN** current entry preferences cannot be read while opening a template
+- **THEN** no draft is created from cached preferences
+- **AND** Retry retains the selected template and opens it after the current preferences are read
 
 ### Requirement: Native scoped Settings navigation
 Settings SHALL group working commands by current space, person in the space and person across spaces. Catalog, defaults, appearance, privacy, interface, notification and local-data pages SHALL open inside its own navigation stack. Back SHALL return to Settings. Hidden mode SHALL mask saved private catalog content.

@@ -1,128 +1,131 @@
 #if os(iOS)
     import SwiftUI
-    import VeyrandiApplication
+    import VeyrandiCore
 
     /// Native privacy preferences. Authentication changes require a fresh device-owner check.
     struct SettingsSheet: View {
         @Environment(ShellState.self) private var state
-        @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var amountsHidden
-        @Environment(\.applicationLockSession) private var lockSession
-        @Environment(\.nativeCurrencySession) private var currencySession
+        @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeLocalBooksSession) private var localBooks
         @Environment(\.nativeDataExportSession) private var dataExport
-        @State private var rateEditor: NativeManualRateEditorSelection?
         @State private var pendingReviews = false
 
         var body: some View {
-            ScrollViewReader { proxy in
-                Form {
-                    Section {
+            Form {
+                privacyQuickAction
+                catalogLinks
+                Section {
+                    if let book = ledger.book {
                         NavigationLink {
-                            NativeCatalogList()
+                            Form { NativeEntrySettings(page: .account(book.spaceID)) }
+                                .navigationTitle(Text.shell("Default account"))
+                                .toolbarTitleDisplayMode(.inline).settingsSheetClose()
                         } label: {
-                            Text.shell("Categories and tags")
+                            Text.shell("Default account")
                         }
-                        .accessibilityIdentifier("native.settings.catalog")
-                        NavigationLink {
-                            NativePayeeRuleList()
-                        } label: {
-                            Text.shell("Payees and rules")
-                        }
-                        .accessibilityIdentifier("native.settings.payees")
-                    } header: {
-                        Text(verbatim: state.space.name)
+                        .accessibilityIdentifier("native.settings.account")
                     }
-                    privacySettings
-                    NativeAppearanceSettings()
-                    NativeEntrySettings()
-                    NativeInterfaceSettings()
-                    NativeCurrencySettings(onEdit: { rateEditor = $0 })
-                    NativeNotificationSettings()
-                    dataSettings
-                    Section { NativeDataDeletionLink() }
-                    Section {
-                        Button {
-                            pendingReviews = true
-                        } label: {
-                            Text.shell("Unfinished changes")
-                        }
-                        .accessibilityIdentifier("native.settings.reviews")
-                    }
+                } header: {
+                    Text.shell("You in this space").foregroundStyle(Color.primary)
+                        .accessibilityIdentifier("native.settings.scope.personHere")
                 }
-                .accessibilityIdentifier("native.settings.form")
-                .onChange(of: locale.identifier) {
-                    proxy.scrollTo("native.settings.language", anchor: .center)
-                }
+                personSettings
             }
+            .accessibilityIdentifier("native.settings.form")
             .navigationTitle(Text.shell("Settings"))
-            .sheet(item: $rateEditor) { selection in
-                if let currencySession {
-                    NativeCurrencyRateEditor(session: currencySession, selection: selection, inputLocale: locale)
-                }
-            }
             .sheet(isPresented: $pendingReviews) {
                 NavigationStack { NativePendingReviews() }
             }
         }
 
-        @ViewBuilder
-        private var dataSettings: some View {
-            if let dataExport {
-                Section {
+        private var catalogLinks: some View {
+            Section {
+                NavigationLink {
+                    NativeCatalogList()
+                } label: {
+                    Text.shell("Categories and tags")
+                }
+                .accessibilityIdentifier("native.settings.catalog")
+                NavigationLink {
+                    NativePayeeRuleList()
+                } label: {
+                    Text.shell("Payees and rules")
+                }
+                .accessibilityIdentifier("native.settings.payees")
+                NavigationLink {
+                    NativeTemplateList()
+                } label: {
+                    Text.shell("Templates")
+                }
+                .accessibilityIdentifier("native.settings.templates")
+                if let book = ledger.book {
+                    NavigationLink {
+                        NativeTrashList(spaceID: book.spaceID.rawValue, context: .settings)
+                    } label: {
+                        Text.shell("Trash")
+                    }
+                    .accessibilityIdentifier("native.settings.trash")
+                }
+                Button {
+                    pendingReviews = true
+                } label: {
+                    Text.shell("Unfinished changes")
+                }
+                .accessibilityIdentifier("native.settings.reviews")
+            } header: {
+                VStack(alignment: .leading) {
+                    Text.shell("This space")
+                        .accessibilityIdentifier("native.settings.scope.space")
+                    Text(verbatim: state.space.name)
+                }.foregroundStyle(Color.primary)
+            }
+        }
+
+        private var personSettings: some View {
+            Section {
+                preferenceLink(.appearance)
+                preferenceLink(.entryMode)
+                preferenceLink(.currency)
+                preferenceLink(.privacy)
+                preferenceLink(.interface)
+                preferenceLink(.notifications)
+                if let dataExport {
                     NavigationLink {
                         NativeDataExport(session: dataExport)
                     } label: {
                         Text.shell("Local data")
                     }
                     .accessibilityIdentifier("native.settings.data")
-                } header: {
-                    Text.shell("Data")
-                        .accessibilityIdentifier("native.settings.data.header")
                 }
-            }
-            if let localBooks {
-                Section {
+                if let localBooks {
                     NavigationLink {
                         NativeLocalBooks(session: localBooks)
                     } label: {
                         Text.shell("On this device")
                     }
                     .accessibilityIdentifier("native.settings.localBooks")
-                } header: {
-                    Text.shell("Data")
                 }
+                NativeDataDeletionLink()
+            } header: {
+                Text.shell("You across all spaces").foregroundStyle(Color.primary)
+                    .accessibilityIdentifier("native.settings.scope.personAll")
             }
         }
 
-        private var privacySettings: some View {
+        private func preferenceLink(_ page: NativeSettingsPage.Kind) -> some View {
+            NavigationLink {
+                NativeSettingsPage(kind: page)
+            } label: {
+                Text.shell(page.title)
+            }
+            .accessibilityIdentifier("native.settings.\(page.rawValue)")
+        }
+
+        private var privacyQuickAction: some View {
             Section {
-                Toggle(isOn: hidden) {
-                    Text.shell("Hide amounts")
-                }
-                .accessibilityIdentifier("shell.settings.amounts")
-                if let lockSession {
-                    Toggle(isOn: authentication(lockSession)) { Text.shell("Require authentication") }
-                        .disabled(lockSession.isAuthenticating)
-                        .accessibilityIdentifier("native.settings.lock")
-                    if lockSession.preference == .immediate {
-                        Button {
-                            lockSession.lockNow()
-                        } label: {
-                            Text.shell("Lock now")
-                        }
-                        .buttonStyle(.actionCapsule)
-                        .accessibilityIdentifier("native.settings.lockNow")
-                    }
-                    Text.shell(
-                        "Locks when you leave the app. System authentication restores your page and draft.",
-                    )
-                    .font(.footnote).foregroundStyle(Color("ShellSecondaryLabel", bundle: .module))
-                    NativeAuthenticationStatus(status: lockSession.status)
-                        .accessibilityIdentifier("native.settings.authenticationStatus")
-                }
-            } header: {
-                Text.shell("Privacy")
+                Toggle(isOn: hidden) { Text.shell("Hide amounts") }
+                    .accessibilityIdentifier("shell.settings.amounts")
             } footer: {
                 Text.shell("Hides amounts across the app. The setting resets when the app restarts.")
                     .foregroundStyle(Color("ShellSecondaryLabel", bundle: .module))
@@ -137,18 +140,5 @@
             )
         }
 
-        private func authentication(_ session: AppLockSession) -> Binding<Bool> {
-            Binding(
-                get: { session.preference == .immediate },
-                set: { enabled in
-                    Task {
-                        _ = await session.setPreference(
-                            enabled ? .immediate : .disabled,
-                            reason: Localizer(locale: locale)("Unlock Veyrandi"),
-                        )
-                    }
-                },
-            )
-        }
     }
 #endif

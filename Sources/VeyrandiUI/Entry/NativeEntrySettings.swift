@@ -5,6 +5,8 @@
 
     /// Entry preferences change only after an explicit, durable Save.
     struct NativeEntrySettings: View {
+        enum Page { case mode, account(SpaceID) }
+        let page: Page
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
         @Environment(\.amountsHidden) private var hidden
@@ -17,12 +19,15 @@
 
         var body: some View {
             Section {
-                modePicker
-                accountPicker
-                if hidden { revealAccountDetails }
+                switch page {
+                case .mode: modePicker
+                case .account: accountPicker
+                }
+                if case .account = page, hidden { revealAccountDetails }
                 saveControls
             } header: {
-                Text.shell("Entry defaults")
+                Text.shell(pageTitle).foregroundStyle(Color.primary)
+                    .accessibilityIdentifier("native.settings.entry.header")
             }
             .disabled(session?.busy == true)
             .task { await load() }
@@ -60,20 +65,25 @@
         }
 
         @ViewBuilder private var saveControls: some View {
-            if selectedUnavailable {
+            if accountPage && selectedUnavailable {
                 Text.shell("The default account is unavailable. Choose an active account.")
                     .font(.footnote).foregroundStyle(.secondary)
             }
             Button {
                 Task {
-                    guard let session, let book = ledger.book else { return }
-                    saved = await session.apply(mode: mode, unit: selected, in: book)
+                    guard let session else { return }
+                    switch page {
+                    case .mode: saved = await session.applyMode(mode)
+                    case .account(let space):
+                        guard let book = ledger.book, book.spaceID == space else { return }
+                        saved = await session.selectAccount(selected, in: book)
+                    }
                 }
             } label: {
                 Text.shell("Save")
             }
             .buttonStyle(.actionCapsule)
-            .disabled(!initialized || selectedUnavailable || session?.busy == true || ledger.book == nil)
+            .disabled(!initialized || (accountPage && (selectedUnavailable || !matchingSpace)) || session?.busy == true)
             .accessibilityIdentifier("native.settings.saveEntryDefaults")
             if saved {
                 Text.shell("Entry defaults saved")
@@ -96,6 +106,16 @@
                 .disabled(session?.busy == true)
             }
         }
+
+        private var accountPage: Bool {
+            if case .account = page { return true }
+            return false
+        }
+        private var matchingSpace: Bool {
+            if case .account(let space) = page { return ledger.book?.spaceID == space }
+            return true
+        }
+        private var pageTitle: LocalizedStringKey { accountPage ? "Default account" : "Entry mode" }
 
         private var activeUnits: [AccountUnit] {
             ledger.book?.units.filter { unit in
@@ -132,7 +152,7 @@
                 Button {
                     shell.setAmountsHidden(false)
                 } label: {
-                    Text.shell("Show account details")
+                    Text.shell("Show amounts")
                 }
                 .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.settings.showAccountDetails")
@@ -150,9 +170,11 @@
             if session == nil { session = NativeEntrySettingsSession(store: ledger.entryDefaultsStore) }
             guard let session else { return }
             await session.load()
-            guard !initialized, let value = session.value, let book = ledger.book else { return }
+            guard !initialized, let value = session.value else { return }
             mode = value.mode
-            selected = value.defaultUnits.first { $0.spaceID == book.spaceID }
+            if case .account(let space) = page {
+                selected = value.defaultUnits.first { $0.spaceID == space }
+            }
             initialized = true
         }
     }

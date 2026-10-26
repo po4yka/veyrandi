@@ -44,145 +44,345 @@ final class NativePayeeRuleTests: XCTestCase {
         await ruleJourney(arguments: ShellLaunch.english, categoryLabel: "Category", captureName: "EN")
     }
 
+    func testRussianLargestRuleReviewAndUnsavedReuse() async {
+        await ruleJourney(
+            arguments: ShellLaunch.russian + ShellLaunch.largestText,
+            categoryLabel: "Категория", captureName: "RU AX5 dark", darkLabel: "Тёмная")
+    }
+
+    func testSelectedRuleAccountRemainsReadableAtLargestTextSize() async throws {
+        let app = await launchAcceptedShell(ShellLaunch.russian + ShellLaunch.largestText)
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("payees", in: app)
+        let add = app.buttons["native.rules.new"]
+        showCoreControl(add, in: app); add.tap()
+        let condition = app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@", "native.rules.conditionKind.")
+        ).firstMatch
+        showCoreControl(condition, in: app); condition.tap()
+        app.buttons["Тип операции"].firstMatch.tap()
+        let account = app.shellElement("native.rules.account")
+        showCoreControl(account, in: app); account.tap()
+        app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Shell fixture account")).firstMatch.tap()
+        showCoreControl(account, in: app, completeFrame: true)
+        XCTAssertTrue(account.label.contains("Shell fixture account"))
+        XCTAssertTrue(account.label.contains("EUR"))
+        captureCore(app, "Rule editor full account RU AX5")
+        let review = app.buttons["native.rules.review"]
+        let ready = await waitForNativeAction(review, in: app)
+        XCTAssertTrue(ready); guard ready else { return }
+        review.tap()
+        XCTAssertTrue(review.waitForNonExistence(timeout: shellTimeout))
+        let value = app.staticTexts["native.rules.review.accountName"]
+        showCoreControl(value, in: app, completeFrame: true)
+        captureCore(app, "Rule immutable review full account RU AX5")
+        let image = try XCTUnwrap(value.screenshot().image.cgImage)
+        for word in ["Shell", "fixture", "account", "EUR"] {
+            _ = try NativeExactValuePixels.exactValue(word, in: image)
+        }
+        XCTAssertFalse(app.shellElement("native.rules.saved").exists)
+    }
+
+    func testRulePurposeOffersOnlyAvailableManualEntryTypes() async {
+        let app = await launchAcceptedShell(ShellLaunch.english)
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("payees", in: app)
+        app.buttons["native.rules.new"].tap()
+        let condition = app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@", "native.rules.conditionKind.")
+        )
+        .firstMatch
+        XCTAssertTrue(condition.waitForExistence(timeout: shellTimeout)); condition.tap()
+        app.buttons["Record type"].firstMatch.tap()
+        let purpose = app.buttons["native.rules.purpose"]
+        XCTAssertTrue(purpose.waitForExistence(timeout: shellTimeout)); purpose.tap()
+        for label in ["Expense", "Income", "Transfer"] { XCTAssertTrue(app.buttons[label].firstMatch.exists) }
+        XCTAssertFalse(app.buttons["Fee"].exists)
+        app.buttons["Income"].firstMatch.tap()
+        XCTAssertTrue((purpose.label + " " + (purpose.value as? String ?? "")).contains("Income"))
+    }
+
+    func testRuleTextAndPriorityKeepIndependentInput() async {
+        let app = await launchAcceptedShell(ShellLaunch.english)
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("payees", in: app)
+        app.buttons["native.rules.new"].tap()
+        let kind = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.rules.conditionKind."))
+            .firstMatch
+        XCTAssertTrue(kind.waitForExistence(timeout: shellTimeout)); kind.tap()
+        app.buttons["Payee name contains"].firstMatch.tap()
+        let text = app.textFields["native.rules.text"]
+        showCoreControl(text, in: app); text.tap(); text.typeText("Cafe exact")
+        XCTAssertEqual(text.value as? String, "Cafe exact")
+        let rank = app.textFields["native.rules.rank"]
+        showCoreControl(rank, in: app); rank.tap()
+        rank.typeText(XCUIKeyboardKey.delete.rawValue + "3")
+        XCTAssertEqual(rank.value as? String, "3")
+        let done = app.toolbars.buttons["Done"].firstMatch
+        XCTAssertTrue(done.exists && done.isHittable); done.tap()
+        showCoreControl(text, in: app, searchUpward: true)
+        XCTAssertEqual(text.value as? String, "Cafe exact")
+    }
+
     private func ruleJourney(
         arguments: [String], categoryLabel: String, captureName: String, darkLabel: String? = nil
     ) async {
         let app = await launchAcceptedShell(arguments)
         if let darkLabel {
             openShellSheet(from: "shell.toolbar.avatar", in: app)
+            openSettingsPage("appearance", in: app)
             let mode = app.shellElement("native.settings.appearanceMode")
-            show(mode, in: app); mode.tap()
+            showCoreControl(mode, in: app); mode.tap()
             app.buttons[darkLabel].firstMatch.tap()
             XCTAssertTrue(waitForShell(mode, property: "value", equals: darkLabel))
             closeShellSheet(in: app)
         }
         openShellSheet(from: "shell.toolbar.avatar", in: app)
-        app.buttons["native.settings.catalog"].tap()
-        await createCatalogItem("Rule food", button: "native.catalog.category.new", in: app)
-        await createCatalogItem("Rule work", button: "native.catalog.tag.new", in: app)
+        openSettingsPage("catalog", in: app)
+        await createCoreCatalogItem("Rule food", button: "native.catalog.category.new", in: app)
+        await createCoreCatalogItem("Rule work", button: "native.catalog.tag.new", in: app)
         app.navigationBars.buttons.firstMatch.tap()
-        app.buttons["native.settings.payees"].tap()
-        await createCatalogItem("Exact shop", button: "native.payees.new", in: app)
+        openSettingsPage("payees", in: app)
+        await createCoreCatalogItem("Exact shop", button: "native.payees.new", in: app)
         let add = app.buttons["native.rules.new"]
-        show(add, in: app); add.tap()
+        showCoreControl(add, in: app); add.tap()
         let payee = app.shellElement("native.rules.payee")
         XCTAssertTrue(payee.waitForExistence(timeout: shellTimeout)); payee.tap()
         app.buttons["Exact shop"].firstMatch.tap()
         let category = app.shellElement("native.rules.category")
-        show(category, in: app); category.tap()
+        showCoreControl(category, in: app); category.tap()
         app.buttons["Rule food"].firstMatch.tap()
         let account = app.shellElement("native.rules.account")
-        show(account, in: app); account.tap()
+        showCoreControl(account, in: app); account.tap()
         app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Shell fixture account")).firstMatch.tap()
         let tag = app.switches.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.rules.tag.")).firstMatch
-        show(tag, in: app); setShellSwitch(tag, to: "1")
-        capture(app, "Rule editor \(captureName)")
-        await saveEditor(app, rule: true, captureName: captureName)
-        capture(app, "Payees and rules \(captureName)")
+        showCoreControl(tag, in: app); setShellSwitch(tag, to: "1")
+        captureCore(app, "Rule editor \(captureName)")
+        await saveCoreCatalogEditor(
+            app, rule: true, captureName: captureName, expectedAccountWords: ["Shell", "fixture", "account", "EUR"])
+        captureCore(app, "Payees and rules \(captureName)")
         app.terminate(); app.launch()
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openShellSheet(from: "shell.toolbar.add", in: app)
         let manual = app.buttons["native.entry.manual"]
         XCTAssertTrue(manual.waitForExistence(timeout: shellTimeout)); manual.tap()
         let selectedPayee = app.shellElement("native.entry.payee")
-        show(selectedPayee, in: app); selectedPayee.tap()
+        showCoreControl(selectedPayee, in: app); selectedPayee.tap()
         app.buttons["Exact shop"].firstMatch.tap()
         let suggestion = app.shellElement("native.entry.ruleSuggestion")
-        show(suggestion, in: app)
+        showCoreControl(suggestion, in: app)
         XCTAssertTrue(suggestion.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.staticTexts["Rule food"].exists)
         let use = app.buttons["native.entry.useRule"]
-        show(use, in: app); use.tap()
+        showCoreControl(use, in: app); use.tap()
         XCTAssertTrue(suggestion.waitForNonExistence(timeout: shellTimeout))
         let selectedCategory = app.shellElement("native.entry.category")
-        show(selectedCategory, in: app)
+        showCoreControl(selectedCategory, in: app, searchUpward: true)
         XCTAssertTrue(waitForShell(selectedCategory, property: "label", equals: "\(categoryLabel), Rule food"))
         let selectedAccount = app.shellElement("native.entry.account")
-        show(selectedAccount, in: app)
+        showCoreControl(selectedAccount, in: app, searchUpward: true)
         XCTAssertTrue(selectedAccount.label.contains("Shell fixture account"))
         XCTAssertFalse(app.shellElement("native.entry.saved").exists)
         let tags = app.buttons.matching(NSPredicate(format: "label == %@", captureName == "EN" ? "Tags" : "Теги"))
             .firstMatch
-        show(tags, in: app)
+        showCoreControl(tags, in: app)
         tags.tap()
         let selectedTag = app.switches.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.tag."))
             .firstMatch
-        show(selectedTag, in: app)
+        showCoreControl(selectedTag, in: app)
         XCTAssertEqual(selectedTag.value as? String, "1")
-        capture(app, "Rule applied to unsaved entry \(captureName)")
+        captureCore(app, "Rule applied to unsaved entry \(captureName)")
     }
 
-    private func createCatalogItem(_ name: String, button: String, in app: XCUIApplication) async {
-        let add = app.buttons[button]
-        show(add, in: app); add.tap()
-        let field = app.textFields["native.catalog.name"]
-        XCTAssertTrue(field.waitForExistence(timeout: shellTimeout)); field.tap(); field.typeText(name)
-        await saveEditor(app, rule: false)
+}
+
+@MainActor
+final class NativeTemplateTests: XCTestCase {
+    func testTemplatesAreReachableFromSettings() async {
+        let app = await launchAcceptedShell(ShellLaunch.english)
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        let templates = app.buttons["native.settings.templates"]
+        XCTAssertTrue(templates.waitForExistence(timeout: shellTimeout))
+        guard templates.exists else { return }
+        templates.tap()
+        XCTAssertTrue(app.buttons["native.templates.new"].waitForExistence(timeout: shellTimeout))
+    }
+    func testFocusedTemplateInputEndsBeforeReviewWithoutSaving() async {
+        let app = await launchAcceptedShell(ShellLaunch.english + ShellLaunch.largestText)
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("templates", in: app)
+        app.buttons["native.templates.new"].tap()
+        let name = app.textFields["native.catalog.name"]
+        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout)); name.tap(); name.typeText("Focus remains")
+        XCTAssertEqual(name.value as? String, "Focus remains")
+        XCTAssertTrue(app.keyboards.firstMatch.exists)
+        XCTAssertFalse(app.buttons["native.catalog.review"].exists)
+        let done = app.toolbars.buttons["Done"].firstMatch
+        XCTAssertTrue(done.exists && done.isHittable); done.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.buttons["native.catalog.review"].exists)
+        XCTAssertEqual(name.value as? String, "Focus remains")
+        XCTAssertFalse(app.shellElement("native.catalog.saved").exists)
+        captureCore(app, "Template input Done retains raw name AX5")
     }
 
-    private func saveEditor(_ app: XCUIApplication, rule: Bool, captureName: String = "EN") async {
-        let review = app.buttons[rule ? "native.rules.review" : "native.catalog.review"]
-        let ready = await waitForNativeAction(review, in: app)
-        XCTAssertTrue(ready); guard ready else { return }
-        review.tap()
-        let save = app.buttons["native.catalog.save"]
-        show(save, in: app)
-        XCTAssertTrue(save.waitForExistence(timeout: shellTimeout))
-        if rule { capture(app, "Rule review \(captureName)") }
-        save.tap()
+    func testBlankTemplateKeepsChosenCurrencyAfterRestart() async {
+        let app = await launchAcceptedShell(ShellLaunch.english)
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("templates", in: app)
+        app.buttons["native.templates.new"].tap()
+        let name = app.textFields["native.catalog.name"]
+        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout)); name.tap(); name.typeText("Currency only")
+        let currency = app.shellElement("native.templates.currency")
+        showCoreControl(currency, in: app); currency.tap()
+        app.buttons["native.templates.currency.EUR"].tap()
+        await saveCoreCatalogEditor(app, rule: false)
+        app.terminate(); app.launch()
+        XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("templates", in: app)
+        let item = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.templates.item."))
+            .firstMatch
+        XCTAssertTrue(item.waitForExistence(timeout: shellTimeout)); item.tap()
+        let use = app.buttons["native.templates.use"]
+        showCoreControl(use, in: app); use.tap()
+        let original = app.shellElement("native.entry.originalCurrency")
+        showCoreControl(original, in: app)
+        XCTAssertTrue((original.label + " " + (original.value as? String ?? "")).contains("EUR"))
+        XCTAssertFalse(app.shellElement("native.entry.save").isEnabled)
+        XCTAssertFalse(app.shellElement("native.entry.saved").exists)
+        captureCore(app, "Unsaved optional-amount template EUR")
+    }
+
+    func testTemplateCreationRestartAndEditableUse() async {
+        await templateJourney(arguments: ShellLaunch.english, amount: "12.30", capture: "EN")
+    }
+    func testRussianLargestDarkTemplateCreationAndEditableUse() async {
+        await templateJourney(
+            arguments: ShellLaunch.russian + ShellLaunch.largestText, amount: "12,30", capture: "RU AX5 dark")
+    }
+    private func templateJourney(arguments: [String], amount rawAmount: String, capture: String) async {
+        let app = await launchAcceptedShell(arguments)
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("appearance", in: app)
+        let mode = app.shellElement("native.settings.appearanceMode")
+        showCoreControl(mode, in: app); mode.tap()
+        let appearance = capture == "EN" ? "Light" : "Тёмная"
+        app.buttons[appearance].firstMatch.tap()
+        XCTAssertTrue(waitForShell(mode, property: "value", equals: appearance))
+        closeShellSheet(in: app)
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("templates", in: app)
+        let add = app.buttons["native.templates.new"]
+        XCTAssertEqual(add.label, capture == "EN" ? "Add a template" : "Добавить шаблон")
+        showCoreControl(add, in: app); add.tap()
+        let name = app.textFields["native.catalog.name"]
+        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout)); name.tap(); name.typeText("Named lunch")
+        XCTAssertEqual(name.value as? String, "Named lunch")
+        await finishCoreInput(in: app)
+        let account = app.shellElement("native.templates.account")
+        showCoreControl(account, in: app); account.tap()
+        app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Shell fixture account")).firstMatch.tap()
+        showCoreControl(account, in: app, completeFrame: true)
+        captureCore(app, "Template editor full account \(capture)")
+        let note = app.shellElement("native.templates.note")
+        showCoreControl(note, in: app); note.tap(); note.typeText("Lunch exact")
+        await finishCoreInput(in: app)
+        let amount = app.textFields["native.templates.amount"]
+        showCoreControl(amount, in: app); amount.tap(); amount.typeText(rawAmount)
+        XCTAssertEqual(amount.value as? String, rawAmount)
+        captureCore(app, "Template editor \(capture)")
+        let done = app.toolbars.buttons.matching(NSPredicate(format: "label IN %@", ["Done", "Готово"]))
+            .firstMatch
+        let top = app.navigationBars.allElementsBoundByIndex.last?.frame.maxY ?? 0
+        let bottom = min(app.keyboards.firstMatch.frame.minY, done.frame.minY)
+        let inputViewport = CGRect(x: 0, y: top, width: app.windows.firstMatch.frame.width, height: bottom - top)
         XCTAssertTrue(
-            app.shellElement(rule ? "native.rules.saved" : "native.catalog.saved").waitForExistence(
-                timeout: shellTimeout))
-        let done = app.buttons[rule ? "native.rules.done" : "native.catalog.done"]
-        show(done, in: app); done.tap()
+            inputViewport.contains(amount.frame),
+            "The complete raw amount must stay above keyboard and Done. "
+                + "Field: \(amount.frame); viewport: \(inputViewport)."
+        )
+        await saveCoreCatalogEditor(app, rule: false, reviewCapture: "Template review \(capture)")
+        captureCore(app, "Templates \(capture)")
+        app.terminate(); app.launch()
+        XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("templates", in: app)
+        let item = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.templates.item."))
+            .firstMatch
+        XCTAssertTrue(item.waitForExistence(timeout: shellTimeout)); item.tap()
+        let use = app.buttons["native.templates.use"]
+        showCoreControl(use, in: app); use.tap()
+        let input = app.textFields["native.entry.amount"]
+        let selectedAccount = app.shellElement("native.entry.account")
+        showCoreControl(selectedAccount, in: app, completeFrame: true)
+        captureCore(app, "Template entry full account \(capture)")
+        showCoreControl(input, in: app)
+        XCTAssertTrue(input.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(input.value as? String, rawAmount)
+        XCTAssertFalse(app.shellElement("native.entry.saved").exists)
+        captureCore(app, "Unsaved template entry \(capture)")
     }
 
-    private func show(_ element: XCUIElement, in app: XCUIApplication) {
-        for _ in 0..<12 {
-            let viewport = clearViewport(in: app, for: element)
-            if element.exists && element.isHittable && viewport.contains(activationFrame(element)) { return }
-            let distance: CGFloat
-            if element.exists, activationFrame(element).minY < viewport.minY {
-                distance = min(viewport.height * 0.4, viewport.minY - activationFrame(element).minY + 16)
-            } else if element.exists {
-                distance = -min(viewport.height * 0.4, max(44, activationFrame(element).maxY - viewport.maxY + 16))
-            } else {
-                distance = -viewport.height * 0.4
-            }
-            let origin = app.coordinate(withNormalizedOffset: .zero)
-            let start = origin.withOffset(CGVector(dx: viewport.midX, dy: viewport.midY))
-            start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: distance)))
+}
+
+@MainActor
+final class NativeSettingsScopeTests: XCTestCase {
+    func testPreferenceHeadersMeetLightContrastFloor() async throws {
+        let appearance = try ShellSystemAppearance()
+        defer { appearance.restore() }
+        try appearance.set(.light)
+        let app = await launchAcceptedShell(ShellLaunch.english)
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("appearance", in: app)
+        try assertHeaderContrast("native.settings.appearance.header", in: app)
+        returnToSettingsRoot(in: app)
+        openSettingsPage("account", in: app)
+        try assertHeaderContrast("native.settings.entry.header", in: app)
+    }
+
+    private func assertHeaderContrast(_ identifier: String, in app: XCUIApplication) throws {
+        let header = app.staticTexts[identifier]
+        XCTAssertTrue(header.waitForExistence(timeout: shellTimeout))
+        let image = header.screenshot()
+        let pixels = try XCTUnwrap(image.image.cgImage)
+        let ratio = try NativeExactValuePixels.contrast(pixels)
+        XCTAssertGreaterThanOrEqual(ratio, 4.5)
+        let measurement = XCTAttachment(string: "\(identifier): actual native contrast \(ratio); floor 4.5")
+        measurement.name = identifier; measurement.lifetime = .keepAlways; add(measurement)
+        captureCore(app, identifier)
+    }
+
+    func testSettingsGroupsScopesAndReturnsFromAppearance() async {
+        let app = await launchAcceptedShell(ShellLaunch.english)
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        let scope = app.staticTexts["native.settings.scope.space"]
+        XCTAssertTrue(scope.waitForExistence(timeout: shellTimeout))
+        guard scope.exists else { return }
+        captureCore(app, "Settings current space EN")
+        let appearance = app.buttons["native.settings.appearance"]
+        for _ in 0..<6 {
+            if appearance.exists && appearance.isHittable { break }
+            app.swipeUp()
         }
-        capture(app, "Control visibility failure")
-        let hierarchy = XCTAttachment(string: app.debugDescription)
-        hierarchy.name = "Control visibility AX"; hierarchy.lifetime = .keepAlways; add(hierarchy)
-        let viewport = clearViewport(in: app, for: element)
-        XCTFail("Control is not visible: \(element.identifier), frame \(element.frame), viewport \(viewport)")
+        XCTAssertTrue(appearance.exists && appearance.isHittable)
+        guard appearance.exists && appearance.isHittable else { return }
+        captureCore(app, "Settings all spaces EN")
+        appearance.tap()
+        captureCore(app, "Settings appearance EN")
+        XCTAssertTrue(app.shellElement("native.settings.appearanceMode").waitForExistence(timeout: shellTimeout))
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.shellElement("native.settings.form").waitForExistence(timeout: shellTimeout))
+        let data = app.buttons["native.settings.data"]
+        showCoreControl(data, in: app)
+        let allSpaces = app.staticTexts["native.settings.scope.personAll"]
+        XCTAssertTrue(allSpaces.exists && app.windows.firstMatch.frame.contains(allSpaces.frame))
+        captureCore(app, "Settings local data across all spaces EN")
+        data.tap()
+        XCTAssertTrue(app.buttons["native.data.json.new"].waitForExistence(timeout: shellTimeout))
+        returnToSettingsRoot(in: app)
+        openSettingsPage("appearance", in: app)
+        closeShellSheet(in: app)
+        XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
     }
-
-    private func activationFrame(_ element: XCUIElement) -> CGRect {
-        let frame = element.frame
-        let width = min(44, frame.width), height = min(44, frame.height)
-        return CGRect(x: frame.midX - width / 2, y: frame.midY - height / 2, width: width, height: height)
-    }
-
-    private func clearViewport(in app: XCUIApplication, for element: XCUIElement) -> CGRect {
-        let window = app.windows.firstMatch.frame
-        let top = max(window.minY, app.navigationBars.firstMatch.frame.maxY)
-        var bottom = window.maxY
-        for identifier in ["native.entry.save", "native.rules.review", "native.catalog.review"]
-        where identifier != element.identifier {
-            let footer = app.buttons[identifier].firstMatch
-            if footer.exists, footer.frame.intersects(window) { bottom = min(bottom, footer.frame.minY) }
-        }
-        let keyboard = app.keyboards.firstMatch
-        if keyboard.exists { bottom = min(bottom, keyboard.frame.minY) }
-        return CGRect(x: window.minX, y: top, width: window.width, height: max(0, bottom - top))
-    }
-
-    private func capture(_ app: XCUIApplication, _ name: String) {
-        let attachment = XCTAttachment(screenshot: app.screenshot())
-        attachment.name = name; attachment.lifetime = .keepAlways; add(attachment)
-    }
-
 }
