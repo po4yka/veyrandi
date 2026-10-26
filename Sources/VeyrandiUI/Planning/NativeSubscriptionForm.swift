@@ -30,14 +30,16 @@
                     .navigationTitle(Text.shell(fields.original == nil ? "New subscription" : "Edit subscription"))
                     .toolbarTitleDisplayMode(.inline)
                     .toolbar {
-                        ToolbarItemGroup(placement: .keyboard) {
-                            Spacer()
-                            Button {
-                                focus = nil
-                            } label: {
-                                Text.shell("Done")
+                        if focus != nil {
+                            ToolbarItem(placement: .confirmationAction) {
+                                Button {
+                                    focus = nil
+                                } label: {
+                                    Text.shell("Done")
+                                }
+                                .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                                .accessibilityIdentifier("native.subscription.inputDone")
                             }
-                            .accessibilityIdentifier("native.subscription.inputDone")
                         }
                         if submission?.saved != true {
                             ToolbarItem(placement: .cancellationAction) {

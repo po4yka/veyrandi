@@ -36,8 +36,14 @@ final class NativeRecordMetadataTests: XCTestCase {
         XCTAssertTrue(payee.waitForExistence(timeout: shellTimeout)); payee.tap(); payee.typeText("Reviewed shop")
         let note = app.textFields["native.recordMetadata.note"]
         note.tap(); note.typeText("Reviewed context")
-        app.buttons["native.recordMetadata.inputDone"].tap()
-        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
+        guard await completeSyntheticNativeInput(in: app, identifier: "native.recordMetadata.inputDone") else {
+            return
+        }
+        XCTAssertEqual(note.value as? String, "Reviewed context")
+        XCTAssertEqual(payee.value as? String, "Reviewed shop")
+        XCTAssertTrue(note.exists); XCTAssertTrue(app.buttons["native.recordMetadata.review"].exists)
+        XCTAssertFalse(app.shellElement("native.recordMetadata.reviewed").exists)
+        XCTAssertFalse(app.shellElement("native.recordMetadata.saved").exists)
         let beforeToggle = XCTAttachment(screenshot: app.screenshot())
         beforeToggle.name = "Record context native switch before interaction EN"
         beforeToggle.lifetime = .keepAlways; add(beforeToggle)

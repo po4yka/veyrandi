@@ -57,14 +57,16 @@
                                 Text.shell("Cancel")
                             }.disabled(busy || unknown)
                         }
-                        ToolbarItemGroup(placement: .keyboard) {
-                            Spacer()
-                            Button {
-                                focused = nil
-                            } label: {
-                                Text.shell("Done")
+                        if focused != nil {
+                            ToolbarItem(placement: .confirmationAction) {
+                                Button {
+                                    focused = nil
+                                } label: {
+                                    Text.shell("Done")
+                                }
+                                .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                                .accessibilityIdentifier("native.debt.payment.inputDone")
                             }
-                            .accessibilityIdentifier("native.debt.payment.inputDone")
                         }
                     }
                 }

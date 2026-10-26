@@ -25,6 +25,10 @@ final class NativeCashBudgetTests: XCTestCase {
         app.shellElement("native.budget.cash.category").tap(); app.buttons["native.budget.cash.category.new"].tap()
         let category = app.textFields["native.budget.cash.categoryName"]
         XCTAssertTrue(category.waitForExistence(timeout: shellTimeout)); category.tap(); category.typeText("Groceries")
+        guard await completeSyntheticNativeInput(in: app, identifier: "native.budget.cash.inputDone") else { return }
+        XCTAssertEqual(category.value as? String, "Groceries")
+        XCTAssertEqual(name.value as? String, "Food envelope")
+        XCTAssertTrue(category.exists); XCTAssertFalse(app.shellElement("native.budget.cash.saved").exists)
         let save = app.buttons["native.budget.cash.save"]
         let ready = await waitForNativeAction(save, in: app)
         XCTAssertTrue(ready)
@@ -56,6 +60,9 @@ final class NativeCashBudgetTests: XCTestCase {
         XCTAssertTrue(selectAll.waitForExistence(timeout: shellTimeout))
         guard selectAll.exists else { return }
         selectAll.tap(); correctedName.typeText("Food envelope revised")
+        guard await completeSyntheticNativeInput(in: app, identifier: "native.budget.cash.inputDone") else { return }
+        XCTAssertEqual(correctedName.value as? String, "Food envelope revised")
+        XCTAssertTrue(correctedName.exists); XCTAssertFalse(app.shellElement("native.budget.cash.saved").exists)
         let correctionReady = await waitForNativeAction(app.buttons["native.budget.cash.save"], in: app)
         XCTAssertTrue(correctionReady); guard correctionReady else { return }
         app.buttons["native.budget.cash.save"].tap()
