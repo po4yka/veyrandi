@@ -103,10 +103,24 @@
                 }
                 if unsupported {
                     Text.shell("Opening changes need another correction route.")
-                } else if failed {
+                } else if failed && pending == nil {
                     Text.shell(unknown ? "Save status is unknown" : "Changes were not saved")
                 }
-                if failed && !unknown && pending != nil {
+            }
+            .accessibilityIdentifier("native.investment.opening.form")
+            .safeAreaInset(edge: .bottom) {
+                VStack(alignment: .leading, spacing: 12) {
+                    reviewFeedback
+                    saveAction
+                }
+                .padding().background(.background)
+            }
+        }
+        @ViewBuilder private var reviewFeedback: some View {
+            if failed && pending != nil {
+                Text.shell(unknown ? "Save status is unknown" : "Changes were not saved")
+                    .fixedSize(horizontal: false, vertical: true)
+                if !unknown {
                     Button {
                         Task { await discard(close: false) }
                     } label: {
@@ -115,26 +129,24 @@
                     .buttonStyle(.actionCapsule)
                 }
             }
-            .accessibilityIdentifier("native.investment.opening.form")
-            .safeAreaInset(edge: .bottom) {
-                Button {
-                    Task { await advance() }
-                } label: {
-                    Text.shell(
-                        retained ? (unknown ? "Check save status" : "Save opening changes") : "Review opening changes"
-                    )
-                    .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .buttonStyle(.borderedProminent)
-                .disabled(
-                    busy || ledger.isSaving || ledger.isLoading || unsupported || (pending == nil && parsed == nil)
+        }
+        private var saveAction: some View {
+            Button {
+                Task { await advance() }
+            } label: {
+                Text.shell(
+                    retained ? (unknown ? "Check save status" : "Save") : "Review opening changes"
                 )
-                .accessibilityIdentifier(
-                    retained ? "native.investment.opening.save" : "native.investment.opening.review"
-                )
-                .padding().background(.background)
+                .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
+                .frame(maxWidth: .infinity, minHeight: 44)
             }
+            .buttonStyle(.borderedProminent)
+            .disabled(
+                busy || ledger.isSaving || ledger.isLoading || unsupported || (pending == nil && parsed == nil)
+            )
+            .accessibilityIdentifier(
+                retained ? "native.investment.opening.save" : "native.investment.opening.review"
+            )
         }
         private var completion: some View {
             Form {
