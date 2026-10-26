@@ -141,7 +141,7 @@ final class NativeEntryTests: XCTestCase {
         XCTAssertEqual(rows.count, 2)
     }
 
-    private func finishAmountInput(in app: XCUIApplication) async {
+    func finishAmountInput(in app: XCUIApplication) async {
         let inputDone = app.buttons["native.entry.inputDone"]
         XCTAssertTrue(inputDone.waitForExistence(timeout: shellTimeout))
         let ready = await waitForNativeAction(inputDone, in: app)
@@ -159,7 +159,7 @@ final class NativeEntryTests: XCTestCase {
         XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
     }
 
-    private func chooseAccount(_ app: XCUIApplication) {
+    func chooseAccount(_ app: XCUIApplication) {
         let account = app.shellElement("native.entry.account")
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
         account.tap()
@@ -309,14 +309,14 @@ final class NativeEntryTests: XCTestCase {
         app.buttons["shell.sheet.close"].tap()
     }
 
-    private func capture(_ app: XCUIApplication, name: String) {
+    func capture(_ app: XCUIApplication, name: String) {
         let image = XCTAttachment(screenshot: app.windows.firstMatch.screenshot())
         image.name = name
         image.lifetime = .keepAlways
         add(image)
     }
 
-    private func createFirstAccount(_ app: XCUIApplication) async {
+    func createFirstAccount(_ app: XCUIApplication) async {
         XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
         let currency = app.buttons["EUR"].firstMatch
         guard await prepareNativeSetupControl(currency, before: "native.setup.continue", in: app) else { return }
@@ -405,59 +405,6 @@ extension NativeEntryTests {
         XCTAssertTrue(retry.isHittable, "Recovery is usable immediately without scrolling.")
     }
 
-    func testKnownFailedPreparedSaveCanBeExplicitlyDiscardedAndStaysDiscarded() async {
-        let base = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(base + ["-native-test-review-save-failure"])
-        await createFirstAccount(app)
-        app.shellElement("shell.toolbar.add").tap()
-        app.buttons["native.entry.manual"].tap()
-        chooseAccount(app)
-        let amount = app.textFields["native.entry.amount"]
-        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
-        amount.tap(); amount.typeText("12.50")
-        await finishAmountInput(in: app)
-        let save = app.buttons["native.entry.save"]
-        let ready = await waitForNativeAction(save, in: app)
-        XCTAssertTrue(ready); guard ready else { return }
-        save.tap()
-        XCTAssertTrue(app.shellElement("native.entry.failure").waitForExistence(timeout: shellTimeout))
-        XCTAssertFalse(app.shellElement("native.entry.saved").exists)
-        app.buttons["native.entry.cancel"].tap()
-        let discard = app.buttons["Discard draft"]
-        XCTAssertTrue(discard.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(discard.isEnabled)
-        guard discard.isEnabled else { return }
-        discard.tap()
-        XCTAssertTrue(app.shellElement("native.entry.form").waitForNonExistence(timeout: shellTimeout))
-        XCTAssertTrue(app.shellElement("shell.toolbar.add").isHittable)
-        app.terminate(); app.launchArguments = base; app.launch()
-        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
-        app.shellElement("shell.toolbar.add").tap()
-        let drafts = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.draft."))
-        XCTAssertEqual(drafts.count, 0)
-        app.buttons["shell.sheet.close"].tap()
-        openShellSheet(from: "shell.toolbar.avatar", in: app)
-        let reviews = app.buttons["native.settings.reviews"]
-        for _ in 0..<5 where !reviews.isHittable { app.swipeUp() }
-        XCTAssertTrue(reviews.waitForExistence(timeout: shellTimeout)); reviews.tap()
-        XCTAssertTrue(app.staticTexts["No unfinished changes"].waitForExistence(timeout: shellTimeout))
-        app.navigationBars["Unfinished changes"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-            .press(
-                forDuration: 0.1,
-                thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9)))
-        XCTAssertTrue(app.shellElement("native.reviews").waitForNonExistence(timeout: shellTimeout))
-        let settingsClose = app.buttons["shell.sheet.close"]
-        let closeReady = await waitForNativeAction(settingsClose, in: app)
-        XCTAssertTrue(closeReady); guard closeReady else { return }; settingsClose.tap()
-        XCTAssertTrue(app.navigationBars["Settings"].waitForNonExistence(timeout: shellTimeout))
-        shellTabButton(.overview, in: app).tap()
-        let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
-            .firstMatch
-        revealNativeOverview(account, in: app)
-        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(account.label.contains("500.00"))
-        capture(app, name: "Confirmed prepared Entry discard preserves original cash")
-    }
 }
 
 extension NativeEntryTests {

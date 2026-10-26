@@ -22,7 +22,7 @@
                         .accessibilityIdentifier("native.entry.inputDone")
                 }
                 Button(action: save) {
-                    Text.shell(retrying ? "Retry original save" : "Save")
+                    Text.shell(retrying ? "Retry" : "Save")
                         .font(.headline.weight(.bold))
                         .foregroundStyle(ShellTint.ink(for: palette))
                         .frame(maxWidth: .infinity, minHeight: 44)
@@ -43,7 +43,7 @@
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("native.entry.inputDone")
                 Button(action: save) {
-                    Text.shell(retrying ? "Retry original save" : "Save")
+                    Text.shell(retrying ? "Retry" : "Save")
                         .fixedSize(horizontal: true, vertical: false)
                         .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
                 }

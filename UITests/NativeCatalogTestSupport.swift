@@ -88,6 +88,49 @@ extension XCTestCase {
         showCoreControl(done, in: app); done.tap()
     }
 
+    func assertEntryFailureFeedback(in app: XCUIApplication, retryLabel: String) async throws {
+        let element = app.shellElement("native.entry.failure")
+        let visible = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in
+                MainActor.assumeIsolated {
+                    guard element.exists else { return false }
+                    let frame = element.frame
+                    return !frame.isEmpty && self.entryFailureViewport(in: app).contains(frame)
+                }
+            }, object: nil)
+        let result = await XCTWaiter.fulfillment(of: [visible], timeout: shellTimeout)
+        captureCore(app, "Core control visibility: \(element.exists ? element.identifier : "absent")")
+        let frame = element.exists ? String(describing: element.frame) : "absent"
+        let facts = XCTAttachment(
+            string: "frame: \(frame); viewport: \(entryFailureViewport(in: app))\n" + app.debugDescription)
+        facts.name = "Core control visibility geometry and AX"; facts.lifetime = .keepAlways; add(facts)
+        guard element.exists else { XCTFail("The failure feedback must be available."); return }
+        let screenshot = element.screenshot()
+        let pixels = XCTAttachment(screenshot: screenshot)
+        pixels.name = "Native entry failure text pixels"; pixels.lifetime = .keepAlways; add(pixels)
+        let ratio = try NativeExactValuePixels.contrast(XCTUnwrap(screenshot.image.cgImage))
+        let reading = XCTAttachment(string: "Actual failure text contrast: \(ratio); floor: 4.5")
+        reading.name = "Native entry failure text contrast"; reading.lifetime = .keepAlways; add(reading)
+        XCTAssertGreaterThanOrEqual(ratio, 4.5, "Meaningful entry feedback must meet DESIGN.md.")
+        XCTAssertEqual(app.buttons["native.entry.save"].label, retryLabel)
+        XCTAssertEqual(result, .completed, "The complete control must be visible above native bars and actions.")
+    }
+
+    private func entryFailureViewport(in app: XCUIApplication) -> CGRect {
+        let form = app.collectionViews["native.entry.form"]
+        let bars = app.navigationBars.containing(.button, identifier: "native.entry.cancel")
+        let save = app.buttons["native.entry.save"]
+        guard form.exists, bars.count == 1, save.exists else { return .null }
+        let content = form.frame.intersection(app.windows.firstMatch.frame)
+        guard !content.isEmpty, !content.isNull else { return .null }
+        let top = max(content.minY, bars.firstMatch.frame.maxY)
+        var bottom = min(content.maxY, save.frame.minY)
+        let keyboard = app.keyboards.firstMatch
+        if keyboard.exists, content.intersects(keyboard.frame) { bottom = min(bottom, keyboard.frame.minY) }
+        guard bottom > top else { return .null }
+        return CGRect(x: content.minX, y: top, width: content.width, height: bottom - top)
+    }
+
     func showCoreControl(
         _ element: XCUIElement, in app: XCUIApplication, searchUpward: Bool = false, completeFrame: Bool = false
     ) {

@@ -77,6 +77,14 @@ A native template SHALL retain expense or income type, currency, optional accoun
 - **THEN** no draft is created from cached preferences
 - **AND** Retry retains the selected template and opens it after the current preferences are read
 
+### Requirement: Visible native entry save failure
+The shared manual/template entry form SHALL show save-problem feedback within its visible form viewport without a manual scroll. It SHALL retain raw input and the original reviewed operation. Retry, correction or discard SHALL respect that operation's acceptance status. A known rejected Save SHALL NOT report success or change accepted money.
+
+#### Scenario: Failed Save with catalog fields
+- **WHEN** a prepared entry has a known read-only save failure at a normal or accessibility text size
+- **THEN** its complete failure message is visible above the action controls
+- **AND** explicit discard removes that original draft and unfinished operation after restart while accepted cash remains unchanged
+
 ### Requirement: Native scoped Settings navigation
 Settings SHALL group working commands by current space, person in the space and person across spaces. Catalog, defaults, appearance, privacy, interface, notification and local-data pages SHALL open inside its own navigation stack. Back SHALL return to Settings. Hidden mode SHALL mask saved private catalog content.
 
