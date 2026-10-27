@@ -9,9 +9,11 @@ final class NativeSelectionTests: XCTestCase {
         let name = app.textFields["native.setup.account"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         name.tap(); name.typeText("Selection source")
-        app.textFields["native.setup.opening"].tap(); app.textFields["native.setup.opening"].typeText("500")
+        app.textFields["native.setup.opening"].tap()
+        guard waitForNativeKeyboard(in: app) else { return }
+        app.textFields["native.setup.opening"].typeText("500")
         let setup = app.buttons["native.setup.save"]
-        let setupReady = await waitForNativeAction(setup, in: app)
+        let setupReady = await waitForNativeAction(setup, in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(setupReady); setup.tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
         for amount in ["12.50", "20.00"] {

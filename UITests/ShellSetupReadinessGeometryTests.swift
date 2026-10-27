@@ -95,4 +95,23 @@ final class ShellSetupReadinessGeometryTests: XCTestCase {
                 keyboard, action: CGRect(x: 16, y: 483.5, width: 370, height: 46.5),
                 window: CGRect(x: 0, y: 0, width: 402, height: 0)))
     }
+
+    func testExplicitVisibleKeyboardRejectsEmptyRootWithoutChangingClearActionPolicy() {
+        let window = CGRect(x: 0, y: 0, width: 402, height: 874)
+        let action = CGRect(x: 16, y: 483.5, width: 370, height: 46.5)
+        for empty in [CGRect(x: 0, y: 874, width: 402, height: 0), CGRect(x: 40, y: 500, width: 300, height: 0)] {
+            XCTAssertTrue(ShellSetupReadiness.keyboardIsClear(empty, action: action, window: window))
+            XCTAssertFalse(
+                ShellSetupReadiness.keyboardIsClear(
+                    empty, action: action, window: window, requiresVisibleKeyboard: true))
+        }
+        XCTAssertTrue(
+            ShellSetupReadiness.keyboardIsClear(
+                CGRect(x: 0, y: 590, width: 402, height: 226), action: action, window: window,
+                requiresVisibleKeyboard: true))
+        XCTAssertFalse(
+            ShellSetupReadiness.keyboardIsClear(
+                CGRect(x: 0, y: 529.5, width: 402, height: 344.5), action: action, window: window,
+                requiresVisibleKeyboard: true))
+    }
 }

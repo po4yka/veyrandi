@@ -31,6 +31,7 @@ When a change adds a reusable native view for a mockup element, add a row in the
 | Rule conditions and actions | `NativeRuleEditor` | `Sources/VeyrandiUI/Catalog/NativeRuleEditor.swift` | Retains each condition and previews the exact command before Save. |
 | Rule suggestions in manual entry | `NativeEntryCatalogFields` | `Sources/VeyrandiUI/Entry/NativeEntryCatalogFields.swift` | Explicit rule or manual choice; accepted history stays unchanged. |
 | Tag choices in entry and rule forms | `NativeCatalogTagSelection` | `Sources/VeyrandiUI/Catalog/NativeCatalogTagSelection.swift` | Reuses scoped tag identities and retains selected archived values for correction. |
+| Goal target and cash assignment input completion | `NativeGoalInputActions` | `Sources/VeyrandiUI/Planning/NativeGoalInputActions.swift` | Shared native Done and Save actions; adaptive layout retains each editor's existing save authority. |
 | Hidden amounts (`••••`) | `amountsHidden` | `Sources/VeyrandiUI/Privacy/AmountsHidden.swift` | The environment value; spoken text is hidden too. |
 | App cover when the scene is not active | `PrivacyCover` | `Sources/VeyrandiUI/Privacy/PrivacyCover.swift` | App name only (DESIGN.md section 12). |
 | Root with no data | `RootEmptyState` | `Sources/VeyrandiUI/Destinations/RootEmptyState.swift` | |

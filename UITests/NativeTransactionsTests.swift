@@ -11,9 +11,10 @@ final class NativeTransactionsTests: XCTestCase {
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         name.tap(); name.typeText("Transactions source")
         app.textFields["native.setup.opening"].tap()
+        guard waitForNativeKeyboard(in: app) else { return }
         app.textFields["native.setup.opening"].typeText("500")
         let setupSave = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(setupSave, in: app)
+        let ready = await waitForNativeAction(setupSave, in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready)
         setupSave.tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))

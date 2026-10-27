@@ -212,10 +212,12 @@ targets:
         excludes: [.swiftlint.yml]
       # The shell helpers (launch, tab lookup, bounded waits) are shared with the UI tests.
       - path: UITests/ShellUITestSupport.swift
+      - path: UITests/NativeActionReadinessObservation.swift
       - path: UITests/ShellSetupReadiness.swift
       - path: UITests/ShellMenuClosureObservation.swift
       - path: Tests/VeyrandiShellTests/ShellTextReading.swift
       - path: Tests/VeyrandiShellTests/ShellMenuGeometry.swift
+      - path: Tests/VeyrandiShellTests/ShellFrameContainment.swift
     dependencies:
       - target: Veyrandi
     settings:

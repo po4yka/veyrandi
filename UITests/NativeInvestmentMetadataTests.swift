@@ -178,10 +178,10 @@ final class NativeInvestmentMetadataTests: XCTestCase {
         app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
         let account = app.textFields["native.setup.account"]
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout)); account.tap()
-        account.typeText("Investment cash")
-        app.textFields["native.setup.opening"].tap(); app.textFields["native.setup.opening"].typeText("500")
+        let opening = app.textFields["native.setup.opening"]; account.typeText("Investment cash"); opening.tap()
+        guard waitForNativeKeyboard(in: app) else { return }; opening.typeText("500")
         let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app)
+        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready); guard ready else { return }
         save.tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))

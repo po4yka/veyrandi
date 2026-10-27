@@ -77,7 +77,6 @@
                 }
             }
             .accessibilityIdentifier("native.overview.insight.editor")
-            .safeAreaInset(edge: .bottom, spacing: 0) { NativeOverviewInputDone(focus: $focused) }
             .navigationTitle(Text.shell("Work equivalent"))
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
@@ -87,13 +86,24 @@
                     } label: {
                         Text.shell("Cancel")
                     }
+                    .frame(minHeight: 44).contentShape(Rectangle())
                 }
-                ToolbarItem(placement: .confirmationAction) {
+                ToolbarItemGroup(placement: .confirmationAction) {
+                    if let identifier = focused {
+                        Button {
+                            focused = nil
+                        } label: {
+                            Text.shell("Done")
+                        }
+                        .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                        .accessibilityIdentifier(identifier + ".done")
+                    }
                     Button {
                         Task { await save() }
                     } label: {
                         Text.shell("Save")
                     }
+                    .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
                     .disabled(content?.isSaving != false)
                     .accessibilityIdentifier("native.overview.insight.save")
                 }
@@ -110,16 +120,17 @@
                     TextField(text: $currencyCode) { Text.shell("Price currency code") }
                         .textInputAutocapitalization(.characters).autocorrectionDisabled()
                     NativeOverviewPrivateField(
-                        title: "Purchase price", text: $cost, identifier: "native.overview.insight.cost", decimal: true,
-                        focus: $focused)
+                        title: "Purchase price", text: $cost, identifier: "native.overview.insight.cost",
+                        focus: $focused,
+                        decimal: true)
                     TextField(text: $payCurrencyCode) { Text.shell("Earnings currency code") }
                         .textInputAutocapitalization(.characters).autocorrectionDisabled()
                     NativeOverviewPrivateField(
-                        title: "Net earnings", text: $pay, identifier: "native.overview.insight.pay", decimal: true,
-                        focus: $focused)
+                        title: "Net earnings", text: $pay, identifier: "native.overview.insight.pay", focus: $focused,
+                        decimal: true)
                     NativeOverviewPrivateField(
                         title: "Paid hours", text: $hours, identifier: "native.overview.insight.paidHours",
-                        decimal: true, focus: $focused)
+                        focus: $focused, decimal: true)
                     DatePicker(selection: $start, displayedComponents: .date) { Text.shell("From date") }
                     DatePicker(selection: $end, displayedComponents: .date) { Text.shell("Through date") }
                 } footer: {

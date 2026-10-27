@@ -137,9 +137,10 @@ final class NativeAppearanceTests: XCTestCase {
         name.typeText("Appearance account")
         let amount = app.shellElement("native.setup.opening")
         amount.tap()
+        guard waitForNativeKeyboard(in: app) else { return }
         amount.typeText("0")
         let save = app.shellElement("native.setup.save")
-        let ready = await waitForNativeAction(save, in: app)
+        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready)
         save.tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))

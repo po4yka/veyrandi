@@ -89,7 +89,6 @@
                 }
             }
             .accessibilityIdentifier("native.overview.trip.editor")
-            .safeAreaInset(edge: .bottom, spacing: 0) { NativeOverviewInputDone(focus: $focused) }
             .navigationTitle(Text.shell(original == nil ? "New trip or event" : "Edit trip or event"))
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
@@ -99,13 +98,24 @@
                     } label: {
                         Text.shell("Cancel")
                     }
+                    .frame(minHeight: 44).contentShape(Rectangle())
                 }
-                ToolbarItem(placement: .confirmationAction) {
+                ToolbarItemGroup(placement: .confirmationAction) {
+                    if let identifier = focused {
+                        Button {
+                            focused = nil
+                        } label: {
+                            Text.shell("Done")
+                        }
+                        .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                        .accessibilityIdentifier(identifier + ".done")
+                    }
                     Button {
                         Task { await save() }
                     } label: {
                         Text.shell("Save")
                     }
+                    .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
                     .disabled(content?.isSaving != false)
                     .accessibilityIdentifier("native.overview.trip.save")
                 }
@@ -141,8 +151,8 @@
                         .textInputAutocapitalization(.characters).autocorrectionDisabled()
                     NativeOverviewPrivateField(
                         title: "Planned budget", text: $budget, identifier: "native.overview.trip.budget",
-                        decimal: true,
-                        focus: $focused
+                        focus: $focused,
+                        decimal: true
                     )
                 }
                 Section {

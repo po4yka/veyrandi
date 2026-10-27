@@ -12,9 +12,11 @@ final class NativeBudgetTests: XCTestCase {
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
         account.tap(); account.typeText("Budget source")
         let opening = app.textFields["native.setup.opening"]
-        opening.tap(); opening.typeText("500")
+        opening.tap()
+        guard waitForNativeKeyboard(in: app) else { return }
+        opening.typeText("500")
         let setupSave = app.buttons["native.setup.save"]
-        let setupReady = await waitForNativeAction(setupSave, in: app)
+        let setupReady = await waitForNativeAction(setupSave, in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(setupReady); setupSave.tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
         shellTabButton(.planning, in: app).tap()

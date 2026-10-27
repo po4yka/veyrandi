@@ -20,10 +20,10 @@ final class NativePlanningContrastTests: XCTestCase {
         create.tap()
         let name = app.textFields["native.goal.name"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
+        guard NativeGoalInputArrangement.prepareName(aligningName: false, in: app, test: self) else { return }
         name.tap()
         name.typeText("Contrast goal")
-        app.shellElement("native.goal.currency").tap()
-        app.buttons["EUR"].firstMatch.tap()
+        guard await NativeGoalInputReflow.selectEuros(name: "Contrast goal", in: app, test: self) else { return }
         let amount = app.textFields["native.goal.amount"]
         amount.tap()
         amount.typeText("300")
@@ -253,9 +253,10 @@ final class NativePlanningContrastTests: XCTestCase {
         name.typeText("Contrast backing")
         let opening = app.textFields["native.setup.opening"]
         opening.tap()
+        guard waitForNativeKeyboard(in: app) else { return app }
         opening.typeText("500")
         let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app)
+        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready)
         if ready { save.tap() }
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))

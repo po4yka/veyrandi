@@ -25,9 +25,11 @@ final class NativeCurrencyTests: XCTestCase {
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         name.tap(); name.typeText("Original euro account")
         let amount = app.textFields["native.setup.opening"]
-        amount.tap(); amount.typeText("100")
+        amount.tap()
+        guard waitForNativeKeyboard(in: app) else { return }
+        amount.typeText("100")
         let saveAccount = app.buttons["native.setup.save"]
-        let accountReady = await waitForNativeAction(saveAccount, in: app)
+        let accountReady = await waitForNativeAction(saveAccount, in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(accountReady)
         saveAccount.tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))

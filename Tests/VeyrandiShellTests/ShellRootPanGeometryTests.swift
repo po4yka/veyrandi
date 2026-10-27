@@ -86,4 +86,64 @@ struct ShellRootPanGeometryTests {
             }
         }
     }
+    @Test func capturedNative69BottomOverflowRemainsClipped() throws {
+        let correction = try #require(
+            ShellRootPanGeometry.verticalCorrection(
+                target: CGRect(x: 78, y: 255.66666666666663, width: 718, height: 93.33333333333331),
+                in: CGRect(x: 0, y: 212, width: 874, height: 126)))
+        #expect(correction.upward)
+        #expect(correction.overflow == 10.999999999999943)
+        let pixels = ShellTextReading.pixelFrame(
+            CGRect(x: 78, y: 255.66666666666663, width: 718, height: 93.33333333333331), scale: 3)
+        let viewportPixels = ShellTextReading.pixelFrame(CGRect(x: 0, y: 212, width: 874, height: 126), scale: 3)
+        #expect(pixels.maxY - viewportPixels.maxY == 33)
+    }
+
+    @Test(arguments: [CGFloat(2), CGFloat(3)])
+    func capturedPinnedMenuNoiseKeepsItsCompleteRaster(scale: CGFloat) {
+        let frame = CGRect(x: 78, y: 212, width: 718, height: 90.66666666666669)
+        let viewport = CGRect(x: 0, y: 212.00000000000009, width: 874, height: 125.99999999999991)
+        #expect(ShellFrameContainment.contains(frame, in: viewport))
+        #expect(ShellRootPanGeometry.contains(frame, in: viewport, scale: scale))
+    }
+
+    @Test(arguments: [
+        CGRect(x: 78, y: 77.75, width: 718, height: 64),
+        CGRect(x: 78, y: 300, width: 718, height: 38.25),
+    ])
+    func actualQuarterPointClippingIsRejected(frame: CGRect) {
+        #expect(!ShellRootPanGeometry.contains(frame, in: CGRect(x: 0, y: 78, width: 874, height: 260), scale: 3))
+    }
+
+    @Test func capturedElevenPointOverflowKeepsAllThirtyThreePixelsOutside() {
+        let frame = CGRect(x: 78, y: 255.66666666666663, width: 718, height: 93.33333333333331)
+        let viewport = CGRect(x: 0, y: 212, width: 874, height: 126)
+        #expect(ShellTextReading.pixelFrame(frame, scale: 3).maxY == 1047)
+        #expect(ShellTextReading.pixelFrame(viewport, scale: 3).maxY == 1014)
+        #expect(!ShellRootPanGeometry.contains(frame, in: viewport, scale: 3))
+    }
+
+    @Test func largerPointNoiseIsRejectedEvenWhenTheRasterFits() {
+        let frame = CGRect(x: 78, y: 77.999998, width: 718, height: 64)
+        let viewport = CGRect(x: 0, y: 78, width: 874, height: 260)
+        #expect(ShellTextReading.pixelFrame(viewport, scale: 3).contains(ShellTextReading.pixelFrame(frame, scale: 3)))
+        #expect(!ShellRootPanGeometry.contains(frame, in: viewport, scale: 3))
+    }
+
+    @Test func onePixelClippingIsRejectedWithinThePointAllowance() {
+        let viewport = CGRect(x: 0, y: 78.16666666666667, width: 874, height: 126)
+        let frame = CGRect(x: 78, y: 78.16666616666667, width: 718, height: 64)
+        #expect(ShellTextReading.pixelFrame(frame, scale: 3).minY == 234)
+        #expect(ShellTextReading.pixelFrame(viewport, scale: 3).minY == 235)
+        #expect(!ShellRootPanGeometry.contains(frame, in: viewport, scale: 3))
+    }
+
+    @Test(arguments: [CGFloat(0), -1, .nan, .infinity])
+    func invalidCaptureScaleFailsClosed(scale: CGFloat) {
+        #expect(
+            !ShellRootPanGeometry.contains(
+                CGRect(x: 78, y: 78, width: 718, height: 64),
+                in: CGRect(x: 0, y: 78, width: 874, height: 260), scale: scale))
+    }
+
 }

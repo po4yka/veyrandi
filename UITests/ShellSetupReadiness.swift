@@ -6,13 +6,15 @@ import XCTest
 final class ShellSetupReadiness {
     private let identifier: String
     private let requiresEnabled: Bool
+    private let requiresVisibleKeyboard: Bool
     private let started = ContinuousClock.now
     private var sampleCount = 0
     private var samples: [ShellSetupReadinessSample] = []
 
-    init(identifier: String, requiresEnabled: Bool) {
+    init(identifier: String, requiresEnabled: Bool, requiresVisibleKeyboard: Bool = false) {
         self.identifier = identifier
         self.requiresEnabled = requiresEnabled
+        self.requiresVisibleKeyboard = requiresVisibleKeyboard
     }
 
     private var elapsed: Double {
@@ -51,7 +53,9 @@ final class ShellSetupReadiness {
 
     func retain(result: XCTWaiter.Result, name: String, in test: XCTestCase) {
         let attachment = XCTAttachment(
-            string: "action: \(identifier); requires enabled: \(requiresEnabled); waiter: \(result.rawValue); "
+            string:
+                "action: \(identifier); requires enabled: \(requiresEnabled); "
+                + "requires visible keyboard: \(requiresVisibleKeyboard); waiter: \(result.rawValue); "
                 + "returned: \(elapsed); evaluations: \(sampleCount); retained last: \(samples.count)\n"
                 + samples.map(\.description).joined(separator: "\n"))
         attachment.name = name
@@ -75,13 +79,16 @@ final class ShellSetupReadiness {
         let keyboards = keyboardRoots(in: tree)
         sample.keyboardFrames = keyboards.map(\.frame)
         guard Self.valid(window.frame), Self.valid(action.frame), window.frame.contains(action.frame),
-            keyboards.count <= 1
+            keyboards.count <= 1, !requiresVisibleKeyboard || keyboards.count == 1
         else {
             return false
         }
         if let keyboard = keyboards.first {
             let frame = keyboard.frame
-            guard Self.keyboardIsClear(frame, action: action.frame, window: window.frame) else { return false }
+            guard
+                Self.keyboardIsClear(
+                    frame, action: action.frame, window: window.frame, requiresVisibleKeyboard: requiresVisibleKeyboard)
+            else { return false }
         }
         return true
     }
@@ -92,7 +99,9 @@ final class ShellSetupReadiness {
     }
 
     /// An empty native keyboard root cannot cover pixels, but must remain inside the closed window bounds.
-    static func keyboardIsClear(_ keyboard: CGRect, action: CGRect, window: CGRect) -> Bool {
+    static func keyboardIsClear(
+        _ keyboard: CGRect, action: CGRect, window: CGRect, requiresVisibleKeyboard: Bool = false
+    ) -> Bool {
         guard valid(window), valid(action), window.contains(action), !keyboard.isNull, !keyboard.isInfinite,
             keyboard.size.width >= 0, keyboard.size.height >= 0,
             [
@@ -101,6 +110,7 @@ final class ShellSetupReadiness {
             ].allSatisfy(\.isFinite)
         else { return false }
         if keyboard.size.width == 0 || keyboard.size.height == 0 {
+            guard !requiresVisibleKeyboard else { return false }
             return keyboard.origin.x >= window.minX && keyboard.maxX <= window.maxX
                 && keyboard.origin.y >= window.minY && keyboard.maxY <= window.maxY
         }
@@ -142,8 +152,11 @@ private struct ShellSetupReadinessSample {
 
 @MainActor
 extension XCTestCase {
-    func waitForNativeSetupAction(_ identifier: String, in app: XCUIApplication) async -> Bool {
-        let observation = ShellSetupReadiness(identifier: identifier, requiresEnabled: true)
+    func waitForNativeSetupAction(
+        _ identifier: String, in app: XCUIApplication, requiresVisibleKeyboard: Bool = false
+    ) async -> Bool {
+        let observation = ShellSetupReadiness(
+            identifier: identifier, requiresEnabled: true, requiresVisibleKeyboard: requiresVisibleKeyboard)
         let predicate = NSPredicate { _, _ in
             MainActor.assumeIsolated { observation.evaluate(in: app) }
         }

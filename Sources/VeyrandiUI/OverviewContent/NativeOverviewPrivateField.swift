@@ -6,8 +6,8 @@
         let title: LocalizedStringKey
         @Binding var text: String
         let identifier: String
+        let focus: FocusState<String?>.Binding
         var decimal = false
-        var focus: FocusState<String?>.Binding
         @Environment(\.amountsHidden) private var hidden
         @State private var projection = NativeRetainedNameInput()
         private var focused: Bool { focus.wrappedValue == identifier }
@@ -27,26 +27,10 @@
             .onSubmit { focus.wrappedValue = nil }
             .onChange(of: focused) { _, _ in projection.reset() }
             .onChange(of: hidden) { _, _ in
-                focus.wrappedValue = nil; projection.reset()
+                if focused { focus.wrappedValue = nil }
+                projection.reset()
             }
             .accessibilityIdentifier(identifier)
-        }
-    }
-
-    struct NativeOverviewInputDone: View {
-        var focus: FocusState<String?>.Binding
-        var body: some View {
-            if let identifier = focus.wrappedValue {
-                Button {
-                    focus.wrappedValue = nil
-                } label: {
-                    Text.shell("Done").frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .buttonStyle(.bordered)
-                .accessibilityIdentifier(identifier + ".done")
-                .padding(.horizontal)
-                .background(.background)
-            }
         }
     }
 #endif

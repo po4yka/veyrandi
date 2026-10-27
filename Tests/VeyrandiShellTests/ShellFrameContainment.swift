@@ -2,6 +2,17 @@ import CoreGraphics
 
 /// Test-only comparison of native frame coordinates. Gesture coordinates stay unchanged.
 enum ShellFrameContainment {
+    private static let maximumDifference: CGFloat = 0.000001
+
+    /// Compare all four raw components of the same observed native frame.
+    static func equivalentFrame(_ frame: CGRect, _ other: CGRect) -> Bool {
+        guard valid(frame), valid(other) else { return false }
+        return abs(frame.origin.x - other.origin.x) <= maximumDifference
+            && abs(frame.origin.y - other.origin.y) <= maximumDifference
+            && abs(frame.size.width - other.size.width) <= maximumDifference
+            && abs(frame.size.height - other.size.height) <= maximumDifference
+    }
+
     static func contains(_ frame: CGRect, in viewport: CGRect) -> Bool {
         guard let frame = comparisonFrame(frame, in: viewport) else { return false }
         return viewport.contains(frame)
@@ -22,11 +33,11 @@ enum ShellFrameContainment {
     }
 
     private static func sharedLowerEdge(_ edge: CGFloat, _ boundary: CGFloat) -> CGFloat {
-        edge < boundary && boundary - edge <= 0.000001 ? boundary : edge
+        edge < boundary && boundary - edge <= maximumDifference ? boundary : edge
     }
 
     private static func sharedUpperEdge(_ edge: CGFloat, _ boundary: CGFloat) -> CGFloat {
-        edge > boundary && edge - boundary <= 0.000001 ? boundary : edge
+        edge > boundary && edge - boundary <= maximumDifference ? boundary : edge
     }
 
     private static func valid(_ frame: CGRect) -> Bool {

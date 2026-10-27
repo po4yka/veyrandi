@@ -158,6 +158,7 @@ final class NativeLockTests: XCTestCase {
         name.typeText("Unsaved reserve")
         guard await prepareNativeSetupControl(amount, before: "native.setup.save", in: app) else { return }
         amount.tap()
+        guard waitForNativeKeyboard(in: app) else { return }
         amount.typeText("123.45")
         XCTAssertEqual(amount.value as? String, "123.45")
         XCUIDevice.shared.press(.home)
@@ -259,11 +260,12 @@ final class NativeLockTests: XCTestCase {
         let amount = app.shellElement("native.setup.opening")
         guard await prepareNativeSetupControl(amount, before: "native.setup.save", in: app) else { return }
         amount.tap()
+        guard waitForNativeKeyboard(in: app) else { return }
         amount.typeText("1000")
         XCTAssertEqual(amount.value as? String, "1000")
         let save = app.shellElement("native.setup.save")
         if !save.isHittable { app.swipeUp() }
-        let ready = await waitForNativeAction(save, in: app)
+        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready)
         save.tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))

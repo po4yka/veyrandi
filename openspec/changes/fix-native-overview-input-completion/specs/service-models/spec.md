@@ -1,0 +1,91 @@
+## ADDED Requirements
+
+### Requirement: Native Overview editor input completion preserves private Save authority
+
+The Trip and Work insight editors SHALL own their native field focus and compose one focused-only Done in the same native confirmation action group as their existing Save, without private field keyboard toolbar hosts. Done SHALL retain the active field identifier plus .done and clear focus without changing raw input, saving or granting access to hidden saved values. The complete Done Button SHALL keep a minimum44-point target with default native toolbar styling. The existing Save and Cancel commands, initialization, revision/conflict handling, financial calculations, links and explicit durable Save authority SHALL remain unchanged.
+
+#### Scenario: Complete the active private input
+
+- **WHEN** a person edits one of the six current Trip or Work insight private fields and chooses its native Done
+- **THEN** exactly the current field.done action clears focus and dismisses the keyboard without saving or changing raw input
+- **AND** the original field identity, full labels and native target geometry remain intact
+
+#### Scenario: Observe the complete native input group at ordinary and largest text
+
+- **WHEN** each original Trip or Work insight journey enters its original raw field values at ordinary or largest English text
+- **THEN** the fixture retains the original focused native window, full hierarchy and field/action geometry before the original single Done activation
+- **AND** one native window and bar own unique complete Done, Save and Cancel actions, each enabled, hittable and at least44x44, without overlaps
+- **AND** the complete active field is below that bar and above actual keyboard and input-assistant UI
+- **AND** Done removes the keyboard and its field-specific action while the same editor and exact raw input remain, without Save
+- **AND** both original complete financial, accepted-link, calculation and relaunch journeys remain required at each text size without a font cap or orientation claim
+
+#### Scenario: Shared input journeys wait for the existing adaptive root
+
+- **WHEN** an original ordinary or largest Trip or Work insight journey launches or relaunches its isolated example book
+- **THEN** its initial readiness check uses the same10-second existence bound and the actual native.accounts scroll owner
+- **AND** ordinary text requires the existing native.overview.mode segmented control
+- **AND** largest text requires one Other container with that identifier, both exact child buttons native.overview.mode.overTime and native.overview.mode.flow, and no segmented control with that identifier
+- **AND** these four readiness checks add no UI action, reveal, retry or timeout and preserve all original complete financial, privacy, target-pixel,44-point, Done and relaunch checks
+- **AND** the separate largest-text chart-mode test retains its original reveal, selection, target geometry and relaunch checks
+
+#### Scenario: Switching fields or hiding values revokes replacement visibility
+
+- **WHEN** focus moves away from a private input, submit or Done clears it, or hidden mode changes
+- **THEN** the same local retained-name projection is reset and focus alone cannot reveal a saved value
+- **AND** only a deliberate replacement in the current hidden field is exposed, with inactive hidden changes rejected
+
+#### Scenario: Hidden replacement can be canceled without changing accepted facts
+
+- **WHEN** the ordinary complete journey reopens the same accepted editor through public Hide amounts and editor routes
+- **THEN** each saved private field conceals its original value before focus and after focus alone
+- **AND** fresh deliberate replacement is exact only in that active field, and the same single native Done conceals it without closing or saving the editor
+- **AND** explicit Cancel and relaunch restore the canonical visible display state, with the public command labeled Hide amounts and no visibility-toggle activation
+- **AND** reopening preserves all accepted original Trip or Work insight inputs
+- **AND** native captures and strict action/field geometry remain required, without inferring largest hidden or protected-device behavior
+
+#### Scenario: Explicit Trip Save retains exact accepted facts
+
+- **WHEN** the original complete Trip journey saves edited budget350.25 and its accepted record link, then relaunches
+- **THEN** the same edited name, exact budget and link survive under the original revision and Save contract
+- **AND** Done cannot substitute for Save or acknowledge an unaccepted change
+
+#### Scenario: Explicit Work insight Save preserves its calculation
+
+- **WHEN** the original journey saves supplied cost900, net earnings3000 and paid hours120, then relaunches
+- **THEN** the exact supplied inputs and result36 remain under the existing durable Save boundary
+- **AND** original SDK runtime warnings and matching own-AUT Invalid-frame events remain qualification failures
+
+
+#### Scenario: Complete Cancel ink stays inside its native action target
+
+- **WHEN** an original ordinary or largest Trip or Work input observation verifies its current native Done/Save/Cancel group
+- **THEN** the unchanged original window, bar, full hierarchy and scalar geometry are retained, plus the exact unique native Cancel target screenshot before recognition
+- **AND** the existing unmodified NativeExactValuePixels helper must recognize the complete Cancel word once inside that target's original pixels, without hints, custom words, resized pixels or alternate crops
+- **AND** absent or incomplete target text fails even when the AX label,44-point frame, enabled/hittable state and nonoverlap checks pass
+- **AND** Cancel uses native intrinsic width with the existing minimum44-point height and rectangular content shape; actual observed action targets must still meet the original44-by44 floor
+- **AND** no font, explicit width, Spacer, Save/Done action, handler, privacy permission, financial assertion, gesture or deadline changes
+
+#### Scenario: Largest complete input journeys reach existing root commands
+
+- **WHEN** a complete largest Trip or Work input journey opens its existing Overview command before or after relaunch
+- **THEN** only that input-route discovery uses nativeHeaderViewport(.overview,in:) and binds the unique actual Overview ScrollView, navigation bar, native window and exact Button owner in one positive public AUT PID
+- **AND** the complete route uses at most16 total movements, with native fast coordinate discovery and no end hold only when the command is farther than one clear viewport, and the original measured slow positioning bounds when near
+- **AND** far discovery spans the current measured clear viewport from44 points inside its lower edge to44 points inside its upper edge for upward travel, and the reverse for downward travel; near discovery retains its original midpoint,0.35-height cap,44-point minimum and4-point positioning margin
+- **AND** every gesture remains in the known8-point root gutter within actual root/window/clear bounds and left of its owner, with requested and actual directional progress, remaining travel, baseline-bound target translation and stable PID/ownership retained
+- **AND** the native window frame, positive PID and exact route ownership remain fixed, while each observation validates the current native bar and recomputes the clear viewport with nativeHeaderViewport; a native title collapse does not require bar or viewport frame equality across observations
+- **AND** no progress, ambiguous ownership, invalid current bar/viewport or changed fixed window geometry or discovery geometry beyond its approved local bound fails without another action, sleep, larger movement count or deadline
+- **AND** Trip requires its complete original Trips and events header, while largest Work requires the complete existing Open the insight caption inside its unique original native.overview.insight.open Link, at least44x44, enabled/hittable and wholly inside the actual clear viewport/window in points and capture pixels
+- **AND** original full-window/AX/owner geometry and caption target pixels are retained before one accurate en-US OCR request with no expected-word input, language correction, scaling, retry or alternate crop; existing multiline reading must contain exactly the complete Open the insight phrase with original observation bounds inside its crop
+- **AND** unchanged ownership and geometry are rechecked before the single caption tap activates that same Link and the original detail/Edit/editor oracles continue
+- **AND** ordinary whole-header/card predicates, the global reveal helper, unrelated callers, the separate adaptive-mode test and every original complete financial/private-input/target-pixel/44-point/Done/relaunch/lifecycle check remain unchanged
+- **AND** native fast release supplies no guaranteed travel distance or acceptance credit; all four current-source complete journeys remain required and an unmet16-movement bound remains a failure
+
+#### Scenario: Approved local discovery geometry uses a baseline-bound physical limit
+
+- **WHEN** an approved complete largest Overview input journey measures root stability or predicts owner/caption translation before editor entry
+- **THEN** a private Overview-only comparison requires positive finite scale, finite raw origin/size components, strictly positive raw width/height, non-null/non-infinite rectangles, finite unrounded physical edge coordinates and at most1 physical pixel difference per corresponding edge
+- **AND** each record matches both the original baseline and the immediately preceding record; cumulative owner/caption prediction uses total displacement from the original caption, so permitted residuals cannot accumulate
+- **AND** positive PID, unique native route/window ownership, exact owner identifier/label, current viewport validation, actual directional progress and16 total movements remain required
+- **AND** shared ShellFrameContainment and its immediate-neighbor and physical-edge negative tests remain unchanged
+- **AND** all final exact owner/command geometry,44-point floors, whole-caption/OCR, native point/pixel containment and later editor/financial/privacy/relaunch gates remain unchanged
+- **AND** more than1 pixel, invalid scale/data, different ownership, excessive baseline drift or an actual final physical-edge violation fails; a positive review model is not native acceptance

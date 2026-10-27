@@ -1,0 +1,35 @@
+## Why
+
+The current Xcode27.1 Runtime9 producer passes the complete Trip and Work insight financial/relaunch journeys but reports Invalid frame dimension for both methods. Their six private input fields each own a keyboard toolbar host. Warning-free qualification remains RED; the exact invalid dimension and SDK cause are not established.
+
+## What Changes
+
+- Let each existing editor own one optional String FocusState and pass its native binding to its private fields using their unchanged identifiers.
+- Remove only the private field keyboard toolbar and compose one focused-only Done beside the existing Save in the parent's native confirmationAction group.
+- Preserve each field's local hidden-input projection and reset behavior, submit focus clearing, raw values and stable identity; preserve Save eligibility/action, Cancel, initialization, revision and financial authority.
+- Add native group/field geometry and post-Done authority observations to the same complete Trip/Work journeys, reuse them at largest English text, and check ordinary hidden replacement and Cancel through public routes.
+- Match the four initial/relaunch readiness checks in those shared journeys to the existing ordinary segmented control or largest-text Other container with both native choice buttons, without changing any route or observation.
+
+## Capabilities
+
+### New Capabilities
+
+None.
+
+### Modified Capabilities
+
+- `service-models`: native Overview Trip and Work insight input completion with unchanged private input and durable Save authority.
+
+## Impact
+
+Only NativeOverviewPrivateField.swift, NativeOverviewTripEditor.swift, NativeOverviewWorkInsightEditor.swift, the existing NativeOverviewTests.swift fixture and one native test support file for its adaptive readiness helper. The support file follows the existing Goal and Investment fixture pattern and adds only its generated test-source memberships. No new production source file, dependency, parser, persistence, compatibility path or unrelated form changes. Existing complete native Trip/Work methods, their largest variants and original runtime warnings are the public regression boundary.
+
+## Largest input-route discovery
+
+Correct only complete largest Trip/Work root discovery with the existing native viewport helper,16 measured native movements and the complete existing Work caption inside its Link. Keep ordinary/global route predicates and all editor/financial/privacy checks. Native qualification remains required; no production UI change or alternate command is added.
+
+Retain fixed window/root/PID/route identity while validating the current bar and recomputing its viewport across native title collapse. Only far discovery uses the full current clear span between44-point inner edges; all near positioning and original acceptance checks remain unchanged.
+
+## Approved local discovery measurement change after G20
+
+On 27 October 2026, the user approved allowing at most one physical pixel per corresponding root or predicted owner/caption edge only during pre-editor Overview discovery. Bind every observation to both the original baseline and the immediately preceding observation, with no accumulated allowance. This changes the measurement criterion; it does not establish an SDK defect or native acceptance. Keep fixed native window identity/geometry, exact PID/unique route binding, actual directional progress,16 movements and all direct44-point, whole-caption, OCR, containment and later editor/financial/privacy checks unchanged.

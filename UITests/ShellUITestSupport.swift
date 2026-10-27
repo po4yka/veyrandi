@@ -245,110 +245,35 @@ extension XCTestCase {
         return CGRect(x: content.minX, y: top, width: content.width, height: bottom - top)
     }
 
+    func waitForNativeKeyboard(in app: XCUIApplication) -> Bool {
+        let ready = app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout)
+        XCTAssertTrue(ready, "The native keyboard must exist before financial input.")
+        return ready
+    }
+
     /// Keyboard reflow must update the native action's activation frame before the one standard tap.
-    func waitForNativeAction(_ action: XCUIElement, in app: XCUIApplication) async -> Bool {
+    func waitForNativeAction(
+        _ action: XCUIElement, in app: XCUIApplication, requiresVisibleKeyboard: Bool = false
+    ) async -> Bool {
         let observation = NativeActionReadinessObservation()
         let predicate = NSPredicate { _, _ in
-            MainActor.assumeIsolated { observation.evaluate(action, in: app) }
+            MainActor.assumeIsolated {
+                observation.evaluate(action, in: app, requiresVisibleKeyboard: requiresVisibleKeyboard)
+            }
         }
         let expectation = XCTNSPredicateExpectation(predicate: predicate, object: nil)
         let result = await XCTWaiter.fulfillment(of: [expectation], timeout: shellTimeout)
         let returned = observation.elapsed
         let geometry = XCTAttachment(
-            string: "waiter: \(result) (rawValue: \(result.rawValue)); returned: \(returned); "
+            string:
+                "requires visible keyboard: \(requiresVisibleKeyboard); "
+                + "waiter: \(result) (rawValue: \(result.rawValue)); returned: \(returned); "
                 + "evaluations: \(observation.sampleCount); retained last: \(observation.samples.count)\n"
                 + observation.samples.map(\.description).joined(separator: "\n"))
         geometry.name = "Native action keyboard readiness"
         geometry.lifetime = .keepAlways
         add(geometry)
         return result == .completed
-    }
-}
-
-private struct NativeActionReadinessSample {
-    let ordinal: Int
-    let started: Double
-    var snapshotCompleted: Double?
-    var hittableCompleted: Double?
-    var windowFrameCompleted: Double?
-    var keyboardExistenceCompleted: Double?
-    var keyboardFrameCompleted: Double?
-    var completed = 0.0
-    var exists = false
-    var snapshotFailed = false
-    var enabled: Bool?
-    var hittable: Bool?
-    var frame: CGRect?
-    var windowFrame: CGRect?
-    var keyboardExists: Bool?
-    var keyboardFrame: CGRect?
-    var ready = false
-
-    var description: String {
-        "sample: \(ordinal); started: \(started); completed: \(completed); ready: \(ready); "
-            + "exists: \(exists); snapshotFailed: \(snapshotFailed); enabled: \(String(describing: enabled)); "
-            + "hittable: \(String(describing: hittable)); action: \(String(describing: frame)); "
-            + "keyboardExists: \(String(describing: keyboardExists)); keyboard: \(String(describing: keyboardFrame)); "
-            + "window: \(String(describing: windowFrame)); window query: \(String(describing: windowFrameCompleted)); "
-            + "query completions: snapshot=\(String(describing: snapshotCompleted)), "
-            + "hittable=\(String(describing: hittableCompleted)), "
-            + "keyboardExists=\(String(describing: keyboardExistenceCompleted)), "
-            + "keyboardFrame=\(String(describing: keyboardFrameCompleted))"
-    }
-}
-
-@MainActor
-private final class NativeActionReadinessObservation {
-    private let started = ContinuousClock.now
-    private(set) var sampleCount = 0
-    private(set) var samples: [NativeActionReadinessSample] = []
-
-    var elapsed: Double {
-        let parts = started.duration(to: .now).components
-        return Double(parts.seconds) + Double(parts.attoseconds) / 1e18
-    }
-
-    func evaluate(_ action: XCUIElement, in app: XCUIApplication) -> Bool {
-        sampleCount += 1
-        var sample = NativeActionReadinessSample(ordinal: sampleCount, started: elapsed)
-        defer {
-            sample.completed = elapsed
-            if samples.count == 16 { samples.removeFirst() }
-            samples.append(sample)
-        }
-        do {
-            let snapshot = try action.snapshot()
-            sample.snapshotCompleted = elapsed
-            sample.exists = true
-            sample.enabled = snapshot.isEnabled
-            let frame = snapshot.frame
-            sample.frame = frame
-            guard sample.enabled == true else { return false }
-            let window = app.windows.firstMatch.frame
-            sample.windowFrame = window
-            sample.windowFrameCompleted = elapsed
-            guard !frame.isNull, !frame.isInfinite, !frame.isEmpty,
-                [frame.minX, frame.minY, frame.maxX, frame.maxY].allSatisfy(\.isFinite), window.contains(frame)
-            else { return false }
-            let keyboard = app.keyboards.firstMatch
-            let keyboardExists = keyboard.exists
-            sample.keyboardExistenceCompleted = elapsed
-            sample.keyboardExists = keyboardExists
-            if keyboardExists {
-                let keyboardFrame = keyboard.frame
-                sample.keyboardFrameCompleted = elapsed
-                sample.keyboardFrame = keyboardFrame
-                guard frame.maxY <= keyboardFrame.minY else { return false }
-            }
-            sample.hittable = action.isHittable
-            sample.hittableCompleted = elapsed
-            sample.ready = sample.hittable == true
-            return sample.ready
-        } catch {
-            sample.snapshotCompleted = elapsed
-            sample.snapshotFailed = true
-            return false
-        }
     }
 }
 
@@ -521,10 +446,19 @@ extension XCTestCase {
     /// bounded wait, because the test stops at its first failure.
     func launchShell(_ arguments: [String]) -> XCUIApplication {
         continueAfterFailure = false
-        let app = XCUIApplication()
+        let bundleIdentifier = "dev.po4yka.veyrandi"
+        let app = XCUIApplication(bundleIdentifier: bundleIdentifier)
         app.launchArguments = arguments
         app.launch()
         addTeardownBlock { app.terminate() }
+        let header = String(app.debugDescription.prefix { $0 != "\n" })
+        guard header.hasPrefix("Attributes: Application,"), let marker = header.range(of: "pid: "),
+            let pid = Int32(header[marker.upperBound...].prefix(while: \.isNumber)), pid > 0
+        else {
+            XCTFail("The exact launched AUT must provide a positive public Application-header PID.")
+            return app
+        }
+        print("VEYRANDI_AUT_PID bundle=\(bundleIdentifier) pid=\(pid) origin=launchShell")
         return app
     }
 
@@ -549,11 +483,12 @@ extension XCTestCase {
         XCTAssertTrue(opening.waitForExistence(timeout: shellTimeout))
         guard await prepareNativeSetupControl(opening, before: "native.setup.save", in: app) else { return app }
         opening.tap()
+        guard waitForNativeKeyboard(in: app) else { return app }
         opening.typeText("0")
         XCTAssertEqual(opening.value as? String, "0")
 
         let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeSetupAction("native.setup.save", in: app)
+        let ready = await waitForNativeSetupAction("native.setup.save", in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready, "The native first-account save must be ready above the keyboard.")
         save.tap()
         XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
@@ -791,7 +726,7 @@ extension XCTestCase {
                     return false
                 }
                 let frame = candidate.frame
-                let matched = frame == owner.frame
+                let matched = ShellFrameContainment.equivalentFrame(frame, owner.frame)
                 evaluated.append((identifier, frame, matched))
                 return matched
             }

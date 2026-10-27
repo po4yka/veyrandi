@@ -2,6 +2,12 @@ import CoreGraphics
 
 /// Test-only whole-target geometry for one existing native root scroll movement.
 enum ShellRootPanGeometry {
+    static func contains(_ frame: CGRect, in viewport: CGRect, scale: CGFloat) -> Bool {
+        guard scale.isFinite, scale > 0, ShellFrameContainment.contains(frame, in: viewport) else { return false }
+        return ShellTextReading.pixelFrame(viewport, scale: scale).contains(
+            ShellTextReading.pixelFrame(frame, scale: scale))
+    }
+
     static func verticalCorrection(target: CGRect, in viewport: CGRect) -> (upward: Bool, overflow: CGFloat)? {
         guard let compared = ShellFrameContainment.comparisonFrame(target, in: viewport),
             compared.minX >= viewport.minX, compared.maxX <= viewport.maxX

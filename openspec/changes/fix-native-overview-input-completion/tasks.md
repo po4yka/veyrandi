@@ -1,0 +1,42 @@
+## 1. Bounded parent-owned completion
+
+- [x] 1.1 Retain the actual Runtime9 original Trip/Work body passes and per-method SDK warnings as warning-free RED, inspect the six private field call sites and privacy projection, and strictly validate this contract before behavior changes.
+- [x] 1.2 Move only these six fields to required parent focus bindings and native parent Done/Save groups; preserve every raw/privacy/Save/revision boundary and pass scoped format, lint and diff checks.
+
+## 2. Observed qualification
+
+- [ ] 2.1 Run both unchanged complete Trip/Work public methods with exact inventory, native/strict success, SDK warnings empty, no matching own-AUT events and all original final guards/signatures/cleanup. Both complete bodies passed in G2 with empty SDK warnings and complete recovered emitter evidence; the selected aggregate still has unrelated failures and strict1, so this full gate remains open.
+- [ ] 2.2 Inspect original ordinary/largest Done/Save/Cancel/field geometry and local hidden replacement/focus behavior without weakening complete labels,44-point floors or financial assertions. Retain the S9 ordinary36-point Save/Cancel RED and qualify the four whole-Button44-point frame corrections before closure.
+- [ ] 2.3 Complete current-source check and semantic analysis, including relevant retained-name projection regressions; record exact integration scope rather than borrowing historical GREEN.
+
+## 3. Complete native input observations
+
+- [x] 3.1 Extend and strictly validate the existing task2.2 contract before test-only edits; preserve all original public and financial behavior.
+- [x] 3.2 Reuse the current Done observation helper in the two complete journeys, add strict group/field geometry and post-Done raw/authority checks, and add two largest English variants with the same complete financial oracles.
+- [x] 3.3 Append ordinary hidden-focus/replacement/Done/Cancel/relaunch-visible and retained-input checks, assert the canonical Hide amounts command without tapping after relaunch, and pass scoped format, lint, specification and diff checks without production changes.
+- [ ] 3.4 Run all four complete native selectors and inspect original captures, warning and lifecycle results before closing task2.2; retain explicit largest-hidden and orientation gaps.
+
+
+## 4. Complete Cancel target pixels
+
+- [x] 4.1 Retain the green G12 native receipt and separate original Cancel ink/target defect; strictly validate the target-pixel contract before adding the existing-helper regression and removing only Cancel minWidth44, then pass scoped checks.
+- [ ] 4.2 Retain actual original-route native red/green for the new complete Cancel target oracle without relabeling the old Runtime9 result or changing financial, privacy, action or deadline checks.
+- [ ] 4.3 Qualify all four original ordinary/largest Trip/Work selectors with complete Cancel target pixels and native geometry, original exact financial/private-input/retained facts, warnings and lifecycle guards before visual acceptance.
+
+## 5. Adaptive root readiness
+
+- [x] 5.1 Retain the G17 early largest-text RED and official adaptive owner evidence; strictly validate the bounded contract, correct only the four shared initial/relaunch waits with one test-only helper and its generated memberships, and pass scoped format, lint, project, diff and inverse checks without changing original journey behavior.
+- [ ] 5.2 Run all four complete original ordinary/largest journeys on the corrected current source, with original financial/private-input/target-pixel/44-point/Done/relaunch and lifecycle checks; keep G17 early failures distinct from complete native acceptance.
+
+## 6. Largest existing root-command discovery
+
+- [x] 6.1 Retain the official G18 early root-route failures; strictly validate the bounded16-movement/complete-caption contract before scoped fixture edits, preserve normal/global/editor behavior with inverse checks and pass scoped format, lint, project, specification and diff checks. Full current-source native acceptance remains under task5.2.
+
+## 7. Native title collapse and measured far span
+
+- [x] 7.1 Retain the official G19 single-movement title-collapse RED; strictly validate fixed window/root identity with current bar/viewport validation and the far-only full measured span before scoped helper edits. Pass scoped format, lint, specification, diff and inverse checks without changing near/global/editor behavior. All current-source native qualification remains under task5.2.
+
+## 8. Approved local discovery geometry criterion
+
+- [x] 8.1 Obtain explicit approval of the baseline-bound one-physical-pixel discovery criterion and strictly validate the revised contract before applying its local helper change. Preserve the original G20 RED and unchanged shared/direct physical-edge gates.
+- [ ] 8.2 Apply the bounded local rule, verify observed positives and over-bound/invalid-scale/identity/baseline-drift/final-edge negatives, and complete all four original current-source native journeys with original warning, lifecycle and financial/privacy checks before acceptance.

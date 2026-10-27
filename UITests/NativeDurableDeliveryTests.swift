@@ -78,9 +78,11 @@ final class NativeDurableDeliveryTests: XCTestCase {
         let name = app.textFields["native.setup.account"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout)); name.tap(); name.typeText("Delivery cash")
         let amount = app.textFields["native.setup.opening"]
-        amount.tap(); amount.typeText("500")
+        amount.tap()
+        guard waitForNativeKeyboard(in: app) else { return }
+        amount.typeText("500")
         let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app)
+        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready); guard ready else { return }; save.tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
     }
