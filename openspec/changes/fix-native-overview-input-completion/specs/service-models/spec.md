@@ -69,7 +69,7 @@ The Trip and Work insight editors SHALL own their native field focus and compose
 
 - **WHEN** a complete largest Trip or Work input journey opens its existing Overview command before or after relaunch
 - **THEN** only that input-route discovery uses nativeHeaderViewport(.overview,in:) and binds the unique actual Overview ScrollView, navigation bar, native window and exact Button owner in one positive public AUT PID
-- **AND** the complete route uses at most16 total movements, with native fast coordinate discovery and no end hold only when the command is farther than one clear viewport, and the original measured slow positioning bounds when near
+- **AND** the complete route uses at most16 total movements, with native fast coordinate discovery and no end hold only when the absolute distance between the existing command midpoint and current clear-viewport midpoint exceeds that viewport height, and the original measured slow positioning bounds otherwise
 - **AND** far discovery spans the current measured clear viewport from44 points inside its lower edge to44 points inside its upper edge for upward travel, and the reverse for downward travel; near discovery retains its original midpoint,0.35-height cap,44-point minimum and4-point positioning margin
 - **AND** every gesture remains in the known8-point root gutter within actual root/window/clear bounds and left of its owner, with requested and actual directional progress, remaining travel, baseline-bound target translation and stable PID/ownership retained
 - **AND** the native window frame, positive PID and exact route ownership remain fixed, while each observation validates the current native bar and recomputes the clear viewport with nativeHeaderViewport; a native title collapse does not require bar or viewport frame equality across observations
@@ -89,3 +89,13 @@ The Trip and Work insight editors SHALL own their native field focus and compose
 - **AND** shared ShellFrameContainment and its immediate-neighbor and physical-edge negative tests remain unchanged
 - **AND** all final exact owner/command geometry,44-point floors, whole-caption/OCR, native point/pixel containment and later editor/financial/privacy/relaunch gates remain unchanged
 - **AND** more than1 pixel, invalid scale/data, different ownership, excessive baseline drift or an actual final physical-edge violation fails; a positive review model is not native acceptance
+
+#### Scenario: Choose discovery mode without spending an extra movement
+
+- **WHEN** an existing largest input-route command is not fully placed and the unchanged above/below guard permits a movement
+- **THEN** the far/near choice compares the absolute command-to-viewport midpoint distance with the current viewport height
+- **AND** above/below direction and overflow remain unchanged; near distance stays min(height*0.35,max(44,remaining+4)), with the existing midpoint finger start
+- **AND** far span,44-point inner edges,8-point gutter, velocities, holds and16-total bound remain unchanged
+- **AND** invalid geometry fails before a gesture, and native fast movement guarantees no travel distance
+- **AND** actual progress, original and previous geometry binding, complete final caption/OCR/physical containment and all financial/private-input/Done/Save/relaunch checks remain required
+- **AND** actual Swift regressions cover the observed A22 transition, exact midpoint boundary, unchanged distance limits and invalid data; passing those regressions alone grants no native journey acceptance

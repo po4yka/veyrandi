@@ -73,14 +73,14 @@ extension NativeOverviewTests {
             guard movement < 16, current.commandFrame.height <= current.viewport.height,
                 current.commandFrame.width <= current.viewport.width
             else { break }
-            let above = max(0, current.viewport.minY - current.commandFrame.minY)
-            let below = max(0, current.commandFrame.maxY - current.viewport.maxY)
-            guard above > 0 || below > 0 else { break }
-            let upward = below > 0
-            let remaining = upward ? below : above
-            let fast = remaining > current.viewport.height
-            let distance =
-                fast ? current.viewport.height - 88 : min(current.viewport.height * 0.35, max(44, remaining + 4))
+            guard
+                let gesture = OverviewInputDiscoveryGesture.plan(
+                    command: current.commandFrame, viewport: current.viewport)
+            else { break }
+            let upward = gesture.upward
+            let remaining = gesture.remaining
+            let fast = gesture.fast
+            let distance = gesture.fingerDistance
             let gutter = current.viewport.minX + 8
             let startY =
                 fast ? (upward ? current.viewport.maxY - 44 : current.viewport.minY + 44) : current.viewport.midY
@@ -99,7 +99,8 @@ extension NativeOverviewTests {
                 CGVector(dx: endPoint.x - current.windowFrame.minX, dy: endPoint.y - current.windowFrame.minY))
             positions.append(
                 "movement\(movement + 1) plan: native fast: \(fast); requested finger distance: \(distance); "
-                    + "remaining before: \(remaining); gutter start/end: \(startPoint)/\(endPoint)")
+                    + "remaining before: \(remaining); midpoint distance: \(gesture.midpointDistance); "
+                    + "gutter start/end: \(startPoint)/\(endPoint)")
             start.press(
                 forDuration: 0.1, thenDragTo: end, withVelocity: fast ? .fast : .slow,
                 thenHoldForDuration: fast ? 0 : 0.1)
@@ -351,5 +352,129 @@ extension NativeOverviewTests {
         XCTAssertTrue(OverviewInputDiscoveryGeometry.equivalent(previous, baseline, scale: 3))
         XCTAssertTrue(OverviewInputDiscoveryGeometry.equivalent(current, previous, scale: 3))
         XCTAssertFalse(OverviewInputDiscoveryGeometry.equivalent(current, baseline, scale: 3))
+    }
+}
+
+private enum OverviewInputDiscoveryGesture {
+    struct Plan {
+        let upward: Bool
+        let fast: Bool
+        let fingerDistance: CGFloat
+        let midpointDistance: CGFloat
+        let remaining: CGFloat
+    }
+
+    static func plan(command: CGRect, viewport: CGRect) -> Plan? {
+        guard
+            [command, viewport].allSatisfy({ frame in
+                frame.origin.x.isFinite && frame.origin.y.isFinite
+                    && frame.size.width.isFinite && frame.size.height.isFinite
+                    && frame.size.width > 0 && frame.size.height > 0
+                    && [frame.minX, frame.minY, frame.maxX, frame.maxY, frame.midY].allSatisfy(\.isFinite)
+            }), command.width <= viewport.width, command.height <= viewport.height
+        else { return nil }
+        let above = max(0, viewport.minY - command.minY)
+        let below = max(0, command.maxY - viewport.maxY)
+        guard above > 0 || below > 0 else { return nil }
+        let upward = below > 0
+        let remaining = upward ? below : above
+        let midpointDistance = abs(command.midY - viewport.midY)
+        guard midpointDistance.isFinite, remaining.isFinite else { return nil }
+        let fast = midpointDistance > viewport.height
+        let fingerDistance = fast ? viewport.height - 88 : min(viewport.height * 0.35, max(44, remaining + 4))
+        guard fingerDistance.isFinite, fingerDistance > 0 else { return nil }
+        return Plan(
+            upward: upward, fast: fast, fingerDistance: fingerDistance,
+            midpointDistance: midpointDistance, remaining: remaining)
+    }
+}
+
+@MainActor
+extension NativeOverviewTests {
+    func testOverviewDiscoveryGestureUsesObservedWorkMidpoint() throws {
+        let viewport = CGRect(x: 0, y: 116, width: 402, height: 675)
+        let command = CGRect(x: 56, y: 1130.6666666666679, width: 229, height: 125.33333333333394)
+        let plan = try XCTUnwrap(OverviewInputDiscoveryGesture.plan(command: command, viewport: viewport))
+        XCTAssertTrue(plan.fast)
+        XCTAssertTrue(plan.upward)
+        XCTAssertEqual(plan.midpointDistance, 739.8333333333348)
+        XCTAssertLessThan(plan.remaining, viewport.height)
+        XCTAssertGreaterThan(plan.midpointDistance, viewport.height)
+        XCTAssertEqual(plan.fingerDistance, 587)
+    }
+
+    func testOverviewDiscoveryGestureChangesOnlyBeyondOneViewportMidpointDistance() throws {
+        let viewport = CGRect(x: 0, y: 0, width: 402, height: 600)
+        let boundary = CGRect(x: 20, y: 850, width: 200, height: 100)
+        let near = try XCTUnwrap(OverviewInputDiscoveryGesture.plan(command: boundary, viewport: viewport))
+        XCTAssertEqual(near.midpointDistance, 600)
+        XCTAssertFalse(near.fast)
+        XCTAssertEqual(near.fingerDistance, 210)
+        let beyond = CGRect(x: 20, y: CGFloat(850).nextUp, width: 200, height: 100)
+        let far = try XCTUnwrap(OverviewInputDiscoveryGesture.plan(command: beyond, viewport: viewport))
+        XCTAssertGreaterThan(far.midpointDistance, 600)
+        XCTAssertTrue(far.fast)
+        XCTAssertEqual(far.fingerDistance, 512)
+    }
+
+    func testOverviewDiscoveryGestureKeepsNearLimitsAndFarSpan() throws {
+        let viewport = CGRect(x: 0, y: 0, width: 402, height: 600)
+        let cases: [(CGFloat, CGFloat, CGFloat)] = [(590, 20, 44), (600, 50, 54), (800, 100, 210)]
+        for (origin, height, expected) in cases {
+            let command = CGRect(x: 20, y: origin, width: 200, height: height)
+            let plan = try XCTUnwrap(OverviewInputDiscoveryGesture.plan(command: command, viewport: viewport))
+            XCTAssertFalse(plan.fast)
+            XCTAssertTrue(plan.upward)
+            XCTAssertEqual(plan.fingerDistance, expected)
+        }
+        let lowerViewport = CGRect(x: 0, y: 1000, width: 402, height: 600)
+        let justAbove = CGRect(x: 20, y: 950, width: 200, height: 100)
+        let nearDown = try XCTUnwrap(OverviewInputDiscoveryGesture.plan(command: justAbove, viewport: lowerViewport))
+        XCTAssertFalse(nearDown.fast)
+        XCTAssertFalse(nearDown.upward)
+        XCTAssertEqual(nearDown.remaining, 50)
+        XCTAssertEqual(nearDown.fingerDistance, 54)
+        let above = CGRect(x: 20, y: 0, width: 200, height: 100)
+        let down = try XCTUnwrap(OverviewInputDiscoveryGesture.plan(command: above, viewport: lowerViewport))
+        XCTAssertTrue(down.fast)
+        XCTAssertFalse(down.upward)
+        XCTAssertEqual(down.fingerDistance, 512)
+        let inside = CGRect(x: 20, y: 200, width: 200, height: 100)
+        XCTAssertNil(OverviewInputDiscoveryGesture.plan(command: inside, viewport: viewport))
+    }
+
+    func testOverviewDiscoveryGestureRejectsInvalidMeasurements() {
+        let viewport = CGRect(x: 0, y: 0, width: 402, height: 600)
+        let command = CGRect(x: 20, y: 1000, width: 200, height: 100)
+        let invalid: [CGRect] = [
+            .null, .infinite, .zero,
+            CGRect(x: CGFloat.nan, y: 0, width: 100, height: 100),
+            CGRect(x: 0, y: CGFloat.infinity, width: 100, height: 100),
+            CGRect(x: 220, y: 1000, width: -200, height: 100),
+            CGRect(x: 20, y: 1100, width: 200, height: -100),
+            CGRect(x: 402, y: 0, width: -402, height: 600),
+            CGRect(x: 0, y: 600, width: 402, height: -600),
+            CGRect(x: 0, y: 0, width: CGFloat.infinity, height: 100),
+            CGRect(x: 0, y: 0, width: 100, height: CGFloat.nan),
+            CGRect(x: 0, y: CGFloat.greatestFiniteMagnitude, width: 100, height: CGFloat.greatestFiniteMagnitude),
+        ]
+        for frame in invalid {
+            XCTAssertNil(OverviewInputDiscoveryGesture.plan(command: frame, viewport: viewport))
+            XCTAssertNil(OverviewInputDiscoveryGesture.plan(command: command, viewport: frame))
+        }
+        XCTAssertNil(
+            OverviewInputDiscoveryGesture.plan(
+                command: CGRect(x: 20, y: 1e308, width: 200, height: 100),
+                viewport: CGRect(x: 0, y: -1e308, width: 402, height: 600)))
+        XCTAssertNil(
+            OverviewInputDiscoveryGesture.plan(
+                command: CGRect(x: 20, y: 1000, width: 403, height: 100), viewport: viewport))
+        XCTAssertNil(
+            OverviewInputDiscoveryGesture.plan(
+                command: CGRect(x: 20, y: 1000, width: 200, height: 601), viewport: viewport))
+        XCTAssertNil(
+            OverviewInputDiscoveryGesture.plan(
+                command: CGRect(x: 20, y: 1000, width: 200, height: 40),
+                viewport: CGRect(x: 0, y: 0, width: 402, height: 80)))
     }
 }

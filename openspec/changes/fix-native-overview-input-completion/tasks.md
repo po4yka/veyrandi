@@ -40,3 +40,9 @@
 
 - [x] 8.1 Obtain explicit approval of the baseline-bound one-physical-pixel discovery criterion and strictly validate the revised contract before applying its local helper change. Preserve the original G20 RED and unchanged shared/direct physical-edge gates.
 - [ ] 8.2 Apply the bounded local rule, verify observed positives and over-bound/invalid-scale/identity/baseline-drift/final-edge negatives, and complete all four original current-source native journeys with original warning, lifecycle and financial/privacy checks before acceptance.
+
+## 9. Far-mode planning within the original movement budget
+
+- [x] 9.1 Retain the official A22 two-journey RED and four numeric passes, bind the complete Work trace and actual tab-bar overlap, and strictly validate this planning contract before source changes.
+- [x] 9.2 Change only far-mode classification to command/viewport midpoint distance, preserve the original direction and overflow-plus4 near formula, add actual Swift boundary regressions and pass scoped checks.
+- [ ] 9.3 Qualify the complete original current-source Trip/Work journeys with unchanged16-movement, caption/pixel, financial/privacy, warning and lifecycle gates; retain any later independent failure without closing this gate from arithmetic evidence.

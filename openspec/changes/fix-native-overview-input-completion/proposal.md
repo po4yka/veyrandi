@@ -33,3 +33,7 @@ Retain fixed window/root/PID/route identity while validating the current bar and
 ## Approved local discovery measurement change after G20
 
 On 27 October 2026, the user approved allowing at most one physical pixel per corresponding root or predicted owner/caption edge only during pre-editor Overview discovery. Bind every observation to both the original baseline and the immediately preceding observation, with no accumulated allowance. This changes the measurement criterion; it does not establish an SDK defect or native acceptance. Keep fixed native window identity/geometry, exact PID/unique route binding, actual directional progress,16 movements and all direct44-point, whole-caption, OCR, containment and later editor/financial/privacy checks unchanged.
+
+## Far-mode selection after A22
+
+Use the distance between the existing command midpoint and current clear-viewport midpoint to classify far discovery against one viewport height. Keep the original above/below direction and overflow measurements. Near placement still uses the original overflow-plus4 formula,0.35-height cap and44-point minimum; its finger starts at the viewport midpoint. Keep the far gesture span,16-movement bound and every final visibility, caption, financial, privacy and lifecycle check. This corrects gesture planning without adding a movement or admitting a clipped target.
