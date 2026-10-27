@@ -140,7 +140,15 @@ Goal fixtures SHALL compare exact purpose-bearing full-currency speech separatel
 - **WHEN** the original exact live identifier/frame filter rejects the observed closest popup collection
 - **THEN** diagnostics retain the original snapshot chain and scalar values read by that filter with unchanged getter order and short circuit
 - **AND** further AX and screen captures occur only after the original rejection decision
-- **AND** diagnostics do not qualify an ambiguous owner, change equality, add a tap or extend the original closure deadline
+- **AND** diagnostics do not qualify an ambiguous owner, add a tap or extend the original closure deadline
+
+#### Scenario: The same native popup frame differs only below the approved point tolerance
+
+- **WHEN** the observed closest collection and a live candidate have the same type and identifier but their frame components differ by no more than0.000001 points
+- **THEN** finite positive frame comparison accepts only differences within that maximum for each component
+- **AND** the original ancestry and exactly one matched candidate remain required
+- **AND** differences above that maximum, invalid geometry and ambiguous candidates fail
+- **AND** the original full outside target, single tap, selected-root checks and shared ten-second closure deadline remain unchanged
 
 #### Scenario: The exact app-switcher card is partially outside the screen
 
