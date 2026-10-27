@@ -70,13 +70,19 @@ extension XCTestCase {
         if inline.exists {
             let available = inline.waitForExistence(timeout: shellTimeout)
             XCTAssertTrue(available)
-            guard available, nativeInputSelectionPID(in: app) == pid, editorIsBound() else { return nil }
+            guard available, nativeInputSelectionPIDMatches(pid, in: app), editorIsBound() else { return nil }
             return inlineNativeInputSelectAll(in: app)
         }
-        guard revealNativeInputSelectionPage(in: app), nativeInputSelectionPID(in: app) == pid,
+        guard revealNativeInputSelectionPage(in: app), nativeInputSelectionPIDMatches(pid, in: app),
             editorIsBound()
         else { return nil }
         return expandedNativeInputSelectAll(in: app)
+    }
+
+    private func nativeInputSelectionPIDMatches(_ pid: Int32, in app: XCUIApplication) -> Bool {
+        let samePID = nativeInputSelectionPID(in: app) == pid
+        XCTAssertTrue(samePID, "Native text selection must not move to a different AUT process.")
+        return samePID
     }
 
     private func nativeInputSelectionPID(in app: XCUIApplication) -> Int32? {
