@@ -74,21 +74,21 @@ A runner-only diagnostic SHALL be off by default and run at most once per runner
 ### Requirement: Reviewed system decoration has exact canvas-specific profiles
 For the existing reviewed M5 portrait geometry, the original hidden-card canvas SHALL select a separate exact light or dark system-decoration fixture. The existing original-image sample at row4 and the horizontal center SHALL be opaque white or opaque black. Any other canvas SHALL fail. The selector SHALL reject dimensions other than614x820 before reading the sample. Other geometries SHALL retain their existing checks and SHALL NOT inherit this profile.
 
-The original light fixture SHALL remain unchanged. The dark fixture SHALL contain exactly the original60x25 region at x278..<338 and y791..<816 from the reviewed native dark cards, with unchanged RGBA8 pixels and sRGB metadata. All1500 region pixels, including their background, SHALL match the selected fixture exactly. No region exemption, tolerance, rescaling, search, fallback or change to original opacity, uniformity, name bounds, corner masks or normal OCR SHALL be introduced.
+The original light fixture and the earlier approved dark fixture SHALL remain unchanged. One additional observed dark-capture fixture SHALL be stored separately and SHALL contain exactly its native60x25 region at x278..<338 and y791..<816, with unchanged RGBA8 pixels and sRGB metadata. For the opaque-black canvas, the selector SHALL use the additional fixture only when all1500 original-region RGBA pixels match it exactly; otherwise the existing exact earlier-dark pixel comparison SHALL remain in force. Any region that matches neither dark reference SHALL fail. No per-channel tolerance, variant interpolation, shifted match or future-variant admission SHALL be introduced. The earlier approved dark fixture SHALL contain exactly the original60x25 region at x278..<338 and y791..<816 from the reviewed native dark cards, with unchanged RGBA8 pixels and sRGB metadata. All1500 region pixels, including their background, SHALL match the selected fixture exactly. No region exemption, tolerance, rescaling, search, admission of an unreviewed profile or change to original opacity, uniformity, name bounds, corner masks or normal OCR SHALL be introduced. Selection between the two separately reviewed exact dark references SHALL be permitted; this SHALL NOT permit any other profile.
 
 #### Scenario: Match a reviewed light or dark hidden card
 - **WHEN** a hidden card has the existing reviewed M5 geometry and its original canvas sample is opaque white or opaque black
-- **THEN** white selects the unchanged light fixture and black selects the separately reviewed dark fixture
+- **THEN** white selects the unchanged light fixture and black retains the separately reviewed earlier dark fixture, except for an exact all1500-pixel match to the separately reviewed additional dark capture
 - **AND** the original complete region and every other inspected original pixel retain their exact checks
 
 #### Scenario: Reject a changed or unsupported decoration profile
 - **WHEN** the region is changed, shifted or missing, a nearby or interior mark or transparency is introduced, or the selector receives an unsupported canvas or dimensions
-- **THEN** the pixel assertion or selector fails without a fallback
-- **AND** all eight original checker controls remain enforced with their original inputs and assertions, with two additional light/dark selection and rejection controls
+- **THEN** the pixel assertion or selector fails without admitting an unreviewed profile
+- **AND** all eight original checker controls remain enforced with their original inputs and assertions, with the two existing light/dark selection and rejection controls unchanged, plus two additional-capture controls for exact matching and rejection of a single RGB-channel change by1 on one opaque pixel, another single changed pixel, shift, missing decoration, nearby or interior marks and transparency
 
 #### Scenario: Qualify the complete native privacy journeys
 - **WHEN** the approved dark profile is implemented
-- **THEN** all three complete original Root, Settings and Add methods and all ten checker methods run with the original600-second per-case bounds
+- **THEN** all three complete original Root, Settings and Add methods and all twelve checker methods run with the original600-second per-case bounds and no reserved time
 - **AND** original cards, both inactive/resume cycles, draft facts, native and strict results, warnings, emitter coverage and owned cleanup are inspected before acceptance
 
 ### Requirement: Shared native setup validation waits for its numeric keyboard

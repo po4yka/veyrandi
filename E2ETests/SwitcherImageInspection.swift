@@ -96,7 +96,10 @@ struct SwitcherImageInspection {
         let sample = (4 * image.width + image.width / 2) * 4
         switch Array(pixels[sample..<(sample + 4)]) {
         case [255, 255, 255, 255]: return try reviewedDecoration()
-        case [0, 0, 0, 255]: return try reviewedDecoration(dark: true)
+        case [0, 0, 0, 255]:
+            let additional = try reviewedAdditionalDarkDecoration()
+            if try matchesDecoration(pixels, decoration: additional) { return additional }
+            return try reviewedDecoration(dark: true)
         default: throw NSError(domain: "VeyrandiE2ETests.Decoration", code: 2)
         }
     }
@@ -106,6 +109,27 @@ struct SwitcherImageInspection {
         let resource = dark ? "M5SwitcherIconCapDark" : "M5SwitcherIconCap"
         let url = try XCTUnwrap(bundle.url(forResource: resource, withExtension: "png"))
         return try XCTUnwrap(UIImage(contentsOfFile: url.path)?.cgImage)
+    }
+
+    static func reviewedAdditionalDarkDecoration() throws -> CGImage {
+        let bundle = Bundle(for: ShellPrivacyCoverTests.self)
+        let url = try XCTUnwrap(bundle.url(forResource: "M5SwitcherIconCapDarkAdditional", withExtension: "png"))
+        return try XCTUnwrap(UIImage(contentsOfFile: url.path)?.cgImage)
+    }
+
+    private static func matchesDecoration(_ pixels: [UInt8], decoration: CGImage) throws -> Bool {
+        guard decoration.width == 60 && decoration.height == 25 else {
+            throw NSError(domain: "VeyrandiE2ETests.Decoration", code: 1)
+        }
+        let expected = try rgba(in: decoration)
+        for row in 0..<25 {
+            let actualStart = ((791 + row) * 614 + 278) * 4
+            let expectedStart = row * 60 * 4
+            let actualRow = pixels[actualStart..<(actualStart + 240)]
+            let expectedRow = expected[expectedStart..<(expectedStart + 240)]
+            if !actualRow.elementsEqual(expectedRow) { return false }
+        }
+        return true
     }
 
     fileprivate static func rgba(in image: CGImage) throws -> [UInt8] {
@@ -399,13 +423,59 @@ final class SwitcherImageInspectionTests: XCTestCase {
         XCTAssertThrowsError(try SwitcherImageInspection.reviewedDecoration(in: fixture(width: 1, height: 1)))
     }
 
+    func testAdditionalDarkSystemDecorationMatchesExactly() throws {
+        let image = try decoratedFixture(dark: true, additionalDark: true)
+        let original = try SwitcherImageInspection.pixelResult(
+            in: image, excluding: .zero, decoration: SwitcherImageInspection.reviewedDecoration(dark: true))
+        XCTAssertEqual(original.deviations, 26, "The earlier dark reference must remain unchanged.")
+        let selected = try SwitcherImageInspection.reviewedDecoration(in: image)
+        XCTAssertEqual(
+            try SwitcherImageInspection.rgba(in: selected),
+            try SwitcherImageInspection.rgba(in: SwitcherImageInspection.reviewedAdditionalDarkDecoration()))
+        let result = try SwitcherImageInspection.pixelResult(in: image, excluding: .zero, decoration: selected)
+        XCTAssertEqual(result.backgroundAlpha, 255)
+        XCTAssertEqual(result.deviations, 0)
+    }
+
+    func testAdditionalDarkDecorationChangesRemainRejected() throws {
+        let original = try SwitcherImageInspection.rgba(
+            in: SwitcherImageInspection.reviewedAdditionalDarkDecoration())
+        XCTAssertEqual(Array(original[0..<4]), [0, 0, 0, 255])
+        let oneChannel = try decoratedFixture(
+            marker: CGRect(x: 278, y: 791, width: 1, height: 1), dark: true, additionalDark: true,
+            markerRGB: (1, 0, 0))
+        let changedPixels = try SwitcherImageInspection.rgba(in: oneChannel)
+        let changedIndex = (791 * 614 + 278) * 4
+        XCTAssertEqual(Array(changedPixels[changedIndex..<(changedIndex + 4)]), [1, 0, 0, 255])
+        let images = [
+            oneChannel,
+            try decoratedFixture(shift: 1, dark: true, additionalDark: true),
+            try fixture(width: 614, height: 820, backgroundGray: 0),
+            try decoratedFixture(
+                marker: CGRect(x: 300, y: 805, width: 1, height: 1), dark: true, additionalDark: true),
+            try decoratedFixture(
+                marker: CGRect(x: 260, y: 805, width: 1, height: 1), dark: true, additionalDark: true),
+            try decoratedFixture(
+                marker: CGRect(x: 100, y: 400, width: 1, height: 1), dark: true, additionalDark: true),
+            try decoratedFixture(
+                marker: CGRect(x: 300, y: 805, width: 1, height: 1), transparent: true,
+                dark: true, additionalDark: true),
+        ]
+        for image in images {
+            let selected = try SwitcherImageInspection.reviewedDecoration(in: image)
+            let result = try SwitcherImageInspection.pixelResult(in: image, excluding: .zero, decoration: selected)
+            XCTAssertGreaterThan(result.deviations, 0)
+        }
+    }
+
     private func inspectDecoration(_ image: CGImage) throws -> SwitcherImageInspection.PixelResult {
         try SwitcherImageInspection.pixelResult(
             in: image, excluding: .zero, decoration: SwitcherImageInspection.reviewedDecoration())
     }
 
     private func decoratedFixture(
-        shift: Int = 0, marker: CGRect? = nil, transparent: Bool = false, dark: Bool = false
+        shift: Int = 0, marker: CGRect? = nil, transparent: Bool = false, dark: Bool = false,
+        additionalDark: Bool = false, markerRGB: (UInt8, UInt8, UInt8)? = nil
     ) throws -> CGImage {
         let space = try XCTUnwrap(CGColorSpace(name: CGColorSpace.sRGB))
         var pixels = [UInt8](repeating: 255, count: 614 * 820 * 4)
@@ -414,7 +484,11 @@ final class SwitcherImageInspectionTests: XCTestCase {
                 pixels.replaceSubrange(index..<(index + 4), with: [0, 0, 0, 255])
             }
         }
-        let decoration = try SwitcherImageInspection.rgba(in: SwitcherImageInspection.reviewedDecoration(dark: dark))
+        let resource =
+            try additionalDark
+            ? SwitcherImageInspection.reviewedAdditionalDarkDecoration()
+            : SwitcherImageInspection.reviewedDecoration(dark: dark)
+        let decoration = try SwitcherImageInspection.rgba(in: resource)
         // Both buffers use top-row coordinates, matching the reviewed PNG and the pixel checker.
         for row in 0..<25 {
             let destination = ((791 + row) * 614 + 278 + shift) * 4
@@ -423,10 +497,12 @@ final class SwitcherImageInspectionTests: XCTestCase {
         }
         if let marker {
             let gray: UInt8 = dark && !transparent ? 255 : 0
+            let color = markerRGB ?? (gray, gray, gray)
             for row in Int(marker.minY)..<Int(marker.maxY) {
                 for column in Int(marker.minX)..<Int(marker.maxX) {
                     let index = (row * 614 + column) * 4
-                    pixels.replaceSubrange(index..<(index + 4), with: [gray, gray, gray, transparent ? 0 : 255])
+                    pixels.replaceSubrange(
+                        index..<(index + 4), with: [color.0, color.1, color.2, transparent ? 0 : 255])
                 }
             }
         }

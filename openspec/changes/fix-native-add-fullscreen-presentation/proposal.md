@@ -32,3 +32,7 @@ The existing `app-shell` capability is defined in the active `add-app-navigation
 ## First-account fixture readiness
 
 Use one XCTestCase waitForNativeKeyboard(in:) guard for all native first-account opening-input fixtures, after each original opening-field tap and before its one original numeric input. A bounded exact-ID inventory identifies61 input sites in53 test files, including the shared accepted-shell helper. This keeps Add/Settings/privacy validation on the same native first-account route. Production behavior and generic action readiness are unchanged.
+
+## Additional exact dark capture
+
+Apply the separately approved60x25 dark capture as a second finite exact reference, selected only by all1500 original-region RGBA pixels. Preserve both earlier assets, every original pixel threshold and all ten existing checker controls. Add two exact/rejection controls and require all15 complete native methods before acceptance. No production privacy or permission change is part of this correction.

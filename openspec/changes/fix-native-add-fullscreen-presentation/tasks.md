@@ -44,3 +44,9 @@
 - [x] Apply the same required visible-keyboard context to all60 saved first-account routes; retain the unsaved Lock route and every original event, raw value, assertion and time bound.
 
 - [x] Include the existing test-only frame policy source in both UI and E2E targets and pass normal project regeneration and comparison without changing previous source or resource memberships.
+
+## 7. Approved additional exact dark capture
+
+- [x] 7.1 Retain the original official G17 three-route26-pixel RED, verify the approved asset/RGBA hashes and strictly validate the finite exact-reference contract before checker/asset changes.
+- [x] 7.2 Apply the exact reviewed checker and unmodified asset, regenerate only its resource references, preserve both old assets and all ten old controls, and pass scoped format, lint, project, strict specification, diff and inverse checks.
+- [ ] 7.3 Qualify all15 complete native methods at the same current source with the original600-second case bounds and no reserve; inspect original captures, both privacy cycles, draft facts, warnings/emitter and source/product/lifecycle guards before acceptance.
