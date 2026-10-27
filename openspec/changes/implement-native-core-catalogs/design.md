@@ -66,3 +66,5 @@ Native84 reaches the record and Back, then exposes the expanded banner's long sc
 The Analytics list needs its own stable native identity. Its Difference card is lazy content, so it cannot identify the scroll container at AX5 landscape. Keep the original accepted-card assertion: reveal that card through the identified list before checking it, and use the list identity for header viewport geometry. Other bounded controls retain whole-frame checks.
 
 After revealing a lazy report, materialize the space header before its exact-one count. The count, selected-root, complete header, banner and menu checks remain unchanged.
+
+The owner approved a 0.000001-point allowance on 2026-10-27, with mandatory complete raster containment. Apply it only to the root-control visibility predicate. Retain the shared immediate-neighbor policy for other callers, raw gesture coordinates, the eight-movement bound, vertical AX5 layout, and the real 0.25-point and 11-point/33-pixel clipping failures.

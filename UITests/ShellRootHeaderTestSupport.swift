@@ -164,7 +164,8 @@ extension XCTestCase {
             [frame.minX, frame.minY, frame.maxX, frame.maxY].allSatisfy(\.isFinite)
         else { return false }
         let pixels = ShellTextReading.pixelFrame(frame, scale: scale)
-        return ShellFrameContainment.contains(frame, in: viewport) && ShellFrameContainment.contains(frame, in: window)
+        return ShellRootPanGeometry.contains(frame, in: viewport, scale: scale)
+            && ShellRootPanGeometry.contains(frame, in: window, scale: scale)
             && viewportPixels.contains(pixels) && windowPixels.contains(pixels) && header.isHittable
     }
 
