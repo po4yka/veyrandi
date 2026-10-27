@@ -58,3 +58,9 @@
 - [x] 11.1 Bind the A23 original paged-menu AX and movie, review the existing Investment traversal, and strictly validate the bounded shared-menu contract before source changes.
 - [x] 11.2 Share only the existing strict native menu traversal, retain Investment's caller binding, add Overview's caller binding and pass scoped checks without changing values or later assertions.
 - [ ] 11.3 Complete current-source Overview and affected Investment native journeys with the unchanged original warning, lifecycle, financial and privacy gates.
+
+## 12. Existing padded Work caption accessibility grouping
+
+- [x] 12.1 Bind A23's complete visible caption and exact OCR bounds failure, review native combine semantics and strictly validate the unchanged measurement contract before source changes.
+- [x] 12.2 Apply only accessibility grouping to the existing padded caption and pass scoped checks without changing layout, action, label or test assertions.
+- [ ] 12.3 Observe the original exact StaticText type, padded target and complete current-source native journeys with original OCR, financial/privacy, warning and lifecycle gates.

@@ -45,3 +45,7 @@ Replace the shared Overview replacement helper's long press with one native doub
 ## Observed native edit-menu paging after A23
 
 Reuse the existing strict Investment menu traversal for Overview replacement. The original A23 Trip capture proves that double tap selects the saved word and opens Cut, Copy and one Next Page action. Bind the same editor, field, raw value and positive AUT PID before and after that single page action; require the original Select All action before typing. Share only the existing native menu checks in NativeInputCompletionAssertions.swift. Keep Investment's own Form binding and all original exact values, deadlines, Done/Save and relaunch checks.
+
+## Existing Work caption accessibility grouping after A23
+
+Group the existing padded Open the insight caption as one accessibility element, without changing its visible layout or action. Keep the exact StaticText lookup, original target capture, accurate hint-free OCR, complete phrase, unit-box bounds,44-point and physical containment checks. Apple's combine behavior does not guarantee a new element or padded frame for one child; the original native journey must prove the actual effect. No crop, tolerance, fallback or expected-word input is added.

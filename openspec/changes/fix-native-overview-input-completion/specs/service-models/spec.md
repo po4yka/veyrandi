@@ -117,3 +117,11 @@ The Trip and Work insight editors SHALL own their native field focus and compose
 - **AND** both routes retain the same positive AUT PID and caller-owned editor/field/original frame/raw binding, checked before and after paging
 - **AND** Investment keeps its original Form binding; Overview uses its existing editor and field without a value or field-ID exception
 - **AND** no second page, retry, alternate selection, keyboard deletion, timeout increase or assertion removal is permitted; all original raw, financial, privacy, Done/Save and relaunch checks remain required
+
+#### Scenario: The existing padded Work caption is one accessibility element
+
+- **WHEN** the existing Open the insight caption is exposed inside its original native Link
+- **THEN** accessibility grouping is applied after its existing padding and Capsule background without adding an action, label, layout or style
+- **AND** the original unique StaticText query must still resolve the complete caption in the same owner; its actual native type and frame require observation
+- **AND** original target pixels, complete hint-free OCR phrase, unit-box observation containment,44-point/native physical bounds and16-movement discovery remain required
+- **AND** missing identity or type, inadequate frame, changed ownership or out-of-box OCR fails without another query, alternate crop, scaling, tolerance or retry
