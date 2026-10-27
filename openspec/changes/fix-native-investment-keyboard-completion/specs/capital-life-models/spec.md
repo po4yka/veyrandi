@@ -135,7 +135,7 @@ New investment holding and investment-opening correction SHALL expose one native
 - **AND** missing Original with realized Corrected anchors moves down; the opposite order moves up; a realized target uses only its actual complete-frame relation to the clear viewport
 - **AND** absent ordered targets use the existing slow native owner pan between the two44-point internal edges of the actual clear viewport; realized targets retain their current center calculation and half-viewport travel limit
 - **AND** both direct Review and holding-detail readout callers use this measured movement policy; no whole-owner swipe, extra movement or guaranteed displacement is added
-- **AND** at most the original four native Form gestures are allowed, with no arbitrary fallback direction, extra route, tap, focus change, dismissal, retry, tolerance or timeout increase
+- **AND** at most the original four native Form gestures are allowed, with no arbitrary fallback direction, extra route, tap, focus change, dismissal, retry or timeout increase; only the separately approved normalized Form comparison has a local physical-edge limit
 - **AND** missing or conflicting owners, anchors, frame direction or Review state fail closed with original facts, full AX and full-window pixels
 - **AND** the existing ten-second existence and exact expected-value assertions, one actual Review/Save and all financial, retention, cash and relaunch checks remain unchanged
 - **AND** the retained generic Review List and unrelated callers keep their existing behavior; the shared holding-detail movement change requires its complete original journey to pass again
@@ -155,3 +155,15 @@ New investment holding and investment-opening correction SHALL expose one native
 - **THEN** the existing pinned failure message and known-failure Review again action remain visible above Save, while an unknown outcome retains Check save status and no Review again
 - **AND** both regular and compact primary controls use the committed Save title with the same identifier, action and eligibility
 - **AND** the existing keyboard completion, measured arrangement, exact original/corrected facts, retained review and financial recovery assertions remain required
+
+#### Scenario: Direct Review Form discovery uses a baseline-bound physical limit
+
+- **WHEN** the approved direct opening Review fixture compares normalized Form stability before reading an original or corrected fact
+- **THEN** only positionOpeningReviewFact compares corresponding unrounded Form edges with at most one physical pixel difference at the actual native capture scale
+- **AND** a private Investment-only comparison rejects nonfinite raw origins or sizes, nonpositive sizes or scale, nonfinite scale or physical coordinates, and any edge difference greater than one pixel
+- **AND** every Form record matches both the original baseline and previous accepted record, so permitted residuals cannot accumulate
+- **AND** the native window, navigation bar and Save keep the unchanged shared comparison and current window containment; exact unique owners, unchanged positive PID, no keyboard, Save eligibility and current clear-viewport validation remain required
+- **AND** fact geometry and final visibility retain their existing native containment, unique global/scoped identities and exact value gates, with no local pixel allowance
+- **AND** absent/realized gesture geometry, native settings, four-total cap, ten-second value gate and every original action-pixel, financial, retention, cash, rotation, warning and relaunch assertion remain unchanged
+- **AND** the shared helper, current holding readout, retained generic Review, unrelated callers and production forms remain unchanged
+- **AND** actual Swift regressions cover the observed Form, one-pixel and over-bound edges, invalid or negative raw measurements, overflow and excessive baseline drift; arithmetic-model results do not qualify Swift/CoreGraphics or native acceptance

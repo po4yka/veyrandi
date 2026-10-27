@@ -509,7 +509,9 @@ extension NativeInvestmentOpeningTests {
         let windows = app.windows.containing(.collectionView, identifier: "native.investment.opening.form")
             .containing(.navigationBar, identifier: "Edit investment opening")
             .containing(.button, identifier: "native.investment.opening.save")
-        var observations: [String] = []
+        let scale = XCUIScreen.main.screenshot().image.scale
+        var observations = ["Original native capture scale: \(scale)"]
+        var previousForm: CGRect?
         var baseline: [CGRect] = []
         var originalPID: Int32?
         var visible = false
@@ -544,9 +546,16 @@ extension NativeInvestmentOpeningTests {
                 normalized.allSatisfy({ hosts in
                     hosts.count == frames.count - 1 && hosts.allSatisfy({ frames[0].contains($0) })
                 }),
-                zip(normalized[0], normalized[1]).allSatisfy({ ShellFrameContainment.equivalentFrame($0, $1) }),
+                InvestmentOpeningDiscoveryGeometry.equivalent(normalized[1][0], normalized[0][0], scale: scale),
+                previousForm.map({
+                    InvestmentOpeningDiscoveryGeometry.equivalent(normalized[1][0], $0, scale: scale)
+                }) ?? true,
+                zip(normalized[0].dropFirst(), normalized[1].dropFirst()).allSatisfy({
+                    ShellFrameContainment.equivalentFrame($0, $1)
+                }),
                 let facts = openingReviewFactFrames(order, form: forms.firstMatch, in: app, log: &observations)
             else { break }
+            previousForm = normalized[1][0]
             let direction = openingReviewFactDirection(index, facts: facts, viewport: body.frame)
             observations.append("target frame: \(String(describing: facts[index])); direction: \(direction)")
             if direction.visible { visible = true; break }
@@ -629,5 +638,85 @@ extension NativeInvestmentOpeningTests {
                 ShellFrameContainment.contains(frame, in: viewport) ? index < target : nil
             })
         return (directions.count == 1 ? directions.first : nil, false)
+    }
+}
+
+private enum InvestmentOpeningDiscoveryGeometry {
+    static func equivalent(_ frame: CGRect, _ original: CGRect, scale: CGFloat) -> Bool {
+        guard scale.isFinite, scale > 0,
+            [frame, original].allSatisfy({ frame in
+                !frame.isNull && !frame.isInfinite
+                    && frame.origin.x.isFinite && frame.origin.y.isFinite
+                    && frame.size.width.isFinite && frame.size.height.isFinite
+                    && frame.size.width > 0 && frame.size.height > 0
+            })
+        else { return false }
+        let edges = [frame.minX, frame.minY, frame.maxX, frame.maxY]
+        let originalEdges = [original.minX, original.minY, original.maxX, original.maxY]
+        return zip(edges, originalEdges).allSatisfy { edge, originalEdge in
+            let measured = edge * scale, reference = originalEdge * scale
+            return measured.isFinite && reference.isFinite && abs(measured - reference) <= 1
+        }
+    }
+}
+
+@MainActor
+extension NativeInvestmentOpeningTests {
+    func testOpeningDiscoveryGeometryAcceptsObservedG20Form() {
+        let baseline = CGRect(x: 0, y: 62, width: 402, height: 812)
+        let observed = CGRect(x: 0, y: 62, width: 402, height: 811.9999999999997)
+        XCTAssertTrue(InvestmentOpeningDiscoveryGeometry.equivalent(observed, baseline, scale: 3))
+        XCTAssertTrue(InvestmentOpeningDiscoveryGeometry.equivalent(baseline, observed, scale: 3))
+        let original = CGRect(x: 0, y: 62, width: 402, height: 812.0000000000001)
+        XCTAssertTrue(InvestmentOpeningDiscoveryGeometry.equivalent(observed, original, scale: 3))
+    }
+
+    func testOpeningDiscoveryGeometryStopsAtOnePhysicalPixel() {
+        let baseline = CGRect(x: 0, y: 0, width: 402, height: 874)
+        let boundary = CGFloat(874) + CGFloat(1) / 3
+        let atBoundary = CGRect(x: 0, y: 0, width: 402, height: boundary)
+        let beyond = CGRect(x: 0, y: 0, width: 402, height: boundary.nextUp)
+        XCTAssertTrue(InvestmentOpeningDiscoveryGeometry.equivalent(atBoundary, baseline, scale: 3))
+        XCTAssertFalse(InvestmentOpeningDiscoveryGeometry.equivalent(beyond, baseline, scale: 3))
+        XCTAssertFalse(InvestmentOpeningDiscoveryGeometry.equivalent(baseline, beyond, scale: 3))
+    }
+
+    func testOpeningDiscoveryGeometryRejectsInvalidAndOverflowingMeasurements() {
+        let baseline = CGRect(x: 0, y: 0, width: 402, height: 874)
+        let scales: [CGFloat] = [0, -1, .nan, .infinity, -.infinity, .greatestFiniteMagnitude]
+        for scale in scales {
+            XCTAssertFalse(InvestmentOpeningDiscoveryGeometry.equivalent(baseline, baseline, scale: scale))
+        }
+        let invalid: [CGRect] = [
+            .zero, .null, .infinite,
+            CGRect(x: CGFloat.nan, y: 0, width: 402, height: 874),
+            CGRect(x: 0, y: CGFloat.infinity, width: 402, height: 874),
+            CGRect(x: 0, y: 0, width: CGFloat.nan, height: 874),
+            CGRect(x: 0, y: 0, width: CGFloat.infinity, height: 874),
+            CGRect(x: 0, y: 0, width: -CGFloat.infinity, height: 874),
+            CGRect(x: 0, y: 0, width: 402, height: CGFloat.nan),
+            CGRect(x: 0, y: 0, width: 402, height: CGFloat.infinity),
+            CGRect(x: 0, y: 0, width: 402, height: -CGFloat.infinity),
+            CGRect(x: 0, y: 0, width: 0, height: 874),
+            CGRect(x: 0, y: 0, width: 402, height: 0),
+            CGRect(x: 0, y: 0, width: -402, height: 874),
+            CGRect(x: 0, y: 0, width: 402, height: -874),
+            CGRect(x: 0, y: 0, width: -402, height: -874),
+            CGRect(x: CGFloat.greatestFiniteMagnitude, y: 0, width: CGFloat.greatestFiniteMagnitude, height: 1),
+        ]
+        for frame in invalid {
+            XCTAssertFalse(InvestmentOpeningDiscoveryGeometry.equivalent(frame, frame, scale: 3))
+            XCTAssertFalse(InvestmentOpeningDiscoveryGeometry.equivalent(frame, baseline, scale: 3))
+            XCTAssertFalse(InvestmentOpeningDiscoveryGeometry.equivalent(baseline, frame, scale: 3))
+        }
+    }
+
+    func testOpeningDiscoveryGeometryRejectsCumulativeBaselineDrift() {
+        let baseline = CGRect(x: 0, y: 62, width: 402, height: 812)
+        let previous = CGRect(x: 0, y: 62.25, width: 402, height: 812)
+        let current = CGRect(x: 0, y: 62.5, width: 402, height: 812)
+        XCTAssertTrue(InvestmentOpeningDiscoveryGeometry.equivalent(previous, baseline, scale: 3))
+        XCTAssertTrue(InvestmentOpeningDiscoveryGeometry.equivalent(current, previous, scale: 3))
+        XCTAssertFalse(InvestmentOpeningDiscoveryGeometry.equivalent(current, baseline, scale: 3))
     }
 }

@@ -100,3 +100,9 @@
 
 - [x] Retain the exact G18 case4 diagnostic-only zero-progress evidence, strictly validate this measured absent-target contract before code, preserve realized-target math and all caps, then pass scoped format/lint/diff checks.
 - [ ] Pass the unchanged full phone input/recovery and M5 input/recovery journeys on the next immutable source, with original financial, action-pixel, runtime and lifecycle gates; do not close this task from body results or prior-fixture proof.
+
+## Approved direct Review Form measurement criterion
+
+- [x] Obtain explicit approval of the local one-physical-pixel normalized Form criterion, retain the G20 RED and strictly validate the revised contract before any Main source edit.
+- [x] Apply only the isolated direct Review comparator and its actual Swift numeric regressions; preserve shared window/bar/Save comparisons and every existing gesture, fact, value and financial oracle.
+- [ ] Pass the original complete phone and M5 input/recovery journeys on the new source, with unchanged warning, lifecycle, financial and final visibility gates; do not accept a review model or partial body as completion.

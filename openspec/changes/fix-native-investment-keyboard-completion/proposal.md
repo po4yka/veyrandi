@@ -25,3 +25,7 @@ None.
 ## Impact
 
 The production scope is NativeInvestmentForm, NativeInvestmentOpeningForm and their existing OpeningFields extension for stable row IDs, layout and numeric keyboard hints. Test scope includes NativeInvestmentOpeningTests, its input support helper and the shared frame/text characterization tests. No production dependency, business rule, schema, parser, persistence, privacy or unrelated form changes. Failed-save feedback, iPad qualification and final integration remain separate open gates; a phone input pass does not close them.
+
+## Approved direct Review Form measurement bound after G20
+
+The user approved this local criterion on2026-10-27. Change only the normalized Form stability comparison inside positionOpeningReviewFact. Compare each corresponding unrounded physical edge at the actual native capture scale with a limit of one pixel. Require finite raw origin and size, strictly positive size, and both baseline and previous-record binding. Keep the native window, bar and Save comparisons under the unchanged shared immediate-neighbor policy. This is a measurement-contract change, not an SDK-cause claim or native acceptance. Production forms, the shared helper and every financial, final visibility and lifecycle assertion remain unchanged.
