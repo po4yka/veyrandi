@@ -104,6 +104,16 @@ The Trip and Work insight editors SHALL own their native field focus and compose
 
 - **WHEN** a complete original Overview input journey replaces an existing visible value
 - **THEN** its shared helper uses one native double tap to select a word instead of a long press that positions the insertion point
-- **AND** the original Select All menu item remains mandatory within the same10-second bound and is activated once before typing
+- **AND** the original Select All command remains mandatory within the same10-second bound and is activated once before typing
 - **AND** exact raw input, parent Done, explicit Save, accepted financial facts, privacy and relaunch checks remain unchanged
-- **AND** absent Select All fails without another selection gesture, alternate menu, retry, sleep or greater timeout; numeric and text fields require actual complete native qualification
+- **AND** absent Select All after the permitted native menu traversal fails without another selection gesture, another page, retry, sleep or greater timeout; numeric and text fields require actual complete native qualification
+
+#### Scenario: An observed native edit-menu page reaches Select All
+
+- **WHEN** word selection opens the original native first page without Select All
+- **THEN** the shared existing traversal requires the unique native owner and one complete enabled/hittable Next Page action above the same keyboard and assistant, then activates it once
+- **AND** the resulting Select All Button must pass the existing exact ownership,44-point, containment and original timeout checks before one activation
+- **AND** an existing inline Select All MenuItem keeps its original strict checks and requires no page action
+- **AND** both routes retain the same positive AUT PID and caller-owned editor/field/original frame/raw binding, checked before and after paging
+- **AND** Investment keeps its original Form binding; Overview uses its existing editor and field without a value or field-ID exception
+- **AND** no second page, retry, alternate selection, keyboard deletion, timeout increase or assertion removal is permitted; all original raw, financial, privacy, Done/Save and relaunch checks remain required

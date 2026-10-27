@@ -478,3 +478,73 @@ extension NativeOverviewTests {
                 viewport: CGRect(x: 0, y: 0, width: 402, height: 80)))
     }
 }
+
+@MainActor
+extension NativeOverviewTests {
+    func selectAllOverviewInput(_ input: XCUIElement, field: String, editor: String, in app: XCUIApplication) -> Bool {
+        let originalFrame = input.frame, originalValue = input.value as? String
+        input.doubleTap()
+        guard
+            let selectAll = nativeInputSelectAll(
+                in: app,
+                editorIsBound: {
+                    self.overviewSelectionEditorIsBound(
+                        field: field, editor: editor, originalFrame: originalFrame, originalValue: originalValue,
+                        in: app)
+                })
+        else { return false }
+        selectAll.tap()
+        return true
+    }
+
+    func overviewSelectionEditorIsBound(
+        field: String, editor: String, originalFrame: CGRect, originalValue: String?, in app: XCUIApplication
+    ) -> Bool {
+        let forms = app.collectionViews.matching(identifier: editor)
+        let windows = app.windows.containing(.collectionView, identifier: editor)
+            .containing(.button, identifier: field + ".done")
+        let global = app.textFields.matching(identifier: field), keyboards = app.keyboards
+        guard forms.count == 1, windows.count == 1, global.count == 1, keyboards.count == 1 else {
+            captureNativeInputSelectionPage(
+                in: app, checkpoint: "Overview editor binding", facts: "Ambiguous Form/window/field/keyboard.")
+            XCTFail("Overview selection must stay bound to one editor, field and keyboard.")
+            return false
+        }
+        let window = windows.firstMatch, form = forms.firstMatch
+        let owned = form.textFields.matching(identifier: field),
+            windowFields = window.textFields.matching(identifier: field)
+        let bars = window.navigationBars.containing(.button, identifier: field + ".done")
+        guard owned.count == 1, windowFields.count == 1, bars.count == 1 else {
+            XCTFail("The original Overview Form and window must each own the same field below one action bar.")
+            return false
+        }
+        let target = owned.firstMatch, keyboard = keyboards.firstMatch.frame
+        let assistants = app.otherElements.matching(identifier: "SystemInputAssistantView")
+            .allElementsBoundByIndex.map(\.frame).filter { !$0.isEmpty && $0.intersects(window.frame) }
+        let frames = [window.frame, form.frame, bars.firstMatch.frame, target.frame, keyboard] + assistants
+        let finite = frames.allSatisfy {
+            !$0.isNull && !$0.isInfinite && $0.origin.x.isFinite && $0.origin.y.isFinite
+                && $0.size.width.isFinite && $0.size.height.isFinite && $0.size.width > 0 && $0.size.height > 0
+        }
+        let clearBottom = min(keyboard.minY, assistants.map(\.minY).min() ?? keyboard.minY)
+        let ready =
+            finite && target.frame == originalFrame && originalValue != nil
+            && target.value as? String == originalValue && target.identifier == field
+            && global.firstMatch.frame == target.frame && windowFields.firstMatch.frame == target.frame
+            && global.firstMatch.identifier == target.identifier
+            && windowFields.firstMatch.identifier == target.identifier
+            && ShellFrameContainment.contains(form.frame, in: window.frame)
+            && window.frame.contains(bars.firstMatch.frame) && window.frame.contains(target.frame)
+            && form.frame.contains(target.frame) && keyboard.intersects(window.frame)
+            && target.frame.minY >= bars.firstMatch.frame.maxY && target.frame.maxY <= clearBottom && target.isEnabled
+        captureNativeInputSelectionPage(
+            in: app, checkpoint: "Overview editor binding",
+            facts: "field/editor: \(field)/\(editor); frames: \(frames); original frame: \(originalFrame); "
+                + "original/current raw: \(String(describing: originalValue))/\(String(describing: target.value)); "
+                + "bound: \(ready)")
+        XCTAssertTrue(
+            ready, "The same complete Overview input must stay above its keyboard with its original raw value.")
+        return ready
+    }
+
+}

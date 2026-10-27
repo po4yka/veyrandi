@@ -653,9 +653,7 @@ private extension NativeOverviewTests {
         revealOverviewEditor(input, editor: editor, in: app); input.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
         if replacing {
-            input.doubleTap()
-            let selectAll = app.menuItems["Select All"]
-            XCTAssertTrue(selectAll.waitForExistence(timeout: shellTimeout)); selectAll.tap()
+            guard selectAllOverviewInput(input, field: field, editor: editor, in: app) else { return }
         }
         input.typeText(value)
         XCTAssertEqual(input.value as? String, value)

@@ -41,3 +41,7 @@ Use the distance between the existing command midpoint and current clear-viewpor
 ## Native replacement selection after A22
 
 Replace the shared Overview replacement helper's long press with one native double tap. The original Trip movie shows a magnified insertion point and no edit menu; Apple's iOS27 text guide defines double tap as word selection. Keep the original mandatory Select All lookup and10-second bound, one activation, exact raw input, Done, Save, financial facts and relaunch checks. Do not add an alternate menu, another gesture, retry or timeout. Numeric-field behavior requires current native evidence; a missing command remains a failure.
+
+## Observed native edit-menu paging after A23
+
+Reuse the existing strict Investment menu traversal for Overview replacement. The original A23 Trip capture proves that double tap selects the saved word and opens Cut, Copy and one Next Page action. Bind the same editor, field, raw value and positive AUT PID before and after that single page action; require the original Select All action before typing. Share only the existing native menu checks in NativeInputCompletionAssertions.swift. Keep Investment's own Form binding and all original exact values, deadlines, Done/Save and relaunch checks.

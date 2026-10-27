@@ -52,3 +52,9 @@
 - [x] 10.1 Bind the original A22 Trip movie and final AX to the failed selection, verify Apple's native gesture guidance, and strictly validate the bounded gesture contract before source changes.
 - [x] 10.2 Replace only the shared helper's long press with one double tap and pass scoped checks without altering Select All, values, deadlines or later assertions.
 - [ ] 10.3 Run the complete original current-source Overview journeys; retain any missing native command as RED without an alternate menu or selection fallback.
+
+## 11. Observed native edit-menu paging
+
+- [x] 11.1 Bind the A23 original paged-menu AX and movie, review the existing Investment traversal, and strictly validate the bounded shared-menu contract before source changes.
+- [x] 11.2 Share only the existing strict native menu traversal, retain Investment's caller binding, add Overview's caller binding and pass scoped checks without changing values or later assertions.
+- [ ] 11.3 Complete current-source Overview and affected Investment native journeys with the unchanged original warning, lifecycle, financial and privacy gates.
