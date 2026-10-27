@@ -653,7 +653,7 @@ private extension NativeOverviewTests {
         revealOverviewEditor(input, editor: editor, in: app); input.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
         if replacing {
-            input.press(forDuration: 1)
+            input.doubleTap()
             let selectAll = app.menuItems["Select All"]
             XCTAssertTrue(selectAll.waitForExistence(timeout: shellTimeout)); selectAll.tap()
         }

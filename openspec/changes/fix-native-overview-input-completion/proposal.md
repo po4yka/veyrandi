@@ -37,3 +37,7 @@ On 27 October 2026, the user approved allowing at most one physical pixel per co
 ## Far-mode selection after A22
 
 Use the distance between the existing command midpoint and current clear-viewport midpoint to classify far discovery against one viewport height. Keep the original above/below direction and overflow measurements. Near placement still uses the original overflow-plus4 formula,0.35-height cap and44-point minimum; its finger starts at the viewport midpoint. Keep the far gesture span,16-movement bound and every final visibility, caption, financial, privacy and lifecycle check. This corrects gesture planning without adding a movement or admitting a clipped target.
+
+## Native replacement selection after A22
+
+Replace the shared Overview replacement helper's long press with one native double tap. The original Trip movie shows a magnified insertion point and no edit menu; Apple's iOS27 text guide defines double tap as word selection. Keep the original mandatory Select All lookup and10-second bound, one activation, exact raw input, Done, Save, financial facts and relaunch checks. Do not add an alternate menu, another gesture, retry or timeout. Numeric-field behavior requires current native evidence; a missing command remains a failure.

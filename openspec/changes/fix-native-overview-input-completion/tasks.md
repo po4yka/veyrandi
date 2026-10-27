@@ -46,3 +46,9 @@
 - [x] 9.1 Retain the official A22 two-journey RED and four numeric passes, bind the complete Work trace and actual tab-bar overlap, and strictly validate this planning contract before source changes.
 - [x] 9.2 Change only far-mode classification to command/viewport midpoint distance, preserve the original direction and overflow-plus4 near formula, add actual Swift boundary regressions and pass scoped checks.
 - [ ] 9.3 Qualify the complete original current-source Trip/Work journeys with unchanged16-movement, caption/pixel, financial/privacy, warning and lifecycle gates; retain any later independent failure without closing this gate from arithmetic evidence.
+
+## 10. Native replacement selection
+
+- [x] 10.1 Bind the original A22 Trip movie and final AX to the failed selection, verify Apple's native gesture guidance, and strictly validate the bounded gesture contract before source changes.
+- [x] 10.2 Replace only the shared helper's long press with one double tap and pass scoped checks without altering Select All, values, deadlines or later assertions.
+- [ ] 10.3 Run the complete original current-source Overview journeys; retain any missing native command as RED without an alternate menu or selection fallback.
