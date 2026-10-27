@@ -27,3 +27,5 @@ Only NativeOverviewPrivateField.swift, NativeOverviewTripEditor.swift, NativeOve
 ## Largest input-route discovery
 
 Correct only complete largest Trip/Work root discovery with the existing native viewport helper,16 measured native movements and the complete existing Work caption inside its Link. Keep ordinary/global route predicates and all editor/financial/privacy checks. Native qualification remains required; no production UI change or alternate command is added.
+
+Retain fixed window/root/PID/route identity while validating the current bar and recomputing its viewport across native title collapse. Only far discovery uses the full current clear span between44-point inner edges; all near positioning and original acceptance checks remain unchanged.

@@ -77,12 +77,15 @@ extension NativeOverviewTests {
             guard above > 0 || below > 0 else { break }
             let upward = below > 0
             let remaining = upward ? below : above
-            let distance = min(current.viewport.height * 0.35, max(44, remaining + 4))
             let fast = remaining > current.viewport.height
+            let distance =
+                fast ? current.viewport.height - 88 : min(current.viewport.height * 0.35, max(44, remaining + 4))
             let gutter = current.viewport.minX + 8
-            let startPoint = CGPoint(x: gutter, y: current.viewport.midY)
+            let startY =
+                fast ? (upward ? current.viewport.maxY - 44 : current.viewport.minY + 44) : current.viewport.midY
+            let startPoint = CGPoint(x: gutter, y: startY)
             let endPoint = CGPoint(x: gutter, y: startPoint.y + (upward ? -distance : distance))
-            guard gutter < current.ownerFrame.minX,
+            guard distance > 0, gutter < current.ownerFrame.minX,
                 [startPoint, endPoint].allSatisfy({ point in
                     current.viewport.contains(point) && current.rootFrame.contains(point)
                         && current.windowFrame.contains(point)
@@ -234,8 +237,6 @@ private struct OverviewInputRouteObservation {
         pid == original.pid && ownerLabel == original.ownerLabel
             && ShellFrameContainment.equivalentFrame(windowFrame, original.windowFrame)
             && ShellFrameContainment.equivalentFrame(rootFrame, original.rootFrame)
-            && ShellFrameContainment.equivalentFrame(barFrame, original.barFrame)
-            && ShellFrameContainment.equivalentFrame(viewport, original.viewport)
     }
 
     func positioned(scale: CGFloat) -> Bool {

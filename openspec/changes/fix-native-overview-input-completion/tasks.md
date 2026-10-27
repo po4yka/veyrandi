@@ -31,3 +31,7 @@
 ## 6. Largest existing root-command discovery
 
 - [x] 6.1 Retain the official G18 early root-route failures; strictly validate the bounded16-movement/complete-caption contract before scoped fixture edits, preserve normal/global/editor behavior with inverse checks and pass scoped format, lint, project, specification and diff checks. Full current-source native acceptance remains under task5.2.
+
+## 7. Native title collapse and measured far span
+
+- [x] 7.1 Retain the official G19 single-movement title-collapse RED; strictly validate fixed window/root identity with current bar/viewport validation and the far-only full measured span before scoped helper edits. Pass scoped format, lint, specification, diff and inverse checks without changing near/global/editor behavior. All current-source native qualification remains under task5.2.
