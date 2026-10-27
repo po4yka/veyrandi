@@ -53,12 +53,13 @@ extension NativeOverviewTests {
         var current = baseline
         var positions = ["movement0: \(current.description)"]
         for movement in 0...16 {
-            guard current.matchesRoot(baseline) else { break }
+            guard current.matchesRoot(baseline, scale: scale) else { break }
             if current.positioned(scale: scale) {
                 retainOverviewInputRoute(in: app, owner: current.owner, facts: positions)
                 do {
                     try verifyOverviewInputPixels(current)
-                    guard let final = overviewInputRoute(identifier, in: app), final.matchesRoot(current),
+                    guard let final = overviewInputRoute(identifier, in: app),
+                        final.matchesRoot(current, scale: scale), final.matchesRoot(baseline, scale: scale),
                         ShellFrameContainment.equivalentFrame(final.ownerFrame, current.ownerFrame),
                         ShellFrameContainment.equivalentFrame(final.commandFrame, current.commandFrame),
                         final.positioned(scale: scale)
@@ -104,7 +105,9 @@ extension NativeOverviewTests {
                 thenHoldForDuration: fast ? 0 : 0.1)
             let after = overviewInputRoute(identifier, in: app)
             positions.append("movement\(movement + 1) actual ownership: \(after?.description ?? "unavailable")")
-            guard let after, after.matchesRoot(current) else { break }
+            guard let after, after.matchesRoot(current, scale: scale), after.matchesRoot(baseline, scale: scale) else {
+                break
+            }
             let shift = after.commandFrame.minY - current.commandFrame.minY
             let actual = upward ? -shift : shift
             let afterRemaining = max(
@@ -113,10 +116,16 @@ extension NativeOverviewTests {
                 "movement\(movement + 1): native fast: \(fast); requested finger distance: \(distance); "
                     + "actual target travel: \(actual); remaining: \(afterRemaining); "
                     + "gutter start/end: \(startPoint)/\(endPoint)\n\(after.description)")
+            let baselineShift = after.commandFrame.minY - baseline.commandFrame.minY
             guard actual.isFinite, actual > 0,
-                ShellFrameContainment.equivalentFrame(after.ownerFrame, current.ownerFrame.offsetBy(dx: 0, dy: shift)),
-                ShellFrameContainment.equivalentFrame(
-                    after.commandFrame, current.commandFrame.offsetBy(dx: 0, dy: shift))
+                OverviewInputDiscoveryGeometry.equivalent(
+                    after.ownerFrame, current.ownerFrame.offsetBy(dx: 0, dy: shift), scale: scale),
+                OverviewInputDiscoveryGeometry.equivalent(
+                    after.commandFrame, current.commandFrame.offsetBy(dx: 0, dy: shift), scale: scale),
+                OverviewInputDiscoveryGeometry.equivalent(
+                    after.ownerFrame, baseline.ownerFrame.offsetBy(dx: 0, dy: baselineShift), scale: scale),
+                OverviewInputDiscoveryGeometry.equivalent(
+                    after.commandFrame, baseline.commandFrame.offsetBy(dx: 0, dy: baselineShift), scale: scale)
             else { break }
             current = after
         }
@@ -151,7 +160,8 @@ extension NativeOverviewTests {
         let observation = OverviewInputRouteObservation(
             pid: pid, window: windows.firstMatch, owner: owner, command: command,
             windowFrame: windows.firstMatch.frame, rootFrame: roots.firstMatch.frame, barFrame: bars.firstMatch.frame,
-            viewport: viewport, ownerFrame: owner.frame, commandFrame: command.frame, ownerLabel: owner.label)
+            viewport: viewport, ownerFrame: owner.frame, commandFrame: command.frame,
+            ownerIdentifier: identifier, ownerLabel: owner.label)
         let frames = [
             observation.windowFrame, observation.rootFrame, observation.barFrame, viewport,
             observation.ownerFrame, observation.commandFrame,
@@ -224,6 +234,7 @@ private struct OverviewInputRouteObservation {
     let viewport: CGRect
     let ownerFrame: CGRect
     let commandFrame: CGRect
+    let ownerIdentifier: String
     let ownerLabel: String
 
     var description: String {
@@ -233,10 +244,10 @@ private struct OverviewInputRouteObservation {
             + "owner/command hittable: \(owner.isHittable)/\(command.isHittable)"
     }
 
-    func matchesRoot(_ original: Self) -> Bool {
-        pid == original.pid && ownerLabel == original.ownerLabel
+    func matchesRoot(_ original: Self, scale: CGFloat) -> Bool {
+        pid == original.pid && ownerIdentifier == original.ownerIdentifier && ownerLabel == original.ownerLabel
             && ShellFrameContainment.equivalentFrame(windowFrame, original.windowFrame)
-            && ShellFrameContainment.equivalentFrame(rootFrame, original.rootFrame)
+            && OverviewInputDiscoveryGeometry.equivalent(rootFrame, original.rootFrame, scale: scale)
     }
 
     func positioned(scale: CGFloat) -> Bool {
@@ -246,5 +257,99 @@ private struct OverviewInputRouteObservation {
             && ShellFrameContainment.contains(commandFrame, in: windowFrame)
             && ShellTextReading.pixelFrame(viewport, scale: scale).contains(targetPixels)
             && ShellTextReading.pixelFrame(windowFrame, scale: scale).contains(targetPixels)
+    }
+}
+
+private enum OverviewInputDiscoveryGeometry {
+    static func equivalent(_ frame: CGRect, _ original: CGRect, scale: CGFloat) -> Bool {
+        guard scale.isFinite, scale > 0,
+            [frame, original].allSatisfy({ frame in
+                !frame.isNull && !frame.isInfinite
+                    && frame.origin.x.isFinite && frame.origin.y.isFinite
+                    && frame.size.width.isFinite && frame.size.height.isFinite
+                    && frame.size.width > 0 && frame.size.height > 0
+            })
+        else { return false }
+        let edges = [frame.minX, frame.minY, frame.maxX, frame.maxY]
+        let originalEdges = [original.minX, original.minY, original.maxX, original.maxY]
+        return zip(edges, originalEdges).allSatisfy { edge, originalEdge in
+            let measured = edge * scale, reference = originalEdge * scale
+            return measured.isFinite && reference.isFinite && abs(measured - reference) <= 1
+        }
+    }
+}
+
+@MainActor
+extension NativeOverviewTests {
+    func testOverviewDiscoveryGeometryAcceptsObservedG20Frames() {
+        let pairs: [(CGRect, CGRect)] = [
+            (
+                CGRect(x: 0, y: 0, width: 402, height: 873.9999999999997),
+                CGRect(x: 0, y: 0, width: 402, height: 873.9999999999999)
+            ),
+            (
+                CGRect(x: 0, y: 0, width: 402, height: 873.9999999999997),
+                CGRect(x: 0, y: 0, width: 402, height: 874)
+            ),
+            (
+                CGRect(x: 20, y: 11063, width: 362, height: 827),
+                CGRect(x: 20, y: 11063.000325520832, width: 362, height: 827)
+            ),
+            (
+                CGRect(x: 56, y: 11732.666666666666, width: 229, height: 125.33333333333576),
+                CGRect(x: 56, y: 11732.666666666666, width: 229, height: 125.33333333333212)
+            ),
+        ]
+        for (frame, reference) in pairs {
+            XCTAssertTrue(OverviewInputDiscoveryGeometry.equivalent(frame, reference, scale: 3))
+        }
+    }
+
+    func testOverviewDiscoveryGeometryStopsAtOnePhysicalPixel() {
+        let reference = CGRect(x: 0, y: 0, width: 402, height: 874)
+        let boundary = CGFloat(874) + CGFloat(1) / 3
+        let atBoundary = CGRect(x: 0, y: 0, width: 402, height: boundary)
+        let beyond = CGRect(x: 0, y: 0, width: 402, height: boundary.nextUp)
+        XCTAssertTrue(OverviewInputDiscoveryGeometry.equivalent(atBoundary, reference, scale: 3))
+        XCTAssertFalse(OverviewInputDiscoveryGeometry.equivalent(beyond, reference, scale: 3))
+        XCTAssertFalse(OverviewInputDiscoveryGeometry.equivalent(reference, beyond, scale: 3))
+    }
+
+    func testOverviewDiscoveryGeometryRejectsInvalidMeasurements() {
+        let reference = CGRect(x: 0, y: 0, width: 402, height: 874)
+        let scales: [CGFloat] = [0, -1, .nan, .infinity, -.infinity]
+        for scale in scales {
+            XCTAssertFalse(OverviewInputDiscoveryGeometry.equivalent(reference, reference, scale: scale))
+        }
+        let invalid: [CGRect] = [
+            .zero, .null, .infinite,
+            CGRect(x: CGFloat.nan, y: 0, width: 402, height: 874),
+            CGRect(x: 0, y: CGFloat.infinity, width: 402, height: 874),
+            CGRect(x: 0, y: 0, width: CGFloat.nan, height: 874),
+            CGRect(x: 0, y: 0, width: CGFloat.infinity, height: 874),
+            CGRect(x: 0, y: 0, width: -CGFloat.infinity, height: 874),
+            CGRect(x: 0, y: 0, width: 402, height: CGFloat.nan),
+            CGRect(x: 0, y: 0, width: 402, height: CGFloat.infinity),
+            CGRect(x: 0, y: 0, width: 402, height: -CGFloat.infinity),
+            CGRect(x: 0, y: 0, width: 0, height: 874),
+            CGRect(x: 0, y: 0, width: 402, height: 0),
+            CGRect(x: 0, y: 0, width: -402, height: 874),
+            CGRect(x: 0, y: 0, width: 402, height: -874),
+            CGRect(x: 0, y: 0, width: -402, height: -874),
+        ]
+        for frame in invalid {
+            XCTAssertFalse(OverviewInputDiscoveryGeometry.equivalent(frame, frame, scale: 3))
+            XCTAssertFalse(OverviewInputDiscoveryGeometry.equivalent(frame, reference, scale: 3))
+            XCTAssertFalse(OverviewInputDiscoveryGeometry.equivalent(reference, frame, scale: 3))
+        }
+    }
+
+    func testOverviewDiscoveryGeometryRejectsCumulativeBaselineDrift() {
+        let baseline = CGRect(x: 0, y: 0, width: 44, height: 44)
+        let previous = CGRect(x: 0, y: 0.25, width: 44, height: 44)
+        let current = CGRect(x: 0, y: 0.5, width: 44, height: 44)
+        XCTAssertTrue(OverviewInputDiscoveryGeometry.equivalent(previous, baseline, scale: 3))
+        XCTAssertTrue(OverviewInputDiscoveryGeometry.equivalent(current, previous, scale: 3))
+        XCTAssertFalse(OverviewInputDiscoveryGeometry.equivalent(current, baseline, scale: 3))
     }
 }

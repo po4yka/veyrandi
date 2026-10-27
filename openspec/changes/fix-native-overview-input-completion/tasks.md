@@ -35,3 +35,8 @@
 ## 7. Native title collapse and measured far span
 
 - [x] 7.1 Retain the official G19 single-movement title-collapse RED; strictly validate fixed window/root identity with current bar/viewport validation and the far-only full measured span before scoped helper edits. Pass scoped format, lint, specification, diff and inverse checks without changing near/global/editor behavior. All current-source native qualification remains under task5.2.
+
+## 8. Approved local discovery geometry criterion
+
+- [x] 8.1 Obtain explicit approval of the baseline-bound one-physical-pixel discovery criterion and strictly validate the revised contract before applying its local helper change. Preserve the original G20 RED and unchanged shared/direct physical-edge gates.
+- [ ] 8.2 Apply the bounded local rule, verify observed positives and over-bound/invalid-scale/identity/baseline-drift/final-edge negatives, and complete all four original current-source native journeys with original warning, lifecycle and financial/privacy checks before acceptance.

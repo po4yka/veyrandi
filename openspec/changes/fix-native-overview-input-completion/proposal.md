@@ -29,3 +29,7 @@ Only NativeOverviewPrivateField.swift, NativeOverviewTripEditor.swift, NativeOve
 Correct only complete largest Trip/Work root discovery with the existing native viewport helper,16 measured native movements and the complete existing Work caption inside its Link. Keep ordinary/global route predicates and all editor/financial/privacy checks. Native qualification remains required; no production UI change or alternate command is added.
 
 Retain fixed window/root/PID/route identity while validating the current bar and recomputing its viewport across native title collapse. Only far discovery uses the full current clear span between44-point inner edges; all near positioning and original acceptance checks remain unchanged.
+
+## Approved local discovery measurement change after G20
+
+On 27 October 2026, the user approved allowing at most one physical pixel per corresponding root or predicted owner/caption edge only during pre-editor Overview discovery. Bind every observation to both the original baseline and the immediately preceding observation, with no accumulated allowance. This changes the measurement criterion; it does not establish an SDK defect or native acceptance. Keep fixed native window identity/geometry, exact PID/unique route binding, actual directional progress,16 movements and all direct44-point, whole-caption, OCR, containment and later editor/financial/privacy checks unchanged.
