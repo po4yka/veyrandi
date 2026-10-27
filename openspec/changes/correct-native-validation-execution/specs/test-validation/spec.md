@@ -119,6 +119,29 @@ Goal fixtures SHALL compare exact purpose-bearing full-currency speech separatel
 - **AND** bounded diagnostics retain the actual evaluation values and query times instead of qualifying readiness from later AX queries
 - **AND** a snapshot error is non-ready and a timed-out waiter remains a failure, with no action retry or changed timeout
 
+#### Scenario: A setup snapshot contains an empty keyboard root
+
+- **WHEN** the same native setup snapshot contains one finite nonnegative zero-area Keyboard root inside the closed bounds of its action's window
+- **THEN** that root has no occluding area and does not prevent readiness
+- **AND** window and action frames remain finite, positive and wholly contained, with unique action and window ownership
+- **AND** a positive-area keyboard retains the original containment and action-above-keyboard checks
+- **AND** negative, nonfinite, outside-window or multiple keyboard roots remain non-ready
+- **AND** enabled state, live hittability, the original ten-second deadline, reveal cap and single action remain required
+
+#### Scenario: A DatePicker consumes a centered field-reveal drag
+
+- **WHEN** the original lazy Form reveal starts within a DatePicker and does not move the Form
+- **THEN** the same bounded reveal uses the existing complete44-point start region at the appropriate measured viewport edge
+- **AND** the start region and endpoint remain inside that viewport and its actual window
+- **AND** the original distance,0.1-second press, twelve-gesture cap, exact input, full-control checks and audits remain unchanged
+
+#### Scenario: A popup owner binding does not match uniquely
+
+- **WHEN** the original exact live identifier/frame filter rejects the observed closest popup collection
+- **THEN** diagnostics retain the original snapshot chain and scalar values read by that filter with unchanged getter order and short circuit
+- **AND** further AX and screen captures occur only after the original rejection decision
+- **AND** diagnostics do not qualify an ambiguous owner, change equality, add a tap or extend the original closure deadline
+
 #### Scenario: The exact app-switcher card is partially outside the screen
 
 - **WHEN** the original privacy positive control must page the exact identified application card into view

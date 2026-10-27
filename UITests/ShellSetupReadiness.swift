@@ -74,12 +74,14 @@ final class ShellSetupReadiness {
         sample.windowFrame = window.frame
         let keyboards = keyboardRoots(in: tree)
         sample.keyboardFrames = keyboards.map(\.frame)
-        guard valid(window.frame), valid(action.frame), window.frame.contains(action.frame), keyboards.count <= 1 else {
+        guard Self.valid(window.frame), Self.valid(action.frame), window.frame.contains(action.frame),
+            keyboards.count <= 1
+        else {
             return false
         }
         if let keyboard = keyboards.first {
             let frame = keyboard.frame
-            guard valid(frame), window.frame.contains(frame), action.frame.maxY <= frame.minY else { return false }
+            guard Self.keyboardIsClear(frame, action: action.frame, window: window.frame) else { return false }
         }
         return true
     }
@@ -89,7 +91,23 @@ final class ShellSetupReadiness {
         return node.children.flatMap { keyboardRoots(in: $0) }
     }
 
-    private func valid(_ frame: CGRect) -> Bool {
+    /// An empty native keyboard root cannot cover pixels, but must remain inside the closed window bounds.
+    static func keyboardIsClear(_ keyboard: CGRect, action: CGRect, window: CGRect) -> Bool {
+        guard valid(window), valid(action), window.contains(action), !keyboard.isNull, !keyboard.isInfinite,
+            keyboard.size.width >= 0, keyboard.size.height >= 0,
+            [
+                keyboard.origin.x, keyboard.origin.y, keyboard.size.width, keyboard.size.height,
+                keyboard.maxX, keyboard.maxY,
+            ].allSatisfy(\.isFinite)
+        else { return false }
+        if keyboard.size.width == 0 || keyboard.size.height == 0 {
+            return keyboard.origin.x >= window.minX && keyboard.maxX <= window.maxX
+                && keyboard.origin.y >= window.minY && keyboard.maxY <= window.maxY
+        }
+        return window.contains(keyboard) && action.maxY <= keyboard.minY
+    }
+
+    private static func valid(_ frame: CGRect) -> Bool {
         !frame.isNull && !frame.isInfinite && frame.size.width > 0 && frame.size.height > 0
             && [frame.origin.x, frame.origin.y, frame.size.width, frame.size.height, frame.maxX, frame.maxY]
                 .allSatisfy(\.isFinite)

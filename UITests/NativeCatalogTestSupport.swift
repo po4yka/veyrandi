@@ -149,8 +149,15 @@ extension XCTestCase {
             } else {
                 distance = (searchUpward ? 1 : -1) * viewport.height * 0.4
             }
+            // A DatePicker can consume a drag that starts at the viewport center.
+            let window = app.windows.firstMatch.frame
+            guard let startTarget = ShellRootPanGeometry.startTarget(viewport: viewport, upward: distance < 0),
+                viewport.contains(startTarget), window.contains(startTarget)
+            else { break }
+            let endPoint = CGPoint(x: startTarget.midX, y: startTarget.midY + distance)
+            guard viewport.contains(endPoint), window.contains(endPoint) else { break }
             let origin = app.coordinate(withNormalizedOffset: .zero)
-            let start = origin.withOffset(CGVector(dx: viewport.midX, dy: viewport.midY))
+            let start = origin.withOffset(CGVector(dx: startTarget.midX, dy: startTarget.midY))
             start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: distance)))
         }
         captureCore(app, "Control visibility failure")
