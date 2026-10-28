@@ -366,6 +366,7 @@
             ToolbarItem(placement: saveInToolbar ? .topBarLeading : .confirmationAction) {
                 Button(action: done) {
                     Text.shell("Done").fixedSize(horizontal: true, vertical: false)
+                        .padding(.horizontal, 8)
                         .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

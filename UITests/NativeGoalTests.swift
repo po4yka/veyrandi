@@ -39,9 +39,11 @@ final class NativeGoalTests: XCTestCase {
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.goal.row.")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
         try assertNativeGoalReadout(
-            "native.goal.target", spoken: "Target amount, 300.00 euros", visible: "€300.00", in: app)
+            "native.goal.target", spoken: "Target amount, 300.00 euros", spokenValue: "300.00 euros",
+            visible: "€300.00", in: app)
         XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "native.goal.target").count, 1)
-        try assertNativeGoalReadout("native.goal.funded", spoken: "Funded, 0.00 euros", visible: "€0.00", in: app)
+        try assertNativeGoalReadout(
+            "native.goal.funded", spoken: "Funded, 0.00 euros", spokenValue: "0.00 euros", visible: "€0.00", in: app)
         XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "native.goal.funded").count, 1)
         app.buttons["native.goal.edit"].tap()
         let corrected = app.textFields["native.goal.amount"]
@@ -65,9 +67,11 @@ final class NativeGoalTests: XCTestCase {
         shellTabButton(.planning, in: app).tap()
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
         try assertNativeGoalReadout(
-            "native.goal.target", spoken: "Target amount, 400.00 euros", visible: "€400.00", in: app)
+            "native.goal.target", spoken: "Target amount, 400.00 euros", spokenValue: "400.00 euros",
+            visible: "€400.00", in: app)
         XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "native.goal.target").count, 1)
-        try assertNativeGoalReadout("native.goal.funded", spoken: "Funded, 0.00 euros", visible: "€0.00", in: app)
+        try assertNativeGoalReadout(
+            "native.goal.funded", spoken: "Funded, 0.00 euros", spokenValue: "0.00 euros", visible: "€0.00", in: app)
         XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "native.goal.funded").count, 1)
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "Native retained goal target and Core progress EN"

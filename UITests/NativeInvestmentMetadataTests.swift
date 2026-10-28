@@ -157,12 +157,12 @@ final class NativeInvestmentMetadataTests: XCTestCase {
         create.tap()
         await enter("Editable asset", field: "native.investment.name", in: app)
         await enter("shares", field: "native.investment.unitName", in: app)
-        let currency = app.shellElement("native.investment.currency")
-        reach(currency, in: app); currency.tap(); app.buttons["EUR"].firstMatch.tap()
+        guard chooseHoldingCurrency(in: app) else { return false }
         await enter("10", field: "native.investment.quantity", in: app)
         await enter("50", field: "native.investment.ownership", in: app)
         let known = app.switches["native.investment.knownCost"]
-        reach(known, in: app); setShellSwitch(known, to: "1")
+        guard positionHoldingControl("native.investment.knownCost", in: app) else { return false }
+        setShellSwitch(known, to: "1")
         await enter("100", field: "native.investment.cost", in: app)
         let save = app.buttons["native.investment.save"]
         let ready = await waitForNativeAction(save, in: app)
@@ -188,7 +188,8 @@ final class NativeInvestmentMetadataTests: XCTestCase {
     }
     private func enter(_ text: String, field: String, in app: XCUIApplication) async {
         let target = app.textFields[field]
-        reach(target, in: app); target.tap()
+        guard positionHoldingControl(field, in: app) else { return }
+        target.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout)); target.typeText(text)
         let done = app.buttons["native.investment.inputDone"]
         let ready = await waitForNativeAction(done, in: app)

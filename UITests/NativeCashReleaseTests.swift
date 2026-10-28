@@ -28,7 +28,7 @@ final class NativeCashReleaseTests: XCTestCase {
         let release = app.buttons.matching(
             NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.cash.release." + futurePeriodID + ".")
         ).firstMatch
-        if !release.isHittable { app.swipeUp() }
+        if !release.isHittable || !app.windows.firstMatch.frame.contains(release.frame) { app.swipeUp() }
         let releaseReady = await waitForNativeAction(release, in: app)
         XCTAssertTrue(releaseReady); guard releaseReady else { return }
         release.tap()

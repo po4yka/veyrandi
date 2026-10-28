@@ -279,15 +279,19 @@ final class NativeGoalFundingTests: XCTestCase {
 
     private func assertRetainedGoalFunding(in app: XCUIApplication) throws {
         guard revealGoalDetailControl("native.goal.funded", matching: .any, in: app) else { return }
-        try assertNativeGoalReadout("native.goal.funded", spoken: "Funded, 100.00 euros", visible: "€100.00", in: app)
+        try assertNativeGoalReadout(
+            "native.goal.funded", spoken: "Funded, 100.00 euros", spokenValue: "100.00 euros", visible: "€100.00",
+            in: app)
         XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "native.goal.funded").count, 1)
         guard revealGoalDetailControl("native.goal.needed", matching: .any, in: app) else { return }
         try assertNativeGoalReadout(
-            "native.goal.needed", spoken: "Still needed, 200.00 euros", visible: "€200.00", in: app)
+            "native.goal.needed", spoken: "Still needed, 200.00 euros", spokenValue: "200.00 euros", visible: "€200.00",
+            in: app)
         XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "native.goal.needed").count, 1)
         guard revealGoalDetailControl("native.goal.unassigned", matching: .any, in: app) else { return }
         try assertNativeGoalReadout(
-            "native.goal.unassigned", spoken: "Unassigned pool, 400.00 euros", visible: "€400.00", in: app)
+            "native.goal.unassigned", spoken: "Unassigned pool, 400.00 euros", spokenValue: "400.00 euros",
+            visible: "€400.00", in: app)
         XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "native.goal.unassigned").count, 1)
     }
 
