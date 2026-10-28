@@ -110,19 +110,7 @@ extension XCTestCase {
     func prepareNativeSetupControl(
         _ control: XCUIElement, before actionIdentifier: String, in app: XCUIApplication
     ) async -> Bool {
-        let keyboardPlacement = NSPredicate { _, _ in
-            MainActor.assumeIsolated {
-                let keyboard = app.keyboards.firstMatch
-                let action = app.buttons[actionIdentifier]
-                let window = app.windows.firstMatch.frame
-                guard action.exists, !action.frame.isEmpty, window.contains(action.frame) else { return false }
-                guard keyboard.exists else { return true }
-                let frame = keyboard.frame
-                return !frame.isEmpty && window.contains(frame) && action.frame.maxY <= frame.minY
-            }
-        }
-        let keyboardExpectation = XCTNSPredicateExpectation(predicate: keyboardPlacement, object: nil)
-        let placement = await XCTWaiter.fulfillment(of: [keyboardExpectation], timeout: shellTimeout)
+        let placement = await waitForNativeSetupKeyboard(before: actionIdentifier, in: app)
         var movements: [String] = []
         if placement == .completed {
             for movement in 0...8 {
@@ -175,6 +163,25 @@ extension XCTestCase {
         XCTAssertTrue(
             ready, "The complete setup control must be visible and hittable clear of the native bars and keyboard.")
         return ready
+    }
+
+    private func waitForNativeSetupKeyboard(
+        before actionIdentifier: String, in app: XCUIApplication
+    ) async -> XCTWaiter.Result {
+        let predicate = NSPredicate { _, _ in
+            MainActor.assumeIsolated {
+                let keyboard = app.keyboards.firstMatch
+                let action = app.buttons[actionIdentifier]
+                let window = app.windows.firstMatch.frame
+                guard action.exists, !action.frame.isEmpty, window.contains(action.frame) else { return false }
+                guard keyboard.exists else { return true }
+                let frame = keyboard.frame
+                return !frame.isEmpty && window.contains(frame) && action.frame.maxY <= frame.minY
+            }
+        }
+        if predicate.evaluate(with: nil) { return .completed }
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: nil)
+        return await XCTWaiter.fulfillment(of: [expectation], timeout: shellTimeout)
     }
 
     private func nativeSetupViewport(before actionIdentifier: String, in app: XCUIApplication) -> CGRect? {

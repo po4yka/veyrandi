@@ -68,3 +68,7 @@ The Analytics list needs its own stable native identity. Its Difference card is 
 After revealing a lazy report, materialize the space header before its exact-one count. The count, selected-root, complete header, banner and menu checks remain unchanged.
 
 The owner approved a 0.000001-point allowance on 2026-10-27, with mandatory complete raster containment. Apply it only to the root-control visibility predicate. Retain the shared immediate-neighbor policy for other callers, raw gesture coordinates, the eight-movement bound, vertical AX5 layout, and the real 0.25-point and 11-point/33-pixel clipping failures.
+
+The full native109 run exposes the existing consecutive catalog input scenario: after saving a category, the second editor's keyboard Done accepts a tap but does not end tag input at RU AX5. The RU AX5 rule and template journeys fail at the same keyboard completion boundary. Move the same focus-clearing commands into the native confirmation toolbar while their editor input is focused. Keep raw values, Review, Save and keyboard-dismissal assertions. Give the catalog and rule completion controls explicit identifiers; measure template input below the navigation bar and above the keyboard.
+
+Native113 captures a setup placement timeout with complete visible input and keyboard geometry. Use the existing native-action initial-observation pattern for the setup placement predicate before its transition waiter. Retain the same timeout, full containment, keyboard-clear action, movement bound and single activation.

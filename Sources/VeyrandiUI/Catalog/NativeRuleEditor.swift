@@ -141,12 +141,16 @@
                     }.disabled(submission?.canClose == false)
                 }
             }
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button {
-                    focused = false
-                } label: {
-                    Text.shell("Done")
+            if focused {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button {
+                        focused = false
+                    } label: {
+                        Text.shell("Done").fixedSize(horizontal: true, vertical: false)
+                            .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("native.rules.inputDone")
                 }
             }
         }
