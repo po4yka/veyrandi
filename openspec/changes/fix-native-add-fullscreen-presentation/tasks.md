@@ -10,7 +10,7 @@
 
 - [ ] 2.1 Pass applicable repository, full compiler/semantic, unsigned-build and full Simulator checks, review the final scoped diff and retain each unresolved independent gate before Main integration.
 
-- [ ] 2.2 Correct the observed iPad system-icon ownership check, retain exact pixel/opacity assertions and negative marker controls, and pass the original root/Settings/Add privacy methods.
+- [x] 2.2 Correct the observed iPad system-icon ownership check, retain exact pixel/opacity assertions and negative marker controls, and pass the original root/Settings/Add privacy methods.
 
 ## 3. Original image representation diagnostic
 
@@ -22,13 +22,13 @@
 
 - [x] 4.1 Apply the exact reviewed uniform2x measurement contract and checker candidate after strict validation, preserving historical original-first RED and all original pixel/text/flow controls.
 - [x] 4.2 Pass scoped format, hierarchical lint, strict specification and diff checks; verify unchanged original pixel checks and all eight checker controls.
-- [ ] 4.3 Run the three complete original Root/Settings/Add privacy methods and all eight unchanged checker controls at the same current source with the original600-second case bounds. Inspect original card/name-bound pixels and retain exact native/strict, warning/emitter, source/product/signature and owned cleanup results before acceptance.
+- [x] 4.3 Run the three complete original Root/Settings/Add privacy methods and all eight unchanged checker controls at the same current source with the original600-second case bounds. Inspect original card/name-bound pixels and retain exact native/strict, warning/emitter, source/product/signature and owned cleanup results before acceptance.
 
 ## 5. Approved exact dark system decoration
 
 - [x] 5.1 Retain the original three189-pixel REDs, bind their original regions and obtain approval for the exact separate dark profile; preserve the light asset and existing thresholds.
 - [x] 5.2 Validate this contract before applying the reviewed checker/asset, regenerate the resource graph and pass scoped format, lint, specification and diff checks without changing the original eight controls.
-- [ ] 5.3 Run all three complete native privacy methods and all ten checker controls, inspect original captures and retain native/strict, warning/emitter, source/product/signature and cleanup results before acceptance.
+- [x] 5.3 Run all three complete native privacy methods and all ten checker controls, inspect original captures and retain native/strict, warning/emitter, source/product/signature and cleanup results before acceptance.
 
 ## 6. Shared first-account keyboard readiness
 
@@ -49,4 +49,4 @@
 
 - [x] 7.1 Retain the original official G17 three-route26-pixel RED, verify the approved asset/RGBA hashes and strictly validate the finite exact-reference contract before checker/asset changes.
 - [x] 7.2 Apply the exact reviewed checker and unmodified asset, regenerate only its resource references, preserve both old assets and all ten old controls, and pass scoped format, lint, project, strict specification, diff and inverse checks.
-- [ ] 7.3 Qualify all15 complete native methods at the same current source with the original600-second case bounds and no reserve; inspect original captures, both privacy cycles, draft facts, warnings/emitter and source/product/lifecycle guards before acceptance.
+- [x] 7.3 Qualify all15 complete native methods at the same current source with the original600-second case bounds and no reserve; inspect original captures, both privacy cycles, draft facts, warnings/emitter and source/product/lifecycle guards before acceptance.
