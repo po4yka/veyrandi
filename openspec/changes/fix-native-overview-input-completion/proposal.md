@@ -33,3 +33,19 @@ Retain fixed window/root/PID/route identity while validating the current bar and
 ## Approved local discovery measurement change after G20
 
 On 27 October 2026, the user approved allowing at most one physical pixel per corresponding root or predicted owner/caption edge only during pre-editor Overview discovery. Bind every observation to both the original baseline and the immediately preceding observation, with no accumulated allowance. This changes the measurement criterion; it does not establish an SDK defect or native acceptance. Keep fixed native window identity/geometry, exact PID/unique route binding, actual directional progress,16 movements and all direct44-point, whole-caption, OCR, containment and later editor/financial/privacy checks unchanged.
+
+## Far-mode selection after A22
+
+Use the distance between the existing command midpoint and current clear-viewport midpoint to classify far discovery against one viewport height. Keep the original above/below direction and overflow measurements. Near placement still uses the original overflow-plus4 formula,0.35-height cap and44-point minimum; its finger starts at the viewport midpoint. Keep the far gesture span,16-movement bound and every final visibility, caption, financial, privacy and lifecycle check. This corrects gesture planning without adding a movement or admitting a clipped target.
+
+## Native replacement selection after A22
+
+Replace the shared Overview replacement helper's long press with one native double tap. The original Trip movie shows a magnified insertion point and no edit menu; Apple's iOS27 text guide defines double tap as word selection. Keep the original mandatory Select All lookup and10-second bound, one activation, exact raw input, Done, Save, financial facts and relaunch checks. Do not add an alternate menu, another gesture, retry or timeout. Numeric-field behavior requires current native evidence; a missing command remains a failure.
+
+## Observed native edit-menu paging after A23
+
+Reuse the existing strict Investment menu traversal for Overview replacement. The original A23 Trip capture proves that double tap selects the saved word and opens Cut, Copy and one Next Page action. Bind the same editor, field, raw value and positive AUT PID before and after that single page action; require the original Select All action before typing. Share only the existing native menu checks in NativeInputCompletionAssertions.swift. Keep Investment's own Form binding and all original exact values, deadlines, Done/Save and relaunch checks.
+
+## Existing Work caption accessibility grouping after A23
+
+Group the existing padded Open the insight caption as one accessibility element, without changing its visible layout or action. Keep the exact StaticText lookup, original target capture, accurate hint-free OCR, complete phrase, unit-box bounds,44-point and physical containment checks. Apple's combine behavior does not guarantee a new element or padded frame for one child; the original native journey must prove the actual effect. No crop, tolerance, fallback or expected-word input is added.

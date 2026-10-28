@@ -69,7 +69,7 @@ The Trip and Work insight editors SHALL own their native field focus and compose
 
 - **WHEN** a complete largest Trip or Work input journey opens its existing Overview command before or after relaunch
 - **THEN** only that input-route discovery uses nativeHeaderViewport(.overview,in:) and binds the unique actual Overview ScrollView, navigation bar, native window and exact Button owner in one positive public AUT PID
-- **AND** the complete route uses at most16 total movements, with native fast coordinate discovery and no end hold only when the command is farther than one clear viewport, and the original measured slow positioning bounds when near
+- **AND** the complete route uses at most16 total movements, with native fast coordinate discovery and no end hold only when the absolute distance between the existing command midpoint and current clear-viewport midpoint exceeds that viewport height, and the original measured slow positioning bounds otherwise
 - **AND** far discovery spans the current measured clear viewport from44 points inside its lower edge to44 points inside its upper edge for upward travel, and the reverse for downward travel; near discovery retains its original midpoint,0.35-height cap,44-point minimum and4-point positioning margin
 - **AND** every gesture remains in the known8-point root gutter within actual root/window/clear bounds and left of its owner, with requested and actual directional progress, remaining travel, baseline-bound target translation and stable PID/ownership retained
 - **AND** the native window frame, positive PID and exact route ownership remain fixed, while each observation validates the current native bar and recomputes the clear viewport with nativeHeaderViewport; a native title collapse does not require bar or viewport frame equality across observations
@@ -89,3 +89,39 @@ The Trip and Work insight editors SHALL own their native field focus and compose
 - **AND** shared ShellFrameContainment and its immediate-neighbor and physical-edge negative tests remain unchanged
 - **AND** all final exact owner/command geometry,44-point floors, whole-caption/OCR, native point/pixel containment and later editor/financial/privacy/relaunch gates remain unchanged
 - **AND** more than1 pixel, invalid scale/data, different ownership, excessive baseline drift or an actual final physical-edge violation fails; a positive review model is not native acceptance
+
+#### Scenario: Choose discovery mode without spending an extra movement
+
+- **WHEN** an existing largest input-route command is not fully placed and the unchanged above/below guard permits a movement
+- **THEN** the far/near choice compares the absolute command-to-viewport midpoint distance with the current viewport height
+- **AND** above/below direction and overflow remain unchanged; near distance stays min(height*0.35,max(44,remaining+4)), with the existing midpoint finger start
+- **AND** far span,44-point inner edges,8-point gutter, velocities, holds and16-total bound remain unchanged
+- **AND** invalid geometry fails before a gesture, and native fast movement guarantees no travel distance
+- **AND** actual progress, original and previous geometry binding, complete final caption/OCR/physical containment and all financial/private-input/Done/Save/relaunch checks remain required
+- **AND** actual Swift regressions cover the observed A22 transition, exact midpoint boundary, unchanged distance limits and invalid data; passing those regressions alone grants no native journey acceptance
+
+#### Scenario: Replacement starts with native word selection
+
+- **WHEN** a complete original Overview input journey replaces an existing visible value
+- **THEN** its shared helper uses one native double tap to select a word instead of a long press that positions the insertion point
+- **AND** the original Select All command remains mandatory within the same10-second bound and is activated once before typing
+- **AND** exact raw input, parent Done, explicit Save, accepted financial facts, privacy and relaunch checks remain unchanged
+- **AND** absent Select All after the permitted native menu traversal fails without another selection gesture, another page, retry, sleep or greater timeout; numeric and text fields require actual complete native qualification
+
+#### Scenario: An observed native edit-menu page reaches Select All
+
+- **WHEN** word selection opens the original native first page without Select All
+- **THEN** the shared existing traversal requires the unique native owner and one complete enabled/hittable Next Page action above the same keyboard and assistant, then activates it once
+- **AND** the resulting Select All Button must pass the existing exact ownership,44-point, containment and original timeout checks before one activation
+- **AND** an existing inline Select All MenuItem keeps its original strict checks and requires no page action
+- **AND** both routes retain the same positive AUT PID and caller-owned editor/field/original frame/raw binding, checked before and after paging
+- **AND** Investment keeps its original Form binding; Overview uses its existing editor and field without a value or field-ID exception
+- **AND** no second page, retry, alternate selection, keyboard deletion, timeout increase or assertion removal is permitted; all original raw, financial, privacy, Done/Save and relaunch checks remain required
+
+#### Scenario: The existing padded Work caption is one accessibility element
+
+- **WHEN** the existing Open the insight caption is exposed inside its original native Link
+- **THEN** accessibility grouping is applied after its existing padding and Capsule background without adding an action, label, layout or style
+- **AND** the original unique StaticText query must still resolve the complete caption in the same owner; its actual native type and frame require observation
+- **AND** original target pixels, complete hint-free OCR phrase, unit-box observation containment,44-point/native physical bounds and16-movement discovery remain required
+- **AND** missing identity or type, inadequate frame, changed ownership or out-of-box OCR fails without another query, alternate crop, scaling, tolerance or retry
