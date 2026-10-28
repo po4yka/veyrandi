@@ -106,3 +106,9 @@
 - [x] Obtain explicit approval of the local one-physical-pixel normalized Form criterion, retain the G20 RED and strictly validate the revised contract before any Main source edit.
 - [x] Apply only the isolated direct Review comparator and its actual Swift numeric regressions; preserve shared window/bar/Save comparisons and every existing gesture, fact, value and financial oracle.
 - [ ] Pass the original complete phone and M5 input/recovery journeys on the new source, with unchanged warning, lifecycle, financial and final visibility gates; do not accept a review model or partial body as completion.
+
+
+## Native popup selection route
+
+- [x] Retain A26 clipping evidence, strictly validate the bounded popup contract, apply the shared helper change and pass its four actual Swift regressions and scoped static checks.
+- [ ] Pass the complete affected native journeys with original financial, privacy, warning, source/product and lifecycle checks; a geometry-only pass does not close this gate.

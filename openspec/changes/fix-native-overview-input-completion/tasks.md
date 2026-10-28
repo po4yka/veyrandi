@@ -70,3 +70,9 @@
 - [x] 13.1 Bind both original A26 complete word-menu trees and Work's passed caption route, and strictly validate the unchanged mandatory Select All/financial contract before source changes.
 - [x] 13.2 Replace only Overview's word-selection double tap with one ordinary tap after its existing focus/keyboard readiness and pass scoped checks.
 - [ ] 13.3 Complete the original current-source native Overview journeys; absent caret commands still fail without another gesture, page, role or deadline fallback.
+
+
+## Native popup selection route
+
+- [x] Retain A26 clipping evidence, strictly validate the bounded popup contract, apply the shared helper change and pass its four actual Swift regressions and scoped static checks.
+- [ ] Pass the complete affected native journeys with original financial, privacy, warning, source/product and lifecycle checks; a geometry-only pass does not close this gate.

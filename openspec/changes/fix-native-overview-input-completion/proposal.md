@@ -53,3 +53,8 @@ Group the existing padded Open the insight caption as one accessibility element,
 ## Caret editing commands after the A26 word-menu observation
 
 The earlier word-selection candidate is superseded. Both A26 original menus contain Cut, Copy, Replace, AutoFill, Look Up, Translate and Search Web, with no Select All command. Change only Overview's replacement opener from double tap to one ordinary tap after its existing focus and keyboard wait. Keep the mandatory command, native menu/PID/editor/raw binding and all financial, Done/Save, privacy and relaunch assertions. A field's activation point is not proved to be its caret; missing caret commands must remain a native failure.
+
+
+## Native popup selection route
+
+Reveal the observed clipped Select All row with at most one measured pan inside its unique native popup. Preserve the original action, ownership, raw input, time bounds and complete financial journey assertions; require actual popup containment as well. No production UI change is included.

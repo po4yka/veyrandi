@@ -125,3 +125,16 @@ The Trip and Work insight editors SHALL own their native field focus and compose
 - **AND** the original unique StaticText query must still resolve the complete caption in the same owner; its actual native type and frame require observation
 - **AND** original target pixels, complete hint-free OCR phrase, unit-box observation containment,44-point/native physical bounds and16-movement discovery remain required
 - **AND** missing identity or type, inadequate frame, changed ownership or out-of-box OCR fails without another query, alternate crop, scaling, tolerance or retry
+
+
+#### Scenario: A clipped native selection action is revealed inside its own popup
+
+- **WHEN** the permitted native page exposes one Select All Button whose complete row is outside its actual popup viewport
+- **THEN** the fixture identifies one app window, one CollectionView, its unique direct native Other owner, the same enabled action, one keyboard and the current assistant boundary
+- **AND** finite positive raw rectangles and finite derived edges define the actual popup/window intersection above the keyboard and assistant; a virtual collection frame does not replace that viewport
+- **AND** at most one measured slow native pan stays inside that popup with44-point internal vertical margins and moves toward the observed action; an oversized, horizontally clipped, ambiguous or unsafe target fails without a gesture
+- **AND** the same positive app PID, caller-owned editor, original field frame and raw value remain bound before and after the pan
+- **AND** window, physical popup, clear viewport, keyboard, assistant, action identity and size remain unchanged; virtual collection vertical translation is permitted only with measured action progress toward the viewport center
+- **AND** the complete resulting action must pass all original enabled, hittable,44-point, window/collection and keyboard-clear containment checks plus actual popup containment before one Select All activation
+- **AND** original before/after pixels, AX and geometry are retained; there is no second pan, second page, selection fallback, keyboard dismissal, retry, sleep or timeout increase
+- **AND** no Form gesture is added; all original raw, financial, privacy, Done/Save, rotation, warning, lifecycle and relaunch assertions remain required
