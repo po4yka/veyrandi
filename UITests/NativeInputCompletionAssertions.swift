@@ -67,16 +67,23 @@ extension XCTestCase {
     func nativeInputSelectAll(in app: XCUIApplication, editorIsBound: () -> Bool) -> XCUIElement? {
         guard let pid = nativeInputSelectionPID(in: app), editorIsBound() else { return nil }
         let inline = app.menuItems["Select All"]
+        let route: NativeInputSelectionRoute
         if inline.exists {
+            route = .inline
+        } else {
+            guard let observed = revealNativeInputSelectionPage(in: app) else { return nil }
+            route = observed
+        }
+        switch route {
+        case .inline:
             let available = inline.waitForExistence(timeout: shellTimeout)
             XCTAssertTrue(available)
             guard available, nativeInputSelectionPIDMatches(pid, in: app), editorIsBound() else { return nil }
             return inlineNativeInputSelectAll(in: app)
+        case .expanded:
+            guard nativeInputSelectionPIDMatches(pid, in: app), editorIsBound() else { return nil }
+            return expandedNativeInputSelectAll(in: app)
         }
-        guard revealNativeInputSelectionPage(in: app), nativeInputSelectionPIDMatches(pid, in: app),
-            editorIsBound()
-        else { return nil }
-        return expandedNativeInputSelectAll(in: app)
     }
 
     private func nativeInputSelectionPIDMatches(_ pid: Int32, in app: XCUIApplication) -> Bool {
@@ -196,8 +203,13 @@ extension XCTestCase {
         return ready ? target : nil
     }
 
-    private func revealNativeInputSelectionPage(in app: XCUIApplication) -> Bool {
-        if app.menuItems["Select All"].exists { return true }
+    private enum NativeInputSelectionRoute {
+        case inline
+        case expanded
+    }
+
+    private func revealNativeInputSelectionPage(in app: XCUIApplication) -> NativeInputSelectionRoute? {
+        if app.menuItems["Select All"].exists { return .inline }
         let nextLabel = NSPredicate(format: "label == %@", "Next Page")
         let globalNext = app.buttons.matching(nextLabel)
         let globalNextCount = globalNext.count
@@ -208,7 +220,7 @@ extension XCTestCase {
                 in: app, checkpoint: "Before Next Page",
                 facts: "menu window/global Next counts: \(windowCount)/\(globalNextCount)")
             XCTFail("The native input edit menu must belong to one app window.")
-            return false
+            return nil
         }
         let window = windows.firstMatch
         let owners = window.otherElements.containing(.button, identifier: "Next Page").allElementsBoundByIndex.filter {
@@ -219,7 +231,7 @@ extension XCTestCase {
             captureNativeInputSelectionPage(
                 in: app, checkpoint: "Before Next Page", facts: "menu owner count: \(owners.count)")
             XCTFail("One native edit-menu Other must own MenuItems and a direct-child Next Page Button.")
-            return false
+            return nil
         }
         let owner = owners[0]
         let next = owner.children(matching: .button).matching(nextLabel)
@@ -258,11 +270,11 @@ extension XCTestCase {
             && ownerEnabled && ownerHittable && nextEnabled && nextHittable
         XCTAssertTrue(
             ready, "The complete owned native edit-menu pager must be enabled, hittable and at least44points.")
-        guard ready else { return false }
+        guard ready else { return nil }
         next.firstMatch.tap()
         captureNativeInputSelectionPage(
             in: app, checkpoint: "After one Next Page", facts: "One native Next Page tap completed.")
-        return true
+        return .expanded
     }
 
     func captureNativeInputSelectionPage(in app: XCUIApplication, checkpoint: String, facts: String) {

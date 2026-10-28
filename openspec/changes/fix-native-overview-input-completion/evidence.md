@@ -184,3 +184,7 @@ Strict specification validation returned0 before applying the sole new accessibi
 ## Review correction: changed selection process must record failure (2026-10-27)
 
 Review found that the new shared traversal returned nil when a different positive AUT PID appeared, without recording a test failure at that comparison. A caller could therefore leave the edit step without an immediate failure. The task11.2 implementation needed correction: one explicit asserting PID comparison is now reused by both existing checks. Missing PID, changed PID or failed editor binding cannot silently complete the selection. No extra UI action, snapshot, timeout, fallback or product change was added. Scoped strict formatting, hierarchical lint and diff checks returned0. Current-source native qualification remains open.
+
+## Review correction: dispatch the observed native menu route (2026-10-28)
+
+Review found a route mismatch when inline Select All appeared between the first observation and the pager helper's observation. The helper returned success without paging, while its caller required an expanded Button. The shared helper now returns an explicit inline or expanded route. Expanded lookup follows only a completed native Next Page activation; a late inline MenuItem keeps the original inline checks. All native ownership,44-point, keyboard/assistant, PID, editor/raw binding, action-count and deadline checks remain. Scoped strict format, hierarchical lint and diff checks returned0. Complete current-source native qualification remains open.
