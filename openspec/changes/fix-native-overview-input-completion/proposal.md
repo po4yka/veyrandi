@@ -49,3 +49,7 @@ Reuse the existing strict Investment menu traversal for Overview replacement. Th
 ## Existing Work caption accessibility grouping after A23
 
 Group the existing padded Open the insight caption as one accessibility element, without changing its visible layout or action. Keep the exact StaticText lookup, original target capture, accurate hint-free OCR, complete phrase, unit-box bounds,44-point and physical containment checks. Apple's combine behavior does not guarantee a new element or padded frame for one child; the original native journey must prove the actual effect. No crop, tolerance, fallback or expected-word input is added.
+
+## Caret editing commands after the A26 word-menu observation
+
+The earlier word-selection candidate is superseded. Both A26 original menus contain Cut, Copy, Replace, AutoFill, Look Up, Translate and Search Web, with no Select All command. Change only Overview's replacement opener from double tap to one ordinary tap after its existing focus and keyboard wait. Keep the mandatory command, native menu/PID/editor/raw binding and all financial, Done/Save, privacy and relaunch assertions. A field's activation point is not proved to be its caret; missing caret commands must remain a native failure.

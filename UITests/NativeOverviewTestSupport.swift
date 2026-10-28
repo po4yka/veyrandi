@@ -483,7 +483,7 @@ extension NativeOverviewTests {
 extension NativeOverviewTests {
     func selectAllOverviewInput(_ input: XCUIElement, field: String, editor: String, in app: XCUIApplication) -> Bool {
         let originalFrame = input.frame, originalValue = input.value as? String
-        input.doubleTap()
+        input.tap()
         guard
             let selectAll = nativeInputSelectAll(
                 in: app,

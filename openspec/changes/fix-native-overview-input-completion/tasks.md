@@ -64,3 +64,9 @@
 - [x] 12.1 Bind A23's complete visible caption and exact OCR bounds failure, review native combine semantics and strictly validate the unchanged measurement contract before source changes.
 - [x] 12.2 Apply only accessibility grouping to the existing padded caption and pass scoped checks without changing layout, action, label or test assertions.
 - [ ] 12.3 Observe the original exact StaticText type, padded target and complete current-source native journeys with original OCR, financial/privacy, warning and lifecycle gates.
+
+## 13. Native caret editing command opener
+
+- [x] 13.1 Bind both original A26 complete word-menu trees and Work's passed caption route, and strictly validate the unchanged mandatory Select All/financial contract before source changes.
+- [x] 13.2 Replace only Overview's word-selection double tap with one ordinary tap after its existing focus/keyboard readiness and pass scoped checks.
+- [ ] 13.3 Complete the original current-source native Overview journeys; absent caret commands still fail without another gesture, page, role or deadline fallback.

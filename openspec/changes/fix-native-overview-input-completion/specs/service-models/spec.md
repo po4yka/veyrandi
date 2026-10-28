@@ -100,10 +100,10 @@ The Trip and Work insight editors SHALL own their native field focus and compose
 - **AND** actual progress, original and previous geometry binding, complete final caption/OCR/physical containment and all financial/private-input/Done/Save/relaunch checks remain required
 - **AND** actual Swift regressions cover the observed A22 transition, exact midpoint boundary, unchanged distance limits and invalid data; passing those regressions alone grants no native journey acceptance
 
-#### Scenario: Replacement starts with native word selection
+#### Scenario: Replacement requests native caret editing commands
 
 - **WHEN** a complete original Overview input journey replaces an existing visible value
-- **THEN** its shared helper uses one native double tap to select a word instead of a long press that positions the insertion point
+- **THEN** after the existing focus tap and keyboard readiness, its shared helper uses one further ordinary tap to request caret editing commands instead of selecting a word
 - **AND** the original Select All command remains mandatory within the same10-second bound and is activated once before typing
 - **AND** exact raw input, parent Done, explicit Save, accepted financial facts, privacy and relaunch checks remain unchanged
 - **AND** absent Select All after the permitted native menu traversal fails without another selection gesture, another page, retry, sleep or greater timeout; numeric and text fields require actual complete native qualification
