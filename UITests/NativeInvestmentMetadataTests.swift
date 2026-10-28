@@ -69,7 +69,8 @@ final class NativeInvestmentMetadataTests: XCTestCase {
         openHolding(in: app); assertHolding(in: app)
         attach(app, named: "Reopened unchanged financial holding after metadata correction")
         let navigationBottom = app.navigationBars["Investment holding"].frame.maxY
-        let tabTop = app.tabBars.firstMatch.frame.minY
+        let windowBottom = app.windows.firstMatch.frame.maxY
+        let tabTop = min(windowBottom, app.tabBars.allElementsBoundByIndex.map(\.frame.minY).min() ?? windowBottom)
         for _ in 0..<4 {
             if edit.exists && edit.isHittable && edit.frame.minY >= navigationBottom && edit.frame.maxY <= tabTop {
                 break

@@ -260,7 +260,7 @@ extension NativeInvestmentOpeningTests {
             observations.append("raw hosts: \(frames); native scroll bounds: \(indicators); application: \(header)")
             guard let marker = header.range(of: "pid: "),
                 let pid = Int32(header[marker.upperBound...].prefix(while: { $0.isNumber })), pid > 0,
-                !app.keyboards.firstMatch.exists, lists.firstMatch.isHittable,
+                !app.keyboards.firstMatch.exists,
                 frames.allSatisfy({ !$0.isNull && !$0.isEmpty && !$0.isInfinite }),
                 (frames + indicators).allSatisfy({
                     [$0.minX, $0.minY, $0.maxX, $0.maxY].allSatisfy { $0.isFinite }
@@ -290,7 +290,14 @@ extension NativeInvestmentOpeningTests {
             else { break }
             let direction = openingReviewFactDirection(index, facts: facts, viewport: viewport)
             observations.append("target frame: \(String(describing: facts[index])); direction: \(direction)")
-            if direction.visible { visible = true; break }
+            if direction.visible {
+                let targets = lists.firstMatch.descendants(matching: .any).matching(identifier: identifier)
+                let count = targets.count
+                let hittable = count == 1 && targets.firstMatch.isHittable
+                observations.append("owned visible readout count/hittable: \(count)/\(hittable)")
+                visible = hittable
+                break
+            }
             guard movement < 4, let moveUp = direction.moveUp,
                 moveOpeningReviewFact(
                     facts[index], moveUp: moveUp, in: lists.firstMatch, viewport: viewport, log: &observations)
