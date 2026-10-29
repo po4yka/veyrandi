@@ -6717,7 +6717,7 @@ function observeChipFit() {
   chipObserver?.disconnect();
   fitChips();
   if (typeof ResizeObserver !== 'undefined') {
-    chipObserver = new ResizeObserver(fitChips);
+    chipObserver = new ResizeObserver(() => requestAnimationFrame(fitChips));
     document.querySelectorAll('.sent').forEach((sentence) => chipObserver.observe(sentence));
   }
   if (document.fonts?.ready) document.fonts.ready.then(fitChips);

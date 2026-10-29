@@ -3562,4 +3562,12 @@ The body-text scaler now excludes `.av`, as it already excludes other chrome and
 
 Pinned Chrome 155.0.8059.79 renders at AX5 confirmed the original 54 pt text box exceeded the 36 pt disc. The corrected 21 pt text box fits on phone and iPad in English and Russian. Six existing Settings, grapheme and adaptive tests passed; token checks and the token matrix passed. Original and corrected captures are retained in `.local-output/settings-avatar-held-20261029/`.
 
-This is browser evidence. Native avatar layout and spoken output were not checked by this correction. The existing ResizeObserver warning also occurs in the original mockup; it remains unresolved and is not suppressed.
+This is browser evidence. Native avatar layout and spoken output were not checked by this correction. The original ResizeObserver warning is addressed by the separate delivery-phase correction below.
+
+## Summary chip resize delivery (2026-10-29)
+
+The chip ResizeObserver now schedules `fitChips` in the next animation frame. It does not change the observed sentence while ResizeObserver delivers its notification. Initial rendering, font readiness, chip fitting and error reporting keep their existing paths.
+
+An original browser trace identified a finite self-resize: the Housing chip changed sentence height inside the callback and caused the delivery warning. The normal, uninstrumented reproducer fails the new browser regression before the correction and passes after it. Eight phone/iPad, English/Russian and normal/AX5 comparisons retain exactly the same sentence, values, chip choice and settled geometry; corrected runs report no errors. Scoped summary/adaptive and token checks pass. Evidence is in `.local-output/settings-resizeobserver-held-20261029/`.
+
+The chip/colon box intersection remains intentional padding overlap under DESIGN.md section 4; the exposed original and corrected text have distinct glyphs. These browser results do not establish native SwiftUI behavior.

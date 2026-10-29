@@ -74,5 +74,29 @@ console.log(JSON.stringify(p.run('[chipFitsLine(200, 196, 4), chipFitsLine(200, 
         self.assertIn('.app.xl .ftoken,.app.xl .ftoken button{min-height:44px', css)
 
 
+    def test_chip_refit_keeps_the_sentence_without_resize_delivery_errors(self):
+        from test_root_mockup_signature import chrome_cases
+
+        data = chrome_cases([(
+            'profile=compact&screen=overview&lang=en&size=ax5&motion=reduced&frame=1',
+            """
+const click = action => document.querySelector(`button[data-action="${action}"]`).click();
+click('st-open'); click('st-page:privacy'); click('sheet-back'); click('close');
+""",
+            """
+const sentence = document.querySelector('.sent'), chip = sentence.querySelector('.chip');
+return {errors: window.__errors, text: sentence.textContent.replace(/\s+/g, ' ').trim(),
+  chip: chip.textContent.trim(), capsule: !chip.classList.contains('plain'),
+  width: chip.getBoundingClientRect().width, room: sentence.clientWidth};
+""",
+        )], keep_errors=True)[0]
+        self.assertEqual(data['errors'], [])
+        self.assertEqual(data['text'], 'You earned €3,410.00 and spent ≈ €1,378.22. The largest share went to Housing: €752.50.')
+        self.assertEqual(data['chip'], 'Housing')
+        self.assertTrue(data['capsule'])
+        self.assertGreater(data['width'], 0)
+        self.assertLessEqual(data['width'], data['room'])
+
+
 if __name__ == '__main__':
     unittest.main()
