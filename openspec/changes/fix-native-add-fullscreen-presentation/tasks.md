@@ -58,3 +58,9 @@
 - [ ] 8.2 Pass all original phone sheet/menu methods and final-source privacy/setup checks; a pre-Settings failure or partial English result grants no Russian Settings acceptance.
 
 - [x] 8.3 Retain the A32 zero-height-keyboard failure and original captures; validate the visible-geometry contract, strengthen only the shared guard through the existing frame policy and pass scoped static checks. Preserve all callers, original waits and commands; complete native qualification remains part of8.2.
+
+## 9. One-shot sheet focus delivery
+
+- [x] 9.1 Retain the canonical A34 Add Close failure and validate the bounded delivery contract without attributing the native cause to observer timing.
+- [ ] 9.2 Add unique transient request identity and exact consume-once claim, invalidate stale published requests on navigation/presentation, and deliver through the existing initial native observer without nil/unrelated false writes. Preserve native presentation and data behavior; add the model boundary regressions and pass scoped checks.
+- [ ] 9.3 Run the original complete Add and Settings focus oracles and affected current-source checks with their unchanged commands, identifiers, actual-focus assertions, time bounds, privacy/financial facts and lifecycle guards. Unit or static success alone does not close native focus return.

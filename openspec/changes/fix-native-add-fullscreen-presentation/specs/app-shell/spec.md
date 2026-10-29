@@ -134,3 +134,14 @@ All native first-account test fixtures that type into native.setup.opening SHALL
 - **AND** failure reports the actual keyboard frame or absence and current window frame before stopping that input operation
 - **AND** every caller, original focus tap, typeText command, raw-value assertion, visible-keyboard Save requirement and case deadline remains unchanged, without a second tap, retry, extra wait, host setting or production change
 - **AND** a failed software-keyboard precondition supplies no Settings or privacy acceptance and does not establish why the keyboard is hidden
+
+#### Scenario: A completed sheet request is delivered once to its exact origin
+
+- **WHEN** the existing native dismissal callback publishes a valid request and its presenting control is mounted or reappears
+- **THEN** the original modifier observes the initial request and changes native accessibility focus only after an exact model claim succeeds
+- **AND** each presentation has a distinct transient delivery identity; claim matches that exact published request, destination, route and origin while the sheet is nil and its page is still selected
+- **AND** a successful claim clears the published request once; a nil acknowledgement, wrong control or stale identity does not clear actual focus or consume a newer request
+- **AND** real model selection or origin-path navigation invalidates the published request; unchanged or unrelated paths do not, and a new real presentation clears any earlier delivery
+- **AND** real presentation, modifier disappearance or owner navigation clears only an already focused local binding; unrelated controls do not write redundant false values
+- **AND** no sleep, yield, delay, retry, UIKit focus bridge, onAppear replay, substitute target, greater timeout or weaker native focus assertion is permitted
+- **AND** the original full Add and Settings command journeys, target identities,10-second focus waits, case bounds, exact financial/privacy/setup assertions and source/product/lifecycle guards remain required
