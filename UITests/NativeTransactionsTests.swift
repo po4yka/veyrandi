@@ -195,7 +195,20 @@ final class NativeTransactionsTests: XCTestCase {
         revealNativeOverview(accounts.firstMatch, in: app)
         XCTAssertEqual(accounts.count, 1)
         let account = try XCTUnwrap(accounts.count == 1 ? accounts.firstMatch : nil)
-        XCTAssertTrue(account.label.contains(Self.extremeIncomeText), "Zero opening plus one income must remain exact.")
+        let label = account.label
+        if !label.contains(Self.extremeIncomeText) {
+            let facts =
+                "identifier: \(account.identifier); frame: \(account.frame); label: \(label.debugDescription); "
+                + "value: \(String(reflecting: account.value)); expected: \(Self.extremeIncomeText.debugDescription)"
+            print("Original extreme income balance failure · " + facts)
+            let hierarchy = XCTAttachment(string: facts + "\n" + app.debugDescription)
+            hierarchy.name = "Original extreme income balance failure full AX"
+            hierarchy.lifetime = .keepAlways; add(hierarchy)
+            let pixels = XCTAttachment(screenshot: app.screenshot())
+            pixels.name = "Original extreme income balance failure full screen"
+            pixels.lifetime = .keepAlways; add(pixels)
+        }
+        XCTAssertTrue(label.contains(Self.extremeIncomeText), "Zero opening plus one income must remain exact.")
     }
 
     private func extremeIncomeSummaryCell(in app: XCUIApplication) throws -> XCUIElement {
