@@ -58,3 +58,8 @@ The earlier word-selection candidate is superseded. Both A26 original menus cont
 ## Native popup selection route
 
 Reveal the observed clipped Select All row with at most one measured pan inside its unique native popup. Preserve the original action, ownership, raw input, time bounds and complete financial journey assertions; require actual popup containment as well. No production UI change is included.
+
+
+## Confirmed native visual corrections
+
+Correct the original A27 largest-text linked-record amount splitting and the filled Work fields that lose their visible purposes. Use the existing native exact-value overflow and stable field-layout patterns. Keep values, locale formatting, privacy projection, native selection, focus and commands unchanged.

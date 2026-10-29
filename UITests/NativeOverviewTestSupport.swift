@@ -4,6 +4,63 @@ import XCTest
 
 @MainActor
 extension NativeOverviewTests {
+    func verifyTripLinkedRecordAmountPixels(in app: XCUIApplication) {
+        let pickerID = "native.overview.trip.links", title = "Link existing records", expected = "€2,200.00"
+        let windows = app.windows.containing(.collectionView, identifier: pickerID)
+            .containing(.navigationBar, identifier: title)
+        XCTAssertEqual(windows.count, 1, "One native window must own the original picker and its navigation bar.")
+        guard windows.count == 1 else { return }
+        let window = windows.firstMatch
+        let pickers = window.collectionViews.matching(identifier: pickerID)
+        let bars = window.navigationBars.matching(identifier: title)
+        XCTAssertEqual(pickers.count, 1)
+        XCTAssertEqual(bars.count, 1)
+        guard pickers.count == 1, bars.count == 1 else { return }
+        let picker = pickers.firstMatch, bar = bars.firstMatch
+        let rows = picker.switches.matching(
+            NSPredicate(
+                format: "identifier BEGINSWITH %@ AND label CONTAINS %@ AND label CONTAINS %@",
+                "native.overview.trip.link.", "Income", expected))
+        XCTAssertEqual(rows.count, 1, "The original demo income must identify one native record switch.")
+        guard rows.count == 1 else { return }
+        let row = rows.firstMatch
+        let cells = picker.cells.containing(.switch, identifier: row.identifier)
+        XCTAssertEqual(cells.count, 1, "The same native switch must belong to one visible record cell.")
+        guard cells.count == 1 else { return }
+        let owner = cells.firstMatch
+        XCTAssertTrue(row.isEnabled && row.isHittable)
+        XCTAssertGreaterThanOrEqual(row.frame.width, 44)
+        XCTAssertGreaterThanOrEqual(row.frame.height, 44)
+        XCTAssertTrue(owner.frame.contains(row.frame))
+        XCTAssertTrue(picker.frame.contains(owner.frame))
+        XCTAssertTrue(window.frame.contains(picker.frame) && window.frame.contains(bar.frame))
+        XCTAssertTrue(window.frame.contains(owner.frame), "The complete record must be inside its native window.")
+        XCTAssertGreaterThanOrEqual(owner.frame.minY, bar.frame.maxY)
+        guard row.isEnabled, row.isHittable, row.frame.width >= 44, row.frame.height >= 44,
+            owner.frame.contains(row.frame), picker.frame.contains(owner.frame),
+            window.frame.contains(picker.frame), window.frame.contains(bar.frame),
+            window.frame.contains(owner.frame), owner.frame.minY >= bar.frame.maxY
+        else { return }
+        let original = owner.screenshot()
+        let pixels = XCTAttachment(screenshot: original)
+        pixels.name = "Original largest Trip record exact single-line amount"
+        pixels.lifetime = .keepAlways
+        add(pixels)
+        do {
+            let image = try XCTUnwrap(original.image.cgImage)
+            _ = try NativeExactValuePixels.exactValue(expected, in: image)
+        } catch {
+            XCTFail("The complete original amount must occur on one recognized text line: \(error)")
+        }
+        do {
+            try app.performAccessibilityAudit(for: [
+                .elementDetection, .hitRegion, .sufficientElementDescription, .trait,
+            ])
+        } catch {
+            XCTFail("The largest linked-record picker must pass the original semantic audit: \(error)")
+        }
+    }
+
     func waitForOverviewInputRoot(largest: Bool, in app: XCUIApplication) -> Bool {
         let root = app.scrollViews["native.accounts"].firstMatch, modeID = "native.overview.mode"
         let modes = root.descendants(matching: largest ? .other : .segmentedControl).matching(identifier: modeID)

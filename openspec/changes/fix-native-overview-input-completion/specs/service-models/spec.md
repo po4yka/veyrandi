@@ -138,3 +138,22 @@ The Trip and Work insight editors SHALL own their native field focus and compose
 - **AND** the complete resulting action must pass all original enabled, hittable,44-point, window/collection and keyboard-clear containment checks plus actual popup containment before one Select All activation
 - **AND** original before/after pixels, AX and geometry are retained; there is no second pan, second page, selection fallback, keyboard dismissal, retry, sleep or timeout increase
 - **AND** no Form gesture is added; all original raw, financial, privacy, Done/Save, rotation, warning, lifecycle and relaunch assertions remain required
+
+
+#### Scenario: Linked-record figures stay exact and readable
+
+- **WHEN** a Trip record picker or another shared transaction row displays accepted financial components at ordinary or accessibility text sizes
+- **THEN** the native row gives each purpose and its complete exact figure enough width, stacking when required without splitting a figure across lines
+- **AND** a figure that exceeds the complete row uses the existing native horizontal-scroll pattern, preserving all digits, currency, font and exact accessible value without rounding, abbreviating or truncating
+- **AND** at accessibility sizes the Trip switch is below the full-width record; its original identifier, binding, complete label and selected state remain the sole accessible selection control
+- **AND** hidden mode keeps both visible and spoken projections masked, without a second exposed record label
+- **AND** the largest Trip regression requires the original complete-cell pixels to contain the literal expected amount in one recognized text observation; the semantic switch label alone does not pass this check
+- **AND** the original four semantic audit types remain enforced without issue handling on the largest picker; original selection, accepted links, money, save and relaunch assertions remain required; extreme values, locale and privacy need native verification
+
+#### Scenario: Filled Overview inputs retain visible purposes
+
+- **WHEN** a Trip or Work input contains a draft or accepted value
+- **THEN** its original purpose remains visible beside or above the TextField, including each currency code, and the field retains the matching accessible label
+- **AND** the existing stable native field layout changes direction without replacing the field, binding, focus or retained privacy projection
+- **AND** labels may wrap while the original keyboard, Done, Cancel, Save, identifiers, raw values and hidden behavior remain unchanged
+- **AND** post-relaunch readback verifies visible complete purpose labels in the same editor as well as the unchanged accepted raw values; an empty-field placeholder or an accessible label alone is insufficient

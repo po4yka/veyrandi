@@ -76,3 +76,14 @@
 
 - [x] Retain A26 clipping evidence, strictly validate the bounded popup contract, apply the shared helper change and pass its four actual Swift regressions and scoped static checks.
 - [ ] Pass the complete affected native journeys with original financial, privacy, warning, source/product and lifecycle checks; a geometry-only pass does not close this gate.
+
+
+## 14. Exact linked-record figures
+
+- [x] 14.1 Retain the original split-amount capture, validate the adaptive exact-value contract, apply the bounded row/picker correction and add the original-cell image regression without changing existing selection or financial assertions.
+- [ ] 14.2 Qualify ordinary/largest Trip, affected shared record rows, locale, hidden mode, extreme-value access and native switch speech/selection on the composed source; inspect original pixels and retain warnings and lifecycle results.
+
+## 15. Persistent filled-field purposes
+
+- [ ] 15.1 Retain the original unlabeled filled Work capture, validate the stable-label contract, apply persistent labels to the original private and currency fields and extend post-relaunch readback with visible-label checks.
+- [ ] 15.2 Qualify complete Trip/Work input, rotation, privacy and relaunch journeys with readable labels and the original raw values, actions, time bounds, warning and lifecycle assertions.

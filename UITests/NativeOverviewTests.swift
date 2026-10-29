@@ -239,6 +239,7 @@ extension NativeOverviewTests {
         XCTAssertEqual(
             restoredSource.value as? String, "1", "The same accepted event must remain linked after relaunch.")
         capture(app, name: "Native trip retains edited budget and accepted event link")
+        if largest { verifyTripLinkedRecordAmountPixels(in: app) }
         if !largest {
             verifyHiddenOverviewInput(
                 in: app, editor: editor, arguments: arguments,
