@@ -192,9 +192,9 @@ final class NativeTransactionsTests: XCTestCase {
 
     private func verifyExtremeIncomeBalance(in app: XCUIApplication) throws {
         let accounts = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
+        revealNativeOverview(accounts.firstMatch, in: app)
         XCTAssertEqual(accounts.count, 1)
         let account = try XCTUnwrap(accounts.count == 1 ? accounts.firstMatch : nil)
-        revealNativeOverview(account, in: app)
         XCTAssertTrue(account.label.contains(Self.extremeIncomeText), "Zero opening plus one income must remain exact.")
     }
 

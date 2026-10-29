@@ -232,3 +232,9 @@ The corrective capture patch in Main27137ced passed a fresh A31 signed build. Ou
 
 
 One native extreme-record regression is added to the existing NativeTransactionsTests file. It creates a fresh account and actual Income command, relaunches the same store at the largest text size, verifies an independent38-digit EUR literal, reads the shared summary through original glyph-derived horizontal gestures, and retains exact balance, selection and hidden-mode assertions. It uses same-file private helpers and existing internal test APIs; no new target, fixture flag or data injection is added. Strict swift-format, hierarchical SwiftLint and patch/inverse checks passed. It has not yet compiled or run; actual owner geometry and OCR remain native qualification questions, not claimed product failures. Task14.2 remains open.
+
+### A33 lazy-account readiness correction (2026-10-29)
+
+The extreme-record profile returned native65/strict1 before overflow, pixel or privacy checks. The independent line-band regression passed. After the AX5 relaunch, the account uniqueness assertion ran before the existing bounded Overview reveal. The original movie shows the loading view and then the top of Overview; the lazy account row is not yet on screen. This is not evidence of data loss. Outcome `.local-output/final-current-v33-transactions_phone_extreme/outcome.json` in the validation checkout has SHA256 `c7fb4eb070474c2f8d9ed8a00fe45ba52f44234521ac350ce4c5891cf8db01d5`; final source/product/configuration/toolchain/signature guards passed, warnings were empty, and the lease and appearance were restored.
+
+Move the same existing reveal before uniqueness and exact-balance assertions. The account predicate, original16-gesture bound, complete amount literal, same-line pixel checks, selection and privacy assertions remain unchanged. A complete native rerun is required; task14.2 remains open.
