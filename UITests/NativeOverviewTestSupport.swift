@@ -98,7 +98,9 @@ extension NativeOverviewTests {
         XCTAssertTrue(viewport.contains(input.frame))
         XCTAssertGreaterThanOrEqual(label.frame.minY, bar.frame.maxY)
         XCTAssertGreaterThanOrEqual(input.frame.minY, bar.frame.maxY)
-        capture(app, name: "Filled Work purpose and exact input · " + purpose)
+        let pixels = XCTAttachment(screenshot: app.screenshot())
+        pixels.name = "Filled Work purpose and exact input · " + purpose
+        pixels.lifetime = .keepAlways; add(pixels)
         let tree = XCTAttachment(string: app.debugDescription)
         tree.name = "Filled Work purpose original full AX · " + purpose
         tree.lifetime = .keepAlways; add(tree)

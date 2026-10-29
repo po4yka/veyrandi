@@ -219,3 +219,10 @@ The bounded shared-row and picker correction is applied to Main with the existin
 The persistent-label correction is now applied to the original private fields and all three original currency inputs. It reuses NativeInvestmentFieldLayout and keeps the original field binding, focus, retained projection, keyboard and commands. The existing Work post-relaunch loop keeps its exact raw assertions and adds four explicit visible-purpose checks in the same keyboard-free editor/window. Labels may wrap; no new gesture, timeout or OCR tolerance is added. The helper rejects nonfinite raw and derived frame edges before intersection. Currency labels need original-image review; their loop was not expanded with another scroll.
 
 Scoped strict swift-format and hierarchical SwiftLint passed for all five edited Swift files. Both reviewed patches passed apply/inverse checks in ignored copies and applied cleanly after the committed money change. The new layout and label assertions have not yet run natively; task15.2 and all wider integration gates remain open.
+
+
+### Reopened label implementation after A30 compiler failure
+
+Task15.1 is reopened: the added label regression called a capture helper that is private to another Swift file. Scoped syntax/style checks passed but did not prove access control. The A30 signed build returned xcodebuild65 / aggregate1 before native execution. Outcome `.local-output/final-current-v30-build/outcome.json` has SHA256 `fd2d4bd7faea66fa44d4b11a3f8a98043b548c41a274f0a05823ac15de6d3153`. Source and toolchain guards passed; product/configuration/final-signature guards were not obtained and are not claimed. The owned lease was released and cleanup was empty.
+
+Replace only that inaccessible call with the same direct original screenshot attachment, name, keepAlways lifetime and add operation. Assertions and app behavior are unchanged. The failed build remains preserved; its partial Products are not a qualified reuse base. Task15.1 stays open until a new signed build proves the correction compiles, and task15.2 still requires native qualification.
