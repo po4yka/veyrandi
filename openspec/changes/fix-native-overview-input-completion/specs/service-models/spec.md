@@ -166,3 +166,17 @@ The Trip and Work insight editors SHALL own their native field focus and compose
 - **AND** original one-line pixels expose the leading currency/digits and trailing minor units through bounded native horizontal gestures in the actual shared record summary
 - **AND** native row selection and hidden-mode semantics retain the same record identity and do not reveal amount or direction while hidden
 - **AND** original pixels, AX and failures are retained; no injected success, formatter-derived expected value, rounding, truncation, font cap or private accessibility API substitutes for the real command journey
+
+#### Scenario: Trip record actions use a fully visible picker-owned control
+
+- **WHEN** the original Trip journey selects Expense EUR702.00 or checks the reopened Income EUR2200.00 record
+- **THEN** one app window must own one identified picker CollectionView, one Link existing records bar, one matching record cell and the same uniquely identified native Switch with its complete original label and value
+- **AND** all raw and derived owner/control frames must be finite and positive; the actual target is enabled, at least44 by44, inside its cell, and at accessibility sizes is not a whole-cell Switch substitute
+- **AND** the entire record and control must be inside the picker/window viewport below its bar, and the actual control must be hittable, before the caller's original activation or pixel/audit gate
+- **AND** keyboard and input-assistant rectangles must be finite; empty hardware AX rectangles do not imply a visible software keyboard, while positive intersections with the viewport fail
+- **AND** at most four slow native List pans per reveal may use the8-point leading gutter outside the cell, with44-point inner vertical margins; unsafe, oversized, horizontally clipped or ambiguous geometry fails before movement
+- **AND** each pan retains the same positive AUT PID, unique owners, exact labels, identifiers, values and fixed window/picker/bar frames; cell and target must translate together with positive measured progress toward full containment
+- **AND** before/after original screenshots, full AX and geometry are retained without treating the old underlying-editor SDK snapshots as picker proof
+- **AND** the accessibility-only VStack becomes a containing group without replacing the native Toggle or changing its Set binding, privacy projection, label, identifier or selected value; missing actual control bounds fails
+- **AND** the caller still uses one original92-percent/50-percent tap and value1 assertion, with no alternate activation, retry, fallback, greater timeout or test deadline
+- **AND** root16, Form/editor and popup movement limits,10-second waits, all four original unhandled semantic audits, exact financial/amount/privacy/save/relaunch assertions and the original600-second case remain unchanged

@@ -87,3 +87,9 @@
 
 - [x] 15.1 Retain the original unlabeled filled Work capture, validate the stable-label contract, apply persistent labels to the original private and currency fields and extend post-relaunch readback with visible-label checks.
 - [ ] 15.2 Qualify complete Trip/Work input, rotation, privacy and relaunch journeys with readable labels and the original raw values, actions, time bounds, warning and lifecycle assertions.
+
+## 16. Picker-owned Trip record visibility
+
+- [x] 16.1 Retain the A33 row/glyph mismatch and original movie limitations; strictly validate this bounded contract before the contained-control and picker-reveal implementation.
+- [x] 16.2 Keep the native Toggle and original activation while exposing its own accessibility bounds; require unique picker ownership, full cell/control visibility, four bounded List pans and measured progress before selection and the original amount/audit gate. Pass scoped source and specification checks.
+- [ ] 16.3 Run the complete unchanged ordinary/largest Trip journey with all original financial, privacy, relaunch, amount pixels, four unhandled audits, warnings, source/product and lifecycle checks. Record the actual control type/frame and before/after reveal evidence; containment or static checks alone do not close this gate.

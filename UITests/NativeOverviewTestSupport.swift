@@ -24,6 +24,7 @@ extension NativeOverviewTests {
         XCTAssertEqual(rows.count, 1, "The original demo income must identify one native record switch.")
         guard rows.count == 1 else { return }
         let row = rows.firstMatch
+        guard revealTripLinkedRecord(row, largest: true, in: app) else { return }
         let cells = picker.cells.containing(.switch, identifier: row.identifier)
         XCTAssertEqual(cells.count, 1, "The same native switch must belong to one visible record cell.")
         guard cells.count == 1 else { return }
@@ -649,4 +650,152 @@ extension NativeOverviewTests {
         return ready
     }
 
+}
+
+@MainActor
+extension NativeOverviewTests {
+    func revealTripLinkedRecord(_ row: XCUIElement, largest: Bool, in app: XCUIApplication) -> Bool {
+        let identifier = row.identifier, label = row.label, value = row.value as? String
+        guard let value,
+            let baseline = tripLinkedRecord(identifier, label: label, value: value, largest: largest, in: app)
+        else {
+            captureNativeInputSelectionPage(in: app, checkpoint: "Trip picker ownership", facts: row.debugDescription)
+            XCTFail("The Trip picker must expose one identified native control with complete ownership and bounds.")
+            return false
+        }
+        var current = baseline
+        for movement in 0...4 {
+            captureNativeInputSelectionPage(
+                in: app, checkpoint: "Trip picker reveal \(movement)", facts: current.description)
+            guard current.matches(baseline) else { break }
+            if current.isVisible { return true }
+            guard movement < 4, current.cellFrame.height <= current.viewport.height,
+                current.cellFrame.minX >= current.viewport.minX, current.cellFrame.maxX <= current.viewport.maxX
+            else { break }
+            let upward = current.cellFrame.maxY > current.viewport.maxY
+            let overflow =
+                upward
+                ? current.cellFrame.maxY - current.viewport.maxY : current.viewport.minY - current.cellFrame.minY
+            let distance = min(current.viewport.height - 88, min(current.viewport.height * 0.35, max(44, overflow + 4)))
+            let gutterX = current.viewport.minX + 8
+            let start = CGPoint(x: gutterX, y: upward ? current.viewport.maxY - 44 : current.viewport.minY + 44)
+            let end = CGPoint(x: gutterX, y: start.y + (upward ? -distance : distance))
+            guard overflow > 0, distance.isFinite, distance > 0, gutterX < current.cellFrame.minX,
+                [start, end].allSatisfy({
+                    current.viewport.contains($0) && current.windowFrame.contains($0)
+                        && $0.y >= current.viewport.minY + 44 && $0.y <= current.viewport.maxY - 44
+                })
+            else { break }
+            let origin = current.window.coordinate(withNormalizedOffset: .zero)
+            let startCoordinate = origin.withOffset(
+                CGVector(dx: start.x - current.windowFrame.minX, dy: start.y - current.windowFrame.minY))
+            let endCoordinate = origin.withOffset(
+                CGVector(dx: end.x - current.windowFrame.minX, dy: end.y - current.windowFrame.minY))
+            startCoordinate.press(
+                forDuration: 0.1, thenDragTo: endCoordinate, withVelocity: .slow, thenHoldForDuration: 0.1)
+            let after = tripLinkedRecord(identifier, label: label, value: value, largest: largest, in: app)
+            captureNativeInputSelectionPage(
+                in: app, checkpoint: "Trip picker after pan \(movement + 1)",
+                facts: "gutter: \(start) -> \(end); before: \(current.description); "
+                    + "after: \(after?.description ?? "ownership unavailable")")
+            guard let after else { break }
+            let shift = after.cellFrame.minY - current.cellFrame.minY
+            guard after.matches(baseline), shift.isFinite, (upward ? -shift : shift) > 0,
+                after.cellFrame == current.cellFrame.offsetBy(dx: 0, dy: shift),
+                after.targetFrame == current.targetFrame.offsetBy(dx: 0, dy: shift)
+            else { break }
+            current = after
+        }
+        XCTFail("The complete Trip record and its actual native control must be visible within four picker List pans.")
+        return false
+    }
+
+    private func tripLinkedRecord(
+        _ identifier: String, label: String, value: String, largest: Bool, in app: XCUIApplication
+    ) -> TripLinkedRecordObservation? {
+        let windows = app.windows.containing(.collectionView, identifier: "native.overview.trip.links")
+            .containing(.navigationBar, identifier: "Link existing records")
+        guard windows.count == 1, !label.isEmpty,
+            identifier.hasPrefix("native.overview.trip.link.")
+        else { return nil }
+        let window = windows.firstMatch
+        let pickers = window.collectionViews.matching(identifier: "native.overview.trip.links")
+        let bars = window.navigationBars.matching(identifier: "Link existing records")
+        let global = app.switches.matching(identifier: identifier)
+        guard pickers.count == 1, bars.count == 1, global.count == 1,
+            app.collectionViews.matching(identifier: "native.overview.trip.links").count == 1,
+            app.navigationBars.matching(identifier: "Link existing records").count == 1
+        else { return nil }
+        let picker = pickers.firstMatch, targets = picker.switches.matching(identifier: identifier)
+        let cells = picker.cells.containing(.switch, identifier: identifier)
+        guard targets.count == 1, cells.count == 1 else { return nil }
+        let target = targets.firstMatch, cell = cells.firstMatch, bar = bars.firstMatch.frame
+        let frames = [window.frame, picker.frame, bar, cell.frame, target.frame]
+        guard
+            frames.allSatisfy({
+                !$0.isNull && !$0.isInfinite && !$0.isEmpty
+                    && [$0.minX, $0.maxX, $0.minY, $0.maxY, $0.width, $0.height].allSatisfy(\.isFinite)
+            }),
+            target.isEnabled, target.label == label, target.value as? String == value,
+            target.frame == global.firstMatch.frame, target.frame.width >= 44, target.frame.height >= 44,
+            cell.frame.contains(target.frame), window.frame.contains(picker.frame), window.frame.contains(bar),
+            !largest || (target.frame.width < cell.frame.width && target.frame.height < cell.frame.height)
+        else { return nil }
+        let intersection = picker.frame.intersection(window.frame), top = max(intersection.minY, bar.maxY)
+        let viewport = CGRect(x: intersection.minX, y: top, width: intersection.width, height: intersection.maxY - top)
+        let occluders =
+            app.keyboards.allElementsBoundByIndex.map(\.frame)
+            + app.otherElements.matching(identifier: "SystemInputAssistantView").allElementsBoundByIndex.map(\.frame)
+        let clear = occluders.allSatisfy {
+            !$0.isNull && !$0.isInfinite
+                && [$0.minX, $0.maxX, $0.minY, $0.maxY, $0.width, $0.height].allSatisfy(\.isFinite)
+                && $0.width >= 0 && $0.height >= 0
+                && ($0.isEmpty || !$0.intersects(viewport))
+        }
+        let application = String(app.debugDescription.prefix { $0 != "\n" })
+        guard clear, !viewport.isEmpty, !viewport.isNull, !viewport.isInfinite,
+            [viewport.minX, viewport.maxX, viewport.minY, viewport.maxY].allSatisfy(\.isFinite),
+            let marker = application.range(of: "pid: "),
+            let pid = Int32(application[marker.upperBound...].prefix(while: { $0.isNumber })), pid > 0
+        else { return nil }
+        return TripLinkedRecordObservation(
+            pid: pid, window: window, cell: cell, target: target,
+            windowFrame: window.frame, pickerFrame: picker.frame, barFrame: bar,
+            cellFrame: cell.frame, targetFrame: target.frame, viewport: viewport,
+            identifier: identifier, label: label, value: value, occluders: occluders)
+    }
+}
+
+@MainActor
+private struct TripLinkedRecordObservation {
+    let pid: Int32
+    let window: XCUIElement
+    let cell: XCUIElement
+    let target: XCUIElement
+    let windowFrame: CGRect
+    let pickerFrame: CGRect
+    let barFrame: CGRect
+    let cellFrame: CGRect
+    let targetFrame: CGRect
+    let viewport: CGRect
+    let identifier: String
+    let label: String
+    let value: String
+    let occluders: [CGRect]
+
+    var description: String {
+        "pid/id/label/value: \(pid)/\(identifier)/\(label)/\(value); "
+            + "window/picker/bar: \(windowFrame)/\(pickerFrame)/\(barFrame); "
+            + "cell/control/viewport: \(cellFrame)/\(targetFrame)/\(viewport); keyboard/assistant: \(occluders)"
+    }
+
+    var isVisible: Bool {
+        viewport.contains(cellFrame) && viewport.contains(targetFrame) && target.isHittable
+    }
+
+    func matches(_ original: Self) -> Bool {
+        pid == original.pid && identifier == original.identifier && label == original.label && value == original.value
+            && windowFrame == original.windowFrame && pickerFrame == original.pickerFrame
+            && barFrame == original.barFrame && viewport == original.viewport
+    }
 }
