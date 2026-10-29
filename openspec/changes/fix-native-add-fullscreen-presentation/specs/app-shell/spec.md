@@ -31,11 +31,11 @@ Toolbar Add SHALL open one full-screen native flow on every root on iPhone and i
 ## ADDED Requirements
 
 ### Requirement: Exclusive shell modal ownership
-Add and Settings SHALL retain one current modal route. Dismissal of one presentation SHALL NOT clear a different current route. Settings SHALL retain its native sheet, operable controls, privacy state and focus return. Record editing SHALL retain its existing sheet and draft safeguards.
+Add and Settings SHALL retain one current modal route. Dismissal of one presentation SHALL NOT clear a different current route. Settings SHALL use the native full-screen host approved on 29 October 2026 and retain operable controls, privacy state and focus return. Record editing SHALL retain its existing sheet and draft safeguards.
 
 #### Scenario: Settings after Add
 - **WHEN** the user closes Add and then opens Settings
-- **THEN** only Settings is presented in its native sheet
+- **THEN** only Settings is presented in its native full-screen cover
 - **AND** closing it preserves the root and returns focus to its originating avatar
 
 #### Scenario: Record correction

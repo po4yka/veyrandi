@@ -309,7 +309,7 @@ on iPad remain unrun.
 ## Settings, spaces, setup, and app lock (2026-10-08)
 
 Every root screen now has a glass avatar with the space monogram at the leading
-toolbar edge. It opens one Settings sheet, the "consistent account or space menu"
+toolbar edge. It opens one Settings flow, the "consistent account or space menu"
 of DESIGN.md §3. The native scroll header below the large title opens the space menu
 that aligns with its leading edge. Since 2026-10-12 the default menu lists the
 active space with a checkmark and Settings only (DESIGN.md §3, owner decision
@@ -332,7 +332,7 @@ destination. Research media and product names stay out of the repository.
 | --- | --- | --- |
 | Space avatar on every root toolbar | Leading ToolbarItem Button with the space monogram; accessibility label "Settings and spaces · Personal" | The label names the current space; Close returns focus to the avatar |
 | Space header menu | NativeRootHeader in native scroll content; current space with a checkmark and Settings | The owner approved the native header placement on 2026-10-16. New space, Join and switching remain absent until spaces persist. Transactions Search hides only Menu, not the app-provided example banner. |
-| Settings sheet | Large sheet with a NavigationStack and a Form | Sections in order: spaces; Hide amounts and the lock; This space · name; You in name; You · all spaces (Sync and backup is its first row, because backup, sync, and connections belong to the person on all spaces, DESIGN.md §12; its second line shows the sync status); Help |
+| Settings flow | Full-screen cover with the existing NavigationStack and Form on iPhone and iPad | Sections in order: spaces; Hide amounts and the lock; This space · name; You in name; You · all spaces (Sync and backup is its first row, because backup, sync, and connections belong to the person on all spaces, DESIGN.md §12; its second line shows the sync status); Help |
 | Scope pages | NavigationLink destinations with Toggle, Picker (inline), and LabeledContent | A switch row is one control with role switch; a choice row is a radio in a radiogroup |
 | Appearance, Language and region | Picker rows that write the person-wide settings | Theme and palette change the app at once; System follows the iPhone appearance (the preview reads `prefers-color-scheme`, and the review panel Appearance keys set the theme radio); Slate is the accepted default and the first palette row (2026-10-13); language and week start follow the review keys |
 | Privacy and lock | Toggle for Hide amounts, app lock, app switcher; inline Picker for lock timing and Lock Screen output | Lock Screen output defaults to Generic; hidden mode and the lock take priority (§16); a read-only sample under Lock Screen and under Show amounts in notifications shows the text with the amount masked when hidden mode or the lock holds it |
@@ -553,13 +553,21 @@ Open items for the native slice. The layout was checked in a browser render at 4
 
 ## Native Add full-screen presentation (owner decision, 2026-10-19)
 
-Toolbar Add uses one native full-screen cover on iPhone and iPad, retaining the existing chooser and pushed entry/draft form. This replaces the earlier medium/large chooser presentation. Settings and accepted-record Edit remain native sheets. Keep the single modal route, current space, exact raw entry, save/unknown-outcome recovery, draft/discard policy, app-wide privacy state and return focus. A modal dismissal may clear only its own current route.
+Toolbar Add uses one native full-screen cover on iPhone and iPad, retaining the existing chooser and pushed entry/draft form. This replaces the earlier medium/large chooser presentation. At that decision, Settings and accepted-record Edit remained native sheets. The current Settings host is described below. Keep the single modal route, current space, exact raw entry, save/unknown-outcome recovery, draft/discard policy, app-wide privacy state and return focus. A modal dismissal may clear only its own current route.
 
-The HTML now gives toolbar Add one full-window host on iPhone and iPad. The chooser, manual form and reopened draft keep that host; a direct manual default uses it too. Keep editing restores the same host and typed amount. Settings and accepted-record Edit retain their prior sheet geometry. Design mode: Preserve. There is no new layout direction, color or asset. The browser fixture uses Personal, Everyday and a draft amount of EUR12; it does not prove financial results.
+The HTML now gives toolbar Add one full-window host on iPhone and iPad. The chooser, manual form and reopened draft keep that host; a direct manual default uses it too. Keep editing restores the same host and typed amount. That Add-only decision kept Settings and accepted-record Edit in their prior sheet geometry. The current Settings host is described below. Design mode: Preserve. There is no new layout direction, color or asset. The browser fixture uses Personal, Everyday and a draft amount of EUR12; it does not prove financial results.
 
 The HTML keeps its existing simulated opening and closing motion. Browser captures do not qualify native zoom, real Liquid Glass, keyboard geometry, VoiceOver, privacy, persistence or performance. Native evidence and remaining gates belong to `fix-native-add-fullscreen-presentation/evidence.md`; this mockup change adds no native acceptance.
 
 Mockup validation: the new Add-host template boundary failed against the byte-identical earlier HTML, then passed with the candidate. Selected Entry, record-edit and adaptive template regression: 78 tests passed. Candidate renders cover chooser, manual and reopened draft on the phone and iPad 13 portrait profiles, normal and larger text, light and dark (24 original PNGs). Every host and panel matches its full screen; all 24 render audits report zero findings and no JavaScript errors. Representative original PNGs were reviewed with no affected clipping, overlap or truncation. Final Add-host, Date-input and original overlay checks: 2 tests passed. The complete Python regression suite passed: 3133 tests, no failed workers or import errors. Native zoom remains unimplemented and unqualified in this slice.
+
+## Native Settings full-screen presentation (owner decision, 2026-10-29)
+
+Settings uses one native full-screen cover on iPhone and iPad. AppShell keeps the same route binding, dismissal callback and shell environment. SheetScaffold keeps the existing NavigationStack, Close control and focus return; SettingsSheet keeps its Form, scope groups, values, actions, nested destinations and privacy projections. Existing record-edit sheets and nested notices retain their presenters.
+
+The HTML gives the root Settings level and its existing fixed navigation levels one full-window host. It reuses the Add host geometry and current tokens, keeps Back and Close actions, and keeps content-sized notices outside that host. The generic `data-stack="settings"` marker also sizes other large sheets, including the AI change preview; it does not identify this host. The Settings host uses `data-presentation="settings-fullscreen"` instead.
+
+The owner approved this presentation on 2026-10-29. The native A33 preview passed six original phone/M5 Settings methods and fifteen privacy methods. Its Add Close/focus check failed; the same failure also occurs with the production Settings sheet. Focus repair and final composed native checks remain required in `fix-native-settings-page-sizing/evidence.md`. The held HTML passed the selected Settings and adaptive regressions and EN/RU phone/iPad render review; the applied HTML is byte-identical to that candidate. Browser evidence does not qualify native focus, privacy or framework behavior.
 
 ## Soft continuity motion (signature move 7, 2026-10-08)
 
@@ -1423,7 +1431,7 @@ Overview, Planning, Capital, and Analytics keep the lead at full width and flow 
 
 ### Sheets, menus, popovers
 
-`ipdSheetKind(sheet)` is a pure function of the key, the title, and the parent chain (a level pushed over a sheet takes the kind of the sheet that opened the chain). A popover (340 pt wide, at most 420 pt tall, no scrim, no grabber) opens under its initiating control, flips above it near the lower edge, and closes on Escape or an outside click, with focus returned: the valuation basis, the budget scope, the evidence sheet, why-this-method, the filter picker, and Summary actions. A large form sheet (720 pt wide, up to 88 percent tall) is Settings, the month calendar, Add, import and export, Customize, Snapshots, Trash, and the estimate and funding sheets. Every other sheet is a form sheet (540 pt wide, up to 86 percent tall, dimmed scrim). Alerts keep their markup and roles and are capped at 420 pt and centred. While a sheet, a menu, an alert, or the lock is open, the sidebar, the detail pane, and the toolbars are inert. The More and space menus keep their anchored menu presentation.
+`ipdSheetKind(sheet)` is a pure function of the key, the title, and the parent chain (a level pushed over a sheet takes the kind of the sheet that opened the chain). A popover (340 pt wide, at most 420 pt tall, no scrim, no grabber) opens under its initiating control, flips above it near the lower edge, and closes on Escape or an outside click, with focus returned: the valuation basis, the budget scope, the evidence sheet, why-this-method, the filter picker, and Summary actions. Full-window Add and Settings hosts take precedence over this sizing fallback. A large form sheet (720 pt wide, up to 88 percent tall) is the month calendar, import and export, Customize, Snapshots, Trash, and the estimate and funding sheets. Every other sheet is a form sheet (540 pt wide, up to 86 percent tall, dimmed scrim). Alerts keep their markup and roles and are capped at 420 pt and centred. While a sheet, a menu, an alert, or the lock is open, the sidebar, the detail pane, and the toolbars are inert. The More and space menus keep their anchored menu presentation.
 
 ### Keyboard and pointer
 

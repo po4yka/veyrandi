@@ -5,7 +5,7 @@ The original native Add audits still fail. A controlled Apple-only comparison pa
 ## What Changes
 
 - Present toolbar Add as one native full-screen flow with its existing navigation, entry commands and draft ownership.
-- Preserve one modal route state, the Settings sheet, return focus and the existing record-edit sheet.
+- Preserve one modal route state, the Settings host defined by fix-native-settings-page-sizing, return focus and the existing record-edit sheet.
 - Replace the medium-chooser design default and document the approved native handoff.
 - Add a real full-window assertion and retain every original accessibility audit and entry/recovery check.
 - Use the approved uniform2x normal OCR measurement; keep original pixels for all pixel assertions and optional diagnostic results outside acceptance.

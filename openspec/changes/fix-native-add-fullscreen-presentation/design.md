@@ -4,7 +4,7 @@ See proposal.md for the approved presentation change. The current shell owns one
 
 ## Decisions
 
-Use a native full-screen cover for toolbar Add and retain the native sheet for Settings. Both presenters derive their active state from the existing single route. A presenter may clear only its matching route when it dismisses. Do not add a second stored selection, timer or asynchronous route copy. Retain the existing dismissal callback and origin/destination checks for accessibility focus return.
+Use a native full-screen cover for toolbar Add. Settings follows the separate full-screen decision approved on 29 October 2026 in fix-native-settings-page-sizing. Both presenters derive their active state from the existing single route. A presenter may clear only its matching route when it dismisses. Do not add a second stored selection, timer or asynchronous route copy. Retain the existing dismissal callback and origin/destination checks for accessibility focus return.
 
 Keep AddSheet's business logic, privacy projections, keyboard behavior and draft safeguards unchanged. Its detent state remains used by the existing record-edit sheet. The toolbar full-screen cover does not use medium/large detents; the controlled native comparison confirmed that this does not require altering the inner content. Keep the original record-edit presentation intact.
 

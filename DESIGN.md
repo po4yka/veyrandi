@@ -279,9 +279,10 @@ compositions over the records of that space. It shows only the blocks that its
 records can fill, and it never shows Personal data. A record of a shared space names
 who added it. Customize applies to Personal until a layout persists per space.
 
-**Design default:** Settings is a native sheet with its own navigation stack. A
-connection page opens inside Settings, and Back returns to Settings, not to the tab
-behind the sheet.
+**Design default:** Settings uses one native full-screen cover with its own
+navigation stack on iPhone and iPad (owner decision, 2026-10-29). Connection pages stay in that stack; Back
+returns to the previous Settings level. Close returns to the invoking root and
+control.
 
 **Design default:** expose a labeled Add action in the native toolbar. Contextual
 Add actions prefill the current account, event, or space visibly. A shortcut
@@ -863,7 +864,8 @@ Income, expense, transfer, and planning records retain distinct semantics.
   item where available. The chooser and its manual-entry or draft form use
   the same full-screen presentation; they do not switch medium/large detents.
   Back and dismiss never discard typed input without a Keep editing or Discard question.
-  Settings and the existing record-edit route retain their native sheet presentation.
+  Settings uses the full-screen host defined in section 3. The existing record-edit
+  route retains its native sheet presentation.
 - A sheet with a form has Cancel at the leading edge and its confirm action at the
   trailing edge or in its footer. It has no close button. A read-only sheet has the
   close button. A step of a flow has Back and the close button.

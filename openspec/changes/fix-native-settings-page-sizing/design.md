@@ -2,7 +2,7 @@
 
 See proposal.md. The baseline is Main 18027b1 and the naturally closed original audit receipt recorded in evidence.md. Settings uses SheetScaffold with a navigation stack and a scrollable native Form. Its existing sheet is 580 by 660 points in the 1032 by 1376 point qualified iPad window. English and Russian wrapping and exposed background content differ; the issue has no identified element.
 
-## Decision
+## Original sizing comparison (withdrawn)
 
 Apply only `.presentationSizing(.page)` to the existing Settings SheetScaffold inside its `.sheet` content. Keep the native presenter, route binding, dismissal callback, environment, content, navigation, labels and accessibility leaves unchanged. Add and record editing retain their current hosts. No frame, detent, custom inset, font cap or audit handler change is part of this candidate.
 
@@ -79,3 +79,20 @@ Bind one actual Settings Form, navigation bar and Close in the same unique nativ
 At the unchanged baseline, first focus the unique noninteractive Settings navigation-title StaticText and prove its complete actual speech before each of the three target observations. Bind that title to the same native bar/window, complete finite frame and label, separate from Close. Then select the exact target StaticText once and record its current speech using the existing10-second XCTest predicate wait pattern. Require the target utterance to differ from the retained Settings sentinel utterance as well as match its complete target text. A missing sentinel or absent text transition fails closed before claiming that reading. This avoids accepting a stale target utterance when VoiceOver was already enabled; the installed public output has no timestamp or identity field. Expected words are the complete existing Footer, This space and Personal texts, in order at the start of the actual utterance; retain any native trailing role words without borrowing the Button-role predicate. Save actual utterance transitions, no-speech count, service errors, waiter result, native target labels/frames and original full-screen/hierarchy evidence for each observation. The public speech output supplies an utterance, not a focused-element identity: bind it to the unique target, one native focus tap, distinct expected complete phrase and captured original focus pixels. Do not claim a private focused-element ID. Recheck the same PID, unique owners, labels and equivalent original frames before and after focus; changed geometry or ownership invalidates the baseline comparison.
 
 No Hide amounts activation, Close activation, double tap, scrolling, reveal, focus retry, source UI change or private API is permitted. The three noninteractive title sentinels are the only added focus actions; the three original target taps and text expectations remain unchanged. There is one unchanged external600-second total phase with no reserve. Keep diagnostic_only true and native_acceptance false. Complete speech can support only those three observed readings, never audit acceptance; an error needs its original captured evidence before it can establish a SUT defect. Current native execution and all product gates stay open. Place the bounded observer in one test support file, with only its generated UITests memberships and no production abstraction.
+
+
+## Settings-only tab-root accessibility comparison
+
+The original A21 hierarchy includes the tab root and Settings, but four findings with nil elements do not identify a source. A single modifier after the tab sidebar header and before both modal presenters can test whether explicit modal accessibility isolation changes the result while retaining the native Settings sheet. It applies only while Settings is presented. No screen geometry, text, scope, data, action or native audit criterion changes.
+
+Keep the baseline and each one-line candidate separate. Preserve original pixels, full AX and strict source/product/signature/lifecycle receipts. The original complete methods must still reach Settings, Close, restored root commands and menus. Inspect the foreground Form, complete visible labels and Close to reject a candidate that hides the modal itself. The M5 three-method audit is the first comparison; phone audits and the complete privacy profile remain required before adoption. A zero count alone neither identifies the original offender nor proves a framework defect. No full-screen Settings change is authorized by this comparison.
+
+
+## Separate native full-screen diagnostic
+
+Start from the exact A27 AppShell baseline, not the rejected accessibility-hidden modifier. Change only Settings sheet to fullScreenCover, keeping SheetScaffold, SettingsSheet, onDismiss and environment unchanged. Preserve all three original M5 audits, then require phone audits and the complete privacy profile before proposing adoption. Every preview receipt remains diagnostic-only. Inspect complete original foreground pixels and AX, current visible text, Close, restored root and nested navigation. No count alone identifies an offender or proves a framework cause. Do not change the production presentation or DESIGN.md before the owner approves the concrete alternative.
+
+
+## Approved implementation (2026-10-29)
+
+Use a native fullScreenCover for Settings, keeping its existing SheetScaffold, Form, navigation stack, route binding, onDismiss callback and shell environment. Apply the reviewed native, DESIGN.md, root mockup and handoff patch together. Preserve the existing nested notices and accepted-record editor hosts. Native six-method Settings and fifteen-method privacy results support their observed paths; they do not qualify the remaining Add focus repair or the final composition. Retain all original failures and assertions. No SDK-cause claim is made.
