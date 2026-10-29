@@ -1,3 +1,7 @@
+import CoreGraphics
+import Foundation
+import UIKit
+import Vision
 import XCTest
 
 @MainActor
@@ -81,4 +85,185 @@ final class NativeTransactionsTests: XCTestCase {
         if !search.exists { app.shellElement("shell.toolbar.search").tap() }
         XCTAssertTrue(app.shellElement("native.transactions.hiddenSearch").waitForExistence(timeout: shellTimeout))
     }
+
+    func testLargestExactIncomeScrollsWithoutChangingRetainedBalanceOrPrivacy() async throws {
+        restoreShellPortrait(); addTeardownBlock { restoreShellPortrait() }
+        let app = await launchAcceptedShell(ShellLaunch.english)
+        let acceptedArguments = app.launchArguments
+        await createExtremeIncome(in: app)
+        app.terminate(); app.launchArguments = acceptedArguments + ShellLaunch.largestText; app.launch()
+        XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
+        try verifyExtremeIncomeBalance(in: app)
+        app.shellRootControl(.transactions).tap()
+        let rows = app.buttons.matching(
+            NSPredicate(
+                format: "identifier BEGINSWITH %@ AND label CONTAINS %@ AND label CONTAINS %@",
+                "native.transaction.", "Income", Self.extremeIncomeText))
+        XCTAssertEqual(rows.count, 1)
+        let row = try XCTUnwrap(rows.count == 1 ? rows.firstMatch : nil)
+        let identity = row.identifier
+        let rowReady = await waitForNativeAction(row, in: app)
+        XCTAssertTrue(rowReady); row.tap()
+        XCTAssertTrue(app.shellElement("native.transaction.summary").waitForExistence(timeout: shellTimeout))
+        let cell = try extremeIncomeSummaryCell(in: app)
+        let hierarchy = XCTAttachment(string: app.debugDescription)
+        hierarchy.name = "Original retained extreme income summary full AX"
+        hierarchy.lifetime = .keepAlways; add(hierarchy)
+        let leading = try extremeIncomePixels(cell, checkpoint: "Leading currency and digits")
+        let prefix = try XCTUnwrap(extremeIncomeFragment("€499,999", in: leading.lines))
+        XCTAssertNil(extremeIncomeFragment("999.99", in: leading.lines), "The exact value must need scrolling.")
+        _ = try NativeExactValuePixels.exactValue("€499,999", in: leading.image)
+        try scrollExtremeIncome("999.99", left: true, relativeY: 1 - prefix.midY, in: app)
+        try scrollExtremeIncome("€499,999", left: false, relativeY: 1 - prefix.midY, in: app)
+        app.navigationBars["Record"].buttons.firstMatch.tap()
+        let select = app.buttons["native.transactions.select"]
+        let selectReady = await waitForNativeAction(select, in: app)
+        XCTAssertTrue(selectReady); select.tap()
+        let retained = app.buttons[identity]
+        XCTAssertEqual(retained.value as? String, "Not selected")
+        retained.tap()
+        XCTAssertEqual(retained.value as? String, "Selected")
+        await setExtremeIncomePrivacy(true, in: app)
+        XCTAssertEqual(retained.value as? String, "Selected")
+        XCTAssertTrue(retained.label.contains("Amounts are hidden"))
+        for privateText in [Self.extremeIncomeText, "Income", "499", ".99"] {
+            XCTAssertFalse(
+                retained.label.contains(privateText), "Hidden record semantics must not leak \(privateText).")
+        }
+        let hiddenAX = XCTAttachment(string: app.debugDescription)
+        hiddenAX.name = "Original hidden extreme income full AX"
+        hiddenAX.lifetime = .keepAlways; add(hiddenAX)
+        let hidden = XCTAttachment(screenshot: app.screenshot())
+        hidden.name = "Original hidden extreme income and retained record selection"
+        hidden.lifetime = .keepAlways; add(hidden)
+        await setExtremeIncomePrivacy(false, in: app)
+        XCTAssertEqual(retained.value as? String, "Selected")
+        XCTAssertTrue(retained.label.contains(Self.extremeIncomeText))
+        select.tap()
+        XCTAssertNotEqual(retained.value as? String, "Selected")
+        app.shellRootControl(.overview).tap()
+        try verifyExtremeIncomeBalance(in: app)
+    }
+
+    private static let extremeIncomeRaw = "499999999999999999999999999999999999.99"
+    private static let extremeIncomeText = "€499,999,999,999,999,999,999,999,999,999,999,999.99"
+
+    private func createExtremeIncome(in app: XCUIApplication) async {
+        app.shellElement("shell.toolbar.add").tap()
+        let manual = app.shellElement("native.entry.manual")
+        XCTAssertTrue(manual.waitForExistence(timeout: shellTimeout)); manual.tap()
+        let kind = app.shellElement("native.entry.kind")
+        XCTAssertTrue(kind.waitForExistence(timeout: shellTimeout)); kind.tap()
+        app.buttons["Income"].tap()
+        let account = app.shellElement("native.entry.account")
+        account.tap(); app.buttons["Shell fixture account · EUR"].tap()
+        let amount = app.textFields["native.entry.amount"]
+        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout)); amount.tap()
+        XCTAssertTrue(waitForNativeKeyboard(in: app)); amount.typeText(Self.extremeIncomeRaw)
+        XCTAssertEqual(amount.value as? String, Self.extremeIncomeRaw)
+        let done = app.buttons["native.entry.inputDone"]
+        let doneReady = await waitForNativeAction(done, in: app, requiresVisibleKeyboard: true)
+        XCTAssertTrue(doneReady); done.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
+        let save = app.buttons["native.entry.save"]
+        let saveReady = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(saveReady); save.tap()
+        XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
+        app.buttons["native.entry.done"].tap()
+        XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
+    }
+
+    private func verifyExtremeIncomeBalance(in app: XCUIApplication) throws {
+        let accounts = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
+        XCTAssertEqual(accounts.count, 1)
+        let account = try XCTUnwrap(accounts.count == 1 ? accounts.firstMatch : nil)
+        revealNativeOverview(account, in: app)
+        XCTAssertTrue(account.label.contains(Self.extremeIncomeText), "Zero opening plus one income must remain exact.")
+    }
+
+    private func extremeIncomeSummaryCell(in app: XCUIApplication) throws -> XCUIElement {
+        let windows = app.windows.containing(.collectionView, identifier: "native.transaction.detail")
+            .containing(.navigationBar, identifier: "Record")
+        XCTAssertEqual(windows.count, 1)
+        let window = try XCTUnwrap(windows.count == 1 ? windows.firstMatch : nil)
+        let details = window.collectionViews.matching(identifier: "native.transaction.detail")
+        XCTAssertEqual(details.count, 1)
+        let detail = try XCTUnwrap(details.count == 1 ? details.firstMatch : nil)
+        let summaries = detail.descendants(matching: .any).matching(identifier: "native.transaction.summary")
+        XCTAssertEqual(summaries.count, 1)
+        let summary = try XCTUnwrap(summaries.count == 1 ? summaries.firstMatch : nil)
+        let accessible = summary.label + " " + (summary.value as? String ?? "")
+        XCTAssertTrue(accessible.contains(Self.extremeIncomeText), "The complete exact amount must remain accessible.")
+        let cells = detail.cells.containing(.any, identifier: summary.identifier)
+        XCTAssertEqual(cells.count, 1)
+        let cell = try XCTUnwrap(cells.count == 1 ? cells.firstMatch : nil)
+        XCTAssertTrue(window.frame.contains(cell.frame) && detail.frame.contains(cell.frame))
+        XCTAssertGreaterThanOrEqual(cell.frame.minY, window.navigationBars["Record"].frame.maxY)
+        return cell
+    }
+
+    private func extremeIncomePixels(
+        _ cell: XCUIElement, checkpoint: String
+    ) throws -> (image: CGImage, lines: [ShellTextReading.Line]) {
+        let original = cell.screenshot()
+        XCTAssertEqual(original.image.imageOrientation, .up)
+        let pixels = XCTAttachment(screenshot: original)
+        pixels.name = "Original extreme income · " + checkpoint
+        pixels.lifetime = .keepAlways; add(pixels)
+        let image = try XCTUnwrap(original.image.cgImage)
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .accurate; request.usesLanguageCorrection = false
+        request.recognitionLanguages = ["en-US"]
+        try VNImageRequestHandler(cgImage: image, options: [:]).perform([request])
+        let lines = try (request.results ?? []).map { observation in
+            let candidate = try XCTUnwrap(observation.topCandidates(1).first)
+            return ShellTextReading.Line(text: candidate.string, bounds: observation.boundingBox)
+        }
+        let facts = XCTAttachment(
+            string: lines.map { "text: \($0.text); original line bounds: \($0.bounds)" }.joined(separator: "\n"))
+        facts.name = "Original extreme income one-line glyph observations · " + checkpoint
+        facts.lifetime = .keepAlways; add(facts)
+        return (image, lines)
+    }
+
+    private func extremeIncomeFragment(_ fragment: String, in lines: [ShellTextReading.Line]) -> CGRect? {
+        let matches = lines.filter { !$0.text.contains(where: \.isNewline) && $0.text.contains(fragment) }
+        guard matches.count == 1, let box = matches.first?.bounds,
+            !box.isEmpty, CGRect(x: 0, y: 0, width: 1, height: 1).contains(box)
+        else { return nil }
+        return box
+    }
+
+    private func scrollExtremeIncome(
+        _ fragment: String, left: Bool, relativeY: CGFloat, in app: XCUIApplication
+    ) throws {
+        for step in 0...8 {
+            let cell = try extremeIncomeSummaryCell(in: app)
+            let reading = try extremeIncomePixels(cell, checkpoint: "\(left ? "Left" : "Right") gesture \(step)")
+            if extremeIncomeFragment(fragment, in: reading.lines) != nil {
+                _ = try NativeExactValuePixels.exactValue(fragment, in: reading.image)
+                return
+            }
+            guard step < 8 else { break }
+            let startX: CGFloat = left ? 0.85 : 0.15
+            let endX: CGFloat = left ? 0.15 : 0.85
+            let start = cell.coordinate(withNormalizedOffset: CGVector(dx: startX, dy: relativeY))
+            let end = cell.coordinate(withNormalizedOffset: CGVector(dx: endX, dy: relativeY))
+            start.press(forDuration: 0.1, thenDragTo: end)
+        }
+        XCTFail("The unchanged exact amount must expose \(fragment) within eight native horizontal gestures.")
+    }
+
+    private func setExtremeIncomePrivacy(_ hidden: Bool, in app: XCUIApplication) async {
+        let avatar = app.buttons["shell.toolbar.avatar"]
+        let ready = await waitForNativeAction(avatar, in: app)
+        XCTAssertTrue(ready)
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        let control = app.switches["shell.settings.amounts"]
+        XCTAssertTrue(control.waitForExistence(timeout: shellTimeout))
+        setShellSwitch(control, to: hidden ? "1" : "0")
+        app.buttons["shell.sheet.close"].tap()
+        XCTAssertTrue(app.shellElement("native.transactions.results").waitForExistence(timeout: shellTimeout))
+    }
+
 }

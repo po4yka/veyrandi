@@ -85,5 +85,5 @@
 
 ## 15. Persistent filled-field purposes
 
-- [ ] 15.1 Retain the original unlabeled filled Work capture, validate the stable-label contract, apply persistent labels to the original private and currency fields and extend post-relaunch readback with visible-label checks.
+- [x] 15.1 Retain the original unlabeled filled Work capture, validate the stable-label contract, apply persistent labels to the original private and currency fields and extend post-relaunch readback with visible-label checks.
 - [ ] 15.2 Qualify complete Trip/Work input, rotation, privacy and relaunch journeys with readable labels and the original raw values, actions, time bounds, warning and lifecycle assertions.

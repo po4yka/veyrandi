@@ -157,3 +157,12 @@ The Trip and Work insight editors SHALL own their native field focus and compose
 - **AND** the existing stable native field layout changes direction without replacing the field, binding, focus or retained privacy projection
 - **AND** labels may wrap while the original keyboard, Done, Cancel, Save, identifiers, raw values and hidden behavior remain unchanged
 - **AND** post-relaunch readback verifies visible complete purpose labels in the same editor as well as the unchanged accepted raw values; an empty-field placeholder or an accessible label alone is insufficient
+
+
+#### Scenario: An accepted extreme record has a complete native read route
+
+- **WHEN** a fresh zero-opening account accepts the literal income499999999999999999999999999999999999.99 EUR through the real entry commands
+- **THEN** the same-store largest-text relaunch retains the full independently specified formatted value and exact account balance
+- **AND** original one-line pixels expose the leading currency/digits and trailing minor units through bounded native horizontal gestures in the actual shared record summary
+- **AND** native row selection and hidden-mode semantics retain the same record identity and do not reveal amount or direction while hidden
+- **AND** original pixels, AX and failures are retained; no injected success, formatter-derived expected value, rounding, truncation, font cap or private accessibility API substitutes for the real command journey
