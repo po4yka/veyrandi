@@ -61,6 +61,49 @@ extension NativeOverviewTests {
         }
     }
 
+    func verifyFilledWorkPurpose(_ purpose: String, field: String, editor: String, in app: XCUIApplication) {
+        let windows = app.windows.containing(.collectionView, identifier: editor)
+            .containing(.button, identifier: "native.overview.insight.save")
+        XCTAssertEqual(windows.count, 1, "The filled Work editor must have one native window.")
+        XCTAssertFalse(app.keyboards.firstMatch.exists, "Readback must keep the original keyboard-free state.")
+        guard windows.count == 1, !app.keyboards.firstMatch.exists else { return }
+        let window = windows.firstMatch
+        let forms = window.collectionViews.matching(identifier: editor)
+        let bars = window.navigationBars.containing(.button, identifier: "native.overview.insight.save")
+        XCTAssertEqual(forms.count, 1)
+        XCTAssertEqual(bars.count, 1)
+        guard forms.count == 1, bars.count == 1 else { return }
+        let form = forms.firstMatch, bar = bars.firstMatch
+        let labels = form.staticTexts.matching(NSPredicate(format: "label == %@", purpose))
+        let inputs = form.textFields.matching(identifier: field)
+        let windowInputs = window.textFields.matching(identifier: field)
+        XCTAssertEqual(labels.count, 1, "The filled field must keep one visible purpose label.")
+        XCTAssertEqual(inputs.count, 1)
+        XCTAssertEqual(windowInputs.count, 1)
+        guard labels.count == 1, inputs.count == 1, windowInputs.count == 1 else { return }
+        let label = labels.firstMatch, input = inputs.firstMatch
+        XCTAssertEqual(input.label, purpose, "VoiceOver must name the same purpose as the visible label.")
+        XCTAssertEqual(input.frame, windowInputs.firstMatch.frame)
+        let frames = [window.frame, form.frame, bar.frame, label.frame, input.frame]
+        let finite = frames.allSatisfy {
+            !$0.isNull && !$0.isInfinite && $0.origin.x.isFinite && $0.origin.y.isFinite
+                && $0.size.width.isFinite && $0.size.height.isFinite && $0.size.width > 0 && $0.size.height > 0
+                && [$0.minX, $0.maxX, $0.minY, $0.maxY].allSatisfy(\.isFinite)
+        }
+        XCTAssertTrue(finite, "Every original owner and label must have a complete finite frame.")
+        guard finite else { return }
+        let viewport = form.frame.intersection(window.frame)
+        XCTAssertTrue(window.frame.contains(bar.frame))
+        XCTAssertTrue(viewport.contains(label.frame), "The complete purpose label must remain inside the visible Form.")
+        XCTAssertTrue(viewport.contains(input.frame))
+        XCTAssertGreaterThanOrEqual(label.frame.minY, bar.frame.maxY)
+        XCTAssertGreaterThanOrEqual(input.frame.minY, bar.frame.maxY)
+        capture(app, name: "Filled Work purpose and exact input · " + purpose)
+        let tree = XCTAttachment(string: app.debugDescription)
+        tree.name = "Filled Work purpose original full AX · " + purpose
+        tree.lifetime = .keepAlways; add(tree)
+    }
+
     func waitForOverviewInputRoot(largest: Bool, in app: XCUIApplication) -> Bool {
         let root = app.scrollViews["native.accounts"].firstMatch, modeID = "native.overview.mode"
         let modes = root.descendants(matching: largest ? .other : .segmentedControl).matching(identifier: modeID)

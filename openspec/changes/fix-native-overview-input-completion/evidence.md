@@ -214,3 +214,8 @@ Independent review of six original manifest-bound images confirms the complete W
 
 
 The bounded shared-row and picker correction is applied to Main with the existing exact formatter unchanged. Strict swift-format and hierarchical SwiftLint passed for all four edited Swift files; patch, inverse and diff checks passed. The largest Trip regression now binds one native picker window, switch and owning cell, requires a 44-point target and exact single-line amount pixels, and runs the original four semantic audit types with no issue waiver. The original native journeys have not yet run on this new layout. Extreme-value scrolling and switch speech remain open; the original split capture is retained.
+
+
+The persistent-label correction is now applied to the original private fields and all three original currency inputs. It reuses NativeInvestmentFieldLayout and keeps the original field binding, focus, retained projection, keyboard and commands. The existing Work post-relaunch loop keeps its exact raw assertions and adds four explicit visible-purpose checks in the same keyboard-free editor/window. Labels may wrap; no new gesture, timeout or OCR tolerance is added. The helper rejects nonfinite raw and derived frame edges before intersection. Currency labels need original-image review; their loop was not expanded with another scroll.
+
+Scoped strict swift-format and hierarchical SwiftLint passed for all five edited Swift files. Both reviewed patches passed apply/inverse checks in ignored copies and applied cleanly after the committed money change. The new layout and label assertions have not yet run natively; task15.2 and all wider integration gates remain open.
