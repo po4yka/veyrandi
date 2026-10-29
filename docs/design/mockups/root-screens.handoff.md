@@ -3553,3 +3553,13 @@ Source: `plans/design-audit-2026-10-17-ai-voice.md` (AV-21), DESIGN.md section 4
 - **Tests.** New `test_root_mockup_review_summary.py` (15 tests: two expenses with one chip, the legend and the Selected row, three expenses with "all", the three-item voice sample without a chip, the long form with and without a shared chip, mixed categories, income and one item, a missing amount and an unchecked card, the not-understood sentence, no drafts left, hidden mode, Russian, the quote fill rule, no animation on the cards, and the quote under each card). Expectations changed on purpose in `test_root_mockup_records.py`: the four summary strings that read "Found 3 items in your text", "2 items found, 1 not understood", and "Found 2 items in your text" (twice) now read the sentence; the order check of the not-understood group compares against the first card, because the sentence now names the first item; and the Russian ellipsis test reads `recFoundSome` because `recFound` is removed with the header. Results are in the evidence.
 - **Observed.** Rendered markup, events, and the stylesheet text through the Node harness only (EN, RU, hidden mode).
 - **Not run.** Browser rendering (the sentence at 22 pt in the sheet width with the sticker chip and its hanging period, wrapping of long names and of the RU sentence, the quote fill on each palette, dark, xxL, AX sizes), the token matrix gate (no token changed), VoiceOver reading of the status sentence, native.
+
+## Decorative space avatar at large text (2026-10-29)
+
+Sources: DESIGN.md sections 3 and 9, the existing fixed `.av` disc and glyph styles, and the `stAv` decorative mark.
+
+The body-text scaler now excludes `.av`, as it already excludes other chrome and symbol artwork. The aria-hidden mark stays inside its fixed disc. The complete space name, grapheme selection, command target and colors stay unchanged.
+
+Pinned Chrome 155.0.8059.79 renders at AX5 confirmed the original 54 pt text box exceeded the 36 pt disc. The corrected 21 pt text box fits on phone and iPad in English and Russian. Six existing Settings, grapheme and adaptive tests passed; token checks and the token matrix passed. Original and corrected captures are retained in `.local-output/settings-avatar-held-20261029/`.
+
+This is browser evidence. Native avatar layout and spoken output were not checked by this correction. The existing ResizeObserver warning also occurs in the original mockup; it remains unresolved and is not suppressed.

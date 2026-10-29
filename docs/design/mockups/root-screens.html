@@ -6573,7 +6573,7 @@ function axScale(part) { /* part: a node whose children were just drawn in place
   const cs = getComputedStyle(app), body = parseFloat(cs.getPropertyValue('--ax-body')) / 21, title = parseFloat(cs.getPropertyValue('--ax-title')) / 40;
   const todo = [];
   (part || app).querySelectorAll('*').forEach((el) => {
-    if (el.closest('.tabbar, .status, .toolbar, .nav .tb, .cx-nm, svg')) return; /* a chip name follows its sentence (em), so it scales with it (R3A-09) */ /* a navigation bar item keeps its size, native bars use the Large Content Viewer (R3A-16) */
+    if (el.closest('.tabbar, .status, .toolbar, .nav .tb, .cx-nm, .av, svg')) return; /* a chip name follows its sentence (em), so it scales with it (R3A-09) */ /* a navigation bar item keeps its size, native bars use the Large Content Viewer (R3A-16) */
     if (!/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && ![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) return;
     const c = getComputedStyle(el), size = parseFloat(c.fontSize), line = parseFloat(c.lineHeight);
     todo.push([el, size, line, size >= 30 ? title : body]);
