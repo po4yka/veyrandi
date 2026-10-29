@@ -56,3 +56,5 @@
 
 - [x] 8.1 Retain the original A29 pre-Settings event failure, validate the shared input dependency and add only the existing keyboard guard plus exact name readback.
 - [ ] 8.2 Pass all original phone sheet/menu methods and final-source privacy/setup checks; a pre-Settings failure or partial English result grants no Russian Settings acceptance.
+
+- [x] 8.3 Retain the A32 zero-height-keyboard failure and original captures; validate the visible-geometry contract, strengthen only the shared guard through the existing frame policy and pass scoped static checks. Preserve all callers, original waits and commands; complete native qualification remains part of8.2.

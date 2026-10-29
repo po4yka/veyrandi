@@ -93,7 +93,7 @@ The original light fixture and the earlier approved dark fixture SHALL remain un
 
 ### Requirement: Shared native setup validation waits for its numeric keyboard
 
-All native first-account test fixtures that type into native.setup.opening SHALL guard actual native keyboard existence with one XCTestCase waitForNativeKeyboard(in:) helper before their original numeric input.
+All native first-account test fixtures that type into native.setup.opening SHALL guard a visible native keyboard with one XCTestCase waitForNativeKeyboard(in:) helper before their original numeric input. The existing initial account-name caller SHALL use the same readiness policy.
 
 #### Scenario: Enter the first opening balance
 
@@ -125,3 +125,12 @@ All native first-account test fixtures that type into native.setup.opening SHALL
 - **AND** it verifies the complete unchanged raw name before entering the original opening balance
 - **AND** the original opening-field readiness, values, Save, accepted-state assertions and total case bound remain unchanged
 - **AND** absent readiness fails without a second tap, sleep, retry, timeout increase, programmatic input or claimed Add/Settings acceptance
+
+#### Scenario: Reject an existing keyboard without visible geometry
+
+- **WHEN** the shared keyboard helper runs after the original first-account name or opening-field tap
+- **THEN** its single original shellTimeout predicate wait requires keyboard existence and ShellFrameContainment.contains for the actual keyboard frame inside the current application window
+- **AND** an absent, zero-area, nonfinite or offscreen keyboard fails readiness; the existing shared frame comparison remains unchanged
+- **AND** failure reports the actual keyboard frame or absence and current window frame before stopping that input operation
+- **AND** every caller, original focus tap, typeText command, raw-value assertion, visible-keyboard Save requirement and case deadline remains unchanged, without a second tap, retry, extra wait, host setting or production change
+- **AND** a failed software-keyboard precondition supplies no Settings or privacy acceptance and does not establish why the keyboard is hidden

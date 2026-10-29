@@ -201,8 +201,21 @@ extension XCTestCase {
     }
 
     func waitForNativeKeyboard(in app: XCUIApplication) -> Bool {
-        let ready = app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout)
-        XCTAssertTrue(ready, "The native keyboard must exist before financial input.")
+        let keyboard = app.keyboards.firstMatch
+        let window = app.windows.firstMatch
+        let predicate = NSPredicate { _, _ in
+            MainActor.assumeIsolated {
+                keyboard.exists && ShellFrameContainment.contains(keyboard.frame, in: window.frame)
+            }
+        }
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: nil)
+        let ready = XCTWaiter.wait(for: [expectation], timeout: shellTimeout) == .completed
+        XCTAssertTrue(
+            ready,
+            "The visible native keyboard must fit inside the application window before financial input; "
+                + "keyboard: \(keyboard.exists ? String(describing: keyboard.frame) : "absent"); "
+                + "window: \(window.frame)"
+        )
         return ready
     }
 
