@@ -116,3 +116,12 @@ All native first-account test fixtures that type into native.setup.opening SHALL
 - **WHEN** UI and E2E tests compile the shared native action readiness helper
 - **THEN** both test targets include the same existing Tests/VeyrandiShellTests/ShellFrameContainment.swift source through project.yml
 - **AND** the generated project retains all existing test helpers, resources and targets without a duplicate geometry implementation or new dependency
+
+
+#### Scenario: Shared first-account name waits for native input readiness
+
+- **WHEN** launchAcceptedShell enters the unchanged synthetic first-account name
+- **THEN** after the original single account-field tap it requires the existing bounded native keyboard readiness before the original typeText command
+- **AND** it verifies the complete unchanged raw name before entering the original opening balance
+- **AND** the original opening-field readiness, values, Save, accepted-state assertions and total case bound remain unchanged
+- **AND** absent readiness fails without a second tap, sleep, retry, timeout increase, programmatic input or claimed Add/Settings acceptance

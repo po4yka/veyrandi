@@ -488,7 +488,9 @@ extension XCTestCase {
         let account = app.textFields["native.setup.account"]
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
         account.tap()
+        guard waitForNativeKeyboard(in: app) else { return app }
         account.typeText("Shell fixture account")
+        XCTAssertEqual(account.value as? String, "Shell fixture account")
         let opening = app.textFields["native.setup.opening"]
         XCTAssertTrue(opening.waitForExistence(timeout: shellTimeout))
         guard await prepareNativeSetupControl(opening, before: "native.setup.save", in: app) else { return app }

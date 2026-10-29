@@ -87,3 +87,8 @@ Keep the original light and earlier dark PNGs unchanged. The additional asset is
 Keep all ten existing public checker bodies and default fixture inputs unchanged. Two additional controls require26 deviations against the old reference and0 against the selected capture, and reject a single RGB-channel change by1, another changed pixel,1px shift, missing decoration, nearby/interior marks and transparency. No other pixel becomes exempt. The unchanged E2ETests source glob generates only the new asset's four resource references.
 
 Qualification requires the three original complete native privacy routes plus all twelve checker controls,15 methods in total, each with its original600-second bound and no reserved time. Preserve both inactive/resume cycles, Add draft facts, original cards/metadata, SDK warnings, emitter/PID coverage, source/product/signature guards and owned cleanup. Source/static checks cannot close these native gates.
+
+
+## Shared initial-name keyboard dependency
+
+The original A29 phone failure is a typeText event-synthesis error: the account-name TextField had no keyboard focus. The native setup source has no application focus-reset handler on that field. A visible TextField is not proof that its keyboard transition has finished. Add only the existing native keyboard Bool guard after the original single account tap and require exact raw name readback before moving to the original opening field. If readiness never arrives, retain a test failure without another tap or a claimed Settings result. Keep the existing case deadlines, opening-field readiness, Save and accepted-state assertions. This remains a fixture dependency correction until the complete original methods pass.

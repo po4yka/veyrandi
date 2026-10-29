@@ -50,3 +50,9 @@
 - [x] 7.1 Retain the original official G17 three-route26-pixel RED, verify the approved asset/RGBA hashes and strictly validate the finite exact-reference contract before checker/asset changes.
 - [x] 7.2 Apply the exact reviewed checker and unmodified asset, regenerate only its resource references, preserve both old assets and all ten old controls, and pass scoped format, lint, project, strict specification, diff and inverse checks.
 - [x] 7.3 Qualify all15 complete native methods at the same current source with the original600-second case bounds and no reserve; inspect original captures, both privacy cycles, draft facts, warnings/emitter and source/product/lifecycle guards before acceptance.
+
+
+## 8. Initial account-name readiness
+
+- [x] 8.1 Retain the original A29 pre-Settings event failure, validate the shared input dependency and add only the existing keyboard guard plus exact name readback.
+- [ ] 8.2 Pass all original phone sheet/menu methods and final-source privacy/setup checks; a pre-Settings failure or partial English result grants no Russian Settings acceptance.
