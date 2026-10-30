@@ -427,13 +427,13 @@ def current_identity():
     xcode = subprocess.check_output(["xcrun", "xcodebuild", "-version"], text=True, timeout=30).strip().splitlines()
     sdk = subprocess.check_output(["xcrun", "--sdk", "iphonesimulator", "--show-sdk-version"],
                                   text=True, timeout=30).strip()
-    if head != identity["commit"] or not xcode or xcode[-1] != "Build version 27A9275" or sdk != "27.1" or platform.machine() != "arm64":
+    if head != identity["commit"] or not xcode or xcode[-1] != "Build version 27B52" or sdk != "27.2" or platform.machine() != "arm64":
         raise ValueError("CI source, architecture, Xcode or SDK does not match the required configuration.")
     boot_id = subprocess.check_output(["sysctl", "-n", "kern.bootsessionuuid"], text=True, timeout=30).strip()
     if not boot_id:
         raise ValueError("The private runner host identity is unavailable.")
     identity["host"] = hashlib.sha256((platform.node() + "\0" + boot_id).encode()).hexdigest()
-    identity["sdk"] = {"xcode": "27A9275", "sdk": sdk, "runtime": "24A434", "arch": platform.machine()}
+    identity["sdk"] = {"xcode": "27B52", "sdk": sdk, "runtime": "24A434", "arch": platform.machine()}
     validate_identity(identity)
     return identity
 

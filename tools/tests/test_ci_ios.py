@@ -218,8 +218,8 @@ class MetadataInspectionTests(unittest.TestCase):
         module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
         commit = "a" * 40
         expected = {("git", "rev-parse", "HEAD"): commit,
-                    ("xcrun", "xcodebuild", "-version"): "Xcode 27.1\nBuild version 27A9275",
-                    ("xcrun", "--sdk", "iphonesimulator", "--show-sdk-version"): "27.1",
+                    ("xcrun", "xcodebuild", "-version"): "Xcode 27.2\nBuild version 27B52",
+                    ("xcrun", "--sdk", "iphonesimulator", "--show-sdk-version"): "27.2",
                     ("sysctl", "-n", "kern.bootsessionuuid"): "synthetic-boot-identity"}
         def metadata(command, **kwargs):
             self.assertIn(tuple(command), expected, "Metadata must not invoke PATH xcodebuild/build-gate.")
@@ -229,12 +229,12 @@ class MetadataInspectionTests(unittest.TestCase):
              patch.object(module.platform, "machine", return_value="arm64"), \
              patch.object(module.subprocess, "check_output", side_effect=metadata):
             identity = module.current_identity()
-        self.assertEqual(identity["sdk"]["xcode"], "27A9275")
-        self.assertEqual(identity["sdk"]["sdk"], "27.1")
+        self.assertEqual(identity["sdk"]["xcode"], "27B52")
+        self.assertEqual(identity["sdk"]["sdk"], "27.2")
         self.assertEqual(identity["sdk"]["runtime"], "24A434")
         setup = (ROOT / ".github/actions/apple-setup/action.yml").read_text()
-        self.assertIn("Build version 27A9275", setup)
-        self.assertIn('--show-sdk-version)\" = \"27.1\"', setup)
+        self.assertIn("Build version 27B52", setup)
+        self.assertIn('--show-sdk-version)\" = \"27.2\"', setup)
         for line in setup.splitlines():
             if "xcodebuild" in line:
                 self.assertIn("xcrun xcodebuild -version", line)
@@ -245,10 +245,12 @@ class MetadataInspectionTests(unittest.TestCase):
         module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
         commit = "a" * 40
         base = {("git", "rev-parse", "HEAD"): commit,
-                ("xcrun", "xcodebuild", "-version"): "Xcode 27.1\nBuild version 27A9275",
-                ("xcrun", "--sdk", "iphonesimulator", "--show-sdk-version"): "27.1"}
+                ("xcrun", "xcodebuild", "-version"): "Xcode 27.2\nBuild version 27B52",
+                ("xcrun", "--sdk", "iphonesimulator", "--show-sdk-version"): "27.2"}
         for command, value in [
+            (("xcrun", "xcodebuild", "-version"), "Xcode 27.1\nBuild version 27A9275"),
             (("xcrun", "xcodebuild", "-version"), "Xcode 27.0\nBuild version 27A266a"),
+            (("xcrun", "--sdk", "iphonesimulator", "--show-sdk-version"), "27.1"),
             (("xcrun", "--sdk", "iphonesimulator", "--show-sdk-version"), "27.0"),
         ]:
             with self.subTest(command=command):
@@ -438,7 +440,7 @@ class CacheGuardTests(unittest.TestCase):
         self.identity = {"repository": "po4yka/veyrandi", "repository_id": "123", "run_id": "456",
                          "attempt": "1", "commit": subprocess.check_output(
                              ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(), "host": "b" * 64,
-                         "sdk": {"xcode": "27A9275", "sdk": "27.1", "runtime": "24A434", "arch": "arm64"}}
+                         "sdk": {"xcode": "27B52", "sdk": "27.2", "runtime": "24A434", "arch": "arm64"}}
 
     def command(self, action, identity=None, base=None, extra=()):
         path = self.root / "identity.json"
@@ -819,7 +821,7 @@ class SimulatorOwnershipTests(unittest.TestCase):
                                 CI_CONTROL_STATE=str(self.root / "appearance"))
         self.identity = {"repository": "po4yka/veyrandi", "repository_id": "123", "run_id": "456",
                          "attempt": "1", "commit": "a" * 40, "host": "b" * 64,
-                         "sdk": {"xcode": "27A9275", "sdk": "27.1", "runtime": "24A434", "arch": "arm64"}}
+                         "sdk": {"xcode": "27B52", "sdk": "27.2", "runtime": "24A434", "arch": "arm64"}}
         spec = importlib.util.spec_from_file_location("controlled_ci_ios", ROOT / "tools/ci-ios.py")
         self.module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(self.module)
@@ -1818,7 +1820,7 @@ class ExecutionSelectionTests(unittest.TestCase):
         self.module.ROOT = self.root
         identity = {"repository": "po4yka/veyrandi", "repository_id": "10", "run_id": "20",
                     "attempt": "2", "commit": "a" * 40, "host": "b" * 64,
-                    "sdk": {"xcode": "27A9275", "sdk": "27.1", "runtime": "24A434", "arch": "arm64"}}
+                    "sdk": {"xcode": "27B52", "sdk": "27.2", "runtime": "24A434", "arch": "arm64"}}
         cache = self.root / "cache"
         products = cache / "Products"
         products.mkdir(parents=True)

@@ -25,7 +25,7 @@ class CurrentAttemptDiagnosticTests(unittest.TestCase):
         self.results.mkdir()
         self.identity = {'repository': 'po4yka/veyrandi', 'repository_id': '10', 'run_id': '20',
                          'attempt': '2', 'commit': 'a' * 40, 'host': 'b' * 64,
-                         'sdk': {'xcode': '27A9275', 'sdk': '27.1', 'runtime': '24A434', 'arch': 'arm64'}}
+                         'sdk': {'xcode': '27B52', 'sdk': '27.2', 'runtime': '24A434', 'arch': 'arm64'}}
         binary = self.root / 'bin'
         binary.mkdir()
         sdk = binary / 'xcrun'
