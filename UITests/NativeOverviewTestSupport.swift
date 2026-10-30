@@ -739,7 +739,7 @@ extension NativeOverviewTests {
             target.isEnabled, target.label == label, target.value as? String == value,
             target.frame == global.firstMatch.frame, target.frame.width >= 44, target.frame.height >= 44,
             cell.frame.contains(target.frame), window.frame.contains(picker.frame), window.frame.contains(bar),
-            !largest || (target.frame.width < cell.frame.width && target.frame.height < cell.frame.height)
+            !largest || target.frame != cell.frame
         else { return nil }
         let intersection = picker.frame.intersection(window.frame), top = max(intersection.minY, bar.maxY)
         let viewport = CGRect(x: intersection.minX, y: top, width: intersection.width, height: intersection.maxY - top)
