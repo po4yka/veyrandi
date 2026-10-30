@@ -298,6 +298,10 @@ final class NativeTransactionsTests: XCTestCase {
         return true
     }
 
+}
+
+@MainActor
+extension NativeTransactionsTests {
     func testLargestExactIncomeScrollsWithoutChangingRetainedBalanceOrPrivacy() async throws {
         restoreShellPortrait(); addTeardownBlock { restoreShellPortrait() }
         let app = await launchAcceptedShell(ShellLaunch.english)
