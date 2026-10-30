@@ -89,6 +89,8 @@
                         configuration.content.fixedSize(horizontal: true, vertical: true)
                     }
                     .scrollIndicators(.visible)
+                    // A scroll view is its own accessibility container, so the row's combine would drop the amount.
+                    .accessibilityRepresentation { configuration.content }
                 }
                 .foregroundStyle(.secondary)
             }
