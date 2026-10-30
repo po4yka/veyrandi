@@ -4,7 +4,7 @@ See proposal.md for the approved presentation change. The current shell owns one
 
 ## Decisions
 
-Use a native full-screen cover for toolbar Add and retain the native sheet for Settings. Both presenters derive their active state from the existing single route. A presenter may clear only its matching route when it dismisses. Do not add a second stored selection, timer or asynchronous route copy. Retain the existing dismissal callback and origin/destination checks for accessibility focus return.
+Use a native full-screen cover for toolbar Add. Settings follows the separate full-screen decision approved on 29 October 2026 in fix-native-settings-page-sizing. Both presenters derive their active state from the existing single route. A presenter may clear only its matching route when it dismisses. Do not add a second stored selection, timer or asynchronous route copy. Retain the existing dismissal callback and origin/destination checks for accessibility focus return.
 
 Keep AddSheet's business logic, privacy projections, keyboard behavior and draft safeguards unchanged. Its detent state remains used by the existing record-edit sheet. The toolbar full-screen cover does not use medium/large detents; the controlled native comparison confirmed that this does not require altering the inner content. Keep the original record-edit presentation intact.
 
@@ -87,3 +87,22 @@ Keep the original light and earlier dark PNGs unchanged. The additional asset is
 Keep all ten existing public checker bodies and default fixture inputs unchanged. Two additional controls require26 deviations against the old reference and0 against the selected capture, and reject a single RGB-channel change by1, another changed pixel,1px shift, missing decoration, nearby/interior marks and transparency. No other pixel becomes exempt. The unchanged E2ETests source glob generates only the new asset's four resource references.
 
 Qualification requires the three original complete native privacy routes plus all twelve checker controls,15 methods in total, each with its original600-second bound and no reserved time. Preserve both inactive/resume cycles, Add draft facts, original cards/metadata, SDK warnings, emitter/PID coverage, source/product/signature guards and owned cleanup. Source/static checks cannot close these native gates.
+
+
+## Shared initial-name keyboard dependency
+
+The original A29 phone failure is a typeText event-synthesis error: the account-name TextField had no keyboard focus. The native setup source has no application focus-reset handler on that field. A visible TextField is not proof that its keyboard transition has finished. Add only the existing native keyboard Bool guard after the original single account tap and require exact raw name readback before moving to the original opening field. If readiness never arrives, retain a test failure without another tap or a claimed Settings result. Keep the existing case deadlines, opening-field readiness, Save and accepted-state assertions. This remains a fixture dependency correction until the complete original methods pass.
+
+The post-reboot A32 Settings comparison retained an existing Keyboard with frame(0,1376,1032,0) after the name had been typed. Original ordinary English, largest English and largest Russian captures show no software keyboard, while Opening balance and Save are complete. The existence-only guard credited readiness that did not meet the later visible-keyboard Save contract. This does not establish a product occlusion defect or the reason the keyboard is hidden.
+
+Strengthen only waitForNativeKeyboard. Replace its one existence wait with one predicate wait at the same shellTimeout, requiring existence and the existing ShellFrameContainment.contains policy for the current keyboard and application-window frames. Include the actual frame or absence and window frame in the failure message. Keep all callers, single focus taps, original input, raw-value assertions, Save conditions and case deadlines. Do not add a second wait, keyboard-layout rule, retry, host preference or production change. Existing invalidFrames coverage already rejects zero-height, nonfinite and invalid viewport geometry; reuse it instead of adding a duplicate geometry test. Actual software-keyboard availability and unchanged complete native journeys remain required.
+
+## One-shot delivery of sheet focus requests
+
+A34 on the canonical Settings-sheet source still fails the original Add Close oracle: the modal closes, but speech identifies Settings rather than its originating Add control within the unchanged10-second bound. Entry Settings passes. This proves an Add focus-return defect, not a missed-observer timing cause.
+
+Use the existing model request and native AccessibilityFocusState. Each presentation gives its request a unique, transient delivery identity. The model publishes after native dismissal as before. A claim must match that exact request, destination, route and origin, while the sheet is nil and that route is still selected. A successful claim clears only the published request and succeeds once. Wrong controls and stale delivery identities cannot consume it. Actual selection or origin-path navigation invalidates a published request; a new real presentation clears it too. Pending dismissal validation and all navigation, data and privacy meaning remain unchanged.
+
+The modifier uses onChange(initial:true) so a mounted control can claim an already published request. Nil acknowledgement and unrelated controls perform no focus assignment. Only a successful exact claim sets focus true. Real presentation, disappearance, destination departure or owner-path change clears its local binding only when it was true. No onAppear replay, delayed task, sleep, yield, retry, UIKit bridge or alternative focus target is added.
+
+Model regressions cover consume-once, wrong origin/destination/route, stale identical delivery after repeated presentation, navigation invalidation, unchanged/unrelated navigation and a new presentation. They do not prove native focus. Keep the complete original Add and Settings commands, target identities, actual accessibility focus assertions,10-second waits, financial/privacy/setup assertions, original case bounds and source/product/lifecycle guards. Full original native qualification remains open.

@@ -29,6 +29,7 @@
 
         private var stackedContent: some View {
             VStack(alignment: .leading, spacing: 6) { rowContent }
+                .labeledContentStyle(NativeTransactionLabeledContentStyle())
         }
 
         @ViewBuilder private var rowContent: some View {
@@ -57,6 +58,41 @@
                 configuration.label.fixedSize(horizontal: true, vertical: false)
                 configuration.content.fixedSize(horizontal: true, vertical: false)
             }
+        }
+    }
+
+    private struct NativeTransactionLabeledContentStyle: LabeledContentStyle {
+        @Environment(\.dynamicTypeSize) private var textSize
+
+        func makeBody(configuration: Configuration) -> some View {
+            if textSize.isAccessibilitySize {
+                stacked(configuration)
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        configuration.label.fixedSize(horizontal: true, vertical: true)
+                        Spacer(minLength: 8)
+                        configuration.content.foregroundStyle(.secondary)
+                            .fixedSize(horizontal: true, vertical: true)
+                    }
+                    stacked(configuration)
+                }
+            }
+        }
+
+        private func stacked(_ configuration: Configuration) -> some View {
+            VStack(alignment: .leading, spacing: 4) {
+                configuration.label
+                ViewThatFits(in: .horizontal) {
+                    configuration.content.fixedSize(horizontal: true, vertical: true)
+                    ScrollView(.horizontal) {
+                        configuration.content.fixedSize(horizontal: true, vertical: true)
+                    }
+                    .scrollIndicators(.visible)
+                }
+                .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 

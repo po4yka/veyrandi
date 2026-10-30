@@ -4,7 +4,7 @@
 
     /// The native app shell. One `TabView` hosts the five root destinations with width-based navigation.
     /// The shell never swaps the container when the size class changes. The shell state holds one open modal
-    /// route: Add uses a medium native sheet and Settings uses a sheet. The environment values and tint
+    /// route: Add uses a medium native sheet and Settings uses a full-screen cover. The environment values and tint
     /// (`shellEnvironment(_:)`) sit above both presenters. The Hide amounts flag reaches every destination and modal
     /// as `\.amountsHidden`. One scene-local privacy window covers the container and native presentations.
     @MainActor
@@ -108,7 +108,7 @@
                 onDismiss: state.sheetDidDismiss,
                 onPresentationChange: { addPresentationActive = $0 }
             )
-            .sheet(isPresented: settingsRequested, onDismiss: settingsDidDismiss) {
+            .fullScreenCover(isPresented: settingsRequested, onDismiss: settingsDidDismiss) {
                 SheetScaffold {
                     SettingsSheet()
                 }

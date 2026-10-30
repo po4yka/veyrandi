@@ -35,10 +35,10 @@ extension XCTestCase {
         await saveCoreCatalogEditor(app, rule: false)
     }
 
-    func finishCoreInput(in app: XCUIApplication, identifier: String = "native.catalog.inputDone") async {
+    func finishCoreInput(in app: XCUIApplication, rule: Bool = false) async {
         let keyboard = app.keyboards.firstMatch
         guard keyboard.exists else { return }
-        let done = app.buttons[identifier]
+        let done = app.buttons[rule ? "native.rules.inputDone" : "native.catalog.inputDone"]
         let ready = await waitForNativeAction(done, in: app)
         XCTAssertTrue(ready)
         guard ready else { return }
@@ -53,7 +53,7 @@ extension XCTestCase {
         _ app: XCUIApplication, rule: Bool, captureName: String = "EN", reviewCapture: String? = nil,
         expectedAccountWords: [String] = []
     ) async {
-        await finishCoreInput(in: app, identifier: rule ? "native.rules.inputDone" : "native.catalog.inputDone")
+        await finishCoreInput(in: app, rule: rule)
         let review = app.buttons[rule ? "native.rules.review" : "native.catalog.review"]
         let ready = await waitForNativeAction(review, in: app)
         XCTAssertTrue(ready); guard ready else { return }

@@ -29,3 +29,8 @@ The production scope is NativeInvestmentForm, NativeInvestmentOpeningForm and th
 ## Approved direct Review Form measurement bound after G20
 
 The user approved this local criterion on2026-10-27. Change only the normalized Form stability comparison inside positionOpeningReviewFact. Compare each corresponding unrounded physical edge at the actual native capture scale with a limit of one pixel. Require finite raw origin and size, strictly positive size, and both baseline and previous-record binding. Keep the native window, bar and Save comparisons under the unchanged shared immediate-neighbor policy. This is a measurement-contract change, not an SDK-cause claim or native acceptance. Production forms, the shared helper and every financial, final visibility and lifecycle assertion remain unchanged.
+
+
+## Native popup selection route
+
+Reveal the observed clipped Select All row with at most one measured pan inside its unique native popup. Preserve the original action, ownership, raw input, time bounds and complete financial journey assertions; require actual popup containment as well. No production UI change is included.

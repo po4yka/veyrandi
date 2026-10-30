@@ -212,8 +212,10 @@
                     Button {
                         focused = nil
                     } label: {
-                        Text.shell("Done")
+                        Text.shell("Done").fixedSize(horizontal: true, vertical: false)
+                            .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
                     .accessibilityIdentifier("native.catalog.inputDone")
                 }
             }

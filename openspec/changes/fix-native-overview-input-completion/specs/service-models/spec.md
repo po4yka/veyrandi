@@ -100,10 +100,10 @@ The Trip and Work insight editors SHALL own their native field focus and compose
 - **AND** actual progress, original and previous geometry binding, complete final caption/OCR/physical containment and all financial/private-input/Done/Save/relaunch checks remain required
 - **AND** actual Swift regressions cover the observed A22 transition, exact midpoint boundary, unchanged distance limits and invalid data; passing those regressions alone grants no native journey acceptance
 
-#### Scenario: Replacement starts with native word selection
+#### Scenario: Replacement requests native caret editing commands
 
 - **WHEN** a complete original Overview input journey replaces an existing visible value
-- **THEN** its shared helper uses one native double tap to select a word instead of a long press that positions the insertion point
+- **THEN** after the existing focus tap and keyboard readiness, its shared helper uses one further ordinary tap to request caret editing commands instead of selecting a word
 - **AND** the original Select All command remains mandatory within the same10-second bound and is activated once before typing
 - **AND** exact raw input, parent Done, explicit Save, accepted financial facts, privacy and relaunch checks remain unchanged
 - **AND** absent Select All after the permitted native menu traversal fails without another selection gesture, another page, retry, sleep or greater timeout; numeric and text fields require actual complete native qualification
@@ -125,3 +125,58 @@ The Trip and Work insight editors SHALL own their native field focus and compose
 - **AND** the original unique StaticText query must still resolve the complete caption in the same owner; its actual native type and frame require observation
 - **AND** original target pixels, complete hint-free OCR phrase, unit-box observation containment,44-point/native physical bounds and16-movement discovery remain required
 - **AND** missing identity or type, inadequate frame, changed ownership or out-of-box OCR fails without another query, alternate crop, scaling, tolerance or retry
+
+
+#### Scenario: A clipped native selection action is revealed inside its own popup
+
+- **WHEN** the permitted native page exposes one Select All Button whose complete row is outside its actual popup viewport
+- **THEN** the fixture identifies one app window, one CollectionView, its unique direct native Other owner, the same enabled action, one keyboard and the current assistant boundary
+- **AND** finite positive raw rectangles and finite derived edges define the actual popup/window intersection above the keyboard and assistant; a virtual collection frame does not replace that viewport
+- **AND** at most one measured slow native pan stays inside that popup with44-point internal vertical margins and moves toward the observed action; an oversized, horizontally clipped, ambiguous or unsafe target fails without a gesture
+- **AND** the same positive app PID, caller-owned editor, original field frame and raw value remain bound before and after the pan
+- **AND** window, physical popup, clear viewport, keyboard, assistant, action identity and size remain unchanged; virtual collection vertical translation is permitted only with measured action progress toward the viewport center
+- **AND** the complete resulting action must pass all original enabled, hittable,44-point, window/collection and keyboard-clear containment checks plus actual popup containment before one Select All activation
+- **AND** original before/after pixels, AX and geometry are retained; there is no second pan, second page, selection fallback, keyboard dismissal, retry, sleep or timeout increase
+- **AND** no Form gesture is added; all original raw, financial, privacy, Done/Save, rotation, warning, lifecycle and relaunch assertions remain required
+
+
+#### Scenario: Linked-record figures stay exact and readable
+
+- **WHEN** a Trip record picker or another shared transaction row displays accepted financial components at ordinary or accessibility text sizes
+- **THEN** the native row gives each purpose and its complete exact figure enough width, stacking when required without splitting a figure across lines
+- **AND** a figure that exceeds the complete row uses the existing native horizontal-scroll pattern, preserving all digits, currency, font and exact accessible value without rounding, abbreviating or truncating
+- **AND** at accessibility sizes the Trip switch is below the full-width record; its original identifier, binding, complete label and selected state remain the sole accessible selection control
+- **AND** hidden mode keeps both visible and spoken projections masked, without a second exposed record label
+- **AND** the largest Trip regression requires the original complete-cell pixels to contain the literal expected amount in one recognized text observation; the semantic switch label alone does not pass this check
+- **AND** the original four semantic audit types remain enforced without issue handling on the largest picker; original selection, accepted links, money, save and relaunch assertions remain required; extreme values, locale and privacy need native verification
+
+#### Scenario: Filled Overview inputs retain visible purposes
+
+- **WHEN** a Trip or Work input contains a draft or accepted value
+- **THEN** its original purpose remains visible beside or above the TextField, including each currency code, and the field retains the matching accessible label
+- **AND** the existing stable native field layout changes direction without replacing the field, binding, focus or retained privacy projection
+- **AND** labels may wrap while the original keyboard, Done, Cancel, Save, identifiers, raw values and hidden behavior remain unchanged
+- **AND** post-relaunch readback verifies visible complete purpose labels in the same editor as well as the unchanged accepted raw values; an empty-field placeholder or an accessible label alone is insufficient
+
+
+#### Scenario: An accepted extreme record has a complete native read route
+
+- **WHEN** a fresh zero-opening account accepts the literal income499999999999999999999999999999999999.99 EUR through the real entry commands
+- **THEN** the same-store largest-text relaunch retains the full independently specified formatted value and exact account balance
+- **AND** original one-line pixels expose the leading currency/digits and trailing minor units through bounded native horizontal gestures in the actual shared record summary
+- **AND** native row selection and hidden-mode semantics retain the same record identity and do not reveal amount or direction while hidden
+- **AND** original pixels, AX and failures are retained; no injected success, formatter-derived expected value, rounding, truncation, font cap or private accessibility API substitutes for the real command journey
+
+#### Scenario: Trip record actions use a fully visible picker-owned control
+
+- **WHEN** the original Trip journey selects Expense EUR702.00 or checks the reopened Income EUR2200.00 record
+- **THEN** one app window must own one identified picker CollectionView, one Link existing records bar, one matching record cell and the same uniquely identified native Switch with its complete original label and value
+- **AND** all raw and derived owner/control frames must be finite and positive; the actual target is enabled, at least44 by44, inside its cell, and at accessibility sizes is not a whole-cell Switch substitute; its contained frame must differ exactly from the cell frame, so a full-width44-point control in a taller cell can qualify while the observed equal270-point frame fails
+- **AND** the entire record and control must be inside the picker/window viewport below its bar, and the actual control must be hittable, before the caller's original activation or pixel/audit gate
+- **AND** keyboard and input-assistant rectangles must be finite; empty hardware AX rectangles do not imply a visible software keyboard, while positive intersections with the viewport fail
+- **AND** at most four slow native List pans per reveal may use the8-point leading gutter outside the cell, with44-point inner vertical margins; unsafe, oversized, horizontally clipped or ambiguous geometry fails before movement
+- **AND** each pan retains the same positive AUT PID, unique owners, exact labels, identifiers, values and fixed window/picker/bar frames; cell and target must translate together with positive measured progress toward full containment
+- **AND** before/after original screenshots, full AX and geometry are retained without treating the old underlying-editor SDK snapshots as picker proof
+- **AND** the accessibility-only VStack remains a containing group and the padded native Toggle is combined immediately after its44-point frame/content shape and before full-width alignment; its native Switch role, Set binding, privacy projection, complete label, original identifier and selected value stay required, and missing actual control bounds fails
+- **AND** the caller still uses one original92-percent/50-percent tap and value1 assertion, with no alternate activation, retry, fallback, greater timeout or test deadline
+- **AND** root16, Form/editor and popup movement limits,10-second waits, all four original unhandled semantic audits, exact financial/amount/privacy/save/relaunch assertions and the original600-second case remain unchanged

@@ -64,3 +64,34 @@
 - [x] 12.1 Bind A23's complete visible caption and exact OCR bounds failure, review native combine semantics and strictly validate the unchanged measurement contract before source changes.
 - [x] 12.2 Apply only accessibility grouping to the existing padded caption and pass scoped checks without changing layout, action, label or test assertions.
 - [ ] 12.3 Observe the original exact StaticText type, padded target and complete current-source native journeys with original OCR, financial/privacy, warning and lifecycle gates.
+
+## 13. Native caret editing command opener
+
+- [x] 13.1 Bind both original A26 complete word-menu trees and Work's passed caption route, and strictly validate the unchanged mandatory Select All/financial contract before source changes.
+- [x] 13.2 Replace only Overview's word-selection double tap with one ordinary tap after its existing focus/keyboard readiness and pass scoped checks.
+- [ ] 13.3 Complete the original current-source native Overview journeys; absent caret commands still fail without another gesture, page, role or deadline fallback.
+
+
+## Native popup selection route
+
+- [x] Retain A26 clipping evidence, strictly validate the bounded popup contract, apply the shared helper change and pass its four actual Swift regressions and scoped static checks.
+- [ ] Pass the complete affected native journeys with original financial, privacy, warning, source/product and lifecycle checks; a geometry-only pass does not close this gate.
+
+
+## 14. Exact linked-record figures
+
+- [x] 14.1 Retain the original split-amount capture, validate the adaptive exact-value contract, apply the bounded row/picker correction and add the original-cell image regression without changing existing selection or financial assertions.
+- [ ] 14.2 Qualify ordinary/largest Trip, affected shared record rows, locale, hidden mode, extreme-value access and native switch speech/selection on the composed source; inspect original pixels and retain warnings and lifecycle results.
+
+## 15. Persistent filled-field purposes
+
+- [x] 15.1 Retain the original unlabeled filled Work capture, validate the stable-label contract, apply persistent labels to the original private and currency fields and extend post-relaunch readback with visible-label checks.
+- [ ] 15.2 Qualify complete Trip/Work input, rotation, privacy and relaunch journeys with readable labels and the original raw values, actions, time bounds, warning and lifecycle assertions.
+
+## 16. Picker-owned Trip record visibility
+
+- [x] 16.1 Retain the A33 row/glyph mismatch and original movie limitations; strictly validate this bounded contract before the contained-control and picker-reveal implementation.
+- [x] 16.2 Keep the native Toggle and original activation while exposing its own accessibility bounds; require unique picker ownership, full cell/control visibility, four bounded List pans and measured progress before selection and the original amount/audit gate. Pass scoped source and specification checks.
+- [ ] 16.3 Run the complete unchanged ordinary/largest Trip journey with all original financial, privacy, relaunch, amount pixels, four unhandled audits, warnings, source/product and lifecycle checks. Record the actual control type/frame and before/after reveal evidence; containment or static checks alone do not close this gate.
+
+- [ ] 16.4 Retain the A34 whole-cell ownership failure; validate the padded-control follow-up, group only the padded Toggle before alignment expansion and replace the two strict size comparisons with contained-frame inequality. Pass scoped checks, then prove the actual native Switch identity, complete label/value,44-point bounds, original selection and all original full-journey audits and financial facts.

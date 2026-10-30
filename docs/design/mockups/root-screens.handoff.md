@@ -321,7 +321,7 @@ on iPad remain unrun.
 ## Settings, spaces, setup, and app lock (2026-10-08)
 
 Every root screen now has a glass avatar with the space monogram at the leading
-toolbar edge. It opens one Settings sheet, the "consistent account or space menu"
+toolbar edge. It opens one Settings flow, the "consistent account or space menu"
 of DESIGN.md §3. The native scroll header below the large title opens the space menu
 that aligns with its leading edge. Since 2026-10-12 the default menu lists the
 active space with a checkmark and Settings only (DESIGN.md §3, owner decision
@@ -344,7 +344,7 @@ destination. Research media and product names stay out of the repository.
 | --- | --- | --- |
 | Space avatar on every root toolbar | Leading ToolbarItem Button with the space monogram; accessibility label "Settings · Personal" | The label names the current space; Close returns focus to the avatar |
 | Space header menu | NativeRootHeader in native scroll content; current space with a checkmark and Settings; plain native subtitle only after complete Menu viewport exit | Preserve the owner-approved 2026-10-16 native header placement, original capsule target and Settings action. New space, Join and switching remain absent until spaces persist. Transactions Search hides only Menu, not the app-provided example banner. |
-| Settings sheet | Large sheet with a NavigationStack and a Form | Sections in order: spaces; Hide amounts and the lock; This space · name; You in name; You · all spaces (Sync and backup is its first row, because backup, sync, and connections belong to the person on all spaces, DESIGN.md §12; its second line shows the sync status); Help |
+| Settings flow | Full-screen cover with the existing NavigationStack and Form on iPhone and iPad | Sections in order: spaces; Hide amounts and the lock; This space · name; You in name; You · all spaces (Sync and backup is its first row, because backup, sync, and connections belong to the person on all spaces, DESIGN.md §12; its second line shows the sync status); Help |
 | Scope pages | NavigationLink destinations with Toggle, Picker (inline), and LabeledContent | A switch row is one control with role switch; a choice row is a radio in a radiogroup |
 | Appearance, Language and region | Picker rows that write the person-wide settings | Theme and palette change the app at once; System follows the iPhone appearance (the preview reads `prefers-color-scheme`, and the review panel Appearance keys set the theme radio); Slate is the accepted default and the first palette row (2026-10-13); language and week start follow the review keys |
 | Privacy and lock | Toggle for Hide amounts, app lock, app switcher; inline Picker for lock timing and Lock Screen output | Lock Screen output defaults to Generic; hidden mode and the lock take priority (§16); a read-only sample under Lock Screen and under Show amounts in notifications shows the text with the amount masked when hidden mode or the lock holds it |
@@ -565,10 +565,18 @@ Open items for the native slice. The layout was checked in a browser render at 4
 
 ## Native Add medium presentation (owner decision, 2026-10-22)
 
-Toolbar Add keeps one native sheet on iPhone and iPad: ordinary text starts at medium with native expansion, entry forms use large, and accessibility text opens large. This supersedes the earlier full-screen candidate. Settings and accepted-record Edit remain independent native sheets. Preserve the single modal route, current product context, exact raw entry, save/unknown-outcome recovery, draft/discard policy, app-wide privacy and return focus.
+Toolbar Add keeps one native sheet on iPhone and iPad: ordinary text starts at medium with native expansion, entry forms use large, and accessibility text opens large. This supersedes the earlier full-screen candidate. Accepted-record Edit remains an independent native sheet. The current Settings host is described below. Preserve the single modal route, current product context, exact raw entry, save/unknown-outcome recovery, draft/discard policy, app-wide privacy and return focus.
 
 Design mode: Preserve. The HTML keeps its earlier medium chooser and large form geometry, without a new color, asset or layout direction. The existing manual/draft fixture keeps its EUR12 raw input through Keep editing and reopening; this synthetic example does not prove financial results. Its new medium expectation was observed red against the full-screen candidate before restoring the medium presentation. Native keyboard, VoiceOver, switcher privacy and system audit acceptance require the integrated Simulator checks.
 
+
+## Native Settings full-screen presentation (owner decision, 2026-10-29)
+
+Settings uses one native full-screen cover on iPhone and iPad. AppShell keeps the same route binding, dismissal callback and shell environment. SheetScaffold keeps the existing NavigationStack, Close control and focus return; SettingsSheet keeps its Form, scope groups, values, actions, nested destinations and privacy projections. Existing record-edit sheets and nested notices retain their presenters.
+
+The HTML gives the root Settings level and its existing fixed navigation levels one full-window host. It uses a full-window geometry with the current tokens, keeps Back and Close actions, and keeps content-sized notices outside that host. The generic `data-stack="settings"` marker also sizes other large sheets, including the AI change preview; it does not identify this host. The Settings host uses `data-presentation="settings-fullscreen"` instead.
+
+The owner approved this presentation on 2026-10-29. The native A33 preview passed six original phone/M5 Settings methods and fifteen privacy methods. Its Add Close/focus check failed; the same failure also occurs with the production Settings sheet. Focus repair and final composed native checks remain required in `fix-native-settings-page-sizing/evidence.md`. The held HTML passed the selected Settings and adaptive regressions and EN/RU phone/iPad render review; the applied HTML is byte-identical to that candidate. Browser evidence does not qualify native focus, privacy or framework behavior.
 
 ## Soft continuity motion (signature move 7, 2026-10-08)
 
@@ -1432,7 +1440,7 @@ Overview, Planning, Capital, and Analytics keep the lead at full width and flow 
 
 ### Sheets, menus, popovers
 
-`ipdSheetKind(sheet)` is a pure function of the key, the title, and the parent chain (a level pushed over a sheet takes the kind of the sheet that opened the chain). A popover (340 pt wide, at most 420 pt tall, no scrim, no grabber) opens under its initiating control, flips above it near the lower edge, and closes on Escape or an outside click, with focus returned: the valuation basis, the budget scope, the evidence sheet, why-this-method, the filter picker, and Summary actions. A large form sheet (720 pt wide, up to 88 percent tall) is Settings, the month calendar, Add, import and export, Customize, Snapshots, Trash, and the estimate and funding sheets. Every other sheet is a form sheet (540 pt wide, up to 86 percent tall, dimmed scrim). Alerts keep their markup and roles and are capped at 420 pt and centred. While a sheet, a menu, an alert, or the lock is open, the sidebar, the detail pane, and the toolbars are inert. The More and space menus keep their anchored menu presentation.
+`ipdSheetKind(sheet)` is a pure function of the key, the title, and the parent chain (a level pushed over a sheet takes the kind of the sheet that opened the chain). A popover (340 pt wide, at most 420 pt tall, no scrim, no grabber) opens under its initiating control, flips above it near the lower edge, and closes on Escape or an outside click, with focus returned: the valuation basis, the budget scope, the evidence sheet, why-this-method, the filter picker, and Summary actions. Full-window Add and Settings hosts take precedence over this sizing fallback. A large form sheet (720 pt wide, up to 88 percent tall) is the month calendar, import and export, Customize, Snapshots, Trash, and the estimate and funding sheets. Every other sheet is a form sheet (540 pt wide, up to 86 percent tall, dimmed scrim). Alerts keep their markup and roles and are capped at 420 pt and centred. While a sheet, a menu, an alert, or the lock is open, the sidebar, the detail pane, and the toolbars are inert. The More and space menus keep their anchored menu presentation.
 
 ### Keyboard and pointer
 
@@ -3594,3 +3602,21 @@ Source: `plans/design-audit-2026-10-17-ai-voice.md` (AV-21), DESIGN.md section 4
 - **Tests.** New `test_root_mockup_review_summary.py` (15 tests: two expenses with one chip, the legend and the Selected row, three expenses with "all", the three-item voice sample without a chip, the long form with and without a shared chip, mixed categories, income and one item, a missing amount and an unchecked card, the not-understood sentence, no drafts left, hidden mode, Russian, the quote fill rule, no animation on the cards, and the quote under each card). Expectations changed on purpose in `test_root_mockup_records.py`: the four summary strings that read "Found 3 items in your text", "2 items found, 1 not understood", and "Found 2 items in your text" (twice) now read the sentence; the order check of the not-understood group compares against the first card, because the sentence now names the first item; and the Russian ellipsis test reads `recFoundSome` because `recFound` is removed with the header. Results are in the evidence.
 - **Observed.** Rendered markup, events, and the stylesheet text through the Node harness only (EN, RU, hidden mode).
 - **Not run.** Browser rendering (the sentence at 22 pt in the sheet width with the sticker chip and its hanging period, wrapping of long names and of the RU sentence, the quote fill on each palette, dark, xxL, AX sizes), the token matrix gate (no token changed), VoiceOver reading of the status sentence, native.
+
+## Decorative space avatar at large text (2026-10-29)
+
+Sources: DESIGN.md sections 3 and 9, the existing fixed `.av` disc and glyph styles, and the `stAv` decorative mark.
+
+The body-text scaler now excludes `.av`, as it already excludes other chrome and symbol artwork. The aria-hidden mark stays inside its fixed disc. The complete space name, grapheme selection, command target and colors stay unchanged.
+
+Pinned Chrome 155.0.8059.79 renders at AX5 confirmed the original 54 pt text box exceeded the 36 pt disc. The corrected 21 pt text box fits on phone and iPad in English and Russian. Six existing Settings, grapheme and adaptive tests passed; token checks and the token matrix passed. Original and corrected captures are retained in `.local-output/settings-avatar-held-20261029/`.
+
+This is browser evidence. Native avatar layout and spoken output were not checked by this correction. The original ResizeObserver warning is addressed by the separate delivery-phase correction below.
+
+## Summary chip resize delivery (2026-10-29)
+
+The chip ResizeObserver now schedules `fitChips` in the next animation frame. It does not change the observed sentence while ResizeObserver delivers its notification. Initial rendering, font readiness, chip fitting and error reporting keep their existing paths.
+
+An original browser trace identified a finite self-resize: the Housing chip changed sentence height inside the callback and caused the delivery warning. The normal, uninstrumented reproducer fails the new browser regression before the correction and passes after it. Eight phone/iPad, English/Russian and normal/AX5 comparisons retain exactly the same sentence, values, chip choice and settled geometry; corrected runs report no errors. Scoped summary/adaptive and token checks pass. Evidence is in `.local-output/settings-resizeobserver-held-20261029/`.
+
+The chip/colon box intersection remains intentional padding overlap under DESIGN.md section 4; the exposed original and corrected text have distinct glyphs. These browser results do not establish native SwiftUI behavior.

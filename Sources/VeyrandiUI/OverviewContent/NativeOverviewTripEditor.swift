@@ -147,8 +147,12 @@
                     }
                     DatePicker(selection: $start, displayedComponents: .date) { Text.shell("Start date") }
                     DatePicker(selection: $end, displayedComponents: .date) { Text.shell("End date") }
-                    TextField(text: $currencyCode) { Text.shell("Currency code") }
-                        .textInputAutocapitalization(.characters).autocorrectionDisabled()
+                    NativeInvestmentFieldLayout {
+                        Text.shell("Currency code").fixedSize(horizontal: false, vertical: true)
+                        TextField(text: $currencyCode) { Text.shell("Currency code") }
+                            .textInputAutocapitalization(.characters).autocorrectionDisabled()
+                            .accessibilityLabel(Text.shell("Currency code"))
+                    }
                     NativeOverviewPrivateField(
                         title: "Planned budget", text: $budget, identifier: "native.overview.trip.budget",
                         focus: $focused,
@@ -196,6 +200,7 @@
     struct NativeOverviewTripLinkPicker: View {
         @Binding var selection: Set<UUID>
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.dynamicTypeSize) private var textSize
         private var unavailable: [UUID] {
             selection.subtracting(
                 ledger.book?.events.filter { $0.metadata.state.hasFinancialEffect }.map { $0.id.rawValue } ?? []
@@ -205,20 +210,20 @@
         var body: some View {
             List {
                 ForEach(ledger.book?.events.filter { $0.metadata.state.hasFinancialEffect } ?? [], id: \.id) { event in
-                    Toggle(
-                        isOn: Binding(
-                            get: { selection.contains(event.id.rawValue) },
-                            set: { selected in
-                                if selected {
-                                    selection.insert(event.id.rawValue)
-                                } else {
-                                    selection.remove(event.id.rawValue)
-                                }
-                            })
-                    ) {
-                        NativeTransactionRow(event: event)
+                    if textSize.isAccessibilitySize {
+                        VStack(alignment: .leading, spacing: 8) {
+                            NativeTransactionRow(event: event)
+                                .accessibilityHidden(true)
+                            linkToggle(event)
+                                .labelsHidden()
+                                .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                                .accessibilityElement(children: .combine)
+                                .frame(maxWidth: .infinity, alignment: .trailing)
+                        }
+                        .accessibilityElement(children: .contain)
+                    } else {
+                        linkToggle(event)
                     }
-                    .accessibilityIdentifier("native.overview.trip.link.\(event.id.rawValue.uuidString)")
                 }
                 if ledger.book?.events.isEmpty == true { Text.shell("No matching records") }
                 ForEach(unavailable, id: \.self) { id in
@@ -231,6 +236,23 @@
             }
             .navigationTitle(Text.shell("Link existing records"))
             .accessibilityIdentifier("native.overview.trip.links")
+        }
+
+        private func linkToggle(_ event: LedgerEvent) -> some View {
+            Toggle(
+                isOn: Binding(
+                    get: { selection.contains(event.id.rawValue) },
+                    set: { selected in
+                        if selected {
+                            selection.insert(event.id.rawValue)
+                        } else {
+                            selection.remove(event.id.rawValue)
+                        }
+                    })
+            ) {
+                NativeTransactionRow(event: event)
+            }
+            .accessibilityIdentifier("native.overview.trip.link.\(event.id.rawValue.uuidString)")
         }
     }
 #endif

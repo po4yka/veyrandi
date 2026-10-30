@@ -117,14 +117,22 @@
                 Section {
                     NativeOverviewPrivateField(
                         title: "Name", text: $name, identifier: "native.overview.insight.name", focus: $focused)
-                    TextField(text: $currencyCode) { Text.shell("Price currency code") }
-                        .textInputAutocapitalization(.characters).autocorrectionDisabled()
+                    NativeInvestmentFieldLayout {
+                        Text.shell("Price currency code").fixedSize(horizontal: false, vertical: true)
+                        TextField(text: $currencyCode) { Text.shell("Price currency code") }
+                            .textInputAutocapitalization(.characters).autocorrectionDisabled()
+                            .accessibilityLabel(Text.shell("Price currency code"))
+                    }
                     NativeOverviewPrivateField(
                         title: "Purchase price", text: $cost, identifier: "native.overview.insight.cost",
                         focus: $focused,
                         decimal: true)
-                    TextField(text: $payCurrencyCode) { Text.shell("Earnings currency code") }
-                        .textInputAutocapitalization(.characters).autocorrectionDisabled()
+                    NativeInvestmentFieldLayout {
+                        Text.shell("Earnings currency code").fixedSize(horizontal: false, vertical: true)
+                        TextField(text: $payCurrencyCode) { Text.shell("Earnings currency code") }
+                            .textInputAutocapitalization(.characters).autocorrectionDisabled()
+                            .accessibilityLabel(Text.shell("Earnings currency code"))
+                    }
                     NativeOverviewPrivateField(
                         title: "Net earnings", text: $pay, identifier: "native.overview.insight.pay", focus: $focused,
                         decimal: true)
