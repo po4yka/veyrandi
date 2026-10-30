@@ -339,3 +339,8 @@ The original largest-phone Investment profile retained native65/strict1; all fou
 
 
 The bounded popup contract passed strict validation before the helper edit. The applied shared helper SHA256 is `44a91b908562394af71247829cfc8bbda796dd71054cd8bb162487d4bd5d1762`; reviewed patch SHA256 is `2ce8a86ce14a95e14d87eb1aec0f8e89df3bda6263c699343dee858407ce6c67`. The original AX retains one direct popup/collection/action relationship; the pruned query preserves that relationship. Four exact-extracted Swift geometry tests passed through the normal build gate, without filters. Scoped swift-format, hierarchical SwiftLint, patch/inverse and diff checks passed. The source rejects invalid derived edges before intersection. Actual popup scrolling and complete affected native journeys remain unqualified.
+
+
+## A27 complete phone input qualification
+
+The same committed Main7f48c911 / frozen source `5b731b419b11ae159eb9521ccf2519104f4b0e9899c351a86b8f60fdfcac565d` passed all nine selected methods: the complete original largest-phone input journey in 497.565 seconds, four original Form geometry regressions and four new popup regressions. Native, strict and aggregate exits were 0. Outcome `.local-output/final-current-v27-investment_phone_input/outcome.json` has SHA256 `fdc68e05449f08fb3f27c922f9ba13fdf7617203f73d4de845987d351f073e50`. Final source/product/configuration/toolchain/signature guards passed, runtime warnings and emitter events were empty, and owned cleanup completed without errors. This qualifies that phone input path; ordinary recovery, M5 and final composed-source gates remain open.
