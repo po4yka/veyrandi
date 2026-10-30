@@ -7576,7 +7576,7 @@ console.log(JSON.stringify(out));
         self.assertEqual(data['add'][0], 'preview-backdrop add-fullscreen')
         self.assertFalse(data['add'][1], 'A full-screen Add host has no sheet grabber')
         self.assertEqual(data['entry'], 'preview-backdrop ipd-form')
-        self.assertEqual(data['settings'], 'preview-backdrop ipd-large')
+        self.assertEqual(data['settings'], 'preview-backdrop settings-fullscreen')
         self.assertEqual(data['stack'], 'settings')
         self.assertEqual(data['basis'], 'preview-backdrop ipd-popover')
         self.assertEqual(data['phone'], 'preview-backdrop')
