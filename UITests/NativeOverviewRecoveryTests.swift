@@ -209,9 +209,10 @@ final class NativeOverviewRecoveryTests: XCTestCase {
         let form = app.shellElement(editor)
         let reload = form.buttons["Reload saved Overview"]
         reveal(reload, in: form); reload.tap()
+        // The review choice is a list cell below the Reload row; the list mounts it only after it scrolls into view.
         let useCurrent = form.buttons["Use current version for these inputs"]
-        XCTAssertTrue(useCurrent.waitForExistence(timeout: shellTimeout))
-        reveal(useCurrent, in: form); useCurrent.tap()
+        reveal(useCurrent, in: form)
+        XCTAssertTrue(useCurrent.waitForExistence(timeout: shellTimeout)); useCurrent.tap()
         XCTAssertTrue(app.staticTexts["native.overview.trip.error"].waitForNonExistence(timeout: shellTimeout))
     }
 
