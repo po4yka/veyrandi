@@ -36,7 +36,8 @@ extension XCTestCase {
         capture.lifetime = .keepAlways; add(capture)
         let window = app.windows.firstMatch.frame
         let navigation = try XCTUnwrap(
-            app.visibleNavigationBarBottom(), "A visible navigation bar must bound the goal row: \(app.navigationBarFacts)")
+            app.visibleNavigationBarBottom(),
+            "A visible navigation bar must bound the goal row: \(app.navigationBarFacts)")
         let top = max(window.minY, navigation)
         let bottom = min(window.maxY, app.tabBars.allElementsBoundByIndex.map(\.frame.minY).min() ?? window.maxY)
         let viewport = CGRect(x: window.minX, y: top, width: window.width, height: bottom - top)

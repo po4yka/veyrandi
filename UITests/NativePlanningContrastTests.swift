@@ -296,7 +296,8 @@ extension NativePlanningContrastTests {
         let form = app.collectionViews["native.budget.form"]
         let window = app.windows.firstMatch.frame
         let navigation = try XCTUnwrap(
-            app.visibleNavigationBarBottom(), "A visible navigation bar must bound the budget form: \(app.navigationBarFacts)")
+            app.visibleNavigationBarBottom(),
+            "A visible navigation bar must bound the budget form: \(app.navigationBarFacts)")
         let top = max(window.minY, navigation) + 8
         let bottom = min(window.maxY, app.buttons["native.budget.save"].frame.minY) - 8
         let viewport = CGRect(x: window.minX, y: top, width: window.width, height: bottom - top)

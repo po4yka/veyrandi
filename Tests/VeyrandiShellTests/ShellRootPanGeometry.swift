@@ -34,8 +34,8 @@ enum ShellRootPanGeometry {
     /// The start target for a pan that reveals `avoiding`. A press that starts on a switch, menu, or picker moves
     /// that control instead of the list, so the edge target is used only when it is clear of the control; otherwise
     /// the start sits just past the control, away from the pan direction. The pan end stays inside the viewport.
-    // shortcut: the clear start can still land on a neighbouring control; choose an empty region if a test needs one.
     static func startTarget(viewport: CGRect, upward: Bool, avoiding: CGRect, distance: CGFloat) -> CGRect? {
+        // shortcut: the clear start can still land on a neighbouring control; pick an empty region if a test needs one.
         guard distance.isFinite, let edge = startTarget(viewport: viewport, upward: upward) else { return nil }
         func usable(_ target: CGRect) -> Bool {
             viewport.contains(target) && !target.intersects(avoiding)
