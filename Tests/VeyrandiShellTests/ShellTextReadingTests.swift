@@ -11,7 +11,7 @@ private func readingLines(_ text: [String]) -> [ShellTextReading.Line] {
 
 @Suite("Native rendered-text completeness")
 struct ShellTextReadingTests {
-    @Test("The captured iOS caption includes every observed glyph and a fixed physical margin")
+    @Test("The captured iOS caption includes every observed glyph and half its line height as margin")
     func observedCaptionTextCrop() {
         let box = CGRect(
             x: 0.04525862129293053, y: 0.35256410267399263,
@@ -20,7 +20,16 @@ struct ShellTextReadingTests {
             ShellTextReading.observedTextCrop(
                 [box],
                 rasterSize: .init(width: 1110, height: 156), orientation: .up)
-                == CGRect(x: 48, y: 64, width: 244, height: 39))
+                == CGRect(x: 33, y: 49, width: 274, height: 69))
+    }
+
+    @Test("The captured Cancel crop keeps the trailing glyph that a two-pixel margin cut for Vision")
+    func capturedCancelTextCrop() {
+        let box = CGRect(
+            x: 0.1555243778245894, y: 0.32592767675957346, width: 0.688951243524966, height: 0.3026901013923414)
+        #expect(
+            ShellTextReading.observedTextCrop([box], rasterSize: .init(width: 230, height: 132), orientation: .up)
+                == CGRect(x: 15, y: 29, width: 200, height: 80))
     }
 
     @Test("Every detected line contributes to one word-independent original-pixel crop")
@@ -33,7 +42,7 @@ struct ShellTextReadingTests {
             #expect(
                 ShellTextReading.observedTextCrop(
                     order, rasterSize: .init(width: 128, height: 256), orientation: .up)
-                    == CGRect(x: 14, y: 30, width: 100, height: 196))
+                    == CGRect(x: 0, y: 16, width: 128, height: 224))
         }
     }
 
@@ -103,11 +112,13 @@ struct ShellTextReadingTests {
             ShellTextReading.recognitionCrop(
                 region: CGRect(x: 0.125, y: 0.125, width: 0.25, height: 0.5),
                 rasterSize: CGSize(width: 128, height: 256), orientation: orientation) == expected)
+        // Half the 0.5 line height: 64 pixels of the 256-pixel display height, 32 of the 128 when rotated.
+        let margin: CGFloat = [.left, .right, .leftMirrored, .rightMirrored].contains(orientation) ? 32 : 64
         #expect(
             ShellTextReading.observedTextCrop(
                 [CGRect(x: 0.125, y: 0.125, width: 0.25, height: 0.5)],
                 rasterSize: CGSize(width: 128, height: 256), orientation: orientation)
-                == expected.insetBy(dx: -2, dy: -2))
+                == expected.insetBy(dx: -margin, dy: -margin).intersection(CGRect(x: 0, y: 0, width: 128, height: 256)))
     }
 
     @Test(

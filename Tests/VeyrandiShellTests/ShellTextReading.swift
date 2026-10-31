@@ -109,7 +109,8 @@ enum ShellTextReading {
         return crop
     }
 
-    /// Encloses every observed text region on the original raster; no words select or change this crop.
+    /// Encloses every observed text region on the original raster with a margin that follows the observed line
+    /// height; no words select or change this crop.
     static func observedTextCrop(
         _ observations: [CGRect], rasterSize: CGSize, orientation: CGImagePropertyOrientation
     ) -> CGRect? {
@@ -123,10 +124,15 @@ enum ShellTextReading {
         guard valid(union) else { return nil }
         let display = CGRect(x: union.minX, y: 1 - union.maxY, width: union.width, height: union.height)
         guard let raw = rawRasterRegion(display, orientation: orientation) else { return nil }
-        let left = max(0, (raw.minX * rasterSize.width).rounded(.down) - 2)
-        let top = max(0, (raw.minY * rasterSize.height).rounded(.down) - 2)
-        let right = min(rasterSize.width, (raw.maxX * rasterSize.width).rounded(.up) + 2)
-        let bottom = min(rasterSize.height, (raw.maxY * rasterSize.height).rounded(.up) + 2)
+        // Vision drops an edge glyph when the crop ends two pixels past the text ("Cancel" read as "Cance"), so the
+        // margin is half of the smallest observed line height in original pixels, and at least two pixels.
+        let rotated = [.left, .right, .leftMirrored, .rightMirrored].contains(orientation)
+        let lineHeight = (observations.map(\.height).min() ?? 0) * (rotated ? rasterSize.width : rasterSize.height)
+        let margin = max(2, (lineHeight / 2).rounded(.up))
+        let left = max(0, (raw.minX * rasterSize.width).rounded(.down) - margin)
+        let top = max(0, (raw.minY * rasterSize.height).rounded(.down) - margin)
+        let right = min(rasterSize.width, (raw.maxX * rasterSize.width).rounded(.up) + margin)
+        let bottom = min(rasterSize.height, (raw.maxY * rasterSize.height).rounded(.up) + margin)
         guard right > left, bottom > top else { return nil }
         return CGRect(x: left, y: top, width: right - left, height: bottom - top)
     }

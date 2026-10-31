@@ -234,7 +234,7 @@ extension NativeExactValuePixels {
         let readings = initial.map { "\($0.boundingBox) \($0.topCandidates(1).map(\.string))" }
         let detected = XCTAttachment(
             string: "all original observations: \(readings); original raster: \(image.width)×\(image.height); "
-                + "outward all-text crop with fixed two-pixel margin: \(textCrop)")
+                + "outward all-text crop with a margin of half the smallest line height: \(textCrop)")
         retainInterval(detected, name: "All original text observations and physical crop")
         let textPixels = XCTAttachment(
             image: UIImage(cgImage: textImage, scale: source.scale, orientation: source.imageOrientation))
