@@ -145,7 +145,7 @@ final class NativeOverviewRecoveryTests: XCTestCase {
 
     private func goalInspectionViewport(in app: XCUIApplication) -> CGRect {
         let window = app.windows.firstMatch.frame
-        let navBottom = app.navigationBars.allElementsBoundByIndex.map(\.frame.maxY).max() ?? window.minY
+        guard let navBottom = app.visibleNavigationBarBottom() else { return .null }
         let tabTop = app.tabBars.allElementsBoundByIndex.map(\.frame.minY).min() ?? window.maxY
         let top = max(window.minY + 100, navBottom + 44)
         let bottom = min(window.maxY - 100, tabTop - 44)

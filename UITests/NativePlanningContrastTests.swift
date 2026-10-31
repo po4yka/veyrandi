@@ -295,7 +295,9 @@ extension NativePlanningContrastTests {
     private func acceptedBudgetDates(in app: XCUIApplication) throws -> (anchor: Date, horizon: Date) {
         let form = app.collectionViews["native.budget.form"]
         let window = app.windows.firstMatch.frame
-        let top = max(window.minY, app.navigationBars.firstMatch.frame.maxY) + 8
+        let navigation = try XCTUnwrap(
+            app.visibleNavigationBarBottom(), "A visible navigation bar must bound the budget form: \(app.navigationBarFacts)")
+        let top = max(window.minY, navigation) + 8
         let bottom = min(window.maxY, app.buttons["native.budget.save"].frame.minY) - 8
         let viewport = CGRect(x: window.minX, y: top, width: window.width, height: bottom - top)
         XCTAssertTrue(form.exists && viewport.height > 0)

@@ -290,7 +290,8 @@ final class ShellSpaceContextTests: XCTestCase {
 
     private func viewport(_ scroll: XCUIElement, in app: XCUIApplication) -> CGRect {
         let bounds = scroll.frame.intersection(app.windows.firstMatch.frame)
-        let top = max(bounds.minY, app.navigationBars.allElementsBoundByIndex.map(\.frame.maxY).max() ?? bounds.minY)
+        guard let navigation = app.visibleNavigationBarBottom() else { return .null }
+        let top = max(bounds.minY, navigation)
         let bottom = min(bounds.maxY, app.tabBars.allElementsBoundByIndex.map(\.frame.minY).min() ?? bounds.maxY)
         return CGRect(x: bounds.minX, y: top, width: bounds.width, height: max(0, bottom - top))
     }

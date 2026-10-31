@@ -161,12 +161,15 @@ extension XCTestCase {
             start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: distance)))
         }
         captureCore(app, "Control visibility failure")
-        let hierarchy = XCTAttachment(string: app.debugDescription)
-        hierarchy.name = "Control visibility AX"; hierarchy.lifetime = .keepAlways; add(hierarchy)
         let viewport = coreControlViewport(in: app, for: element)
+        let hierarchy = XCTAttachment(
+            string: "viewport: \(viewport); navigation bars: \(app.navigationBarFacts)\n" + app.debugDescription)
+        hierarchy.name = "Control visibility AX"; hierarchy.lifetime = .keepAlways; add(hierarchy)
         let identity = element.exists ? element.identifier : "unmaterialized"
         let frame = element.exists ? String(describing: element.frame) : "absent"
-        XCTFail("Control is not visible: \(identity), frame \(frame), viewport \(viewport)")
+        XCTFail(
+            "Control is not visible: \(identity), frame \(frame), viewport \(viewport); "
+                + "navigation bars: \(app.navigationBarFacts)")
     }
 
     private func coreActivationFrame(_ element: XCUIElement) -> CGRect {
@@ -177,7 +180,8 @@ extension XCTestCase {
 
     private func coreControlViewport(in app: XCUIApplication, for element: XCUIElement) -> CGRect {
         let window = app.windows.firstMatch.frame
-        let top = max(window.minY, app.navigationBars.allElementsBoundByIndex.last?.frame.maxY ?? window.minY)
+        guard let navigation = app.visibleNavigationBarBottom() else { return .null }
+        let top = max(window.minY, navigation)
         var bottom = window.maxY
         let targetIdentifier = element.exists ? element.identifier : ""
         for identifier in ["native.entry.save", "native.rules.review", "native.catalog.review"]

@@ -75,9 +75,11 @@ final class NativeBudgetDateAccessibilityTests: XCTestCase {
 
     private func viewport(in app: XCUIApplication) throws -> CGRect {
         let window = app.windows.firstMatch.frame
-        let navigation = app.navigationBars.firstMatch, save = app.buttons["native.budget.save"]
-        XCTAssertTrue(navigation.exists && save.exists)
-        let top = max(window.minY, navigation.frame.maxY) + 8
+        let save = app.buttons["native.budget.save"]
+        XCTAssertTrue(app.navigationBars.firstMatch.exists && save.exists)
+        let navigation = try XCTUnwrap(
+            app.visibleNavigationBarBottom(), "A visible navigation bar must bound the budget form: \(app.navigationBarFacts)")
+        let top = max(window.minY, navigation) + 8
         let bottom = min(window.maxY, save.frame.minY) - 8
         let frame = CGRect(x: window.minX, y: top, width: window.width, height: bottom - top)
         return try XCTUnwrap(frame.height > 0 ? frame : nil, "The actual native form viewport must be nonempty.")

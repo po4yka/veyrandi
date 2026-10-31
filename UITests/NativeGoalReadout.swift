@@ -35,7 +35,9 @@ extension XCTestCase {
         capture.name = identifier + " original complete native row pixels"
         capture.lifetime = .keepAlways; add(capture)
         let window = app.windows.firstMatch.frame
-        let top = max(window.minY, app.navigationBars.allElementsBoundByIndex.map(\.frame.maxY).max() ?? window.minY)
+        let navigation = try XCTUnwrap(
+            app.visibleNavigationBarBottom(), "A visible navigation bar must bound the goal row: \(app.navigationBarFacts)")
+        let top = max(window.minY, navigation)
         let bottom = min(window.maxY, app.tabBars.allElementsBoundByIndex.map(\.frame.minY).min() ?? window.maxY)
         let viewport = CGRect(x: window.minX, y: top, width: window.width, height: bottom - top)
         XCTAssertGreaterThan(bottom, top)

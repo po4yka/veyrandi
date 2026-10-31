@@ -179,9 +179,7 @@ private extension ShellSystemAppearance {
     static func position(_ element: XCUIElement, in settings: XCUIApplication, trailing: Bool = false) throws {
         for attempt in 0...6 {
             let window = settings.windows.firstMatch.frame
-            let navigation =
-                settings.navigationBars.allElementsBoundByIndex.filter(\.isHittable)
-                .map(\.frame.maxY).max() ?? window.minY
+            guard let navigation = settings.visibleNavigationBarBottom() else { break }
             let top = max(window.minY + 8, navigation + 8)
             let viewport = CGRect(
                 x: window.minX + 8, y: top, width: window.width - 16,

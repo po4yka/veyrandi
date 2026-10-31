@@ -232,12 +232,13 @@ extension XCTestCase {
     private func nativeSetupViewport(before actionIdentifier: String, in app: XCUIApplication) -> CGRect? {
         let forms = app.collectionViews
         let form = forms.firstMatch
-        let navigation = app.navigationBars.firstMatch
         let action = app.buttons[actionIdentifier]
-        guard forms.count == 1, form.exists, navigation.exists, action.exists else { return nil }
+        guard forms.count == 1, form.exists, app.navigationBars.firstMatch.exists, action.exists,
+            let navigation = app.visibleNavigationBarBottom()
+        else { return nil }
         let content = form.frame.intersection(app.windows.firstMatch.frame)
         guard !content.isEmpty, !content.isNull, !content.isInfinite else { return nil }
-        let top = max(content.minY, navigation.frame.maxY)
+        let top = max(content.minY, navigation)
         var bottom = min(content.maxY, action.frame.minY)
         let keyboard = app.keyboards.firstMatch
         if keyboard.exists, content.intersects(keyboard.frame) { bottom = min(bottom, keyboard.frame.minY) }
@@ -383,6 +384,21 @@ extension XCUIApplication {
     /// `ContentUnavailableView` is its image, so a test reads the text of an empty state from here.
     func shellText(_ identifier: String) -> XCUIElement {
         staticTexts.matching(identifier: identifier).firstMatch
+    }
+
+    /// The lowest edge of the visible navigation bars, or the window top when there is no bar. A full-screen
+    /// host keeps the covered root bar in the accessibility tree, so only hittable bars bound a viewport.
+    /// `nil` means that bars exist but none is visible; the caller fails with ``navigationBarFacts``.
+    func visibleNavigationBarBottom() -> CGFloat? {
+        let bars = navigationBars.allElementsBoundByIndex
+        guard !bars.isEmpty else { return windows.firstMatch.frame.minY }
+        return bars.filter(\.isHittable).map(\.frame.maxY).max()
+    }
+
+    /// Every navigation bar with its frame and hit state, for failure messages and evidence attachments.
+    var navigationBarFacts: String {
+        navigationBars.allElementsBoundByIndex
+            .map { "'\($0.identifier)' \($0.frame) hittable: \($0.isHittable)" }.joined(separator: "; ")
     }
 
     /// The native root control. iPad identifiers take precedence over copy,
