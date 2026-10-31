@@ -817,12 +817,22 @@ extension XCTestCase {
         return XCTWaiter.wait(for: [expectation], timeout: shellTimeout) == .completed
     }
 
-    /// Sets the Settings switch to the value ("0" or "1") and waits for the value. A centre tap on a `Form` `Toggle`
-    /// can miss the switch, so the tap lands near the trailing edge.
+    /// Sets the Settings switch to the value ("0" or "1") and waits for the value. The identified `Form` `Toggle` is
+    /// the whole row, and a fixed fraction of a wide iPad row lands on its label, so the tap goes to the unlabeled
+    /// switch control inside the row.
     func setShellSwitch(_ toggle: XCUIElement, to value: String) {
-        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+        let row = toggle.frame
+        let control = XCUIApplication().switches.allElementsBoundByIndex.first {
+            $0.identifier.isEmpty && $0.frame.width < row.width && row.contains($0.frame)
+        }
+        guard let control else {
+            XCTFail("The Settings row must own one switch control: row \(row), \(toggle.debugDescription)")
+            return
+        }
+        control.tap()
         XCTAssertTrue(
-            waitForShell(toggle, property: "value", equals: value), "The switch must read \(value) after the tap.")
+            waitForShell(toggle, property: "value", equals: value),
+            "The switch must read \(value) after the tap: control \(control.frame), row \(row).")
     }
 
     /// Dismisses the "Speed up your typing" card that the first keyboard of a new Simulator shows (button Continue).
