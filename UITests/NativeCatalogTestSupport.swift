@@ -149,16 +149,22 @@ extension XCTestCase {
             } else {
                 distance = (searchUpward ? 1 : -1) * viewport.height * 0.4
             }
-            // A DatePicker can consume a drag that starts at the viewport center.
+            // A DatePicker can consume a drag that starts at the viewport center, and the revealed control
+            // consumes one that starts on it.
             let window = app.windows.firstMatch.frame
-            guard let startTarget = ShellRootPanGeometry.startTarget(viewport: viewport, upward: distance < 0),
-                viewport.contains(startTarget), window.contains(startTarget)
+            guard
+                let startTarget = ShellRootPanGeometry.startTarget(
+                    viewport: viewport, upward: distance < 0, avoiding: rendered ? frame : .null, distance: distance),
+                window.contains(startTarget)
             else { break }
             let endPoint = CGPoint(x: startTarget.midX, y: startTarget.midY + distance)
-            guard viewport.contains(endPoint), window.contains(endPoint) else { break }
+            guard window.contains(endPoint) else { break }
             let origin = app.coordinate(withNormalizedOffset: .zero)
             let start = origin.withOffset(CGVector(dx: startTarget.midX, dy: startTarget.midY))
-            start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: distance)))
+            // A slow drag with a hold moves the list by the computed distance, without momentum.
+            start.press(
+                forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: distance)), withVelocity: .slow,
+                thenHoldForDuration: 0.1)
         }
         captureCore(app, "Control visibility failure")
         let viewport = coreControlViewport(in: app, for: element)

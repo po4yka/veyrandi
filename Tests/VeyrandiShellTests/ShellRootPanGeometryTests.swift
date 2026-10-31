@@ -138,6 +138,65 @@ struct ShellRootPanGeometryTests {
         #expect(!ShellRootPanGeometry.contains(frame, in: viewport, scale: 3))
     }
 
+    /// Viewport, revealed control, pan direction, and pan distance logged by native288-final27.2.tp5ohwpp:
+    /// catalog Hide amounts, template currency, Russian template account, and the appearance mode picker.
+    @Test(
+        arguments: [
+            (CGRect(x: 0, y: 168, width: 402, height: 706), CGRect(x: 16, y: 151, width: 370, height: 52), false, 29),
+            (
+                CGRect(x: 0, y: 168, width: 402, height: 422),
+                CGRect(x: 32, y: 561, width: 338, height: 34.33331298828125), true, -44
+            ),
+            (
+                CGRect(x: 0, y: 189, width: 402, height: 559.6666666666666),
+                CGRect(x: 16, y: 163.66666666666663, width: 370, height: 288.6666666666667), false,
+                41.33333333333337
+            ),
+            (
+                CGRect(x: 0, y: 168, width: 402, height: 706),
+                CGRect(x: 32, y: 165.3333282470703, width: 338, height: 34.33332824707031), false,
+                18.666671752929688
+            ),
+        ] as [(CGRect, CGRect, Bool, CGFloat)])
+    func capturedRevealStartsClearOfTheControl(
+        viewport: CGRect, control: CGRect, upward: Bool, distance: CGFloat
+    ) throws {
+        #expect(ShellRootPanGeometry.startTarget(viewport: viewport, upward: upward)?.intersects(control) == true)
+        let target = try #require(
+            ShellRootPanGeometry.startTarget(viewport: viewport, upward: upward, avoiding: control, distance: distance))
+        #expect(!target.intersects(control))
+        #expect(viewport.contains(target))
+        #expect(viewport.contains(CGPoint(x: target.midX, y: target.midY + distance)))
+        #expect(upward ? target.maxY == control.minY : target.minY == control.maxY)
+    }
+
+    @Test func clearEdgeStartIsKept() throws {
+        let viewport = CGRect(x: 0, y: 116, width: 402, height: 675)
+        let edge = try #require(ShellRootPanGeometry.startTarget(viewport: viewport, upward: false))
+        let control = CGRect(x: 16, y: 600, width: 370, height: 52)
+        #expect(
+            ShellRootPanGeometry.startTarget(viewport: viewport, upward: false, avoiding: control, distance: 40)
+                == edge)
+        #expect(
+            ShellRootPanGeometry.startTarget(viewport: viewport, upward: false, avoiding: .null, distance: 40)
+                == edge)
+    }
+
+    @Test func noClearStartFailsClosed() {
+        let viewport = CGRect(x: 0, y: 168, width: 402, height: 100)
+        let control = CGRect(x: 0, y: 100, width: 402, height: 300)
+        for (upward, distance) in [(false, CGFloat(20)), (true, -20)] {
+            #expect(
+                ShellRootPanGeometry.startTarget(
+                    viewport: viewport, upward: upward, avoiding: control, distance: distance) == nil)
+        }
+        let open = CGRect(x: 0, y: 116, width: 402, height: 675)
+        #expect(
+            ShellRootPanGeometry.startTarget(viewport: open, upward: false, avoiding: .null, distance: .nan) == nil)
+        #expect(
+            ShellRootPanGeometry.startTarget(viewport: open, upward: false, avoiding: .null, distance: 700) == nil)
+    }
+
     @Test(arguments: [CGFloat(0), -1, .nan, .infinity])
     func invalidCaptureScaleFailsClosed(scale: CGFloat) {
         #expect(
