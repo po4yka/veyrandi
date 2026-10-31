@@ -822,11 +822,11 @@ extension XCTestCase {
     /// switch control inside the row.
     func setShellSwitch(_ toggle: XCUIElement, to value: String) {
         let row = toggle.frame
-        let control = XCUIApplication().switches.allElementsBoundByIndex.first {
-            $0.identifier.isEmpty && $0.frame.width < row.width && row.contains($0.frame)
-        }
+        let switches = XCUIApplication().switches.allElementsBoundByIndex
+        let control = switches.first { $0.identifier.isEmpty && $0.frame.width < row.width && row.contains($0.frame) }
         guard let control else {
-            XCTFail("The Settings row must own one switch control: row \(row), \(toggle.debugDescription)")
+            let candidates = switches.map { "'\($0.identifier)' \($0.frame)" }.joined(separator: "; ")
+            XCTFail("The Settings row must own one switch control: row \(row); candidate switches: \(candidates)")
             return
         }
         control.tap()
