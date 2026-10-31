@@ -342,7 +342,7 @@ final class NativeGoalFundingTests: XCTestCase {
         let clear =
             !frame.isNull && !frame.isEmpty && !frame.isInfinite
             && [frame.minX, frame.minY, frame.width, frame.height].allSatisfy(\.isFinite)
-            && viewport?.contains(frame) == true
+            && viewport.map { ShellFrameContainment.contains(frame, in: $0) } == true
         let owned = scopedCount == 1 && scoped.firstMatch.identifier == identifier && scoped.firstMatch.frame == frame
         let sameGoal = expectedIdentifier == nil || identifier == expectedIdentifier
         let validID =
