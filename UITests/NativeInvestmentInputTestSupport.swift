@@ -372,10 +372,18 @@ extension NativeInvestmentOpeningTests {
                 zip(normalized[0].dropFirst(), normalized[1].dropFirst()).allSatisfy({
                     ShellFrameContainment.equivalentFrame($0, $1)
                 }),
-                let facts = openingReviewFactFrames(order, form: forms.firstMatch, in: app, log: &observations)
+                let facts = openingReviewFactFrames(
+                    order, form: forms.firstMatch, in: app, log: &observations, allowsNone: true)
             else { break }
             previousForm = normalized[1][0]
-            let direction = openingReviewFactDirection(index, facts: facts, viewport: body.frame)
+            var direction = openingReviewFactDirection(index, facts: facts, viewport: body.frame)
+            // At accessibility sizes the failed-Save feedback is the first Form section, before every fact.
+            let feedback = forms.firstMatch.staticTexts.matching(
+                NSPredicate(format: "label == %@", "Changes were not saved"))
+            if facts.isEmpty, feedback.count == 1, feedback.firstMatch.frame.intersects(body.frame) {
+                observations.append("leading anchor: inline failed-Save feedback \(feedback.firstMatch.frame)")
+                direction = (true, false)
+            }
             observations.append("target frame: \(String(describing: facts[index])); direction: \(direction)")
             if direction.visible { visible = true; break }
             guard movement < 4, let moveUp = direction.moveUp else { break }
@@ -421,7 +429,7 @@ extension NativeInvestmentOpeningTests {
     }
 
     private func openingReviewFactFrames(
-        _ order: [String], form: XCUIElement, in app: XCUIApplication, log: inout [String]
+        _ order: [String], form: XCUIElement, in app: XCUIApplication, log: inout [String], allowsNone: Bool = false
     ) -> [Int: CGRect]? {
         var frames: [Int: CGRect] = [:]
         for (index, identifier) in order.enumerated() {
@@ -438,7 +446,7 @@ extension NativeInvestmentOpeningTests {
                 frames[index] = frame
             }
         }
-        return frames.isEmpty ? nil : frames
+        return frames.isEmpty && !allowsNone ? nil : frames
     }
 
     private func openingReviewFactDirection(

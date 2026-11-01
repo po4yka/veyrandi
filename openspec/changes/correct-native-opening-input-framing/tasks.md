@@ -61,3 +61,8 @@
 
 - [x] Retain the exact G18 case4 diagnostic-only zero-progress evidence, strictly validate this measured absent-target contract before code, preserve realized-target math and all caps, then pass scoped format/lint/diff checks.
 - [ ] Pass the unchanged full phone input/recovery and M5 input/recovery journeys on the next immutable source, with original financial, action-pixel, runtime and lifecycle gates; do not close this task from body results or prior-fixture proof.
+
+## Inline failed-Save feedback at accessibility sizes
+
+- [x] Move the pending-review failure text and Review again into the first Form section at accessibility sizes and scroll it to the top, keeping Save pinned and other sizes unchanged.
+- [x] Pass the largest retained-review method, the largest failed-Save visibility method and the ordinary retained-review method by name on the new source.

@@ -89,6 +89,9 @@
         private var editor: some View {
             ScrollViewReader { proxy in
                 Form {
+                    if inlineFeedback {
+                        Section { reviewFeedback }.id(Self.feedbackID)
+                    }
                     if let pending {
                         NativeInvestmentOpeningFacts(
                             value: pending, originalAccount: originalAccount, locale: locale, spaceName: spaceName)
@@ -104,11 +107,16 @@
                 .accessibilityIdentifier("native.investment.opening.form")
                 .safeAreaInset(edge: .bottom) {
                     VStack(spacing: 8) {
-                        VStack(alignment: .leading, spacing: 12) { reviewFeedback }
-                            .padding(.horizontal)
+                        if !inlineFeedback {
+                            VStack(alignment: .leading, spacing: 12) { reviewFeedback }
+                                .padding(.horizontal)
+                        }
                         if !usesToolbarSave { inputActions }
                     }
                     .background(.background)
+                }
+                .onChange(of: inlineFeedback) { _, shown in
+                    if shown { proxy.scrollTo(Self.feedbackID, anchor: .top) }
                 }
                 .onScrollGeometryChange(for: CGSize.self) { geometry in
                     geometry.visibleRect.size
@@ -116,6 +124,14 @@
                     if let focused { proxy.scrollTo(focused, anchor: .center) }
                 }
             }
+        }
+
+        private static let feedbackID = "native.investment.opening.feedback"
+
+        // A pinned failure footer covers about half the screen at accessibility sizes,
+        // so it scrolls with the Form there, above the original facts it asks to review.
+        private var inlineFeedback: Bool {
+            failed && pending != nil && textSize.isAccessibilitySize
         }
 
         @ViewBuilder private var reviewFeedback: some View {

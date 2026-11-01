@@ -13,6 +13,11 @@ enum ShellFrameContainment {
             && abs(frame.size.height - other.size.height) <= maximumDifference
     }
 
+    /// Compare the raw size of the same observed native frame, so 125.99999999999994 matches 126.
+    static func equivalentSize(_ size: CGSize, _ other: CGSize) -> Bool {
+        equivalentFrame(CGRect(origin: .zero, size: size), CGRect(origin: .zero, size: other))
+    }
+
     /// A native length meets a minimum within the same roundoff allowance, so 43.99999999999994 meets 44.
     static func meetsMinimum(_ length: CGFloat, _ minimum: CGFloat) -> Bool {
         length.isFinite && minimum.isFinite && length >= minimum - maximumDifference
