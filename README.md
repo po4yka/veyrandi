@@ -132,7 +132,7 @@ Codex reads the same hooks, agents, command rules, and Xcode MCP bridge from
 
 `./tools/test-ios.sh` runs all layers. Its optional argument selects `unit`, `ui`,
 `ipad`, `e2e`, or `snapshot` for focused validation of bounded changes. The `ipad`
-lane runs ten adaptive, rendered-text/ink, and Portrait-cleanup cases on a dedicated iPad Simulator. Normal screenshot
+lane runs twelve adaptive, rendered-text/ink, and Portrait-cleanup cases on a dedicated iPad Simulator. Normal screenshot
 tests use exact comparison and never record references. `./tools/record-snapshots.sh` creates candidates for
 manual review. Set `VEYRANDI_TEST_OUTPUT_ROOT` to put test artifacts and unique
 run logs on a volume with enough free space. See [testing commands and baseline review](docs/testing.md) and
@@ -202,3 +202,9 @@ It contains synthetic examples only and is absent from Release. The public
 indicator supports separately tuned 20-point inline and 64-point regular sizes,
 Reduce Motion, and scene/scroll lifecycle suspension. Covered workflows must
 set `isActive` to false.
+
+## Artwork checkout
+
+Graphics use Git LFS. After installing the pinned tools, run `git lfs install --local`
+and `git lfs pull`. See [artwork storage](docs/artwork-storage.md) for validation
+and recovery instructions.

@@ -1511,14 +1511,26 @@ class SoftContinuityMotionTests(unittest.TestCase):
         tokens = motion_tokens()
         self.assertEqual({k: v for k, v in tokens.items() if k.startswith('--mo-dur')},
                          {'--mo-dur-fast': '.12s', '--mo-dur-short': '.2s', '--mo-dur-medium': '.35s', '--mo-dur-long': '.45s', '--mo-dur-reduced': '.1s'})
+        self.assertEqual(tokens['--mo-scan-cycle'], '1.2s')
+        self.assertNotIn('--mo-dur-scan', tokens, 'the processing cycle is separate from transition durations')
+        self.assertEqual({k: v for k, v in tokens.items() if k.startswith('--mo-ease')},
+                         {'--mo-ease': 'cubic-bezier(.22,.61,.36,1)', '--mo-ease-select': 'cubic-bezier(.3,1.2,.5,1)', '--mo-ease-scan': 'linear'})
         self.assertLessEqual(bezier_peak(tokens['--mo-ease']), 1e-9, 'the settle curve never passes its end value')
         peak = bezier_peak(tokens['--mo-ease-select'])
         self.assertGreater(peak, 0, 'the selection curve has a small bounce')
         self.assertLessEqual(peak, 0.03, 'about 0.1 bounce, never a large overshoot')
         text = MOCKUP.read_text()
-        self.assertEqual(len(re.findall(r'--mo-ease-select\s*:', text)), 1)
-        self.assertEqual(len(re.findall(r'--mo-ease\s*:', text)), 1)
-        self.assertEqual(len(re.findall(r'--mo-dur-short\s*:', text)), 1)
+        for token in tokens:
+            self.assertEqual(len(re.findall(re.escape(token) + r'\s*:', text)), 1, token)
+
+    def test_the_scan_sweep_uses_the_canonical_duration_and_curve(self):
+        data = browser(MOTION_STUBS + """
+page.document.getElementById('stage').innerHTML = '<div class="preview-sheet"><div class="rec-scan"><i class="rec-sweep"></i></div></div>';
+page.run('MO.running.clear(); recSweepMount()');
+console.log(JSON.stringify({runs: calls.map(({frames, options}) => ({frames, duration: options.duration, easing: options.easing, loops: options.iterations === Infinity})), registered: page.run('MO.running.size')}));
+""")
+        self.assertEqual(data, {'runs': [{'frames': [{'transform': 'translateY(0)'}, {'transform': 'translateY(74.0px)'}],
+                                        'duration': 1200, 'easing': 'linear', 'loops': True}], 'registered': 1})
 
     def test_the_motion_code_reads_only_tokens(self):
         source = browser("console.log(JSON.stringify(page.run('[moAnimate, moLens, moSegments, moMorph, moSheet, moMenu, moFrame, moPrivacy, moRoll, moFigures, moPlay, cashScrub, landWeek, settleBlocks, playCoverZoom].map(String).join(\"\\\\n\")')));")
@@ -1785,7 +1797,7 @@ document.getAnimations().forEach(a => a.finish());
         self.assertEqual(data['errors'], [])
         alpha = lambda color: float(re.findall(r'[\d.]+', color)[3]) if color.startswith('rgba') else 1.0
         backdrop = [alpha(r['bg']) for r in data['sheet']]
-        self.assertEqual(backdrop[0], 1, 'the leaving Add copy starts at its opaque full-screen surface')
+        self.assertAlmostEqual(backdrop[0], 0.20, places=2, msg='the leaving copy starts at the open backdrop (black 20 percent, iOS 27)')
         self.assertTrue(all(a >= b for a, b in zip(backdrop, backdrop[1:])), backdrop)
         self.assertEqual(backdrop[-1], 0, 'the backdrop stays clear until the copy is removed')
         self.assertEqual(data['sheet'][0]['tf'], 'matrix(1, 0, 0, 1, 0, 0)')
@@ -1811,7 +1823,7 @@ window.menu = sample([0, 60, 119, 125, 300], () => { const e = document.querySel
         self.assertGreater(len(rolls), 0)
         self.assertTrue(all(a['duration'] == 350 and a['props'] == ['opacity', 'transform'] or a['props'] == ['transform', 'opacity'] for a in rolls))
 
-    def test_add_opens_full_screen_from_the_capsule_and_closing_returns_to_it(self):
+    def test_add_opens_its_sheet_from_the_capsule_and_closing_returns_to_it(self):
         data = motion_probe('screen=overview', "document.querySelector('[data-action=add]').click(); window.open = anims(); window.rolePresent = document.querySelectorAll('[role=dialog]').length;"
                             "handleAction('close', {}); window.close = anims(); window.ghostRoles = document.querySelectorAll('[role=dialog]').length + document.querySelectorAll('.mo-out [data-action], .mo-out [id]').length;",
                             "return {open: window.open, close: window.close, errors: window.__errors, role: window.rolePresent, ghostRoles: window.ghostRoles}")
@@ -1820,10 +1832,10 @@ window.menu = sample([0, 60, 119, 125, 300], () => { const e = document.querySel
         panel = [a for a in data['open'] if a['cls'] == 'preview-sheet'][0]
         self.assertEqual((panel['duration'], sorted(panel['props'])), (450, ['backgroundColor', 'clipPath', 'transform', 'transformOrigin']))
         self.assertEqual(panel['easing'], 'cubic-bezier(0.22, 0.61, 0.36, 1)', 'no overshoot')
-        backdrop = [a for a in data['open'] if a['cls'] == 'preview-backdrop add-fullscreen'][0]
+        backdrop = [a for a in data['open'] if a['cls'] == 'preview-backdrop'][0]
         self.assertEqual((backdrop['duration'], backdrop['props']), (200, ['backgroundColor']))
-        content = [a for a in data['open'] if a['cls'] in ('status', 'nav', 'body')]
-        self.assertEqual(sorted(a['cls'] for a in content), ['body', 'nav', 'status'])
+        content = [a for a in data['open'] if a['cls'] in ('grab', 'nav', 'body')]
+        self.assertEqual(sorted(a['cls'] for a in content), ['body', 'grab', 'nav'])
         self.assertTrue(all(a['delay'] == 120 and a['props'] == ['opacity'] for a in content), 'the content fades in after the morph starts')
         closing = [a for a in data['close'] if a['cls'].startswith('preview-sheet')]
         self.assertEqual([(a['duration'], sorted(a['props'])) for a in closing], [(350, ['backgroundColor', 'clipPath', 'transform', 'transformOrigin'])])

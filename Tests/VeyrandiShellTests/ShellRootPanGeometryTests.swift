@@ -12,24 +12,9 @@ struct ShellRootPanGeometryTests {
             CGRect(x: 0, y: 78, width: 874, height: 260)
         ),
     ])
-    func strictCorrectionRetainsUnroundedCoordinates(target: CGRect, viewport: CGRect) throws {
-        #expect(!ShellFrameContainment.contains(target, in: viewport))
-        let correction = try #require(ShellRootPanGeometry.verticalCorrection(target: target, in: viewport))
-        #expect(!correction.upward)
-        #expect(correction.overflow > 0)
-    }
-
-    @Test func capturedNative69BottomOverflowRemainsClipped() throws {
-        let correction = try #require(
-            ShellRootPanGeometry.verticalCorrection(
-                target: CGRect(x: 78, y: 255.66666666666663, width: 718, height: 93.33333333333331),
-                in: CGRect(x: 0, y: 212, width: 874, height: 126)))
-        #expect(correction.upward)
-        #expect(correction.overflow == 10.999999999999943)
-        let pixels = ShellTextReading.pixelFrame(
-            CGRect(x: 78, y: 255.66666666666663, width: 718, height: 93.33333333333331), scale: 3)
-        let viewportPixels = ShellTextReading.pixelFrame(CGRect(x: 0, y: 212, width: 874, height: 126), scale: 3)
-        #expect(pixels.maxY - viewportPixels.maxY == 33)
+    func capturedNative250SharedEdgesDoNotRequireMovement(target: CGRect, viewport: CGRect) {
+        #expect(ShellFrameContainment.contains(target, in: viewport))
+        #expect(ShellRootPanGeometry.verticalCorrection(target: target, in: viewport) == nil)
     }
 
     @Test func bottomOverflowUsesTheSamePointBounds() throws {
@@ -101,11 +86,24 @@ struct ShellRootPanGeometryTests {
             }
         }
     }
+    @Test func capturedNative69BottomOverflowRemainsClipped() throws {
+        let correction = try #require(
+            ShellRootPanGeometry.verticalCorrection(
+                target: CGRect(x: 78, y: 255.66666666666663, width: 718, height: 93.33333333333331),
+                in: CGRect(x: 0, y: 212, width: 874, height: 126)))
+        #expect(correction.upward)
+        #expect(correction.overflow == 10.999999999999943)
+        let pixels = ShellTextReading.pixelFrame(
+            CGRect(x: 78, y: 255.66666666666663, width: 718, height: 93.33333333333331), scale: 3)
+        let viewportPixels = ShellTextReading.pixelFrame(CGRect(x: 0, y: 212, width: 874, height: 126), scale: 3)
+        #expect(pixels.maxY - viewportPixels.maxY == 33)
+    }
+
     @Test(arguments: [CGFloat(2), CGFloat(3)])
     func capturedPinnedMenuNoiseKeepsItsCompleteRaster(scale: CGFloat) {
         let frame = CGRect(x: 78, y: 212, width: 718, height: 90.66666666666669)
         let viewport = CGRect(x: 0, y: 212.00000000000009, width: 874, height: 125.99999999999991)
-        #expect(!ShellFrameContainment.contains(frame, in: viewport))
+        #expect(ShellFrameContainment.contains(frame, in: viewport))
         #expect(ShellRootPanGeometry.contains(frame, in: viewport, scale: scale))
     }
 
@@ -138,6 +136,79 @@ struct ShellRootPanGeometryTests {
         #expect(ShellTextReading.pixelFrame(frame, scale: 3).minY == 234)
         #expect(ShellTextReading.pixelFrame(viewport, scale: 3).minY == 235)
         #expect(!ShellRootPanGeometry.contains(frame, in: viewport, scale: 3))
+    }
+
+    /// Viewport, revealed control, and pan distance (negative moves upward) logged by native288-final27.2.tp5ohwpp:
+    /// catalog Hide amounts, template currency, Russian template account, and the appearance mode picker.
+    @Test(
+        arguments: [
+            (CGRect(x: 0, y: 168, width: 402, height: 706), CGRect(x: 16, y: 151, width: 370, height: 52), 29),
+            (
+                CGRect(x: 0, y: 168, width: 402, height: 422),
+                CGRect(x: 32, y: 561, width: 338, height: 34.33331298828125), -44
+            ),
+            (
+                CGRect(x: 0, y: 189, width: 402, height: 559.6666666666666),
+                CGRect(x: 16, y: 163.66666666666663, width: 370, height: 288.6666666666667), 41.33333333333337
+            ),
+            (
+                CGRect(x: 0, y: 168, width: 402, height: 706),
+                CGRect(x: 32, y: 165.3333282470703, width: 338, height: 34.33332824707031), 18.666671752929688
+            ),
+        ] as [(CGRect, CGRect, CGFloat)])
+    func capturedRevealStartsClearOfTheControl(viewport: CGRect, control: CGRect, distance: CGFloat) throws {
+        let upward = distance < 0
+        #expect(ShellRootPanGeometry.startTarget(viewport: viewport, upward: upward)?.intersects(control) == true)
+        let target = try #require(
+            ShellRootPanGeometry.startTarget(viewport: viewport, upward: upward, blocked: [control], distance: distance)
+        )
+        #expect(!target.intersects(control))
+        #expect(viewport.contains(target))
+        #expect(viewport.contains(CGPoint(x: target.midX, y: target.midY + distance)))
+        // The one-point scan stops at the first free box, at most one point past the control edge.
+        let gap = upward ? control.minY - target.maxY : target.minY - control.maxY
+        #expect(gap >= 0 && gap < 1)
+    }
+
+    /// The Russian payee rule editor logged by native288-final27.2.7m357kcg: every press at the edge landed on the
+    /// account menu button. The free box sits on the "Установить" header band between Add condition and Category.
+    @Test func capturedPayeeEditorStartsOnTheFreeHeaderBand() throws {
+        let viewport = CGRect(x: 0, y: 132, width: 402, height: 616.6666666666666)
+        let blocked = [
+            CGRect(x: 32, y: 47.7, width: 301.3, height: 144.7), CGRect(x: 16, y: 207.3, width: 370, height: 155.3),
+            CGRect(x: 32, y: 478.7, width: 264.7, height: 144.7), CGRect(x: 16, y: 638.3, width: 370, height: 288.7),
+            CGRect(x: 32, y: 653.3, width: 338, height: 258.7), CGRect(x: 369, y: 132, width: 30, height: 592.7),
+        ]
+        let target = try #require(
+            ShellRootPanGeometry.startTarget(viewport: viewport, upward: true, blocked: blocked, distance: -246.7))
+        #expect(!blocked.contains { $0.intersects(target) })
+        #expect(target.maxY <= 478.7 && target.maxY > 477.7)
+        #expect(viewport.contains(CGPoint(x: target.midX, y: target.midY - 246.7)))
+    }
+
+    @Test func clearEdgeStartIsKept() throws {
+        let viewport = CGRect(x: 0, y: 116, width: 402, height: 675)
+        let edge = try #require(ShellRootPanGeometry.startTarget(viewport: viewport, upward: false))
+        let indicator = CGRect(x: 369, y: 116, width: 30, height: 675)
+        for blocked in [[CGRect(x: 16, y: 600, width: 370, height: 52), indicator], []] {
+            #expect(
+                ShellRootPanGeometry.startTarget(viewport: viewport, upward: false, blocked: blocked, distance: 40)
+                    == edge)
+        }
+    }
+
+    @Test func coveredViewportFailsClosed() {
+        let viewport = CGRect(x: 0, y: 168, width: 402, height: 100)
+        for (upward, distance) in [(false, CGFloat(20)), (true, -20)] {
+            #expect(
+                ShellRootPanGeometry.startTarget(
+                    viewport: viewport, upward: upward, blocked: [viewport], distance: distance) == nil)
+        }
+        let open = CGRect(x: 0, y: 116, width: 402, height: 675)
+        for distance in [CGFloat.nan, 0, 700] {
+            #expect(
+                ShellRootPanGeometry.startTarget(viewport: open, upward: false, blocked: [], distance: distance) == nil)
+        }
     }
 
     @Test(arguments: [CGFloat(0), -1, .nan, .infinity])

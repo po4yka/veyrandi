@@ -511,13 +511,15 @@ extension NativeEntryTests {
         let list = app.collectionViews.firstMatch
         for _ in 0..<8 {
             let window = app.windows.firstMatch.frame
-            let top = app.navigationBars.firstMatch.frame.maxY
+            guard let top = app.visibleNavigationBarBottom() else { break }
             let bottom = app.buttons["native.entry.save"].frame.minY
             let viewport = CGRect(x: window.minX, y: top, width: window.width, height: bottom - top)
             if field.exists, field.isHittable, !field.frame.isEmpty, viewport.contains(field.frame) { return field }
             if field.exists, field.frame.minY < top { list.swipeDown() } else { list.swipeUp() }
         }
-        XCTFail("The complete transfer field must be reachable within eight native scroll movements: \(identifier)")
+        XCTFail(
+            "The complete transfer field must be reachable within eight native scroll movements: \(identifier); "
+                + "navigation bars: \(app.navigationBarFacts)")
         return field
     }
 

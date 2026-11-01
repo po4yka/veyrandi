@@ -215,3 +215,18 @@ Overview and its details SHALL support EN/RU, Dynamic Type, iPad widths, native 
 - **AND** an Upcoming row places its amount below its descriptive text
 - **AND** work-input copy identifies the viewing person's own supplied earnings and hours without claiming automatic job data
 - **AND** week tiles state the actual covered date interval from their projection
+
+#### Scenario: Daily average has a meaningful accessible name
+- **WHEN** an unselected period has an exact zero daily average
+- **THEN** its spoken element combines the localized Daily average role with the unchanged formatted value
+- **AND** the selected-day amount retains its own identifier and exact value
+
+#### Scenario: Overview More includes its working customization command
+- **WHEN** the user opens More on Overview
+- **THEN** Hide amounts or Show amounts is first and Customize Overview is second
+- **AND** the other roots retain their existing single privacy command
+
+#### Scenario: Opening correction reports a failed save beside its action
+- **WHEN** a reviewed investment opening correction receives a known save failure
+- **THEN** the unchanged failure message and Review again action are visible beside Save without scrolling
+- **AND** the original and corrected facts, retained command and exact amounts remain available

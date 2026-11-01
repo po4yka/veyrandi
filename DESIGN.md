@@ -270,9 +270,11 @@ Join, or disabled placeholder until a later change makes spaces persist.
 header directly below the system large title. List roots use a native section
 header; Overview keeps its existing scroll composition. Keep a target of at least
 44 by 44 points, the selected current space, and Settings. The collapsed native
-navigation bar shows the plain space name. Active Transactions Search hides only
-the Menu; app-provided content, including the example banner and its exit, stays
-available.
+navigation bar shows the plain space name only after the Menu leaves the
+unobscured content viewport completely. A partially visible Menu keeps the inline
+subtitle absent. Returning to the header restores the original Menu without a
+duplicate visible space name. Active Transactions Search hides only the Menu;
+app-provided content, including the example banner and its exit, stays available.
 
 **Design default:** when spaces persist, a space screen uses the Personal
 compositions over the records of that space. It shows only the blocks that its
@@ -859,13 +861,13 @@ Income, expense, transfer, and planning records retain distinct semantics.
 
 **Design defaults for entry:**
 
-- Add is one native full-screen flow with a navigation stack on iPhone and iPad
-  (owner decision, 2026-10-19). It opens with the native zoom from the toolbar Add
-  item where available. The chooser and its manual-entry or draft form use
-  the same full-screen presentation; they do not switch medium/large detents.
-  Back and dismiss never discard typed input without a Keep editing or Discard question.
-  Settings uses the full-screen host defined in section 3. The existing record-edit
-  route retains its native sheet presentation.
+- Add opens a native medium chooser on iPhone and iPad, with native expansion
+  and the grabber (owner decision, 2026-10-22). Entry forms use the large detent
+  within the same flow; accessibility text sizes open large. This supersedes the
+  full-screen candidate from 2026-10-19. Back and dismiss never discard typed
+  input without a Keep editing or Discard question. Settings uses the full-screen
+  host defined in section 3. Accepted-record Edit keeps its own native sheet
+  presentation.
 - A sheet with a form has Cancel at the leading edge and its confirm action at the
   trailing edge or in its footer. It has no close button. A read-only sheet has the
   close button. A step of a flow has Back and the close button.
@@ -1630,6 +1632,11 @@ Accessibility is part of every screen contract:
   their size and use the Large Content Viewer. A segmented control becomes a
   vertical list. A docked primary action stays on one line. Chart value callouts
   are about half the body size; axis ticks and the average capsule are left out.
+  **Owner decision (2026-10-19):** in a compact-height Transactions window, a
+  record may keep its type, exact amount and complete date on one baseline when
+  all intrinsic text fits at the selected Dynamic Type size. Otherwise it uses
+  the vertical layout. Regular-height windows keep the vertical layout. Preserve
+  all components, notes and reading order; do not truncate or scale the text.
 - Logical VoiceOver order: title and scope, result, chart summary, detail, actions.
   Focus enters tasks predictably and returns to the initiating control.
 - Accessible chart values and relationships, a list/table equivalent, and a map

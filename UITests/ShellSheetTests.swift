@@ -111,10 +111,15 @@ final class ShellSheetTests: XCTestCase {
         }
     }
 
-    func testSpaceMenuListsTheActiveSpaceAndSettings() async {
-        let app = await launchAcceptedShell(ShellLaunch.english)
-        selectShellRoot(.overview, in: app)
+    func testSpaceMenuListsTheActiveSpaceAndSettings() {
+        assertSpaceMenus(in: launchShell(ShellLaunch.english))
+    }
 
+    func testSpaceMenuOpensAfterFreshSetupOnEveryRoot() async {
+        assertSpaceMenus(in: await launchAcceptedShell(ShellLaunch.english))
+    }
+
+    private func assertSpaceMenus(in app: XCUIApplication) {
         for root in ShellRoot.allCases {
             selectShellRoot(root, in: app)
             let settings = openSpaceMenu(in: app, root: root, spaceName: "Personal", settingsLabel: "Settings")
@@ -135,9 +140,14 @@ final class ShellSheetTests: XCTestCase {
         selectShellRoot(.overview, in: app)
 
         openShellSheet(from: "shell.toolbar.add", in: app)
-        let message = app.buttons["native.entry.manual"]
-        XCTAssertTrue(message.waitForExistence(timeout: shellTimeout), "The actual Manual chooser must show.")
-        XCTAssertEqual(message.label, "Вручную")
+        let manual = app.buttons["native.entry.manual"]
+        XCTAssertTrue(manual.waitForExistence(timeout: shellTimeout), "The actual Manual chooser must show.")
+        XCTAssertEqual(manual.label, "Вручную")
+        let space = app.shellElement("native.entry.chooser").staticTexts["Личное"].firstMatch
+        XCTAssertTrue(space.waitForExistence(timeout: shellTimeout), "The chooser must show the accepted space.")
+        XCTAssertEqual(space.label, "Личное")
+        XCTAssertFalse(app.buttons["Save"].exists)
+        XCTAssertFalse(app.buttons["Сохранить"].exists, "The Add chooser must offer no Save.")
         closeShellSheet(in: app)
 
         openShellSheet(from: "shell.toolbar.avatar", in: app)
@@ -282,33 +292,6 @@ final class ShellSheetTests: XCTestCase {
         }
     }
 
-    /// The native Label combines its leading keyboard image with the complete title in one AX crop.
-    private func manualTitleViewport(_ title: XCUIElement, in app: XCUIApplication) throws -> CGRect {
-        let buttons = app.buttons.matching(identifier: "native.entry.manual").allElementsBoundByAccessibilityElement
-        let button = try XCTUnwrap(buttons.count == 1 ? buttons.first : nil, "The Manual button must be unique.")
-        let images = button.images.allElementsBoundByAccessibilityElement
-        let matches = images.filter { $0.identifier == "keyboard" || $0.label == "keyboard" }
-        let geometry = XCTAttachment(
-            string: "button: \(button.frame); title: \(title.frame); "
-                + "native images: \(images.map { "\($0.identifier) \($0.label) \($0.frame)" })\n"
-                + button.debugDescription)
-        geometry.name = "Native Manual title decorative image"
-        geometry.lifetime = .keepAlways
-        add(geometry)
-        XCTAssertEqual(matches.count, 1, "The Manual button must expose one exact native keyboard image.")
-        let icon = try XCTUnwrap(matches.count == 1 ? matches.first : nil)
-        let frame = icon.frame
-        let complete = title.frame
-        _ = try XCTUnwrap(
-            !frame.isEmpty && frame.minX.isFinite && frame.minY.isFinite
-                && frame.maxX.isFinite && frame.maxY.isFinite
-                && button.frame.contains(frame) && complete.contains(frame)
-                && frame.maxX < complete.maxX ? frame : nil,
-            "The measured leading image must lie inside the Manual button and complete title crop.")
-        return CGRect(
-            x: frame.maxX, y: complete.minY, width: complete.maxX - frame.maxX, height: complete.height)
-    }
-
     private func attachScreen(named name: String) {
         let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         attachment.name = name
@@ -336,6 +319,11 @@ final class ShellSheetTests: XCTestCase {
     ) -> XCUIElement {
         let spaceMenu = app.shellElement("shell.space.menu")
         XCTAssertTrue(spaceMenu.waitForExistence(timeout: shellTimeout), "The space menu must exist on \(root).")
+        let geometry = XCTAttachment(
+            string: "menu: \(spaceMenu.frame); label: \(spaceMenu.label); root: \(root)\n" + app.debugDescription)
+        geometry.name = "Native space Menu before ordinary center tap"
+        geometry.lifetime = .keepAlways
+        add(geometry)
         spaceMenu.tap()
 
         let settings = app.shellElement("shell.space.settings")

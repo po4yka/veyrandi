@@ -14,7 +14,7 @@ final class ShellPrivacyTests: XCTestCase {
         ]
         for (identifier, expected) in labels {
             let header = app.staticTexts["native.settings.scope.\(identifier)"]
-            showCoreControl(header, in: app)
+            showCoreControl(header, in: app, completeFrame: true)
             XCTAssertEqual(header.label, expected)
             XCTAssertTrue(app.windows.firstMatch.frame.contains(header.frame))
             captureCore(app, "Russian Settings scope \(identifier) AX5")
@@ -37,30 +37,35 @@ final class ShellPrivacyTests: XCTestCase {
             name: "Settings Hide amounts footer")
     }
 
-    func testMoreMenuHoldsOnlyHideAmountsOnEveryRoot() async {
+    func testMoreMenuKeepsPrivacyFirstAndOnlyOverviewAddsCustomization() async {
         let app = await launchAcceptedShell(ShellLaunch.english)
 
         for root in ShellRoot.allCases {
             selectShellRoot(root, in: app)
             let amounts = openShellMoreMenu(root: root, in: app)
             XCTAssertEqual(amounts.label, "Hide amounts", "The first item must be Hide amounts on \(root).")
-            // Overview also keeps its existing customization command; the other roots expose privacy only.
-            let menu = app.collectionViews.containing(.button, identifier: "shell.more.amounts").firstMatch
-            var expected = [("shell.more.amounts", "Hide amounts")]
-            if root == .overview { expected.append(("native.overview.customize", "Customize Overview")) }
-            XCTAssertEqual(menu.cells.count, expected.count, "The More menu of \(root) must keep its exact commands.")
-            guard menu.cells.count == expected.count else { return }
-            for (index, command) in expected.enumerated() {
-                let buttons = menu.cells.element(boundBy: index).buttons
-                XCTAssertEqual(buttons.count, 1, "Each menu cell must expose one command.")
-                XCTAssertEqual(buttons.matching(identifier: command.0).count, 1, "Wrong command order on \(root).")
-                XCTAssertEqual(menu.buttons.matching(identifier: command.0).count, 1, "Duplicate command on \(root).")
-                XCTAssertEqual(buttons.firstMatch.label, command.1)
-            }
-            if root != .overview {
-                XCTAssertEqual(menu.buttons.matching(identifier: "native.overview.customize").count, 0)
-            }
+            assertMoreMenuItems(root: root, in: app)
             dismissShellMenu(amounts, root: root, in: app)
+        }
+    }
+
+    private func assertMoreMenuItems(root: ShellRoot, in app: XCUIApplication) {
+        let menu = app.collectionViews.containing(.button, identifier: "shell.more.amounts").firstMatch
+        let privacy = menu.buttons["shell.more.amounts"].label
+        XCTAssertTrue(["Hide amounts", "Show amounts"].contains(privacy))
+        var expected = [("shell.more.amounts", privacy)]
+        if root == .overview { expected.append(("native.overview.customize", "Customize Overview")) }
+        XCTAssertEqual(menu.cells.count, expected.count, "The More menu must keep its exact commands on \(root).")
+        guard menu.cells.count == expected.count else { return }
+        for (index, command) in expected.enumerated() {
+            let buttons = menu.cells.element(boundBy: index).buttons
+            XCTAssertEqual(buttons.count, 1, "Each menu cell must expose one command.")
+            XCTAssertEqual(buttons.matching(identifier: command.0).count, 1, "Wrong command order on \(root).")
+            XCTAssertEqual(menu.buttons.matching(identifier: command.0).count, 1, "Duplicate command on \(root).")
+            XCTAssertEqual(buttons.firstMatch.label, command.1)
+        }
+        if root != .overview {
+            XCTAssertEqual(menu.buttons.matching(identifier: "native.overview.customize").count, 0)
         }
     }
 
@@ -77,6 +82,7 @@ final class ShellPrivacyTests: XCTestCase {
             XCTAssertEqual(
                 item.images.firstMatch.identifier, hiding ? "eye.slash" : "eye",
                 "The symbol must show the next action on \(root).")
+            assertMoreMenuItems(root: root, in: app)
             chooseShellMenuItem(item, root: root)
         }
 
@@ -84,6 +90,7 @@ final class ShellPrivacyTests: XCTestCase {
             selectShellRoot(root, in: app)
             let item = openShellMoreMenu(root: root, in: app)
             XCTAssertEqual(item.label, "Show amounts", "Amounts are hidden, so \(root) must offer Show amounts.")
+            assertMoreMenuItems(root: root, in: app)
             dismissShellMenu(item, root: root, in: app)
         }
     }

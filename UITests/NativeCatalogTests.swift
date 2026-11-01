@@ -293,14 +293,7 @@ final class NativeTemplateTests: XCTestCase {
         showCoreControl(amount, in: app); amount.tap(); amount.typeText(rawAmount)
         XCTAssertEqual(amount.value as? String, rawAmount)
         captureCore(app, "Template editor \(capture)")
-        let top = app.navigationBars.allElementsBoundByIndex.last?.frame.maxY ?? 0
-        let bottom = app.keyboards.firstMatch.frame.minY
-        let inputViewport = CGRect(x: 0, y: top, width: app.windows.firstMatch.frame.width, height: bottom - top)
-        XCTAssertTrue(
-            inputViewport.contains(amount.frame),
-            "The complete raw amount must stay below the navigation bar and above the keyboard. "
-                + "Field: \(amount.frame); viewport: \(inputViewport)."
-        )
+        assertTemplateAmountViewport(amount, in: app)
         await saveCoreCatalogEditor(app, rule: false, reviewCapture: "Template review \(capture)")
         captureCore(app, "Templates \(capture)")
         app.terminate(); app.launch()
@@ -323,6 +316,38 @@ final class NativeTemplateTests: XCTestCase {
         XCTAssertEqual(input.value as? String, rawAmount)
         XCTAssertFalse(app.shellElement("native.entry.saved").exists)
         captureCore(app, "Unsaved template entry \(capture)")
+    }
+
+    private func assertTemplateAmountViewport(_ amount: XCUIElement, in app: XCUIApplication) {
+        let identifier = "native.catalog.inputDone"
+        let done = app.buttons[identifier]
+        let owners = app.navigationBars.containing(.button, identifier: identifier)
+            .allElementsBoundByAccessibilityElement
+        XCTAssertEqual(owners.count, 1, "The focused Template must have one native Done header.")
+        guard owners.count == 1 else { return }
+        let header = owners[0].frame
+        let keyboard = app.keyboards.firstMatch
+        XCTAssertTrue(keyboard.exists)
+        XCTAssertTrue(done.exists && done.isHittable && header.contains(done.frame))
+        XCTAssertFalse(app.buttons["native.catalog.review"].exists)
+        let window = app.windows.firstMatch.frame
+        func viewport() -> CGRect {
+            CGRect(x: window.minX, y: header.maxY, width: window.width, height: keyboard.frame.minY - header.maxY)
+        }
+        func fits() -> Bool {
+            let viewport = viewport()
+            return !viewport.isEmpty && !viewport.isNull && !viewport.isInfinite && viewport.contains(amount.frame)
+                && !amount.frame.intersects(done.frame)
+        }
+        // The keyboard can still slide in after the amount is typed, so the same condition must hold once it settles.
+        let settled = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in MainActor.assumeIsolated { fits() } }, object: nil)
+        let fitted = XCTWaiter.wait(for: [settled], timeout: shellTimeout) == .completed
+        XCTAssertTrue(window.contains(header) && window.contains(keyboard.frame))
+        XCTAssertTrue(
+            fitted,
+            "The complete raw amount must stay below the native Done header and above the keyboard. "
+                + "Field: \(amount.frame); Done: \(done.frame); viewport: \(viewport()).")
     }
 
 }

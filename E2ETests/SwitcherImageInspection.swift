@@ -18,7 +18,9 @@ struct SwitcherImageInspection {
     let context: SwitcherCardContext?
 
     @MainActor
-    init(image: CGImage, context: SwitcherCardContext? = nil) throws {
+    init(
+        image: CGImage, orientation: CGImagePropertyOrientation = .up, context: SwitcherCardContext? = nil
+    ) throws {
         self.image = image
         self.context = context
         let measurement = try SwitcherImageRaster.copy(image, scale: 2)
@@ -26,10 +28,11 @@ struct SwitcherImageInspection {
         request.recognitionLevel = .accurate
         request.recognitionLanguages = ["en-US"]
         request.usesLanguageCorrection = false
-        try VNImageRequestHandler(cgImage: measurement).perform([request])
+        try VNImageRequestHandler(cgImage: measurement, orientation: orientation).perform([request])
         self.text = request.results ?? []
         SwitcherImageDiagnostic.capture(
-            original: image, measurement: measurement, baseline: text, revision: String(request.revision))
+            original: image, measurement: measurement, baseline: text, revision: String(request.revision),
+            orientation: orientation)
     }
 
     var phrases: [String] {
@@ -203,7 +206,8 @@ private enum SwitcherImageDiagnostic {
 
     @MainActor
     static func capture(
-        original: CGImage, measurement: CGImage, baseline: [VNRecognizedTextObservation], revision: String
+        original: CGImage, measurement: CGImage, baseline: [VNRecognizedTextObservation], revision: String,
+        orientation: CGImagePropertyOrientation
     ) {
         guard ProcessInfo.processInfo.environment["VEYRANDI_SWITCHER_IMAGE_DIAGNOSTIC"] == "1" else { return }
         let admitted = captured.withLock { value in
@@ -214,15 +218,16 @@ private enum SwitcherImageDiagnostic {
         guard admitted else { return }
         XCTContext.runActivity(named: "Diagnostic only: original card image OCR representations") { activity in
             var facts = [
-                describe("acceptance-nearest-2x", image: measurement, observations: baseline, revision: revision)
+                "request orientation: \(orientation.rawValue)",
+                describe("acceptance-nearest-2x", image: measurement, observations: baseline, revision: revision),
             ]
             do {
-                facts.append(try read("original-after-acceptance", image: original))
+                facts.append(try read("original-after-acceptance", image: original, orientation: orientation))
                 let copied = try SwitcherImageRaster.copy(original, scale: 1)
-                facts.append(try read("rgba8-srgb-copy", image: copied))
+                facts.append(try read("rgba8-srgb-copy", image: copied, orientation: orientation))
                 let decoded = try pngRoundTrip(copied)
-                facts.append(try read("rgba8-srgb-png-round-trip", image: decoded))
-                facts.append(try read("original-again", image: original))
+                facts.append(try read("rgba8-srgb-png-round-trip", image: decoded, orientation: orientation))
+                facts.append(try read("original-again", image: original, orientation: orientation))
             } catch {
                 facts.append("Diagnostic stopped with error: " + String(describing: error))
             }
@@ -233,12 +238,14 @@ private enum SwitcherImageDiagnostic {
         }
     }
 
-    private static func read(_ variant: String, image: CGImage) throws -> String {
+    private static func read(
+        _ variant: String, image: CGImage, orientation: CGImagePropertyOrientation
+    ) throws -> String {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
         request.recognitionLanguages = ["en-US"]
         request.usesLanguageCorrection = false
-        try VNImageRequestHandler(cgImage: image).perform([request])
+        try VNImageRequestHandler(cgImage: image, orientation: orientation).perform([request])
         return describe(variant, image: image, observations: request.results ?? [], revision: String(request.revision))
     }
 

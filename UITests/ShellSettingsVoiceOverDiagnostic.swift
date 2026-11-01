@@ -217,3 +217,87 @@ private struct SettingsVoiceOverBaseline {
             && zip(frames, original.frames).allSatisfy { ShellFrameContainment.equivalentFrame($0, $1) }
     }
 }
+
+@MainActor
+extension ShellAccessibilityTests {
+    func auditSettingsBaselineVoiceOver() async throws {
+        let environment = ProcessInfo.processInfo.environment
+        let conflicts = [
+            "VEYRANDI_SETTINGS_STAGED_SCROLL", "VEYRANDI_SETTINGS_FOREGROUND_SCROLL",
+            "VEYRANDI_SETTINGS_INSPECTOR_PAUSE",
+        ]
+        guard !conflicts.contains(where: { environment[$0] == "1" }) else {
+            XCTFail("The baseline VoiceOver diagnostic must not share another diagnostic flag.")
+            throw NSError(domain: "VeyrandiUITests.SettingsVoiceOver", code: 1)
+        }
+        guard #available(iOS 27, *) else {
+            XCTFail("The explicit baseline VoiceOver diagnostic requires the public iOS 27 service.")
+            throw NSError(domain: "VeyrandiUITests.SettingsVoiceOver", code: 1)
+        }
+        let app = await launchAcceptedShell(ShellLaunch.english + ShellLaunch.largestText)
+        selectShellRoot(.overview, in: app)
+        openNativeAdd(in: app)
+        try app.performAccessibilityAudit(for: Self.enforced)
+        closeShellSheet(in: app)
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        let continuation = continueAfterFailure
+        defer { continueAfterFailure = continuation }
+        continueAfterFailure = true
+        captureSettingsAudit(in: app, checkpoint: "VoiceOver diagnostic baseline before audit")
+        var originalError: (any Error)?
+        var observationError: (any Error)?
+        var count = 0
+        do {
+            try app.performAccessibilityAudit(for: Self.enforced) { issue in
+                count += 1
+                self.captureSettingsIssue(issue, in: app)
+                return false
+            }
+        } catch { originalError = error }
+        let facts = XCTAttachment(
+            string: "diagnostic_only: true; native_acceptance: false; unhandled baseline issues: \(count); "
+                + "original audit error: \(String(describing: originalError))")
+        facts.name = "Settings baseline VoiceOver diagnostic original audit result"
+        facts.lifetime = .keepAlways
+        add(facts)
+        do { try await observeSettingsBaselineVoiceOver(in: app) } catch {
+            observationError = error
+            let failure = XCTAttachment(string: "VoiceOver observation error: \(error)")
+            failure.name = "Settings baseline VoiceOver diagnostic observation failed"
+            failure.lifetime = .keepAlways
+            add(failure)
+            captureSettingsAudit(in: app, checkpoint: "VoiceOver diagnostic observation failed")
+        }
+        if let originalError { throw originalError }
+        if let observationError { throw observationError }
+    }
+
+    func captureSettingsAudit(in app: XCUIApplication, checkpoint: String) {
+        let pixels = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        pixels.name = "Settings original full screen: \(checkpoint)"
+        pixels.lifetime = .keepAlways
+        add(pixels)
+        let tree = XCTAttachment(string: app.debugDescription)
+        tree.name = "Settings original full hierarchy: \(checkpoint)"
+        tree.lifetime = .keepAlways
+        add(tree)
+    }
+
+    @discardableResult
+    func captureSettingsIssue(_ issue: XCUIAccessibilityAuditIssue, in app: XCUIApplication) -> String {
+        var facts =
+            "audit type: \(issue.auditType.rawValue)\n"
+            + "compact: \(issue.compactDescription)\ndetail: \(issue.detailedDescription)\n"
+        if let element = issue.element {
+            facts += "element frame: \(element.frame)\n" + element.debugDescription
+        } else {
+            facts += "element: nil"
+        }
+        let attachment = XCTAttachment(string: facts)
+        attachment.name = "Settings original public audit issue"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        captureSettingsAudit(in: app, checkpoint: "Reported issue")
+        return facts
+    }
+}

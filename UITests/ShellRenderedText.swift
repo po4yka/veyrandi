@@ -155,8 +155,9 @@ extension XCTestCase {
         }
         let crop = try renderedTitlePixelCrop(
             image, region: titleRegion, orientation: screenshot.image.imageOrientation, scale: screenshot.image.scale)
-        try VNImageRequestHandler(cgImage: crop.image, orientation: crop.orientation, options: [:]).perform([request])
-        let lines = (request.results ?? []).sorted { $0.boundingBox.midY > $1.boundingBox.midY }
+        let lines = try NativeExactValuePixels.observedText(
+            in: crop.image, orientation: crop.orientation, source: screenshot.image, request: request
+        ).observations.sorted { $0.boundingBox.midY > $1.boundingBox.midY }
         let observations = lines.compactMap { observation in
             observation.topCandidates(1).first.map {
                 ShellTextReading.Line(text: $0.string, bounds: observation.boundingBox)
@@ -175,20 +176,19 @@ extension XCTestCase {
     private func renderedTitlePixelCrop(
         _ image: CGImage, region: CGRect, orientation: UIImage.Orientation, scale: CGFloat
     ) throws -> (image: CGImage, orientation: CGImagePropertyOrientation) {
-        let native: CGImagePropertyOrientation?
-        switch orientation {
-        case .up: native = .up
-        case .down: native = .down
-        case .left: native = .left
-        case .right: native = .right
-        default: native = nil
+        let observedOrientation = try recognitionOrientation(orientation)
+        let raw: CGRect?
+        switch observedOrientation {
+        case .up, .down, .left, .right:
+            raw = ShellTextReading.nativePixelCrop(
+                region: region, width: image.width, height: image.height, orientation: observedOrientation)
+        default:
+            raw = ShellTextReading.recognitionCrop(
+                region: region, rasterSize: CGSize(width: image.width, height: image.height),
+                orientation: observedOrientation)
         }
-        let observedOrientation = try XCTUnwrap(
-            native, "Only observed cardinal native capture orientations are supported.")
         let rectangle = try XCTUnwrap(
-            ShellTextReading.nativePixelCrop(
-                region: region, width: image.width, height: image.height, orientation: observedOrientation),
-            "The measured native title region must contain complete pixels inside the actual raster.")
+            raw, "The measured native title region must contain complete pixels inside the actual raster.")
         let cropped = try XCTUnwrap(image.cropping(to: rectangle), "The native title pixel crop must exist.")
         XCTAssertEqual(cropped.width, Int(rectangle.width)); XCTAssertEqual(cropped.height, Int(rectangle.height))
         let geometry = XCTAttachment(

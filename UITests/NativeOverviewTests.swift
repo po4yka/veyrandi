@@ -206,7 +206,7 @@ extension NativeOverviewTests {
         XCTAssertTrue(source.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(source.value as? String, "0")
         let sourceIdentity = source.identifier
-        guard revealTripLinkedRecord(source, largest: largest, in: app) else { return }
+        guard revealTripLinkedRecord(source, in: app) else { return }
         setShellSwitch(source, to: "1")
         XCTAssertEqual(source.value as? String, "1")
         app.navigationBars["Link existing records"].buttons.firstMatch.tap()
@@ -308,6 +308,7 @@ extension NativeOverviewTests {
             ShellLaunch.russian + ShellLaunch.largestText
                 + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
         XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
+        dismissOverviewSidebar(in: app)
         capture(app, name: "Overview Russian AX5")
         let exampleDetails = app.buttons.containing(.staticText, identifier: "native.overview.demo.label").firstMatch
         XCTAssertTrue(exampleDetails.waitForExistence(timeout: shellTimeout))
@@ -415,7 +416,11 @@ extension NativeOverviewTests {
         XCTAssertTrue(confirm.waitForExistence(timeout: shellTimeout))
         confirm.tap()
         XCTAssertTrue(app.shellElement("native.data.delete.saved").waitForExistence(timeout: shellTimeout))
-        app.buttons["native.data.delete.continue"].tap()
+        let next = app.buttons["native.data.delete.continue"]
+        guard await waitForNativeAction(next, in: app) else {
+            XCTFail("Deletion completion must be ready"); return false
+        }
+        next.tap()
         let name = app.textFields["native.localBooks.name"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         guard name.exists else { return false }
@@ -441,22 +446,6 @@ extension NativeOverviewTests {
         image.name = name; image.lifetime = .keepAlways; add(image)
     }
 
-    private func createAccount(_ app: XCUIApplication) async {
-        XCTAssertTrue(app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap()
-        app.buttons["native.setup.continue"].tap()
-        let name = app.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        name.tap(); name.typeText("Overview source")
-        let opening = app.textFields["native.setup.opening"]
-        opening.tap(); guard waitForNativeKeyboard(in: app) else { return }; opening.typeText("1000")
-        let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready)
-        guard ready else { return }
-        save.tap()
-        XCTAssertTrue(app.buttons["shell.toolbar.add"].waitForExistence(timeout: shellTimeout))
-    }
 }
 
 @MainActor
@@ -488,6 +477,7 @@ extension NativeOverviewTests {
             + ["-native-test-store", UUID().uuidString, "-native-test-demo"]
         let app = launchShell(arguments)
         XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
+        dismissOverviewSidebar(in: app)
         let mode = app.shellElement("native.overview.mode")
         revealNativeOverview(mode, in: app)
         XCTAssertFalse(
@@ -517,6 +507,7 @@ extension NativeOverviewTests {
         XCTAssertFalse(app.shellElement("native.overview.dailyChart").exists)
         app.terminate(); app.launchArguments = arguments; app.launch()
         XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
+        dismissOverviewSidebar(in: app)
         revealNativeOverview(mode, in: app)
         XCTAssertFalse(app.segmentedControls["native.overview.mode"].exists)
         XCTAssertTrue(flow.isSelected, "The accepted Flow choice must survive relaunch in the same isolated demo.")

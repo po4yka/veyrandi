@@ -138,7 +138,8 @@ extension XCTestCase {
         let ready =
             finite && target.identifier == global.firstMatch.identifier && frame == global.firstMatch.frame
             && window.frame.contains(frame) && owner.frame.contains(frame) && keyboard.intersects(window.frame)
-            && frame.maxY <= clearBottom && frame.width >= 44 && frame.height >= 44
+            && frame.maxY <= clearBottom && ShellFrameContainment.meetsMinimum(frame.width, 44)
+            && ShellFrameContainment.meetsMinimum(frame.height, 44)
             && target.isEnabled && target.isHittable
         captureNativeInputSelectionPage(
             in: app, checkpoint: "Inline Select All", facts: "frames: \(frames); complete bound action: \(ready)")

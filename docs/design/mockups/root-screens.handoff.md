@@ -43,7 +43,7 @@ hero was accepted on 2026-10-07. Ink remains a proposal in DESIGN.md.
 | --- | --- | --- |
 | Five root destinations and detail routes | TabView and NavigationStack | Preserve selection and return focus |
 | Review overlays | Native sheet, Form, Picker, and TextField | Keyboard, validation, dismissal, and draft ownership; the Records and entry section lists the entry surfaces |
-| Toolbar Add chooser and entry flow | Native full-screen cover with one NavigationStack and the existing Form, Picker and TextField | Owner-approved full-screen presentation on iPhone and iPad; preserve draft, save, privacy and focus-return behavior |
+| Toolbar Add chooser and entry flow | Native medium/large sheet with one NavigationStack and the existing Form, Picker and TextField | Medium chooser, native expansion and large entry/accessibility presentation; preserve draft, save, privacy and focus return |
 | Space and More commands | Menu | Reachability and permitted commands |
 | Budget reallocation | Review sheet | Exact before/after assignments and failed-save recovery |
 | Charts and source rows | Swift Charts and List | Accessible exact values and selected records |
@@ -157,6 +157,18 @@ tool rejected local-file navigation in this conversation; no alternate browser
 automation was used to bypass that restriction.
 
 ## Native validation plan and first TDD slice
+
+### Compact-height transaction layout (owner decision, 2026-10-19)
+
+DESIGN.md section 11 permits a native transaction record to put its type, exact
+amount and complete date on one baseline in a compact-height window, including
+the largest accessibility size, only when all intrinsic text fits. Otherwise,
+and in regular height, keep the vertical layout. Preserve every component, note,
+full localized value and reading order without truncation or text scaling.
+The portrait HTML review states retain their vertical accessibility layout; they
+do not simulate the native compact-height fitting decision. Native157 and158
+record the actual fitting record, hidden-value fallback and saved-note fallback;
+these bounded results do not establish full app acceptance.
 
 | Scenario | Proposed native check | Status |
 | --- | --- | --- |
@@ -330,8 +342,8 @@ destination. Research media and product names stay out of the repository.
 
 | HTML surface | Native candidate | First check |
 | --- | --- | --- |
-| Space avatar on every root toolbar | Leading ToolbarItem Button with the space monogram; accessibility label "Settings and spaces · Personal" | The label names the current space; Close returns focus to the avatar |
-| Space header menu | NativeRootHeader in native scroll content; current space with a checkmark and Settings | The owner approved the native header placement on 2026-10-16. New space, Join and switching remain absent until spaces persist. Transactions Search hides only Menu, not the app-provided example banner. |
+| Space avatar on every root toolbar | Leading ToolbarItem Button with the space monogram; accessibility label "Settings · Personal" | The label names the current space; Close returns focus to the avatar |
+| Space header menu | NativeRootHeader in native scroll content; current space with a checkmark and Settings; plain native subtitle only after complete Menu viewport exit | Preserve the owner-approved 2026-10-16 native header placement, original capsule target and Settings action. New space, Join and switching remain absent until spaces persist. Transactions Search hides only Menu, not the app-provided example banner. |
 | Settings flow | Full-screen cover with the existing NavigationStack and Form on iPhone and iPad | Sections in order: spaces; Hide amounts and the lock; This space · name; You in name; You · all spaces (Sync and backup is its first row, because backup, sync, and connections belong to the person on all spaces, DESIGN.md §12; its second line shows the sync status); Help |
 | Scope pages | NavigationLink destinations with Toggle, Picker (inline), and LabeledContent | A switch row is one control with role switch; a choice row is a radio in a radiogroup |
 | Appearance, Language and region | Picker rows that write the person-wide settings | Theme and palette change the app at once; System follows the iPhone appearance (the preview reads `prefers-color-scheme`, and the review panel Appearance keys set the theme radio); Slate is the accepted default and the first palette row (2026-10-13); language and week start follow the review keys |
@@ -551,21 +563,18 @@ The Planning Upcoming week strip, the month grid sheet, and the Overview Upcomin
 
 Open items for the native slice. The layout was checked in a browser render at 440 and 375 pt, light and dark, L and xxL, English and Russian, and hidden mode; native Dynamic Type, VoiceOver, and the matched geometry transition are unrun. At 375 pt a runway tile is 22 pt wide and its disc 16 pt; the native slice should decide whether the runway drops the disc below that width. A native `Button` that is disabled keeps a 44 pt hit area, so the strip tiles meet it at both widths.
 
-## Native Add full-screen presentation (owner decision, 2026-10-19)
+## Native Add medium presentation (owner decision, 2026-10-22)
 
-Toolbar Add uses one native full-screen cover on iPhone and iPad, retaining the existing chooser and pushed entry/draft form. This replaces the earlier medium/large chooser presentation. At that decision, Settings and accepted-record Edit remained native sheets. The current Settings host is described below. Keep the single modal route, current space, exact raw entry, save/unknown-outcome recovery, draft/discard policy, app-wide privacy state and return focus. A modal dismissal may clear only its own current route.
+Toolbar Add keeps one native sheet on iPhone and iPad: ordinary text starts at medium with native expansion, entry forms use large, and accessibility text opens large. This supersedes the earlier full-screen candidate. Accepted-record Edit remains an independent native sheet. The current Settings host is described below. Preserve the single modal route, current product context, exact raw entry, save/unknown-outcome recovery, draft/discard policy, app-wide privacy and return focus.
 
-The HTML now gives toolbar Add one full-window host on iPhone and iPad. The chooser, manual form and reopened draft keep that host; a direct manual default uses it too. Keep editing restores the same host and typed amount. That Add-only decision kept Settings and accepted-record Edit in their prior sheet geometry. The current Settings host is described below. Design mode: Preserve. There is no new layout direction, color or asset. The browser fixture uses Personal, Everyday and a draft amount of EUR12; it does not prove financial results.
+Design mode: Preserve. The HTML keeps its earlier medium chooser and large form geometry, without a new color, asset or layout direction. The existing manual/draft fixture keeps its EUR12 raw input through Keep editing and reopening; this synthetic example does not prove financial results. Its new medium expectation was observed red against the full-screen candidate before restoring the medium presentation. Native keyboard, VoiceOver, switcher privacy and system audit acceptance require the integrated Simulator checks.
 
-The HTML keeps its existing simulated opening and closing motion. Browser captures do not qualify native zoom, real Liquid Glass, keyboard geometry, VoiceOver, privacy, persistence or performance. Native evidence and remaining gates belong to `fix-native-add-fullscreen-presentation/evidence.md`; this mockup change adds no native acceptance.
-
-Mockup validation: the new Add-host template boundary failed against the byte-identical earlier HTML, then passed with the candidate. Selected Entry, record-edit and adaptive template regression: 78 tests passed. Candidate renders cover chooser, manual and reopened draft on the phone and iPad 13 portrait profiles, normal and larger text, light and dark (24 original PNGs). Every host and panel matches its full screen; all 24 render audits report zero findings and no JavaScript errors. Representative original PNGs were reviewed with no affected clipping, overlap or truncation. Final Add-host, Date-input and original overlay checks: 2 tests passed. The complete Python regression suite passed: 3133 tests, no failed workers or import errors. Native zoom remains unimplemented and unqualified in this slice.
 
 ## Native Settings full-screen presentation (owner decision, 2026-10-29)
 
 Settings uses one native full-screen cover on iPhone and iPad. AppShell keeps the same route binding, dismissal callback and shell environment. SheetScaffold keeps the existing NavigationStack, Close control and focus return; SettingsSheet keeps its Form, scope groups, values, actions, nested destinations and privacy projections. Existing record-edit sheets and nested notices retain their presenters.
 
-The HTML gives the root Settings level and its existing fixed navigation levels one full-window host. It reuses the Add host geometry and current tokens, keeps Back and Close actions, and keeps content-sized notices outside that host. The generic `data-stack="settings"` marker also sizes other large sheets, including the AI change preview; it does not identify this host. The Settings host uses `data-presentation="settings-fullscreen"` instead.
+The HTML gives the root Settings level and its existing fixed navigation levels one full-window host. It uses a full-window geometry with the current tokens, keeps Back and Close actions, and keeps content-sized notices outside that host. The generic `data-stack="settings"` marker also sizes other large sheets, including the AI change preview; it does not identify this host. The Settings host uses `data-presentation="settings-fullscreen"` instead.
 
 The owner approved this presentation on 2026-10-29. The native A33 preview passed six original phone/M5 Settings methods and fifteen privacy methods. Its Add Close/focus check failed; the same failure also occurs with the production Settings sheet. Focus repair and final composed native checks remain required in `fix-native-settings-page-sizing/evidence.md`. The held HTML passed the selected Settings and adaptive regressions and EN/RU phone/iPad render review; the applied HTML is byte-identical to that candidate. Browser evidence does not qualify native focus, privacy or framework behavior.
 
@@ -582,7 +591,7 @@ The root mockup shows the motion that DESIGN.md section 10 asks for, as a review
 | Over time columns after a mode switch or a period step | Swift Charts `BarMark` with a stable identity per day; heights animate from 0 with `.animation(.smooth.delay(Double(index) * 0.018))` | After a switch to Over time or a period step, the columns rise from the baseline over 0.35 s, 18 ms apart, then the average and the dots fade in over 0.2 s. A first view, a screen visit, or a selection replays nothing | The day list and the readout stay the exact equivalent. Reduced: immediate |
 | Chart frame on a mode or range change | A fixed-size container, with both charts in a `ZStack` and `.transition(.opacity)`, and the container height changed inside `withAnimation(Motion.medium)` | The old chart fades out in 0.12 s and the new one fades in over 0.2 s after a 0.12 s delay. The frame height moves in 0.35 s with no overshoot, no growth from zero, and no stagger. The hero, the sentence, and the scope caption do not move | Show as list stays the accessible equivalent. Reduced: one 0.1 s opacity change with no height change |
 | Over time scrub | `chartXSelection(value:)` on the day axis, a `RuleMark` guide, the other days at 28 % opacity, the selected day split by category, `.sensoryFeedback(.selection, trigger: selectedDay)`, and `accessibilityChartDescriptor` with an adjustable day value; gate the drag with `LongPressGesture(minimumDuration: 0.25)` only if it fights the scroll view | A tap selects a day; a drag moves the guide one day at a time, the dimming follows in 0.2 s, and the header crossfades in 0.12 s. The HTML stand-in is a transparent native range input over the covered days | The slider value text names the day, Expense, Income, and the record count. Reduced: the readout changes without a crossfade |
-| Full-screen Add chooser and entry | `.matchedTransitionSource(id: "add", in: namespace)` on the toolbar Add item and `.navigationTransition(.zoom(sourceID: "add", in: namespace))` on the `.fullScreenCover` content | One full-window host without detent changes. The HTML retains its capsule-to-full-window morph and fade timings as browser references. Native zoom is not implemented or qualified by this host correction | Focus moves into Add and returns to its origin after dismissal. Reduced: use the native reduced transition; installed native motion remains unqualified |
+| Medium Add chooser and large entry | Native sheet presentation, expansion and navigation within the retained host | One full-window host without detent changes. The HTML retains its capsule-to-full-window morph and fade timings as browser references. Native zoom is not implemented or qualified by this host correction | Focus moves into Add and returns to its origin after dismissal. Reduced: use the native reduced transition; installed native motion remains unqualified |
 | More menu | The native `Menu`; its scale from the label is system motion | The HTML stand-in scales from 0.92 and fades over 0.2 s from the top right corner, and fades out in 0.12 s | Reduced: immediate |
 | Hide and show amounts | `withAnimation(Motion.short)` on show only; hide runs inside a transaction with animations disabled. The toolbar symbol and the More menu item share one convention, the state: `Image(systemName: hidden ? "eye.slash" : "eye")` with `.contentTransition(.symbolEffect(.replace))` | Hide replaces the values and marks at once. Show fades the money back in over 0.2 s, and a hide stops a running show. No shimmer and no loop. The symbol is replaced over 0.2 s. No haptic beyond the native toggle feedback | Reduced: immediate in both directions. The toolbar label stays the action ("Hide amounts" or "Show amounts") |
 
@@ -708,7 +717,7 @@ Limits, stated and not hidden:
 | --- | --- | --- |
 | Add chooser, method tiles, Drafts, Templates, Repeat recent | Full-screen entry host with a NavigationStack, grid and Lists | No detents; a design decision may move Templates and Repeat recent behind More |
 | Entry form shell: type control, Amount block, Where group, optional fields, docked Save with reason line | Form, TextField, Picker, safeAreaInset button | Keyboard insets, grouping on blur, a blocked Save that focuses the field |
-| Currency, Rate, Account, Category, Tags, Type, Unit levels | NavigationStack pushes within the current entry host | Toolbar Add uses the full-screen host; record Edit keeps its sheet. Preserve Back and focus return in a pushed level |
+| Currency, Rate, Account, Category, Tags, Type, Unit levels | NavigationStack pushes within the current entry host | Toolbar Add uses its medium/large native sheet; record Edit keeps its own sheet. Preserve Back and focus return in a pushed level |
 | Saved level, failure alertdialog, discard questions | Result view within the same entry host, alert, confirmationDialog | Stacked answer order; live-region announcement |
 | AI draft review: summary, cards with checkbox, marks, duplicate block, From: source span, evidence block, dock | List with selection | Accessible card actions, masked digits in hidden mode |
 | Record page additions: Source and dates, Location, Evidence, Refunds, Split group | List sections | Read-only state in a read-only space |
@@ -3338,6 +3347,31 @@ Sources: DESIGN.md section 7 (owner decisions 2026-10-16), `docs/product-decisio
 - **Tests.** The decisions module checks, for Family and Home in EN and RU with amounts shown and hidden, both entries and the purchase routes; that the comparison and purchase pages (`insight:worktime`, `pd-hub`, `pd-waiting`, `pd-reviews`, `pd-patterns`, `pd-rules`, `pd-challenges`, `pd-system`) hold no Personal name, id, or Laptop plan figure; the cost default (none, then the own plan, with 250 / 160 per 8 hours giving 12.5 work hours); the one-line statement; the Viewer state; the Personal default (`fixture`, 1,600); and that review and waiting counts follow the space (Family 1, Home 0, Personal its own). The comparison matrix test of a Viewer opens the page from the Planning entry now.
 - **Not run.** Native space-scoped queries and jobs, VoiceOver, and iPad for these screens.
 
+## Native space header composition (2026-10-17)
+
+Source: DESIGN.md §3, owner decision (2026-10-16) and exact visibility qualification (2026-10-17). This section replaces the
+native `navigationSubtitle` / `.largeSubtitle` menu mapping in the earlier
+Settings handoff. The dated mockup review and persisted-spaces scenarios above
+remain historical design evidence; they do not establish native acceptance.
+
+- Each root uses `NativeRootHeader` to put `SpaceMenu` in its first scrollable content header below the
+  native large title. The native `Menu` keeps its action capsule and a minimum
+  44 pt hit region. Its single-choice `Picker` lists the active space as selected,
+  followed by Settings. The leading avatar also opens Settings. The one-space
+  owner decision is unchanged: no New space, Join, switching, or placeholders.
+- When the menu scrolls out of the viewport, the native inline `.subtitle` shows
+  the plain space name. Returning to the header restores the menu. The inline
+  name is not another menu, and the expanded header has no duplicate subtitle.
+- Transactions keeps its native Search drawer before the content header. Active
+  Search hides the menu and keeps an existing example-data banner, including its
+  action to start with the person's own data.
+- Native checks must cover ordinary menu activation on every root, selected-space
+  and Settings content, collapse and return on Overview and Transactions, active
+  Search, and the retained example-data action. Native acceptance remains open;
+  this correction records the current composition, not a completed validation.
+
+No HTML behavior or Add sheet detent changes are included in this correction.
+
 ## Planning: Russian monetary pace labels (2026-10-16)
 
 The short chart labels describe a money difference from uniform spending pace. Russian now uses “{value} сверх темпа” and “{value} ниже темпа”. The over-limit spoken description also uses “{ahead} сверх равномерного темпа”. English, amounts, calculations, and other translations are unchanged.
@@ -3459,6 +3493,12 @@ Source: `plans/design-audit-2026-10-17-ai-voice.md` (AV-13, AV-14) and `openspec
 - **Observed in the browser** (light L, Slate, EN): the AI analysis page with the breathing orb on the device row and the facts under the four cloud rows; the preview with two chips in its sentence; after Apply the Saved row with the check (`an-pv-res saved draw`).
 - **Not run.** RU render, dark, xxL, VoiceOver, native.
 
+### Apply replay correction (2026-10-17)
+
+The result's `drawn` flag was read but never consumed. The bounded correction sets it after all saved rows are generated, so the first render draws every saved check and a later render keeps it static. The unchanged replay test reproduced the defect; the original two tests and 116 related tests then passed. Pinned Chrome 155.0.8059.79 on ignored original and patched copies confirmed the same behavior in light EN Slate at L and xxL: original `draw` stayed true on both renders; patched `draw` changed from true to false. Both chips, Saved, its check and totals (€190.35 and €52.75) stayed unchanged. Both patched screenshots were inspected; no runtime error or horizontal overflow was found. Full browser artifacts and source hashes are in `.local-output/overview/native87-browser-proof-corrected.1792265580605084000/`.
+
+An earlier browser probe failed before the scenario because an unnecessary base tag changed the file URL used by History. That setup failure remains recorded separately and proves no product behavior. These checks prove browser DOM state and static preview rendering only. Native behavior, temporal animation quality, RU, dark and assistive-technology checks remain unverified by this correction.
+
 ## Ask AI progress line accumulates what was established (2026-10-17)
 
 Source: `plans/design-audit-2026-10-17-ai-voice.md` (AV-06) and `openspec/changes/accumulate-ask-ai-phase-line/`. DESIGN.md section 7 (the validation is the differentiator of Ask AI) and section 10 (the indicator does not measure and does not animate text).
@@ -3493,6 +3533,7 @@ Owner decision of 2026-10-17 (DESIGN.md section 10, the processing indicator): t
 - **Processing tokens (2026-10-18).** `--mo-scan-cycle:1.2s` and `--mo-ease-scan:linear` on `:root` supply the cycle and curve through `moMs` and `moVar`. The five transition duration tokens stay unchanged. The mount has no duplicate time or curve literal.
 - **Tests.** `test_root_mockup_document_sweep.py` (7): a file run and a receipt run draw the band and no orb, Stop removes the band, Reduce Motion keeps it still, the Text card keeps the orb, the Russian status, and the mount through the motion module. The real-browser regression checks default and changed CSS token values, Stop cancellation, and no animation with Reduce Motion. `test_root_mockup_orb_unify.py` expects the orb for the Text card only.
 - **Token correction review.** The document module and three motion-token guards passed (10 tests). Four run-state renders cover normal and xxL text with full and reduced motion; their render audits found no issues or script errors. Full-motion capture pauses the actual band at 400 ms before the example's 900 ms result, so it is a representative frame, not a performance measurement. Independent Preserve critique completed two rounds without an actionable finding. The isolated correction source passed the full repository check: 3131 Python tests, 2760 Swift tests and 94.05 percent production coverage against the 94.02 floor. This does not claim a native UI pass.
+- **Earlier Overview-branch token regression check (2026-10-18).** The original no-literal motion test failed on the scan loop’s `duration: 1200`. The earlier candidate token inventory, no-literal guard, and resolved sweep timing passed (3 tests); the document, orb-unify, orb, and AI settings preview modules pass (16 tests). The loop still resolves to 1,200 ms, linear, with infinite iterations. The one-shot Saved check state is preserved. A subsequent single-launch pinned-Chrome check passes four L/xxL full/reduced-motion cases; parent inspects the complete contact sheet and confirms the document, status, and Stop remain visible. The duration, curve, loop, static 40 percent position, and containment checks pass with the original completion timer. This is mockup frame and DOM evidence, not native or temporal-motion acceptance. The earlier candidate used `--mo-dur-scan`; the merged source uses only `--mo-scan-cycle` for this processing period.
 - **Observed in the browser.** Recorded in the change evidence.
 - **Not run.** VoiceOver, the native run, Increase Contrast over the receipt sketch, a photo taken with the camera (the library path is the fixture).
 

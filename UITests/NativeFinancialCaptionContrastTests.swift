@@ -93,10 +93,12 @@ final class NativeFinancialCaptionContrastTests: XCTestCase {
 
     private func show(_ element: XCUIElement, in app: XCUIApplication) {
         let window = app.windows.firstMatch.frame
-        let navigation = app.navigationBars.firstMatch, tabs = app.tabBars.firstMatch
-        XCTAssertTrue(navigation.exists && tabs.exists)
+        let navigation = app.visibleNavigationBarBottom(), tabs = app.tabBars.firstMatch
+        XCTAssertTrue(
+            app.navigationBars.firstMatch.exists && navigation != nil && tabs.exists,
+            "A visible navigation bar must bound the caption: \(app.navigationBarFacts)")
         // Measure clear of the native glass transition, not only inside the window.
-        let top = max(window.minY + 100, navigation.frame.maxY + 44)
+        let top = max(window.minY + 100, (navigation ?? window.maxY) + 44)
         let bottom = min(window.maxY - 100, tabs.frame.minY - 44)
         let visible = CGRect(x: window.minX, y: top, width: window.width, height: max(0, bottom - top))
         for _ in 0..<16 {

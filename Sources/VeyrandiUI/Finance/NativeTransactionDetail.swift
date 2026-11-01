@@ -76,7 +76,7 @@
                     dismiss()
                 }
             }
-            .sheet(isPresented: $editing) { AddSheet(initial: .edit(event)) }
+            .nativeAddSheet(isPresented: $editing, initial: .edit(event))
             .sheet(isPresented: $metadataEditing) {
                 if let read = ledger.financialRead, let component = event.components.first {
                     NativeRecordMetadataForm(event: event, read: read, component: component)

@@ -4,13 +4,15 @@
 
     /// The native app shell. One `TabView` hosts the five root destinations with width-based navigation.
     /// The shell never swaps the container when the size class changes. The shell state holds one open modal
-    /// route: Add and Settings use full-screen covers. The environment values and tint
+    /// route: Add uses a medium native sheet and Settings uses a full-screen cover. The environment values and tint
     /// (`shellEnvironment(_:)`) sit above both presenters. The Hide amounts flag reaches every destination and modal
     /// as `\.amountsHidden`. One scene-local privacy window covers the container and native presentations.
     @MainActor
     public struct AppShell: View {
         private let state: ShellState
         private let ledger: NativeLedgerSession
+        @State private var addPresentationActive = false
+        @State private var settingsPresentationActive = false
         @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
         public init(state: ShellState, ledger: NativeLedgerSession) {
@@ -31,6 +33,25 @@
             .environment(ledger)
             .shellEnvironment(state)
             .task { if ledger.book == nil { await ledger.load() } }
+        }
+
+        private var addRequested: Binding<Bool> {
+            Binding(
+                get: { state.sheet == .add && !settingsPresentationActive },
+                set: { if !$0, state.sheet == .add { state.sheet = nil } }
+            )
+        }
+
+        private var settingsRequested: Binding<Bool> {
+            Binding(
+                get: { state.sheet == .settings && !addPresentationActive },
+                set: { if !$0, state.sheet == .settings { state.sheet = nil } }
+            )
+        }
+
+        private func settingsDidDismiss() {
+            settingsPresentationActive = false
+            state.sheetDidDismiss()
         }
 
         private var startup: some View {
@@ -82,13 +103,16 @@
                     Text(verbatim: state.space.name)
                 }
             }
-            .fullScreenCover(isPresented: presentation(for: .add), onDismiss: state.sheetDidDismiss) {
-                AddSheet()
-            }
-            .fullScreenCover(isPresented: presentation(for: .settings), onDismiss: state.sheetDidDismiss) {
+            .nativeAddSheet(
+                isPresented: addRequested,
+                onDismiss: state.sheetDidDismiss,
+                onPresentationChange: { addPresentationActive = $0 }
+            )
+            .fullScreenCover(isPresented: settingsRequested, onDismiss: settingsDidDismiss) {
                 SheetScaffold {
                     SettingsSheet()
                 }
+                .onAppear { settingsPresentationActive = true }
             }
         }
 
@@ -99,15 +123,6 @@
             } else {
                 content
             }
-        }
-
-        private func presentation(for route: ShellSheet) -> Binding<Bool> {
-            Binding(
-                get: { state.sheet == route },
-                set: { presented in
-                    guard !presented, state.sheet == route else { return }
-                    state.sheet = nil
-                })
         }
     }
 

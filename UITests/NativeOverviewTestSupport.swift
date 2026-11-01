@@ -24,7 +24,7 @@ extension NativeOverviewTests {
         XCTAssertEqual(rows.count, 1, "The original demo income must identify one native record switch.")
         guard rows.count == 1 else { return }
         let row = rows.firstMatch
-        guard revealTripLinkedRecord(row, largest: true, in: app) else { return }
+        guard revealTripLinkedRecord(row, in: app) else { return }
         let cells = picker.cells.containing(.switch, identifier: row.identifier)
         XCTAssertEqual(cells.count, 1, "The same native switch must belong to one visible record cell.")
         guard cells.count == 1 else { return }
@@ -654,10 +654,27 @@ extension NativeOverviewTests {
 
 @MainActor
 extension NativeOverviewTests {
-    func revealTripLinkedRecord(_ row: XCUIElement, largest: Bool, in app: XCUIApplication) -> Bool {
+    func createAccount(_ app: XCUIApplication) async {
+        XCTAssertTrue(app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
+        app.buttons["EUR"].firstMatch.tap()
+        app.buttons["native.setup.continue"].tap()
+        let name = app.textFields["native.setup.account"]
+        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
+        name.tap(); name.typeText("Overview source")
+        let opening = app.textFields["native.setup.opening"]
+        opening.tap(); guard waitForNativeKeyboard(in: app) else { return }; opening.typeText("1000")
+        let save = app.buttons["native.setup.save"]
+        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
+        XCTAssertTrue(ready)
+        guard ready else { return }
+        save.tap()
+        XCTAssertTrue(app.buttons["shell.toolbar.add"].waitForExistence(timeout: shellTimeout))
+    }
+
+    func revealTripLinkedRecord(_ row: XCUIElement, in app: XCUIApplication) -> Bool {
         let identifier = row.identifier, label = row.label, value = row.value as? String
         guard let value,
-            let baseline = tripLinkedRecord(identifier, label: label, value: value, largest: largest, in: app)
+            let baseline = tripLinkedRecord(identifier, label: label, value: value, in: app)
         else {
             captureNativeInputSelectionPage(in: app, checkpoint: "Trip picker ownership", facts: row.debugDescription)
             XCTFail("The Trip picker must expose one identified native control with complete ownership and bounds.")
@@ -693,7 +710,7 @@ extension NativeOverviewTests {
                 CGVector(dx: end.x - current.windowFrame.minX, dy: end.y - current.windowFrame.minY))
             startCoordinate.press(
                 forDuration: 0.1, thenDragTo: endCoordinate, withVelocity: .slow, thenHoldForDuration: 0.1)
-            let after = tripLinkedRecord(identifier, label: label, value: value, largest: largest, in: app)
+            let after = tripLinkedRecord(identifier, label: label, value: value, in: app)
             captureNativeInputSelectionPage(
                 in: app, checkpoint: "Trip picker after pan \(movement + 1)",
                 facts: "gutter: \(start) -> \(end); before: \(current.description); "
@@ -702,7 +719,8 @@ extension NativeOverviewTests {
             let shift = after.cellFrame.minY - current.cellFrame.minY
             guard after.matches(baseline), shift.isFinite, (upward ? -shift : shift) > 0,
                 after.cellFrame == current.cellFrame.offsetBy(dx: 0, dy: shift),
-                after.targetFrame == current.targetFrame.offsetBy(dx: 0, dy: shift)
+                after.targetFrame == current.targetFrame.offsetBy(dx: 0, dy: shift),
+                after.controlFrame == current.controlFrame.offsetBy(dx: 0, dy: shift)
             else { break }
             current = after
         }
@@ -711,7 +729,7 @@ extension NativeOverviewTests {
     }
 
     private func tripLinkedRecord(
-        _ identifier: String, label: String, value: String, largest: Bool, in app: XCUIApplication
+        _ identifier: String, label: String, value: String, in app: XCUIApplication
     ) -> TripLinkedRecordObservation? {
         let windows = app.windows.containing(.collectionView, identifier: "native.overview.trip.links")
             .containing(.navigationBar, identifier: "Link existing records")
@@ -730,7 +748,14 @@ extension NativeOverviewTests {
         let cells = picker.cells.containing(.switch, identifier: identifier)
         guard targets.count == 1, cells.count == 1 else { return nil }
         let target = targets.firstMatch, cell = cells.firstMatch, bar = bars.firstMatch.frame
-        let frames = [window.frame, picker.frame, bar, cell.frame, target.frame]
+        // A native List Toggle row is the control: the identified Switch spans the cell and the native switch is
+        // its one unlabeled child, found by frame as setShellSwitch does.
+        let thumbs = picker.switches.allElementsBoundByIndex.filter {
+            $0.identifier.isEmpty && $0.frame != cell.frame && cell.frame.contains($0.frame)
+        }
+        guard thumbs.count == 1 else { return nil }
+        let control = thumbs[0].frame
+        let frames = [window.frame, picker.frame, bar, cell.frame, target.frame, control]
         guard
             frames.allSatisfy({
                 !$0.isNull && !$0.isInfinite && !$0.isEmpty
@@ -738,8 +763,8 @@ extension NativeOverviewTests {
             }),
             target.isEnabled, target.label == label, target.value as? String == value,
             target.frame == global.firstMatch.frame, target.frame.width >= 44, target.frame.height >= 44,
-            cell.frame.contains(target.frame), window.frame.contains(picker.frame), window.frame.contains(bar),
-            !largest || target.frame != cell.frame
+            cell.frame.contains(target.frame), cell.frame.contains(control), window.frame.contains(picker.frame),
+            window.frame.contains(bar)
         else { return nil }
         let intersection = picker.frame.intersection(window.frame), top = max(intersection.minY, bar.maxY)
         let viewport = CGRect(x: intersection.minX, y: top, width: intersection.width, height: intersection.maxY - top)
@@ -761,7 +786,7 @@ extension NativeOverviewTests {
         return TripLinkedRecordObservation(
             pid: pid, window: window, cell: cell, target: target,
             windowFrame: window.frame, pickerFrame: picker.frame, barFrame: bar,
-            cellFrame: cell.frame, targetFrame: target.frame, viewport: viewport,
+            cellFrame: cell.frame, targetFrame: target.frame, controlFrame: control, viewport: viewport,
             identifier: identifier, label: label, value: value, occluders: occluders)
     }
 }
@@ -777,6 +802,7 @@ private struct TripLinkedRecordObservation {
     let barFrame: CGRect
     let cellFrame: CGRect
     let targetFrame: CGRect
+    let controlFrame: CGRect
     let viewport: CGRect
     let identifier: String
     let label: String
@@ -786,11 +812,13 @@ private struct TripLinkedRecordObservation {
     var description: String {
         "pid/id/label/value: \(pid)/\(identifier)/\(label)/\(value); "
             + "window/picker/bar: \(windowFrame)/\(pickerFrame)/\(barFrame); "
-            + "cell/control/viewport: \(cellFrame)/\(targetFrame)/\(viewport); keyboard/assistant: \(occluders)"
+            + "cell/identified/native switch/viewport: \(cellFrame)/\(targetFrame)/\(controlFrame)/\(viewport); "
+            + "keyboard/assistant: \(occluders)"
     }
 
     var isVisible: Bool {
-        viewport.contains(cellFrame) && viewport.contains(targetFrame) && target.isHittable
+        viewport.contains(cellFrame) && viewport.contains(targetFrame) && viewport.contains(controlFrame)
+            && target.isHittable
     }
 
     func matches(_ original: Self) -> Bool {

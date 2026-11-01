@@ -1,7 +1,12 @@
 - [x] 1. Observe actual installed contrast failures and inspect exact leaves.
 - [x] 2. Patch the two detail owners without changing financial facts.
-- [ ] 3. Complete native full contrast diagnostics under the approved conditional contract and inspect corrected leaves. Phone ordinary Light/Dark conditional proof was observed previously; the exact approved 13-inch M5 visible-Edit scope and current Main source checks now pass. Complete current-profile financial and Goal contrast qualification remains open, and original all-issues-unhandled failures stay retained.
-- [ ] 4. Complete supported-appearance visual qualification for the retained native hard edge; the selected-source check, full analysis and unsigned build passed. The rejected plain-VStack experiment supplies no viewport acceptance.
+- [ ] 3. Complete merged Xcode27.1 Goal and Budget qualification: preserve the original full unfiltered Light Budget audit and complete native pixel boundary, add the separate unchanged Main Dark conditional journey and exact M5 Edit proof, and retain exact Goal spoken/visible checks.
+- [ ] 4. Complete supported-appearance native hard-edge qualification and Budget chrome measurements, including actual Back geometry and faint-minority coverage; retain every unhandled system contrast issue and the four unfiltered semantic audits until the complete combined boundary passes.
+
+
+## Retained Main conditional qualification history
+
+Completed items below record their original Main sources and exact profiles. They do not close tasks3/4 or establish merged-source acceptance. Every remaining current-source item stays pending.
 
 The bounded container-relative sizing experiment is closed as rejected: actual backing bounds and the original SDK red were unchanged. Its modifier is removed; no further sizing trial is planned. The rejected sizing experiment supplies no acceptance credit; the separate approved native Edit proof closes its dedicated item below; broad tasks 3 and 4 remain open.
 
@@ -31,7 +36,9 @@ The bounded container-relative sizing experiment is closed as rejected: actual b
 - [x] Strictly validate the exact ordinary English Dark M5/iOS27 rule, then apply the held test-only helper and negative controls without production changes.
 - [x] Qualify every provisional Edit with original native OCR/glyph≥4.5, all four physical44-point inner-corner activations and unchanged cancellation, after every financial proof has completed.
 - [x] Qualify fresh exact native Edit Button speech/activation, original editor facts, one acknowledged150→200 correction and relaunch of the same unique Budget UUID with unchanged schedule/currency/dates; retain successful cleanup and SDK[].
-- [x] Complete current-source Main check/full semantic analysis and inspect the approved 13-inch native Edit proof. Other profiles, all-issues-unhandled acceptance and the full Simulator gate remain open.
+- [x] Complete the historical recorded Main check/full semantic analysis and inspect the approved 13-inch native Edit proof. Other profiles, all-issues-unhandled acceptance and the full Simulator gate remain open.
 
 - [x] Observe the corrected public13-inch/iPad17,4 positive and11-inch/iPad17,2 negative policy red against the unchanged helper; retain the two expected assertion failures and separate resource interruption.
 - [x] Observe the corrected policy green and qualify original13-inch Light/Dark native journeys after the minimal model-binding correction; retain every audit/signature/runtime/cleanup gate and keep framing unchanged.
+
+- [ ] Qualify the merged source with both original Light and separate Dark journeys, exact profile-specific Edit scope and all original financial/glyph/audit/cleanup checks; retain every prior RED and incomplete full gate.

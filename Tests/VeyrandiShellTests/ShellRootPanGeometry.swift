@@ -3,18 +3,9 @@ import CoreGraphics
 /// Test-only whole-target geometry for one existing native root scroll movement.
 enum ShellRootPanGeometry {
     static func contains(_ frame: CGRect, in viewport: CGRect, scale: CGFloat) -> Bool {
-        // Reuse finite-frame validation, then compare raw points and the complete raster.
-        guard scale.isFinite, scale > 0,
-            ShellFrameContainment.comparisonFrame(frame, in: viewport) != nil
-        else { return false }
-        let noiseLimit: CGFloat = 0.000001
-        let overflows = [
-            viewport.minX - frame.minX, viewport.minY - frame.minY,
-            frame.maxX - viewport.maxX, frame.maxY - viewport.maxY,
-        ]
-        return overflows.allSatisfy { $0 <= noiseLimit }
-            && ShellTextReading.pixelFrame(viewport, scale: scale).contains(
-                ShellTextReading.pixelFrame(frame, scale: scale))
+        guard scale.isFinite, scale > 0, ShellFrameContainment.contains(frame, in: viewport) else { return false }
+        return ShellTextReading.pixelFrame(viewport, scale: scale).contains(
+            ShellTextReading.pixelFrame(frame, scale: scale))
     }
 
     static func verticalCorrection(target: CGRect, in viewport: CGRect) -> (upward: Bool, overflow: CGFloat)? {
@@ -38,5 +29,22 @@ enum ShellRootPanGeometry {
             y: upward ? viewport.maxY - 44 : viewport.minY, width: 44, height: 44)
         guard viewport.contains(target) else { return nil }
         return target
+    }
+
+    /// The start target for a pan that must not begin on an interactive element. A press that starts on a button,
+    /// switch, menu, or picker moves that control instead of the list, so the scan starts at the drag-side edge, moves
+    /// one point at a time across the viewport, and returns the first 44-point box that no `blocked` frame covers and
+    /// whose pan end stays inside the viewport. `nil` means that no such box exists.
+    static func startTarget(viewport: CGRect, upward: Bool, blocked: [CGRect], distance: CGFloat) -> CGRect? {
+        guard distance.isFinite, distance != 0, let edge = startTarget(viewport: viewport, upward: upward) else {
+            return nil
+        }
+        var target = edge
+        while viewport.contains(target) {
+            let free = !blocked.contains { $0.intersects(target) }
+            if free && viewport.contains(CGPoint(x: target.midX, y: target.midY + distance)) { return target }
+            target.origin.y += upward ? -1 : 1
+        }
+        return nil
     }
 }

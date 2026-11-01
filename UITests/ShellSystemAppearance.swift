@@ -73,6 +73,25 @@ final class ShellSystemAppearance {
 
 }
 
+extension ShellSystemAppearance {
+    /// Sets a system Settings switch, such as Automatic, inside the Settings app and waits for its value.
+    static func setSwitch(_ control: XCUIElement, value expected: String, in settings: XCUIApplication) throws {
+        guard control.waitForExistence(timeout: shellTimeout),
+            let current = control.value as? String, ["0", "1"].contains(current)
+        else { throw Failure.unavailable("Settings did not expose a readable appearance switch.") }
+        if current != expected {
+            try position(control, in: settings, trailing: true)
+            control.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.5))
+                .withOffset(CGVector(dx: -24, dy: 0)).tap()
+        }
+        let changed = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "value == %@", expected), object: control)
+        guard XCTWaiter.wait(for: [changed], timeout: shellTimeout) == .completed else {
+            throw Failure.unavailable("Settings did not change its appearance switch.")
+        }
+    }
+}
+
 private extension ShellSystemAppearance {
     static func modeButton(_ mode: XCUIDevice.Appearance, in settings: XCUIApplication) -> XCUIElement {
         settings.buttons.containing(.staticText, identifier: mode == .dark ? "Dark" : "Light").firstMatch
@@ -160,28 +179,10 @@ private extension ShellSystemAppearance {
         try setSwitch(settings.switches["Automatic"].firstMatch, value: enabled ? "1" : "0", in: settings)
     }
 
-    static func setSwitch(_ control: XCUIElement, value expected: String, in settings: XCUIApplication) throws {
-        guard control.waitForExistence(timeout: shellTimeout),
-            let current = control.value as? String, ["0", "1"].contains(current)
-        else { throw Failure.unavailable("Settings did not expose a readable appearance switch.") }
-        if current != expected {
-            try position(control, in: settings, trailing: true)
-            control.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.5))
-                .withOffset(CGVector(dx: -24, dy: 0)).tap()
-        }
-        let changed = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "value == %@", expected), object: control)
-        guard XCTWaiter.wait(for: [changed], timeout: shellTimeout) == .completed else {
-            throw Failure.unavailable("Settings did not change its appearance switch.")
-        }
-    }
-
     static func position(_ element: XCUIElement, in settings: XCUIApplication, trailing: Bool = false) throws {
         for attempt in 0...6 {
             let window = settings.windows.firstMatch.frame
-            let navigation =
-                settings.navigationBars.allElementsBoundByIndex.filter(\.isHittable)
-                .map(\.frame.maxY).max() ?? window.minY
+            guard let navigation = settings.visibleNavigationBarBottom() else { break }
             let top = max(window.minY + 8, navigation + 8)
             let viewport = CGRect(
                 x: window.minX + 8, y: top, width: window.width - 16,

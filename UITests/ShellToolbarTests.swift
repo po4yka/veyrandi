@@ -49,6 +49,7 @@ final class ShellToolbarTests: XCTestCase {
         case .capital:
             let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
             let account = rows.firstMatch
+            if root == .overview { revealNativeOverview(account, in: app) }
             XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
             XCTAssertEqual(rows.count, 1, "The accepted source has exactly one actual account row.")
             let label = account.label.split(whereSeparator: \.isWhitespace).joined(separator: " ")
@@ -121,18 +122,6 @@ final class ShellToolbarTests: XCTestCase {
                 XCTAssertTrue(control.waitForExistence(timeout: shellTimeout), "The \(name) must exist on \(root).")
                 XCTAssertTrue(control.isHittable, "The \(name) must be hittable on \(root).")
             }
-        }
-    }
-}
-
-/// Shared current root identities for these accepted-content fixture families.
-extension ShellRoot {
-    var acceptedContentIdentifier: String {
-        switch self {
-        case .overview, .capital: "native.accounts"
-        case .transactions: "native.transactions.results"
-        case .planning: "shell.root.planning"
-        case .analytics: "native.report.difference"
         }
     }
 }

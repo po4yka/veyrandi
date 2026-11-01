@@ -73,7 +73,7 @@ check; it cannot verify Keychain access or retained encrypted delivery.
 | --- | --- | --- |
 | `unit` | Core, Typography, Card, Shell, Motion, Application, Integrations, and Persistence test targets | Shared rules, application behavior, integration contracts, fonts and glyphs, summary card content, processing indicator frames, and the shell model and catalog through Swift Testing |
 | `ui` | `VeyrandiUITests` | Installed native setup and journey fixtures, accepted shell destinations, toolbar and menus, Manual chooser and Settings, Search and analysis context, Hide amounts, Russian strings and semantic accessibility audits; the processing indicator gallery behind `-show-thinking-orbs` |
-| `ipad` | Selected `VeyrandiUITests` cases | Ten installed-app cases on a dedicated iPad: three adaptive scenarios, two native Add ink checks, four complete rendered-text checks for the Manual chooser and current empty-result/budget phrases at the largest text size, and one canonical Portrait-cleanup check after all four supported iPad poses |
+| `ipad` | Selected `VeyrandiUITests` cases | Twelve installed-app cases on a dedicated iPad: three adaptive scenarios, four native Add ink checks, four complete rendered-text checks for the Manual chooser and current empty-result/budget phrases at the largest text size, and one canonical Portrait-cleanup check after all four supported iPad poses |
 | `e2e` | `VeyrandiE2ETests` | Real first-account setup, background/resume, process relaunch with the saved account, scene-local privacy state, and actual app-switcher images |
 | `snapshot` | `VeyrandiSnapshotTests` | Seven fixed hosted shell-reference renders (the earlier empty-state component and privacy cover), its Vision title check, thirteen Difference card and eleven processing indicator image comparisons; these do not render the current installed native account or transaction roots |
 | `all` | All eleven targets | The full Simulator gate across the four layers; the default |
@@ -136,7 +136,7 @@ after each foreground transition: the open page and the Hide amounts state stay
 after a resume, and a relaunch starts on Overview with amounts shown. The UI target also contains native financial, recovery and analysis journey fixtures.
 A recorded result proves its named cases, not the whole native inventory. Live financial
 providers, configured cloud services and eligible on-device models need their own
-positive evidence. The `ipad` lane drives a dedicated iPad. Its ten cases also run in the normal phone `ui` and `all` gates without skips. The ink and title cases check actual light and dark device appearance; each rendered-text case checks portrait and landscape. The cleanup case returns the dedicated destination to canonical Portrait after four supported iPad poses or three phone poses. Rotating fixtures start and finish in Portrait; they do not preserve an unobservable original Unknown/upside-down physical pose.
+positive evidence. The `ipad` lane drives a dedicated iPad. Its twelve cases also run in the normal phone `ui` and `all` gates without skips. The ink and title cases check actual light and dark device appearance; each rendered-text case checks portrait and landscape. The cleanup case returns the dedicated destination to canonical Portrait after four supported iPad poses or three phone poses. Rotating fixtures start and finish in Portrait; they do not preserve an unobservable original Unknown/upside-down physical pose.
 
 Screenshot tests render the earlier shell-reference component in a SwiftUI hosting
 controller and the PrivacyCover visual. That empty-state reference is not the current
@@ -190,11 +190,16 @@ or module. For one module, run
 
 `test-ios.sh` accepts an optional lane: `all`, `unit`, `ui`, `ipad`, `e2e`, or
 `snapshot`. After `unit`, `ui`, `e2e`, or `snapshot`, optional `Target/Class[/method]`
-filters (Swift Testing names end with `()`) replace the lane selection; each filter must name a target of that lane. The `ipad` lane rejects a phone before building and runs the ten adaptive, rendered-text/ink, and Portrait-cleanup cases in the existing UI target. With no argument it runs `all`. Unknown lanes fail before a build
+filters (Swift Testing names end with `()`) replace the lane selection; each filter must name a target of that lane. The `ipad` lane rejects a phone before building and runs the twelve adaptive, rendered-text/ink, and Portrait-cleanup cases in the existing UI target. With no argument it runs `all`. Unknown lanes fail before a build
 or device action. A focused pass proves its tested boundary. Release
 acceptance requires the full Simulator gate; the nightly CI run verifies its complete compiled
 inventory in bounded children. `VEYRANDI_DERIVED_DATA` selects the local build
-directory; the default is `.local-output/DerivedData`. CI preparation uses fresh
+directory; the default is `.local-output/DerivedData`. `VEYRANDI_TEST_OUTPUT_ROOT`
+selects the artifact directory for raw results, logs, native exit evidence, SDK
+exports and snapshot differences. Its default is `.local-output`; an external
+directory can keep a long full run off the system volume. The native exit
+sidecar is written before SDK export, so an unreadable bundle does not erase
+the actual xcodebuild exit. CI preparation uses fresh
 analysis data for one incremental signed build. Native children then reuse its
 immutable signed products with `test-without-building`; the local script is unchanged.
 
@@ -323,6 +328,13 @@ packages and InlineSnapshotTesting are not linked into the app or image test tar
 Use `SnapshotTests/Baselines/<profile>/` for each profile. An unsupported toolchain,
 SDK, runtime build, device type, or architecture fails before comparison.
 Do not choose a newer runtime or another device as a fallback.
+
+For PR13, the owner explicitly accepted `xcode27.1-ios27.0` on 2026-10-22 for
+final phone acceptance: Xcode 27A9275, SDK 27.1 and the unchanged
+iOS 27.0/24A434/iPhone 17/ARM64 destination. Use the separate references from
+main in normal comparison mode. This replaces the earlier Xcode 27 selection;
+preserve its profiles and earlier iOS 26.5 failures as separate unresolved
+evidence. A current-profile pass does not resolve their cause.
 
 Six render contracts cover phone light, phone dark, phone at the largest
 accessibility text category (`.accessibility5`, with a wrapping space name), phone in

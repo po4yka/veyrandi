@@ -205,17 +205,17 @@ final class NativeGoalInputReflow {
 
 @MainActor
 final class NativeGoalFundingTests: XCTestCase {
-    func testExplicitGoalAssignmentIsRetainedAndDoesNotMoveCash() async {
-        await verifyGoalFunding(arguments: ShellLaunch.english, largest: false)
+    func testExplicitGoalAssignmentIsRetainedAndDoesNotMoveCash() async throws {
+        try await verifyGoalFunding(arguments: ShellLaunch.english, largest: false)
     }
 
-    func testLargestGoalInputsKeepRawAmountsAndActionsAcrossRotation() async {
+    func testLargestGoalInputsKeepRawAmountsAndActionsAcrossRotation() async throws {
         restoreShellPortrait()
         addTeardownBlock { restoreShellPortrait() }
-        await verifyGoalFunding(arguments: ShellLaunch.english + ShellLaunch.largestText, largest: true)
+        try await verifyGoalFunding(arguments: ShellLaunch.english + ShellLaunch.largestText, largest: true)
     }
 
-    private func verifyGoalFunding(arguments: [String], largest: Bool) async {
+    private func verifyGoalFunding(arguments: [String], largest: Bool) async throws {
         let args = arguments + ["-native-test-store", UUID().uuidString]
         let app = launchShell(args)
         XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
@@ -265,9 +265,7 @@ final class NativeGoalFundingTests: XCTestCase {
         app.terminate(); app.launchArguments = args; app.launch()
         shellTabButton(.planning, in: app).tap()
         guard openSavedGoalRow(row, expectedIdentifier: savedGoalIdentifier, in: app) != nil else { return }
-        assertValue("native.goal.funded", spoken: "100.00 euros", in: app)
-        assertValue("native.goal.needed", spoken: "200.00 euros", in: app)
-        assertValue("native.goal.unassigned", spoken: "400.00 euros", in: app)
+        try assertRetainedGoalFunding(in: app)
         let screen = XCTAttachment(screenshot: app.screenshot())
         screen.name = "Retained Core goal funding100 and need200 EN"
         screen.lifetime = .keepAlways; add(screen)
@@ -277,6 +275,24 @@ final class NativeGoalFundingTests: XCTestCase {
         revealNativeOverview(retained, in: app)
         XCTAssertTrue(retained.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(retained.label.contains("500.00"))
+    }
+
+    private func assertRetainedGoalFunding(in app: XCUIApplication) throws {
+        guard revealGoalDetailControl("native.goal.funded", matching: .any, in: app) else { return }
+        try assertNativeGoalReadout(
+            "native.goal.funded", spoken: "Funded, 100.00 euros", spokenValue: "100.00 euros", visible: "€100.00",
+            in: app)
+        XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "native.goal.funded").count, 1)
+        guard revealGoalDetailControl("native.goal.needed", matching: .any, in: app) else { return }
+        try assertNativeGoalReadout(
+            "native.goal.needed", spoken: "Still needed, 200.00 euros", spokenValue: "200.00 euros", visible: "€200.00",
+            in: app)
+        XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "native.goal.needed").count, 1)
+        guard revealGoalDetailControl("native.goal.unassigned", matching: .any, in: app) else { return }
+        try assertNativeGoalReadout(
+            "native.goal.unassigned", spoken: "Unassigned pool, 400.00 euros", spokenValue: "400.00 euros",
+            visible: "€400.00", in: app)
+        XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "native.goal.unassigned").count, 1)
     }
 
     private func openNamedGoal(aligningName: Bool, in app: XCUIApplication) async -> Bool {
@@ -326,7 +342,7 @@ final class NativeGoalFundingTests: XCTestCase {
         let clear =
             !frame.isNull && !frame.isEmpty && !frame.isInfinite
             && [frame.minX, frame.minY, frame.width, frame.height].allSatisfy(\.isFinite)
-            && viewport?.contains(frame) == true
+            && viewport.map { ShellFrameContainment.contains(frame, in: $0) } == true
         let owned = scopedCount == 1 && scoped.firstMatch.identifier == identifier && scoped.firstMatch.frame == frame
         let sameGoal = expectedIdentifier == nil || identifier == expectedIdentifier
         let validID =
@@ -569,22 +585,6 @@ final class NativeGoalFundingTests: XCTestCase {
         return valid
     }
 
-    private func assertValue(_ identifier: String, spoken amount: String, in app: XCUIApplication) {
-        guard revealGoalDetailControl(identifier, matching: .any, in: app) else { return }
-        let matches = app.descendants(matching: .any).matching(identifier: identifier)
-        XCTAssertTrue(matches.firstMatch.waitForExistence(timeout: shellTimeout))
-        XCTAssertEqual(matches.count, 1, "The goal value must have one native accessibility owner.")
-        guard matches.count == 1 else { return }
-        let value = matches.firstMatch
-        let actual = value.label + " " + (value.value as? String ?? "")
-        // AX speaks the complete currency name. Match the full amount, never a suffix of a larger or signed value.
-        let pattern =
-            #"(?<![\p{L}\p{N}\p{Sc}.,+−-])"# + NSRegularExpression.escapedPattern(for: amount)
-            + #"(?![\p{L}\p{N}\p{Sc}.,+−-])"#
-        XCTAssertNotNil(
-            actual.range(of: pattern, options: .regularExpression),
-            "Expected exact spoken amount \(amount) on \(identifier); actual AX: \(actual)")
-    }
 }
 
 extension NativeGoalFundingTests {

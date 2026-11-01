@@ -21,7 +21,7 @@ final class NativeExportScopeTests: XCTestCase {
         XCTAssertTrue(ready)
         guard ready else { return }
         save.tap()
-        assertOriginalAccount(in: app)
+        assertAcceptedOpening(in: app, phase: "After accepted setup")
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         let data = app.buttons["native.settings.data"]
         for _ in 0..<8 where !data.isHittable { app.swipeUp() }
@@ -47,20 +47,27 @@ final class NativeExportScopeTests: XCTestCase {
             app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.data.export.resume.")).count,
             0, "Selection changes must not create a pending original file.")
         app.terminate(); app.launchArguments = args; app.launch()
-        assertOriginalAccount(in: app)
+        assertAcceptedOpening(in: app, phase: "After original store relaunch")
     }
 
-    private func assertOriginalAccount(in app: XCUIApplication) {
-        XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
-        let accounts = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
-        let account = accounts.firstMatch
-        revealNativeOverview(account, in: app)
-        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
-        XCTAssertEqual(accounts.count, 1, "The fresh store must retain its single accepted account.")
-        XCTAssertTrue(account.label.contains("Export scope account"))
+    private func assertAcceptedOpening(in app: XCUIApplication, phase: String) {
+        XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
+        let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
+        let row = rows.firstMatch
+        revealNativeOverview(row, in: app)
+        let identity = XCTAttachment(string: row.debugDescription)
+        identity.name = "Export original account identity · " + phase
+        identity.lifetime = .keepAlways; add(identity)
+        let pixels = XCTAttachment(screenshot: app.screenshot())
+        pixels.name = "Export original account and opening · " + phase
+        pixels.lifetime = .keepAlways; add(pixels)
+        XCTAssertEqual(rows.count, 1)
+        XCTAssertTrue(row.label.contains("Export scope account"))
+        XCTAssertTrue(row.label.contains("EUR"))
         let amount = #"(?<![\p{L}\p{N}\p{Sc}.,+−-])€500\.00(?![\p{L}\p{N}\p{Sc}.,+−-])"#
         XCTAssertNotNil(
-            account.label.range(of: amount, options: .regularExpression),
+            row.label.range(of: amount, options: .regularExpression),
             "The accepted positive EUR500 opening balance must survive export selection.")
+        XCTAssertTrue(row.staticTexts["€500.00"].waitForExistence(timeout: shellTimeout))
     }
 }

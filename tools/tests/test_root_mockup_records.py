@@ -43,7 +43,7 @@ const fill = (o) => { for (const [k, v] of Object.entries(o)) type(k, v); };
 
 
 class RecordsEntryTests(unittest.TestCase):
-    def test_toolbar_add_retains_one_fullscreen_host_through_manual_and_saved_draft(self):
+    def test_toolbar_add_retains_native_sheet_flow_through_manual_and_saved_draft(self):
         data = browser("""
 const host = () => ({cls: q('.preview-backdrop').getAttribute('class'), detent: q('.preview-sheet').getAttribute('data-detent'),
   presentation: q('.preview-sheet').getAttribute('data-presentation'), grab: !!q('.grab')});
@@ -58,12 +58,13 @@ run('closeSheet(true); recOpenEntry({})'); const independent = host();
 run("closeSheet(true);S.screen='transactions';render()");click('record:supermarket');click('record-edit');const edit=host();
 console.log(JSON.stringify({chooser, form, kept, draft, direct, independent, edit, date}));
 """)
-        expected = {'cls': 'preview-backdrop add-fullscreen', 'detent': None,
-                    'presentation': 'add-fullscreen', 'grab': False}
-        for key in ('chooser', 'form', 'direct'):
-            self.assertEqual(data[key], expected, key)
+        chooser = {'cls': 'preview-backdrop', 'detent': 'medium', 'presentation': None, 'grab': True}
+        form = {'cls': 'preview-backdrop', 'detent': None, 'presentation': None, 'grab': True}
+        self.assertEqual(data['chooser'], chooser)
+        for key in ('form', 'direct'):
+            self.assertEqual(data[key], form, key)
         for key in ('kept', 'draft'):
-            self.assertEqual(data[key], {'host': expected, 'raw': '12'}, key)
+            self.assertEqual(data[key], {'host': form, 'raw': '12'}, key)
         self.assertEqual(data['independent']['cls'], 'preview-backdrop')
         self.assertIsNone(data['independent']['presentation'])
         self.assertEqual(data['edit']['cls'], 'preview-backdrop')

@@ -76,6 +76,7 @@
                     }
                 }
             }
+            .accessibilityIdentifier("native.overview.insight.editor")
             .navigationTitle(Text.shell("Work equivalent"))
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
@@ -108,7 +109,6 @@
                 }
             }
             .onAppear { initializeInputs() }
-            .accessibilityIdentifier("native.overview.insight.editor")
             .interactiveDismissDisabled()
         }
 

@@ -24,6 +24,13 @@ Each accepted root SHALL render one concrete native space Menu below the system 
 - **AND** the example banner and its exit remain available
 - **AND** closing Search restores exactly one space Menu
 
+#### Scenario: Native List host keeps the visible space context
+
+- **WHEN** the original space Menu crosses the measured viewport boundary inside a native List host
+- **THEN** current geometry is compared in one coordinate plane even when a named ancestor lookup is unavailable inside the cell
+- **AND** positive visible intersection keeps only the content Menu, while complete occlusion yields exactly one plain inline space name
+- **AND** the measured root viewport is not inset twice and original activation, Search and return behavior remain intact
+
 #### Scenario: Current native layouts remain intact
 
 - **WHEN** the header is mounted on the current Overview and List roots
@@ -129,3 +136,10 @@ The space name in the native scroll header directly below the system large title
 
 - **WHEN** the user chooses Settings in the space menu
 - **THEN** the Settings sheet opens
+
+#### Scenario: Partial visibility and rotation keep one space context
+
+- **WHEN** any positive part of the original space Menu remains inside the actual native content viewport, including after a partial scroll rest or rotation
+- **THEN** no duplicate inline space subtitle is shown
+- **AND** after the Menu completely leaves the viewport exactly one plain inline space name is shown
+- **AND** returning to the original visible Menu removes that subtitle and preserves ordinary Menu activation

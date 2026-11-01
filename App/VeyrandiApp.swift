@@ -11,6 +11,9 @@ struct VeyrandiApp: App {
                     ThinkingOrbGallery()
                 } else {
                     NativeFirstLaunchView()
+                        #if targetEnvironment(simulator)
+                            .task { await NativeSimulatorObservationTesting.run() }
+                        #endif
                 }
             #else
                 NativeFirstLaunchView()

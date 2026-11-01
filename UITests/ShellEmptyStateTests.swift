@@ -133,9 +133,10 @@ final class ShellEmptyStateTests: XCTestCase {
     private func rootViewport(in scroll: XCUIElement?, app: XCUIApplication) -> CGRect {
         let window = app.windows.firstMatch.frame
         let bounds = scroll?.frame.intersection(window) ?? window
-        var top = bounds.minY
+        guard let navigation = app.visibleNavigationBarBottom() else { return .null }
+        var top = max(bounds.minY, navigation)
         var bottom = bounds.maxY
-        for bar in [app.navigationBars.firstMatch, app.tabBars.firstMatch] where bar.exists {
+        for bar in [app.tabBars.firstMatch] where bar.exists {
             let frame = bar.frame.intersection(window)
             guard !frame.isEmpty else { continue }
             if frame.midY < window.midY {

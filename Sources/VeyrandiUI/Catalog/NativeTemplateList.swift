@@ -73,7 +73,7 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @State private var editor: NativeCatalogEditorRoute?
-        @State private var using: TemplateUseRoute?
+        @State private var using: EntryTemplate?
         var body: some View {
             Form {
                 if let value = ledger.book?.catalog.templates.first(where: { $0.id == id }) {
@@ -81,7 +81,7 @@
                     NativeTemplateCommandContent(value: value)
                     Text.shell(value.metadata.state.isActive ? "Active" : "Archived")
                     Button {
-                        using = .init(value: value)
+                        using = value
                     } label: {
                         Text.shell("Use now")
                     }
@@ -100,8 +100,9 @@
             }
             .navigationTitle(Text.shell("Template")).toolbarTitleDisplayMode(.inline)
             .sheet(item: $editor) { NativeCatalogEditor(route: $0) }
-            .sheet(item: $using) { AddSheet(initial: .template($0.value)) }
+            .nativeAddSheet(
+                isPresented: Binding(get: { using != nil }, set: { if !$0 { using = nil } }),
+                initial: using.map { .template($0) })
         }
-        private struct TemplateUseRoute: Identifiable { let id = UUID(); let value: EntryTemplate }
     }
 #endif

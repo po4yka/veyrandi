@@ -70,6 +70,10 @@ final class NativeRecordRecoveryTests: XCTestCase {
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
         amount.tap(); amount.typeText("12.50")
         XCTAssertEqual(amount.value as? String, "12.50")
+        let inputDone = app.buttons["native.entry.inputDone"]
+        XCTAssertTrue(inputDone.waitForExistence(timeout: shellTimeout))
+        inputDone.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
         let entrySave = app.shellElement("native.entry.save")
         let entryReady = await waitForNativeAction(entrySave, in: app)
         XCTAssertTrue(entryReady)
@@ -101,6 +105,7 @@ extension NativeEntryTests {
         app.buttons["native.entry.manual"].tap()
         chooseAccount(app)
         let amount = app.textFields["native.entry.amount"]
+        showCoreControl(amount, in: app, completeFrame: true)
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
         amount.tap(); amount.typeText(russian ? "12,50" : "12.50")
         await finishAmountInput(in: app)

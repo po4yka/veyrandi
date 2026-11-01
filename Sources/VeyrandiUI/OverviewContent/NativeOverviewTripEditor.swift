@@ -88,6 +88,7 @@
                     }
                 }
             }
+            .accessibilityIdentifier("native.overview.trip.editor")
             .navigationTitle(Text.shell(original == nil ? "New trip or event" : "Edit trip or event"))
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
@@ -119,7 +120,6 @@
                     .accessibilityIdentifier("native.overview.trip.save")
                 }
             }
-            .accessibilityIdentifier("native.overview.trip.editor")
             .interactiveDismissDisabled()
             .onAppear {
                 guard !initialized else { return }
@@ -217,7 +217,6 @@
                             linkToggle(event)
                                 .labelsHidden()
                                 .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
-                                .accessibilityElement(children: .combine)
                                 .frame(maxWidth: .infinity, alignment: .trailing)
                         }
                         .accessibilityElement(children: .contain)
