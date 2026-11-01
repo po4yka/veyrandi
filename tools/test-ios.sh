@@ -6,8 +6,17 @@ case "$lane" in
     all|unit|ui|ipad|e2e|snapshot) ;;
     *) echo "Unknown test lane: $lane. Use all, unit, ui, ipad, e2e, or snapshot." >&2; exit 2 ;;
 esac
-if [ "$#" -gt 1 ]; then
-    echo "Usage: tools/test-ios.sh [all|unit|ui|ipad|e2e|snapshot]" >&2
+[ "$#" -gt 0 ] && shift
+# Optional Target/Class[/method] filters replace the lane selection for a targeted local run.
+filters=("$@")
+for filter in ${filters[@]+"${filters[@]}"}; do
+    if [[ ! "$filter" =~ ^[A-Za-z][A-Za-z0-9_]*(/[A-Za-z_][A-Za-z0-9_]*){0,2}$ ]]; then
+        echo "Usage: tools/test-ios.sh [all|unit|ui|ipad|e2e|snapshot] [Target/Class[/method] ...]" >&2
+        exit 2
+    fi
+done
+if [ "${#filters[@]}" -gt 0 ] && { [ "$lane" = all ] || [ "$lane" = ipad ]; }; then
+    echo "Test filters need the unit, ui, e2e, or snapshot lane; ipad and all keep their exact inventory." >&2
     exit 2
 fi
 : "${VEYRANDI_SIMULATOR_ID:?Set VEYRANDI_SIMULATOR_ID to a dedicated supported iOS Simulator UDID.}"
@@ -51,6 +60,10 @@ case "$lane" in
     e2e) selection+=(-only-testing:VeyrandiE2ETests) ;;
     snapshot) selection+=(-only-testing:VeyrandiSnapshotTests) ;;
 esac
+if [ "${#filters[@]}" -gt 0 ]; then
+    selection=(-parallel-testing-enabled NO)
+    for filter in "${filters[@]}"; do selection+=("-only-testing:$filter"); done
+fi
 if [ "$lane" = all ] || [ "$lane" = snapshot ]; then
     VEYRANDI_SNAPSHOT_PROFILE="$(python3 tools/snapshot_environment.py "$VEYRANDI_SIMULATOR_ID" --require-baselines)"
     export VEYRANDI_SNAPSHOT_PROFILE

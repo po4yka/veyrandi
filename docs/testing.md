@@ -92,8 +92,12 @@ its affected behavior and inputs, not from the number of edited files.
 | Broad impact across navigation, persistence, privacy, or graph; release validation | Full repository check, full Simulator gate, and relevant manual/build checks |
 
 Use the full repository check when coverage scope, dependencies, toolchain,
-build configuration, quality budgets, or broad impact require it. Normal CI
-retains its full gate. A control-flow or diagnostic change to a tool can use its
+build configuration, quality budgets, or broad impact require it. The full native
+gate runs nightly in CI; a merge does not wait for it or for any CI run. For merge
+acceptance, run only the checks this table selects for the changed behavior, and
+run native tests by name: `tools/test-ios.sh ui VeyrandiUITests/Class[/method] ...`
+(also `unit`, `e2e`, `snapshot`). Do not build a custom full-suite gate before a
+merge. Fix what the nightly run reports. A control-flow or diagnostic change to a tool can use its
 command-boundary regression tests without compiling unrelated application code.
 Select semantic analysis when changed semantic rules, concurrency/lifetime
 behavior, compiler diagnostics, or module/build graph changes need compiler-log
