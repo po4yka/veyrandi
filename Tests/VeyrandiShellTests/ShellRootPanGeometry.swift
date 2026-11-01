@@ -47,4 +47,25 @@ enum ShellRootPanGeometry {
         }
         return nil
     }
+
+    /// When no free box allows the full pan, as with the full-width rows at the largest text size, the first free box
+    /// from the same edge with the pan shortened so the moved box stays inside the viewport. The shortened pan keeps
+    /// its direction and moves at least 44 points; otherwise `nil`.
+    static func shortenedStart(
+        viewport: CGRect, upward: Bool, blocked: [CGRect], distance: CGFloat
+    ) -> (target: CGRect, distance: CGFloat)? {
+        guard distance.isFinite, distance != 0, let edge = startTarget(viewport: viewport, upward: upward) else {
+            return nil
+        }
+        var target = edge
+        while viewport.contains(target) {
+            if !blocked.contains(where: { $0.intersects(target) }) {
+                let room = distance < 0 ? viewport.minY - target.minY : viewport.maxY - target.maxY
+                let shortened = distance < 0 ? max(distance, room) : min(distance, room)
+                if abs(shortened) >= 44 { return (target, shortened) }
+            }
+            target.origin.y += upward ? -1 : 1
+        }
+        return nil
+    }
 }

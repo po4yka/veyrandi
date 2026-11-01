@@ -211,6 +211,49 @@ struct ShellRootPanGeometryTests {
         }
     }
 
+    /// The largest Russian Settings logged by catalog-reveal-fix-2: every row spans the content width, so the only
+    /// free band is the section header near the top, too close for the full 303.2-point drag.
+    @Test func capturedLargestSettingsShortensTheDragFromTheHeaderBand() throws {
+        let viewport = CGRect(x: 0, y: 116, width: 402, height: 758)
+        let blocked = [
+            CGRect(x: 16, y: 293.99999999999994, width: 370, height: 155.33333333333331),
+            CGRect(x: 16, y: 449.3333333333334, width: 370, height: 217.33333333333331),
+            CGRect(x: 16, y: 666.6666666666665, width: 370, height: 93.33333333333337),
+            CGRect(x: 16, y: 760, width: 370, height: 93.33333333333337),
+            CGRect(x: 16, y: 853.3333333333333, width: 370, height: 217.33333333333326),
+            CGRect(x: 369, y: 116.00000000000006, width: 30, height: 696),
+        ]
+        #expect(
+            ShellRootPanGeometry.startTarget(viewport: viewport, upward: true, blocked: blocked, distance: -303.2)
+                == nil)
+        let start = try #require(
+            ShellRootPanGeometry.shortenedStart(viewport: viewport, upward: true, blocked: blocked, distance: -303.2))
+        #expect(!blocked.contains { $0.intersects(start.target) })
+        #expect(start.target.maxY <= 294 && start.target.maxY >= 293)
+        #expect(start.distance < -44 && start.distance > -303.2)
+        #expect(viewport.contains(start.target.offsetBy(dx: 0, dy: start.distance)))
+    }
+
+    @Test func shortenedStartKeepsDirectionAndFailsClosed() throws {
+        let viewport = CGRect(x: 0, y: 116, width: 402, height: 675)
+        let row = CGRect(x: 16, y: 300, width: 370, height: 491)
+        let down = try #require(
+            ShellRootPanGeometry.shortenedStart(viewport: viewport, upward: false, blocked: [row], distance: 700))
+        #expect(down.target.minY == viewport.minY && down.distance > 44 && down.distance < 700)
+        #expect(viewport.contains(down.target.offsetBy(dx: 0, dy: down.distance)))
+        let thin = CGRect(x: 16, y: 116 + 60, width: 370, height: 615)
+        for blocked in [thin, viewport] {
+            #expect(
+                ShellRootPanGeometry.shortenedStart(
+                    viewport: viewport, upward: true, blocked: [blocked], distance: -300) == nil)
+        }
+        for distance in [CGFloat.nan, 0, .infinity] {
+            #expect(
+                ShellRootPanGeometry.shortenedStart(
+                    viewport: viewport, upward: false, blocked: [], distance: distance) == nil)
+        }
+    }
+
     @Test(arguments: [CGFloat(0), -1, .nan, .infinity])
     func invalidCaptureScaleFailsClosed(scale: CGFloat) {
         #expect(

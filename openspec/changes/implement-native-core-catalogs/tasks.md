@@ -24,3 +24,4 @@
 
 - [ ] 5.1 Run strict OpenSpec, repository check, semantic analysis and full dedicated Simulator gate; inspect native renders and the final diff, record actual outcomes.
 - [x] 5.2 Reveal failed entry saves in the shared manual/template form; verify complete feedback, explicit discard, unchanged cash and restart at normal and larger text sizes in EN/RU and on iPad; commit the fix.
+- [x] 5.3 Keep the core reveal drag usable in the full-screen Settings host: accept a scroll container through its hittable visible buttons or switches when the container itself reports not hittable, and shorten the drag from the first free box when no free box allows the full distance. Keep the covered-root exclusion and fail closed without a free box.
