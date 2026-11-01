@@ -1,11 +1,11 @@
 # Testing procedure
 
 Veyrandi has four test layers. Select local checks for the changed
-boundary and risk. Focused validation can complete a bounded change; broad app
-changes, release validation, and normal CI use the full Simulator gate.
+boundary and risk. Focused validation can complete a bounded change, including
+its merge; release validation and the nightly CI run use the full Simulator gate.
 The local full Simulator gate is `./tools/test-ios.sh all` (the default lane) on a
 dedicated supported Simulator: all eleven test targets with snapshot comparison.
-Normal CI verifies the same complete compiled target inventory through eight
+The nightly and manual CI runs verify the same complete compiled target inventory through eight
 class-atomic UI batches and complete unit/e2e/snapshot lanes, plus the ten-case
 iPad lane. Its final gate requires the exact discovered passed union. See
 [CI execution and cache rules](ci.md#shared-host-coordination).
@@ -92,8 +92,12 @@ its affected behavior and inputs, not from the number of edited files.
 | Broad impact across navigation, persistence, privacy, or graph; release validation | Full repository check, full Simulator gate, and relevant manual/build checks |
 
 Use the full repository check when coverage scope, dependencies, toolchain,
-build configuration, quality budgets, or broad impact require it. Normal CI
-retains its full gate. A control-flow or diagnostic change to a tool can use its
+build configuration, quality budgets, or broad impact require it. The full native
+gate runs nightly in CI; a merge does not wait for it or for any CI run. For merge
+acceptance, run only the checks this table selects for the changed behavior, and
+run native tests by name: `tools/test-ios.sh ui VeyrandiUITests/Class[/method] ...`
+(also `unit`, `e2e`, `snapshot`). Do not build a custom full-suite gate before a
+merge. Fix what the nightly run reports. A control-flow or diagnostic change to a tool can use its
 command-boundary regression tests without compiling unrelated application code.
 Select semantic analysis when changed semantic rules, concurrency/lifetime
 behavior, compiler diagnostics, or module/build graph changes need compiler-log
@@ -184,10 +188,11 @@ import error, or a worker without a result fails the command and names the test
 or module. For one module, run
 `python3 -m unittest discover -s tools/tests -p 'test_name.py'`.
 
-`test-ios.sh` accepts one optional argument: `all`, `unit`, `ui`, `ipad`, `e2e`, or
-`snapshot`. The `ipad` lane rejects a phone before building and runs the twelve adaptive, rendered-text/ink, and Portrait-cleanup cases in the existing UI target. With no argument it runs `all`. Unknown lanes fail before a build
-or device action. A focused pass proves its tested boundary. Full app acceptance
-requires the full Simulator gate; normal CI verifies its complete compiled
+`test-ios.sh` accepts an optional lane: `all`, `unit`, `ui`, `ipad`, `e2e`, or
+`snapshot`. After `unit`, `ui`, `e2e`, or `snapshot`, optional `Target/Class[/method]`
+filters (Swift Testing names end with `()`) replace the lane selection; each filter must name a target of that lane. The `ipad` lane rejects a phone before building and runs the twelve adaptive, rendered-text/ink, and Portrait-cleanup cases in the existing UI target. With no argument it runs `all`. Unknown lanes fail before a build
+or device action. A focused pass proves its tested boundary. Release
+acceptance requires the full Simulator gate; the nightly CI run verifies its complete compiled
 inventory in bounded children. `VEYRANDI_DERIVED_DATA` selects the local build
 directory; the default is `.local-output/DerivedData`. `VEYRANDI_TEST_OUTPUT_ROOT`
 selects the artifact directory for raw results, logs, native exit evidence, SDK
@@ -377,7 +382,7 @@ Do not use recording to fix an unexplained mismatch.
 For the hosted profile, run the `Apple CI` workflow manually with
 `record_snapshots` enabled. It
 generates candidates and artifacts; it does not commit, approve, or publish
-references. A normal pull request or push runs comparison mode.
+references. The nightly and manual runs use comparison mode.
 
 1. Inspect every candidate image. Check text, clipping,
    spacing, light/dark appearance, large text, and both tablet dimensions.
