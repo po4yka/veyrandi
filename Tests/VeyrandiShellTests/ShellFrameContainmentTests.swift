@@ -254,4 +254,24 @@ struct ShellFrameContainmentTests {
         #expect(!ShellFrameContainment.meetsMinimum(43.75, 44))
         #expect(!ShellFrameContainment.meetsMinimum(.nan, 44))
     }
+
+    @Test("The same expanded Select All row keeps its size across one popup pan despite roundoff")
+    func observedPopupPanActionSize() {
+        // Captured run3 Trip frames: 125.99999999999994 before the pan, 126.0 after it.
+        let before = CGSize(width: 370, height: 125.99999999999994)
+        let after = CGSize(width: 370, height: 126)
+        #expect(before != after)
+        #expect(ShellFrameContainment.equivalentSize(before, after))
+        #expect(ShellFrameContainment.equivalentSize(after, before))
+        for height in [CGFloat(126.000002), CGFloat(125.999998), CGFloat(127)] {
+            #expect(!ShellFrameContainment.equivalentSize(after, CGSize(width: 370, height: height)))
+        }
+        let invalidSizes = [
+            CGSize(width: 370, height: CGFloat.nan), CGSize(width: 0, height: 126), CGSize(width: 370, height: -126),
+        ]
+        for invalid in invalidSizes {
+            #expect(!ShellFrameContainment.equivalentSize(invalid, after))
+            #expect(!ShellFrameContainment.equivalentSize(invalid, invalid))
+        }
+    }
 }

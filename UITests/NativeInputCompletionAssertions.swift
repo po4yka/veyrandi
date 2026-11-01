@@ -372,9 +372,10 @@ private struct NativeInputSelectionObservation {
 
     func matches(_ original: Self) -> Bool {
         identities == original.identities && windowFrame == original.windowFrame
-            && collectionFrame.size == original.collectionFrame.size
+            && ShellFrameContainment.equivalentSize(collectionFrame.size, original.collectionFrame.size)
             && collectionFrame.minX == original.collectionFrame.minX && popupFrame == original.popupFrame
-            && targetFrame.size == original.targetFrame.size && targetFrame.minX == original.targetFrame.minX
+            && ShellFrameContainment.equivalentSize(targetFrame.size, original.targetFrame.size)
+            && targetFrame.minX == original.targetFrame.minX
             && keyboardFrame == original.keyboardFrame && assistants == original.assistants
             && viewport == original.viewport
     }

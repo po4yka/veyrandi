@@ -95,3 +95,7 @@
 - [ ] 16.3 Run the complete unchanged ordinary/largest Trip journey with all original financial, privacy, relaunch, amount pixels, four unhandled audits, warnings, source/product and lifecycle checks. Record the actual control type/frame and before/after reveal evidence; containment or static checks alone do not close this gate.
 
 - [ ] 16.4 Retain the A34 whole-cell ownership failure. The padded-Toggle grouping candidate (bad2e370) is superseded: a native List Toggle row is the control, so keep the whole-row Toggle and check its one unlabeled native switch inside the cell instead of a contained-frame inequality. Pass scoped checks, then prove the actual native Switch identity, complete label/value, 44-point cell bounds, native switch visibility, original selection and all original full-journey audits and financial facts.
+
+## 17. Same popup action size across one pan
+
+- [x] 17.1 Retain the run3 roundoff red, add the captured size regression, compare only the action and collection sizes within the existing 0.000001-point allowance and pass the three affected native methods.
