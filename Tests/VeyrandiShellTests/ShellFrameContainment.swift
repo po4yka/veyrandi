@@ -13,6 +13,11 @@ enum ShellFrameContainment {
             && abs(frame.size.height - other.size.height) <= maximumDifference
     }
 
+    /// A native length meets a minimum within the same roundoff allowance, so 43.99999999999994 meets 44.
+    static func meetsMinimum(_ length: CGFloat, _ minimum: CGFloat) -> Bool {
+        length.isFinite && minimum.isFinite && length >= minimum - maximumDifference
+    }
+
     static func contains(_ frame: CGRect, in viewport: CGRect) -> Bool {
         guard let frame = comparisonFrame(frame, in: viewport) else { return false }
         return viewport.contains(frame)

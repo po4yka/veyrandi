@@ -244,4 +244,14 @@ struct ShellFrameContainmentTests {
         let cancelling = CGRect(x: limit, y: 0, width: 1 - 0.000002, height: 1)
         #expect(!ShellFrameContainment.equivalentFrame(original, cancelling))
     }
+
+    /// The captured inline Select All height in native288-final27.2.7m357kcg.
+    @Test func capturedMinimumLengthAllowsOnlyRoundoff() {
+        #expect(ShellFrameContainment.meetsMinimum(43.99999999999994, 44))
+        #expect(ShellFrameContainment.meetsMinimum(44, 44))
+        #expect(ShellFrameContainment.meetsMinimum(44 - 0.000001, 44))
+        #expect(!ShellFrameContainment.meetsMinimum(44 - 0.000002, 44))
+        #expect(!ShellFrameContainment.meetsMinimum(43.75, 44))
+        #expect(!ShellFrameContainment.meetsMinimum(.nan, 44))
+    }
 }
