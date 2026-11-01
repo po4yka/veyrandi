@@ -14,7 +14,7 @@ final class ShellPrivacyTests: XCTestCase {
         ]
         for (identifier, expected) in labels {
             let header = app.staticTexts["native.settings.scope.\(identifier)"]
-            showCoreControl(header, in: app)
+            showCoreControl(header, in: app, completeFrame: true)
             XCTAssertEqual(header.label, expected)
             XCTAssertTrue(app.windows.firstMatch.frame.contains(header.frame))
             captureCore(app, "Russian Settings scope \(identifier) AX5")
