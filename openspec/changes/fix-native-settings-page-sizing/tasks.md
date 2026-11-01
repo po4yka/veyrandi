@@ -48,3 +48,22 @@
 
 - [x] 8.1 Retain the official G17 nil-element findings and full Footer/Scope AX leaves; strictly validate this bounded default-off comparison before source changes, then add only its largest-selector dispatch and test observer with a bound noninteractive Settings-title speech sentinel and required fresh target-text transition, preserve all prior behavior by inverse checks and pass scoped format, lint, project, specification and diff checks.
 - [ ] 8.2 Run the explicit diagnostic after a normal signed build within the unchanged600-second total; inspect all original audit failures, three actual text/focus/speech traces, VoiceOver restoration and lifecycle guards without granting native acceptance or a production cause.
+
+
+## 9. Settings-only modal accessibility isolation
+
+- [ ] 9.1 Validate the one-modifier comparison before isolated source changes; run the original M5 audit profile and inspect foreground Form, labels, Close and restored root with every finding unhandled. The candidate failed both largest methods and was withdrawn; only ordinary text reached Close and restored root.
+- [ ] 9.2 Adopt only a qualified candidate after the original phone audits and complete privacy profile, with normal final-source checks; preserve failed candidates and all unrelated open gates.
+
+
+## 10. Separate full-screen comparison
+
+- [x] 10.1 Strictly validate the separate one-line presenter comparison, run the original M5 audits and inspect original foreground/Close/root evidence without changing production.
+- [ ] 10.2 Before an adoption decision, verify the original phone audits, complete privacy and nested Settings navigation; keep production unchanged until the owner approves the concrete presentation.
+
+
+## 11. Owner-approved Settings implementation
+
+- [x] 11.1 Obtain the explicit full-screen Settings decision from the concrete native, mockup and handoff proposal; preserve the known Add focus failure and prior native evidence.
+- [x] 11.2 Validate the approved contract, apply the four-file presentation and handoff patch and pass scoped native syntax/style, mockup regression and specification checks.
+- [ ] 11.3 Qualify the final composed native Settings, privacy, nested navigation and corrected focus paths without waiving original assertions or claiming the full Simulator gate from selected profiles.

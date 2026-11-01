@@ -206,6 +206,7 @@ extension NativeOverviewTests {
         XCTAssertTrue(source.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(source.value as? String, "0")
         let sourceIdentity = source.identifier
+        guard revealTripLinkedRecord(source, largest: largest, in: app) else { return }
         setShellSwitch(source, to: "1")
         XCTAssertEqual(source.value as? String, "1")
         app.navigationBars["Link existing records"].buttons.firstMatch.tap()
@@ -239,6 +240,7 @@ extension NativeOverviewTests {
         XCTAssertEqual(
             restoredSource.value as? String, "1", "The same accepted event must remain linked after relaunch.")
         capture(app, name: "Native trip retains edited budget and accepted event link")
+        if largest { verifyTripLinkedRecordAmountPixels(in: app) }
         if !largest {
             verifyHiddenOverviewInput(
                 in: app, editor: editor, arguments: arguments,
@@ -284,10 +286,14 @@ extension NativeOverviewTests {
         XCTAssertTrue(hours.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(waitForShell(hours, property: "label", equals: "36"))
         app.buttons["native.overview.insight.edit"].tap()
-        for (field, value) in [("name", "Studio laptop"), ("cost", "900"), ("pay", "3000"), ("paidHours", "120")] {
+        for (field, value, purpose) in [
+            ("name", "Studio laptop", "Name"), ("cost", "900", "Purchase price"),
+            ("pay", "3000", "Net earnings"), ("paidHours", "120", "Paid hours"),
+        ] {
             let input = app.textFields["native.overview.insight." + field]
             revealOverviewEditor(input, editor: editor, in: app)
             XCTAssertEqual(input.value as? String, value, "Accepted work-equivalent inputs must survive relaunch.")
+            verifyFilledWorkPurpose(purpose, field: input.identifier, editor: editor, in: app)
         }
         capture(app, name: "Native work equivalent retains supplied inputs and exact 36 hours")
         if !largest {
@@ -653,9 +659,7 @@ private extension NativeOverviewTests {
         revealOverviewEditor(input, editor: editor, in: app); input.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
         if replacing {
-            input.press(forDuration: 1)
-            let selectAll = app.menuItems["Select All"]
-            XCTAssertTrue(selectAll.waitForExistence(timeout: shellTimeout)); selectAll.tap()
+            guard selectAllOverviewInput(input, field: field, editor: editor, in: app) else { return }
         }
         input.typeText(value)
         XCTAssertEqual(input.value as? String, value)

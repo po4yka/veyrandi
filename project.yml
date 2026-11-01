@@ -1,7 +1,7 @@
 name: Veyrandi
 options:
   minimumXcodeGenVersion: 2.46.0
-  xcodeVersion: "27.1"
+  xcodeVersion: "27.2"
   createIntermediateGroups: true
   deploymentTarget:
     iOS: "26.0"

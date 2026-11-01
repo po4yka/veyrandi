@@ -110,19 +110,7 @@ extension XCTestCase {
     func prepareNativeSetupControl(
         _ control: XCUIElement, before actionIdentifier: String, in app: XCUIApplication
     ) async -> Bool {
-        let keyboardPlacement = NSPredicate { _, _ in
-            MainActor.assumeIsolated {
-                let keyboard = app.keyboards.firstMatch
-                let action = app.buttons[actionIdentifier]
-                let window = app.windows.firstMatch.frame
-                guard action.exists, !action.frame.isEmpty, window.contains(action.frame) else { return false }
-                guard keyboard.exists else { return true }
-                let frame = keyboard.frame
-                return !frame.isEmpty && window.contains(frame) && action.frame.maxY <= frame.minY
-            }
-        }
-        let keyboardExpectation = XCTNSPredicateExpectation(predicate: keyboardPlacement, object: nil)
-        let placement = await XCTWaiter.fulfillment(of: [keyboardExpectation], timeout: shellTimeout)
+        let placement = await waitForNativeSetupKeyboard(before: actionIdentifier, in: app)
         var movements: [String] = []
         if placement == .completed {
             for movement in 0...8 {
@@ -177,6 +165,25 @@ extension XCTestCase {
         return ready
     }
 
+    private func waitForNativeSetupKeyboard(
+        before actionIdentifier: String, in app: XCUIApplication
+    ) async -> XCTWaiter.Result {
+        let predicate = NSPredicate { _, _ in
+            MainActor.assumeIsolated {
+                let keyboard = app.keyboards.firstMatch
+                let action = app.buttons[actionIdentifier]
+                let window = app.windows.firstMatch.frame
+                guard action.exists, !action.frame.isEmpty, window.contains(action.frame) else { return false }
+                guard keyboard.exists else { return true }
+                let frame = keyboard.frame
+                return !frame.isEmpty && window.contains(frame) && action.frame.maxY <= frame.minY
+            }
+        }
+        if predicate.evaluate(with: nil) { return .completed }
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: nil)
+        return await XCTWaiter.fulfillment(of: [expectation], timeout: shellTimeout)
+    }
+
     private func nativeSetupViewport(before actionIdentifier: String, in app: XCUIApplication) -> CGRect? {
         let forms = app.collectionViews
         let form = forms.firstMatch
@@ -194,8 +201,21 @@ extension XCTestCase {
     }
 
     func waitForNativeKeyboard(in app: XCUIApplication) -> Bool {
-        let ready = app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout)
-        XCTAssertTrue(ready, "The native keyboard must exist before financial input.")
+        let keyboard = app.keyboards.firstMatch
+        let window = app.windows.firstMatch
+        let predicate = NSPredicate { _, _ in
+            MainActor.assumeIsolated {
+                keyboard.exists && ShellFrameContainment.contains(keyboard.frame, in: window.frame)
+            }
+        }
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: nil)
+        let ready = XCTWaiter.wait(for: [expectation], timeout: shellTimeout) == .completed
+        XCTAssertTrue(
+            ready,
+            "The visible native keyboard must fit inside the application window before financial input; "
+                + "keyboard: \(keyboard.exists ? String(describing: keyboard.frame) : "absent"); "
+                + "window: \(window.frame)"
+        )
         return ready
     }
 
@@ -481,7 +501,9 @@ extension XCTestCase {
         let account = app.textFields["native.setup.account"]
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
         account.tap()
+        guard waitForNativeKeyboard(in: app) else { return app }
         account.typeText("Shell fixture account")
+        XCTAssertEqual(account.value as? String, "Shell fixture account")
         let opening = app.textFields["native.setup.opening"]
         XCTAssertTrue(opening.waitForExistence(timeout: shellTimeout))
         guard await prepareNativeSetupControl(opening, before: "native.setup.save", in: app) else { return app }

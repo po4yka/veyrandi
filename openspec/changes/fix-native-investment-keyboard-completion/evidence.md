@@ -329,3 +329,18 @@ Reuse the observed combined host run under Main `.local-output/overview-discover
 The frozen A21 snapshot compiles the exact approved Investment helper and its four regressions. The signed iOS build exited0 and discovered3094 methods across11 bundles. All30 phases and the source, product, configuration, signature and toolchain guards passed. Source manifest SHA256 is `9145c5eaaf66a9010b6554301130c700430160a8df6aae36b28575268c143f38`; build receipt `.local-output/final-current-v21-build/outcome.json` in the validation checkout has SHA256 `7f5ffdbcac62312e3edda2fb145ffadffa0443b4dc442dcea132a60575dff2ab`.
 
 No A21 Investment native case ran. Available disk space fell below the unchanged8GiB admission floor. This build proves platform compilation only; it does not close the complete phone/M5 input, recovery, financial, warning or lifecycle gates. The separate parallel Main commit `ce91cf94` was outside the frozen snapshot, so this is not final-Main qualification.
+
+
+## A26 native selection boundary (2026-10-28)
+
+At Main9b9f33c0 / frozen source manifest `6a16e29cc06ee5ef4158c00424961c832257de706dbab5686201b2ce4397853e`, the signed fresh build passed with3104 methods in11 bundles. The full repository check passed:3165 Python tests,2832 Swift tests, no failures or skips,94.03% coverage against94.02%. Its outcome SHA256 is `1579fdd3ff071022e21fe79bc053c0a06ed3be1720132b454de19a63cdf26c66`. All6753 source entries remained unchanged. Later Main commits are outside this result.
+
+The original largest-phone Investment profile retained native65/strict1; all four direct Review geometry tests passed, but the complete journey stopped at the clipped native Select All row. Outcome `.local-output/final-current-v26-investment_phone_input/outcome.json` in the validation checkout has SHA256 `e1fed50a3f3f5ce795ebdc1aa71294eec5f043879ec6e298513334bfe49ead52`. Runtime warnings and emitter events were empty; source/product/configuration/toolchain/signature checks passed and owned cleanup completed without errors. This is not input journey acceptance.
+
+
+The bounded popup contract passed strict validation before the helper edit. The applied shared helper SHA256 is `44a91b908562394af71247829cfc8bbda796dd71054cd8bb162487d4bd5d1762`; reviewed patch SHA256 is `2ce8a86ce14a95e14d87eb1aec0f8e89df3bda6263c699343dee858407ce6c67`. The original AX retains one direct popup/collection/action relationship; the pruned query preserves that relationship. Four exact-extracted Swift geometry tests passed through the normal build gate, without filters. Scoped swift-format, hierarchical SwiftLint, patch/inverse and diff checks passed. The source rejects invalid derived edges before intersection. Actual popup scrolling and complete affected native journeys remain unqualified.
+
+
+## A27 complete phone input qualification
+
+The same committed Main7f48c911 / frozen source `5b731b419b11ae159eb9521ccf2519104f4b0e9899c351a86b8f60fdfcac565d` passed all nine selected methods: the complete original largest-phone input journey in 497.565 seconds, four original Form geometry regressions and four new popup regressions. Native, strict and aggregate exits were 0. Outcome `.local-output/final-current-v27-investment_phone_input/outcome.json` has SHA256 `fdc68e05449f08fb3f27c922f9ba13fdf7617203f73d4de845987d351f073e50`. Final source/product/configuration/toolchain/signature guards passed, runtime warnings and emitter events were empty, and owned cleanup completed without errors. This qualifies that phone input path; ordinary recovery, M5 and final composed-source gates remain open.

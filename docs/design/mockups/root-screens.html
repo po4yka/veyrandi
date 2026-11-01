@@ -2160,15 +2160,15 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .preview-backdrop.ipd-popover::before{content:"";position:absolute;left:var(--ax,0);top:var(--ay,0);width:14px;height:14px;background:var(--sheet);transform:rotate(45deg);border-radius:3px;box-shadow:0 0 0 .5px var(--sep),0 2px 10px rgba(0,0,0,.12);pointer-events:none}
 .ipd-popover .preview-sheet .nav [data-action=close]{display:none}
 .preview-backdrop.ipd-popover::before{z-index:0}.ipd-popover .preview-sheet{z-index:1}
-/* Owner decision 2026-10-19: only toolbar Add owns this full-window navigation host. */
-.preview-backdrop.add-fullscreen{padding:0;align-items:stretch;background:var(--sheet);--status-ink:var(--label)}
-.add-fullscreen .preview-sheet{width:100%;max-width:none;height:100%;max-height:none;border-radius:0;box-shadow:none;padding-top:62px}
-.add-fullscreen .vh{left:0;top:0} /* Existing hidden icon labels and date input stay inside this host. */
-.device[data-profile^="ipad"] .add-fullscreen .preview-sheet{padding-top:32px}
-.device[data-profile^="ipad"] .add-fullscreen .status{height:32px}
-.device[data-profile^="ipad"] .add-fullscreen .status .time{top:7px}
-.device[data-profile^="ipad"] .add-fullscreen .status .right{top:8px}
-.screen:has(.add-fullscreen)>.island{z-index:31}
+/* Toolbar Add and the Settings navigation stack use full-window hosts; nested notices keep their existing sizing. */
+.preview-backdrop.add-fullscreen,.preview-backdrop.settings-fullscreen{padding:0;align-items:stretch;background:var(--sheet);--status-ink:var(--label)}
+.add-fullscreen .preview-sheet,.settings-fullscreen .preview-sheet{width:100%;max-width:none;height:100%;max-height:none;border-radius:0;box-shadow:none;padding-top:62px}
+.add-fullscreen .vh,.settings-fullscreen .vh{left:0;top:0} /* Existing hidden icon labels and date input stay inside this host. */
+.device[data-profile^="ipad"] .add-fullscreen .preview-sheet,.device[data-profile^="ipad"] .settings-fullscreen .preview-sheet{padding-top:32px}
+.device[data-profile^="ipad"] .add-fullscreen .status,.device[data-profile^="ipad"] .settings-fullscreen .status{height:32px}
+.device[data-profile^="ipad"] .add-fullscreen .status .time,.device[data-profile^="ipad"] .settings-fullscreen .status .time{top:7px}
+.device[data-profile^="ipad"] .add-fullscreen .status .right,.device[data-profile^="ipad"] .settings-fullscreen .status .right{top:8px}
+.screen:has(.add-fullscreen)>.island,.screen:has(.settings-fullscreen)>.island{z-index:31}
 /* pointer: hover fills on a fine pointer only; hover never reveals a control */
 @media (hover: hover) and (pointer: fine){
 .app.ipd .row:hover,.app.ipd .grp .cell:hover,.app.ipd .ipd-link:hover,.app.ipd .ipd-space:hover{background:var(--fill2)}
@@ -6233,17 +6233,18 @@ function privateScreen() {
   return `<div class="lead">${rootTrow(T(S.screen), S.screen === 'capital' ? asof(fixtureDate('24 Sep')) : stepper('Sep 2026', { last: true }))}<div class="hero" aria-label="${esc(tr("Amounts are hidden"))}">${hiddenHeroInner()}</div>${S.screen === 'transactions' ? `${capHtml(`${tr('Difference')} · ${dateRange(1, TODAY.d)}`)}` : ''}<p class="private-note">${tr("Amounts are hidden. Financial marks, comparisons, and sensitive facts are hidden too.")}</p>${S.screen === 'overview' && UI.dashboard.includes('cashflow') && !UI.hiddenBlocks.includes('cashflow') ? (UI.flow === 'Flow' ? hiddenFlowChart() : hiddenCashChart()) : ''}</div>${recNoticeMarkup()}${S.screen === 'transactions' ? `<div class="rec-tools">${recordSearchBar()}${recordFilters()}</div>` : ''}<div class="page">${S.screen === 'analytics' && ST.space === 'personal' ? privateAnalytics() : ''}${S.screen === 'transactions' ? recSelectBar() : ''}${S.screen === 'transactions' && !names.length ? `<p class="private-note">${tr("No matching records. Amount matching is off while amounts are hidden.")}</p>` : ''}${S.screen === 'transactions' ? recPrivateRows(names) : names.map((name) => row({ t: esc(name), s: tr("Amounts are hidden"), route: 'private-detail' })).join('')}${S.screen === 'transactions' ? recBatchBar() : ''}</div>`; /* LANE:records: names and words only; Select mode keeps its checkboxes */
 }
 const sheetValue = (value) => typeof value === 'function' ? value() : value;
-/* R2F-27: a short sheet keeps its content height: the explanation of an unavailable method, and the result of an import or an export that opened on its own (a level of the Settings stack keeps the shared large detent) */
+/* R2F-27: a short sheet keeps its content height: the explanation of an unavailable method, and the result of an import or an export that opened on its own (a level of the Settings stack keeps its full-window host) */
 const recFitted = (sheet) => sheet.key === 'rec:why' || ['rec:voice', 'rec:receipt', 'rec:crop', 'rec:run'].includes(sheet.key) /* R3B-14: Voice, the receipt picker and crop, and the analysis run hold a few rows and keep their content height; the review and the form stay large */ || (!sheet.parent && ((sheet.key === 'rec:import' && !!REC.imp && REC.imp.phase === 'done') || (sheet.key === 'rec:export' && !!REC.exp && REC.exp.phase === 'done')));
 const actionButton = (label, action, extra = '') => `<button type="button" data-action="${esc(action)}" ${extra}>${esc(tr(label))}</button>`;
 function sheetMarkup() {
   if (!UI.sheet) return '';
   const sheet = UI.sheet, t = sheetValue(sheet.title), title = sheet.raw ? t : tr(t), nav = sheet.nav || {};
   const add = sheet.presentation === 'add-fullscreen';
+  const settings = !add && stFixed(sheet) && !recFitted(sheet), fullscreen = add || settings;
   const ph = '<span class="tb ph" aria-hidden="true"></span>'; /* nav.bare: the actions sit in a pinned footer of the body, so the nav holds the title only; a leading Cancel means a form sheet: the shell then draws no close button, and the trailing slot holds Done or stays empty; a leading Back (a step of a flow) keeps the close button (AS-17) */
   const left = nav.bare ? ph : nav.left ? `<button type="button" class="tb glass txt" data-action="${esc(nav.left.action)}">${esc(tr(nav.left.label))}</button>` : sheet.parent ? `<button type="button" class="tb glass" data-action="sheet-back">${sf('chevron.backward')}<span class="vh">${esc(tr('Back'))}</span></button>` : '<span class="tb ph" aria-hidden="true"></span>';
   const right = nav.bare ? ph : nav.right ? `<button type="button" class="tb glass txt${nav.right.primary ? ' primary' : ''}" data-action="${esc(nav.right.action)}">${esc(tr(nav.right.label))}</button>` : UI.entryDismissal || nav.left?.label === 'Cancel' ? ph : `<button type="button" class="tb glass" data-action="close">${sf('xmark')}<span class="vh">${esc(tr('Close'))}</span></button>`;
-  return `<div class="preview-backdrop${add ? ' add-fullscreen' : ipdSheetClass(sheet) /* LANE:ipad */ || (sheet.key === 'month' ? ' large' : '') /* the month grid is a large sheet with the calendar artifact's shell (taste audit 2026-10-12, MA-17) */}" data-action="${nav.dismiss ? esc(nav.dismiss) : nav.left ? esc(nav.left.action) : 'close'}"><section class="preview-sheet"${!add && (stFixed(sheet) || recLarge(sheet) || sheet.large) && !recFitted(sheet) ? ' data-stack="settings"' : ''}${add ? ' data-presentation="add-fullscreen"' : sheet.key === 'rec:add' ? ' data-detent="medium"' : ''} role="dialog" aria-modal="true" aria-labelledby="preview-title" tabindex="-1">${add ? statusBar() : '<div class="grab" aria-hidden="true"></div>'}<div class="nav">${left}<h2 id="preview-title">${esc(title)}</h2>${right}</div><div class="body">${sheetValue(sheet.body)}</div></section></div>${sheet.ask ? sheet.ask() : ''}`;
+  return `<div class="preview-backdrop${add ? ' add-fullscreen' : settings ? ' settings-fullscreen' : ipdSheetClass(sheet) /* LANE:ipad */ || (sheet.key === 'month' ? ' large' : '') /* the month grid is a large sheet with the calendar artifact's shell (taste audit 2026-10-12, MA-17) */}" data-action="${nav.dismiss ? esc(nav.dismiss) : nav.left ? esc(nav.left.action) : 'close'}"><section class="preview-sheet"${!add && (stFixed(sheet) || recLarge(sheet) || sheet.large) && !recFitted(sheet) ? ' data-stack="settings"' : ''}${add ? ' data-presentation="add-fullscreen"' : settings ? ' data-presentation="settings-fullscreen"' : sheet.key === 'rec:add' ? ' data-detent="medium"' : ''} role="dialog" aria-modal="true" aria-labelledby="preview-title" tabindex="-1">${fullscreen ? statusBar() : '<div class="grab" aria-hidden="true"></div>'}<div class="nav">${left}<h2 id="preview-title">${esc(title)}</h2>${right}</div><div class="body">${sheetValue(sheet.body)}</div></section></div>${sheet.ask ? sheet.ask() : ''}`;
 }
 /* showSheet(title, body, privacySafe, source, o): source is the control that opened a level above the open sheet (Back returns to it); o.key replaces the open level with the same key; o.raw keeps a typed name exactly as entered; o.nav gives text buttons (Cancel / Save). */
 function showSheet(title, body, privacySafe = false, source = null, o = {}) {
@@ -6573,7 +6574,7 @@ function axScale(part) { /* part: a node whose children were just drawn in place
   const cs = getComputedStyle(app), body = parseFloat(cs.getPropertyValue('--ax-body')) / 21, title = parseFloat(cs.getPropertyValue('--ax-title')) / 40;
   const todo = [];
   (part || app).querySelectorAll('*').forEach((el) => {
-    if (el.closest('.tabbar, .status, .toolbar, .nav .tb, .cx-nm, svg')) return; /* a chip name follows its sentence (em), so it scales with it (R3A-09) */ /* a navigation bar item keeps its size, native bars use the Large Content Viewer (R3A-16) */
+    if (el.closest('.tabbar, .status, .toolbar, .nav .tb, .cx-nm, .av, svg')) return; /* a chip name follows its sentence (em), so it scales with it (R3A-09) */ /* a navigation bar item keeps its size, native bars use the Large Content Viewer (R3A-16) */
     if (!/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && ![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) return;
     const c = getComputedStyle(el), size = parseFloat(c.fontSize), line = parseFloat(c.lineHeight);
     todo.push([el, size, line, size >= 30 ? title : body]);
@@ -6717,7 +6718,7 @@ function observeChipFit() {
   chipObserver?.disconnect();
   fitChips();
   if (typeof ResizeObserver !== 'undefined') {
-    chipObserver = new ResizeObserver(fitChips);
+    chipObserver = new ResizeObserver(() => requestAnimationFrame(fitChips));
     document.querySelectorAll('.sent').forEach((sentence) => chipObserver.observe(sentence));
   }
   if (document.fonts?.ready) document.fonts.ready.then(fitChips);
@@ -6808,7 +6809,7 @@ function renderNotes() {
     <h2>Shown · visual structure</h2>
     <p><b>Lead sheet.</b> The default arrangement uses a solid grouped-background lead surface with nominal 38 pt bottom corners, followed by plain sections with inset hairlines. This CSS surface does not establish native rendering of the summary card.</p>
     <p><b>Title row.</b> The CSS template keeps the title and period control in one row, then places the space Menu in the first content header. Scroll classes switch to a plain inline title and space subtitle. Transactions hides the header while its Search sheet is mounted; this simulates native Search visibility. Native header geometry and navigation behavior require separate checks.</p>
-    <p><b>Settings.</b> The avatar opens one sheet: the active space (with New space and Join only in the Persisted spaces review scenario, DESIGN.md §3), Hide amounts and the lock, the sync status, then rows grouped by the DESIGN.md §12 scopes (this space; you in this space; you on all spaces) and Help. Each row pushes a level with Back. The Flows panel starts first-launch setup, locks the app, and selects the setup save result and the sync state. Nothing is saved and no service is called.</p>
+    <p><b>Settings.</b> The avatar opens one full-window Settings flow on iPhone and iPad: the active space (with New space and Join only in the Persisted spaces review scenario, DESIGN.md §3), Hide amounts and the lock, the sync status, then rows grouped by the DESIGN.md §12 scopes (this space; you in this space; you on all spaces) and Help. Each row pushes a level with Back. The Flows panel starts first-launch setup, locks the app, and selects the setup save result and the sync state. Nothing is saved and no service is called.</p>
     <p><b>Tracks and strips.</b> Quantities use a neutral ink fill on a neutral rounded track: the Transactions day bar, the Subscriptions and Capital share tracks, and the Capital balance bar. Category and content colors stay on the category strip, the category rows, and the envelope bar. Hidden mode keeps the tracks and hides the fills, the labels, and the percent text. A fill never carries meaning alone: the amount, the share, or the key beside it says the same in words.</p>
     <p><b>Flow diagram.</b> Flow draws a 14 pt Income capsule in the positive color on the left and, on the right, 14 pt capsules for the four largest categories in their category colors, Other in the neutral gray, and Difference in the ink, with heights proportional to the amounts (8 pt at least) and 4 pt gaps. Flat bands in the neutral track color join the pooled Income node to every right node: no gradient, no fade, and no band from an income source to a category. Each label is a 44 pt button in the system font with the name and the amount; a thin leader joins a label to its node. The header states the Income and Expense totals. The group reads as one summary sentence and the nodes follow in order (each category, Other, Difference). Show as list opens the exact list. Hidden mode keeps neutral tracks and hides the bands and the amounts.</p>
     <p><b>Calendar tiles.</b> One square tile draws a day in the Planning week strip, in the month grid sheet, and in the Overview runway: a neutral tile, the item color mixed in at 26 %, one round disc with the category glyph, +N for a busy day, the day number small in the corner, and today as a tint pill. A selected day has a 2 pt keyline. A day before today with no item is a dimmed inactive tile. The strip shows the selected week (the week-start setting still applies) and the month grid marks the same row, so Expand opens the grid from the strip. The tint is a second cue next to the disc and the label, and each tile has a spoken date and count.</p>
@@ -8510,9 +8511,9 @@ const ST_PAGES = {
   categories: ['Categories and tags', stCategoriesPage], payees: ['Payees and rules', stPayeesPage], templates: ['Templates', stTemplatesPage], data: ['Import and export', stDataPage],
   whatsnew: ["What's new", stWhatsNewPage], guides: ['Setup guides', stGuidesPage], diagnostics: ['Diagnostics', stDiagnosticsPage], about: ['About Veyrandi', stAboutPage],
 };
-/* Every level of the Settings stack shares one large detent so push and Back keep the top edge still; one-off notices and reviews on top stay content-sized. */
+/* Settings navigation levels share one full-window host; one-off notices and reviews keep their existing sizing. */
 function stFixed(sheet) { let s = sheet; while (s.parent) s = s.parent.sheet; return s.key === 'st:root' && !['st-na', 'st-ai-consent', 'st-result'].includes(sheet.key); }
-/* A page is one level of the settings sheet: Back returns to the level that opened it (DESIGN.md §11 focus return). Templates and the sample amount on the language page are the pages holding money and they use fmt()/m(), so hidden mode masks them and keeps the levels. */
+/* A page is one level of the Settings flow: Back returns to the level that opened it (DESIGN.md §11 focus return). Templates and the sample amount on the language page are the pages holding money and they use fmt()/m(), so hidden mode masks them and keeps the levels. */
 function stShow(page, el, arg = '', o = {}) {
   const [title, body] = ST_PAGES[page];
   showSheet(typeof title === 'function' ? () => title(arg) : () => title, () => body(arg), true, page === 'root' ? null : el, { key: 'st:' + page + (arg ? ':' + arg : ''), raw: typeof title === 'function', nav: o.nav });
@@ -20949,7 +20950,7 @@ const IPD_POP_KEYS = ['rec:why', 'aie:evidence', 'aie:coverage', 'rec:filter'];
 const IPD_POP_TITLES = ['Valuation basis', 'September budget scope', 'Filters', 'Add a filter', 'Evidence', 'Summary actions'];
 const IPD_LARGE_KEYS = ['month', 'rec:add', 'rec:import', 'rec:export', 'pev:est', 'pev:fund', 'pln:templates'];
 const IPD_LARGE_TITLES = ['Customize Overview', 'Snapshots', 'Trash', 'Export records', 'Export report'];
-/* popover: an explanation or a single-value picker with no dock; large: Settings and the tools; form: every other sheet. A level pushed over a sheet takes the presentation of the sheet that opened the chain. */
+/* Full-window hosts take precedence over this fallback. Popover: an explanation or a single-value picker with no dock; large: tools and Settings notices; form: every other sheet. A level pushed over a sheet takes the presentation of the sheet that opened the chain. */
 function ipdSheetKind(sheet) {
   if (!sheet) return null;
   let s = sheet;

@@ -26,6 +26,7 @@
                             Text.shell("Open the insight").foregroundStyle(.tint).font(.headline)
                                 .padding(.horizontal, 16).padding(.vertical, 12)
                                 .background(.background, in: Capsule())
+                                .accessibilityElement(children: .combine)
                         }
                         .padding(20)
                         .frame(maxWidth: .infinity, alignment: .leading)

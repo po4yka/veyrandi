@@ -1,17 +1,17 @@
 ## ADDED Requirements
 
-### Requirement: Adaptive Settings sheet viewport
-Settings SHALL remain a native sheet with its own navigation stack and usable scrollable content at supported text sizes. Its presentation SHALL preserve Close, the current root and stack, privacy state and existing commands without hiding accessibility content or replacing the native host.
+### Requirement: Adaptive Settings viewport
+Settings SHALL use one native full-screen cover on iPhone and iPad with its own navigation stack and usable scrollable content at supported text sizes. Its presentation SHALL preserve Close, the current root and stack, privacy state and existing commands without hiding accessibility content or replacing the native host.
 
 #### Scenario: Largest localized Settings
 - **WHEN** Settings opens at the largest supported text size in English or Russian on iPad
-- **THEN** its native sheet exposes usable form content and scrolling with an operable Close action
+- **THEN** its native full-screen cover exposes usable form content and scrolling with an operable Close action
 - **AND** the complete original Add, Settings, More and Space audit method passes with every original audit type and no handled findings
 - **AND** original full-screen images, accessibility trees and every reported issue remain available for review
 
 #### Scenario: Ordinary and compact presentation
 - **WHEN** Settings opens at ordinary text size or in a supported iPhone layout
-- **THEN** its native sheet adapts to the available window without changing its working commands or route ownership
+- **THEN** its native full-screen cover adapts to the available window without changing its working commands or route ownership
 - **AND** Close returns to the same root and stack and preserves the existing accessibility focus contract
 
 #### Scenario: Privacy and nested navigation
@@ -98,3 +98,33 @@ The test fixture SHALL keep its original Settings audit failure and default exec
 - **AND** the diagnostic retains one600-second external total with no reserve, diagnostic_only true and native_acceptance false, even if all three readings match
 - **AND** matching speech does not remove the original audit RED, identify an opaque issue or establish an SDK defect; all normal, staged, Inspector, foreground and Core Catalog paths remain unchanged when this flag is absent or not `1`
 - **AND** a conflicting diagnostic flag or an unavailable iOS27 public VoiceOver service fails explicitly before launch, with no skip or alternate path
+
+
+#### Scenario: Compare explicit accessibility isolation of the Settings underlay
+
+- **WHEN** the isolated native comparison applies the Settings-only accessibility-hidden modifier to the tab root before both modal presenters
+- **THEN** Settings retains its original native sheet, navigation, full text, controls, identifiers, actions, scopes and privacy behavior
+- **AND** the original three native sheet/menu audit methods retain every enforced audit type, unhandled finding, command and time bound without a diagnostic fixture flag
+- **AND** original full-screen pixels and AX must confirm the foreground Form, visible complete labels and Close remain accessible; the complete methods must close Settings and reach the original root commands and menus
+- **AND** original phone and M5 audit profiles and the complete privacy profile are required before adoption; an audit count alone does not qualify the change
+- **AND** preview receipts remain diagnostic-only with native acceptance false; all source, product, signature, runtime-warning and owned lifecycle guards remain unchanged
+- **AND** failure retains the original result without an assertion waiver, extra gesture, retry, timeout increase or full-screen production change
+
+
+#### Scenario: Compare a separate native full-screen Settings presentation
+
+- **WHEN** the isolated diagnostic changes only the baseline Settings sheet presenter to a native full-screen cover
+- **THEN** SheetScaffold, Settings content, navigation, Close, onDismiss, environment, scopes, values and privacy remain unchanged
+- **AND** every original audit type, unhandled finding, command, source/product/signature guard and 600-second case bound remains required
+- **AND** the original M5 three-method audit profile runs first; phone audits, complete privacy and original visual/interaction evidence are required before an adoption proposal
+- **AND** the rejected tab-root accessibility-hidden modifier is absent and all preview receipts remain diagnostic-only with native acceptance false
+- **AND** production Settings remains a sheet until an explicit owner decision approves the concrete alternative; a different audit count alone grants no production acceptance or framework-cause claim
+
+
+#### Scenario: Adopt the owner-approved full-screen Settings host
+
+- **WHEN** the owner-approved Settings presentation is applied after the 29 October 2026 decision
+- **THEN** the native presenter, DESIGN.md, HTML root and native handoff consistently use the full-screen Settings navigation host on iPhone and iPad
+- **AND** the existing Form, route binding, dismissal callback, scopes, commands, Back, Close and privacy projection remain unchanged
+- **AND** original phone and M5 audit methods retain every audit type and unhandled finding; privacy, navigation, focus and final composition require their relevant original checks
+- **AND** the retained Add focus failure remains open until corrected and qualified; a Settings audit or privacy pass does not close it or prove a framework cause

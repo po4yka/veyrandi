@@ -42,7 +42,7 @@ try {
   for (const name of ["lsp_goto_definition", "lsp_hover", "lsp_find_references", "lsp_diagnostics"]) {
     assert.ok(tools.some(tool => tool.name === name), `Missing MCP tool: ${name}`);
   }
-  const shell = await position("App/VeyrandiApp.swift", "AppShell(");
+  const shell = await position("App/NativeAppView.swift", "AppShell(");
   const definition = await call("lsp_goto_definition", shell);
   assert.ok(definition.definitions.some(item => item.path === path.join(root, "Sources/VeyrandiUI/Shell/AppShell.swift")),
     `App-to-package definition failed: ${JSON.stringify(definition)}`);

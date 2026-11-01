@@ -31,11 +31,11 @@ Toolbar Add SHALL open one full-screen native flow on every root on iPhone and i
 ## ADDED Requirements
 
 ### Requirement: Exclusive shell modal ownership
-Add and Settings SHALL retain one current modal route. Dismissal of one presentation SHALL NOT clear a different current route. Settings SHALL retain its native sheet, operable controls, privacy state and focus return. Record editing SHALL retain its existing sheet and draft safeguards.
+Add and Settings SHALL retain one current modal route. Dismissal of one presentation SHALL NOT clear a different current route. Settings SHALL use the native full-screen host approved on 29 October 2026 and retain operable controls, privacy state and focus return. Record editing SHALL retain its existing sheet and draft safeguards.
 
 #### Scenario: Settings after Add
 - **WHEN** the user closes Add and then opens Settings
-- **THEN** only Settings is presented in its native sheet
+- **THEN** only Settings is presented in its native full-screen cover
 - **AND** closing it preserves the root and returns focus to its originating avatar
 
 #### Scenario: Record correction
@@ -93,7 +93,7 @@ The original light fixture and the earlier approved dark fixture SHALL remain un
 
 ### Requirement: Shared native setup validation waits for its numeric keyboard
 
-All native first-account test fixtures that type into native.setup.opening SHALL guard actual native keyboard existence with one XCTestCase waitForNativeKeyboard(in:) helper before their original numeric input.
+All native first-account test fixtures that type into native.setup.opening SHALL guard a visible native keyboard with one XCTestCase waitForNativeKeyboard(in:) helper before their original numeric input. The existing initial account-name caller SHALL use the same readiness policy.
 
 #### Scenario: Enter the first opening balance
 
@@ -116,3 +116,32 @@ All native first-account test fixtures that type into native.setup.opening SHALL
 - **WHEN** UI and E2E tests compile the shared native action readiness helper
 - **THEN** both test targets include the same existing Tests/VeyrandiShellTests/ShellFrameContainment.swift source through project.yml
 - **AND** the generated project retains all existing test helpers, resources and targets without a duplicate geometry implementation or new dependency
+
+
+#### Scenario: Shared first-account name waits for native input readiness
+
+- **WHEN** launchAcceptedShell enters the unchanged synthetic first-account name
+- **THEN** after the original single account-field tap it requires the existing bounded native keyboard readiness before the original typeText command
+- **AND** it verifies the complete unchanged raw name before entering the original opening balance
+- **AND** the original opening-field readiness, values, Save, accepted-state assertions and total case bound remain unchanged
+- **AND** absent readiness fails without a second tap, sleep, retry, timeout increase, programmatic input or claimed Add/Settings acceptance
+
+#### Scenario: Reject an existing keyboard without visible geometry
+
+- **WHEN** the shared keyboard helper runs after the original first-account name or opening-field tap
+- **THEN** its single original shellTimeout predicate wait requires keyboard existence and ShellFrameContainment.contains for the actual keyboard frame inside the current application window
+- **AND** an absent, zero-area, nonfinite or offscreen keyboard fails readiness; the existing shared frame comparison remains unchanged
+- **AND** failure reports the actual keyboard frame or absence and current window frame before stopping that input operation
+- **AND** every caller, original focus tap, typeText command, raw-value assertion, visible-keyboard Save requirement and case deadline remains unchanged, without a second tap, retry, extra wait, host setting or production change
+- **AND** a failed software-keyboard precondition supplies no Settings or privacy acceptance and does not establish why the keyboard is hidden
+
+#### Scenario: A completed sheet request is delivered once to its exact origin
+
+- **WHEN** the existing native dismissal callback publishes a valid request and its presenting control is mounted or reappears
+- **THEN** the original modifier observes the initial request and changes native accessibility focus only after an exact model claim succeeds
+- **AND** each presentation has a distinct transient delivery identity; claim matches that exact published request, destination, route and origin while the sheet is nil and its page is still selected
+- **AND** a successful claim clears the published request once; a nil acknowledgement, wrong control or stale identity does not clear actual focus or consume a newer request
+- **AND** real model selection or origin-path navigation invalidates the published request; unchanged or unrelated paths do not, and a new real presentation clears any earlier delivery
+- **AND** real presentation, modifier disappearance or owner navigation clears only an already focused local binding; unrelated controls do not write redundant false values
+- **AND** no sleep, yield, delay, retry, UIKit focus bridge, onAppear replay, substitute target, greater timeout or weaker native focus assertion is permitted
+- **AND** the original full Add and Settings command journeys, target identities,10-second focus waits, case bounds, exact financial/privacy/setup assertions and source/product/lifecycle guards remain required

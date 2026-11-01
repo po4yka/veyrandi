@@ -40,3 +40,58 @@
 
 - [x] 8.1 Obtain explicit approval of the baseline-bound one-physical-pixel discovery criterion and strictly validate the revised contract before applying its local helper change. Preserve the original G20 RED and unchanged shared/direct physical-edge gates.
 - [ ] 8.2 Apply the bounded local rule, verify observed positives and over-bound/invalid-scale/identity/baseline-drift/final-edge negatives, and complete all four original current-source native journeys with original warning, lifecycle and financial/privacy checks before acceptance.
+
+## 9. Far-mode planning within the original movement budget
+
+- [x] 9.1 Retain the official A22 two-journey RED and four numeric passes, bind the complete Work trace and actual tab-bar overlap, and strictly validate this planning contract before source changes.
+- [x] 9.2 Change only far-mode classification to command/viewport midpoint distance, preserve the original direction and overflow-plus4 near formula, add actual Swift boundary regressions and pass scoped checks.
+- [ ] 9.3 Qualify the complete original current-source Trip/Work journeys with unchanged16-movement, caption/pixel, financial/privacy, warning and lifecycle gates; retain any later independent failure without closing this gate from arithmetic evidence.
+
+## 10. Native replacement selection
+
+- [x] 10.1 Bind the original A22 Trip movie and final AX to the failed selection, verify Apple's native gesture guidance, and strictly validate the bounded gesture contract before source changes.
+- [x] 10.2 Replace only the shared helper's long press with one double tap and pass scoped checks without altering Select All, values, deadlines or later assertions.
+- [ ] 10.3 Run the complete original current-source Overview journeys; retain any missing native command as RED without an alternate menu or selection fallback.
+
+## 11. Observed native edit-menu paging
+
+- [x] 11.1 Bind the A23 original paged-menu AX and movie, review the existing Investment traversal, and strictly validate the bounded shared-menu contract before source changes.
+- [x] 11.2 Share only the existing strict native menu traversal, retain Investment's caller binding, add Overview's caller binding and pass scoped checks without changing values or later assertions.
+- [ ] 11.3 Complete current-source Overview and affected Investment native journeys with the unchanged original warning, lifecycle, financial and privacy gates.
+
+## 12. Existing padded Work caption accessibility grouping
+
+- [x] 12.1 Bind A23's complete visible caption and exact OCR bounds failure, review native combine semantics and strictly validate the unchanged measurement contract before source changes.
+- [x] 12.2 Apply only accessibility grouping to the existing padded caption and pass scoped checks without changing layout, action, label or test assertions.
+- [ ] 12.3 Observe the original exact StaticText type, padded target and complete current-source native journeys with original OCR, financial/privacy, warning and lifecycle gates.
+
+## 13. Native caret editing command opener
+
+- [x] 13.1 Bind both original A26 complete word-menu trees and Work's passed caption route, and strictly validate the unchanged mandatory Select All/financial contract before source changes.
+- [x] 13.2 Replace only Overview's word-selection double tap with one ordinary tap after its existing focus/keyboard readiness and pass scoped checks.
+- [ ] 13.3 Complete the original current-source native Overview journeys; absent caret commands still fail without another gesture, page, role or deadline fallback.
+
+
+## Native popup selection route
+
+- [x] Retain A26 clipping evidence, strictly validate the bounded popup contract, apply the shared helper change and pass its four actual Swift regressions and scoped static checks.
+- [ ] Pass the complete affected native journeys with original financial, privacy, warning, source/product and lifecycle checks; a geometry-only pass does not close this gate.
+
+
+## 14. Exact linked-record figures
+
+- [x] 14.1 Retain the original split-amount capture, validate the adaptive exact-value contract, apply the bounded row/picker correction and add the original-cell image regression without changing existing selection or financial assertions.
+- [ ] 14.2 Qualify ordinary/largest Trip, affected shared record rows, locale, hidden mode, extreme-value access and native switch speech/selection on the composed source; inspect original pixels and retain warnings and lifecycle results.
+
+## 15. Persistent filled-field purposes
+
+- [x] 15.1 Retain the original unlabeled filled Work capture, validate the stable-label contract, apply persistent labels to the original private and currency fields and extend post-relaunch readback with visible-label checks.
+- [ ] 15.2 Qualify complete Trip/Work input, rotation, privacy and relaunch journeys with readable labels and the original raw values, actions, time bounds, warning and lifecycle assertions.
+
+## 16. Picker-owned Trip record visibility
+
+- [x] 16.1 Retain the A33 row/glyph mismatch and original movie limitations; strictly validate this bounded contract before the contained-control and picker-reveal implementation.
+- [x] 16.2 Keep the native Toggle and original activation while exposing its own accessibility bounds; require unique picker ownership, full cell/control visibility, four bounded List pans and measured progress before selection and the original amount/audit gate. Pass scoped source and specification checks.
+- [ ] 16.3 Run the complete unchanged ordinary/largest Trip journey with all original financial, privacy, relaunch, amount pixels, four unhandled audits, warnings, source/product and lifecycle checks. Record the actual control type/frame and before/after reveal evidence; containment or static checks alone do not close this gate.
+
+- [ ] 16.4 Retain the A34 whole-cell ownership failure; validate the padded-control follow-up, group only the padded Toggle before alignment expansion and replace the two strict size comparisons with contained-frame inequality. Pass scoped checks, then prove the actual native Switch identity, complete label/value,44-point bounds, original selection and all original full-journey audits and financial facts.

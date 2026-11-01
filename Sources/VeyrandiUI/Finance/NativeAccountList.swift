@@ -112,8 +112,17 @@
                     }
                     .scrollIndicators(.hidden)
                 }
+                // A scroll view is its own accessibility container, so the row's combine would drop the amount.
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: amountLabel))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+        }
+
+        private var amountLabel: String {
+            let localizer = Localizer(locale: locale)
+            if hidden { return localizer("Amounts are hidden") }
+            return balance.map { localizer.money($0) } ?? localizer("Unavailable")
         }
 
         private var rowName: String {

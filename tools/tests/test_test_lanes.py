@@ -118,7 +118,7 @@ exit "${LANE_XCODE_STATUS:-0}"
         path.chmod(0o755)
 
     def run_lane(self, lane, device_type="iPad-Pro-13-inch-M5-12GB", available=True, summary=None, tests=None,
-                 environment=None):
+                 environment=None, filters=()):
         environment = dict(self.environment if environment is None else environment)
         environment["LANE_SUMMARY_JSON"] = json.dumps(normal_summary() if summary is None else summary)
         environment["LANE_TESTS_JSON"] = json.dumps(ipad_tree() if tests is None else tests)
@@ -127,7 +127,7 @@ exit "${LANE_XCODE_STATUS:-0}"
             "deviceTypeIdentifier": "com.apple.CoreSimulator.SimDeviceType." + device_type,
         }]}})
         return subprocess.run(
-            ["bash", str(self.root / "tools/test-ios.sh"), lane],
+            ["bash", str(self.root / "tools/test-ios.sh"), lane, *filters],
             env=environment, capture_output=True, text=True, check=False,
         )
 
@@ -284,6 +284,33 @@ exit "${LANE_XCODE_STATUS:-0}"
         self.assertEqual(result.returncode, 0, result.stderr)
         selections = [line for line in self.arguments.read_text().splitlines() if line.startswith("-only-testing:")]
         self.assertEqual(selections, ["-only-testing:VeyrandiUITests"])
+
+    def test_filters_replace_the_lane_selection(self):
+        result = self.run_lane("ui", "iPhone-17", filters=(
+            "VeyrandiUITests/NativeTransactionsTests", "VeyrandiUITests/ShellPrivacyTests/testHidden"))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        selections = [line for line in self.arguments.read_text().splitlines() if line.startswith("-only-testing:")]
+        self.assertEqual(selections, ["-only-testing:VeyrandiUITests/NativeTransactionsTests",
+                                      "-only-testing:VeyrandiUITests/ShellPrivacyTests/testHidden"])
+
+    def test_unit_filters_accept_swift_testing_names_in_nested_suites(self):
+        result = self.run_lane("unit", "iPhone-17", filters=(
+            "VeyrandiShellTests/ShellRootPanGeometryTests/startTargetAvoidsControls()",
+            "VeyrandiCoreTests/MoneyTests/Rounding/halfEven()"))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        selections = [line for line in self.arguments.read_text().splitlines() if line.startswith("-only-testing:")]
+        self.assertEqual(selections, [
+            "-only-testing:VeyrandiShellTests/ShellRootPanGeometryTests/startTargetAvoidsControls()",
+            "-only-testing:VeyrandiCoreTests/MoneyTests/Rounding/halfEven()"])
+
+    def test_filters_are_rejected_for_exact_inventory_lanes_and_bad_names(self):
+        for lane, filters in (("ipad", ("VeyrandiUITests/ShellIPadTests",)), ("all", ("VeyrandiUITests",)),
+                              ("ui", ("VeyrandiUITests/Bad Name",)), ("ui", ("-only-testing:X",)),
+                              ("unit", ("VeyrandiSnapshotTests/ThinkingOrbSnapshotTests",)),
+                              ("ui", ("VeyrandiShellTests/ShellRootPanGeometryTests",))):
+            result = self.run_lane(lane, "iPhone-17", filters=filters)
+            self.assertEqual(result.returncode, 2, (lane, filters, result.stderr))
+            self.assertFalse(self.arguments.exists(), (lane, filters))
 
     def test_all_lane_keeps_every_test_target(self):
         result = self.run_lane("all", "iPhone-17")
