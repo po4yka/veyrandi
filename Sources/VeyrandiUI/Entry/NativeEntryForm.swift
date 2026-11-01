@@ -7,39 +7,46 @@
     struct NativeEntryForm: View {
         let entry: NativeEntrySession
         @Environment(\.locale) private var locale
+        @Environment(\.verticalSizeClass) private var verticalSizeClass
         @Environment(ShellState.self) private var shell
         @Environment(\.amountsHidden) private var hidden
-        @Environment(\.nativePalette) private var palette
         @FocusState private var focusedField: String?
         @State private var typedFields: Set<String> = []
 
         var body: some View {
-            Form {
-                inputSection
-                NativeOverviewEntryContext(entry: entry)
-                templateSection
-                if entry.defaultsUnavailable {
-                    Section { Text.shell("Entry defaults could not be opened. Your entries remain available.") }
+            ScrollViewReader { proxy in
+                Form {
+                    inputSection
+                    NativeOverviewEntryContext(entry: entry)
+                    NativeEntryTemplateContext(entry: entry)
+                    if entry.defaultsUnavailable {
+                        Section { Text.shell("Entry defaults could not be opened. Your entries remain available.") }
+                    }
+                    reviewSection
+                    failureSection
                 }
-                reviewSection
-                failureSection
+                .accessibilityIdentifier("native.entry.form")
+                .safeAreaInset(edge: .bottom) {
+                    if !usesCompactInputActions { inputActions }
+                }
+                .onChange(of: !entry.busy && entry.failure != nil) { _, failed in
+                    if failed { proxy.scrollTo("native.entry.failure", anchor: .center) }
+                }
+                .onGeometryChange(for: CGRect.self) { geometry in
+                    let insets = geometry.safeAreaInsets, size = geometry.size
+                    return CGRect(
+                        x: insets.leading, y: insets.top, width: max(0, size.width - insets.leading - insets.trailing),
+                        height: max(0, size.height - insets.top - insets.bottom))
+                } action: { _ in
+                    if let focusedField { proxy.scrollTo(focusedField, anchor: .center) }
+                }
             }
-            .accessibilityIdentifier("native.entry.form")
-            .safeAreaInset(edge: .bottom) {
-                saveAction.padding().background(.background)
+            .toolbar {
+                if usesCompactInputActions {
+                    inputActions.toolbarContent
+                }
             }
             .navigationTitle(Text.shell(entry.draft?.original == nil ? "New record" : "Edit record"))
-            .toolbar {
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button {
-                        focusedField = nil
-                    } label: {
-                        Text.shell("Done")
-                    }
-                    .accessibilityIdentifier("native.entry.inputDone")
-                }
-            }
             .onAppear {
                 if entry.inputMode == .amountFirst, entry.draft?.amountText.isEmpty == true {
                     focusedField = "native.entry.amount"
@@ -48,32 +55,6 @@
             .onChange(of: focusedField) { _, _ in typedFields.removeAll() }
             .onChange(of: hidden) { _, _ in
                 focusedField = nil; typedFields.removeAll()
-            }
-        }
-
-        @ViewBuilder private var templateSection: some View {
-            if let principal = entry.draft?.template?.components.first(where: { $0.purpose != .fee }) {
-                Section {
-                    LabeledContent {
-                        Text(verbatim: principal.amount.currency.code)
-                    } label: {
-                        Text.shell("Original currency")
-                    }
-                    .accessibilityIdentifier("native.entry.originalCurrency")
-                    if !hidden {
-                        LabeledContent {
-                            Text(verbatim: Localizer(locale: locale).money(principal.amount)).monospacedDigit()
-                        } label: {
-                            Text.shell("Original amount")
-                        }
-                        .accessibilityIdentifier("native.entry.originalAmount")
-                    }
-                    if entry.draft?.source == nil {
-                        Text.shell("Choose an account and review the original currency before saving this record.")
-                            .font(.footnote).foregroundStyle(.secondary)
-                            .accessibilityIdentifier("native.entry.defaultNeedsChoice")
-                    }
-                }
             }
         }
 
@@ -98,7 +79,10 @@
                     Text.shell("The default account is unavailable. Choose an active account.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
-                if entry.draft?.kind != .transfer || entry.draft?.category != nil { categoryPicker }
+                if entry.draft?.kind != .transfer || entry.draft?.category != nil {
+                    NativeEntryCategoryPicker(entry: entry)
+                }
+                NativeEntryCatalogFields(entry: entry)
                 transferTerms
                 DatePicker(selection: dateBinding, displayedComponents: .date) { Text.shell("Date") }
                     .accessibilityIdentifier("native.entry.date")
@@ -109,9 +93,12 @@
                         Text.shell("Note")
                     }
                 } else {
-                    TextField(text: binding(\.note, fallback: ""), axis: .vertical) { Text.shell("Note") }
-                        .focused($focusedField, equals: "native.entry.note")
-                        .accessibilityIdentifier("native.entry.note")
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text.shell("Note").accessibilityHidden(true)
+                        TextField(text: binding(\.note, fallback: ""), axis: .vertical) { Text.shell("Note") }
+                            .focused($focusedField, equals: "native.entry.note")
+                            .accessibilityIdentifier("native.entry.note").id("native.entry.note")
+                    }
                 }
             }
             .disabled(entry.busy || entry.draft?.prepared != nil)
@@ -134,25 +121,13 @@
 
         @ViewBuilder private var failureSection: some View {
             if let failure = entry.failure {
-                Section { Text.shell(failureKey(failure)).foregroundStyle(.secondary) }
-                    .accessibilityIdentifier("native.entry.failure")
+                Section {
+                    Text.shell(failureKey(failure))
+                        .foregroundStyle(Color("ShellSecondaryLabel", bundle: VeyrandiTypography.localizationBundle))
+                        .accessibilityIdentifier("native.entry.failure")
+                }
+                .id("native.entry.failure")
             }
-        }
-
-        private var saveAction: some View {
-            Button {
-                let amounts = parsedAmounts
-                focusedField = nil
-                Task { await entry.save(amounts: amounts) }
-            } label: {
-                Text.shell(entry.draft?.prepared == nil ? "Save" : "Retry original save")
-                    .font(.headline.weight(.bold))
-                    .foregroundStyle(ShellTint.ink(for: palette))
-                    .frame(maxWidth: .infinity, minHeight: 44)
-            }
-            .buttonStyle(.borderedProminent)
-            .disabled(entry.busy || (entry.draft?.prepared == nil && parsedAmounts == nil))
-            .accessibilityIdentifier("native.entry.save")
         }
 
         @ViewBuilder private var transferTerms: some View {
@@ -164,8 +139,8 @@
                     TextField(text: projectedInput(\.rateText, identifier: "native.entry.rate")) {
                         Text.shell("Destination per source")
                     }
-                    .keyboardType(.decimalPad).accessibilityIdentifier("native.entry.rate")
-                    .focused($focusedField, equals: "native.entry.rate")
+                    .keyboardType(.numbersAndPunctuation).accessibilityIdentifier("native.entry.rate")
+                    .focused($focusedField, equals: "native.entry.rate").id("native.entry.rate")
                     Text.shell("The exact rate and both original amounts are retained with this transfer.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
@@ -176,6 +151,21 @@
     }
 
     extension NativeEntryForm {
+        private var usesCompactInputActions: Bool { verticalSizeClass == .compact && focusedField != nil }
+
+        private var inputActions: NativeEntryInputActions {
+            NativeEntryInputActions(
+                focused: focusedField != nil, retrying: entry.draft?.prepared != nil,
+                saveUnavailable: entry.busy || (entry.draft?.prepared == nil && parsedAmounts == nil),
+                done: { focusedField = nil }, save: save)
+        }
+
+        private func save() {
+            let amounts = parsedAmounts
+            focusedField = nil
+            Task { await entry.save(amounts: amounts) }
+        }
+
         @ViewBuilder private var kindPicker: some View {
             if hidden {
                 Menu {
@@ -262,7 +252,7 @@
         ) throws -> ExchangeRateBasis {
             let value = try NativeEntryRateInput.parse(draft.rateText, locale: inputLocale)
             let pair = CurrencyPair(source: source.currency, destination: destination.currency)
-            let captured = (draft.original ?? draft.template)?.content.conversionRates.first {
+            let captured = (draft.original ?? draft.repeatedEvent)?.content.conversionRates.first {
                 $0.pair == pair && $0.rate == value
             }
             if let captured { return captured }
@@ -295,29 +285,17 @@
                     entry.updateInput { $0.date = date }
                 })
         }
-        private var entryCategories: [VeyrandiCore.Category] {
-            let purpose: ComponentPurpose = entry.draft?.kind == .income ? .income : .expense
-            return entry.ledger.book?.catalog.categories.filter {
-                $0.metadata.state.isActive
-                    && $0.applicability.permits(
-                        purpose, direction: entry.draft?.kind == .income ? .incoming : .outgoing)
-            } ?? []
-        }
         private func accountPicker(
             _ title: LocalizedStringKey, selection: WritableKeyPath<NativeEntryDraft, ScopedReference<AccountUnit>?>,
             identifier: String
         ) -> some View {
-            Picker(selection: binding(selection, fallback: nil)) {
-                Text.shell("Choose account").tag(Optional<ScopedReference<AccountUnit>>.none)
-                ForEach(units, id: \.id) { unit in
-                    Text(verbatim: accountUnitLabel(unit))
-                        .tag(Optional(ScopedReference<AccountUnit>(spaceID: entry.ledger.spaceID, id: unit.id)))
-                }
-            } label: {
-                Text.shell(title)
-            }
+            NativeAccountUnitPicker(
+                title: title, placeholder: "Choose account", selection: binding(selection, fallback: nil),
+                units: units, unitLabel: accountUnitLabel
+            )
             .accessibilityIdentifier(identifier)
         }
+
         private func accountUnitLabel(_ unit: AccountUnit) -> String {
             guard let book = entry.ledger.book else { return Localizer(locale: locale)("Unavailable") }
             return
@@ -331,80 +309,28 @@
             LabeledContent {
                 HStack {
                     TextField(text: projectedInput(keyPath, identifier: identifier)) { Text.shell(title) }
-                        .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                        .keyboardType(.numbersAndPunctuation).multilineTextAlignment(.trailing)
                         .accessibilityIdentifier(identifier)
-                        .focused($focusedField, equals: identifier)
+                        .focused($focusedField, equals: identifier).id(identifier)
                     Text(
                         verbatim: unit(keyPath == \.receivedText ? entry.draft?.destination : entry.draft?.source)?
-                            .currency.code ?? ""
+                            .currency.code ?? (keyPath == \.amountText ? entry.draft?.amountCurrency?.code : nil) ?? ""
                     )
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.primary)
                 }
             } label: {
                 Text.shell(title)
             }
+            .labeledContentStyle(NativeEntryCompactLabeledContentStyle())
         }
         private func failureKey(_ failure: NativeEntrySession.Failure) -> LocalizedStringKey {
             switch failure {
             case .draftStorage: "Your draft could not be stored. Keep this form open and retry."
-            case .invalidInput: "Check the amount, accounts, date and conversion rate. Your entries remain available."
+            case .invalidInput: "Check the amounts, accounts and record details. Your entries remain available."
             case .unresolved: "The save outcome is unknown. Retry the original command or check its outcome."
             case .changedSource:
                 "The account or record changed, or the save failed. Review before changing this command."
             }
         }
-    }
-    extension NativeEntryForm {
-        private var unavailableCategory: ScopedReference<VeyrandiCore.Category>? {
-            guard let retained = entry.draft?.category,
-                !entryCategories.contains(where: { $0.id == retained.id })
-            else { return nil }
-            return retained
-        }
-        private var retainedArchivedCategory: VeyrandiCore.Category? {
-            guard let draft = entry.draft, let book = entry.ledger.book, let original = draft.original,
-                book.events.contains(original), let reference = draft.category,
-                reference.spaceID == book.spaceID,
-                let split = original.content.classifications.first, split.category == reference,
-                let component = original.components.first(where: { $0.id == split.component.id }),
-                let category = book.catalog.categories.first(where: { $0.id == reference.id }),
-                category.metadata.state == .archived,
-                category.applicability.permits(
-                    component.purpose,
-                    direction: draft.kind == .income ? .incoming : .outgoing)
-            else { return nil }
-            return category
-        }
-        private var categoryPicker: some View {
-            Group {
-                Picker(selection: binding(\.category, fallback: nil)) {
-                    Text.shell("No category").tag(Optional<ScopedReference<VeyrandiCore.Category>>.none)
-                    if let retained = unavailableCategory {
-                        if let archived = retainedArchivedCategory {
-                            Text.shell("Archived category · \(archived.name)")
-                                .tag(Optional(retained)).disabled(true)
-                        } else {
-                            Text.shell("Unavailable category").tag(Optional(retained)).disabled(true)
-                        }
-                    }
-                    ForEach(entryCategories, id: \.id) { category in
-                        Text(verbatim: category.name).tag(
-                            Optional(
-                                ScopedReference<VeyrandiCore.Category>(spaceID: entry.ledger.spaceID, id: category.id)))
-                    }
-                } label: {
-                    Text.shell("Category")
-                }
-                .accessibilityIdentifier("native.entry.category")
-                if retainedArchivedCategory != nil {
-                    Text.shell(
-                        "The original category is archived. Keep it for this record or choose an active category."
-                    )
-                    .font(.footnote).foregroundStyle(.secondary)
-                    .accessibilityIdentifier("native.entry.category.archived")
-                }
-            }
-        }
-
     }
 #endif

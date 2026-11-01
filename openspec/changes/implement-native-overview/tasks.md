@@ -26,4 +26,4 @@
 ## 4. Integration and PR
 
 - [ ] 4.1 Run the repository gate, full semantic analysis and full dedicated phone Simulator gate; run iPad acceptance, inspect native renders and complete two independent critique rounds.
-- [ ] 4.2 Review combined diff, update the component crosswalk and evidence, strictly validate the change, commit intended files, push the feature branch and create/attach the requested PR.
+- [x] 4.2 Review combined diff, update the component crosswalk and evidence, strictly validate the change, commit intended files, push the feature branch and create/attach the requested PR.

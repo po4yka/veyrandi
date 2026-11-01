@@ -158,11 +158,16 @@ final class ShellIPadTests: XCTestCase {
             let triggers = app.navigationBars.buttons.matching(NSPredicate(format: "label ==[c] %@", searchLabel))
             XCTAssertEqual(triggers.count, 1, "Transactions must have one native toolbar Search trigger.")
             app.shellElement("shell.toolbar.search").tap()
-            XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: shellTimeout))
+            let field = app.searchFields.firstMatch
+            XCTAssertTrue(field.waitForExistence(timeout: shellTimeout))
             XCTAssertTrue(app.shellElement("shell.space.menu").waitForNonExistence(timeout: shellTimeout))
             XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout), "Search must be active.")
-            let result = app.staticTexts[addLabel == "Add" ? "No matching records" : "Подходящих операций нет"]
-            XCTAssertTrue(result.waitForExistence(timeout: shellTimeout))
+            let originalQuery = field.value as? String
+            let emptyTitle = addLabel == "Add" ? "No matching records" : "Подходящих операций нет"
+            let result = app.staticTexts[emptyTitle]
+            XCTAssertTrue(field.exists, "Native Search must retain its original field before Close.")
+            XCTAssertEqual(field.value as? String, originalQuery)
+            XCTAssertTrue(shellTabButton(root, in: app).isSelected)
             let closeLabel = addLabel == "Add" ? "close" : "Закрыть"
             let closeButtons = app.navigationBars.buttons.matching(NSPredicate(format: "label ==[c] %@", closeLabel))
             let cancel = closeButtons.firstMatch
@@ -175,6 +180,10 @@ final class ShellIPadTests: XCTestCase {
             XCTAssertTrue(cancel.isHittable)
             cancel.tap()
             XCTAssertTrue(app.shellElement(root.acceptedContentIdentifier).waitForExistence(timeout: shellTimeout))
+            guard positionNativeRootControl(result, root: root, in: app, towardEndWhenAbsent: true) else { return }
+            XCTAssertTrue(result.waitForExistence(timeout: shellTimeout))
+            XCTAssertEqual(result.label, emptyTitle)
+            captureNativeHeader(result, root: root, in: app, name: "Original empty Transactions after native Close")
             _ = assertNativeSpaceHeader(root, russian: addLabel != "Add", in: app)
         }
     }

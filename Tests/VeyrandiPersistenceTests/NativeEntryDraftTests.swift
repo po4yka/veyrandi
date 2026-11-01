@@ -112,6 +112,6 @@ extension NativeEntryDraftTests {
         #expect(try await reopened.read(spaceID: fixture.space) == [draft])
         #expect(draft.original == nil)
         #expect(draft.prepared == nil)
-        #expect(draft.template == book.events.first)
+        #expect(draft.repeatedEvent == book.events.first)
     }
 }

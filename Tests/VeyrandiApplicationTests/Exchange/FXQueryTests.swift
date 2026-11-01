@@ -41,11 +41,8 @@ extension FXQueryTests {
     }
 
     @Test func currencySetsOf200AreAcceptedAndOf201AreRejected() throws {
-        let letters = Array("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
-        let valid = letters.flatMap { first in
-            letters.flatMap { second in letters.map { String([first, second, $0]) } }
-        }.filter { (try? Currency(code: $0)) != nil }
-        #expect(valid.count > 200)
+        let valid = Currency.supportedCodes
+        try #require(valid.count >= 201)
         #expect(throws: Never.self) { try FXQuery(source: .nbg, currencies: Set(valid.prefix(200))) }
         #expect(throws: FXError.invalidRequest) { try FXQuery(source: .nbg, currencies: Set(valid.prefix(201))) }
     }

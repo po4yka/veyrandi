@@ -3,9 +3,10 @@ import VeyrandiUI
 
 struct NativeRetainedNameInputTests {
     @Test(
-        "Original owner names stay hidden on focus, and replacement visibility is bound to exact active input",
+        "Hidden owner names retain raw input on empty display updates and permit deliberate replacement",
         arguments: [
             "Budget EUR900 more", "Envelope EUR900 less", "Goal EUR900 income", "Debt EUR900 owed",
+            "Salary500more",
         ])
     func retainedOwnerName(_ original: String) {
         var projection = NativeRetainedNameInput()
@@ -13,6 +14,11 @@ struct NativeRetainedNameInputTests {
         #expect(projection.text(raw, hidden: true, focused: false).isEmpty)
         #expect(projection.text(raw, hidden: true, focused: true).isEmpty)
         #expect(raw == original)
+        let initialEmpty = projection.replace("", hidden: true, focused: true)
+        #expect(initialEmpty == nil)
+        if let initialEmpty { raw = initialEmpty }
+        #expect(raw == original)
+        #expect(projection.replace("", hidden: true, focused: false) == nil)
         #expect(projection.text(raw, hidden: false, focused: false) == original)
         #expect(projection.replace("Accidental inactive update", hidden: true, focused: false) == nil)
         if let value = projection.replace("Deliberate EUR20 replacement", hidden: true, focused: true) { raw = value }
@@ -23,6 +29,12 @@ struct NativeRetainedNameInputTests {
         projection.reset()
         #expect(projection.text(raw, hidden: true, focused: true).isEmpty)
         #expect(raw == "Deliberate EUR20 replacement")
+        #expect(projection.replace("", hidden: true, focused: true) == nil)
+        #expect(projection.replace(raw, hidden: true, focused: true) == raw)
+        let deliberateDeletion = projection.replace("", hidden: true, focused: true)
+        #expect(deliberateDeletion?.isEmpty == true)
+        if let deliberateDeletion { raw = deliberateDeletion }
+        #expect(raw.isEmpty)
     }
 
     @Test("Typing while visible cannot authorize disclosure after hiding")
@@ -32,5 +44,6 @@ struct NativeRetainedNameInputTests {
         #expect(raw == "Visible EUR300 edit")
         #expect(projection.text(raw, hidden: false, focused: true) == raw)
         #expect(projection.text(raw, hidden: true, focused: true).isEmpty)
+        #expect(projection.replace("", hidden: false, focused: false)?.isEmpty == true)
     }
 }

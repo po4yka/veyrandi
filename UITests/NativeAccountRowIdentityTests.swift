@@ -77,9 +77,11 @@ final class NativeAccountRowIdentityTests: XCTestCase {
         let field = app.textFields["native.setup.account"]
         XCTAssertTrue(field.waitForExistence(timeout: shellTimeout)); field.tap(); field.typeText(name)
         let opening = app.textFields["native.setup.opening"]
-        opening.tap(); opening.typeText(amount)
+        opening.tap()
+        guard waitForNativeKeyboard(in: app) else { return }
+        opening.typeText(amount)
         let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app)
+        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready); guard ready else { return }; save.tap()
         let dismissed = await waitForNativeAction(app.buttons["shell.toolbar.avatar"], in: app)
         XCTAssertTrue(dismissed)

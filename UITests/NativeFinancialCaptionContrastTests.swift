@@ -93,10 +93,12 @@ final class NativeFinancialCaptionContrastTests: XCTestCase {
 
     private func show(_ element: XCUIElement, in app: XCUIApplication) {
         let window = app.windows.firstMatch.frame
-        let navigation = app.navigationBars.firstMatch, tabs = app.tabBars.firstMatch
-        XCTAssertTrue(navigation.exists && tabs.exists)
+        let navigation = app.visibleNavigationBarBottom(), tabs = app.tabBars.firstMatch
+        XCTAssertTrue(
+            app.navigationBars.firstMatch.exists && navigation != nil && tabs.exists,
+            "A visible navigation bar must bound the caption: \(app.navigationBarFacts)")
         // Measure clear of the native glass transition, not only inside the window.
-        let top = max(window.minY + 100, navigation.frame.maxY + 44)
+        let top = max(window.minY + 100, (navigation ?? window.maxY) + 44)
         let bottom = min(window.maxY - 100, tabs.frame.minY - 44)
         let visible = CGRect(x: window.minX, y: top, width: window.width, height: max(0, bottom - top))
         for _ in 0..<16 {
@@ -117,9 +119,11 @@ final class NativeFinancialCaptionContrastTests: XCTestCase {
         let account = app.textFields["native.setup.account"]
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
         account.tap(); account.typeText("Contrast source")
-        app.textFields["native.setup.opening"].tap(); app.textFields["native.setup.opening"].typeText("500")
+        app.textFields["native.setup.opening"].tap()
+        guard waitForNativeKeyboard(in: app) else { return }
+        app.textFields["native.setup.opening"].typeText("500")
         let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app)
+        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready); save.tap()
         XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
     }

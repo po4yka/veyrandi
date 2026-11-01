@@ -33,7 +33,8 @@ extension LedgerRestoreMapper {
     func content(_ value: LedgerEventContent) throws -> LedgerEventContent {
         try .init(
             components: value.components.map(component), movements: value.movements.map(movement),
-            classifications: value.classifications.map(classification), annotations: annotations(value.annotations))
+            classifications: value.classifications.map(classification), tagLinks: value.tagLinks.map(tagLink),
+            annotations: annotations(value.annotations))
     }
     private func component(_ value: EventComponent) throws -> EventComponent {
         try .init(

@@ -88,8 +88,10 @@ final class NativePlanningPrivacyTests: XCTestCase {
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout)); account.tap()
         account.typeText("Private planning")
         let opening = app.textFields["native.setup.opening"]
-        opening.tap(); opening.typeText("500")
-        let ready = await waitForNativeAction(app.buttons["native.setup.save"], in: app)
+        opening.tap()
+        guard waitForNativeKeyboard(in: app) else { return }
+        opening.typeText("500")
+        let ready = await waitForNativeAction(app.buttons["native.setup.save"], in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready); guard ready else { return }; app.buttons["native.setup.save"].tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
     }

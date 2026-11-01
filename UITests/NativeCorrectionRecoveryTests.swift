@@ -61,7 +61,13 @@ final class NativeCorrectionRecoveryTests: XCTestCase {
         app.buttons["native.transaction.metadata"].tap()
         let note = app.textFields["native.recordMetadata.note"]
         XCTAssertTrue(note.waitForExistence(timeout: shellTimeout)); note.tap(); note.typeText("Discarded correction")
-        app.buttons["native.recordMetadata.inputDone"].tap()
+        guard await completeSyntheticNativeInput(in: app, identifier: "native.recordMetadata.inputDone") else {
+            return
+        }
+        XCTAssertEqual(note.value as? String, "Discarded correction")
+        XCTAssertTrue(note.exists); XCTAssertTrue(app.buttons["native.recordMetadata.review"].exists)
+        XCTAssertFalse(app.shellElement("native.recordMetadata.reviewed").exists)
+        XCTAssertFalse(app.shellElement("native.recordMetadata.saved").exists)
         app.buttons["native.recordMetadata.review"].tap()
         XCTAssertTrue(app.shellElement("native.recordMetadata.reviewed").waitForExistence(timeout: shellTimeout))
         app.buttons["native.recordMetadata.save"].tap()
@@ -83,8 +89,10 @@ final class NativeCorrectionRecoveryTests: XCTestCase {
         let name = app.textFields["native.setup.account"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout)); name.tap(); name.typeText("Intent cash")
         let opening = app.textFields["native.setup.opening"]
-        opening.tap(); opening.typeText("500")
-        let ready = await waitForNativeAction(app.buttons["native.setup.save"], in: app)
+        opening.tap()
+        guard waitForNativeKeyboard(in: app) else { return }
+        opening.typeText("500")
+        let ready = await waitForNativeAction(app.buttons["native.setup.save"], in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready); guard ready else { return }; app.buttons["native.setup.save"].tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
     }

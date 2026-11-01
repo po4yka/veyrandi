@@ -79,7 +79,9 @@
         }
 
         private var plot: some View {
-            Chart {
+            let accessibility = NativeOverviewChartAccessibility(
+                days: snapshot.days, currency: snapshot.query.reportingCurrency, locale: locale, hidden: hidden)
+            return Chart {
                 ForEach(snapshot.days, id: \.date) { day in
                     if let date = NativeFinancialDay.display(day.date) {
                         column(day, date: date)
@@ -136,7 +138,11 @@
             .chartYAxis(hidden || textSize.isAccessibilitySize ? .hidden : .automatic)
             .frame(height: hidden && textSize.isAccessibilitySize ? 112 : min(plotHeight, 320))
             .padding(.top, annotationInset)
-            .accessibilityLabel(Text.shell("Daily expense"))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: accessibility.title))
+            .accessibilityValue(Text(verbatim: accessibility.summary))
+            .accessibilityAddTraits(.isImage)
+            .accessibilityChartDescriptor(accessibility)
             .accessibilityIdentifier("native.overview.dailyChart")
             .accessibilityHidden(hidden)
         }

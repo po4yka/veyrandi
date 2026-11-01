@@ -136,13 +136,12 @@
                 .safeAreaInset(edge: .bottom) {
                     if !usesCompactInputActions { footer }
                 }
-                .onGeometryChange(for: CGRect.self) { geometry in
-                    let insets = geometry.safeAreaInsets, size = geometry.size
-                    return CGRect(
-                        x: insets.leading, y: insets.top, width: max(0, size.width - insets.leading - insets.trailing),
-                        height: max(0, size.height - insets.top - insets.bottom))
-                } action: { _ in
-                    if let focused { proxy.scrollTo(focused, anchor: .center) }
+                .onScrollGeometryChange(for: CGRect?.self) { geometry in
+                    NativeBudgetInputViewport.frame(
+                        containerSize: geometry.containerSize, contentInsets: geometry.contentInsets)
+                } action: { _, viewport in
+                    guard viewport != nil, let focused else { return }
+                    proxy.scrollTo(focused, anchor: .center)
                 }
             }
         }
@@ -165,9 +164,9 @@
                     }
                 }
                 .accessibilityIdentifier("native.budget.interval")
-                DatePicker(selection: date(\.anchor), displayedComponents: .date) { Text.shell("Anchor date") }
+                NativeBudgetDatePicker(title: "Anchor date", selection: date(\.anchor), day: input.anchor)
                     .accessibilityIdentifier("native.budget.anchor")
-                DatePicker(selection: date(\.horizonEnd), displayedComponents: .date) { Text.shell("Horizon end") }
+                NativeBudgetDatePicker(title: "Horizon end", selection: date(\.horizonEnd), day: input.horizonEnd)
                     .accessibilityIdentifier("native.budget.horizon")
                 Text.shell("Complete cycles may end after the selected horizon.")
                     .font(.footnote).foregroundStyle(.secondary)

@@ -166,7 +166,7 @@
                     presentation: presentation)
             }
             if covered {
-                if lockSession?.preference == .immediate { sourceWindow?.endEditing(true) }
+                sourceWindow?.endEditing(true)
                 cancelRemoval()
                 updateGeometry()
                 hideOtherWindowsFromAccessibility()

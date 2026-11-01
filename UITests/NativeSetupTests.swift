@@ -17,17 +17,26 @@ final class NativeSetupTests: XCTestCase {
         let storeID = UUID().uuidString
         let app = launchShell(ShellLaunch.english + ["-native-test-store", storeID])
         XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap()
-        app.shellElement("native.setup.continue").tap()
+        let currency = app.buttons["EUR"].firstMatch
+        guard await prepareNativeSetupControl(currency, before: "native.setup.continue", in: app) else { return }
+        currency.tap()
+        let next = app.buttons["native.setup.continue"]
+        let nextReady = await waitForNativeAction(next, in: app)
+        XCTAssertTrue(nextReady)
+        guard nextReady else { return }
+        next.tap()
         let account = app.textFields["native.setup.account"]
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
         account.tap()
         account.typeText("Synthetic reserve")
         let opening = app.textFields["native.setup.opening"]
+        guard await prepareNativeSetupControl(opening, before: "native.setup.save", in: app) else { return }
         opening.tap()
+        guard waitForNativeKeyboard(in: app) else { return }
         opening.typeText("1000.00")
+        XCTAssertEqual(opening.value as? String, "1000.00")
         let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app)
+        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready)
         save.tap()
         XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
@@ -88,9 +97,10 @@ final class NativeAdditionalAccountTests: XCTestCase {
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
         account.tap(); account.typeText(name)
         app.textFields["native.setup.opening"].tap()
+        guard waitForNativeKeyboard(in: app) else { return }
         app.textFields["native.setup.opening"].typeText(opening)
         let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app)
+        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready)
         save.tap()
         XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))

@@ -96,12 +96,13 @@
                 set: {
                     text.wrappedValue = $0; typed = id
                 })
-            return VStack(alignment: .leading, spacing: 8) {
+            return NativeInvestmentFieldLayout {
                 Text.shell(title).fixedSize(horizontal: false, vertical: true)
                 TextField(text: binding) { Text.shell(hidden ? "Amounts are hidden" : "Value") }
-                    .keyboardType(.decimalPad).focused($focused, equals: id).accessibilityIdentifier(id)
+                    .keyboardType(.numbersAndPunctuation).autocorrectionDisabled().focused($focused, equals: id)
+                    .accessibilityIdentifier(id)
                     .accessibilityLabel(Text.shell(title))
-            }
+            }.id(id)
         }
         var parsed: NativeInvestmentOpening? {
             guard

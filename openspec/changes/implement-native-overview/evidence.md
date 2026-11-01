@@ -1198,3 +1198,143 @@ remaining issue in this bounded calculation. Logs and the exact source diff are
 in `.local-output/overview/validation-17-native.fLEYGx/`, named
 `liability-red.log`, `liability-green-1.log` and `liability-applied.diff`.
 The full repository gate started next and remains a separate acceptance result.
+
+
+### Native17 repository and complete semantic GREEN
+
+`./tools/check.sh` completed with exit 0 at 2026-10-16 18:34:45 UTC under
+the held machine-wide gate. It passed all 112 spec items, 2959 tooling tests
+in 185 workers (zero failed workers/import errors), generated-project checks,
+format/lint/privacy/color/security checks and 2754 Swift Testing methods across
+eight actual bundles. Production line coverage is 94.06% (39127/41600), above
+the unchanged 94.02% floor. Normal compiled discovery contains Overview and
+Integration tests; the optional real-model qualification is absent. The check
+started on 627d0ea4 with the exact production/test diff subsequently committed
+as 5aea9e77; no production/test source changed during the gate.
+
+`./tools/analyze.sh` then completed with exit 0 at 19:24:54 UTC on 5aea9e77.
+This was the full inventory, not a changed-file selection: fresh unsigned
+iOS build-for-testing compiler evidence covers all 1446 first-party Swift
+files; semantic analysis uses the real SDK for 1435 iOS and 11 host files.
+All eight analysis groups report zero violations. The final line confirms
+`Unsigned test build and Swift semantic analysis passed.` Logs are
+`validation-17-native.fLEYGx/check-1.log`, `analysis-1.log` and
+`.local-output/static-analysis.kBjUm5/`. Full installed-app phone/iPad
+acceptance is separate and was still running when this result was recorded.
+
+
+### Native17 first full phone attempt: one unsupported fixture assumption
+
+On 5aea9e77, the full phone action reached 2746 SDK-reported cases: 2744 passed,
+one actual test failed and one test was canceled; zero skips/expected failures.
+The actual failure is
+`NativeAppearanceTests/testSystemDriverRestoresAutomaticScheduleAfterDeviceRotation`:
+line 16 requires an Automatic switch on the observed iOS 26.5 Developer page,
+which only exposes Dark Appearance. The other three appearance methods passed.
+The parent stopped only the verified owned xcodebuild after this known defect;
+Xcode collected diagnostics and finalized the result at 20:02:32 UTC. The
+canceled backup case is not a behavioral failure or a passing case. No full
+phone, end-to-end or snapshot acceptance is credited from this attempt.
+Bundle: `.local-output/tests-all-20261016T192456Z-37007.xcresult`.
+
+The fixture now checks all state exposed by the actual native route. It retains
+the entire Automatic schedule cycle on a route with that real control. On the
+Developer route it requires the real named switch and verifies Light 0, Dark 1,
+captured Dark, requested rotation, Light 0 and restored Dark 1, with no invented
+schedule. A fresh read-only driver opens the route after the restoring helper
+terminates Settings, before exact restoration readback. The outer original state
+and portrait cleanup remain. No skip, longer wait, relaxed assertion, SDK
+appearance write or product-mode override was added. The shared driver and
+production app are unchanged. The revised specification passed strict validation
+before the test change. Same full phone action retry is required for GREEN.
+
+## Native17 complete phone result and external integration
+
+On 2026-10-16 the genuine machine gate admitted Native17 at 18:18:49 UTC. The full source check passed: 2,959 tooling tests, 2,754 Swift Testing methods, and 94.06 percent production line coverage (39,127/41,600), above the unchanged 94.02 floor. Full fresh compiler and semantic analysis passed for all 1,446 files (1,435 iOS and 11 host), with zero violations. These checks cover the production composition committed as 5aea9e77; the corrected appearance fixture is separate.
+
+The second `VEYRANDI_SIMULATOR_ID=2A44BB0B-3B25-4BE9-B4EE-4320EFAAE4E7 VEYRANDI_DERIVED_DATA=$PWD/.local-output/overview/AcceptanceDerivedData ./tools/test-ios.sh all` ran on 60315fb0 from 20:03:36 to 23:25:44 UTC. Actual SDK summary: 2,934 methods, 2,907 passed, 27 failed, zero skips and expected failures. All 15 NativeOverview/NativeOverviewRecovery methods and all four NativeAppearance methods passed; both original financial-caption contrast methods passed. The full action is RED. This does not replace its 27 failure outcomes with the passing subset.
+
+The exact bundle is `.local-output/tests-all-20261016T200338Z-48963.xcresult`. Summary, full SDK tree and all 27 failed-method exports are retained under `.local-output/overview/validation-17-native.fLEYGx/phone-2-*`.
+
+Confirmed follow-up boundaries:
+
+- The default zero Daily average is a bare money accessibility element. Actual issue screenshot DC21C109 and full screenshot 8AFEF709 identify that value. Group only its existing localized role and unchanged value; keep selected-day identity.
+- Accounts are lazy below the chart and tiles. NativeLock, ShellOrientation and the two ShellToolbar accepted-content assertions must reveal the actual row before preserving their original exact privacy, identity and amount checks.
+- Overview More intentionally has two working commands. The fixture must require privacy first and customization second, with one privacy command on other roots.
+- Both notification exports show the visible named Settings form at (0,62,402,812), while the collection-container hittability lookup returns no viewport. Use the named form geometry; preserve target hittability, complete frame, original tap point, limits and exact system results.
+- Three entry fixtures stop before Save at a keyboard-readiness failure: the enabled/hittable button ends at y584 and the keyboard begins at y583. The Transactions correction retains focused 20.00 and never reaches Saved. Use the existing native Done workflow, require keyboard absence, and retain readiness plus one Save. This fixture correction does not prove that the underlying keyboard overlap is repaired.
+- Backup's late native snapshot still contains foreground File View after Original is tapped. Its restore field is covered, not offscreen. The speculative viewport candidate was rejected; importer selection remains unresolved.
+- Opening exports retain correct review facts but do not prove whether Save ran. Keep the production footer candidate unapplied until an exact native diagnostic distinguishes offscreen known failure from a missed command.
+
+Main's audit commit 8af94995 already records Budget contrast and space-menu activation as unresolved. The other rotation, Settings/Data, chooser and sheet-audit failures remain explicit current limits; they are not all claimed to be pre-existing. No audit issue was filtered, threshold reduced or failed method skipped. A blind third complete phone action is not useful while these unchanged red boundaries remain.
+
+Metadata-only GitHub inspection found PR12 already merged externally at 18:51:34 UTC as c36c8ee0, with feature head 5aea9e77. This session did not merge it. The later 60315fb0 appearance correction and reviewed acceptance fixes continue on `fix/overview-native-acceptance`, preserving current Main. Hosted CI is excluded by the owner's instruction.
+
+## Native18 opening-feedback behavioral red
+
+A separate genuine gated run on the same dedicated phone observed the original retained-opening method after one ready Save. Before any scrolling, the exact failure was not visible. Bounded traversal of the original Form then exposed the real Changes were not saved message and Review again action; that known-failure assertion passed. The sole SDK failure was the requirement that the outcome was initially visible. Xcode exited 65 at 23:34:59 UTC; one method failed, no skip or expected failure. This proves offscreen known failure rather than a missing command.
+
+Artifacts: `.local-output/overview/validation-18-native.fVpTWS/opening-diagnostic.xcresult`, exact SDK summary/tree and exported attachments. Parent inspected actual before B0968469 and after 90D2A952 PNGs. The after AX F6AF11BA places error at y596, recovery at y648 and Save at y766. Only after this red and prior strict spec validation is the same message/recovery moved next to the pinned action. The final regression retains immediate visibility plus original/corrected exact values and durable one-review recovery; an added AX5 case checks actual full action frames. GREEN remains pending.
+
+
+The first Native18 three-method opening run on 00e3f9e3 passed the original happy correction (158.107s) and the retained-failure/relaunch method (188.061s). Immediate normal-size feedback, exact amounts and durable recovery are GREEN. The new AX5 case failed before opening the editor: its Capital tab was selected, the large cash row occupied y314–583, balance date ended at700, and Personal debts extended below845. The lazy holding row was not yet created. Final AX38D7E86D confirms the viewport. Add the existing bounded native reach before the unchanged holding wait/count/tap; do not change footer, text size, financial values or visibility oracles. The same three methods must run again after that actual fixture fix; AX5 feedback remains unqualified until it reaches the editor.
+
+
+The paired `images/opening-failure-before.png` and `images/opening-failure-after.png` retain the actual normal-size native capture before the fix and the immediate known-failure capture from the passing retained-review method on00e3f9e3. The after capture shows the unchanged failure and Review again directly above Save. These are synthetic data and observed normal-size evidence; they do not claim AX5 qualification.
+
+
+The second opening run on41bb82bb again passed both original normal-size methods. AX5 now reached the editor, but its quantity tap synthesized at(201,838.5) activated the pinned Review instead of the field. The final AX contains a prepared retained review and no quantity field; no scripted Review had run. The sole failure is the unchanged keyboard-presence assertion. Preserve that red and the incomplete recording attachment as incomplete evidence. Replace only the field preparation with at most four measured Form drags that require the complete TextField below the actual navigation bar and above the pinned Review before one standard field tap. Keep keyboard, Select All, exact12/0.0001 inputs and immediate-result geometry assertions unchanged. Production fields are already vertical and are not changed.
+
+
+The next AX5 run on3d76d981 reached the correctly focused quantity field and passed keyboard presence. Its native edit menu displayed Select plus a real Forward button; Select All was on the next menu page. Parent inspected actual94-second pixels and final A9C5B9F0 AX: value10, focused field(32,245.7,338,65), Forward(205,329.7,76.3,76.3). Both original normal methods again passed. The fixture now taps that real Forward once only when Select is visible and Select All is absent, then preserves the original Select All wait/tap and exact inputs. No keyboard shortcut, deletion shortcut, command retry, text-size change or production edit applies. The recorded native runtime frame warning remains a separate unresolved warning.
+
+
+Native18 ended RED at 2026-10-17 00:17:34 UTC. Both normal opening methods passed again. The AX5 Forward tap succeeded, but the expanded native menu exposes Select All as a Button, not a MenuItem. Final AX DC7EB808 and independently viewed actual98-second pixels show the complete Select and Select All buttons; the field remains focused with10. The fixture now selects that observed Button only after the real Forward expansion. The ordinary MenuItem route, one native selection, exact inputs and all outcome assertions remain. This is a selector correction based on the actual artifact, with GREEN still required.
+
+
+## Native19 current source and opening acceptance
+
+The genuine gate admitted 1c9b49b3 at 00:24:50 UTC. All three installed opening methods passed: immediate AX5 failure visibility (135.425 s), exact happy correction/relaunch (158.880 s), and retained original/corrected recovery (209.023 s). No failures, skips or expected failures. Parent and independent reviewer inspected AB3AFE85 PNG and 3067D5F1 hierarchy: failure at y398–523.3, recovery at 535.3–610.6, Save at 622.7–824, all below navigation in the 402x874 window. Original full-frame, action-size, hittability, exact-cost and persistence assertions passed. Three runtime frame warnings remain separate.
+
+`./tools/check.sh` passed 2,959 tooling tests in 185 workers and 2,754 Swift methods in 8 bundles. Production coverage was 94.06 percent (39127/41600), above the unchanged 94.02 floor. `./tools/analyze.sh --changed-since 5aea9e77` passed fresh compiler evidence for all 1,446 files and 13 changed iOS semantic inputs with zero violations. Native17 remains the full 1,446-file semantic baseline. Required `./tools/build.sh` passed. Artifacts: `.local-output/overview/overview-ipad-followup.LyvZeB/`.
+
+The subsequent two-method iPad AX5 action was RED at 00:54:44 UTC: 0 passed / 2 failed, no skips. Actual before PNGs 5147159F (RU) and 8496E772 (EN Flow) show a floating sidebar and dimmed Overview. The first content tap dismissed that overlay; final AX retains collapsed banner/selected Over time. Two independent inspections confirmed this fixture precondition. Explicit sidebar dismissal and disappearance precede the unchanged single content action, including after relaunch. Demo exit, hidden amounts, full frames, selected mode and durable relaunch oracles remain. Native20 supplies the later GREEN.
+
+The unedited Native19 AX5 failure PNG is retained as `images/opening-failure-after-ax5.png`. Parent and independent UI reviewer inspected it. It qualifies the installed iPhone AX5 recovery boundary; it does not claim spoken VoiceOver or iPad recovery acceptance.
+
+## Native20 composed acceptance and one remaining iPad fixture precondition
+
+On f3d97c8a, the two exact iPad Overview AX5 methods passed with zero skips or expected failures. Parent and independent reviewer inspected the expanded Russian demo exit and hidden hero; the complete exit is visible and shown sums are masked. Flow selection and persistence passed the original native assertions; no separate post-Flow iPad render is credited.
+
+Current `./tools/check.sh` passed 2,959 tooling tests and 2,754 Swift methods with 94.06 percent production coverage, unchanged 94.02 floor. `./tools/analyze.sh --changed-since 1c9b49b3` passed fresh compiler evidence for all 1,446 files and the one new changed-file semantic check. The earlier Native19 13-file analysis and unsigned app build cover the unchanged production composition.
+
+The exact 19-method affected-phone action finished at 01:35:15 UTC: 18 passed, one failed, zero skips/expected failures. Both contrast methods, hidden populated accounts/transactions, three Overview methods, all four entry/correction methods, four accessibility audits, both privacy menus and both localized accepted-root checks passed. The only failure is the unchanged supported-pose capture oracle: after Landscape Left is set, the actual screen remains .up, 402x874 points. Its cause is unproved; no Simulator or plist cause is asserted. Six runtime warnings remain separate.
+
+Fresh separate EN and RU iPhone17Pro/iOS26.5 devices passed their original notification first-grant methods at 01:41:25 and 01:47:07 UTC. Each exact SDK summary/tree contains one pass, zero failures/skips/expected failures/runtime warnings. Actual Allow, authorized state, pending readback, explicit Recheck, relaunch and disable completed. Independent review inspected original prompt and healthy pending PNGs (EN 64F30E6C/AE0DCFED and RU AF765F58/8A51C340). Pending 8:00 PM / 20:00 and UTC are visible. System alerts are English; this is not Russian system-language, notification delivery or spoken VoiceOver evidence.
+
+The complete standard `./tools/test-ios.sh ipad` action finalized at 02:14:22 UTC: 10 methods, 8 passed, 2 failed, zero skips/expected failures. All seven Add-ink, empty-state and adaptive-root methods passed, including real iPad rotation and largest Russian chrome/sheets; the English raster chooser also passed. The two failures are the Orientation account traversal and Russian Manual OCR reading an extra bullet. Ten existing view-update runtime warnings remain recorded. The full action remains RED.
+
+Parent and independent reviewer inspected actual Orientation failure CB55ACFD PNG and C167A60C hierarchy: the floating native sidebar is open, the root is dimmed, and all 16 coarse scroll attempts leave the lazy account absent. Move the already-qualified exact sidebar precondition to shared XCTestCase support and call it before Orientation's account reveal. Preserve the original pose metadata, window, account count/name and cleanup assertions. No global scroll/timing, OCR filtering or production change is added. Three affected installed iPad methods and current source/compiler checks must pass before this correction earns acceptance. Artifacts are `.local-output/overview/validation-20-native.wkCUyP/`.
+
+
+## Native21 final fixture GREEN and Native22 compiler result
+
+Native21 admitted a84f7d5543b86f00ad5404116f803489dccddbd3 at 02:19:42 UTC. The exact three-method installed iPad action passed at 02:22:36: Russian AX5 demo/hidden values, AX5 mode/persistence, and Orientation's four supported device poses with full account identity/count and canonical portrait cleanup. SDK summary/tree: 3 passed, 0 failed/skipped/expected failures. Three existing view-update warnings remain separate. Parent inspected actual landscape-before-cleanup 92C6ED40 and portrait/account ACA7995F PNGs. Artifacts: `.local-output/overview/native21-overview-ipad.psfu65/`.
+
+The later `./tools/check.sh` is RED. All 2,959 tooling tests, skill integrity for all 44 skills, formatting and seven Swift bundles passed. The Card bundle's two render methods reported 11 issues: Vision threw `.e5rtError("e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed", 13)`. This is an actual SDK execution error, not a mismatched amount or accepted image comparison. Its cause is not established; no source workaround, disabled assertion or OCR character filter was added. The last complete successful source/coverage gate remains Native20, with 2,754 Swift methods and 94.06 percent coverage.
+
+Native22 ran a separate genuine gate. `./tools/analyze.sh --changed-since f3d97c8a` passed at 02:47:30 UTC: fresh compiler evidence covers all 1,446 files; all 3 final changed semantic inputs have zero violations. Its guard confirms zero bytes of production/App/package-test/manifest delta from the successful Native20 composition. A single unmodified `swift test --jobs 4 --experimental-maximum-parallelization-width 4 --enable-code-coverage -Xswiftc -Xllvm -Xswiftc -instrprof-atomic-counter-update-all -Xswiftc -warnings-as-errors --filter VeyrandiCardTests` diagnostic then reproduced the same SDK error: 68 methods, two render methods failed with 11 issues; exit 1 at 02:48:48. It does not clear the original check failure. Logs: `.local-output/overview/validation-21-native.AmJqjg/current-check.log` and `.local-output/overview/validation-22-native.ItAp8E/`.
+
+The component crosswalk now names the real demo, section, source-route, trip and work owners. Detail and exact-list rows each point to their own declaration. Its existing declaration test passes. Only the real reference-file hash and containing skill-tree hash changed in the lock; local provenance is unchanged. All44 skills pass integrity validation. Final delivery after a84f7d55 changes only this reference/lock and acceptance documentation.
+
+### Remaining acceptance limits
+
+Task 4.1 stays open. Native17's full phone result remains 2,907 passed/27 failed. Native20's affected phone action is 18/19; the remaining Landscape Left capture stays portrait, with unproved cause. The full iPad result remains 8/10; Native21 independently qualifies the corrected Orientation fixture, while Russian Manual OCR still reads a keyboard glyph as a leading bullet. Parent/independent review of the original full chooser and crop confirms that the complete word is visible. The original phrase oracle remains. Other Native17 failures, including Budget contrast, space-menu activation, backup importer and Settings/sheet cases, have not all been requalified. Runtime warnings and unobserved narrow-window/VoiceOver/motion boundaries remain as recorded above. Hosted CI is excluded by the owner.
+
+Exact remaining checks, after their observed failure boundaries are resolved:
+
+- Repository gate: `BUILD_GATE_TIMEOUT=0 build-gate -- mise exec -- ./tools/check.sh`.
+- Full dedicated phone: `VEYRANDI_SIMULATOR_ID=2A44BB0B-3B25-4BE9-B4EE-4320EFAAE4E7 BUILD_GATE_TIMEOUT=0 build-gate -- mise exec -- ./tools/test-ios.sh all`.
+- Standard dedicated iPad: `VEYRANDI_SIMULATOR_ID=7C1D4F45-0CB7-4418-B163-02CCA9FEAF50 BUILD_GATE_TIMEOUT=0 build-gate -- mise exec -- ./tools/test-ios.sh ipad`.
+
+PR12 was merged externally as c36c8ee0. This session did not merge it. Follow-up PR13 remains draft and contains the reviewed fixes, original native recovery images, current crosswalk, and explicit local results. Full acceptance is not claimed.

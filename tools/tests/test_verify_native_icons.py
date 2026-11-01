@@ -133,9 +133,9 @@ class NativeIconVerificationTests(unittest.TestCase):
                 if path.is_file():
                     archive.write(path, str(path.relative_to(self.root)))
 
-    def run_cli(self, *options):
+    def run_cli(self, *options, timeout=None):
         return subprocess.run([sys.executable, str(CLI), '--repo', str(self.repo), *options],
-                              env=self.fixture_env(), capture_output=True, text=True)
+                              env=self.fixture_env(), capture_output=True, text=True, timeout=timeout)
 
     def reject(self, expected, *options):
         result = self.run_cli(*options)
@@ -499,6 +499,18 @@ class NativeIconVerificationTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(caller_index.read_bytes(), sentinel)
                 self.assertTrue((self.repo / '.git/index').is_file())
+
+    def test_index_large_staged_inventory_completes_and_detects_changed_metadata(self):
+        for number in range(1500):
+            self.put(f'proofs/{number:04d}.json', json.dumps({'proof': number}).encode())
+        self.prepare_index()
+        result = self.run_cli('--index', timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('Git index', result.stdout)
+        self.put('proofs/1499.json', b'{"proof": "changed after staging"}')
+        result = self.run_cli('--index', timeout=30)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn('proofs/1499.json', result.stderr)
 
     def test_index_rejects_stale_lfs_export_and_passes_after_correct_pointer_is_staged(self):
         self.prepare_index()

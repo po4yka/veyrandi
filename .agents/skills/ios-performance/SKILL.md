@@ -42,11 +42,12 @@ request and the required access; the repository has no paid developer account.
 
 ## Product changes
 
-A signpost, a MetricKit consumer, a performance test, or a new cache changes the
-product or the test suite. Use the development workflow: an OpenSpec change, and
-TDD where the change has observable behavior. `docs/testing.md` has no
-performance lane today. A new lane or threshold is a testing policy change; state
-its device, configuration, and tolerance in the change.
+A signpost, MetricKit consumer, or cache can change product behavior. Follow the
+[development workflow](../../../docs/development-workflow.md) when its contract
+changes. Reuse or extend coverage under [test value](../../../docs/testing.md#test-value)
+and select checks through [local acceptance](../../../docs/testing.md#select-local-checks).
+A new lane or threshold changes testing policy; state its device, configuration,
+and tolerance in the change.
 
 Signpost names and messages, logs, and traces must not contain amounts,
 balances, rates, account names, identifiers, or credentials. Review any

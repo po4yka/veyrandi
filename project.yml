@@ -1,7 +1,7 @@
 name: Veyrandi
 options:
   minimumXcodeGenVersion: 2.46.0
-  xcodeVersion: "27.0"
+  xcodeVersion: "27.2"
   createIntermediateGroups: true
   deploymentTarget:
     iOS: "26.0"
@@ -134,6 +134,8 @@ targets:
     dependencies:
       - package: Veyrandi
         product: VeyrandiUI
+      - package: Veyrandi
+        product: VeyrandiPersistence
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.shelltests
@@ -191,6 +193,11 @@ targets:
       - path: UITests
         excludes: [.swiftlint.yml]
       - path: Tests/VeyrandiShellTests/ShellTextReading.swift
+      - path: Tests/VeyrandiShellTests/ShellMenuGeometry.swift
+      - path: Tests/VeyrandiShellTests/ShellRootPanGeometry.swift
+      - path: Tests/VeyrandiShellTests/ShellPixelContrast.swift
+      - path: Tests/VeyrandiShellTests/ShellBudgetRowContext.swift
+      - path: Tests/VeyrandiShellTests/ShellFrameContainment.swift
     dependencies:
       - target: Veyrandi
     settings:
@@ -205,6 +212,12 @@ targets:
         excludes: [.swiftlint.yml]
       # The shell helpers (launch, tab lookup, bounded waits) are shared with the UI tests.
       - path: UITests/ShellUITestSupport.swift
+      - path: UITests/NativeActionReadinessObservation.swift
+      - path: UITests/ShellSetupReadiness.swift
+      - path: UITests/ShellMenuClosureObservation.swift
+      - path: Tests/VeyrandiShellTests/ShellTextReading.swift
+      - path: Tests/VeyrandiShellTests/ShellMenuGeometry.swift
+      - path: Tests/VeyrandiShellTests/ShellFrameContainment.swift
     dependencies:
       - target: Veyrandi
     settings:

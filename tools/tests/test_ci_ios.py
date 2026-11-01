@@ -1,5 +1,6 @@
 """Public CI planner/result contracts; controlled data gives no compiled or native credit."""
 import copy
+import errno
 import contextlib
 import io
 import importlib.util
@@ -43,7 +44,7 @@ class CommandCancellationTests(unittest.TestCase):
                                                ("phase", False, signal.SIGTERM), ("phase", False, signal.SIGINT),
                                                ("native", False, signal.SIGTERM), ("deadline", True, signal.SIGALRM)):
             with self.subTest(mode=mode, resistant=resistant, signal=cancellation), tempfile.TemporaryDirectory() as directory:
-                root = pathlib.Path(directory)
+                root = pathlib.Path(directory).resolve()
                 socket_path = root / "ready.sock"
                 child = root / "child.py"
                 child.write_text(r'''import json, os, signal, socket, subprocess, sys
@@ -82,7 +83,9 @@ try:
                 ci.logged(command, root / "command.log")
     elif mode == "collector":
         ci.ROOT = root
-        ci.collect_diagnostics("compact")
+        os.environ.update(GITHUB_REPOSITORY="po4yka/veyrandi", GITHUB_REPOSITORY_ID="10",
+                          GITHUB_RUN_ID="20", GITHUB_RUN_ATTEMPT="2", GITHUB_SHA="a" * 40)
+        ci.collect_diagnostics("compact", "source")
     else:
         ci.ROOT = root; ci.require_gate = lambda: None
         class Simulator:
@@ -215,8 +218,8 @@ class MetadataInspectionTests(unittest.TestCase):
         module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
         commit = "a" * 40
         expected = {("git", "rev-parse", "HEAD"): commit,
-                    ("xcrun", "xcodebuild", "-version"): "Xcode 27.0\nBuild version 27A266a",
-                    ("xcrun", "--sdk", "iphonesimulator", "--show-sdk-version"): "27.0",
+                    ("xcrun", "xcodebuild", "-version"): "Xcode 27.2\nBuild version 27B52",
+                    ("xcrun", "--sdk", "iphonesimulator", "--show-sdk-version"): "27.2",
                     ("sysctl", "-n", "kern.bootsessionuuid"): "synthetic-boot-identity"}
         def metadata(command, **kwargs):
             self.assertIn(tuple(command), expected, "Metadata must not invoke PATH xcodebuild/build-gate.")
@@ -226,11 +229,41 @@ class MetadataInspectionTests(unittest.TestCase):
              patch.object(module.platform, "machine", return_value="arm64"), \
              patch.object(module.subprocess, "check_output", side_effect=metadata):
             identity = module.current_identity()
-        self.assertEqual(identity["sdk"]["xcode"], "27A266a")
+        self.assertEqual(identity["sdk"]["xcode"], "27B52")
+        self.assertEqual(identity["sdk"]["sdk"], "27.2")
+        self.assertEqual(identity["sdk"]["runtime"], "24A434")
         setup = (ROOT / ".github/actions/apple-setup/action.yml").read_text()
+        self.assertIn("Build version 27B52", setup)
+        self.assertIn('--show-sdk-version)\" = \"27.2\"', setup)
         for line in setup.splitlines():
             if "xcodebuild" in line:
                 self.assertIn("xcrun xcodebuild -version", line)
+
+
+    def test_current_identity_rejects_prior_xcode_or_sdk_before_native_work(self):
+        spec = importlib.util.spec_from_file_location("ci_metadata_mismatch", ROOT / "tools/ci-ios.py")
+        module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+        commit = "a" * 40
+        base = {("git", "rev-parse", "HEAD"): commit,
+                ("xcrun", "xcodebuild", "-version"): "Xcode 27.2\nBuild version 27B52",
+                ("xcrun", "--sdk", "iphonesimulator", "--show-sdk-version"): "27.2"}
+        for command, value in [
+            (("xcrun", "xcodebuild", "-version"), "Xcode 27.1\nBuild version 27A9275"),
+            (("xcrun", "xcodebuild", "-version"), "Xcode 27.0\nBuild version 27A266a"),
+            (("xcrun", "--sdk", "iphonesimulator", "--show-sdk-version"), "27.1"),
+            (("xcrun", "--sdk", "iphonesimulator", "--show-sdk-version"), "27.0"),
+        ]:
+            with self.subTest(command=command):
+                expected = base | {command: value}
+                def metadata(arguments, **kwargs):
+                    self.assertIn(tuple(arguments), expected, "A mismatch must fail before further work.")
+                    return expected[tuple(arguments)]
+                with patch.dict(os.environ, {"GITHUB_REPOSITORY": "po4yka/veyrandi", "GITHUB_REPOSITORY_ID": "123",
+                                             "GITHUB_RUN_ID": "456", "GITHUB_RUN_ATTEMPT": "1", "GITHUB_SHA": commit}), \
+                     patch.object(module.platform, "machine", return_value="arm64"), \
+                     patch.object(module.subprocess, "check_output", side_effect=metadata):
+                    with self.assertRaisesRegex(ValueError, "required configuration"):
+                        module.current_identity()
 
 
 class ExpectedInventoryTests(unittest.TestCase):
@@ -407,7 +440,7 @@ class CacheGuardTests(unittest.TestCase):
         self.identity = {"repository": "po4yka/veyrandi", "repository_id": "123", "run_id": "456",
                          "attempt": "1", "commit": subprocess.check_output(
                              ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(), "host": "b" * 64,
-                         "sdk": {"xcode": "27A266a", "sdk": "27.0", "runtime": "24A434", "arch": "arm64"}}
+                         "sdk": {"xcode": "27B52", "sdk": "27.2", "runtime": "24A434", "arch": "arm64"}}
 
     def command(self, action, identity=None, base=None, extra=()):
         path = self.root / "identity.json"
@@ -683,7 +716,7 @@ class ExecutionConfigurationTests(unittest.TestCase):
             }
         self.master.write_bytes(plistlib.dumps(self.configuration))
 
-    def configure(self, lane="snapshot", profile="xcode27-ios27", output=None, artifacts=None):
+    def configure(self, lane="snapshot", profile="xcode27.1-ios27.0", output=None, artifacts=None):
         arguments = ["python3", str(ROOT / "tools/ci-ios.py"), "configure-run", "--master", str(self.master),
                      "--output", str(self.output if output is None else output),
                      "--artifacts", str(self.artifacts if artifacts is None else artifacts), "--lane", lane]
@@ -703,7 +736,7 @@ class ExecutionConfigurationTests(unittest.TestCase):
                 continue
             env = target["EnvironmentVariables"]
             env.update(SNAPSHOT_ARTIFACTS=str(self.artifacts), VEYRANDI_RECORD_SNAPSHOTS="0",
-                       VEYRANDI_SNAPSHOT_PROFILE="xcode27-ios27")
+                       VEYRANDI_SNAPSHOT_PROFILE="xcode27.1-ios27.0")
             target["TestHostPath"] = str(self.products) + "/Debug-iphonesimulator/Host.app"
             target["DependentProductPaths"] = [str(self.products) + "/Debug-iphonesimulator/Rules.xctest"]
             target["TestingEnvironmentVariables"]["DYLD_FRAMEWORK_PATH"] = str(self.products) + "/Debug-iphonesimulator"
@@ -759,7 +792,7 @@ class SimulatorOwnershipTests(unittest.TestCase):
             "if a[:3]==['simctl','list','runtimes']:\n"
             " print(json.dumps({'runtimes':[{'identifier':'com.apple.CoreSimulator.SimRuntime.iOS-27-0',"
             "'version':'27.0','buildversion':os.environ.get('CI_CONTROL_BUILD','24A434'),'isAvailable':True,"
-            "'supportedDeviceTypes':[{'identifier':'com.apple.CoreSimulator.SimDeviceType.iPhone-17'}]}]}))\n"
+            "'supportedDeviceTypes':[{'identifier':os.environ.get('CI_CONTROL_DEVICE_TYPE','com.apple.CoreSimulator.SimDeviceType.iPhone-17')}]}]}))\n"
             "elif a[:3]==['simctl','list','devices']:\n"
             " state=pathlib.Path(os.environ['CI_CONTROL_DEVICE_STATE'])\n"
             " entries=[{'udid':'foreign-device','name':'Veyrandi CI foreign','state':'Booted'}]\n"
@@ -788,7 +821,7 @@ class SimulatorOwnershipTests(unittest.TestCase):
                                 CI_CONTROL_STATE=str(self.root / "appearance"))
         self.identity = {"repository": "po4yka/veyrandi", "repository_id": "123", "run_id": "456",
                          "attempt": "1", "commit": "a" * 40, "host": "b" * 64,
-                         "sdk": {"xcode": "27A266a", "sdk": "27.0", "runtime": "24A434", "arch": "arm64"}}
+                         "sdk": {"xcode": "27B52", "sdk": "27.2", "runtime": "24A434", "arch": "arm64"}}
         spec = importlib.util.spec_from_file_location("controlled_ci_ios", ROOT / "tools/ci-ios.py")
         self.module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(self.module)
@@ -901,6 +934,15 @@ class SimulatorOwnershipTests(unittest.TestCase):
                     self.fail("Unavailable runtime must not execute work")
         self.assertFalse(any(entry[:2] == ["simctl", "create"] for entry in self.recorded()))
 
+    def test_duo_only_runtime_cannot_replace_reference_device(self):
+        with patch.dict(os.environ, self.environment | {
+            "CI_CONTROL_DEVICE_TYPE": "com.apple.CoreSimulator.SimDeviceType.iPhone-Duo",
+        }):
+            with self.assertRaisesRegex(ValueError, "Required device type"):
+                with self.module.OwnedSimulator(self.identity, self.root / "output", "ui-0"):
+                    self.fail("A Duo-only runtime must not execute reference-phone work")
+        self.assertFalse(any(entry[:2] == ["simctl", "create"] for entry in self.recorded()))
+
     def test_ownership_save_and_lease_errors_still_remove_only_the_freshly_created_device(self):
         original_open = self.module.os.open
         def deny_lease(path, *args, **kwargs):
@@ -991,10 +1033,272 @@ class AdmittedPhaseTests(unittest.TestCase):
                         self.assertIn("gate", result.stderr)
                         self.assertFalse(receipt.exists(), "Rejected admission must not launch the child.")
 
+    @contextlib.contextmanager
+    def child_exited_before_observation(self):
+        original = self.module.subprocess.Popen
+        children = []
+        def spawn(*args, **kwargs):
+            child = original(*args, **kwargs)
+            if kwargs.get("start_new_session"):
+                children.append(child)
+                deadline = time.monotonic() + 3
+                while True:
+                    snapshot = subprocess.run(
+                        ["ps", "-p", str(child.pid), "-o", "pid=,ppid=,pgid=,uid=,stat="],
+                        capture_output=True, text=True, timeout=1, check=True,
+                        env=dict(os.environ, COMMAND_MODE="unix2003"))
+                    fields = snapshot.stdout.split()
+                    self.assertEqual(list(map(int, fields[:4])),
+                                     [child.pid, os.getpid(), child.pid, os.geteuid()])
+                    self.assertIsNone(child.returncode, "Fixture arrangement must not reap the leader.")
+                    if fields[4].startswith("Z"):
+                        break
+                    self.assertLess(time.monotonic(), deadline, "The finite owned child must exit before observation.")
+                    time.sleep(0.005)
+            return child
+        try:
+            with patch.object(self.module.subprocess, "Popen", side_effect=spawn):
+                yield children
+        finally:
+            for child in children:
+                if child.returncode is None:
+                    child.kill()
+                    child.wait(timeout=3)
+
+    def test_already_exited_direct_children_preserve_status_without_group_signals(self):
+        for code in (0, 7):
+            with self.subTest(status=code), self.child_exited_before_observation() as children:
+                with patch.object(self.module.os, "killpg", side_effect=AssertionError("No live owned member")) as group_signal:
+                    actual = self.module.owned_command(["/bin/sh", "-c", f"exit {code}"],
+                                                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=2)
+                self.assertEqual(actual, code)
+                self.assertEqual(children[0].returncode, code)
+                group_signal.assert_not_called()
+
+    def test_already_exited_leader_still_cleans_live_owned_descendants(self):
+        unrelated = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"], start_new_session=True)
+        try:
+            with tempfile.TemporaryDirectory() as directory:
+                receipt = pathlib.Path(directory) / "late-observer-descendant"
+                try:
+                    with self.child_exited_before_observation() as children:
+                        actual = self.module.owned_command(self.lingering_command(receipt), timeout=3,
+                                                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                    self.assertEqual(actual, 0)
+                    self.assertEqual(children[0].returncode, 0)
+                    observed = subprocess.run(["ps", "-p", str(json.loads(receipt.read_text())["pid"]), "-o", "stat="],
+                                              capture_output=True, text=True, timeout=3)
+                    self.assertTrue(observed.returncode != 0 or observed.stdout.lstrip().startswith("Z"))
+                    self.assertIsNone(unrelated.poll(), "Late observation must preserve an unrelated live fixture.")
+                finally:
+                    self.reap_lingering_fixture(receipt)
+        finally:
+            unrelated.terminate(); unrelated.wait(timeout=3)
+
+    def observation_error_queue(self, *, identity=0, filter_value=None, note_exit=True, error=errno.ESRCH):
+        class Queue:
+            def control(_queue, events, _count, _timeout):
+                event = events[0]
+                return [self.module.select.kevent(
+                    event.ident + identity,
+                    filter=event.filter if filter_value is None else filter_value,
+                    flags=self.module.select.KQ_EV_ERROR,
+                    fflags=self.module.select.KQ_NOTE_EXIT if note_exit else 0, data=error)]
+            def close(_queue):
+                pass
+        return Queue()
+
+    def test_late_exit_proof_rejects_live_foreign_missing_and_unavailable_metadata(self):
+        original = self.module.subprocess.run
+        for kind in ("live", "missing", "duplicate", "malformed", "foreign-parent", "foreign-user",
+                     "wrong-pid", "wrong-group", "unknown-state", "denied", "timeout"):
+            with self.subTest(kind=kind):
+                proofs = []
+                def metadata(command, **kwargs):
+                    if command[:2] != ["ps", "-p"]:
+                        return original(command, **kwargs)
+                    proofs.append(command)
+                    self.assertEqual(kwargs["timeout"], 1)
+                    self.assertEqual(kwargs["env"]["COMMAND_MODE"], "unix2003")
+                    pid = int(command[2]); fields = [pid, os.getpid(), pid, os.geteuid(), "Z"]
+                    if kind == "denied": raise PermissionError("controlled direct-child proof denial")
+                    if kind == "timeout": raise subprocess.TimeoutExpired(command, 1)
+                    if kind == "live": fields[-1] = "S"
+                    if kind == "foreign-parent": fields[1] += 1
+                    if kind == "foreign-user": fields[3] += 1
+                    if kind == "wrong-pid": fields[0] += 1
+                    if kind == "wrong-group": fields[2] += 1
+                    if kind == "unknown-state": fields[-1] = "Q"
+                    row = " ".join(map(str, fields))
+                    rows = {"missing": "", "duplicate": row + "\n" + row, "malformed": "unparseable"}
+                    return subprocess.CompletedProcess(command, 0, rows.get(kind, row), "")
+                with patch.object(self.module.select, "kqueue", return_value=self.observation_error_queue()), \
+                     patch.object(self.module.subprocess, "run", side_effect=metadata):
+                    expected = subprocess.TimeoutExpired if kind == "timeout" else ProcessLookupError
+                    with self.assertRaises(expected) as error:
+                        self.module.owned_command([sys.executable, "-c", "import time; time.sleep(30)"], timeout=2,
+                                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                if kind != "timeout": self.assertEqual(error.exception.errno, errno.ESRCH)
+                self.assertEqual(len(proofs), 1, "Only one bounded exact direct-child proof is permitted.")
+                if kind not in ("live", "timeout"):
+                    self.assertIn("Late-exit proof failed", " ".join(getattr(error.exception, "__notes__", [])))
+
+    def test_late_exit_proof_preserves_admitted_deadline_and_signal_cancellation(self):
+        original_run = self.module.subprocess.run
+        original_spawn = self.module.subprocess.Popen
+        original_timer = self.module.signal.setitimer
+        for boundary in ("deadline", "signal"):
+            with self.subTest(boundary=boundary):
+                children = []; proofs = []; initial_arms = []
+                def spawn(*args, **kwargs):
+                    child = original_spawn(*args, **kwargs)
+                    if kwargs.get("start_new_session"): children.append(child)
+                    return child
+                def timer(which, seconds, *args):
+                    # Arm at the proof boundary; process creation must not consume the test's 30 ms.
+                    if which == signal.ITIMER_REAL and seconds > 0 and not initial_arms:
+                        initial_arms.append((which, seconds, args))
+                        return (0.0, 0.0)
+                    return original_timer(which, seconds, *args)
+                def metadata(command, **kwargs):
+                    if command[:2] == ["ps", "-p"]:
+                        proofs.append(command)
+                        if boundary == "deadline": original_timer(signal.ITIMER_REAL, self.module.PHASE_SECONDS["native"])
+                        else: os.kill(os.getpid(), signal.SIGTERM)
+                        time.sleep(0.1)
+                    return original_run(command, **kwargs)
+                previous = signal.signal(signal.SIGTERM, self.module.cancel)
+                try:
+                    with patch.object(self.module.select, "kqueue", return_value=self.observation_error_queue()), \
+                         patch.object(self.module.subprocess, "Popen", side_effect=spawn), \
+                         patch.object(self.module.subprocess, "run", side_effect=metadata), \
+                         patch.object(self.module.signal, "setitimer", side_effect=timer), \
+                         patch.dict(self.module.PHASE_SECONDS, native=0.03):
+                        expected = subprocess.TimeoutExpired if boundary == "deadline" else self.module.CIInterrupted
+                        with self.assertRaises(expected) as error:
+                            with self.module.admitted_phase("native"):
+                                self.module.owned_command([sys.executable, "-c", "import time; time.sleep(30)"],
+                                                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                    if boundary == "deadline": self.assertEqual(error.exception.cmd, "admitted native execution")
+                    else: self.assertEqual(error.exception.code, 143)
+                    self.assertEqual(initial_arms, [(signal.ITIMER_REAL, 0.03, ())])
+                    self.assertEqual(len(proofs), 1, "Cancellation must occur inside the exact late-exit proof.")
+                    self.assertEqual(len(children), 1)
+                    self.assertIsNotNone(children[0].returncode, "Interrupted observation must still reap its child.")
+                finally:
+                    signal.signal(signal.SIGTERM, previous)
+                    for child in children:
+                        if child.returncode is None: child.kill(); child.wait(timeout=3)
+
+    def test_late_exit_proof_rejects_a_reaped_creation_receipt_without_metadata_or_signals(self):
+        original_spawn = self.module.subprocess.Popen
+        original_run = self.module.subprocess.run
+        children = []; proofs = []
+        def spawn(*args, **kwargs):
+            child = original_spawn(*args, **kwargs)
+            if kwargs.get("start_new_session"):
+                children.append(child); child.wait(timeout=3)
+            return child
+        def metadata(command, **kwargs):
+            if command[:2] == ["ps", "-p"]: proofs.append(command)
+            return original_run(command, **kwargs)
+        with patch.object(self.module.select, "kqueue", return_value=self.observation_error_queue()), \
+             patch.object(self.module.subprocess, "Popen", side_effect=spawn), \
+             patch.object(self.module.subprocess, "run", side_effect=metadata), \
+             patch.object(self.module.os, "killpg") as group_signal:
+            with self.assertRaises(ProcessLookupError) as error:
+                self.module.owned_command(["/bin/sh", "-c", "exit 0"], timeout=2,
+                                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.assertEqual(error.exception.errno, errno.ESRCH)
+        self.assertEqual(children[0].returncode, 0)
+        self.assertEqual(proofs, [])
+        group_signal.assert_not_called()
+        self.assertIn("reaped", " ".join(getattr(error.exception, "__notes__", [])))
+
+    def test_other_kqueue_events_never_consult_direct_child_exit_proof(self):
+        original = self.module.subprocess.run
+        cases = [{"identity": 1}, {"filter_value": self.module.select.KQ_FILTER_READ},
+                 {"note_exit": False}, {"error": errno.EPERM}]
+        for case in cases:
+            with self.subTest(event=case):
+                proofs = []
+                def metadata(command, **kwargs):
+                    if command[:2] == ["ps", "-p"]: proofs.append(command)
+                    return original(command, **kwargs)
+                with patch.object(self.module.select, "kqueue", return_value=self.observation_error_queue(**case)), \
+                     patch.object(self.module.subprocess, "run", side_effect=metadata):
+                    with self.assertRaises(OSError) as error:
+                        self.module.owned_command([sys.executable, "-c", "import time; time.sleep(30)"], timeout=2,
+                                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                self.assertEqual(error.exception.errno, case.get("error", errno.ESRCH))
+                self.assertEqual(proofs, [])
+
+    def test_completed_commands_do_not_signal_a_reaped_or_zombie_only_group(self):
+        for code in (0, 7):
+            with self.subTest(code=code):
+                original = self.module.subprocess.Popen
+                children = []
+                def spawn(*args, **kwargs):
+                    child = original(*args, **kwargs)
+                    children.append(child)
+                    return child
+                with patch.object(self.module.subprocess, "Popen", side_effect=spawn), \
+                     patch.object(self.module.os, "killpg", side_effect=PermissionError("no live target")) as group_signal:
+                    actual = self.module.owned_command([sys.executable, "-c", f"raise SystemExit({code})"],
+                                                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                self.assertEqual(actual, code)
+                self.assertFalse(group_signal.called, "Completed zombie-only groups need reaping, not signaling.")
+                self.assertEqual(children[0].returncode, code)
+
+    def test_owned_metadata_queries_only_the_exact_group_and_keeps_child_status(self):
+        original_spawn = self.module.subprocess.Popen
+        original_run = self.module.subprocess.run
+        unrelated = original_spawn([sys.executable, "-c", "import signal; signal.pause()"], start_new_session=True)
+        children = []
+        try:
+            for code in (0, 7):
+                with self.subTest(code=code):
+                    queries = []
+                    def spawn(*args, **kwargs):
+                        child = original_spawn(*args, **kwargs)
+                        if kwargs.get("start_new_session"): children.append(child)
+                        return child
+                    def narrow_only(command, **kwargs):
+                        expected = ["ps", "-g", str(children[-1].pid), "-o", "pid=,pgid=,uid=,stat="]
+                        if command != expected or kwargs.get("env", {}).get("COMMAND_MODE") != "unix2003":
+                            raise subprocess.TimeoutExpired(command, kwargs.get("timeout"), output="Broad metadata refused")
+                        queries.append(command)
+                        return original_run(command, **kwargs)
+                    with (
+                        patch.object(self.module.subprocess, "Popen", side_effect=spawn),
+                        patch.object(self.module.subprocess, "run", side_effect=narrow_only),
+                    ):
+                        actual = self.module.owned_command([sys.executable, "-c", f"raise SystemExit({code})"],
+                                                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                    self.assertEqual(actual, code)
+                    self.assertEqual(children[-1].returncode, code)
+                    self.assertTrue(queries)
+                    self.assertIsNone(unrelated.poll(), "Owned metadata must preserve the unrelated live fixture.")
+        finally:
+            for child in children:
+                if child.poll() is None: child.kill()
+                child.wait(timeout=3)
+            unrelated.terminate(); unrelated.wait(timeout=3)
+
+    def test_reaped_leader_is_not_authority_to_signal_a_recycled_group(self):
+        child = subprocess.Popen([sys.executable, "-c", "pass"], start_new_session=True)
+        child.wait(timeout=3)
+        with patch.object(self.module.os, "killpg") as group_signal:
+            with self.assertRaisesRegex(ValueError, "reaped"):
+                self.module.stop_owned_group(child)
+        group_signal.assert_not_called()
+
     def test_external_timeout_reaps_the_real_child_and_keeps_unrelated_work(self):
         original = self.module.subprocess.Popen
         owned = []
         def spawn(*args, **kwargs):
+            if not kwargs.get("start_new_session"):
+                return original(*args, **kwargs)
             child = original(*args, **dict(kwargs, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
             owned.append(child)
             return child
@@ -1019,6 +1323,8 @@ class AdmittedPhaseTests(unittest.TestCase):
         children = []
         receipts = []
         def expire_after_receipt(*args, **kwargs):
+            if not kwargs.get("start_new_session"):
+                return original(*args, **kwargs)
             child = original(*args, **kwargs)
             children.append(child)
             facts = {"pid": child.pid, "parent_uid": os.getuid()}
@@ -1065,7 +1371,9 @@ class AdmittedPhaseTests(unittest.TestCase):
         original = self.module.subprocess.Popen
         children = []
         def spawn(*args, **kwargs):
-            child = original(*args, **kwargs); children.append(child); return child
+            child = original(*args, **kwargs)
+            if kwargs.get("start_new_session"): children.append(child)
+            return child
         try:
             with patch.object(self.module.subprocess, "Popen", side_effect=spawn), \
                  patch.object(self.module.os, "killpg", side_effect=PermissionError("controlled group denial")):
@@ -1080,60 +1388,171 @@ class AdmittedPhaseTests(unittest.TestCase):
                 if child.poll() is None: child.kill()
                 child.wait(timeout=3)
 
-    def test_group_denial_after_success_is_a_failure_and_probe_denial_is_retained(self):
-        original_spawn = self.module.subprocess.Popen
-        real_killpg = self.module.os.killpg
-        for fail_probe in (False, True):
-            with self.subTest(probe=fail_probe):
+    def test_unknown_or_foreign_group_metadata_fails_closed_and_reaps_the_child(self):
+        for kind in ("malformed", "missing", "foreign", "unknown-state", "other-group"):
+            with self.subTest(kind=kind):
                 children = []
+                original = self.module.subprocess.Popen
                 def spawn(*args, **kwargs):
-                    child = original_spawn(*args, **kwargs); children.append(child); return child
-                def deny(group, number):
-                    if not fail_probe or number == 0:
-                        raise PermissionError("controlled probe denial" if fail_probe else "controlled signal denial")
-                    return real_killpg(group, number)
-                try:
-                    with patch.object(self.module.subprocess, "Popen", side_effect=spawn), \
-                         patch.object(self.module.os, "killpg", side_effect=deny):
-                        if fail_probe:
-                            with self.assertRaises(subprocess.TimeoutExpired) as error:
-                                self.module.owned_command([sys.executable, "-c", "import time; time.sleep(30)"],
-                                                          timeout=0.03, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-                            self.assertIn("probe", " ".join(getattr(error.exception, "__notes__", [])))
-                        else:
-                            with self.assertRaises(PermissionError):
-                                self.module.owned_command([sys.executable, "-c", "pass"])
-                    self.assertIsNotNone(children[0].poll())
-                finally:
-                    for child in children:
-                        if child.poll() is None: child.kill()
-                        child.wait(timeout=3)
+                    child = original(*args, **kwargs)
+                    if kwargs.get("start_new_session"): children.append(child)
+                    return child
+                def metadata(*args, **kwargs):
+                    pid = children[0].pid
+                    rows = {"malformed": "not process metadata", "missing": "",
+                            "foreign": f"{pid} {pid} {os.geteuid()+1} Z",
+                            "unknown-state": f"{pid} {pid} {os.geteuid()} Q",
+                            "other-group": f"{pid} {pid} {os.geteuid()} Z\n{pid+1} {pid+1} {os.geteuid()} S"}
+                    return subprocess.CompletedProcess(args[0], 0, rows[kind], "")
+                with patch.object(self.module.subprocess, "Popen", side_effect=spawn), \
+                     patch.object(self.module.subprocess, "run", side_effect=metadata), \
+                     patch.object(self.module.os, "killpg") as group_signal:
+                    with self.assertRaises((ValueError, PermissionError)) as error:
+                        self.module.owned_command([sys.executable, "-c", "pass"], timeout=3,
+                                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                group_signal.assert_not_called()
+                self.assertIsNotNone(children[0].returncode)
+                if kind == "unknown-state":
+                    self.assertIn(str(children[0].pid), str(error.exception))
+                    self.assertIn("'Q'", str(error.exception))
+
+    def lingering_command(self, receipt):
+        source = """import json,os,pathlib,signal,sys,time
+r,w=os.pipe()
+child=os.fork()
+if child==0:
+    os.close(r)
+    signal.signal(signal.SIGINT,signal.SIG_IGN)
+    signal.signal(signal.SIGTERM,signal.SIG_IGN)
+    os.write(w,b'R');os.close(w)
+    time.sleep(30);os._exit(0)
+os.close(w);assert os.read(r,1)==b'R';os.close(r)
+pathlib.Path(sys.argv[1]).write_text(json.dumps({"pid":child,"pgid":os.getpgrp(),"uid":os.geteuid()}))
+"""
+        return [sys.executable, "-c", source, str(receipt)]
+
+    def reap_lingering_fixture(self, receipt):
+        if receipt.exists():
+            owned = json.loads(receipt.read_text())
+            observed = subprocess.run(["ps", "-p", str(owned["pid"]), "-o", "pid=,pgid=,uid=,stat="],
+                                      capture_output=True, text=True, timeout=3)
+            if observed.returncode == 1 and not observed.stdout.strip():
+                return
+            self.assertEqual(observed.returncode, 0, "Fixture cleanup could not observe its exact owned PID.")
+            fields = observed.stdout.split()
+            self.assertEqual(len(fields), 4, "Fixture cleanup metadata is malformed.")
+            self.assertEqual([int(value) for value in fields[:3]],
+                             [owned["pid"], owned["pgid"], owned["uid"]], "Refuse cleanup of a recycled fixture PID.")
+            if not fields[3].startswith("Z"):
+                try: os.kill(owned["pid"], signal.SIGKILL)
+                except ProcessLookupError: pass
+
+    def test_group_denial_after_success_with_live_descendant_remains_a_failure(self):
+        with tempfile.TemporaryDirectory() as directory:
+            receipt = pathlib.Path(directory) / "owned-descendant"
+            try:
+                with patch.object(self.module.os, "killpg", side_effect=PermissionError("controlled live group denial")):
+                    with self.assertRaises(PermissionError) as error:
+                        self.module.owned_command(self.lingering_command(receipt), timeout=3,
+                                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                self.assertIn("controlled live group denial", str(error.exception))
+            finally:
+                self.reap_lingering_fixture(receipt)
+
+    def test_metadata_denial_preserves_timeout_and_reaps_direct_child(self):
+        children = []
+        original = self.module.subprocess.Popen
+        def spawn(*args, **kwargs):
+            child = original(*args, **kwargs)
+            if kwargs.get("start_new_session"): children.append(child)
+            return child
+        with patch.object(self.module.subprocess, "Popen", side_effect=spawn), \
+             patch.object(self.module.subprocess, "run", side_effect=PermissionError("controlled metadata denial")):
+            with self.assertRaises(subprocess.TimeoutExpired) as error:
+                self.module.owned_command([sys.executable, "-c", "import time; time.sleep(30)"], timeout=0.03,
+                                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.assertIn("metadata denial", " ".join(getattr(error.exception, "__notes__", [])))
+        self.assertIsNotNone(children[0].returncode)
+
+    def test_live_to_zombie_signal_race_finishes_only_after_fresh_owned_observation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            receipt = pathlib.Path(directory) / "owned-descendant"
+            signals = []
+            def race(group, operation):
+                signals.append((group, operation))
+                descendant = json.loads(receipt.read_text())["pid"]
+                os.kill(descendant, signal.SIGKILL)
+                deadline = time.monotonic() + 2
+                while time.monotonic() < deadline:
+                    state = subprocess.run(["ps", "-p", str(descendant), "-o", "stat="],
+                                           capture_output=True, text=True, timeout=1)
+                    if state.returncode != 0 or state.stdout.lstrip().startswith("Z"):
+                        raise PermissionError("controlled live-to-zombie race")
+                    time.sleep(0.01)
+                self.fail("The owned descendant did not exit before the controlled signal race.")
+            try:
+                with patch.object(self.module.os, "killpg", side_effect=race):
+                    result = self.module.owned_command(self.lingering_command(receipt), timeout=3,
+                                                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                self.assertEqual(result, 0)
+                self.assertEqual(len(signals), 1)
+                self.assertEqual(signals[0][1], signal.SIGINT)
+            finally:
+                self.reap_lingering_fixture(receipt)
+
+    def test_denied_live_signal_with_failed_recheck_retains_original_denial(self):
+        with tempfile.TemporaryDirectory() as directory:
+            receipt = pathlib.Path(directory) / "owned-descendant"
+            original = self.module.subprocess.run
+            observations = []
+            def metadata(*args, **kwargs):
+                observations.append(True)
+                if len(observations) > 1:
+                    raise PermissionError("controlled recheck metadata denial")
+                return original(*args, **kwargs)
+            try:
+                with patch.object(self.module.subprocess, "run", side_effect=metadata), \
+                     patch.object(self.module.os, "killpg", side_effect=PermissionError("original group denial")):
+                    with self.assertRaises(PermissionError) as error:
+                        self.module.owned_command(self.lingering_command(receipt), timeout=3,
+                                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                self.assertEqual(str(error.exception), "original group denial")
+                self.assertIn("recheck metadata denial", " ".join(getattr(error.exception, "__notes__", [])))
+            finally:
+                self.reap_lingering_fixture(receipt)
+
+    def test_normal_completion_still_cleans_lingering_descendants(self):
+        with tempfile.TemporaryDirectory() as directory:
+            receipt = pathlib.Path(directory) / "owned-descendant"
+            try:
+                result = self.module.owned_command(self.lingering_command(receipt), timeout=3,
+                                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                self.assertEqual(result, 0)
+                observed = subprocess.run(["ps", "-p", str(json.loads(receipt.read_text())["pid"]), "-o", "stat="],
+                                          capture_output=True, text=True, timeout=3)
+                self.assertTrue(observed.returncode != 0 or observed.stdout.lstrip().startswith("Z"), observed.stdout)
+            finally:
+                self.reap_lingering_fixture(receipt)
 
     def test_cancellation_during_denied_success_cleanup_keeps_the_original_signal(self):
-        original_spawn = self.module.subprocess.Popen
         for number in (signal.SIGTERM, signal.SIGINT):
-            with self.subTest(signal=number):
-                children = []
-                def spawn(*args, **kwargs):
-                    child = original_spawn(*args, **kwargs); children.append(child); return child
+            with self.subTest(signal=number), tempfile.TemporaryDirectory() as directory:
+                receipt = pathlib.Path(directory) / "owned-descendant"
                 def cancel_and_deny(group, operation):
                     os.kill(os.getpid(), number)
                     raise PermissionError("controlled cleanup denial after cancellation")
                 previous = {value: signal.signal(value, self.module.cancel) for value in (signal.SIGINT, signal.SIGTERM)}
                 try:
-                    with patch.object(self.module.subprocess, "Popen", side_effect=spawn), \
-                         patch.object(self.module.os, "killpg", side_effect=cancel_and_deny):
+                    with patch.object(self.module.os, "killpg", side_effect=cancel_and_deny):
                         with self.assertRaises(self.module.CIInterrupted) as error:
                             with self.module.admitted_phase("native"):
-                                self.module.owned_command([sys.executable, "-c", "pass"])
+                                self.module.owned_command(self.lingering_command(receipt), timeout=3,
+                                                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                     self.assertEqual(error.exception.code, 128 + number)
                     self.assertIsInstance(error.exception.__cause__, PermissionError)
                     self.assertIn("controlled cleanup denial", " ".join(getattr(error.exception, "__notes__", [])))
-                    self.assertIsNotNone(children[0].poll())
                 finally:
-                    for child in children:
-                        if child.poll() is None: child.kill()
-                        child.wait(timeout=3)
+                    self.reap_lingering_fixture(receipt)
                     for value, handler in previous.items(): signal.signal(value, handler)
 
     def test_elapsed_one_shot_timer_and_teardown_restore_phase_state(self):
@@ -1196,18 +1615,66 @@ class AdmittedPhaseTests(unittest.TestCase):
                     arguments = ["ci-ios.py", command, "--identity", str(identity)]
                     if command == "execute": arguments += ["--lane", "ui-0"]
                     seen = []
+                    identities = []
+                    previous = signal.getsignal(signal.SIGALRM)
+                    def current_identity():
+                        identities.append(os.getpid())
+                        self.assertEqual(self.module._active_deadline["phase"], phase)
+                        self.assertEqual(self.module._active_deadline["seconds"], 0.03)
+                        timer.assert_called_once_with(signal.ITIMER_REAL, 0.03)
+                        self.assertIsNot(signal.getsignal(signal.SIGALRM), previous)
+                        return {}
                     def work(*args):
                         seen.append(os.getpid())
-                        time.sleep(30)
+                        self.assertEqual(identities, [os.getpid()])
+                        signal.getsignal(signal.SIGALRM)(signal.SIGALRM, None)
+                        self.fail("The installed handler must expire this admitted phase.")
                     output = io.StringIO()
-                    with patch.object(sys, "argv", arguments), patch.object(self.module, "current_identity", return_value={}), \
+                    with patch.object(self.module.signal, "setitimer", return_value=(0.0, 0.0)) as timer, \
+                         patch.object(sys, "argv", arguments), patch.object(self.module, "current_identity", side_effect=current_identity), \
                          patch.object(self.module, function, side_effect=work), patch.dict(self.module.PHASE_SECONDS, {phase: 0.03}), \
                          patch.dict(os.environ, BUILD_GATE_HELD="1"), contextlib.redirect_stderr(output):
                         self.assertEqual(self.module.main(), 1)
+                        self.assertEqual(timer.call_args_list[-1].args, (signal.ITIMER_REAL, 0))
                     self.assertEqual(seen, [os.getpid()])
                     self.assertIn("admitted", output.getvalue())
                     self.assertIn(phase, output.getvalue())
                     self.assertEqual(signal.getitimer(signal.ITIMER_REAL), (0.0, 0.0))
+                    self.assertIs(signal.getsignal(signal.SIGALRM), previous)
+                    self.assertIsNone(self.module._active_deadline)
+
+    def test_native_public_deadline_can_expire_during_identity_before_work(self):
+        with tempfile.TemporaryDirectory() as directory:
+            identity = pathlib.Path(directory) / "identity.json"; identity.write_text("{}")
+            for command, function, phase in (("prepare", "prepare", "prepare"), ("execute", "execute", "native"),
+                                             ("finalize", "finalize", "finalize"), ("record", "record_candidates", "record")):
+                with self.subTest(command=command):
+                    arguments = ["ci-ios.py", command, "--identity", str(identity)]
+                    if command == "execute": arguments += ["--lane", "ui-0"]
+                    seen = []
+                    previous = signal.getsignal(signal.SIGALRM)
+                    def expire_identity():
+                        seen.append(os.getpid())
+                        self.assertEqual(self.module._active_deadline["phase"], phase)
+                        self.assertEqual(self.module._active_deadline["seconds"], 0.03)
+                        timer.assert_called_once_with(signal.ITIMER_REAL, 0.03)
+                        self.assertIsNot(signal.getsignal(signal.SIGALRM), previous)
+                        signal.getsignal(signal.SIGALRM)(signal.SIGALRM, None)
+                        self.fail("The installed handler must expire identity validation.")
+                    output = io.StringIO()
+                    with patch.object(self.module.signal, "setitimer", return_value=(0.0, 0.0)) as timer, \
+                         patch.object(sys, "argv", arguments), patch.object(self.module, "current_identity", side_effect=expire_identity), \
+                         patch.object(self.module, function) as work, patch.dict(self.module.PHASE_SECONDS, {phase: 0.03}), \
+                         patch.dict(os.environ, BUILD_GATE_HELD="1"), contextlib.redirect_stderr(output):
+                        self.assertEqual(self.module.main(), 1)
+                        work.assert_not_called()
+                        self.assertEqual(timer.call_args_list[-1].args, (signal.ITIMER_REAL, 0))
+                    self.assertEqual(seen, [os.getpid()])
+                    self.assertIn("admitted", output.getvalue())
+                    self.assertIn(phase, output.getvalue())
+                    self.assertEqual(signal.getitimer(signal.ITIMER_REAL), (0.0, 0.0))
+                    self.assertIs(signal.getsignal(signal.SIGALRM), previous)
+                    self.assertIsNone(self.module._active_deadline)
 
     def test_real_inprocess_alarm_does_not_replace_original_cancellation(self):
         previous = signal.signal(signal.SIGTERM, self.module.cancel)
@@ -1241,19 +1708,42 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn("build-gate -- python3 tools/ci-ios.py execute", native)
         self.assertIn("build-gate -- python3 tools/ci-ios.py run-phase --phase source -- ./tools/check.sh", jobs["source"])
         self.assertIn("build-gate -- python3 tools/ci-ios.py run-phase --phase release -- ./tools/verify-release.sh", jobs["source"])
+        self.assertIn("if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.record_snapshots }}\n        timeout-minutes: 80", jobs["source"])
         self.assertIn("timeout-minutes: 550", jobs["prepare"])
         self.assertIn("timeout-minutes: 185", jobs["prepare"])
         self.assertIn("build-gate -- python3 tools/ci-ios.py run-phase --phase semantic -- ./tools/analyze.sh", jobs["prepare"])
         self.assertIn("build-gate -- python3 tools/ci-ios.py prepare", jobs["prepare"])
+
+    def test_ready_pr_events_keep_main_checks_without_path_skips(self):
+        header = (ROOT / ".github/workflows/ci.yml").read_text().split("\njobs:\n", 1)[0]
+        activity = re.search(r"(?m)^    types: \[([^]]+)\]$", header)
+        self.assertIsNotNone(activity, "Ready PRs need an explicit ready_for_review trigger")
+        self.assertEqual({value.strip() for value in activity[1].split(",")},
+                         {"opened", "synchronize", "reopened", "ready_for_review"})
+        for event in ("pull_request", "push"):
+            self.assertIn(event + ":\n    branches: [main]", header)
+        self.assertIn("  schedule:", header)
+        self.assertIn("  workflow_dispatch:", header)
+        self.assertNotRegex(header, r"(?m)^\s+paths(?:-ignore)?:")
 
     def test_every_private_job_keeps_security_predicate_and_always_finalization(self):
         jobs = self.jobs()
         self.assertEqual(set(jobs), {"source", "prepare", "native", "finalize", "record"})
         for name, job in jobs.items():
             with self.subTest(name=name):
-                self.assertIn("github.event.pull_request.head.repo.full_name == github.repository", job)
-                self.assertIn("dependabot[bot]", job)
-                self.assertIn("renovate[bot]", job)
+                if name in ("prepare", "native", "finalize"):
+                    # Native jobs never run for pull requests, so no fork or bot PR reaches the private Mac.
+                    self.assertIn("(github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')", job)
+                    condition = re.search(r"(?m)^    if: (.+)$", job)[1]
+                    self.assertNotIn("pull_request", condition)
+                    self.assertNotIn("'push'", condition)
+                else:
+                    self.assertIn("github.event.pull_request.head.repo.full_name == github.repository", job)
+                    if name != "record":
+                        self.assertTrue("!github.event.pull_request.draft" in job,
+                                        f"{name} must defer heavy draft-PR execution")
+                    self.assertIn("dependabot[bot]", job)
+                    self.assertIn("renovate[bot]", job)
                 self.assertIn("runs-on: xcode-27", job)
                 self.assertIn("persist-credentials: false", job)
                 self.assertIn("uses: ./.github/actions/apple-setup", job)
@@ -1333,17 +1823,68 @@ class ExecutionSelectionTests(unittest.TestCase):
                 self.command(lane, entries)
             self.assertFalse((self.root / "selectors.txt").exists())
 
+    def test_native_result_is_registered_before_an_interrupted_command_and_retained_after_cleanup(self):
+        verifier = self.module.load_verifier()
+        self.module.ROOT = self.root
+        identity = {"repository": "po4yka/veyrandi", "repository_id": "10", "run_id": "20",
+                    "attempt": "2", "commit": "a" * 40, "host": "b" * 64,
+                    "sdk": {"xcode": "27B52", "sdk": "27.2", "runtime": "24A434", "arch": "arm64"}}
+        cache = self.root / "cache"
+        products = cache / "Products"
+        products.mkdir(parents=True)
+        master = products / "master.xctestrun"
+        master.write_text("controlled configuration")
+        (self.root / ".local-output").mkdir()
+        owner = {"master": "Products/master.xctestrun", "products": {"path": "Products"}}
+        plan = {"batches": [], "lanes": {"ui-0": inventory("Original/testFailed()")}}
+        receipt_path = self.root / ".local-output/ci-child-ui-0/receipt.json"
+        observed = []
+
+        class Simulator:
+            device = "controlled-device"
+            def __init__(self, *_args): pass
+            def __enter__(self): return self
+            def __exit__(self, *_args): observed.append("owned cleanup")
+
+        def interrupted(*_args, **_kwargs):
+            receipt = json.loads(receipt_path.read_text())
+            self.assertEqual(receipt["identity"], identity)
+            self.assertEqual(receipt["checkout"], str(self.root))
+            self.assertEqual(receipt["id"], "ui-0")
+            self.assertTrue(receipt["result"].startswith(".local-output/tests-ui-0-"))
+            self.assertTrue(receipt["result"].endswith(".xcresult"))
+            observed.append("native interrupted")
+            raise self.module.CIInterrupted(signal.SIGTERM)
+
+        with patch.object(self.module, "require_gate"), \
+             patch.object(self.module, "load_verifier", return_value=verifier), \
+             patch.object(self.module, "check_cache", return_value=(cache, owner)), \
+             patch.object(self.module, "owned_cache", return_value=(cache, owner)), \
+             patch.object(self.module, "cached_plan", return_value=plan), \
+             patch.object(self.module, "configure_run"), \
+             patch.object(self.module, "OwnedSimulator", Simulator), \
+             patch.object(self.module, "logged", side_effect=interrupted):
+            with self.assertRaises(self.module.CIInterrupted):
+                self.module.execute(self.root / "cache-base", identity, "ui-0")
+        receipt = json.loads(receipt_path.read_text())
+        self.assertEqual(receipt["exit_code"], 143)
+        self.assertEqual(receipt["identity"], identity)
+        self.assertEqual(observed, ["native interrupted", "owned cleanup"])
+        self.assertEqual(json.loads((cache / "results/ui-0.json").read_text()), receipt)
+
     def test_collectors_retain_independent_original_command_deadlines(self):
+        environment = dict(GITHUB_REPOSITORY="po4yka/veyrandi", GITHUB_REPOSITORY_ID="10",
+                           GITHUB_RUN_ID="20", GITHUB_RUN_ATTEMPT="2", GITHUB_SHA="a" * 40)
         for phase, deadline in (("compact", 60), ("failures", 180)):
-            with self.subTest(phase=phase):
+            with self.subTest(phase=phase), patch.dict(os.environ, environment):
                 with patch.object(self.module, "owned_command") as command:
                     command.return_value = 9
-                    self.assertEqual(self.module.collect_diagnostics(phase), 9)
+                    self.assertEqual(self.module.collect_diagnostics(phase, "source"), 9)
                     self.assertEqual(command.call_args.kwargs["timeout"], deadline)
                     self.assertEqual("--export-failures" in command.call_args.args[0], phase == "failures")
                 with patch.object(self.module, "owned_command", side_effect=subprocess.TimeoutExpired("collector", deadline)):
                     with self.assertRaises(subprocess.TimeoutExpired):
-                        self.module.collect_diagnostics(phase)
+                        self.module.collect_diagnostics(phase, "source")
 
 
 if __name__ == "__main__":

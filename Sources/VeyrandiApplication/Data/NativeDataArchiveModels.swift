@@ -97,7 +97,10 @@ public struct NativeDataRetainedInputs: Hashable, Sendable {
         try draft.destination?.require(spaceID: space)
         try draft.category?.require(spaceID: space)
         try draft.original?.metadata.require(spaceID: space)
-        try draft.template?.metadata.require(spaceID: space)
+        try draft.repeatedEvent?.metadata.require(spaceID: space)
+        try draft.namedTemplate?.metadata.require(spaceID: space)
+        try draft.counterparty?.require(spaceID: space)
+        for tag in draft.tags { try tag.require(spaceID: space) }
         for unit in draft.originalUnits { try unit.metadata.require(spaceID: space) }
         if let prepared = draft.prepared {
             try prepared.require(spaceID: space, operationID: draft.operationID)

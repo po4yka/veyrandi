@@ -7,13 +7,13 @@ final class NativeCurrencyTests: XCTestCase {
     func testReportingExplanationMeetsLightContrastFloor() async throws {
         try await assertExplanationContrast(
             "Reports use this currency. Records keep their original currency and amount.",
-            name: "Reporting currency explanation")
+            page: "currency", name: "Reporting currency explanation")
     }
 
     func testDailyLoggingExplanationMeetsLightContrastFloor() async throws {
         try await assertExplanationContrast(
             "Daily logging uses generic text on this device. A pending request does not mean delivery.",
-            name: "Daily logging explanation")
+            page: "notifications", name: "Daily logging explanation")
     }
 
     func testReportingChoiceAndManualRateSurviveRelaunchWithoutChangingOriginalBalance() async throws {
@@ -25,13 +25,16 @@ final class NativeCurrencyTests: XCTestCase {
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         name.tap(); name.typeText("Original euro account")
         let amount = app.textFields["native.setup.opening"]
-        amount.tap(); amount.typeText("100")
+        amount.tap()
+        guard waitForNativeKeyboard(in: app) else { return }
+        amount.typeText("100")
         let saveAccount = app.buttons["native.setup.save"]
-        let accountReady = await waitForNativeAction(saveAccount, in: app)
+        let accountReady = await waitForNativeAction(saveAccount, in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(accountReady)
         saveAccount.tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("currency", in: app)
         let currency = app.shellElement("native.settings.reportingCurrency")
         for _ in 0..<4 {
             if currency.exists && currency.isHittable { break }
@@ -69,6 +72,7 @@ final class NativeCurrencyTests: XCTestCase {
         app.terminate(); app.launch()
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("currency", in: app)
         for _ in 0..<4 {
             if currency.exists && currency.isHittable { break }
             app.swipeUp()
@@ -133,12 +137,13 @@ final class NativeCurrencyTests: XCTestCase {
         return ratios
     }
 
-    private func assertExplanationContrast(_ expected: String, name: String) async throws {
+    private func assertExplanationContrast(_ expected: String, page: String, name: String) async throws {
         let systemAppearance = try ShellSystemAppearance()
         defer { systemAppearance.restore() }
         try systemAppearance.set(.light)
         let app = await launchAcceptedShell(ShellLaunch.english)
         openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage(page, in: app)
         let caption = app.staticTexts[expected].firstMatch
         let viewport = app.windows.firstMatch.frame.insetBy(dx: 0, dy: 130)
         for _ in 0..<12 {

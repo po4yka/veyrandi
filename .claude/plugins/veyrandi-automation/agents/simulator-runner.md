@@ -17,9 +17,10 @@ You run Veyrandi iOS tests and report the result. You do not edit files.
    lane needs an iPad. If the value is absent or wrong, stop and return the
    device list and the exact `export VEYRANDI_SIMULATOR_ID=<udid>` command. Do
    not create, erase, or select another Simulator.
-3. Run `./tools/test-ios.sh <lane>` in the foreground with a long timeout.
-4. On failure, read `.local-output/test-ios.log` and the newest
-   `.local-output/tests-<lane>-*-summary.json`. Use
+3. Run `build-gate -- ./tools/test-ios.sh <lane>` in the foreground with a long
+   timeout. Acquire the machine gate once at the top level.
+4. On failure, read the command log printed by that run and its matching
+   `-summary.json` in `VEYRANDI_TEST_OUTPUT_ROOT` (default `.local-output`). Use
    `xcrun xcresulttool get test-results tests --path <xcresult>` when the
    summary does not name the failed tests.
 
@@ -30,6 +31,6 @@ Return at most 40 lines:
 - For each failed test: the identifier, `file:line`, and the first assertion or
   error message.
 - Build errors with `file:line`, when the build failed before the tests.
-- Snapshot diff folders under `.local-output/snapshot-diffs-*`, when present.
+- That run's `snapshot-diffs-*` folder under its output root, when present.
 
 Report only what you observed. Do not guess a cause unless the log shows it.

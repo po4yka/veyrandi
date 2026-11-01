@@ -14,10 +14,27 @@ COLLECTION_SECONDS = 150
 COMMAND_SECONDS = 30
 
 
-def prepare(results, output):
+def validate_paths(results, output, bundles):
+    for path in (results, output, *bundles):
+        if not path.is_absolute() or '..' in path.parts:
+            raise ValueError('Diagnostic paths must be absolute and contain no traversal.')
+        if any(parent.is_symlink() for parent in (path, *path.parents)):
+            raise ValueError('Diagnostic paths must not contain symlinks.')
+    if len(set(bundles)) != len(bundles) or any(
+        bundle.parent != results or bundle.suffix != '.xcresult' for bundle in bundles
+    ):
+        raise ValueError('Select distinct exact result bundles inside the diagnostic result directory.')
+
+
+def prepare(results, output, bundles):
     output.mkdir(parents=True, exist_ok=True)
-    for pattern in ('tests-*-summary.json', 'tests-*-tests.json', 'package-coverage.json'):
-        for source in sorted(results.glob(pattern)):
+    sources = [results / 'package-coverage.json']
+    sources += [bundle.with_name(bundle.stem + '-' + section + '.json')
+                for bundle in bundles for section in ('summary', 'tests')]
+    for source in sources:
+        if source.exists():
+            if source.is_symlink():
+                raise ValueError('Diagnostic source facts must not be symlinks.')
             shutil.copyfile(source, output / source.name)
     logs = list(results.glob('*.log')) + list(results.glob('static-analysis.*/*.log'))
     for source in sorted(logs):
@@ -28,7 +45,7 @@ def prepare(results, output):
             destination.write_bytes(stream.read(LOG_LIMIT))
 
 
-def export_failures(results, output):
+def export_failures(bundles, output):
     deadline = time.monotonic() + COLLECTION_SECONDS
     errors = []
     exported = []
@@ -44,13 +61,9 @@ def export_failures(results, output):
         except subprocess.CalledProcessError as error:
             raise OSError(f'SDK exit {error.returncode}: {error.stderr[:2000]}') from error
 
-    for bundle in sorted(results.glob('tests-*.xcresult')):
-        summary_path = results / (bundle.stem + '-summary.json')
+    for bundle in bundles:
         try:
-            if summary_path.exists():
-                summary = json.loads(summary_path.read_text(encoding='utf-8'))
-            else:
-                summary = json.loads(sdk(['get', 'test-results', 'summary', '--path', str(bundle)]))
+            summary = json.loads(sdk(['get', 'test-results', 'summary', '--path', str(bundle)]))
             if not isinstance(summary, dict):
                 raise ValueError('SDK summary must be an object.')
             (output / (bundle.stem + '-summary.json')).write_text(json.dumps(summary, indent=2), encoding='utf-8')
@@ -97,12 +110,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--results-dir', type=pathlib.Path, default=pathlib.Path('.local-output'))
     parser.add_argument('--output-dir', type=pathlib.Path, default=pathlib.Path('.local-output/compact-test-diagnostics'))
+    parser.add_argument('--result-bundle', type=pathlib.Path, action='append', default=[])
     parser.add_argument('--export-failures', action='store_true')
     args = parser.parse_args()
     try:
-        prepare(args.results_dir, args.output_dir)
-        return export_failures(args.results_dir, args.output_dir) if args.export_failures else 0
-    except OSError as error:
+        results, output = args.results_dir.absolute(), args.output_dir.absolute()
+        bundles = [path.absolute() for path in args.result_bundle]
+        validate_paths(results, output, bundles)
+        prepare(results, output, bundles)
+        return export_failures(bundles, output) if args.export_failures else 0
+    except (OSError, ValueError) as error:
         print(f'Compact diagnostics preparation failed: {error}', file=sys.stderr)
         return 1
 

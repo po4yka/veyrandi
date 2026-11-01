@@ -10,8 +10,11 @@ final class NativeCashBudgetTests: XCTestCase {
         let account = app.textFields["native.setup.account"]
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
         account.tap(); account.typeText("Cash backing")
-        app.textFields["native.setup.opening"].tap(); app.textFields["native.setup.opening"].typeText("500")
-        let setupReady = await waitForNativeAction(app.buttons["native.setup.save"], in: app)
+        app.textFields["native.setup.opening"].tap()
+        guard waitForNativeKeyboard(in: app) else { return }
+        app.textFields["native.setup.opening"].typeText("500")
+        let setupReady = await waitForNativeAction(
+            app.buttons["native.setup.save"], in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(setupReady); guard setupReady else { return }
         app.buttons["native.setup.save"].tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
@@ -25,6 +28,10 @@ final class NativeCashBudgetTests: XCTestCase {
         app.shellElement("native.budget.cash.category").tap(); app.buttons["native.budget.cash.category.new"].tap()
         let category = app.textFields["native.budget.cash.categoryName"]
         XCTAssertTrue(category.waitForExistence(timeout: shellTimeout)); category.tap(); category.typeText("Groceries")
+        guard await completeSyntheticNativeInput(in: app, identifier: "native.budget.cash.inputDone") else { return }
+        XCTAssertEqual(category.value as? String, "Groceries")
+        XCTAssertEqual(name.value as? String, "Food envelope")
+        XCTAssertTrue(category.exists); XCTAssertFalse(app.shellElement("native.budget.cash.saved").exists)
         let save = app.buttons["native.budget.cash.save"]
         let ready = await waitForNativeAction(save, in: app)
         XCTAssertTrue(ready)
@@ -56,6 +63,9 @@ final class NativeCashBudgetTests: XCTestCase {
         XCTAssertTrue(selectAll.waitForExistence(timeout: shellTimeout))
         guard selectAll.exists else { return }
         selectAll.tap(); correctedName.typeText("Food envelope revised")
+        guard await completeSyntheticNativeInput(in: app, identifier: "native.budget.cash.inputDone") else { return }
+        XCTAssertEqual(correctedName.value as? String, "Food envelope revised")
+        XCTAssertTrue(correctedName.exists); XCTAssertFalse(app.shellElement("native.budget.cash.saved").exists)
         let correctionReady = await waitForNativeAction(app.buttons["native.budget.cash.save"], in: app)
         XCTAssertTrue(correctionReady); guard correctionReady else { return }
         app.buttons["native.budget.cash.save"].tap()

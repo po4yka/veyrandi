@@ -5,16 +5,7 @@ final class NativeCashUseTests: XCTestCase {
     func testClassifiedActualConsumesReservedCashOnceAcrossRelaunch() async {
         let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
         let app = launchShell(args)
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
-        let account = app.textFields["native.setup.account"]
-        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
-        account.tap(); account.typeText("Cash backing")
-        app.textFields["native.setup.opening"].tap(); app.textFields["native.setup.opening"].typeText("500")
-        let setupReady = await waitForNativeAction(app.buttons["native.setup.save"], in: app)
-        XCTAssertTrue(setupReady); guard setupReady else { return }
-        app.buttons["native.setup.save"].tap()
-        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
+        guard await prepareCashAccount(in: app) else { return }
         shellTabButton(.planning, in: app).tap()
         let create = app.buttons["native.budget.cash.new"]
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); guard create.exists else { return }
@@ -104,6 +95,23 @@ final class NativeCashUseTests: XCTestCase {
         XCTAssertTrue(retained.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(retained.label.contains("470.00"))
     }
+    private func prepareCashAccount(in app: XCUIApplication) async -> Bool {
+        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
+        app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
+        let account = app.textFields["native.setup.account"]
+        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
+        account.tap(); account.typeText("Cash backing")
+        app.textFields["native.setup.opening"].tap()
+        guard waitForNativeKeyboard(in: app) else { return false }
+        app.textFields["native.setup.opening"].typeText("500")
+        let setupReady = await waitForNativeAction(
+            app.buttons["native.setup.save"], in: app, requiresVisibleKeyboard: true)
+        XCTAssertTrue(setupReady); guard setupReady else { return false }
+        app.buttons["native.setup.save"].tap()
+        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
+        return true
+    }
+
     private func keepRender(_ name: String, app: XCUIApplication) {
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = name; attachment.lifetime = .keepAlways

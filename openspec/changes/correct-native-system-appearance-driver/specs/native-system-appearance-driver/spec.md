@@ -7,7 +7,7 @@ Native UI appearance fixtures SHALL use observed native Simulator Settings contr
 #### Scenario: Select an appearance before app launch
 
 - **WHEN** a fixture needs a fixed Light or Dark OS appearance
-- **THEN** the shared helper captures the actual original mode and Automatic state and selects the requested native Settings mode before launch
+- **THEN** the shared helper captures the actual original mode and the Automatic state when its native control is available and selects the requested native Settings mode before launch
 - **AND** the existing actual canvas, pixel, OCR, geometry and value assertions remain
 
 #### Scenario: Change appearance while preserving an existing app journey
@@ -58,9 +58,18 @@ Native UI appearance fixtures SHALL use observed native Simulator Settings contr
 #### Scenario: Restore the original OS state
 
 - **WHEN** a fixture exits normally or with a failure
-- **THEN** restoration attempts the original selected mode before the original Automatic state
+- **THEN** restoration attempts the original selected mode before the original Automatic state when its native control is available
 - **AND** restoration failures remain test failures
 - **AND** no SDK appearance setter is used
+
+#### Scenario: Restore available native state after requested rotation
+
+- **GIVEN** the actual Settings Appearance page with Light, Dark and Automatic, or the Simulator Developer page with its Dark Appearance switch
+- **WHEN** the fixture captures actual state, requests landscape, changes the native mode and restores the captured state
+- **THEN** every available native mode and schedule value is read back exactly after restoration
+- **AND** the Automatic route retains its full scheduled-to-manual-to-scheduled cycle
+- **AND** the Developer route requires its real named switch and verifies Light, Dark, Light and restored Dark without inventing an Automatic state
+- **AND** both routes retain actual full-screen and hierarchy captures, outer original-state restoration and portrait cleanup without skipped execution or SDK appearance writes
 
 #### Scenario: Reject future SDK writer regressions
 

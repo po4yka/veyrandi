@@ -38,7 +38,7 @@
                     if session.isLoading || session.isSaving { ProgressView() }
                     if session.failed { failure(session) }
                 } header: {
-                    Text.shell("Currency and rates")
+                    Text.shell("Currency and rates").foregroundStyle(Color.primary)
                 } footer: {
                     Text.shell(
                         "Reports use this currency. Records keep their original currency and amount."

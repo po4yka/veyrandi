@@ -81,17 +81,20 @@ public struct LedgerEventContent: Hashable, Sendable {
     public let components: [EventComponent]
     public let movements: [AccountMovement]
     public let classifications: [ClassificationSplit]
+    public let tagLinks: [TagLink]
     public let annotations: LedgerEventAnnotations
     public var note: String? { annotations.note }
     public var conversionRates: [ExchangeRateBasis] { annotations.conversionRates }
 
     public init(
         components: [EventComponent], movements: [AccountMovement],
-        classifications: [ClassificationSplit] = [], annotations: LedgerEventAnnotations = .init()
+        classifications: [ClassificationSplit] = [], tagLinks: [TagLink] = [],
+        annotations: LedgerEventAnnotations = .init()
     ) {
         self.components = components
         self.movements = movements
         self.classifications = classifications
+        self.tagLinks = tagLinks
         self.annotations = annotations
     }
 }
@@ -117,6 +120,7 @@ public struct LedgerEvent: Hashable, DomainEntity {
         self.dates = dates
         self.content = content
         try validateReferences()
+        try validateTagLinks()
         try validateFinancialLifecycle()
         try validateClassifications()
         try validateConversions()

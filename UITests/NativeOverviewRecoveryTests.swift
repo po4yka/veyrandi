@@ -90,18 +90,30 @@ final class NativeOverviewRecoveryTests: XCTestCase {
     }
 
     /// Screenshots are inspection candidates; exact values come from the accepted owner editor.
-    func testNearCompleteGoalKeepsExactOwnerValuesAndOpenRing() async {
+    func testNearCompleteGoalKeepsExactOwnerValuesAndOpenRing() async throws {
         let arguments = ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"]
         let app = launchShell(arguments)
         XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
         let goal = app.buttons["native.overview.tile.goals"]
         revealNativeOverview(goal, in: app); goal.tap()
-        assertGoalValue("target", includes: "€5,000.00", in: app)
-        assertGoalValue("funded", includes: "€3,000.00", in: app)
+        try assertNativeGoalReadout(
+            "native.goal.target", spoken: "Target amount, 5,000.00 euros", spokenValue: "5,000.00 euros",
+            visible: "€5,000.00", in: app)
+        XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "native.goal.target").count, 1)
+        try assertNativeGoalReadout(
+            "native.goal.funded", spoken: "Funded, 3,000.00 euros", spokenValue: "3,000.00 euros", visible: "€3,000.00",
+            in: app)
+        XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "native.goal.funded").count, 1)
         app.buttons["native.goal.edit"].tap()
         let target = app.textFields["native.goal.amount"]
         XCTAssertTrue(target.waitForExistence(timeout: shellTimeout))
-        target.tap(); target.press(forDuration: 1)
+        target.tap()
+        guard
+            await NativeGoalInputReflow.wait(
+                field: "native.goal.amount", raw: "5,000.00", control: "native.goal.amount", title: "Edit goal",
+                in: app, test: self)
+        else { return }
+        target.press(forDuration: 1)
         let selectAll = app.menuItems["Select All"]
         XCTAssertTrue(selectAll.waitForExistence(timeout: shellTimeout)); selectAll.tap()
         target.typeText("3001")
@@ -112,9 +124,18 @@ final class NativeOverviewRecoveryTests: XCTestCase {
         XCTAssertTrue(ready); save.tap()
         XCTAssertTrue(app.shellElement("native.goal.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.goal.done"].tap()
-        assertGoalValue("target", includes: "€3,001.00", in: app)
-        assertGoalValue("funded", includes: "€3,000.00", in: app)
-        assertGoalValue("needed", includes: "€1.00", in: app)
+        try assertNativeGoalReadout(
+            "native.goal.target", spoken: "Target amount, 3,001.00 euros", spokenValue: "3,001.00 euros",
+            visible: "€3,001.00", in: app)
+        XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "native.goal.target").count, 1)
+        try assertNativeGoalReadout(
+            "native.goal.funded", spoken: "Funded, 3,000.00 euros", spokenValue: "3,000.00 euros", visible: "€3,000.00",
+            in: app)
+        XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "native.goal.funded").count, 1)
+        try assertNativeGoalReadout(
+            "native.goal.needed", spoken: "Still needed, 1.00 euros", spokenValue: "1.00 euros", visible: "€1.00",
+            in: app)
+        XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "native.goal.needed").count, 1)
         capture(app, name: "Near-complete goal accepted owner values after native target edit")
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.scrollViews["native.accounts"].waitForExistence(timeout: shellTimeout))
@@ -122,15 +143,9 @@ final class NativeOverviewRecoveryTests: XCTestCase {
         capture(app, name: "Overview near-complete 99 percent goal ring inspection candidate")
     }
 
-    private func assertGoalValue(_ field: String, includes amount: String, in app: XCUIApplication) {
-        let value = app.shellElement("native.goal." + field)
-        XCTAssertTrue(value.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue((value.label + " " + (value.value as? String ?? "")).contains(amount))
-    }
-
     private func goalInspectionViewport(in app: XCUIApplication) -> CGRect {
         let window = app.windows.firstMatch.frame
-        let navBottom = app.navigationBars.allElementsBoundByIndex.map(\.frame.maxY).max() ?? window.minY
+        guard let navBottom = app.visibleNavigationBarBottom() else { return .null }
         let tabTop = app.tabBars.allElementsBoundByIndex.map(\.frame.minY).min() ?? window.maxY
         let top = max(window.minY + 100, navBottom + 44)
         let bottom = min(window.maxY - 100, tabTop - 44)
@@ -194,9 +209,10 @@ final class NativeOverviewRecoveryTests: XCTestCase {
         let form = app.shellElement(editor)
         let reload = form.buttons["Reload saved Overview"]
         reveal(reload, in: form); reload.tap()
+        // The review choice is a list cell below the Reload row; the list mounts it only after it scrolls into view.
         let useCurrent = form.buttons["Use current version for these inputs"]
-        XCTAssertTrue(useCurrent.waitForExistence(timeout: shellTimeout))
-        reveal(useCurrent, in: form); useCurrent.tap()
+        reveal(useCurrent, in: form)
+        XCTAssertTrue(useCurrent.waitForExistence(timeout: shellTimeout)); useCurrent.tap()
         XCTAssertTrue(app.staticTexts["native.overview.trip.error"].waitForNonExistence(timeout: shellTimeout))
     }
 

@@ -1,11 +1,18 @@
 extension LedgerBook {
     func validateCatalog() throws {
         try Category.validateHierarchy(catalog.categories)
+        guard Set(catalog.tags.map(\.id)).count == catalog.tags.count else {
+            throw DomainValidationError.duplicateIdentity
+        }
+        for tag in catalog.tags { try tag.metadata.require(spaceID: spaceID) }
         guard Set(catalog.counterparties.map(\.id)).count == catalog.counterparties.count else {
             throw DomainValidationError.duplicateIdentity
         }
         for category in catalog.categories { try category.metadata.require(spaceID: spaceID) }
         for counterparty in catalog.counterparties { try counterparty.metadata.require(spaceID: spaceID) }
+        try validateRules()
+        try validateTemplates()
+        try validateEventTags()
         let categories = Dictionary(uniqueKeysWithValues: catalog.categories.map { ($0.id, $0) })
         let counterparties = Dictionary(uniqueKeysWithValues: catalog.counterparties.map { ($0.id, $0) })
         for event in events { try validateEventCatalog(event, categories: categories, counterparties: counterparties) }
@@ -111,15 +118,14 @@ extension LedgerBook {
             case .unit(let value): try value.metadata.require(spaceID: spaceID)
             case .opening(let value): try value.metadata.require(spaceID: spaceID)
             case .event(let value): try value.metadata.require(spaceID: spaceID)
-            case .category(let value): try value.metadata.require(spaceID: spaceID)
-            case .counterparty(let value): try value.metadata.require(spaceID: spaceID)
+            case .category, .tag, .rule, .template, .counterparty: try operation.requireCatalogSpace(spaceID)
             case .reviewedInvestmentOpening, .reviewedInvestmentTrade, .investmentAsset, .investmentHolding,
                 .reviewedDebtSettlement, .debt,
                 .reviewedSubscription, .budget, .fundingTarget, .goal,
                 .receivedCashAssignment,
                 .reviewedFundingUse:
                 try operation.requireFinancialOwnerSpace(spaceID)
-            case .trashEvents, .restore: break
+            case .trashEvents, .restore, .reorderCategories: break
             }
         }
     }

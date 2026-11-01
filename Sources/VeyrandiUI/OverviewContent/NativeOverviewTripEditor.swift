@@ -26,6 +26,7 @@
         @State private var failure: SaveFailure?
         @State private var initialized = false
         @State private var editRevision: Revision?
+        @FocusState private var focused: String?
 
         init(original: NativeOverviewTrip?) {
             self.original = original
@@ -87,6 +88,7 @@
                     }
                 }
             }
+            .accessibilityIdentifier("native.overview.trip.editor")
             .navigationTitle(Text.shell(original == nil ? "New trip or event" : "Edit trip or event"))
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
@@ -96,18 +98,28 @@
                     } label: {
                         Text.shell("Cancel")
                     }
+                    .frame(minHeight: 44).contentShape(Rectangle())
                 }
-                ToolbarItem(placement: .confirmationAction) {
+                ToolbarItemGroup(placement: .confirmationAction) {
+                    if let identifier = focused {
+                        Button {
+                            focused = nil
+                        } label: {
+                            Text.shell("Done")
+                        }
+                        .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                        .accessibilityIdentifier(identifier + ".done")
+                    }
                     Button {
                         Task { await save() }
                     } label: {
                         Text.shell("Save")
                     }
+                    .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
                     .disabled(content?.isSaving != false)
                     .accessibilityIdentifier("native.overview.trip.save")
                 }
             }
-            .accessibilityIdentifier("native.overview.trip.editor")
             .interactiveDismissDisabled()
             .onAppear {
                 guard !initialized else { return }
@@ -122,7 +134,8 @@
         private var fields: some View {
             Group {
                 Section {
-                    NativeOverviewPrivateField(title: "Name", text: $name, identifier: "native.overview.trip.name")
+                    NativeOverviewPrivateField(
+                        title: "Name", text: $name, identifier: "native.overview.trip.name", focus: $focused)
                     Picker(selection: $kind) {
                         Text.shell("Trip").tag(ContextKind.trip)
                         Text.shell("Event").tag(ContextKind.event)
@@ -134,10 +147,16 @@
                     }
                     DatePicker(selection: $start, displayedComponents: .date) { Text.shell("Start date") }
                     DatePicker(selection: $end, displayedComponents: .date) { Text.shell("End date") }
-                    TextField(text: $currencyCode) { Text.shell("Currency code") }
-                        .textInputAutocapitalization(.characters).autocorrectionDisabled()
+                    NativeInvestmentFieldLayout {
+                        Text.shell("Currency code").fixedSize(horizontal: false, vertical: true)
+                        TextField(text: $currencyCode) { Text.shell("Currency code") }
+                            .textInputAutocapitalization(.characters).autocorrectionDisabled()
+                            .accessibilityLabel(Text.shell("Currency code"))
+                    }
                     NativeOverviewPrivateField(
-                        title: "Planned budget", text: $budget, identifier: "native.overview.trip.budget", decimal: true
+                        title: "Planned budget", text: $budget, identifier: "native.overview.trip.budget",
+                        focus: $focused,
+                        decimal: true
                     )
                 }
                 Section {
@@ -181,6 +200,7 @@
     struct NativeOverviewTripLinkPicker: View {
         @Binding var selection: Set<UUID>
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.dynamicTypeSize) private var textSize
         private var unavailable: [UUID] {
             selection.subtracting(
                 ledger.book?.events.filter { $0.metadata.state.hasFinancialEffect }.map { $0.id.rawValue } ?? []
@@ -190,20 +210,19 @@
         var body: some View {
             List {
                 ForEach(ledger.book?.events.filter { $0.metadata.state.hasFinancialEffect } ?? [], id: \.id) { event in
-                    Toggle(
-                        isOn: Binding(
-                            get: { selection.contains(event.id.rawValue) },
-                            set: { selected in
-                                if selected {
-                                    selection.insert(event.id.rawValue)
-                                } else {
-                                    selection.remove(event.id.rawValue)
-                                }
-                            })
-                    ) {
-                        NativeTransactionRow(event: event)
+                    if textSize.isAccessibilitySize {
+                        VStack(alignment: .leading, spacing: 8) {
+                            NativeTransactionRow(event: event)
+                                .accessibilityHidden(true)
+                            linkToggle(event)
+                                .labelsHidden()
+                                .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                                .frame(maxWidth: .infinity, alignment: .trailing)
+                        }
+                        .accessibilityElement(children: .contain)
+                    } else {
+                        linkToggle(event)
                     }
-                    .accessibilityIdentifier("native.overview.trip.link.\(event.id.rawValue.uuidString)")
                 }
                 if ledger.book?.events.isEmpty == true { Text.shell("No matching records") }
                 ForEach(unavailable, id: \.self) { id in
@@ -216,6 +235,23 @@
             }
             .navigationTitle(Text.shell("Link existing records"))
             .accessibilityIdentifier("native.overview.trip.links")
+        }
+
+        private func linkToggle(_ event: LedgerEvent) -> some View {
+            Toggle(
+                isOn: Binding(
+                    get: { selection.contains(event.id.rawValue) },
+                    set: { selected in
+                        if selected {
+                            selection.insert(event.id.rawValue)
+                        } else {
+                            selection.remove(event.id.rawValue)
+                        }
+                    })
+            ) {
+                NativeTransactionRow(event: event)
+            }
+            .accessibilityIdentifier("native.overview.trip.link.\(event.id.rawValue.uuidString)")
         }
     }
 #endif

@@ -11,6 +11,8 @@ IPAD_CASES = {
     "ShellIPadTests/testNativeChromeAndSheetsAtLargestRussianTextSize()",
     "ShellAddInkTests/testAddInkInLightAppearance()",
     "ShellAddInkTests/testAddInkInDarkAppearance()",
+    "ShellAddInkTests/testEntryMethodInkInLightAppearance()",
+    "ShellAddInkTests/testEntryMethodInkInDarkAppearance()",
     "ShellEmptyStateTests/testEnglishNoMatchingRecordsIsFullyRendered()",
     "ShellEmptyStateTests/testRussianNoBudgetRecordsIsFullyRendered()",
     "ShellSheetTests/testManualChooserTextStaysInsideTheSheetAtTheLargestTextSize()",
@@ -80,23 +82,32 @@ def verify(lane, summary, tests=None, inventory=None):
             raise ValueError("The result must match the exact expected inventory of passed leaves.")
     if lane == "ipad":
         if total != len(IPAD_CASES):
-            raise ValueError("The ipad lane must execute exactly ten known cases.")
+            raise ValueError(f"The ipad lane must execute exactly {len(IPAD_CASES)} known cases.")
         if not isinstance(tests, dict):
             raise ValueError("The ipad lane requires its SDK tests tree.")
         cases = test_cases(tests.get("testNodes"))
         expected = {("VeyrandiUITests", identifier, "Passed") for identifier in IPAD_CASES}
         if len(cases) != len(expected) or set(cases) != expected:
-            raise ValueError("The ipad lane must contain the ten distinct known passed VeyrandiUITests cases.")
+            raise ValueError(
+                f"The ipad lane must contain the {len(IPAD_CASES)} distinct known passed VeyrandiUITests cases.")
     return total
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("lane", choices=("all", "unit", "ui", "ipad", "e2e", "snapshot"))
-    parser.add_argument("summary", type=pathlib.Path)
+    parser.add_argument("lane", choices=("all", "unit", "ui", "ipad", "e2e", "snapshot", "ipad-selectors"))
+    parser.add_argument("summary", type=pathlib.Path, nargs="?")
     parser.add_argument("tests", type=pathlib.Path, nargs="?")
     parser.add_argument("--expected-inventory", type=pathlib.Path)
     arguments = parser.parse_args()
+    if arguments.lane == "ipad-selectors":
+        if any((arguments.summary, arguments.tests, arguments.expected_inventory)):
+            parser.error("ipad-selectors does not accept result files.")
+        for identifier in sorted(IPAD_CASES):
+            print("-only-testing:VeyrandiUITests/" + identifier.removesuffix("()"))
+        return 0
+    if arguments.summary is None:
+        parser.error("A normal lane requires its SDK summary file.")
     summary = None
     try:
         summary = json.loads(arguments.summary.read_text())

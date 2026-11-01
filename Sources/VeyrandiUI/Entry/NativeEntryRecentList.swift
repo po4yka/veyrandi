@@ -10,6 +10,7 @@
         let open: () -> Void
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
         private var result: Result<[NativeEntryRecentOperation], any Error> {
             guard let book = entry.ledger.book else { return .success([]) }
@@ -26,21 +27,20 @@
                                 if entry.draftReadState == .ready, entry.draft != nil, !entry.saved { open() }
                             }
                         } label: {
-                            VStack(alignment: .leading) {
-                                if hidden {
-                                    Text.shell("Recent record")
-                                } else {
-                                    Text.shell(LocalizedStringKey(operation.kind.rawValue.capitalized))
-                                    Text(verbatim: Localizer(locale: locale).money(operation.amount)).monospacedDigit()
-                                }
-                                if let book = entry.ledger.book {
-                                    Text(
-                                        verbatim: (try? NativeAccountUnitLabel.text(
-                                            for: .init(
-                                                spaceID: operation.source.metadata.spaceID, id: operation.source.id),
-                                            in: book, hidden: hidden, locale: locale))
-                                            ?? Localizer(locale: locale)("Unavailable")
-                                    ).foregroundStyle(.secondary)
+                            if dynamicTypeSize.isAccessibilitySize {
+                                stackedLabel(operation)
+                            } else {
+                                ViewThatFits(in: .horizontal) {
+                                    HStack(alignment: .firstTextBaseline) {
+                                        VStack(alignment: .leading) {
+                                            kind(operation)
+                                            source(operation)
+                                        }
+                                        .fixedSize(horizontal: true, vertical: false)
+                                        Spacer()
+                                        amount(operation).fixedSize(horizontal: true, vertical: false)
+                                    }
+                                    stackedLabel(operation)
                                 }
                             }
                         }
@@ -48,11 +48,46 @@
                         .disabled(entry.busy || entry.draftReadState != .ready)
                     }
                 } header: {
-                    Text.shell("Repeat recent")
+                    Text.shell("Repeat recent").foregroundStyle(Color("ShellSecondaryLabel", bundle: .module))
                 }
             } else if case .failure = result {
                 Section { Text.shell("Recent records could not be opened. Manual entry remains available.") }
             }
         }
+        private func stackedLabel(_ operation: NativeEntryRecentOperation) -> some View {
+            VStack(alignment: .leading) {
+                kind(operation)
+                amount(operation)
+                source(operation)
+            }
+        }
+
+        private func kind(_ operation: NativeEntryRecentOperation) -> some View {
+            Group {
+                if hidden {
+                    Text.shell("Recent record")
+                } else {
+                    Text.shell(LocalizedStringKey(operation.kind.rawValue.capitalized))
+                }
+            }
+        }
+
+        @ViewBuilder private func amount(_ operation: NativeEntryRecentOperation) -> some View {
+            if !hidden {
+                Text(verbatim: Localizer(locale: locale).money(operation.amount)).monospacedDigit()
+            }
+        }
+
+        @ViewBuilder private func source(_ operation: NativeEntryRecentOperation) -> some View {
+            if let book = entry.ledger.book {
+                Text(
+                    verbatim: (try? NativeAccountUnitLabel.text(
+                        for: .init(spaceID: operation.source.metadata.spaceID, id: operation.source.id),
+                        in: book, hidden: hidden, locale: locale))
+                        ?? Localizer(locale: locale)("Unavailable")
+                ).foregroundStyle(Color("ShellSecondaryLabel", bundle: .module))
+            }
+        }
+
     }
 #endif

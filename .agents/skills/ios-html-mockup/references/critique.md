@@ -1,6 +1,6 @@
 # Independent critique
 
-The author of a screen grades it too kindly: the author sees the intent, not the pixels. For a new screen or flow, an Overhaul, or a change to a root screen, and for the native implementation of such a change, a separate critic agent scores the renders. The critic does not replace the [taste review](taste-review.md), the render audit, or the checks of the specification. It adds a scored, repeatable judgment.
+When requested or a material visual question remains, a separate critic reviews representative renders. Keep the [taste review](taste-review.md), render audit, and specification checks selected for the changed boundary. Scores explain findings; they do not set another acceptance gate.
 
 The ideas here adapt App Designer Pro, a commercial app design skill. No text is copied.
 
@@ -26,18 +26,18 @@ Give the critic absolute paths. Keep screenshots in ignored local output, for ex
 
 Adapt this brief. Fill each angle bracket.
 
-> You are an experienced iOS product designer. You review one Veyrandi screen set over several rounds. Veyrandi is a neutral-first personal finance app for iPhone and iPad in the iOS 27 design language. Clean and correct is a 3. A 4 ships at a top studio. A 5 is reference quality.
+> You are an experienced iOS product designer. You review the affected Veyrandi screen set. Veyrandi is a neutral-first personal finance app for iPhone and iPad in the iOS 27 design language. Clean and correct is a 3. A 4 ships at a top studio. A 5 is reference quality.
 > First, look at each screen as a stranger. Name each element whose purpose you cannot tell. Each one is a defect.
 > Design read: <design read>. Category default refused: <list>. Owner decisions that stay fixed: <list>. Rules that do not apply, so do not ask for them: <taste review section D>.
 > Rubric: <path to this file>. Copy rules: <path to taste-review.md> section C.
 > Round 1 images: <paths>. Render audit: <path or findings>.
-> Score each rubric line from 1 to 5 with one sentence of evidence that points at something visible. For each line under 5, name the one change that makes it a 5. Then list the five changes that raise the lowest scores most. Each change names the screen, the element, and the value or the words. Read each string as if aloud and quote each one that a person would not say. Judge pixels and words, not intentions. End with one line: "Done" or "Not done", by the stop rule in this file.
+> Score the selected rubric lines from 1 to 5 with one sentence of evidence that points at something visible. Report concrete defects against the requested behavior and design contract. Name the smallest correction for each finding; a score below 5 alone does not require a change. Each change names the screen, the element, and the value or the words. Read each string as if aloud and quote each one that a person would not say. Judge pixels and words, not intentions. End with one line: "Done" or "Not done", by the stop rule in this file.
 
-Each later round: "Round N. Changes: <list>. Declined asks, with reasons: <list>. New images: <paths>. Score again, say which asks landed, and give the next five changes."
+Each later round: "Round N. Changes: <list>. Declined asks, with reasons: <list>. New images: <paths>. Recheck the affected findings, say which asks landed, and report anything unresolved."
 
 ## Rubric
 
-Score lines 1 to 10 always. Score lines 11 and 12 only when that work is in scope.
+Use the rubric lines relevant to the changed boundary. Select environments through [local acceptance](../../../../docs/testing.md#select-local-checks).
 
 | # | Line | A 5 looks like | A 2 looks like |
 | --- | --- | --- | --- |
@@ -60,20 +60,19 @@ The author can decline an ask with a one-line reason in the record. Always decli
 
 ## When to stop
 
-- **Done:** no line under 3; at least 80 % of the scored lines at 4 or more; lines 1, 7, 8, 9, and 10 at 4 or more; and line 12 at 4 or more when it is in scope.
-- **Plateau:** if two rounds in sequence change no score, make one structural change (a different focal point or a different order) and run one more round, or stop.
-- **Budget:** at least two rounds and at most five. Then stop and report the scores as they are. A true 3 is worth more than an inflated 4.
-- **After done:** fix each concrete defect that the critic still names. Score a change made after the last round again, or report it as not scored.
-- Never report a line as 5 that the critic did not score 5.
+- Stop when scoped acceptance is met and no material finding remains. One review can be sufficient.
+- Repeat only for unresolved findings or relevant edits. Keep the same critic and recheck the affected evidence.
+- If progress needs an owner decision or unavailable evidence, report the blocker and remaining checks. Do not change structure only to raise a score.
+- Report actual scores and checks; a critique does not replace behavior tests or native evidence.
 
 ## Record
 
 For a mockup, put the record in the handoff evidence. For native work, put it in the `evidence.md` of the OpenSpec change. For each round, record:
 
 - The score table.
-- The five changes.
+- Concrete findings and corrections.
 - The quoted strings and their new text.
 - The declined asks with their reasons.
 - Whether each earlier ask landed.
 
-Keep the earlier rounds: the trend is the evidence.
+Keep evidence for the comparisons performed; do not create extra rounds for the record.

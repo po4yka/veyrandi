@@ -56,6 +56,48 @@ final class ShellAddInkTests: XCTestCase {
         XCTAssertEqual(opposite, 0, "The native Add content must not render the other appearance's ink.")
     }
 
+    func testEntryMethodInkInDarkAppearance() async throws {
+        try await assertEntryMethodInk(dark: true)
+    }
+
+    func testEntryMethodInkInLightAppearance() async throws {
+        try await assertEntryMethodInk(dark: false)
+    }
+
+    private func assertEntryMethodInk(dark: Bool) async throws {
+        let app = await launchAcceptedShell(ShellLaunch.english)
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("appearance", in: app)
+        let mode = app.shellElement("native.settings.appearanceMode")
+        showCoreControl(mode, in: app); mode.tap()
+        let label = dark ? "Dark" : "Light"
+        app.buttons[label].firstMatch.tap()
+        XCTAssertTrue(waitForShell(mode, property: "value", equals: label))
+        closeShellSheet(in: app)
+        assertInputMethodInk(in: app, dark: dark)
+    }
+
+    private func assertInputMethodInk(in app: XCUIApplication, dark: Bool) {
+        openShellSheet(from: "shell.toolbar.add", in: app)
+        let manual = app.shellElement("native.entry.manual")
+        XCTAssertTrue(manual.waitForExistence(timeout: shellTimeout)); manual.tap()
+        let method = app.buttons["Choose method"].firstMatch
+        XCTAssertTrue(method.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(method.isHittable)
+        let screenshot = method.screenshot()
+        let attachment = XCTAttachment(screenshot: screenshot)
+        attachment.name = "Entry method ink \(dark ? "dark" : "light")"
+        attachment.lifetime = .keepAlways; add(attachment)
+        do {
+            let image = try XCTUnwrap(screenshot.image.cgImage)
+            let counts = try inkCounts(in: image)
+            let expected = dark ? counts.dark : counts.white
+            let opposite = dark ? counts.white : counts.dark
+            XCTAssertGreaterThanOrEqual(expected, 12, "The entry method glyph must use the selected on-tint ink.")
+            XCTAssertEqual(opposite, 0, "The entry method glyph must not use the other appearance's ink.")
+        } catch { XCTFail("Could not read actual input-method ink: \(error)") }
+    }
+
     /// The central half excludes the rounded boundary, glare, and shadow. It intersects the compact plus/text
     /// content and the regular-width plus. Colors come from the selected ShellTintInk asset, not a reference image.
     private func inkCounts(in image: CGImage) throws -> (white: Int, dark: Int, total: Int) {

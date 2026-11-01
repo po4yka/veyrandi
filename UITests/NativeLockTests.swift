@@ -16,7 +16,15 @@ final class NativeLockTests: XCTestCase {
         let amount = app.textFields["native.entry.amount"]
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
         amount.tap(); amount.typeText("12.50")
+        let inputDone = app.buttons["native.entry.inputDone"]
+        XCTAssertTrue(inputDone.waitForExistence(timeout: shellTimeout))
+        let doneReady = await waitForNativeAction(inputDone, in: app)
+        XCTAssertTrue(doneReady)
+        guard doneReady else { return }
+        inputDone.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
         let note = app.textFields["native.entry.note"]
+        showCoreControl(note, in: app, completeFrame: true)
         note.tap(); note.typeText("Private receipt 12.50 EUR")
         let save = app.buttons["native.entry.save"]
         let ready = await waitForNativeAction(save, in: app)
@@ -25,10 +33,12 @@ final class NativeLockTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.entry.done"].tap()
         openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("privacy", in: app)
         setShellSwitch(app.shellElement("shell.settings.amounts"), to: "1")
         app.shellElement("shell.sheet.close").tap()
         let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
             .firstMatch
+        revealNativeOverview(account, in: app)
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(account.label.contains("Amounts are hidden"))
         XCTAssertFalse(account.label.contains("987.50"))
@@ -138,7 +148,7 @@ final class NativeLockTests: XCTestCase {
         }
     }
 
-    func testBackgroundLockKeepsTheUnsavedFirstAccountFields() throws {
+    func testBackgroundLockKeepsTheUnsavedFirstAccountFields() async throws {
         let app = launchLock(result: "authenticated", enabled: true)
         unlock(app)
         beginAccount(app)
@@ -146,8 +156,11 @@ final class NativeLockTests: XCTestCase {
         let amount = app.shellElement("native.setup.opening")
         name.tap()
         name.typeText("Unsaved reserve")
+        guard await prepareNativeSetupControl(amount, before: "native.setup.save", in: app) else { return }
         amount.tap()
+        guard waitForNativeKeyboard(in: app) else { return }
         amount.typeText("123.45")
+        XCTAssertEqual(amount.value as? String, "123.45")
         XCUIDevice.shared.press(.home)
         app.activate()
         XCTAssertTrue(app.shellElement("native.lock.title").waitForExistence(timeout: shellTimeout))
@@ -198,6 +211,7 @@ final class NativeLockTests: XCTestCase {
         let app = launchLock(result: "authenticated", enabled: false)
         await createAccount(app)
         openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("privacy", in: app)
         let preference = app.shellElement("native.settings.lock")
         XCTAssertTrue(preference.waitForExistence(timeout: shellTimeout))
         setShellSwitch(preference, to: "1")
@@ -244,11 +258,14 @@ final class NativeLockTests: XCTestCase {
         name.tap()
         name.typeText("Safe account")
         let amount = app.shellElement("native.setup.opening")
+        guard await prepareNativeSetupControl(amount, before: "native.setup.save", in: app) else { return }
         amount.tap()
+        guard waitForNativeKeyboard(in: app) else { return }
         amount.typeText("1000")
+        XCTAssertEqual(amount.value as? String, "1000")
         let save = app.shellElement("native.setup.save")
         if !save.isHittable { app.swipeUp() }
-        let ready = await waitForNativeAction(save, in: app)
+        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready)
         save.tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))

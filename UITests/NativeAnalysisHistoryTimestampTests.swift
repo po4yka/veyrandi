@@ -13,9 +13,10 @@ final class NativeAnalysisHistoryTimestampTests: XCTestCase {
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
         account.tap(); account.typeText("Synthetic analysis account")
         app.textFields["native.setup.opening"].tap()
+        guard waitForNativeKeyboard(in: app) else { return }
         app.textFields["native.setup.opening"].typeText("100.25")
         let save = app.buttons["native.setup.save"]
-        let setupReady = await waitForNativeAction(save, in: app)
+        let setupReady = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(setupReady)
         save.tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))

@@ -9,6 +9,7 @@
         /// The presentation state of the search field of the root. Only Transactions has a field.
         let isSearchPresented: Binding<Bool>
         let isRegularWidth: Bool
+        let isSpaceMenuVisible: Bool
 
         var body: some ToolbarContent {
             ToolbarItem(placement: .topBarLeading) {
@@ -23,8 +24,10 @@
             ToolbarItem(placement: .topBarTrailing) {
                 AddButton(destination: destination)
             }
-            ToolbarItem(placement: .subtitle) {
-                Text(verbatim: state.space.name)
+            if !isSpaceMenuVisible {
+                ToolbarItem(placement: .subtitle) {
+                    Text(verbatim: state.space.name)
+                }
             }
         }
     }

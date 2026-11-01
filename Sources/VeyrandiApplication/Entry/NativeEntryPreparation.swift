@@ -20,11 +20,18 @@ public enum NativeEntryPreparation {
         let book = read.ledger
         guard draft.prepared == nil else { throw DomainValidationError.invalidState("resolve prepared entry first") }
         guard draft.spaceID == book.spaceID else { throw DomainValidationError.scopeMismatch }
+        if !draft.ruleChoiceConfirmed, try NativeRuleSuggestion.resolve(draft, in: book) == .conflict {
+            throw DomainValidationError.conflict
+        }
         let source = try activeUnit(draft.source, book: book)
+        try NativeEntryCounterparty.requireAvailable(draft, in: book)
+        if let currency = draft.amountCurrency, currency != source.currency {
+            throw DomainValidationError.currencyMismatch
+        }
         guard source.currency == amounts.amount.currency else { throw DomainValidationError.currencyMismatch }
         try amounts.amount.requirePositive(); try amounts.amount.requireEntryPrecision()
         let original = try checkedOriginal(draft.original, book: book)
-        _ = try checkedOriginal(draft.template, book: book)
+        _ = try checkedOriginal(draft.repeatedEvent, book: book)
         let metadata = try RecordMetadata(
             spaceID: book.spaceID, createdAt: original?.metadata.createdAt ?? instant,
             updatedAt: instant)
@@ -78,8 +85,7 @@ public enum NativeEntryPreparation {
             }
         let component = try EventComponent(
             id: draft.componentID, metadata: metadata, purpose: purpose, amount: amounts.amount,
-            counterparty: (draft.original ?? draft.template)?.components.first(where: { $0.purpose != .fee })?
-                .counterparty)
+            counterparty: draft.counterparty)
         let ref = ScopedReference<EventComponent>(spaceID: book.spaceID, id: component.id)
         var components = [component]
         let initialMovement = try AccountMovement(
@@ -98,7 +104,7 @@ public enum NativeEntryPreparation {
             if let fee = amounts.fee, !fee.isZero {
                 let feeComponent = try EventComponent(
                     id: draft.feeID, metadata: metadata, purpose: .fee, amount: fee,
-                    counterparty: (draft.original ?? draft.template)?.components.first { $0.purpose == .fee }?
+                    counterparty: (draft.original ?? draft.repeatedEvent)?.components.first { $0.purpose == .fee }?
                         .counterparty)
                 components.append(feeComponent)
                 movements.append(
@@ -110,13 +116,16 @@ public enum NativeEntryPreparation {
         } else if amounts.fee != nil || amounts.received != nil || amounts.rate != nil {
             throw DomainValidationError.invalidValue("nontransfer terms")
         }
-        let prior = (draft.original ?? draft.template)?.content.annotations
+        let prior = (draft.original ?? draft.repeatedEvent)?.content.annotations
         let annotations = LedgerEventAnnotations(
             note: draft.note.isEmpty ? nil : draft.note,
-            conversionRates: amounts.rate.map { [$0] } ?? [], excludedFromReports: prior?.excludedFromReports ?? false,
+            conversionRates: amounts.rate.map { [$0] } ?? [], excludedFromReports: draft.excludedFromReports,
             place: prior?.place)
         let splits = try classifications(draft, components: components, metadata: metadata, book: book)
-        return .init(components: components, movements: movements, classifications: splits, annotations: annotations)
+        let tags = try NativeEntryTagPreparation.links(draft, components: components, splits: splits, book: book)
+        return .init(
+            components: components, movements: movements, classifications: splits, tagLinks: tags,
+            annotations: annotations)
     }
 
     private static func classifications(
@@ -124,7 +133,7 @@ public enum NativeEntryPreparation {
     ) throws -> [ClassificationSplit] {
         guard let category = draft.category else { return [] }
         try category.require(spaceID: draft.spaceID)
-        let context = draft.original ?? draft.template
+        let context = draft.original ?? draft.repeatedEvent
         let prior = context?.content.classifications.first
         let component: EventComponent?
         if let prior, let context {
@@ -157,6 +166,9 @@ public enum NativeEntryPreparation {
             draft.spaceID.rawValue.uuidString, draft.eventID.rawValue.uuidString, draft.kind.rawValue,
             draft.source?.id.rawValue.uuidString ?? "", draft.destination?.id.rawValue.uuidString ?? "",
             draft.category?.id.rawValue.uuidString ?? "", draft.classificationID.rawValue.uuidString,
+            draft.counterparty?.id.rawValue.uuidString ?? "",
+            draft.tags.map { $0.id.rawValue.uuidString }.sorted().joined(separator: ","),
+            String(draft.excludedFromReports), String(draft.ruleChoiceConfirmed),
             amounts.amount.amount.canonicalString, amounts.amount.currency.code,
             amounts.received?.amount.canonicalString ?? "", amounts.received?.currency.code ?? "",
             amounts.fee?.amount.canonicalString ?? "", amounts.fee?.currency.code ?? "",

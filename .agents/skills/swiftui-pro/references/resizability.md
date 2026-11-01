@@ -62,4 +62,4 @@ These APIs require iOS 27.1+ and the Xcode 27.1 SDK; Xcode 27.0 cannot compile t
 
 ## Checking changes
 
-For iPhone Duo work, inspect every screen, sheet, and popover on both displays in all rotations. Include vertical bars, controls near a partial fold, Split View on either side, and a right-to-left language. Folding and rotation in the simulator require manual Device Hub interaction. Xcode 27.0 has no iPhone Duo simulator; check `xcrun simctl list devicetypes` for the selected Xcode. Check the outer-display cases available to you, then ask the user to cover the remaining manual cases and state which were not tested.
+For iPhone Duo work, inspect the affected screens, sheets, and popovers at representative compact and expanded sizes. Select display, rotation, partial-fold, Split View, and language cases through [local acceptance](../../../../docs/testing.md#select-local-checks). Expand only for an affected boundary or observed defect. Check available device types with `xcrun simctl list devicetypes`; report manual folding or display checks that cannot run.

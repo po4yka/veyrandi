@@ -89,7 +89,7 @@ public enum NativeRecordMetadataPreparation {
             id: original.id, metadata: original.metadata, dates: original.dates,
             content: .init(
                 components: components, movements: original.movements,
-                classifications: original.content.classifications,
+                classifications: original.content.classifications, tagLinks: original.content.tagLinks,
                 annotations: .init(
                     note: note.isEmpty ? nil : note, conversionRates: annotations.conversionRates,
                     transferTopology: annotations.transferTopology, excludedFromReports: input.excludedFromReports,

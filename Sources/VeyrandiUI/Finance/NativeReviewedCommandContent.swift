@@ -53,8 +53,8 @@
                 money(value.amount)
                 date(value.date)
             case .event(let value): event(value)
-            case .category(let value): name(value.name)
-            case .counterparty(let value): name(value.name)
+            case .category, .tag, .rule, .template, .counterparty, .reorderCategories:
+                NativeCatalogCommandContent(operation: operation)
             case .reviewedSubscription(let value):
                 subscription(value)
             case .budget(let value):

@@ -81,14 +81,16 @@
                 }, onCancellation: { importing = false }
             )
             .toolbar {
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button {
-                        editingCode = false
-                    } label: {
-                        Text.shell("Done")
+                if editingCode {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button {
+                            editingCode = false
+                        } label: {
+                            Text.shell("Done")
+                        }
+                        .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                        .accessibilityIdentifier("native.data.restore.inputDone")
                     }
-                    .accessibilityIdentifier("native.data.restore.inputDone")
                 }
             }
             .onChange(of: session.canDisclose) { _, permitted in

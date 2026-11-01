@@ -1,4 +1,6 @@
 import CoreGraphics
+import ImageIO
+import UIKit
 import Vision
 import XCTest
 
@@ -136,7 +138,6 @@ extension XCTestCase {
             visible.lifetime = .keepAlways
             add(visible)
         }
-        request.regionOfInterest = titleRegion
         let image = try XCTUnwrap(screenshot.image.cgImage)
         let sample = try XCTUnwrap(ShellCanvas.read(image), "The actual rendered text pixels must be readable.")
         XCTAssertEqual(sample.nonopaque, 0, "The actual rendered title canvas must be opaque.")
@@ -152,8 +153,11 @@ extension XCTestCase {
         } else {
             XCTAssertLessThan(median, 50, "The actual title canvas must be dark before OCR.")
         }
-        try VNImageRequestHandler(data: screenshot.pngRepresentation, options: [:]).perform([request])
-        let lines = (request.results ?? []).sorted { $0.boundingBox.midY > $1.boundingBox.midY }
+        let crop = try renderedTitlePixelCrop(
+            image, region: titleRegion, orientation: screenshot.image.imageOrientation, scale: screenshot.image.scale)
+        let lines = try NativeExactValuePixels.observedText(
+            in: crop.image, orientation: crop.orientation, source: screenshot.image, request: request
+        ).observations.sorted { $0.boundingBox.midY > $1.boundingBox.midY }
         let observations = lines.compactMap { observation in
             observation.topCandidates(1).first.map {
                 ShellTextReading.Line(text: $0.string, bounds: observation.boundingBox)
@@ -167,6 +171,36 @@ extension XCTestCase {
         add(raw)
         XCTAssertEqual(
             text, title.lowercased(), "The actual title pixels must contain the complete phrase without truncation.")
+    }
+
+    private func renderedTitlePixelCrop(
+        _ image: CGImage, region: CGRect, orientation: UIImage.Orientation, scale: CGFloat
+    ) throws -> (image: CGImage, orientation: CGImagePropertyOrientation) {
+        let observedOrientation = try recognitionOrientation(orientation)
+        let raw: CGRect?
+        switch observedOrientation {
+        case .up, .down, .left, .right:
+            raw = ShellTextReading.nativePixelCrop(
+                region: region, width: image.width, height: image.height, orientation: observedOrientation)
+        default:
+            raw = ShellTextReading.recognitionCrop(
+                region: region, rasterSize: CGSize(width: image.width, height: image.height),
+                orientation: observedOrientation)
+        }
+        let rectangle = try XCTUnwrap(
+            raw, "The measured native title region must contain complete pixels inside the actual raster.")
+        let cropped = try XCTUnwrap(image.cropping(to: rectangle), "The native title pixel crop must exist.")
+        XCTAssertEqual(cropped.width, Int(rectangle.width)); XCTAssertEqual(cropped.height, Int(rectangle.height))
+        let geometry = XCTAttachment(
+            string: "normalized display ROI: \(region); raw raster: \(image.width)x\(image.height); "
+                + "raw top-left crop: \(rectangle); derived pixels: \(cropped.width)x\(cropped.height); "
+                + "native orientation: \(orientation.rawValue); Vision orientation: \(observedOrientation.rawValue)")
+        geometry.name = "Derived native title pixel crop geometry"
+        geometry.lifetime = .keepAlways; add(geometry)
+        let pixels = XCTAttachment(image: UIImage(cgImage: cropped, scale: scale, orientation: orientation))
+        pixels.name = "Derived native title ROI pixel crop"
+        pixels.lifetime = .keepAlways; add(pixels)
+        return (cropped, observedOrientation)
     }
 
     private func renderedTitleRegion(frame: CGRect, iconFrame: CGRect?, scale: CGFloat) throws -> CGRect {

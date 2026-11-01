@@ -34,7 +34,7 @@
                         .disabled(session.isLoading || session.isSaving)
                     }
                 } header: {
-                    Text.shell("Language and region")
+                    Text.shell("Language and region").foregroundStyle(Color.primary)
                 }
             }
         }

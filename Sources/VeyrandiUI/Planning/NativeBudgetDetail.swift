@@ -1,6 +1,7 @@
 #if os(iOS)
     import Foundation
     import SwiftUI
+    import UIKit
     import VeyrandiApplication
     import VeyrandiCore
 
@@ -14,16 +15,19 @@
         private var plan: BudgetPlan? { ledger.book?.planning.budgets.first { $0.budget.id == budgetID } }
 
         var body: some View {
-            List {
-                if let plan {
-                    terms(plan)
-                    periodRows(plan)
-                } else {
-                    Text.shell("Unavailable").foregroundStyle(Color.primary)
+            NativeBudgetContentViewport {
+                List {
+                    if let plan {
+                        terms(plan)
+                        periodRows(plan)
+                    } else {
+                        Text.shell("Unavailable").foregroundStyle(Color.primary)
+                    }
                 }
+                .scrollEdgeEffectStyle(.hard, for: .bottom)
+                .accessibilityIdentifier("native.budget.detail")
             }
-            .scrollEdgeEffectStyle(.hard, for: .bottom)
-            .accessibilityIdentifier("native.budget.detail")
+            .background(Color(uiColor: .systemGroupedBackground).ignoresSafeArea())
             .navigationTitle(
                 Text(
                     verbatim: NativePlanningOwnerLabel.text(
@@ -32,13 +36,10 @@
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
                 if let plan, plan.budget.metadata.state.isActive {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button {
+                    ToolbarItem(placement: .primaryAction) {
+                        NativeBudgetEditButton(title: String(localized: "Edit", bundle: .module, locale: locale)) {
                             if let input = try? NativeBudgetInput(editing: plan) { editor = .init(input: input) }
-                        } label: {
-                            Text.shell("Edit")
                         }
-                        .accessibilityIdentifier("native.budget.edit")
                     }
                 }
             }
@@ -54,6 +55,7 @@
                 } label: {
                     Text.shell("Currency")
                 }
+                .accessibilityElement(children: .combine)
                 amount("Limit", plan.schedule.limit)
                 LabeledContent {
                     NativeBudgetCycleLabel(cycle: plan.schedule.cycle).foregroundStyle(Color.primary)
@@ -73,21 +75,30 @@
             if let results = results(for: plan) {
                 ForEach(plan.periods, id: \.id) { period in
                     Section {
+                        dateRange(period.definition.dates)
+                            .font(.headline)
+                            .accessibilityAddTraits(.isHeader)
+                            .accessibilityIdentifier(
+                                "native.budget.period." + period.id.rawValue.uuidString + ".header")
                         if let result = results.first(where: { $0.period == period.id }) {
                             if hidden {
                                 Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
                             } else if result.isComplete {
-                                quantity("Spending", result.spending)
-                                quantity("Outgoing carry", result.carry)
-                                quantity("Remaining", result.remaining)
+                                quantity(
+                                    "Spending", result.spending,
+                                    identifier: "native.budget.period." + period.id.rawValue.uuidString + ".spending")
+                                quantity(
+                                    "Outgoing carry", result.carry,
+                                    identifier: "native.budget.period." + period.id.rawValue.uuidString + ".carry")
+                                quantity(
+                                    "Remaining", result.remaining,
+                                    identifier: "native.budget.period." + period.id.rawValue.uuidString + ".remaining")
                             } else {
                                 Text.shell("Budget source inputs are incomplete.").foregroundStyle(Color.primary)
                             }
                         } else {
                             Text.shell("Unavailable").foregroundStyle(Color.primary)
                         }
-                    } header: {
-                        dateRange(period.definition.dates)
                     }
                 }
             } else {
@@ -95,7 +106,9 @@
             }
         }
 
-        private func quantity(_ title: LocalizedStringKey, _ value: ExactQuantity?) -> some View {
+        private func quantity(
+            _ title: LocalizedStringKey, _ value: ExactQuantity?, identifier: String
+        ) -> some View {
             let projection = value.flatMap { try? NativeBudgetAnalysis.displayAmount($0) }
             return LabeledContent {
                 if hidden {
@@ -105,12 +118,14 @@
                         verbatim: (projection.quantization.wasRounded ? "≈ " : "")
                             + Localizer(locale: locale).money(projection.money)
                     ).monospacedDigit().foregroundStyle(Color.primary)
+                        .accessibilityIdentifier(identifier + ".value")
                 } else {
                     Text.shell("Unavailable").foregroundStyle(Color.primary)
                 }
             } label: {
-                Text.shell(title)
+                Text.shell(title).accessibilityIdentifier(identifier + ".label")
             }
+            .accessibilityElement(children: .combine)
         }
 
         private func results(for plan: BudgetPlan) -> [BudgetPeriodCalculation]? {
@@ -142,6 +157,7 @@
             } label: {
                 Text.shell(title)
             }
+            .accessibilityElement(children: .combine)
         }
 
         private func date(_ title: LocalizedStringKey, _ day: FinancialDate) -> some View {
@@ -152,6 +168,7 @@
             } label: {
                 Text.shell(title)
             }
+            .accessibilityElement(children: .combine)
         }
 
         private func rolloverTitle(_ mode: RolloverMode) -> LocalizedStringKey {
@@ -160,6 +177,80 @@
             case .positiveOnly: "Positive rollover"
             case .signed: "Signed rollover"
             }
+        }
+    }
+
+    private struct NativeBudgetContentViewport<Content: View>: UIViewControllerRepresentable {
+        let content: Content
+
+        init(@ViewBuilder content: () -> Content) {
+            self.content = content()
+        }
+
+        func makeUIViewController(context: UIViewControllerRepresentableContext<Self>) -> NativeBudgetContentController<
+            Content
+        > {
+            NativeBudgetContentController(content: content, environment: context.environment)
+        }
+
+        func updateUIViewController(
+            _ controller: NativeBudgetContentController<Content>, context: UIViewControllerRepresentableContext<Self>
+        ) {
+            controller.update(content: content, environment: context.environment)
+        }
+
+        static func dismantleUIViewController(_ controller: NativeBudgetContentController<Content>, coordinator: ()) {
+            controller.removeContent()
+        }
+    }
+
+    private struct NativeBudgetHostedContent<Content: View>: View {
+        let content: Content
+        let environment: EnvironmentValues
+
+        var body: some View { content.environment(\.self, environment) }
+    }
+
+    @MainActor
+    private final class NativeBudgetContentController<Content: View>: UIViewController {
+        private let host: UIHostingController<NativeBudgetHostedContent<Content>>
+
+        init(content: Content, environment: EnvironmentValues) {
+            host = UIHostingController(rootView: NativeBudgetHostedContent(content: content, environment: environment))
+            super.init(nibName: nil, bundle: nil)
+            host.safeAreaRegions = []
+        }
+
+        @available(*, unavailable)
+        required init?(coder: NSCoder) { return nil }
+
+        override func loadView() {
+            view = UIView()
+            view.backgroundColor = .systemGroupedBackground
+            view.clipsToBounds = true
+            addChild(host)
+            host.view.clipsToBounds = true
+            host.view.translatesAutoresizingMaskIntoConstraints = false
+            view.addSubview(host.view)
+            let safeArea = view.safeAreaLayoutGuide
+            NSLayoutConstraint.activate([
+                host.view.leadingAnchor.constraint(equalTo: safeArea.leadingAnchor),
+                host.view.trailingAnchor.constraint(equalTo: safeArea.trailingAnchor),
+                host.view.topAnchor.constraint(equalTo: safeArea.topAnchor),
+                host.view.bottomAnchor.constraint(equalTo: safeArea.bottomAnchor),
+            ])
+            host.didMove(toParent: self)
+        }
+
+        func update(content: Content, environment: EnvironmentValues) {
+            host.rootView = NativeBudgetHostedContent(content: content, environment: environment)
+        }
+
+        func removeContent() {
+            guard host.parent === self else { return }
+            host.willMove(toParent: nil)
+            host.view.removeFromSuperview()
+            host.removeFromParent()
         }
     }
 

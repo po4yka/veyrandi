@@ -40,12 +40,14 @@
                                     Text.shell("Cancel")
                                 }.disabled(busy || unknown)
                             }
-                            ToolbarItemGroup(placement: .keyboard) {
-                                Spacer()
-                                Button {
-                                    focused = false
-                                } label: {
-                                    Text.shell("Done")
+                            if focused {
+                                ToolbarItem(placement: .confirmationAction) {
+                                    Button {
+                                        focused = false
+                                    } label: {
+                                        Text.shell("Done")
+                                    }
+                                    .accessibilityIdentifier("native.investment.price.inputDone")
                                 }
                             }
                         }
