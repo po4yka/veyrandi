@@ -817,9 +817,9 @@ extension XCTestCase {
         return XCTWaiter.wait(for: [expectation], timeout: shellTimeout) == .completed
     }
 
-    /// Sets the Settings switch to the value ("0" or "1") and waits for the value. The identified `Form` `Toggle` is
-    /// the whole row, and a fixed fraction of a wide iPad row lands on its label, so the tap goes to the unlabeled
-    /// switch control inside the row.
+    /// Sets a Veyrandi `Form` switch to the value ("0" or "1") and waits for the value. The identified `Toggle` is the
+    /// whole row, and a fixed fraction of a wide iPad row lands on its label, so the tap goes to the unlabeled switch
+    /// control inside the row. Only Veyrandi rows qualify; the system Settings app uses `ShellSystemAppearance`.
     func setShellSwitch(_ toggle: XCUIElement, to value: String) {
         let row = toggle.frame
         let switches = XCUIApplication().switches.allElementsBoundByIndex

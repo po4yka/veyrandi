@@ -14,7 +14,7 @@ final class NativeAppearanceTests: XCTestCase {
         let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
         let automatic = settings.switches["Automatic"].firstMatch
         if automatic.exists {
-            setShellSwitch(automatic, to: "1")
+            try ShellSystemAppearance.setSwitch(automatic, value: "1", in: settings)
             XCTAssertTrue(waitForShell(automatic, property: "value", equals: "1"))
             do {
                 let scheduled = try ShellSystemAppearance()
