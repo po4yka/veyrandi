@@ -236,7 +236,7 @@ class DiagnosticExportTests(unittest.TestCase):
         self.assertIn('phase: full', block)
         block = (ROOT / '.github/actions/retain-ios-results/action.yml').read_text().split(
             '- name: Retain test results and diagnostics\n', 1)[1]
-        self.assertIn('actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a', block)
+        self.assertIn('actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9', block)
         self.assertIn('        retention-days: 7\n', block)
         for path in ('.local-output/*.xcresult', '.local-output/*.log',
                      '.local-output/static-analysis.*/build.log', '.local-output/snapshot-diffs-*/'):
