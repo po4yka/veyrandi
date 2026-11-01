@@ -160,38 +160,55 @@ struct ShellRootPanGeometryTests {
         let upward = distance < 0
         #expect(ShellRootPanGeometry.startTarget(viewport: viewport, upward: upward)?.intersects(control) == true)
         let target = try #require(
-            ShellRootPanGeometry.startTarget(viewport: viewport, upward: upward, avoiding: control, distance: distance))
+            ShellRootPanGeometry.startTarget(viewport: viewport, upward: upward, blocked: [control], distance: distance)
+        )
         #expect(!target.intersects(control))
         #expect(viewport.contains(target))
         #expect(viewport.contains(CGPoint(x: target.midX, y: target.midY + distance)))
-        #expect(upward ? target.maxY == control.minY : target.minY == control.maxY)
+        // The one-point scan stops at the first free box, at most one point past the control edge.
+        let gap = upward ? control.minY - target.maxY : target.minY - control.maxY
+        #expect(gap >= 0 && gap < 1)
+    }
+
+    /// The Russian payee rule editor logged by native288-final27.2.7m357kcg: every press at the edge landed on the
+    /// account menu button. The free box sits on the "Установить" header band between Add condition and Category.
+    @Test func capturedPayeeEditorStartsOnTheFreeHeaderBand() throws {
+        let viewport = CGRect(x: 0, y: 132, width: 402, height: 616.6666666666666)
+        let blocked = [
+            CGRect(x: 32, y: 47.7, width: 301.3, height: 144.7), CGRect(x: 16, y: 207.3, width: 370, height: 155.3),
+            CGRect(x: 32, y: 478.7, width: 264.7, height: 144.7), CGRect(x: 16, y: 638.3, width: 370, height: 288.7),
+            CGRect(x: 32, y: 653.3, width: 338, height: 258.7), CGRect(x: 369, y: 132, width: 30, height: 592.7),
+        ]
+        let target = try #require(
+            ShellRootPanGeometry.startTarget(viewport: viewport, upward: true, blocked: blocked, distance: -246.7))
+        #expect(!blocked.contains { $0.intersects(target) })
+        #expect(target.maxY <= 478.7 && target.maxY > 477.7)
+        #expect(viewport.contains(CGPoint(x: target.midX, y: target.midY - 246.7)))
     }
 
     @Test func clearEdgeStartIsKept() throws {
         let viewport = CGRect(x: 0, y: 116, width: 402, height: 675)
         let edge = try #require(ShellRootPanGeometry.startTarget(viewport: viewport, upward: false))
-        let control = CGRect(x: 16, y: 600, width: 370, height: 52)
-        #expect(
-            ShellRootPanGeometry.startTarget(viewport: viewport, upward: false, avoiding: control, distance: 40)
-                == edge)
-        #expect(
-            ShellRootPanGeometry.startTarget(viewport: viewport, upward: false, avoiding: .null, distance: 40)
-                == edge)
+        let indicator = CGRect(x: 369, y: 116, width: 30, height: 675)
+        for blocked in [[CGRect(x: 16, y: 600, width: 370, height: 52), indicator], []] {
+            #expect(
+                ShellRootPanGeometry.startTarget(viewport: viewport, upward: false, blocked: blocked, distance: 40)
+                    == edge)
+        }
     }
 
-    @Test func noClearStartFailsClosed() {
+    @Test func coveredViewportFailsClosed() {
         let viewport = CGRect(x: 0, y: 168, width: 402, height: 100)
-        let control = CGRect(x: 0, y: 100, width: 402, height: 300)
         for (upward, distance) in [(false, CGFloat(20)), (true, -20)] {
             #expect(
                 ShellRootPanGeometry.startTarget(
-                    viewport: viewport, upward: upward, avoiding: control, distance: distance) == nil)
+                    viewport: viewport, upward: upward, blocked: [viewport], distance: distance) == nil)
         }
         let open = CGRect(x: 0, y: 116, width: 402, height: 675)
-        #expect(
-            ShellRootPanGeometry.startTarget(viewport: open, upward: false, avoiding: .null, distance: .nan) == nil)
-        #expect(
-            ShellRootPanGeometry.startTarget(viewport: open, upward: false, avoiding: .null, distance: 700) == nil)
+        for distance in [CGFloat.nan, 0, 700] {
+            #expect(
+                ShellRootPanGeometry.startTarget(viewport: open, upward: false, blocked: [], distance: distance) == nil)
+        }
     }
 
     @Test(arguments: [CGFloat(0), -1, .nan, .infinity])

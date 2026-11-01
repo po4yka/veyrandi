@@ -31,18 +31,23 @@ enum ShellRootPanGeometry {
         return target
     }
 
-    /// The start target for a pan that reveals `avoiding`. A press that starts on a switch, menu, or picker moves
-    /// that control instead of the list, so the edge target is used only when it is clear of the control; otherwise
-    /// the start sits just past the control, away from the pan direction. The pan end stays inside the viewport.
-    static func startTarget(viewport: CGRect, upward: Bool, avoiding: CGRect, distance: CGFloat) -> CGRect? {
-        // shortcut: the clear start can still land on a neighbouring control; pick an empty region if a test needs one.
-        guard distance.isFinite, let edge = startTarget(viewport: viewport, upward: upward) else { return nil }
-        func usable(_ target: CGRect) -> Bool {
-            viewport.contains(target) && !target.intersects(avoiding)
-                && viewport.contains(CGPoint(x: target.midX, y: target.midY + distance))
+    /// The start target for a pan that must not begin on an interactive element. A press that starts on a button,
+    /// switch, menu, or picker moves that control instead of the list, so the scan starts at the drag-side edge, moves
+    /// one point at a time across the viewport, and returns the first 44-point box that no `blocked` frame covers and
+    /// whose pan end stays inside the viewport. `nil` means that no such box exists.
+    static func startTarget(viewport: CGRect, upward: Bool, blocked: [CGRect], distance: CGFloat) -> CGRect? {
+        guard distance.isFinite, distance != 0, let edge = startTarget(viewport: viewport, upward: upward) else {
+            return nil
         }
-        if usable(edge) { return edge }
-        let clear = CGRect(x: edge.minX, y: upward ? avoiding.minY - 44 : avoiding.maxY, width: 44, height: 44)
-        return usable(clear) ? clear : nil
+        var target = edge
+        while viewport.contains(target) {
+            if !blocked.contains(where: { $0.intersects(target) }),
+                viewport.contains(CGPoint(x: target.midX, y: target.midY + distance))
+            {
+                return target
+            }
+            target.origin.y += upward ? -1 : 1
+        }
+        return nil
     }
 }

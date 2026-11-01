@@ -132,6 +132,7 @@ extension XCTestCase {
     func showCoreControl(
         _ element: XCUIElement, in app: XCUIApplication, searchUpward: Bool = false, completeFrame: Bool = false
     ) {
+        var pressFailure = ""
         for _ in 0..<12 {
             let viewport = coreControlViewport(in: app, for: element)
             let frame = element.exists ? element.frame : .zero
@@ -149,14 +150,21 @@ extension XCTestCase {
             } else {
                 distance = (searchUpward ? 1 : -1) * viewport.height * 0.4
             }
-            // A DatePicker can consume a drag that starts at the viewport center, and the revealed control
-            // consumes one that starts on it.
+            // A button, switch, menu, picker, or DatePicker under the press takes the drag, so it starts in free space.
             let window = app.windows.firstMatch.frame
+            guard let blocked = corePressBlockers(in: app, viewport: viewport) else {
+                pressFailure = "no hittable scroll container under viewport \(viewport)"
+                break
+            }
             guard
                 let startTarget = ShellRootPanGeometry.startTarget(
-                    viewport: viewport, upward: distance < 0, avoiding: rendered ? frame : .null, distance: distance),
+                    viewport: viewport, upward: distance < 0, blocked: blocked + (rendered ? [frame] : []),
+                    distance: distance),
                 window.contains(startTarget)
-            else { break }
+            else {
+                pressFailure = "no free start box: viewport \(viewport); distance \(distance); blocked \(blocked)"
+                break
+            }
             let endPoint = CGPoint(x: startTarget.midX, y: startTarget.midY + distance)
             guard window.contains(endPoint) else { break }
             let origin = app.coordinate(withNormalizedOffset: .zero)
@@ -175,7 +183,33 @@ extension XCTestCase {
         let frame = element.exists ? String(describing: element.frame) : "absent"
         XCTFail(
             "Control is not visible: \(identity), frame \(frame), viewport \(viewport); "
-                + "navigation bars: \(app.navigationBarFacts)")
+                + "navigation bars: \(app.navigationBarFacts); \(pressFailure)")
+    }
+
+    /// Interactive frames in the scroll container under the viewport, read from one snapshot. The container excludes
+    /// a covered root screen behind a full-screen host; `nil` means that no hittable container holds the viewport.
+    private func corePressBlockers(in app: XCUIApplication, viewport: CGRect) -> [CGRect]? {
+        let containers = app.collectionViews.allElementsBoundByIndex + app.scrollViews.allElementsBoundByIndex
+        let candidates = containers.filter { $0.isHittable && $0.frame.intersects(viewport) }
+        guard
+            let container = candidates.max(by: {
+                $0.frame.intersection(viewport).height < $1.frame.intersection(viewport).height
+            }),
+            let snapshot = try? container.snapshot()
+        else { return nil }
+        let interactive: Set<XCUIElement.ElementType> = [
+            .button, .switch, .toggle, .textField, .secureTextField, .textView, .picker, .pickerWheel, .slider,
+            .menu, .menuButton, .link, .segmentedControl, .stepper, .datePicker, .scrollBar,
+        ]
+        var frames: [CGRect] = []
+        func visit(_ node: XCUIElementSnapshot) {
+            // The native scroll indicator is an Other element whose accessibility value is a percentage.
+            let indicator = node.elementType == .other && (node.value as? String)?.hasSuffix("%") == true
+            if interactive.contains(node.elementType) || indicator { frames.append(node.frame) }
+            node.children.forEach(visit)
+        }
+        visit(snapshot)
+        return frames
     }
 
     private func coreActivationFrame(_ element: XCUIElement) -> CGRect {
