@@ -318,6 +318,8 @@ extension NativeTransactionsTests {
         XCTAssertEqual(rows.count, 1)
         let row = try XCTUnwrap(rows.count == 1 ? rows.firstMatch : nil)
         let identity = row.identifier
+        // At the largest text size the 218-point row starts low in the list; readiness needs it inside the window.
+        guard positionNativeRootControl(row, root: .transactions, in: app, towardEndWhenAbsent: true) else { return }
         let rowReady = await waitForNativeAction(row, in: app)
         XCTAssertTrue(rowReady); row.tap()
         XCTAssertTrue(app.shellElement("native.transaction.summary").waitForExistence(timeout: shellTimeout))
