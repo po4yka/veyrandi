@@ -452,9 +452,10 @@ extension NativeInvestmentOpeningTests {
             if frame.minY < viewport.minY { return (false, false) }
             return (nil, false)
         }
+        // At the largest text size no realized fact may fit completely, so every realized fact in view is an anchor.
         let directions = Set(
             facts.compactMap { index, frame -> Bool? in
-                ShellFrameContainment.contains(frame, in: viewport) ? index < target : nil
+                frame.intersects(viewport) ? index < target : nil
             })
         return (directions.count == 1 ? directions.first : nil, false)
     }
