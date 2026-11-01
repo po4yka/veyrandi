@@ -163,18 +163,28 @@ extension XCTestCase {
                 full.map { ($0, distance) }
                 ?? ShellRootPanGeometry.shortenedStart(
                     viewport: viewport, upward: distance < 0, blocked: pressBlocked, distance: distance)
-            guard let (startTarget, panDistance) = pan, window.contains(startTarget) else {
-                pressFailure = "no free start box: viewport \(viewport); distance \(distance); blocked \(blocked)"
+            // Rows that tile the viewport leave no free box. A fast drag then starts away from the control and breaks
+            // from a Menu row before the Menu reacts; this pass only, because tiled rows are not the overshoot case.
+            let tiled = pan == nil
+            let rowStart = ShellRootPanGeometry.startTarget(
+                viewport: viewport, upward: distance < 0, blocked: rendered ? [frame] : [], distance: distance)
+            guard let (startTarget, panDistance) = pan ?? rowStart.map({ ($0, distance) }),
+                window.contains(startTarget)
+            else {
+                pressFailure = "no start box: viewport \(viewport); distance \(distance); blocked \(blocked)"
                 break
             }
             let endPoint = CGPoint(x: startTarget.midX, y: startTarget.midY + panDistance)
             guard window.contains(endPoint) else { break }
             let origin = app.coordinate(withNormalizedOffset: .zero)
             let start = origin.withOffset(CGVector(dx: startTarget.midX, dy: startTarget.midY))
-            // A slow drag with a hold moves the list by the computed distance, without momentum.
-            start.press(
-                forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: panDistance)), withVelocity: .slow,
-                thenHoldForDuration: 0.1)
+            let end = start.withOffset(CGVector(dx: 0, dy: panDistance))
+            if tiled {
+                start.press(forDuration: 0.1, thenDragTo: end)
+            } else {
+                // A slow drag with a hold moves the list by the computed distance, without momentum.
+                start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.1)
+            }
         }
         captureCore(app, "Control visibility failure")
         let viewport = coreControlViewport(in: app, for: element)
@@ -192,12 +202,13 @@ extension XCTestCase {
     /// a covered root screen behind a full-screen host; `nil` means that no container under the viewport takes touches.
     private func corePressBlockers(in app: XCUIApplication, viewport: CGRect) -> [CGRect]? {
         let containers = app.collectionViews.allElementsBoundByIndex + app.scrollViews.allElementsBoundByIndex
-        // The full-screen Settings Form reports isHittable false for itself, but its visible buttons and switches are
+        // A full-screen Form reports isHittable false for itself, but its visible buttons, switches or cells are
         // hittable; the covered root behind it has none.
         let candidates = containers.filter { container in
             container.frame.intersects(viewport)
                 && (container.isHittable
-                    || (container.buttons.allElementsBoundByIndex + container.switches.allElementsBoundByIndex)
+                    || (container.buttons.allElementsBoundByIndex + container.switches.allElementsBoundByIndex
+                        + container.cells.allElementsBoundByIndex)
                         .contains { $0.frame.intersects(viewport) && $0.isHittable })
         }
         guard
