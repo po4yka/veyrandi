@@ -41,11 +41,8 @@ enum ShellRootPanGeometry {
         }
         var target = edge
         while viewport.contains(target) {
-            if !blocked.contains(where: { $0.intersects(target) }),
-                viewport.contains(CGPoint(x: target.midX, y: target.midY + distance))
-            {
-                return target
-            }
+            let free = !blocked.contains { $0.intersects(target) }
+            if free && viewport.contains(CGPoint(x: target.midX, y: target.midY + distance)) { return target }
             target.origin.y += upward ? -1 : 1
         }
         return nil
