@@ -202,7 +202,7 @@ extension XCTestCase {
             .menu, .menuButton, .link, .segmentedControl, .stepper, .datePicker, .scrollBar,
         ]
         var frames: [CGRect] = []
-        func visit(_ node: XCUIElementSnapshot) {
+        func visit(_ node: any XCUIElementSnapshot) {
             // The native scroll indicator is an Other element whose accessibility value is a percentage.
             let indicator = node.elementType == .other && (node.value as? String)?.hasSuffix("%") == true
             if interactive.contains(node.elementType) || indicator { frames.append(node.frame) }
