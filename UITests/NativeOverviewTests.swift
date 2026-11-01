@@ -206,7 +206,7 @@ extension NativeOverviewTests {
         XCTAssertTrue(source.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(source.value as? String, "0")
         let sourceIdentity = source.identifier
-        guard revealTripLinkedRecord(source, largest: largest, in: app) else { return }
+        guard revealTripLinkedRecord(source, in: app) else { return }
         setShellSwitch(source, to: "1")
         XCTAssertEqual(source.value as? String, "1")
         app.navigationBars["Link existing records"].buttons.firstMatch.tap()
