@@ -9,16 +9,22 @@ esac
 [ "$#" -gt 0 ] && shift
 # Optional Target/Class[/method] filters replace the lane selection for a targeted local run.
 filters=("$@")
+case "$lane" in
+    unit) targets=" VeyrandiCoreTests VeyrandiMotionTests VeyrandiTypographyTests VeyrandiCardTests VeyrandiShellTests VeyrandiApplicationTests VeyrandiIntegrationsTests VeyrandiPersistenceTests " ;;
+    ui) targets=" VeyrandiUITests " ;;
+    e2e) targets=" VeyrandiE2ETests " ;;
+    snapshot) targets=" VeyrandiSnapshotTests " ;;
+    *) targets="" ;;
+esac
 for filter in ${filters[@]+"${filters[@]}"}; do
-    if [[ ! "$filter" =~ ^[A-Za-z][A-Za-z0-9_]*(/[A-Za-z_][A-Za-z0-9_]*){0,2}$ ]]; then
+    # Swift Testing names end with "()" and can sit in nested suites.
+    if [[ ! "$filter" =~ ^[A-Za-z][A-Za-z0-9_]*(/[A-Za-z_][A-Za-z0-9_]*(\(\))?){0,3}$ ]] \
+        || [[ "$targets" != *" ${filter%%/*} "* ]]; then
         echo "Usage: tools/test-ios.sh [all|unit|ui|ipad|e2e|snapshot] [Target/Class[/method] ...]" >&2
+        echo "Test filters need the unit, ui, e2e, or snapshot lane and one of its targets; ipad and all keep their exact inventory." >&2
         exit 2
     fi
 done
-if [ "${#filters[@]}" -gt 0 ] && { [ "$lane" = all ] || [ "$lane" = ipad ]; }; then
-    echo "Test filters need the unit, ui, e2e, or snapshot lane; ipad and all keep their exact inventory." >&2
-    exit 2
-fi
 : "${VEYRANDI_SIMULATOR_ID:?Set VEYRANDI_SIMULATOR_ID to a dedicated supported iOS Simulator UDID.}"
 if [ "$lane" = ipad ]; then
     python3 - "$VEYRANDI_SIMULATOR_ID" <<'PY'

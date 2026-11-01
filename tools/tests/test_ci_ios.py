@@ -1708,6 +1708,7 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn("build-gate -- python3 tools/ci-ios.py execute", native)
         self.assertIn("build-gate -- python3 tools/ci-ios.py run-phase --phase source -- ./tools/check.sh", jobs["source"])
         self.assertIn("build-gate -- python3 tools/ci-ios.py run-phase --phase release -- ./tools/verify-release.sh", jobs["source"])
+        self.assertIn("if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.record_snapshots }}\n        timeout-minutes: 80", jobs["source"])
         self.assertIn("timeout-minutes: 550", jobs["prepare"])
         self.assertIn("timeout-minutes: 185", jobs["prepare"])
         self.assertIn("build-gate -- python3 tools/ci-ios.py run-phase --phase semantic -- ./tools/analyze.sh", jobs["prepare"])
@@ -1733,6 +1734,9 @@ class WorkflowContractTests(unittest.TestCase):
                 if name in ("prepare", "native", "finalize"):
                     # Native jobs never run for pull requests, so no fork or bot PR reaches the private Mac.
                     self.assertIn("(github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')", job)
+                    condition = re.search(r"(?m)^    if: (.+)$", job)[1]
+                    self.assertNotIn("pull_request", condition)
+                    self.assertNotIn("'push'", condition)
                 else:
                     self.assertIn("github.event.pull_request.head.repo.full_name == github.repository", job)
                     if name != "record":

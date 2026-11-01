@@ -130,10 +130,8 @@ the full analysis finds it. For bounded local analysis, use this scope when the
 changed inputs permit it. Shared inputs select all files automatically; broad
 acceptance and the full CI runs retain full analysis.
 
-In CI, a pull request analyzes the files changed since the base branch tip, and
-a push to `main` the files changed since the previous `main` tip. A push without
-a known previous tip analyzes all files. The nightly and manual runs analyze all
-files. They also cover the commits of a push run that a newer push cancelled.
+In CI, only the nightly and manual runs analyze, and they analyze all files.
+Pull requests and pushes to `main` do not run semantic analysis.
 
 Xcode settings apply warnings-as-errors to first-party targets. Do not pass the
 setting globally on the xcodebuild command: Xcode's third-party SwiftPM targets

@@ -293,9 +293,21 @@ exit "${LANE_XCODE_STATUS:-0}"
         self.assertEqual(selections, ["-only-testing:VeyrandiUITests/NativeTransactionsTests",
                                       "-only-testing:VeyrandiUITests/ShellPrivacyTests/testHidden"])
 
+    def test_unit_filters_accept_swift_testing_names_in_nested_suites(self):
+        result = self.run_lane("unit", "iPhone-17", filters=(
+            "VeyrandiShellTests/ShellRootPanGeometryTests/startTargetAvoidsControls()",
+            "VeyrandiCoreTests/MoneyTests/Rounding/halfEven()"))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        selections = [line for line in self.arguments.read_text().splitlines() if line.startswith("-only-testing:")]
+        self.assertEqual(selections, [
+            "-only-testing:VeyrandiShellTests/ShellRootPanGeometryTests/startTargetAvoidsControls()",
+            "-only-testing:VeyrandiCoreTests/MoneyTests/Rounding/halfEven()"])
+
     def test_filters_are_rejected_for_exact_inventory_lanes_and_bad_names(self):
         for lane, filters in (("ipad", ("VeyrandiUITests/ShellIPadTests",)), ("all", ("VeyrandiUITests",)),
-                              ("ui", ("VeyrandiUITests/Bad Name",)), ("ui", ("-only-testing:X",))):
+                              ("ui", ("VeyrandiUITests/Bad Name",)), ("ui", ("-only-testing:X",)),
+                              ("unit", ("VeyrandiSnapshotTests/ThinkingOrbSnapshotTests",)),
+                              ("ui", ("VeyrandiShellTests/ShellRootPanGeometryTests",))):
             result = self.run_lane(lane, "iPhone-17", filters=filters)
             self.assertEqual(result.returncode, 2, (lane, filters, result.stderr))
             self.assertFalse(self.arguments.exists(), (lane, filters))
