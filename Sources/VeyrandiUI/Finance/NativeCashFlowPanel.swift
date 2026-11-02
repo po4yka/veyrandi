@@ -6,6 +6,7 @@
 
     /// Dated Core calculations and their accepted original sources, shared by Overview and Analytics.
     struct NativeCashFlowPanel: View {
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         let root: RootDestination
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
@@ -13,6 +14,7 @@
         @Environment(\.amountsHidden) private var hidden
         @State private var start = Calendar.current.dateInterval(of: .month, for: Date())?.start ?? Date()
         @State private var end = Date()
+        @State private var appliedReference: Date?
         @State private var result: FinancialCalculationResult<FinancialReport>?
         @State private var failure = false
         @State private var showSources = false
@@ -20,7 +22,7 @@
         private var input: NativeCashFlowInput? {
             guard let read = ledger.financialRead, let preferences = currencySession?.value,
                 let currency = preferences.reportingCurrency, let first = NativeFinancialDay.from(start),
-                let last = NativeFinancialDay.from(end), let cutoff = NativeFinancialDay.current(),
+                let last = NativeFinancialDay.from(end), let cutoff = NativeFinancialDay.current(referenceDate),
                 let period = try? FinancialDateRange(start: first, end: last)
             else { return nil }
             return .init(read: read, period: period, cutoff: cutoff, currency: currency, rates: preferences.activeRates)
@@ -76,6 +78,14 @@
                 }
             } header: {
                 Text.shell("Cash flow")
+            }
+            .task(id: referenceDate) {
+                // Example mode opens on the month of its reference day, where the example records are.
+                if let referenceDate, appliedReference != referenceDate {
+                    appliedReference = referenceDate
+                    start = Calendar.current.dateInterval(of: .month, for: referenceDate)?.start ?? referenceDate
+                    end = referenceDate
+                }
             }
             .task(id: input) { await calculate(input) }
         }

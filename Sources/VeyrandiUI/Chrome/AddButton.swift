@@ -15,6 +15,7 @@
         @Environment(\.horizontalSizeClass) private var horizontalSizeClass
         @Environment(\.colorScheme) private var colorScheme
         @Environment(\.displayScale) private var displayScale
+        @Environment(\.colorSchemeContrast) private var contrast
 
         var body: some View {
             Button {
@@ -44,7 +45,8 @@
 
         private var plus: Image {
             NativeToolbarInkSymbol.image(
-                systemName: "plus", palette: palette, colorScheme: colorScheme, displayScale: displayScale)
+                systemName: "plus", palette: palette, colorScheme: colorScheme, contrast: contrast,
+                displayScale: displayScale)
         }
 
     }

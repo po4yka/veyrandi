@@ -12,6 +12,22 @@
         @Environment(\.dynamicTypeSize) private var textSize
         @State private var filtersPresented = false
         @State private var reviewingSelection = false
+        /// The last search result and its inputs; body evaluations reuse it until an input changes.
+        @State private var memo: (key: ResultsKey, records: [LedgerEvent]?)?
+
+        private struct ResultsKey: Equatable {
+            let query: NativeTransactionQuery
+            let spaceID: SpaceID
+            let generation: Revision
+            let locale: Locale
+            let hidden: Bool
+        }
+
+        private var resultsKey: ResultsKey? {
+            ledger.book.map {
+                ResultsKey(query: query, spaceID: $0.spaceID, generation: $0.generation, locale: locale, hidden: hidden)
+            }
+        }
 
         private var query: NativeTransactionQuery { shell.transactions.query }
         private var isSearchPresented: Bool { shell.transactions.isSearchPresented }
@@ -58,6 +74,10 @@
                 }
             }
             .onChange(of: query) { _, _ in shell.transactions.selected.removeAll() }
+            .onChange(of: resultsKey, initial: true) { _, key in
+                guard let key, let book = ledger.book else { memo = nil; return }
+                memo = (key, try? key.query.results(in: book, locale: key.locale, amountsHidden: key.hidden))
+            }
             .onChange(of: ledger.book?.generation) { _, _ in
                 let current = Set(ledger.book?.events.filter { $0.metadata.state.isActive }.map(\.id) ?? [])
                 shell.transactions.selected.formIntersection(current)
@@ -116,7 +136,7 @@
         }
 
         @ViewBuilder private func results(_ book: LedgerBook) -> some View {
-            if let records = try? query.results(in: book, locale: locale, amountsHidden: hidden) {
+            if let memo, memo.key == resultsKey, let records = memo.records {
                 if records.isEmpty {
                     ContentUnavailableView {
                         if verticalSizeClass == .compact && textSize.isAccessibilitySize {
@@ -161,7 +181,7 @@
                         .accessibilityIdentifier("native.transaction.\(event.id.rawValue.uuidString)")
                     }
                 }
-            } else {
+            } else if let memo, memo.key == resultsKey {
                 Text.shell("Choose a valid date range and current-space filters.")
             }
         }

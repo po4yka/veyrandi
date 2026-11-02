@@ -25,6 +25,7 @@
         @Environment(\.nativePalette) private var palette
         @Environment(\.colorScheme) private var colorScheme
         @Environment(\.displayScale) private var displayScale
+        @Environment(\.colorSchemeContrast) private var contrast
         @Environment(\.locale) private var locale
         @Environment(\.dynamicTypeSize) private var dynamicTypeSize
         @Environment(\.amountsHidden) private var hidden
@@ -180,7 +181,7 @@
                         } icon: {
                             NativeToolbarInkSymbol.image(
                                 systemName: "square.grid.2x2", palette: palette,
-                                colorScheme: colorScheme, displayScale: displayScale)
+                                colorScheme: colorScheme, contrast: contrast, displayScale: displayScale)
                         }
                     }
                     .disabled(entry.busy)

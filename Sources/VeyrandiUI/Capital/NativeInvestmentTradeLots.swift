@@ -15,7 +15,7 @@
                         LabeledContent {
                             Text(
                                 verbatim: hidden
-                                    ? String(localized: "Amounts are hidden", bundle: .module)
+                                    ? Localizer(locale: locale)("Amounts are hidden")
                                     : lot.quantity.decimalValue.formatted(
                                         .number.locale(locale).precision(.fractionLength(0...38))))
                         } label: {

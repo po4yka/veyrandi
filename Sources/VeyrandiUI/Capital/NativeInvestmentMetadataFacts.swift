@@ -14,7 +14,7 @@
         var body: some View {
             Section {
                 LabeledContent {
-                    Text(verbatim: hidden ? String(localized: "Amounts are hidden", bundle: .module) : spaceName ?? "")
+                    Text(verbatim: hidden ? Localizer(locale: locale)("Amounts are hidden") : spaceName ?? "")
                 } label: {
                     Text.shell("Space")
                 }

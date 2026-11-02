@@ -5,6 +5,7 @@
     import VeyrandiCore
 
     struct NativeCashBudgetUseForm: View {
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
         @Environment(\.dismiss) private var dismiss
@@ -355,7 +356,7 @@
         private var rawContent: NativePlanningDraftContent? { .cashUse(input, amountText: amountText) }
 
         private func reviewAgain() async {
-            guard let day = NativeFinancialDay.current() else { invalid = true; return }
+            guard let day = NativeFinancialDay.current(referenceDate) else { invalid = true; return }
             guard let book = ledger.book,
                 let plan = book.planning.budgets.first(where: { $0.budget.id == input.budget.plan.budget.id }),
                 let targetRef = plan.fundingTarget,

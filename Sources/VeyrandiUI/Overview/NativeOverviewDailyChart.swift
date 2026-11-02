@@ -125,11 +125,12 @@
                     AxisGridLine()
                     AxisValueLabel {
                         if let amount = value.as(Decimal.self) {
+                            // A negative amount uses the minus sign, as every other amount (Localizer.money).
                             Text(
-                                amount,
-                                format: .currency(code: snapshot.query.reportingCurrency.code)
-                                    .locale(locale).precision(.fractionLength(0))
-                            )
+                                verbatim: amount.formatted(
+                                    .currency(code: snapshot.query.reportingCurrency.code)
+                                        .locale(locale).precision(.fractionLength(0))
+                                ).replacingOccurrences(of: "-", with: "\u{2212}"))
                         }
                     }.foregroundStyle(OverviewColors.secondaryLabel)
                 }

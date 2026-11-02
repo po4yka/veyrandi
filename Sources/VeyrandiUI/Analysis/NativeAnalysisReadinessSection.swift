@@ -22,8 +22,9 @@
                 .disabled(session.isLoading || session.isRunning)
                 if let readiness = session.readiness {
                     switch readiness {
-                    case .available(let info):
-                        Text(verbatim: info.runtime).font(.caption).foregroundStyle(Color.primary)
+                    case .available:
+                        // The runtime text is a raw system build string; the person needs only the readiness.
+                        Text.shell("The on-device model is ready.").foregroundStyle(Color.primary)
                             .accessibilityIdentifier("native.analysis.modelRuntime")
                     case .unavailable(let reason):
                         Text.shell(LocalizedStringKey(reason.readinessKey))

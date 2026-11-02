@@ -86,9 +86,12 @@
         }
 
         private func formatted(_ shown: QuantizedDecimal, spoken: Bool = false, percent: Bool = false) -> String {
-            let number = shown.value.decimalValue.formatted(.number.locale(locale).precision(.fractionLength(0...2)))
-            let suffix = percent ? (locale.language.languageCode?.identifier == "ru" ? "\u{202F}%" : "%") : ""
-            let value = number + suffix
+            // The percent style places the sign for the locale; Russian keeps the narrow no-break space of DESIGN.md.
+            let value =
+                percent
+                ? (shown.value.decimalValue / 100).formatted(.percent.locale(locale).precision(.fractionLength(0...2)))
+                    .replacingOccurrences(of: "\u{00A0}%", with: "\u{202F}%")
+                : shown.value.decimalValue.formatted(.number.locale(locale).precision(.fractionLength(0...2)))
             guard work.cost.currency != work.netPay.currency || shown.wasRounded else { return value }
             return spoken ? Localizer(locale: locale)("About \(value)") : "≈\u{00A0}" + value
         }

@@ -375,6 +375,7 @@ private extension NativeAppView {
                 center: UserNotificationsDailyLoggingCenter(isolatedTestNamespace: namespace))
         )
         self.notifications = notifications
-        if demoAction != nil { exampleNotifications.append(notifications) }
+        // Every mount shares one store and center, so the newest session retires them; a busy one keeps its work.
+        if demoAction != nil { exampleNotifications = exampleNotifications.filter(\.busy) + [notifications] }
     }
 }

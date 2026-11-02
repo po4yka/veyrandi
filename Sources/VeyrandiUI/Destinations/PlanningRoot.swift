@@ -6,6 +6,7 @@
 
     /// Planning reads saved schedules from the same accepted generation as its financial inputs.
     struct PlanningRoot: View {
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
@@ -22,7 +23,7 @@
                 NativeRootHeader()
                 Section {
                     Button {
-                        if let day = NativeFinancialDay.current(), let end = try? day.adding(days: 365) {
+                        if let day = NativeFinancialDay.current(referenceDate), let end = try? day.adding(days: 365) {
                             editor = .init(input: .init(spaceID: ledger.spaceID, anchor: day, horizonEnd: end))
                         }
                     } label: {
@@ -57,7 +58,7 @@
             .accessibilityIdentifier("shell.root.planning")
             .rootChrome(for: .planning)
             .task(id: ledger.spaceID) { await reloadDrafts() }
-            .budgetBars($bars, today: NativeFinancialDay.current())
+            .budgetBars($bars, today: NativeFinancialDay.current(referenceDate))
             .onChange(of: ledger.financialRead?.basis) { _, _ in Task { await reloadDrafts() } }
             .sheet(item: $selectedDraft, onDismiss: refreshDrafts) { draft in
                 NativePlanningDraftRestore(draft: draft.value)
@@ -102,7 +103,7 @@
 
         private var newCashBudgetButton: some View {
             Button {
-                if let day = NativeFinancialDay.current(), let end = try? day.adding(days: 13) {
+                if let day = NativeFinancialDay.current(referenceDate), let end = try? day.adding(days: 13) {
                     var input = NativeCashBudgetInput(spaceID: ledger.spaceID, anchor: day, horizonEnd: end)
                     input.cycle = .weeks(1)
                     cashEditor = .init(input: input)
@@ -117,7 +118,7 @@
         private var subscriptionsSection: some View {
             Section {
                 Button {
-                    if let day = NativeFinancialDay.current() {
+                    if let day = NativeFinancialDay.current(referenceDate) {
                         subscriptionEditor = .init(original: nil, spaceID: ledger.spaceID, day: day)
                     }
                 } label: {

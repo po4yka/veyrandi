@@ -20,7 +20,8 @@ public final class NativeAnalysisSession {
     private let service: NativeAnalysisService
     private var active: Task<NativeAnalysisDelivery, any Error>?
     private var scope: SpaceID?
-    private var language: NativeAnalysisLanguage?
+    /// The language of the last load; Ask AI keeps it while this session lives.
+    private(set) var language: NativeAnalysisLanguage?
 
     public init(service: NativeAnalysisService) { self.service = service }
 

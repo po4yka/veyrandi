@@ -37,12 +37,12 @@
             Group {
                 Text(
                     verbatim: hidden
-                        ? String(localized: "Investment holding", bundle: .module) : value.asset.asset.definition.name)
+                        ? Localizer(locale: locale)("Investment holding") : value.asset.asset.definition.name)
                 LabeledContent {
                     Text(
                         verbatim: hidden
-                            ? String(localized: "Amounts are hidden", bundle: .module)
-                            : spaceName ?? String(localized: "Unavailable", bundle: .module))
+                            ? Localizer(locale: locale)("Amounts are hidden")
+                            : spaceName ?? Localizer(locale: locale)("Unavailable"))
                 } label: {
                     Text.shell("Space")
                 }
@@ -56,7 +56,7 @@
                     Text.shell("Trade side")
                 }
                 LabeledContent {
-                    Text(verbatim: hidden ? String(localized: "Account", bundle: .module) : value.account.name)
+                    Text(verbatim: hidden ? Localizer(locale: locale)("Account") : value.account.name)
                 } label: {
                     Text.shell("Account")
                 }

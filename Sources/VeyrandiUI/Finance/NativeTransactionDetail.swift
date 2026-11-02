@@ -12,6 +12,7 @@
         @State private var removing = false
         @State private var metadataEditing = false
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var locale
         @Environment(\.dismiss) private var dismiss
 
         private var event: LedgerEvent? {
@@ -38,15 +39,8 @@
         }
 
         private func content(_ event: LedgerEvent) -> some View {
+            // DESIGN.md section 6: the record and its classification first; the destructive action last.
             List {
-                Section {
-                    Button(role: .destructive) {
-                        removing = true
-                    } label: {
-                        Text.shell("Move to Trash")
-                    }
-                    .accessibilityIdentifier("native.transaction.trash")
-                }
                 Section {
                     NativeTransactionRow(event: event).accessibilityIdentifier("native.transaction.summary")
                 }
@@ -57,6 +51,14 @@
                     }
                 } header: {
                     Text.shell("Account movements")
+                }
+                Section {
+                    Button(role: .destructive) {
+                        removing = true
+                    } label: {
+                        Text.shell("Move to Trash")
+                    }
+                    .accessibilityIdentifier("native.transaction.trash")
                 }
             }
             .accessibilityIdentifier("native.transaction.detail")
@@ -77,9 +79,28 @@
                 }
             }
             .nativeAddSheet(isPresented: $editing, initial: .edit(event))
-            .sheet(isPresented: $metadataEditing) {
-                if let read = ledger.financialRead, let component = event.components.first {
-                    NativeRecordMetadataForm(event: event, read: read, component: component)
+            .sheet(isPresented: $metadataEditing) { metadataSheet(event) }
+        }
+
+        /// The metadata form, or a closable notice when the record has no component or read to edit.
+        @ViewBuilder private func metadataSheet(_ event: LedgerEvent) -> some View {
+            if let read = ledger.financialRead, let component = event.components.first {
+                NativeRecordMetadataForm(event: event, read: read, component: component)
+            } else {
+                NavigationStack {
+                    ContentUnavailableView {
+                        Label {
+                            Text.shell("This record is no longer available.")
+                        } icon: {
+                            Image(systemName: "exclamationmark.circle")
+                        }
+                    }
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button(role: .close) { metadataEditing = false }
+                                .accessibilityIdentifier("native.transaction.metadata.close")
+                        }
+                    }
                 }
             }
         }
@@ -89,9 +110,45 @@
             return ledger.book?.catalog.counterparties.first { $0.id == ref.id }
         }
 
+        /// Distinct names in record order; a reference without a catalog entry is left out.
+        private func names(_ ids: [UUID], in names: [(id: UUID, name: String)]) -> String? {
+            var seen = Set<UUID>()
+            let values = ids.filter { seen.insert($0).inserted }.compactMap { id in names.first { $0.id == id }?.name }
+            return values.isEmpty ? nil : values.formatted(.list(type: .and).locale(locale))
+        }
+
+        @ViewBuilder private func classification(_ event: LedgerEvent) -> some View {
+            let catalog = ledger.book?.catalog
+            let category = names(
+                event.content.classifications.compactMap { $0.category?.id.rawValue },
+                in: catalog?.categories.map { ($0.id.rawValue, $0.name) } ?? [])
+            let tags = names(
+                event.content.tagLinks.map(\.tag.id.rawValue), in: catalog?.tags.map { ($0.id.rawValue, $0.name) } ?? []
+            )
+            if let category {
+                LabeledContent {
+                    Text(verbatim: category)
+                } label: {
+                    Text.shell("Category")
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("native.transaction.category")
+            }
+            if let tags {
+                LabeledContent {
+                    Text(verbatim: tags)
+                } label: {
+                    Text.shell("Tags")
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("native.transaction.tags")
+            }
+        }
+
         private func recordContext(_ event: LedgerEvent) -> some View {
             Section {
                 if !hidden {
+                    classification(event)
                     ForEach(event.components, id: \.id) { component in
                         if let payee = counterparty(component) {
                             LabeledContent {

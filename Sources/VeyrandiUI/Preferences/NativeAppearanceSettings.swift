@@ -24,7 +24,7 @@
                     .accessibilityValue(modeText(session.value.mode))
                     Picker(selection: palette(session)) {
                         ForEach(NativePalette.allCases, id: \.self) { palette in
-                            Text(verbatim: palette.rawValue.capitalized).tag(palette)
+                            Text.shell(LocalizedStringKey(palette.rawValue.capitalized)).tag(palette)
                         }
                     } label: {
                         Text.shell("Color palette")
@@ -32,7 +32,7 @@
                     .pickerStyle(.menu)
                     .disabled(!session.hasLoaded || session.isLoading || session.isSaving)
                     .accessibilityIdentifier("native.settings.palette")
-                    .accessibilityValue(Text(verbatim: session.value.palette.rawValue.capitalized))
+                    .accessibilityValue(Text.shell(LocalizedStringKey(session.value.palette.rawValue.capitalized)))
                     if session.isSaving { ProgressView() }
                     if session.failed {
                         Text.shell(

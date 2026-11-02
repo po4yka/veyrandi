@@ -5,6 +5,7 @@
     import VeyrandiCore
 
     struct NativeInvestmentPriceForm: View {
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
         @Environment(\.amountsHidden) private var hidden
@@ -75,7 +76,7 @@
                 Section {
                     Text(
                         verbatim: hidden
-                            ? String(localized: "Investment holding", bundle: .module)
+                            ? Localizer(locale: locale)("Investment holding")
                             : input.source.asset.definition.name)
                     Picker(selection: currency) {
                         Text.shell("Choose currency").tag(Optional<String>.none)
@@ -114,7 +115,7 @@
             Form {
                 Text(
                     verbatim: hidden
-                        ? String(localized: "Investment holding", bundle: .module) : pending.owner.asset.definition.name
+                        ? Localizer(locale: locale)("Investment holding") : pending.owner.asset.definition.name
                 )
                 NativeInvestmentPriceComparison(prepared: pending, locale: locale)
                 Text.shell("Saving a price does not change quantity or account cash.").font(.footnote)
@@ -191,7 +192,7 @@
         }
         private func rebuildReview() {
             guard let source = ledger.book?.capital.assets.first(where: { $0.asset.id == input.source.asset.id }),
-                let cutoff = NativeFinancialDay.current(),
+                let cutoff = NativeFinancialDay.current(referenceDate),
                 var fresh = try? NativeInvestmentPriceInput(
                     source: source, cutoff: cutoff, editing: source.quotes.first { $0.id == input.quoteID })
             else { failed = true; return }

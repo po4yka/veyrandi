@@ -29,7 +29,7 @@
                     if source.goal.metadata.state.isActive, source.target.metadata.state.isActive {
                         Section {
                             Button {
-                                guard let day = NativeFinancialDay.current() else { return }
+                                guard let day = NativeFinancialDay.current(referenceDate) else { return }
                                 assignment = .init(
                                     input: .init(
                                         goal: source, cutoff: day, timeZoneIdentifier: TimeZone.current.identifier))

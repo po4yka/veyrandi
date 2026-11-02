@@ -7,6 +7,7 @@
     struct NativePlanningDraftList: View {
         let recovery: NativePlanningDraftSession?
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var locale
         let onOpen: (NativePlanningDraft) -> Void
 
         var body: some View {
@@ -15,7 +16,7 @@
                     Button {
                         onOpen(value)
                     } label: {
-                        Text(verbatim: hidden ? String(localized: "Planning draft", bundle: .module) : name(value))
+                        Text(verbatim: hidden ? Localizer(locale: locale)("Planning draft") : name(value))
                     }
                     .accessibilityIdentifier("native.planning.draft.\(value.id.uuidString)")
                 }
@@ -35,7 +36,7 @@
             case .cashAssignment(let input, _): value = input.budget.target.name
             case .cashUse(let input, _): value = input.budget.target.name
             }
-            return value.isEmpty ? String(localized: "Planning draft", bundle: .module) : value
+            return value.isEmpty ? Localizer(locale: locale)("Planning draft") : value
         }
     }
 #endif

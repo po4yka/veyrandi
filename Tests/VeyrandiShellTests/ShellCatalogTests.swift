@@ -3,7 +3,7 @@ import Testing
 
 @testable import VeyrandiUI
 
-/// The 24 new keys of design decision 12.
+/// The keys of design decision 12 that the shell still uses.
 private let shellKeys = [
     "Overview", "Transactions", "Planning", "Capital", "Analytics",
     "Add", "More", "Search", "Ask AI", "Settings",
@@ -11,7 +11,6 @@ private let shellKeys = [
     "Overview is not available yet", "Transactions are not available yet", "Planning is not available yet",
     "Capital is not available yet", "Analytics is not available yet",
     "Nothing is stored or shown here yet.",
-    "Adding records is not available yet", "Analysis is not available yet", "No transactions to search yet",
     "Privacy", "Hides amounts across the app. The setting resets when the app restarts.",
 ]
 
@@ -46,12 +45,6 @@ private func placeholders(in text: String) -> [String] {
 
 @Suite("Shell catalog")
 struct ShellCatalogTests {
-    @Test("The Settings data section resolves in both supported languages")
-    func settingsDataSectionResolvesInBothLanguages() {
-        #expect(Localizer(locale: englishLocale)("Data") == "Data")
-        #expect(Localizer(locale: russianLocale)("Data") == "Данные")
-    }
-
     @Test("The Transactions selection commands resolve in both supported languages")
     func transactionSelectionActionsResolveInBothLanguages() {
         #expect(Localizer(locale: englishLocale)("Select") == "Select")

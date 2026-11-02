@@ -45,7 +45,7 @@
                     .accessibilityIdentifier("native.localBooks.name")
                 if let review = session.creationReview {
                     LabeledContent {
-                        Text(verbatim: hidden ? String(localized: "Local space", bundle: .module) : review.book.name)
+                        Text(verbatim: hidden ? Localizer(locale: locale)("Local space") : review.book.name)
                     } label: {
                         Text.shell("Name")
                     }

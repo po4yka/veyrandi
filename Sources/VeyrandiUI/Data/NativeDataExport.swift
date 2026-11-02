@@ -220,7 +220,7 @@
                                 "native.data.export.scope.\(book.source.basis.spaceID.rawValue.uuidString)")
                     }
                     ForEach(book.source.ledger.accounts, id: \.id) { account in
-                        Text(verbatim: hidden ? String(localized: "Account", bundle: .module) : account.name)
+                        Text(verbatim: hidden ? Localizer(locale: locale)("Account") : account.name)
                     }
                 }
                 capturedFamilies(delivery)

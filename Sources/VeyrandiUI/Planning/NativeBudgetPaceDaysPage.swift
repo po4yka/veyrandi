@@ -29,6 +29,7 @@
     /// stale result. A budget or period that the read no longer holds, or a pace that cannot be calculated, shows
     /// Unavailable, never another period.
     struct NativeBudgetPaceDaysPage: View {
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         let budgetID: EntityID<Budget>
         let periodID: EntityID<BudgetPeriod>
         @Environment(NativeLedgerSession.self) private var ledger
@@ -54,13 +55,13 @@
                 }
             }
             .navigationTitle(Text.shell("Cumulative spending")).toolbarTitleDisplayMode(.inline)
-            .task(id: LoadKey(basis: ledger.financialRead?.basis, today: NativeFinancialDay.current())) {
+            .task(id: LoadKey(basis: ledger.financialRead?.basis, today: NativeFinancialDay.current(referenceDate))) {
                 await load()
             }
         }
 
         private func load() async {
-            guard let read = ledger.financialRead, let today = NativeFinancialDay.current() else {
+            guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate) else {
                 phase = .unavailable
                 return
             }

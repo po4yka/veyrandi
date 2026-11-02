@@ -14,19 +14,19 @@
             Section {
                 Text(
                     verbatim: hidden
-                        ? String(localized: "Investment holding", bundle: .module) : value.asset.asset.definition.name)
+                        ? Localizer(locale: locale)("Investment holding") : value.asset.asset.definition.name)
                 LabeledContent {
                     Text(
                         verbatim: hidden
-                            ? String(localized: "Amounts are hidden", bundle: .module)
-                            : spaceName ?? String(localized: "Unavailable", bundle: .module))
+                            ? Localizer(locale: locale)("Amounts are hidden")
+                            : spaceName ?? Localizer(locale: locale)("Unavailable"))
                 } label: {
                     Text.shell("Space")
                 }
                 LabeledContent {
                     Text(
                         verbatim: hidden
-                            ? String(localized: "Amounts are hidden", bundle: .module)
+                            ? Localizer(locale: locale)("Amounts are hidden")
                             : value.asset.asset.definition.unitName)
                 } label: {
                     Text.shell("Quantity unit")

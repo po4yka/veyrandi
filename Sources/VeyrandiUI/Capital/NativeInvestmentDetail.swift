@@ -5,6 +5,7 @@
     import VeyrandiCore
 
     struct NativeInvestmentDetail: View {
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         let positionID: EntityID<AssetPosition>
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
@@ -34,7 +35,8 @@
             return ledger.book?.capital.assets.first { $0.asset.id == source.position.asset.id }
         }
         private var calculation: InvestmentEvaluation? {
-            guard let source, let read = ledger.financialRead, let cutoff = NativeFinancialDay.current() else {
+            guard let source, let read = ledger.financialRead, let cutoff = NativeFinancialDay.current(referenceDate)
+            else {
                 return nil
             }
             return try? InvestmentEngine.evaluate(source, read: read, cutoff: cutoff, at: Date())
@@ -126,12 +128,12 @@
             Group {
                 Text(
                     verbatim: hidden
-                        ? String(localized: "Investment holding", bundle: .module) : asset.asset.definition.name
+                        ? Localizer(locale: locale)("Investment holding") : asset.asset.definition.name
                 )
                 LabeledContent {
                     Text(
                         verbatim: hidden
-                            ? String(localized: "Amounts are hidden", bundle: .module) : asset.asset.definition.unitName
+                            ? Localizer(locale: locale)("Amounts are hidden") : asset.asset.definition.unitName
                     ).foregroundStyle(Color.primary)
                 } label: {
                     Text.shell("Quantity unit")
@@ -230,7 +232,7 @@
             }
         }
         private func openOpening(_ source: InvestmentHoldingPlan, asset: InvestmentAsset) {
-            guard let cutoff = NativeFinancialDay.current(), let read = ledger.financialRead,
+            guard let cutoff = NativeFinancialDay.current(referenceDate), let read = ledger.financialRead,
                 let original = try? NativeInvestmentOpeningPreparation.originalValues(source)
             else { openingUnavailable = true; return }
             let name = shell.capturedSpace.name
@@ -269,7 +271,7 @@
             }.disabled(!source.position.metadata.state.isActive)
         }
         private func openTrade(_ source: InvestmentHoldingPlan, side: TradeSide) {
-            guard let cutoff = NativeFinancialDay.current(), ledger.financialRead != nil else { return }
+            guard let cutoff = NativeFinancialDay.current(referenceDate), ledger.financialRead != nil else { return }
             let name = shell.capturedSpace.name
             tradeRoute = .init(
                 input: .init(
@@ -277,7 +279,7 @@
                 spaceName: name)
         }
         private func openPrice(_ asset: InvestmentAsset, editing: PriceObservation?) {
-            guard let cutoff = NativeFinancialDay.current(),
+            guard let cutoff = NativeFinancialDay.current(referenceDate),
                 let input = try? NativeInvestmentPriceInput(source: asset, cutoff: cutoff, editing: editing)
             else { return }
             priceRoute = .init(input: input, original: editing)

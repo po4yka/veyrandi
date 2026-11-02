@@ -259,7 +259,7 @@
             Group {
                 Text(
                     verbatim: hidden
-                        ? String(localized: "Investment holding", bundle: .module)
+                        ? Localizer(locale: locale)("Investment holding")
                         : pending.asset.asset.definition.name)
                 LabeledContent {
                     Text(verbatim: pending.holding.costCurrency.code)
@@ -269,7 +269,7 @@
                 LabeledContent {
                     Text(
                         verbatim: hidden
-                            ? String(localized: "Amounts are hidden", bundle: .module)
+                            ? Localizer(locale: locale)("Amounts are hidden")
                             : pending.holding.position.basis.quantity.decimalValue.formatted(
                                 .number.locale(locale).precision(.fractionLength(0...38))))
                 } label: {
@@ -278,7 +278,7 @@
                 LabeledContent {
                     Text(
                         verbatim: hidden
-                            ? String(localized: "Amounts are hidden", bundle: .module)
+                            ? Localizer(locale: locale)("Amounts are hidden")
                             : Localizer(locale: locale).ownershipPercent(pending.holding.position.basis.ownership))
                 } label: {
                     Text.shell("Ownership")

@@ -9,6 +9,7 @@
         case archive = "Archive local tracking", restore = "Restore local tracking"
     }
     struct NativeSubscriptionLifecycleForm: View {
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         let original: SubscriptionPlan
         let choice: SubscriptionLifecycleChoice
         @Environment(NativeLedgerSession.self) private var ledger
@@ -145,7 +146,7 @@
         }
         private func act() {
             if let submission, submission.pending != nil { Task { await submission.submit(at: Date()) }; return }
-            guard let read = ledger.financialRead, let cutoff = NativeFinancialDay.current() else {
+            guard let read = ledger.financialRead, let cutoff = NativeFinancialDay.current(referenceDate) else {
                 invalid = true; return
             }
             do {
@@ -175,7 +176,9 @@
                 set: { if let day = NativeFinancialDay.from($0) { value.wrappedValue = day } })
         }
         private func calculation(_ plan: SubscriptionPlan) -> FinancialCalculationResult<SubscriptionCostCalculation>? {
-            guard let read = ledger.financialRead, let cutoff = NativeFinancialDay.current() else { return nil }
+            guard let read = ledger.financialRead, let cutoff = NativeFinancialDay.current(referenceDate) else {
+                return nil
+            }
             return try? NativeSubscriptionPreparation.evaluate(plan, read: read, cutoff: cutoff)
         }
     }

@@ -84,7 +84,7 @@
         private func accountName(_ unit: AccountUnit) -> String {
             let name =
                 hidden
-                ? String(localized: "Account", bundle: .module)
+                ? Localizer(locale: locale)("Account")
                 : ledger.book?.accounts.first { $0.id == unit.account.id }?.name ?? ""
             return name + " · " + unit.currency.code
         }

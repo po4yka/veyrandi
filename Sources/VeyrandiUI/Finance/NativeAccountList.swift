@@ -5,6 +5,7 @@
     import VeyrandiCore
 
     struct NativeAccountList<Supplementary: View>: View {
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         let root: RootDestination
         private let referenceDay: FinancialDate?
         private let supplementary: Supplementary
@@ -19,7 +20,7 @@
         }
 
         var body: some View {
-            let cutoff = referenceDay ?? NativeFinancialDay.current()
+            let cutoff = referenceDay ?? NativeFinancialDay.current(referenceDate)
             List {
                 if root == .capital { NativeRootHeader() }
                 Section {
@@ -171,8 +172,9 @@
     }
 
     enum NativeFinancialDay {
-        static func current() -> FinancialDate? {
-            from(Date())
+        /// Today, or the reference day of the example data (`nativeOverviewReferenceDate`) when one is set.
+        static func current(_ reference: Date? = nil) -> FinancialDate? {
+            from(reference ?? Date())
         }
 
         static func from(_ date: Date) -> FinancialDate? {
@@ -191,6 +193,7 @@
     }
 
     struct NativeAccountDetail: View {
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         let spaceID: UUID
         let unitID: UUID
         @Environment(NativeLedgerSession.self) private var ledger
@@ -263,7 +266,7 @@
         /// The list of the account. The balance history shows only on a wide page and only after its result, and it
         /// is built only then (see `HistoryKey`).
         private func detail(book: LedgerBook, unit: AccountUnit) -> some View {
-            let cutoff = NativeFinancialDay.current()
+            let cutoff = NativeFinancialDay.current(referenceDate)
             let historyKey = HistoryKey(
                 basis: ledger.financialRead?.basis, unit: unitID, today: cutoff, locale: locale,
                 isWide: isWideEnoughForHistory)

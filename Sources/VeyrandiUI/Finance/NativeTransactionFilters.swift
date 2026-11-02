@@ -5,6 +5,7 @@
 
     /// Filter changes are a sheet-local draft until Apply. Cancel preserves the investigation context.
     struct NativeTransactionFilters: View {
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Binding private var query: NativeTransactionQuery
         @State private var draft: NativeTransactionQuery
         @Environment(NativeLedgerSession.self) private var ledger
@@ -109,7 +110,7 @@
             Binding(
                 get: { draft.start != nil },
                 set: { value in
-                    draft.start = value ? NativeFinancialDay.current() : nil
+                    draft.start = value ? NativeFinancialDay.current(referenceDate) : nil
                     draft.end = draft.start
                 })
         }

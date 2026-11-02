@@ -53,7 +53,7 @@
             if close { dismiss(); return }
             guard let read = ledger.financialRead, sameAuthority(read.basis),
                 let source = read.ledger.capital.holdings.first(where: { $0.position.id == input.source.position.id }),
-                let cutoff = NativeFinancialDay.current()
+                let cutoff = NativeFinancialDay.current(referenceDate)
             else { failed = true; return }
             let old = input
             input = .init(source: source, cutoff: cutoff, timeZoneIdentifier: TimeZone.current.identifier)

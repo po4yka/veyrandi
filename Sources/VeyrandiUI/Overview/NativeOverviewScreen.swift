@@ -31,6 +31,7 @@
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.nativeOverviewValuationInstant) private var valuationInstant
         @State private var now = Date()
+        @State private var appliedReference: Date?
         @State private var snapshot: NativeOverviewSnapshot?
         @State private var failed = false
         @State private var customize = false
@@ -101,7 +102,9 @@
             .task(id: input) { await reload() }
             .onChange(of: current, initial: true) { _, value in snapshots?.publish(value) }
             .task {
-                if let referenceDate {
+                // The example month opens once per reference; a later appearance keeps the chosen month.
+                if let referenceDate, appliedReference != referenceDate {
+                    appliedReference = referenceDate
                     shell.overviewMonth = referenceDate; now = referenceDate
                 }
                 await content?.load()
@@ -315,6 +318,7 @@
 
     public extension EnvironmentValues {
         @Entry internal var overviewCustomizePresentation: Binding<Bool>?
+        /// The day that example mode treats as today on every screen; nil uses the real clock.
         @Entry var nativeOverviewReferenceDate: Date?
         @Entry var nativeOverviewValuationInstant: Date?
     }
