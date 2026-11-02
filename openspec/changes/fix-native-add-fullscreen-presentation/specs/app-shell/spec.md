@@ -18,9 +18,13 @@ Add and Settings SHALL retain one current modal route. Dismissal of one presenta
 - **AND** returning to the app does not save or discard the unfinished entry
 
 ### Requirement: Native card OCR uses one uniform bounded measurement input
-Every captured card SHALL use one uniform nearest-neighbor 2x RGBA8/sRGB copy as the sole normal Vision OCR input. Recognition SHALL remain accurate en-US with language correction off and no expected words, custom words, regions, cropping, phrase filtering, fallback, retry or warmup. The first result from that chosen measurement SHALL supply all positive-content and name-only text assertions. A copy or recognition failure SHALL fail the method.
 
-The original captured raster SHALL remain the sole input to every opacity, uniformity, corner, decoration-template and other pixel assertion. Normalized OCR bounds SHALL map to the original dimensions without replacing its pixels. Original pixel thresholds, complete-word positive controls, private-text oracles, gestures, draft facts, negative controls and the 600-second case bound SHALL remain unchanged.
+Every captured card SHALL use one uniform nearest-neighbor 2x RGBA8/sRGB copy as
+the sole normal Vision OCR input. Recognition SHALL remain accurate en-US with
+language correction off and no expected words, custom words, regions, cropping,
+phrase filtering, fallback, retry or warmup. The first result from that chosen
+measurement SHALL supply all positive-content and name-only text assertions. A
+copy or recognition failure SHALL fail the method.
 
 #### Scenario: Measure all card text through the same representation
 - **WHEN** any real card is inspected, independent of its content or expected state
@@ -28,6 +32,20 @@ The original captured raster SHALL remain the sole input to every opacity, unifo
 - **AND** original input is at most 2,097,152 pixels and output is at most 8,388,608 pixels, with overflow checks before allocation
 - **AND** no diagnostic observation can replace that first result or convert its failure to success
 - **AND** all pixel checks still inspect the original raster and exact unscaled decoration template
+
+### Requirement: Native card pixel assertions use the original capture
+
+The original captured raster SHALL remain the sole input to every opacity,
+uniformity, corner, decoration-template and other pixel assertion. Normalized
+OCR bounds SHALL map to the original dimensions without replacing its pixels.
+Original pixel thresholds, complete-word positive controls, private-text
+oracles, gestures, draft facts, negative controls and the 600-second case bound
+SHALL remain unchanged.
+
+#### Scenario: Pixel assertions read the original raster
+- **WHEN** card OCR measures the uniform 2x copy
+- **THEN** every opacity, uniformity, corner, decoration-template and other pixel assertion reads the original captured raster
+- **AND** normalized OCR bounds map to the original dimensions, and the original thresholds, controls and 600-second case bound are unchanged
 
 ### Requirement: Native card OCR diagnostics cannot replace the chosen measurement
 A runner-only diagnostic SHALL be off by default and run at most once per runner. It SHALL retain the normal first normalized OCR result as the sole result for all existing positive-content and cover text assertions. Additional diagnostic observations SHALL NOT replace that result or turn its failure into a pass.
@@ -42,24 +60,61 @@ A runner-only diagnostic SHALL be off by default and run at most once per runner
 - **AND** diagnostic observations and a separate SDK-finalization allowance do not establish native acceptance or a production cause
 
 ### Requirement: Reviewed system decoration has exact canvas-specific profiles
-For the existing reviewed M5 portrait geometry, the original hidden-card canvas SHALL select a separate exact light or dark system-decoration fixture. The existing original-image sample at row4 and the horizontal center SHALL be opaque white or opaque black. Any other canvas SHALL fail. The selector SHALL reject dimensions other than614x820 before reading the sample. Other geometries SHALL retain their existing checks and SHALL NOT inherit this profile.
 
-The original light fixture and the earlier approved dark fixture SHALL remain unchanged. One additional observed dark-capture fixture SHALL be stored separately and SHALL contain exactly its native60x25 region at x278..<338 and y791..<816, with unchanged RGBA8 pixels and sRGB metadata. For the opaque-black canvas, the selector SHALL use the additional fixture only when all1500 original-region RGBA pixels match it exactly; otherwise the existing exact earlier-dark pixel comparison SHALL remain in force. Any region that matches neither dark reference SHALL fail. No per-channel tolerance, variant interpolation, shifted match or future-variant admission SHALL be introduced. The earlier approved dark fixture SHALL contain exactly the original60x25 region at x278..<338 and y791..<816 from the reviewed native dark cards, with unchanged RGBA8 pixels and sRGB metadata. All1500 region pixels, including their background, SHALL match the selected fixture exactly. No region exemption, tolerance, rescaling, search, admission of an unreviewed profile or change to original opacity, uniformity, name bounds, corner masks or normal OCR SHALL be introduced. Selection between the two separately reviewed exact dark references SHALL be permitted; this SHALL NOT permit any other profile.
+For the existing reviewed M5 portrait geometry, the original hidden-card canvas
+SHALL select a separate exact light or dark system-decoration fixture. The
+existing original-image sample at row4 and the horizontal center SHALL be opaque
+white or opaque black. Any other canvas SHALL fail. The selector SHALL reject
+dimensions other than614x820 before reading the sample. Other geometries SHALL
+retain their existing checks and SHALL NOT inherit this profile.
 
 #### Scenario: Match a reviewed light or dark hidden card
 - **WHEN** a hidden card has the existing reviewed M5 geometry and its original canvas sample is opaque white or opaque black
 - **THEN** white selects the unchanged light fixture and black retains the separately reviewed earlier dark fixture, except for an exact all1500-pixel match to the separately reviewed additional dark capture
 - **AND** the original complete region and every other inspected original pixel retain their exact checks
 
-#### Scenario: Reject a changed or unsupported decoration profile
-- **WHEN** the region is changed, shifted or missing, a nearby or interior mark or transparency is introduced, or the selector receives an unsupported canvas or dimensions
-- **THEN** the pixel assertion or selector fails without admitting an unreviewed profile
-- **AND** all eight original checker controls remain enforced with their original inputs and assertions, with the two existing light/dark selection and rejection controls unchanged, plus two additional-capture controls for exact matching and rejection of a single RGB-channel change by1 on one opaque pixel, another single changed pixel, shift, missing decoration, nearby or interior marks and transparency
+### Requirement: Stored system-decoration fixtures are exact
+
+The original light fixture and the earlier approved dark fixture SHALL remain
+unchanged. One additional observed dark-capture fixture SHALL be stored
+separately and SHALL contain exactly its native60x25 region at x278..<338 and
+y791..<816, with unchanged RGBA8 pixels and sRGB metadata. The earlier approved
+dark fixture SHALL contain exactly the original60x25 region at x278..<338 and
+y791..<816 from the reviewed native dark cards, with unchanged RGBA8 pixels and
+sRGB metadata.
+
+#### Scenario: Stored fixtures keep their reviewed regions
+- **WHEN** the system-decoration fixtures are read
+- **THEN** the light fixture and the earlier approved dark fixture are unchanged
+- **AND** each dark fixture holds exactly its native 60x25 region at x278..<338 and y791..<816 with unchanged RGBA8 pixels and sRGB metadata
+
+### Requirement: Dark system-decoration selection is exact
+
+For the opaque-black canvas, the selector SHALL use the additional fixture only
+when all1500 original-region RGBA pixels match it exactly; otherwise the
+existing exact earlier-dark pixel comparison SHALL remain in force. Any region
+that matches neither dark reference SHALL fail. Selection between the two
+separately reviewed exact dark references SHALL be permitted; this SHALL NOT
+permit any other profile.
 
 #### Scenario: Qualify the complete native privacy journeys
 - **WHEN** the approved dark profile is implemented
 - **THEN** all three complete original Root, Settings and Add methods and all twelve checker methods run with the original600-second per-case bounds and no reserved time
 - **AND** original cards, both inactive/resume cycles, draft facts, native and strict results, warnings, emitter coverage and owned cleanup are inspected before acceptance
+
+### Requirement: System-decoration comparison admits no tolerance
+
+No per-channel tolerance, variant interpolation, shifted match or future-variant
+admission SHALL be introduced. All1500 region pixels, including their
+background, SHALL match the selected fixture exactly. No region exemption,
+tolerance, rescaling, search, admission of an unreviewed profile or change to
+original opacity, uniformity, name bounds, corner masks or normal OCR SHALL be
+introduced.
+
+#### Scenario: Reject a changed or unsupported decoration profile
+- **WHEN** the region is changed, shifted or missing, a nearby or interior mark or transparency is introduced, or the selector receives an unsupported canvas or dimensions
+- **THEN** the pixel assertion or selector fails without admitting an unreviewed profile
+- **AND** all eight original checker controls remain enforced with their original inputs and assertions, with the two existing light/dark selection and rejection controls unchanged, plus two additional-capture controls for exact matching and rejection of a single RGB-channel change by1 on one opaque pixel, another single changed pixel, shift, missing decoration, nearby or interior marks and transparency
 
 ### Requirement: Shared native setup validation waits for its numeric keyboard
 

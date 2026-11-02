@@ -36,22 +36,17 @@ On iOS 27 and later, the shell SHALL use native sidebar navigation at regular ho
 
 ### Requirement: Native actions across bar axes
 
-The shell SHALL supply a localized semantic title and image for Add so the system can select the bar representation. Add, Settings, search, and amount privacy actions SHALL remain reachable with narrow and wide windows, horizontal and vertical bars, and accessibility text sizes. A bar representation SHALL NOT change an action's meaning or identity.
-
-Native form and detail toolbar commands SHALL remain reachable when bars change axis. Commands that rely on a vertical representation SHALL supply semantic titles and images. Keyboard accessory actions SHALL remain associated with the keyboard.
+The shell SHALL supply a localized semantic title and image for Add so the
+system can select the bar representation. Add, Settings, search, and amount
+privacy actions SHALL remain reachable with narrow and wide windows, horizontal
+and vertical bars, and accessibility text sizes. A bar representation SHALL NOT
+change an action's meaning or identity.
 
 #### Scenario: Add in a constrained bar
 
 - **WHEN** the system uses a vertical or constrained bar
 - **THEN** Add retains its localized action name and opens the same entry flow
 - **AND** closing entry restores the selected destination
-
-#### Scenario: Entry commands with a vertical bar
-
-- **WHEN** the entry form uses a vertical native bar, including the largest Russian text size
-- **THEN** Cancel and Choose method retain their localized names and remain reachable
-- **AND** focusing an unfinished amount and dismissing its keyboard does not remove those commands
-- **AND** the saved form retains its Done command
 
 #### Scenario: Customize commands on the outer display
 
@@ -66,6 +61,20 @@ Native form and detail toolbar commands SHALL remain reachable when bars change 
 - **THEN** exactly one native cancellation control is available
 - **AND** closing search clears the query and restores Transactions
 - **AND** no duplicate app cancellation action is added solely because the width is regular
+
+### Requirement: Native form commands across bar axes
+
+Native form and detail toolbar commands SHALL remain reachable when bars change
+axis. Commands that rely on a vertical representation SHALL supply semantic
+titles and images. Keyboard accessory actions SHALL remain associated with the
+keyboard.
+
+#### Scenario: Entry commands with a vertical bar
+
+- **WHEN** the entry form uses a vertical native bar, including the largest Russian text size
+- **THEN** Cancel and Choose method retain their localized names and remain reachable
+- **AND** focusing an unfinished amount and dismissing its keyboard does not remove those commands
+- **AND** the saved form retains its Done command
 
 ### Requirement: Continuous entry and financial privacy
 

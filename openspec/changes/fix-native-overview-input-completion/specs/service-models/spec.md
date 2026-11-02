@@ -2,7 +2,11 @@
 
 ### Requirement: Native Overview editor input completion preserves private Save authority
 
-The Trip and Work insight editors SHALL own their native field focus and compose one focused-only Done in the same native confirmation action group as their existing Save, without private field keyboard toolbar hosts. Done SHALL retain the active field identifier plus .done and clear focus without changing raw input, saving or granting access to hidden saved values. The complete Done Button SHALL keep a minimum44-point target with default native toolbar styling. The existing Save and Cancel commands, initialization, revision/conflict handling, financial calculations, links and explicit durable Save authority SHALL remain unchanged.
+The Trip and Work insight editors SHALL own their native field focus and compose
+one focused-only Done in the same native confirmation action group as their
+existing Save, without private field keyboard toolbar hosts. Done SHALL retain
+the active field identifier plus .done and clear focus without changing raw
+input, saving or granting access to hidden saved values.
 
 #### Scenario: Complete the active private input
 
@@ -42,19 +46,6 @@ The Trip and Work insight editors SHALL own their native field focus and compose
 - **AND** explicit Cancel and relaunch restore the canonical visible display state, with the public command labeled Hide amounts and no visibility-toggle activation
 - **AND** reopening preserves all accepted original Trip or Work insight inputs
 - **AND** native captures and strict action/field geometry remain required, without inferring largest hidden or protected-device behavior
-
-#### Scenario: Explicit Trip Save retains exact accepted facts
-
-- **WHEN** the original complete Trip journey saves edited budget350.25 and its accepted record link, then relaunches
-- **THEN** the same edited name, exact budget and link survive under the original revision and Save contract
-- **AND** Done cannot substitute for Save or acknowledge an unaccepted change
-
-#### Scenario: Explicit Work insight Save preserves its calculation
-
-- **WHEN** the original journey saves supplied cost900, net earnings3000 and paid hours120, then relaunches
-- **THEN** the exact supplied inputs and result36 remain under the existing durable Save boundary
-- **AND** original SDK runtime warnings and matching own-AUT Invalid-frame events remain qualification failures
-
 
 #### Scenario: Complete Cancel ink stays inside its native action target
 
@@ -126,7 +117,6 @@ The Trip and Work insight editors SHALL own their native field focus and compose
 - **AND** original target pixels, complete hint-free OCR phrase, unit-box observation containment,44-point/native physical bounds and16-movement discovery remain required
 - **AND** missing identity or type, inadequate frame, changed ownership or out-of-box OCR fails without another query, alternate crop, scaling, tolerance or retry
 
-
 #### Scenario: A clipped native selection action is revealed inside its own popup
 
 - **WHEN** the permitted native page exposes one Select All Button whose complete row is outside its actual popup viewport
@@ -138,7 +128,6 @@ The Trip and Work insight editors SHALL own their native field focus and compose
 - **AND** the complete resulting action must pass all original enabled, hittable,44-point, window/collection and keyboard-clear containment checks plus actual popup containment before one Select All activation
 - **AND** original before/after pixels, AX and geometry are retained; there is no second pan, second page, selection fallback, keyboard dismissal, retry, sleep or timeout increase
 - **AND** no Form gesture is added; all original raw, financial, privacy, Done/Save, rotation, warning, lifecycle and relaunch assertions remain required
-
 
 #### Scenario: Linked-record figures stay exact and readable
 
@@ -157,7 +146,6 @@ The Trip and Work insight editors SHALL own their native field focus and compose
 - **AND** the existing stable native field layout changes direction without replacing the field, binding, focus or retained privacy projection
 - **AND** labels may wrap while the original keyboard, Done, Cancel, Save, identifiers, raw values and hidden behavior remain unchanged
 - **AND** post-relaunch readback verifies visible complete purpose labels in the same editor as well as the unchanged accepted raw values; an empty-field placeholder or an accessible label alone is insufficient
-
 
 #### Scenario: An accepted extreme record has a complete native read route
 
@@ -180,3 +168,22 @@ The Trip and Work insight editors SHALL own their native field focus and compose
 - **AND** the accessibility-only VStack remains a containing group and the padded native Toggle is combined immediately after its44-point frame/content shape and before full-width alignment; its native Switch role, Set binding, privacy projection, complete label, original identifier and selected value stay required, and missing actual control bounds fails
 - **AND** the caller still uses one original92-percent/50-percent tap and value1 assertion, with no alternate activation, retry, fallback, greater timeout or test deadline
 - **AND** root16, Form/editor and popup movement limits,10-second waits, all four original unhandled semantic audits, exact financial/amount/privacy/save/relaunch assertions and the original600-second case remain unchanged
+
+### Requirement: Overview editor Done target keeps the existing Save authority
+
+The complete Done Button SHALL keep a minimum44-point target with default native
+toolbar styling. The existing Save and Cancel commands, initialization,
+revision/conflict handling, financial calculations, links and explicit durable
+Save authority SHALL remain unchanged.
+
+#### Scenario: Explicit Trip Save retains exact accepted facts
+
+- **WHEN** the original complete Trip journey saves edited budget350.25 and its accepted record link, then relaunches
+- **THEN** the same edited name, exact budget and link survive under the original revision and Save contract
+- **AND** Done cannot substitute for Save or acknowledge an unaccepted change
+
+#### Scenario: Explicit Work insight Save preserves its calculation
+
+- **WHEN** the original journey saves supplied cost900, net earnings3000 and paid hours120, then relaunches
+- **THEN** the exact supplied inputs and result36 remain under the existing durable Save boundary
+- **AND** original SDK runtime warnings and matching own-AUT Invalid-frame events remain qualification failures

@@ -4,7 +4,24 @@
 
 ### Requirement: Subscription decision points
 
-Core SHALL derive the decision points of the subscriptions of a space inside a 60-day horizon from today. A decision point SHALL be a trial that converts (decide by the trial end), a price change of the effective terms (decide by the day before it starts), a renewal of a subscription with four or fewer charges a year (decide by the day before the charge), a fixed term that ends (decide by its end), or an account expiry of the paying account of a charging subscription (decide by the expiry date). Decision points SHALL be ordered by decide-by date. Ended and archived subscriptions SHALL have no decision points, and a cancelling subscription SHALL have no renewal decision point.
+Core SHALL derive the decision points of the subscriptions of a space inside a
+60-day horizon from today. Decision points SHALL be ordered by decide-by date.
+Ended and archived subscriptions SHALL have no decision points, and a cancelling
+subscription SHALL have no renewal decision point.
+
+#### Scenario: Monthly renewal
+
+- **WHEN** a monthly subscription charges inside the horizon without a price change
+- **THEN** its charges are listed and no decision point is derived
+
+### Requirement: Subscription decision point kinds
+
+A decision point SHALL be a trial that converts (decide by the trial end), a
+price change of the effective terms (decide by the day before it starts), a
+renewal of a subscription with four or fewer charges a year (decide by the day
+before the charge), a fixed term that ends (decide by its end), or an account
+expiry of the paying account of a charging subscription (decide by the expiry
+date).
 
 #### Scenario: Announced price change
 
@@ -16,14 +33,28 @@ Core SHALL derive the decision points of the subscriptions of a space inside a 6
 - **WHEN** a yearly subscription charges 99.00 EUR on 2026-11-15
 - **THEN** a renewal decision point has decide-by date 2026-11-14
 
-#### Scenario: Monthly renewal
-
-- **WHEN** a monthly subscription charges inside the horizon without a price change
-- **THEN** its charges are listed and no decision point is derived
-
 ### Requirement: Subscription charge check
 
-Core SHALL compare each expected slot of the first effective terms from the start of the current month to today with accepted expense actuals that have no active subscription link, in the same space and currency. A candidate SHALL have the counterparty of the subscription when the subscription has one, and otherwise the payee name of the subscription, and its financial date SHALL be within 3 days of the nominal slot date. The result SHALL be matched when one candidate has the effective amount, amount differs when one candidate has another amount, multiple when more than one candidate exists, waiting when no candidate exists and the window has not passed, and not found otherwise. One actual SHALL be a candidate for one slot only. The check SHALL NOT create a link, change a status, or count a candidate as paid.
+Core SHALL compare each expected slot of the first effective terms from the
+start of the current month to today with accepted expense actuals that have no
+active subscription link, in the same space and currency. A candidate SHALL have
+the counterparty of the subscription when the subscription has one, and
+otherwise the payee name of the subscription, and its financial date SHALL be
+within 3 days of the nominal slot date.
+
+#### Scenario: Subscription without a known start
+
+- **WHEN** a subscription was added without a start date or is in a trial
+- **THEN** it has no expected past slots and no check result
+
+### Requirement: Subscription charge check results
+
+The result SHALL be matched when one candidate has the effective amount, amount
+differs when one candidate has another amount, multiple when more than one
+candidate exists, waiting when no candidate exists and the window has not
+passed, and not found otherwise. One actual SHALL be a candidate for one slot
+only. The check SHALL NOT create a link, change a status, or count a candidate
+as paid.
 
 #### Scenario: Different amount
 
@@ -34,11 +65,6 @@ Core SHALL compare each expected slot of the first effective terms from the star
 
 - **WHEN** a slot of 12.99 EUR on 2026-09-22 has candidates on 2026-09-22 and 2026-09-23
 - **THEN** the result is multiple with both dates
-
-#### Scenario: Subscription without a known start
-
-- **WHEN** a subscription was added without a start date or is in a trial
-- **THEN** it has no expected past slots and no check result
 
 ### Requirement: Subscription usage review
 
@@ -70,12 +96,22 @@ A subscription SHALL store one type from video, music, cloud storage, mobile, in
 
 ### Requirement: Subscription payment exposure
 
-Core SHALL group the charging subscriptions of a space by paying account with their count and normalized monthly reporting amount, and SHALL count subscriptions without a reporting rate separately instead of converting them at an assumed rate. Subscriptions in a currency other than the reporting currency SHALL show their original amount and the converted amount or an unavailable rate. An account MAY have an expiry date; when it is inside the decision horizon, each charging subscription paid from it SHALL have an account-expiry decision point.
+Core SHALL group the charging subscriptions of a space by paying account with
+their count and normalized monthly reporting amount, and SHALL count
+subscriptions without a reporting rate separately instead of converting them at
+an assumed rate. Subscriptions in a currency other than the reporting currency
+SHALL show their original amount and the converted amount or an unavailable
+rate.
 
 #### Scenario: Missing rate
 
 - **WHEN** a subscription charges 30.00 GEL a month and no current GEL rate exists
 - **THEN** its account group counts one subscription without a current rate and its reporting total excludes it
+
+### Requirement: Paying account expiry decision points
+
+An account MAY have an expiry date; when it is inside the decision horizon, each
+charging subscription paid from it SHALL have an account-expiry decision point.
 
 #### Scenario: Expiring card
 
