@@ -104,7 +104,8 @@ final class ShellNavigationTests: XCTestCase {
         showAnalysisCommand(language, in: app)
         let languageReady = await waitForNativeAction(language, in: app)
         XCTAssertTrue(languageReady)
-        XCTAssertTrue((language.label + " " + String(describing: language.value)).contains("Английский"))
+        // A Russian interface starts the analysis in Russian.
+        XCTAssertTrue((language.label + " " + String(describing: language.value)).contains("Русский"))
         attachAnalysisCommand(language, named: "Russian analysis language before selection", in: app)
         language.tap()
         for title in ["Английский", "Русский"] {
@@ -113,11 +114,11 @@ final class ShellNavigationTests: XCTestCase {
             XCTAssertTrue(choice.firstMatch.isHittable)
             XCTAssertTrue(app.windows.firstMatch.frame.contains(choice.firstMatch.frame))
         }
-        attachAnalysisCommand(app.buttons["Русский"], named: "Russian analysis language menu", in: app)
-        app.buttons["Русский"].tap()
+        attachAnalysisCommand(app.buttons["Английский"], named: "Russian analysis language menu", in: app)
+        app.buttons["Английский"].tap()
         let selectionReady = await waitForNativeAction(language, in: app)
         XCTAssertTrue(selectionReady)
-        XCTAssertTrue((language.label + " " + String(describing: language.value)).contains("Русский"))
+        XCTAssertTrue((language.label + " " + String(describing: language.value)).contains("Английский"))
 
         let recheck = app.buttons.matching(NSPredicate(format: "label == %@", "Проверить ещё раз"))
         showAnalysisCommand(recheck.firstMatch, in: app)

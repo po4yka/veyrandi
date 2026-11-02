@@ -331,40 +331,6 @@
         }
       }
     },
-    "Adding records is not available yet" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adding records is not available yet"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Добавление операций пока недоступно"
-          }
-        }
-      }
-    },
-    "Analysis is not available yet" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Analysis is not available yet"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Анализ пока недоступен"
-          }
-        }
-      }
-    },
     "Analytics" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -722,23 +688,6 @@
         }
       }
     },
-    "No transactions to search yet" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No transactions to search yet"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Пока нет операций для поиска"
-          }
-        }
-      }
-    },
     "Nothing is stored or shown here yet." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -939,24 +888,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Поиск"
-          }
-        }
-      }
-    },
-    "Data" : {
-      "comment" : "Settings section for local files and books.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Data"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Данные"
           }
         }
       }
@@ -1399,23 +1330,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Разница, %1$@, %2$@."
-          }
-        }
-      }
-    },
-    "Choose the currency for your first account." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose the currency for your first account."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Выберите валюту первого счёта."
           }
         }
       }
@@ -2619,23 +2533,6 @@
         }
       }
     },
-    "Check the amount, accounts, date and conversion rate. Your entries remain available." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Check the amount, accounts, date and conversion rate. Your entries remain available."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Проверьте сумму, счета, дату и курс. Введённые данные сохранены в форме."
-          }
-        }
-      }
-    },
     "The save outcome is unknown. Retry the original command or check its outcome." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2717,23 +2614,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось открыть недавние операции. Ввод вручную доступен."
-          }
-        }
-      }
-    },
-    "Entry defaults" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entry defaults"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Параметры ввода"
           }
         }
       }
@@ -7346,23 +7226,6 @@
         }
       }
     },
-    "Accounts needing review" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Accounts needing review"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Счета, которые нужно проверить"
-          }
-        }
-      }
-    },
     "Saved reviews could not be opened. Your records are kept." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -8172,22 +8035,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Долг сохранён"
-          }
-        }
-      }
-    },
-    "Record corrected" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Record corrected"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Запись исправлена"
           }
         }
       }
@@ -9265,22 +9112,6 @@
         }
       }
     },
-    "Save opening changes" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Save opening changes"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сохранить начальные данные"
-          }
-        }
-      }
-    },
     "Opening corrected" : {
       "localizations" : {
         "en" : {
@@ -10246,22 +10077,6 @@
         }
       }
     },
-    "Cancel review" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cancel review"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Отменить проверку"
-          }
-        }
-      }
-    },
     "Captured at" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10604,22 +10419,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Экспорт отменён. Исходный подготовленный файл сохранён."
-          }
-        }
-      }
-    },
-    "File cleanup is pending. The original deletion is saved." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "File cleanup is pending. The original deletion is saved."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Очистка файлов ожидает выполнения. Исходное удаление сохранено."
           }
         }
       }
@@ -11118,22 +10917,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Принадлежащие приложению локальные файлы и ключи доставки удалены."
-          }
-        }
-      }
-    },
-    "Owned local files were removed." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Owned local files were removed."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Локальные файлы этого пространства удалены."
           }
         }
       }
@@ -15170,23 +14953,6 @@
         }
       }
     },
-    "Planned payment" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Planned payment"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Плановый платёж"
-          }
-        }
-      }
-    },
     "Plans" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -16410,23 +16176,6 @@
         }
       }
     },
-    "Changes were not saved. Check the name, hierarchy and current source. Your input is kept." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Changes were not saved. Check the name, hierarchy and current source. Your input is kept."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Изменения не сохранены. Проверьте название, иерархию и текущие данные. Введённые значения сохранены."
-          }
-        }
-      }
-    },
     "Category order changed. Close and review the current list." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -16882,40 +16631,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Оставить мои значения"
-          }
-        }
-      }
-    },
-    "Use selected category" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Use selected category"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Оставить выбранную категорию"
-          }
-        }
-      }
-    },
-    "Two rules suggest different categories. Choose a category." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Two rules suggest different categories. Choose a category."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Два правила предлагают разные категории. Выберите категорию."
           }
         }
       }
@@ -18530,24 +18245,6 @@
         }
       }
     },
-    "A dot is a charge; a large dot is a charge of at least 60 percent of the largest. A bold month is more than 15 percent above the average month." : {
-      "comment" : "Key under the renewal calendar.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A dot is a charge; a large dot is a charge of at least 60 percent of the largest. A bold month is more than 15 percent above the average month."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Точка означает списание, крупная точка означает списание не меньше 60 процентов от самого крупного. Жирным выделен месяц, который дороже среднего более чем на 15 процентов."
-          }
-        }
-      }
-    },
     "Charge stream" : {
       "comment" : "Title of the section with one row for each subscription over the next 12 months.",
       "extractionState" : "manual",
@@ -18562,24 +18259,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Поток списаний"
-          }
-        }
-      }
-    },
-    "A bar runs from the first to the last planned charge; a dot is a charge; an arrow is a price change, with the new price." : {
-      "comment" : "Key under the charge stream.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A bar runs from the first to the last planned charge; a dot is a charge; an arrow is a price change, with the new price."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Полоса идёт от первого до последнего планового списания, точка означает списание, стрелка означает смену цены и показывает новую цену."
           }
         }
       }
@@ -18652,24 +18331,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "От доходов за %@"
-          }
-        }
-      }
-    },
-    "The planned average month of subscriptions against the totals recorded this month so far." : {
-      "comment" : "Footer of the share of the month section.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The planned average month of subscriptions against the totals recorded this month so far."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Плановый средний месяц подписок в сравнении с итогами, записанными в этом месяце на сегодня."
           }
         }
       }
@@ -18922,6 +18583,112 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выключите подписку, чтобы увидеть план без неё."
+          }
+        }
+      }
+    },
+    "Could not load records" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not load records"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось загрузить записи"
+          }
+        }
+      }
+    },
+    "The on-device model is ready." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The on-device model is ready."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель на устройстве готова."
+          }
+        }
+      }
+    },
+    "Slate" : {
+      "comment" : "Color palette name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slate"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сланец"
+          }
+        }
+      }
+    },
+    "Sage" : {
+      "comment" : "Color palette name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sage"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Шалфей"
+          }
+        }
+      }
+    },
+    "Stone" : {
+      "comment" : "Color palette name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stone"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Камень"
+          }
+        }
+      }
+    },
+    "Graphite" : {
+      "comment" : "Color palette name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Graphite"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Графит"
           }
         }
       }

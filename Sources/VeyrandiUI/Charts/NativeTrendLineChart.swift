@@ -82,7 +82,8 @@
                 .animation(reduceMotion || hidden ? nil : Motion.fade, value: hidden)
                 .accessibilityChartDescriptor(
                     NativeTrendDescriptor(
-                        points: hidden ? [] : points, title: title ?? Localizer(locale: locale)("Trend")))
+                        points: hidden ? [] : points, title: title ?? Localizer(locale: locale)("Trend"),
+                        locale: locale))
         }
 
         private var plot: some View {
@@ -234,6 +235,7 @@
     private struct NativeTrendDescriptor: AXChartDescriptorRepresentable {
         let points: [NativeTrendPoint]
         let title: String
+        let locale: Locale
 
         func makeChartDescriptor() -> AXChartDescriptor {
             let valued = points.filter { $0.value != nil }
@@ -241,14 +243,14 @@
             let offsets = valued.map { Double(first?.days(to: $0.day) ?? 0) }
             let values = valued.compactMap(\.value)
             let xAxis = AXNumericDataAxisDescriptor(
-                title: String(localized: "Date", bundle: .module), range: 0...(offsets.max() ?? 0),
+                title: Localizer(locale: locale)("Date"), range: 0...(offsets.max() ?? 0),
                 gridlinePositions: []
             ) { offset in
                 valued.first { Double(first?.days(to: $0.day) ?? 0) == offset }?.day.accessibleDate
-                    .formatted(.dateTime.day().month().year()) ?? ""
+                    .formatted(.dateTime.locale(locale).day().month().year()) ?? ""
             }
             let yAxis = AXNumericDataAxisDescriptor(
-                title: String(localized: "Value", bundle: .module), range: (values.min() ?? 0)...(values.max() ?? 0),
+                title: Localizer(locale: locale)("Value"), range: (values.min() ?? 0)...(values.max() ?? 0),
                 gridlinePositions: []
             ) { number in
                 valued.min { abs(($0.value ?? 0) - number) < abs(($1.value ?? 0) - number) }?.spoken ?? ""
@@ -265,7 +267,7 @@
             }
             return AXChartDescriptor(
                 title: title,
-                summary: valued.isEmpty ? String(localized: "Amounts are hidden", bundle: .module) : nil,
+                summary: valued.isEmpty ? Localizer(locale: locale)("Amounts are hidden") : nil,
                 xAxis: xAxis, yAxis: yAxis, additionalAxes: [], series: series)
         }
     }

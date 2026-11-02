@@ -72,8 +72,8 @@
                 VStack(alignment: .leading, spacing: 8) {
                     Text(
                         verbatim: hidden
-                            ? String(localized: "Account", bundle: .module)
-                            : account?.name ?? String(localized: "Unavailable", bundle: .module))
+                            ? Localizer(locale: locale)("Account")
+                            : account?.name ?? Localizer(locale: locale)("Unavailable"))
                     LabeledContent {
                         Text(verbatim: unit.currency.code).foregroundStyle(Color.primary)
                     } label: {
@@ -118,11 +118,12 @@
         let session: NativeDataRestoreSession
         let accepted: NativeLocalRestoreAcceptance
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var locale
         var body: some View {
             Section {
                 Text.shell("Restore saved").accessibilityIdentifier("native.data.restore.saved")
                 ForEach(accepted.receipt.destinations, id: \.book.spaceID) { destination in
-                    Text(verbatim: hidden ? String(localized: "Local space", bundle: .module) : destination.book.name)
+                    Text(verbatim: hidden ? Localizer(locale: locale)("Local space") : destination.book.name)
                 }
                 Text.shell("The original backup and existing local spaces are kept.")
                 Button {
@@ -139,6 +140,7 @@
     struct NativeDataRestoreHistory: View {
         let results: [NativeLocalRestoreLookup]
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var locale
         var body: some View {
             Section {
                 ForEach(Array(results.enumerated()), id: \.offset) { _, result in
@@ -149,7 +151,7 @@
                             Text(verbatim: receipt.operationID.uuidString).font(.caption)
                             ForEach(receipt.destinations, id: \.book.spaceID) {
                                 Text(
-                                    verbatim: hidden ? String(localized: "Local space", bundle: .module) : $0.book.name)
+                                    verbatim: hidden ? Localizer(locale: locale)("Local space") : $0.book.name)
                             }
                         }
                     case .deleted(let receipt):

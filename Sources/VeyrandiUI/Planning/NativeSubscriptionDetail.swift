@@ -44,7 +44,7 @@
                 if let owner, owner.subscription.metadata.state.isActive {
                     ToolbarItem(placement: .confirmationAction) {
                         Button {
-                            if let day = NativeFinancialDay.current() {
+                            if let day = NativeFinancialDay.current(referenceDate) {
                                 editor = .init(original: owner, spaceID: ledger.spaceID, day: day)
                             }
                         } label: {
@@ -62,7 +62,7 @@
         }
         private func action(_ choice: SubscriptionLifecycleChoice, owner: SubscriptionPlan) -> some View {
             Button {
-                if let day = NativeFinancialDay.current() {
+                if let day = NativeFinancialDay.current(referenceDate) {
                     lifecycle = .init(original: owner, choice: choice, day: day)
                 }
             } label: {
@@ -72,7 +72,9 @@
             .accessibilityIdentifier("native.subscription.lifecycle.\(String(describing: choice))")
         }
         private func calculation(_ plan: SubscriptionPlan) -> FinancialCalculationResult<SubscriptionCostCalculation>? {
-            guard let read = ledger.financialRead, let cutoff = NativeFinancialDay.current() else { return nil }
+            guard let read = ledger.financialRead, let cutoff = NativeFinancialDay.current(referenceDate) else {
+                return nil
+            }
             return try? NativeSubscriptionPreparation.evaluate(plan, read: read, cutoff: cutoff)
         }
     }

@@ -6,6 +6,7 @@
     import VeyrandiCore
 
     struct NativeBudgetDetail: View {
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         let budgetID: EntityID<Budget>
         /// The root of the stack that holds the page, which the pages it pushes inherit.
         let root: RootDestination
@@ -42,7 +43,7 @@
             .toolbar {
                 if let plan, plan.budget.metadata.state.isActive {
                     ToolbarItem(placement: .primaryAction) {
-                        NativeBudgetEditButton(title: String(localized: "Edit", bundle: .module, locale: locale)) {
+                        NativeBudgetEditButton(title: Localizer(locale: locale)("Edit")) {
                             if let input = try? NativeBudgetInput(editing: plan) { editor = .init(input: input) }
                         }
                     }
@@ -134,7 +135,9 @@
         }
 
         private func results(for plan: BudgetPlan) -> [BudgetPeriodCalculation]? {
-            guard let read = ledger.financialRead, let day = NativeFinancialDay.current() else { return nil }
+            guard let read = ledger.financialRead, let day = NativeFinancialDay.current(referenceDate) else {
+                return nil
+            }
             return (try? NativeBudgetAnalysis.evaluate(plan, read: read, cutoff: day))?.calculation.value
         }
 

@@ -13,6 +13,7 @@
         let spaceName: String?
     }
     struct NativeInvestmentOpeningForm: View {
+        @Environment(\.nativeOverviewReferenceDate) var referenceDate
         @Environment(NativeLedgerSession.self) var ledger
         @Environment(\.dismiss) var dismiss
         @Environment(\.amountsHidden) var hidden

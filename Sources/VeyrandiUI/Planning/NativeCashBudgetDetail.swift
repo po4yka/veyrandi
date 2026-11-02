@@ -5,6 +5,7 @@
     import VeyrandiCore
 
     struct NativeCashBudgetDetail: View {
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         let budgetID: EntityID<Budget>
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
@@ -22,7 +23,8 @@
             return try? .init(plan: plan, target: target, category: category)
         }
         private var evaluation: NativeBudgetEvaluation? {
-            guard let source, let read = ledger.financialRead, let day = NativeFinancialDay.current() else {
+            guard let source, let read = ledger.financialRead, let day = NativeFinancialDay.current(referenceDate)
+            else {
                 return nil
             }
             return try? NativeBudgetAnalysis.evaluate(source.plan, read: read, cutoff: day)
@@ -105,7 +107,7 @@
                     } else {
                         Text.shell("Budget source inputs are incomplete.")
                     }
-                    if let source, let day = NativeFinancialDay.current() {
+                    if let source, let day = NativeFinancialDay.current(referenceDate) {
                         consumeActions(source: source, period: period, day: day)
                         Button {
                             assignment = .init(

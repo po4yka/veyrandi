@@ -68,8 +68,8 @@
             return VStack(alignment: .leading) {
                 Text(
                     verbatim: hidden
-                        ? String(localized: "Account", bundle: .module)
-                        : account?.name ?? String(localized: "Unavailable", bundle: .module))
+                        ? Localizer(locale: locale)("Account")
+                        : account?.name ?? Localizer(locale: locale)("Unavailable"))
                 if let unit { Text(verbatim: unit.currency.code) }
             }
         }

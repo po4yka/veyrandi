@@ -51,7 +51,7 @@
                     $0.position.id == input.source.position.id
                         && $0.position.metadata.spaceID == input.source.position.metadata.spaceID
                 }),
-                let cutoff = NativeFinancialDay.current()
+                let cutoff = NativeFinancialDay.current(referenceDate)
             else { failed = true; return }
             let old = input
             input = .init(

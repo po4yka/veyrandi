@@ -5,6 +5,7 @@
     import VeyrandiCore
 
     struct NativeDebtDetail: View {
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         let debtID: EntityID<Debt>
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
@@ -13,7 +14,7 @@
         @State private var repaying = false
         private var source: DebtPlan? { ledger.book?.capital.debts.first { $0.debt.id == debtID } }
         private var position: DebtPosition? {
-            guard let source, let read = ledger.financialRead, let cutoff = NativeFinancialDay.current(),
+            guard let source, let read = ledger.financialRead, let cutoff = NativeFinancialDay.current(referenceDate),
                 let context = try? FinancialCalculationContext(
                     basis: read.basis, cutoff: cutoff, reportingCurrency: source.debt.definition.principal.currency),
                 let input = try? source.calculation(events: read.ledger.events)
@@ -25,7 +26,7 @@
                 if let source {
                     Section {
                         Text(
-                            verbatim: hidden ? String(localized: "Debt", bundle: .module) : source.debt.definition.name)
+                            verbatim: hidden ? Localizer(locale: locale)("Debt") : source.debt.definition.name)
                         quantity("Remaining principal", position?.principal, id: "native.debt.remaining")
                         quantity("Accrued interest", position?.interest, id: "native.debt.interest")
                         quantity("Debt fees", position?.fees, id: "native.debt.fees")
@@ -65,7 +66,7 @@
                 }
             }
             .sheet(isPresented: $repaying) {
-                if let source, let cutoff = NativeFinancialDay.current() {
+                if let source, let cutoff = NativeFinancialDay.current(referenceDate) {
                     NativeDebtRepaymentForm(
                         input: .init(
                             source: source, cutoff: cutoff,

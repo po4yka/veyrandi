@@ -98,7 +98,7 @@
                                 verbatim: hidden
                                     ? "••••"
                                     : term.charge.target.map { Localizer(locale: locale).capitalAmount($0) }
-                                        ?? String(localized: "Unknown", bundle: .module)
+                                        ?? Localizer(locale: locale)("Unknown")
                             )
                             .foregroundStyle(Color.primary)
                         } label: {
@@ -143,7 +143,7 @@
                     verbatim: hidden
                         ? "••••"
                         : value.flatMap { Localizer(locale: locale).capitalAmount($0) }
-                            ?? String(localized: "Unknown", bundle: .module)
+                            ?? Localizer(locale: locale)("Unknown")
                 ).monospacedDigit().foregroundStyle(Color.primary)
             } label: {
                 Text.shell(label)
@@ -213,7 +213,7 @@
                     verbatim: hidden
                         ? "••••"
                         : money.map { Localizer(locale: locale).capitalAmount($0) }
-                            ?? String(localized: "Unknown", bundle: .module)
+                            ?? Localizer(locale: locale)("Unknown")
                 )
                 .foregroundStyle(Color.primary)
             } label: {

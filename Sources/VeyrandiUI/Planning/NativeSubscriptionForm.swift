@@ -5,6 +5,7 @@
     import VeyrandiCore
 
     struct NativeSubscriptionForm: View {
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
         @Environment(\.dismiss) private var dismiss
@@ -148,7 +149,7 @@
         }
         private func act() {
             if let submission, submission.pending != nil { Task { await submission.submit(at: Date()) }; return }
-            guard let read = ledger.financialRead, let cutoff = NativeFinancialDay.current() else {
+            guard let read = ledger.financialRead, let cutoff = NativeFinancialDay.current(referenceDate) else {
                 invalid = true; return
             }
             do {
@@ -166,7 +167,9 @@
             } catch { invalid = true }
         }
         private func calculation(_ plan: SubscriptionPlan) -> FinancialCalculationResult<SubscriptionCostCalculation>? {
-            guard let read = ledger.financialRead, let cutoff = NativeFinancialDay.current() else { return nil }
+            guard let read = ledger.financialRead, let cutoff = NativeFinancialDay.current(referenceDate) else {
+                return nil
+            }
             return try? NativeSubscriptionPreparation.evaluate(plan, read: read, cutoff: cutoff)
         }
     }

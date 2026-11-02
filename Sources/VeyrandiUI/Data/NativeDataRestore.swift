@@ -35,6 +35,7 @@
     struct NativeDataRestore: View {
         let session: NativeDataRestoreSession
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var locale
         @State private var file: URL?
         @State private var code = ""
         @State private var name = ""
@@ -172,7 +173,7 @@
                 if let file {
                     Text(
                         verbatim: hidden
-                            ? String(localized: "Backup file", bundle: .module) : file.lastPathComponent
+                            ? Localizer(locale: locale)("Backup file") : file.lastPathComponent
                     ).font(.footnote)
                 }
                 TextField(text: nameBinding) { Text.shell("New local space name") }

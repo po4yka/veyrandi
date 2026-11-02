@@ -13,6 +13,7 @@
     /// the new one reshapes it, so the marks and the title change together. The days list is a pushed route that
     /// names the budget and the period of the chart, and the root of the stack that holds this section.
     struct NativeBudgetPaceSection: View {
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         let plan: BudgetPlan
         let root: RootDestination
         @Environment(NativeLedgerSession.self) private var ledger
@@ -43,7 +44,7 @@
 
         /// The period that contains today.
         private var current: BudgetPeriod? {
-            NativeFinancialDay.current().flatMap { NativeBudgetPace.currentPeriod(in: plan, today: $0) }
+            NativeFinancialDay.current(referenceDate).flatMap { NativeBudgetPace.currentPeriod(in: plan, today: $0) }
         }
 
         /// The selected period, or the one that contains today.
@@ -63,11 +64,16 @@
             } header: {
                 Text.shell("Cumulative spending").foregroundStyle(OverviewColors.secondaryLabel)
             }
-            .task(id: LoadKey(basis: ledger.financialRead?.basis, period: nil, today: NativeFinancialDay.current())) {
+            .task(
+                id: LoadKey(
+                    basis: ledger.financialRead?.basis, period: nil, today: NativeFinancialDay.current(referenceDate))
+            ) {
                 await loadBounds()
             }
             .task(
-                id: LoadKey(basis: ledger.financialRead?.basis, period: period?.id, today: NativeFinancialDay.current())
+                id: LoadKey(
+                    basis: ledger.financialRead?.basis, period: period?.id,
+                    today: NativeFinancialDay.current(referenceDate))
             ) {
                 await load()
             }
@@ -104,7 +110,7 @@
                 failed = false
                 return
             }
-            guard let today = NativeFinancialDay.current(), let period else {
+            guard let today = NativeFinancialDay.current(referenceDate), let period else {
                 pace = nil
                 paceID = nil
                 failed = true
@@ -139,7 +145,7 @@
 
         /// The stepper bounds depend on the read basis only, so a period step does not scan the records again.
         private func loadBounds() async {
-            guard let read = ledger.financialRead, let today = NativeFinancialDay.current() else {
+            guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate) else {
                 bounds = nil
                 return
             }

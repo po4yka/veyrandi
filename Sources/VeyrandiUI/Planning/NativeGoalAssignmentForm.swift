@@ -5,6 +5,7 @@
     import VeyrandiCore
 
     struct NativeGoalAssignmentForm: View {
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
         @Environment(\.dismiss) private var dismiss
@@ -252,7 +253,7 @@
         private var rawContent: NativePlanningDraftContent? { .goalAssignment(input, amountText: amountText) }
 
         private func reviewAgain() async {
-            guard let day = NativeFinancialDay.current() else { invalid = true; return }
+            guard let day = NativeFinancialDay.current(referenceDate) else { invalid = true; return }
             guard let book = ledger.book,
                 let goal = book.planning.goals.first(where: { $0.id == input.goal.goal.id }),
                 let target = book.planning.targets.first(where: { $0.id == goal.target.id }),

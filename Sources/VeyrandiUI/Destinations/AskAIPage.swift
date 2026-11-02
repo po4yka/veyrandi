@@ -13,12 +13,22 @@
         @Environment(\.nativePalette) private var palette
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
-        @State private var language = NativeAnalysisLanguage.english
+        /// A choice made on this page; without one, the page keeps the session choice or follows the interface.
+        @State private var chosenLanguage: NativeAnalysisLanguage?
         @State private var question = NativeAnalysisQuestion.overview
         @State private var units: Set<EntityID<AccountUnit>> = []
         @State private var date = Date()
         @State private var consent = false
         @State private var invalid = false
+
+        private var language: NativeAnalysisLanguage {
+            chosenLanguage ?? session?.language
+                ?? (locale.language.languageCode == .russian ? .russian : .english)
+        }
+
+        private var languageChoice: Binding<NativeAnalysisLanguage> {
+            Binding(get: { language }, set: { chosenLanguage = $0 })
+        }
 
         private var busy: Bool { session?.isLoading == true || session?.isRunning == true }
         private var ready: Bool { if case .available = session?.readiness { true } else { false } }
@@ -53,7 +63,7 @@
             .navigationTitle(Text.shell("Ask AI"))
             .toolbarTitleDisplayMode(.inline)
             .task { await session?.load(spaceID: ledger.spaceID, language: language) }
-            .onChange(of: language) {
+            .onChange(of: chosenLanguage) {
                 invalidate(); reload()
             }
             .onChange(of: units) { invalidate() }
@@ -68,7 +78,7 @@
         private var content: some View {
             List {
                 if let session {
-                    NativeAnalysisReadinessSection(session: session, language: $language, recheck: reload)
+                    NativeAnalysisReadinessSection(session: session, language: languageChoice, recheck: reload)
                     if session.delivery == nil && !session.isRunning {
                         if let prepared = session.prepared {
                             Section {

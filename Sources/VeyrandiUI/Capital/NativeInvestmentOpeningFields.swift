@@ -35,7 +35,7 @@
                 Picker(selection: account) {
                     Text.shell("Not linked to an account").tag(Optional<String>.none)
                     ForEach(accounts, id: \.id) { account in
-                        Text(verbatim: hidden ? String(localized: "Account", bundle: .module) : account.name)
+                        Text(verbatim: hidden ? Localizer(locale: locale)("Account") : account.name)
                             .tag(Optional(account.id.rawValue.uuidString))
                     }
                 } label: {
@@ -50,11 +50,11 @@
             Group {
                 Text(
                     verbatim: hidden
-                        ? String(localized: "Investment holding", bundle: .module) : asset.asset.definition.name)
+                        ? Localizer(locale: locale)("Investment holding") : asset.asset.definition.name)
                 LabeledContent {
                     Text(
                         verbatim: hidden
-                            ? String(localized: "Amounts are hidden", bundle: .module) : asset.asset.definition.unitName
+                            ? Localizer(locale: locale)("Amounts are hidden") : asset.asset.definition.unitName
                     )
                 } label: {
                     Text.shell("Quantity unit")

@@ -80,14 +80,8 @@
                 }
                 .environment(\.timeZone, .gmt)
                 .accessibilityIdentifier("native.settings.dailyLoggingTime")
-                Picker(selection: $editor.zone) {
-                    ForEach(Array(Set(TimeZone.knownTimeZoneIdentifiers + ["UTC"])).sorted(), id: \.self) { value in
-                        Text(verbatim: value).tag(value)
-                    }
-                } label: {
-                    Text.shell("Time zone")
-                }
-                .accessibilityIdentifier("native.settings.dailyLoggingZone")
+                NativeTimeZoneLink(zone: $editor.zone)
+                    .accessibilityIdentifier("native.settings.dailyLoggingZone")
                 Button {
                     apply(session, enabled: status.preferences.dailyLoggingEnabled)
                 } label: {
@@ -109,7 +103,9 @@
                     Text.shell("Pending daily time")
                 }
                 LabeledContent {
-                    Text(verbatim: schedule.timeZoneID).accessibilityIdentifier("native.settings.pendingDailyZone")
+                    NativeTimeZoneText(identifier: schedule.timeZoneID, locale: locale)
+                        .accessibilityElement(children: .combine)
+                        .accessibilityIdentifier("native.settings.pendingDailyZone")
                 } label: {
                     Text.shell("Pending time zone")
                 }

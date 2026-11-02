@@ -5,6 +5,7 @@
     import VeyrandiCore
 
     struct NativeDebtRepaymentForm: View {
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
         @Environment(\.amountsHidden) private var hidden
@@ -270,7 +271,7 @@
             }
             if close {
                 dismiss()
-            } else if let day = NativeFinancialDay.current(), let source = currentDebt {
+            } else if let day = NativeFinancialDay.current(referenceDate), let source = currentDebt {
                 var fresh = NativeDebtRepaymentInput(
                     source: source, cutoff: day, timeZoneIdentifier: TimeZone.current.identifier)
                 fresh.unit = input.unit; fresh.date = input.date; input = fresh
@@ -326,7 +327,7 @@
                 LabeledContent {
                     Text(
                         verbatim: hidden
-                            ? String(localized: "Debt", bundle: .module)
+                            ? Localizer(locale: locale)("Debt")
                             : prepared.review.source.debt.definition.name
                     ).foregroundStyle(Color.primary)
                 } label: {
