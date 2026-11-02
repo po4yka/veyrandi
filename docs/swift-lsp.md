@@ -109,9 +109,10 @@ Checked on 2026-10-03 with Claude Code 2.1.288, Codex CLI 0.156.1, and Xcode
 The Claude plugin derives from Anthropic `swift-lsp` 1.0.0 under Apache-2.0;
 its license stays with the tracked copy. Local changes add explicit manifests
 and select the Xcode build-server workspace.
-`xcode-build-server` 1.3.0 and `lsp-mcp-server` 1.1.25 use MIT licenses.
+`xcode-build-server` 1.3.0 and `lsp-mcp-server` 1.1.27 use MIT licenses.
 The latter is an exact development dependency; `package-lock.json` pins its
-transitive packages. The MCP SDK is an exact development dependency for the
+transitive packages. An npm override gives it zod 4.6.7 in place of the
+vulnerable zod 3 (see [dependency security](dependency-security.md)). The MCP SDK is an exact development dependency for the
 smoke client. None of these npm tools is linked into the app.
 
 For an upgrade, review the upstream diff, change the source pin and checksum or

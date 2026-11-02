@@ -58,6 +58,7 @@ class HydrationTests(unittest.TestCase):
         self.git('init', '-q')
         self.git('config', 'user.name', 'Storage Test')
         self.git('config', 'user.email', 'storage@example.invalid')
+        self.git('config', 'commit.gpgsign', 'false')
         self.git('lfs', 'install', '--local')
         (self.repo / '.gitattributes').write_text('*.png filter=lfs diff=lfs merge=lfs -text\n')
         # Synthetic bytes exercise transfer identity; no image-rendering claim.

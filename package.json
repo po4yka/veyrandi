@@ -15,5 +15,10 @@
     "@fission-ai/openspec": "1.16.0",
     "@modelcontextprotocol/sdk": "1.32.2",
     "lsp-mcp-server": "1.1.27"
+  },
+  "overrides": {
+    "lsp-mcp-server": {
+      "zod": "4.6.7"
+    }
   }
 }

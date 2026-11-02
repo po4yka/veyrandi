@@ -164,3 +164,13 @@ This exception does not fix the vulnerability or establish a clean security
 baseline. Remove it after a reviewed upstream fix is installed and the raw command
 `npm audit --package-lock-only --ignore-scripts --audit-level=high` passes.
 Review the exception when updating OpenSpec or its transitive dependencies.
+
+On 2026-11-02, npm audit reported
+[GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5) (High)
+for zod 3.25.76 through `lsp-mcp-server` 1.1.27. The latest `lsp-mcp-server`
+release still requires zod `^3.25.0`, and zod 3 has no fixed release. The owner
+chose an npm override: `package.json` `overrides` makes `lsp-mcp-server` use
+zod 4.6.7, the version that OpenSpec and the MCP SDK already use. The bridge
+uses only zod object, enum, describe, strict, and issues; it writes its MCP
+input schemas by hand. Remove the override when an `lsp-mcp-server` release
+accepts zod 4. After each bridge upgrade, run `node tools/test-swift-lsp.mjs`.
