@@ -246,6 +246,24 @@ their contract meaning.
 - **THEN** a failed save retains the draft and does not claim a durable financial effect
 - **AND** hidden presentation conceals affected amounts and derived financial cues
 
+#### Scenario: Correct a wage-equivalent source
+
+- **WHEN** net pay changes from EUR 3200.00 to EUR 6400.00 for 160 paid hours
+- **THEN** a EUR 1600.00 purchase shows 40 work hours and a 0.25 pay multiple (25 percent) consistently in its card, detail, bar, and accessible text
+- **AND** missing or nonpositive pay is unavailable, and hidden mode conceals derived values
+
+#### Scenario: Cancel or reject a profile replacement
+
+- **WHEN** a user opens replacement of an active API profile and cancels or submits an invalid replacement
+- **THEN** the previous profile and route remain active without exposing its credential
+- **AND** a valid confirmed replacement changes the profile once
+
+#### Scenario: Search current and historical records
+
+- **WHEN** a user searches a saved note, payee, tag, category, original currency amount, or either transfer amount with a date filter
+- **THEN** matching accessible records from the selected date scope appear and open their details
+- **AND** hidden mode disables amount matching, and unrelated spaces remain excluded
+
 ### Requirement: Native handoff separates design from acceptance
 
 A screen artifact handoff MUST identify source scenarios, native components,
@@ -266,6 +284,13 @@ interaction MUST use an authorized native prototype or remain explicitly unverif
 - **WHEN** the answer depends on VoiceOver, keyboard behavior, gestures, motion interruption, or real glass rendering
 - **THEN** the contributor routes the question to the native prototype workflow within authorized scope
 - **AND** browser screenshots alone do not mark that behavior accepted
+
+#### Scenario: Review Capital targets and savings goal scope
+
+- **WHEN** a reviewer uses Capital history and range controls at compact and iPad widths
+- **THEN** displayed hit regions are at least 44 points in both dimensions, with a list alternative for dense charts
+- **AND** the card catalog identifies savings goals as planned scope while undecided layouts remain proposals
+- **AND** the handoff records browser evidence separately from unrun native checks
 
 ### Requirement: Project metadata matches product identity
 The bundle identifier and display name in `project.yml` SHALL equal `AppIdentity`, and a tool test SHALL fail when they differ. The application category SHALL be `public.app-category.finance`.
@@ -288,6 +313,28 @@ Text shown by `VeyrandiUI` SHALL resolve against the package resource bundle and
 #### Scenario: English locale
 - **WHEN** the home screen renders with the English locale
 - **THEN** its title and description use the English catalog entries
+
+#### Scenario: Native command and field labels in Russian
+- **WHEN** the interface resolves any listed literal key in Russian
+- **THEN** the package catalog SHALL return its exact Russian value
+
+| English source key | Russian value |
+| --- | --- |
+| English | Английский |
+| Russian | Русский |
+| Check again | Проверить ещё раз |
+| Question | Вопрос |
+| Check save status | Проверить статус сохранения |
+| Close | Закрыть |
+| Save file | Сохранить файл |
+| Retry original export | Повторить исходный экспорт |
+| From date | Начальная дата |
+| Choose actual record | Выбрать фактическую операцию |
+
+#### Scenario: Native command and field labels in English
+- **WHEN** the interface resolves any key in the preceding table in English
+- **THEN** its value SHALL equal its English source key
+- **AND** existing catalog entries, including Data, Select and Done, SHALL keep their values
 
 ### Requirement: Checkout-independent Xcode project
 
@@ -757,3 +804,767 @@ Git history for committed secrets in CI and in the repository check.
 - **WHEN** `skills-lock.json` contains a SHA-256 file digest
 - **THEN** the secret scan accepts the digest
 - **AND** the same value in another file is still reported
+
+### Requirement: Mockup Ask AI progress line gathers what was established
+
+The root HTML mockup SHALL show, in the second line of the Ask AI progress row, what the run has established so far, joined with " · ". The line MUST start with the number of records read, MUST add the recipient once the request was sent on a cloud route, and MUST add the number of amounts being checked while the run validates. The first line MUST stay the text of the current phase, and the Cancel control MUST stay in every phase. The device route MUST NOT show a sent part, and a scope without a claim MUST NOT show a checking part. The line MUST keep its counts in hidden mode and MUST be Russian in the Russian interface. The run MUST NOT type, reveal, or stagger its text.
+
+#### Scenario: A cloud run gathers three parts
+
+- **WHEN** a question runs on a cloud route and the run is in the preparing phase
+- **THEN** the second line reads "Read {count}"
+- **WHEN** the run is in the generating phase
+- **THEN** the second line reads "Read {count} · Sent to {recipient}"
+- **WHEN** the run is in the validating phase
+- **THEN** the second line reads "Read {count} · Sent to {recipient} · Checking {amounts}"
+- **AND** the first line is still the phase text and Cancel is present
+
+#### Scenario: The device route and an empty scope
+
+- **WHEN** a question runs on the device route and the run is validating
+- **THEN** the second line reads "Read {count} · Checking {amounts}" without a sent part
+- **WHEN** the scope holds no record, so the answer holds no claim
+- **THEN** the second line has no checking part
+
+#### Scenario: Hidden amounts and Russian
+
+- **WHEN** amounts are hidden
+- **THEN** the line keeps the counts
+- **WHEN** the interface language is Russian
+- **THEN** every part, including the plural of the amounts, is Russian
+
+### Requirement: Mockup Draft tag gives way to the provenance footer
+
+The root HTML mockup SHALL keep the Draft, not checked tag on the provisional sentences while an Ask AI run generates and validates, and MUST replace it with the provenance footer when the answer is delivered. The delivered answer MUST show its validated amounts and MUST NOT contain a Draft tag.
+
+#### Scenario: The footer replaces the tag
+
+- **WHEN** a run is generating or validating
+- **THEN** the provisional card shows the Draft, not checked tag and no provenance footer
+- **WHEN** the answer is delivered
+- **THEN** no Draft tag remains and the footer reads "Checked against {count} · {route}"
+- **AND** the answer shows its amounts
+
+### Requirement: Mockup Ask AI answers state their provenance
+
+The root HTML mockup SHALL end every Ask AI answer that holds a claim with one provenance line that names the number of records the claims were checked against, states when a claim was corrected, and names the route that answered. The line MUST be a status for assistive technology, MUST sit after the claims and before the Details control, and MUST keep its counts in hidden mode. Its checkmark MUST draw once when the answer first appears and stay static on later renders and under Reduce Motion. Rendering MUST NOT change the answer data or the retained history result.
+
+#### Scenario: Presentation preserves the retained answer
+
+- **WHEN** an answer is rendered, hidden, shown in another language, or restored from history
+- **THEN** its retained result is unchanged
+- **AND** rendering the same answer again keeps the provenance check static
+
+#### Scenario: A checked answer on the device route
+
+- **WHEN** a question completes on the device route with claims that pass the check
+- **THEN** the footer reads "Checked against {count} · On this iPhone"
+- **AND** the checkmark draws once, and a later render of the same answer shows it static
+
+#### Scenario: A corrected answer on a cloud route
+
+- **WHEN** a claim is corrected from the records and the route is a cloud recipient
+- **THEN** the footer reads "Checked and corrected against {count} · {recipient}"
+
+#### Scenario: No claim, hidden amounts, and Russian
+
+- **WHEN** the scope holds no records or every claim is withheld
+- **THEN** no footer is shown
+- **WHEN** amounts are hidden
+- **THEN** the footer keeps the count and the route
+- **WHEN** the interface language is Russian
+- **THEN** the footer and its count are Russian
+
+### Requirement: Mockup Ask AI composer takes a spoken question
+
+The Ask AI composer of the root HTML mockup SHALL have a microphone button before the send arrow, with the accessible name "Ask by voice" and a 44 pt target. The button MUST open the Voice sheet in a question mode: the title reads "Ask by voice", the stage, Start and Stop, the heard marks of the device route, and the transcript field are the same as in Voice, and the docked action after Stop reads "Ask". The sheet MUST show no "Saves to" line and MUST NOT create an AI draft review or a record. The Ask action MUST close the sheet and start the question through the one entry of a typed question, so the cloud route opens the Review request and the device route runs. The microphone MUST follow the availability rules of the Voice method, and the Off route MUST hide it together with the composer. Hidden mode MUST keep the masked transcript, and the question bubble MUST NOT show a spoken amount.
+
+#### Scenario: The microphone in the composer
+
+- **WHEN** the Ask AI page shows its composer on a route that is not Off
+- **THEN** a button named "Ask by voice" sits before the send arrow
+- **WHEN** the route is Off
+- **THEN** the page shows no composer and no microphone
+
+#### Scenario: A spoken question on the device route
+
+- **WHEN** the person taps the microphone, starts, and stops
+- **THEN** the sheet is titled "Ask by voice", shows the transcript field, shows no "Saves to" line, and the docked action reads "Ask"
+- **WHEN** the person taps Ask
+- **THEN** the sheet closes, the question bubble holds the transcript, and the run reaches its answer
+
+#### Scenario: A spoken question on a cloud route
+
+- **WHEN** the person taps Ask on a cloud route that needs a review
+- **THEN** the Review request opens with the spoken question and nothing is sent before Send
+
+#### Scenario: Voice is not available
+
+- **WHEN** microphone access is denied
+- **THEN** the microphone opens the existing explanation with its fixes, and the fix "Type instead" returns to the composer
+
+#### Scenario: Hidden amounts
+
+- **WHEN** amounts are hidden and the question holds a digit
+- **THEN** the transcript is masked and the question bubble reads "Amounts are hidden"
+
+### Requirement: Mockup shader-effect examples follow the state-bound motion contract
+
+Design mockups that show a shader-grade effect SHALL bind each effect to one state change, keep the surface readable without the motion, and present the native Metal function in the handoff. The examples MUST remain self-contained, make no provider request or financial write, use the DESIGN.md §10 tokens, and add no gradient or decorative loop. A transient monochrome mask that adds no color and leaves with its animation is not a gradient.
+
+#### Scenario: Review a catalog board
+
+- **WHEN** a reviewer opens a board of the motion-effects catalog and starts its trigger
+- **THEN** the effect runs once (or only while its simulated workflow is active), ends on its own, and the final frame equals the static state
+- **AND** three frozen beat frames show the start, the middle, and the end without motion
+- **AND** the board names its trigger, its native mechanism, its Reduce Motion equivalent, and the owner decision that accepted it
+
+#### Scenario: Reduce Motion
+
+- **WHEN** the review key `motion=reduced` or the system setting is on
+- **THEN** the frost reveal does not play and the figures appear at once, the scan sweep is a static band, the scrub lens does not appear, and the ink bleed shows the final bar at once
+
+#### Scenario: Root review key
+
+- **WHEN** the root mockup address has no `shaderfx` key
+- **THEN** no shader-effect example runs on any surface, the address does not name the key, and the Planning lead still shows its spent-versus-limit bar
+- **WHEN** `shaderfx=on` is set
+- **THEN** the frost runs on the hero, the sentence values, and the tile figures on show after hidden mode, and on the page after the app-lock lift, while the chart marks keep their fade
+- **AND** the ink bleed plays once on the over part of the Planning lead bar when the main budget flips over its limit in that render, and the envelope rows update at once
+- **AND** the lens appears above the axis only while a pointer is down on the Over time chart with full motion
+
+#### Scenario: Native handoff stays separate from acceptance
+
+- **WHEN** the handoff names `colorEffect`, `distortionEffect`, or `layerEffect` with a Metal function
+- **THEN** it states the arguments, the duration token, the interruption rule, and the Reduce Motion equivalent
+- **AND** it makes no claim about native timing, energy, or VoiceOver behavior
+
+### Requirement: Mockup processing uses the reference library within an offline workflow
+
+The root HTML mockup SHALL use a pinned, licensed Libraries.dev Thinking Orbs
+engine for an explicit offline Ask AI processing example. It MUST remain
+self-contained, make no provider request or financial write, and identify the
+existing VeyrandiUI orb as the later native implementation.
+
+#### Scenario: Start and finish the example
+
+- **WHEN** a reviewer starts processing and selects completion, failure, or Cancel
+- **THEN** a localized status and decorative orb appear during processing
+- **AND** the selected outcome immediately replaces the orb without a ledger change
+- **AND** Cancel is a separate accessible control
+
+#### Scenario: Review the patterns
+
+- **WHEN** a reviewer selects any of nine states or either size outside the app surface
+- **THEN** the active example uses the selected 20 or 64 px upstream preset
+- **AND** unsupported state or size input does not reach the engine
+- **AND** Difference card and widget placeholders remain static
+
+#### Scenario: Motion is unavailable or hidden
+
+- **WHEN** the example is paused, obscured, offscreen, removed, or the document is hidden
+- **THEN** it has no scheduled animation frames and resumes without elapsed catch-up
+- **WHEN** system or review Reduce Motion is enabled
+- **THEN** one representative frame remains with usable text and Cancel
+
+#### Scenario: Inspect appearance and text
+
+- **WHEN** the reviewer selects light or dark appearance, English or Russian, and larger text
+- **THEN** monochrome marks remain visible, text wraps, and Cancel remains reachable
+- **AND** animation frames do not update the status text or accessibility focus
+
+### Requirement: Artwork checkouts preserve verifiable source assets
+
+The repository SHALL store graphics and artwork download bundles as Git LFS objects.
+Review HTML SHALL reference repository image files instead of embedding their base64
+payloads. Metadata and generators SHALL remain readable Git text. Setup and Apple CI
+SHALL hydrate required files before validation, and validation SHALL reject unresolved
+pointers, missing files, incorrect attributes, or content that differs from staged objects.
+The initial storage conversion SHALL preserve image and archive bytes and existing
+Git history. An explicitly authorized subsequent history transfer SHALL preserve
+payload bytes, back up original refs, and update only inventoried remote refs with
+atomic explicit leases. Existing uncommitted work SHALL remain intact.
+
+#### Scenario: Add or update artwork
+
+- **WHEN** a contributor stages a graphics file or an artwork ZIP bundle
+- **THEN** Git stores a canonical LFS pointer and the checkout retains the original bytes
+- **AND** ordinary metadata remains Git text
+
+#### Scenario: Open a hydrated gallery
+
+- **WHEN** a contributor opens a review gallery after LFS hydration
+- **THEN** its images, previews, and downloads resolve to repository files
+- **AND** the gallery does not duplicate image bytes as base64
+
+#### Scenario: Payload is missing or damaged
+
+- **WHEN** checkout hydration is incomplete or a staged asset has different local bytes
+- **THEN** the local validation command fails with a path and recovery instructions
+
+#### Scenario: Prepare a full history transfer
+
+- **WHEN** the current tree moves to LFS
+- **THEN** existing commit IDs remain unchanged
+- **AND** the separate history plan identifies backups, ref scope, quota checks, validation,
+  and worktree recovery before any authorized rewrite or force push
+
+#### Scenario: Execute an authorized history transfer
+
+- **WHEN** the owner authorizes publishing the conversion and rewriting history
+- **THEN** the current-tree integration passes the repository gate before publication
+- **AND** a separate clone transfers historical media and embedded artwork HTML to LFS
+- **AND** decoded payloads match original Git blobs and current galleries remain Git text
+- **AND** a fresh remote clone hydrates successfully after the atomic ref update
+- **AND** an unexpected remote ref change prevents publication instead of overwriting it
+
+### Requirement: Mockup document runs show the scan sweep
+
+The root HTML mockup SHALL show the scan sweep for a document recognition run (a receipt, a photo, a bank file) and the Thinking Orb for a text or voice run. The sweep MUST be one hard-edged band that crosses the document only while the run phase is active, with a readable localized status and a Stop control, and it MUST stand still with Reduce Motion.
+
+#### Scenario: A document run
+
+- **WHEN** a receipt or a file run starts
+- **THEN** the sheet shows the document with the band, the status names the run, and Stop is a separate control
+- **AND** no orb canvas is in the sheet
+
+#### Scenario: The run ends
+
+- **WHEN** the result, a failure, or Stop replaces the run phase
+- **THEN** the band is gone with the next render and no band animation keeps running
+
+#### Scenario: Reduce Motion
+
+- **WHEN** the review key `motion=reduced` or the system setting is on
+- **THEN** the band stands at 40 percent of the document height and no animation starts
+
+#### Scenario: Text and voice keep the orb
+
+- **WHEN** a Text card run or a Voice capture runs
+- **THEN** the orb canvas is shown as before and no band exists
+
+#### Scenario: Shared processing motion tokens
+
+- **WHEN** a document run starts with the default processing tokens
+- **THEN** its band repeats with a 1200 ms cycle and a linear curve
+- **AND** the duration and curve come from `--mo-scan-cycle` and `--mo-ease-scan` through the shared motion readers, with no duration or curve literal in the mount
+- **WHEN** a browser check changes these CSS token values before the run
+- **THEN** the real band animation uses the changed values, and Stop still cancels it
+
+### Requirement: Mockup AI mark is the Thinking Orb
+
+The root HTML mockup SHALL mark the AI feature with one static frame of the Thinking Orb at 20 pt, drawn in the ink of its surface, in the Ask AI toolbar button, the AI analysis row of Settings, and the On-device model row. The mark MUST be decorative next to a visible name. A data-path line MUST carry the glyph of its subject (a lock on the device route, an outward arrow on a cloud route), not an AI glyph. No sparkle glyph SHALL remain in the app layer.
+
+#### Scenario: The toolbar and the Settings rows
+
+- **WHEN** the Analytics screen or the Settings sheet renders
+- **THEN** the Ask AI button and the AI analysis row show the orb mark next to their names
+- **AND** the button keeps its accessible name "Ask AI"
+
+#### Scenario: The data-path line follows the route
+
+- **WHEN** an entry method sheet shows its data-path line on the device route
+- **THEN** the line starts with the lock glyph
+- **WHEN** the route is a cloud recipient
+- **THEN** the line starts with the outward arrow glyph
+
+#### Scenario: Without the engine
+
+- **WHEN** the page runs where the engine is unavailable
+- **THEN** the mark is an empty decorative canvas and the names stay readable
+
+### Requirement: Project icon skill preserves intent and design
+
+The repository SHALL expose one icon skill with all 24 Waterlemon styles,
+illustration and app-icon modes, and current Veyrandi design rules. Linepop for
+illustrations and Nimble for app icons SHALL be fallbacks after
+identity discovery. Subject and palette choices SHALL survive style selection.
+In-app illustrations SHALL remain flat; app-icon concepts MAY use purposeful
+material, lighting, texture, and depth. Production source layers SHALL distinguish
+inherent artwork treatment from effects supplied by the native renderer. The
+default palette of the color token source and sparse sticker presentation SHALL
+remain application design defaults.
+
+#### Scenario: Select a material style
+- **WHEN** a contributor selects a style based on gloss, texture, or glass
+- **THEN** its reference explains a distinct material recipe for app icons and a flat illustration adaptation
+- **AND** requested subject anatomy and palette roles remain intact
+
+### Requirement: Icon exports identify and validate their source
+
+The exporter MUST require an explicit PNG source and SHALL never discover a
+global latest image. It MUST decode and validate a square image, preserve alpha,
+and produce a 1024-pixel PNG, small previews, and a technical manifest in a unique
+directory. Names SHALL preserve Unicode safely and input text SHALL remain data.
+
+#### Scenario: Export an explicit image
+- **WHEN** a valid square PNG is supplied while unrelated newer images exist
+- **THEN** the output derives only from the supplied image and records its hash
+- **AND** existing files remain unchanged, including under concurrent exports
+
+#### Scenario: Export Unicode names with an ASCII process environment
+- **WHEN** a valid source and Unicode subject are supplied with an ASCII locale or stdout encoding
+- **THEN** export succeeds and returns the artifact path as UTF-8
+- **AND** the manifest preserves the subject as UTF-8
+
+#### Scenario: Reject invalid input or failed conversion
+- **WHEN** a source is missing, corrupt, not PNG, nonsquare, or conversion fails
+- **THEN** the command fails without publishing a completed artifact
+- **AND** missing conversion tools fail explicitly
+
+### Requirement: Archived skill sources remain verifiable
+
+Skill validation SHALL accept archive sources with a filename, version, and
+SHA-256, a nonempty recorded license status, and the existing per-file and tree
+hashes. An archive with unstated terms SHALL record `NOASSERTION`. Existing
+source-type checks SHALL remain active.
+
+#### Scenario: Validate an archive source
+- **WHEN** a locked archive skill has valid source metadata and matching content
+- **THEN** validation passes without requiring a license file for that source type
+- **AND** malformed metadata or modified content fails validation
+
+#### Scenario: Reject absent license provenance
+- **WHEN** an archive source has absent, blank, or non-string license metadata
+- **THEN** validation fails without requiring a separate license file
+
+### Requirement: Icon quality needs observed visual evidence
+
+The skill MUST require rendered review after technical export and limit repairs
+to two targeted attempts. Its app-icon workflow SHALL use a real editable Icon
+Composer document when editable preparation is in scope, support iOS 27 controls,
+and inspect iOS 26 previews without
+raising the app deployment floor. Import folders and previews SHALL not be
+reported as editable documents or as production integration.
+
+#### Scenario: Complete icon exploration
+- **WHEN** a contributor prepares an editable temporary app-icon document
+- **THEN** the document is saved, reopened, and inspected in default, dark, clear,
+  and tinted appearances at small sizes
+- **AND** absent tools or unobserved checks remain explicit gaps
+
+### Requirement: Icon concepts follow application identity discovery
+
+Before new artwork generation the skill SHALL derive a brief from the application
+purpose, audience, value, differentiation, voice, visual identity, and relevant
+source assets. It SHALL distinguish confirmed facts, assumptions, and consequential
+unknowns, preserving explicit user choices and avoiding disclosure of private data.
+
+#### Scenario: Begin an unspecified app icon
+- **WHEN** a request names an application without prescribing an icon concept
+- **THEN** the skill inspects its current identity sources and relevant visual assets
+- **AND** explains how the brief informs symbol, material, and composition before generation
+
+#### Scenario: Refine a specified concept
+- **WHEN** the user specifies a single concept, edit, or review
+- **THEN** discovery and exploration stay proportional to that scope
+- **AND** a review-only request generates no new artwork
+
+### Requirement: Candidate selection uses observed comparisons
+
+For an open icon exploration the skill SHALL generate genuinely different
+concepts, compare actual outputs under matched conditions, shortlist candidates,
+and recommend a direction with reasons. Three initial concepts and two finalists
+SHALL be adjustable defaults, not mandatory quotas. Selection SHALL preserve
+human choice when reserved and SHALL distinguish recommendation from approval.
+
+#### Scenario: Compare and refine candidates
+- **WHEN** initial candidate renders are available
+- **THEN** the skill compares identity fit, silhouette, small-size recognition,
+  distinctiveness, material coherence, and appearance resilience
+- **AND** retains traceable candidate sources and targeted refinements
+- **AND** missing renders or unobserved appearances remain explicit gaps
+
+#### Scenario: Prepare the selected material concept
+- **WHEN** a rendered app-icon concept is selected for editable preparation
+- **THEN** its source layers separate authored material from native presentation effects
+- **AND** a concept image or import folder is not reported as an editable native document
+
+### Requirement: Reviewed dependency updates
+
+The repository SHALL propose scheduled dependency updates with a single bot
+owner per dependency source. Updates MUST require review, preserve exact pins,
+and pass existing quality gates. Security updates SHALL use separate groups.
+
+#### Scenario: A version update is available
+
+- **WHEN** the configured bot detects a new stable dependency version
+- **THEN** it proposes a bounded update for review without automatic merge
+- **AND** maintainers update related locks, generated files, and provenance
+  before accepting the change
+
+#### Scenario: A vulnerable npm dependency is detected
+
+- **WHEN** GitHub detects a supported vulnerability and a fix is available
+- **THEN** enabled Dependabot security updates can propose a fix separately from
+  scheduled version updates
+- **AND** existing validation still applies
+
+### Requirement: Automated security checks
+
+The repository SHALL check npm vulnerabilities and workflow security on PRs,
+pushes, and a schedule. Scheduled scans MUST detect new advisories without a
+source change. Actions MUST use full commit pins, bounded runtimes,
+and job permissions limited to their function.
+
+#### Scenario: A dependency adds a high severity advisory
+
+- **WHEN** a PR changes the npm lock and npm audit detects a high or critical
+  severity vulnerability
+- **THEN** the PR security check fails
+
+#### Scenario: An advisory appears after merge
+
+- **WHEN** the daily npm audit detects a high or critical severity vulnerability
+- **THEN** the scheduled security check fails and reports the audit result
+
+#### Scenario: An unsafe workflow is introduced
+
+- **WHEN** a workflow contains a syntax error or a security finding
+- **THEN** the workflow validation check fails
+
+#### Scenario: A fork submits a pull request
+
+- **WHEN** security checks execute for a fork PR
+- **THEN** they use the pull request event without repository write credentials
+- **AND** no job has security result upload permissions
+
+### Requirement: Security activation evidence
+
+Contributors MUST distinguish validated local configuration from bot activation
+and hosted scan results. A bot that needs an installation MUST have that step
+documented. Scan failures MUST NOT be suppressed to claim acceptance.
+
+#### Scenario: Configuration is prepared locally
+
+- **WHEN** configuration passes local checks before publication
+- **THEN** the handoff states that hosted scans and bot PRs are unverified
+- **AND** identifies publication and any required App installation
+
+### Requirement: Current-space mockup record journeys
+
+The record mockup SHALL expose current-space session records through the same detail, Edit, row actions, Select, attachment, location and supported expense Split flows as its demo ledger. Lookups and writes MUST preserve space isolation, current authority, financial effects, hidden values and recoverable drafts. HTML evidence SHALL remain distinct from native or durable acceptance.
+
+#### Scenario: First personal or shared record and correction
+
+- **WHEN** a fresh personal space or an authorized shared member creates a EUR 60.00 expense in an account opened at EUR 1000.00
+- **THEN** its row opens its own detail and Edit preview, with a balance of EUR 940.00
+- **AND** correcting the expense to EUR 65.00 replaces its effect once and shows EUR 935.00
+- **AND** duplicate opens an unsaved draft and the original list context remains reachable
+
+#### Scenario: Select and atomic batches
+
+- **WHEN** the member selects current-space rows and confirms a supported batch
+- **THEN** the preview names the selected records and the batch changes only those records
+- **AND** failure preserves the selection and changes no record, and retry applies once
+
+#### Scenario: Evidence and location
+
+- **WHEN** the member views, adds, replaces or removes an attachment, or selects a purchase location
+- **THEN** the existing attachment/location review states remain reachable and do not change payment or amount
+- **AND** missing files, denied permission and failed writes preserve the readable record and unsaved input
+
+#### Scenario: Supported expense split and undo
+
+- **WHEN** the member splits a EUR 60.00 expense into EUR 35.00 and EUR 25.00 and confirms
+- **THEN** the account remains at EUR 940.00, category contributions total EUR 60.00, and the source evidence stays linked
+- **AND** a nonzero remainder or failed save changes nothing, and confirmed undo restores the source once
+
+#### Scenario: Isolation and changed authority
+
+- **WHEN** a viewer or removed member attempts a mutation, or an edit loses write access before confirmation
+- **THEN** no financial or evidence state changes, the draft remains recoverable, and the UI explains the access state
+- **AND** a record or transfer from another space is not readable or editable through a stale route
+
+#### Scenario: Hidden and adaptive review
+
+- **WHEN** the reviewer hides values or uses larger EN/RU text on iPhone or iPad
+- **THEN** record navigation and permitted review actions remain usable while protected values and derived signs stay hidden
+- **AND** source/event regressions and representative browser renders record their observed results and native gaps
+
+### Requirement: Mockup Ask AI suggestions come from the scope
+
+The idle Ask AI page of the root HTML mockup SHALL offer three questions computed from the facts of the current scope, each in the summary sentence style with its figure and, where a category is named, one category chip, grouped directly above the composer. The questions MUST show only on an empty conversation, MUST drop their figures in hidden mode, and MUST start a request with their plain sentence as the question. The change request row remains below them.
+
+#### Scenario: The questions follow the scope
+
+- **WHEN** the page opens with the month scope and a week over week comparison exists
+- **THEN** the second question names the category with the largest change and its amount
+- **AND** the third question names the monthly subscription cost
+- **WHEN** the scope is a week and no comparison exists
+- **THEN** the second question names the largest category of the scope instead
+
+#### Scenario: A question starts a run
+
+- **WHEN** a person selects a computed question
+- **THEN** the question bubble holds that sentence and the run proceeds as any question
+- **AND** the group of questions is no longer shown
+
+#### Scenario: Hidden mode and Russian
+
+- **WHEN** amounts are hidden
+- **THEN** every question keeps its words and shows no figure
+- **WHEN** the interface language is Russian
+- **THEN** the questions are Russian sentences
+
+### Requirement: Host-wide job coordination
+
+runners on one Mac SHALL execute at most one job at a time across
+all repositories. A job SHALL acquire the host lock before its steps and SHALL
+release it after its steps. The lock MUST be released when the job's runner
+worker process exits, without a release call. A waiting job MUST report the
+current holder and MUST fail after the configured maximum wait. A job that does
+not hold the lock MUST NOT release the lock of another job.
+
+#### Scenario: Two repositories start jobs together
+
+- **WHEN** a job holds the host lock and a second runner starts a job
+- **THEN** the second job waits and reports the holder
+- **AND** it starts its steps after the first job releases the lock
+
+#### Scenario: A runner stops during a job
+
+- **WHEN** the worker process of the holding job exits without a release
+- **THEN** the lock becomes free and a waiting job acquires it
+
+#### Scenario: The wait exceeds its limit
+
+- **WHEN** a job waits longer than the maximum wait
+- **THEN** its pre-job hook fails with the holder and wait time
+- **AND** the waiting job leaves no lock process behind
+
+#### Scenario: A job without the lock completes
+
+- **WHEN** the completion hook runs for a job that does not hold the lock
+- **THEN** the current holder keeps the lock
+
+#### Scenario: The hook runs outside a runner job
+
+- **WHEN** the lock command cannot find a runner worker process
+- **THEN** it fails with a configuration error and acquires nothing
+
+### Requirement: Mockup Ask AI runs entry is a lead link
+
+The Ask AI page of the root HTML mockup SHALL offer the Analysis runs page as a tertiary text link in the lead, under the route line, that reads "Analysis runs" and the number of stored runs. The link MUST be at least 44 pt tall, MUST show only when at least one run exists, and MUST open the runs page with the same action as the Settings AI row. The page MUST NOT show a runs row between the conversation and the composer. The Settings AI page SHALL keep its own Analysis runs row.
+
+#### Scenario: The link follows the first run
+
+- **WHEN** the Ask AI page opens and no run exists
+- **THEN** the page shows no Analysis runs link
+- **WHEN** a question has completed as a run
+- **THEN** the lead shows the link "Analysis runs · 1" under the route line
+- **AND** no Analysis runs row is shown between the answer and the composer
+
+#### Scenario: The link opens the runs page
+
+- **WHEN** a person selects the link
+- **THEN** the Analysis runs page opens with the stored runs
+- **WHEN** a second run completes
+- **THEN** the link reads "Analysis runs · 2"
+
+#### Scenario: Russian and the Off route
+
+- **WHEN** the interface language is Russian
+- **THEN** the link reads "Запуски анализа · N"
+- **WHEN** the analysis route is Off and a run is stored
+- **THEN** the link stays in the lead, because the runs are stored on the iPhone
+
+#### Scenario: Settings keeps its row
+
+- **WHEN** the Settings AI page opens
+- **THEN** its History group still shows the Analysis runs row
+
+### Requirement: Mockup review request opens with a data envelope
+
+The Review request sheet of the root HTML mockup SHALL open with a data envelope before its detail groups: one sentence that names the number of records that go to the recipient and states that everything else stays on the iPhone, a two-column ledger of the Sent and Not sent names with their counts, and one neutral track with an ink fill for the share of data kinds that are sent. The envelope MUST keep names and counts in hidden mode and MUST use no gradient.
+
+#### Scenario: A cloud route review
+
+- **WHEN** a question on a cloud route opens the review
+- **THEN** the envelope sentence names the record count and the recipient
+- **AND** the Sent column lists the sent names and the Not sent column lists every excluded name with its count
+- **AND** the track's fill is the sent share of all listed kinds
+- **AND** the detail groups follow the envelope in their existing order
+
+#### Scenario: Hidden amounts and Russian
+
+- **WHEN** amounts are hidden
+- **THEN** the envelope keeps its names and counts
+- **WHEN** the interface language is Russian
+- **THEN** the sentence and the column headers are Russian
+
+### Requirement: Mockup AI route facts and Apply motion
+
+The AI analysis page of the root HTML mockup SHALL show, under each cloud route name, the recipient and who pays, and SHALL show the inline breathing orb on the On this device row when the model is ready and its reason sentence when it is not. The AI change preview SHALL name both categories of a move as chips in its sentence, and on Apply a saved row MUST draw its checkmark once and the changed digits of its recomputed totals MUST roll, with static results under Reduce Motion.
+
+#### Scenario: Route facts
+
+- **WHEN** the AI analysis page renders
+- **THEN** the OpenAI key row reads "Recipient: OpenAI · Paid by: your API account" under its name and the ChatGPT plan row reads "Recipient: OpenAI · Paid by: your ChatGPT plan"
+- **WHEN** the device model is ready
+- **THEN** the On this device row shows the breathing orb
+- **WHEN** the device model is downloading or unsupported
+- **THEN** the row shows its reason sentence and no orb
+
+#### Scenario: Apply motion
+
+- **WHEN** the change preview opens for a category move
+- **THEN** the sentence shows the source and the target category as chips
+- **WHEN** the person applies the change
+- **THEN** the saved row shows a checkmark that draws once and its totals mark their changed digits for the roll
+- **AND** under Reduce Motion the results are static
+
+### Requirement: Mockup Voice sheet is a stage with heard highlights
+
+The Voice sheet of the root HTML mockup SHALL have one Start control, in the dock; its disc SHALL be a decorative stage that shows the microphone when idle and the listening orb while listening. The idle caption MUST say what to say, and the timer MUST be a small caption. While listening on the device route, the live transcript MUST mark candidate amounts and date words as heard without a card or a claim, and after Stop the docked Analyze MUST state the number of heard amounts. A cloud route MUST show the plain transcript and the plain Analyze. Hidden mode MUST keep the masked transcript without marks.
+
+#### Scenario: One Start control and the captions
+
+- **WHEN** the Voice sheet opens
+- **THEN** the disc is not a control, the dock holds Start, and the caption under the disc says what to say
+- **WHEN** listening starts
+- **THEN** the disc shows the listening orb and the timer is a small caption
+
+#### Scenario: Heard highlights on the device route
+
+- **WHEN** words arrive on the device route
+- **THEN** each amount and each date word in the live transcript is a heard mark
+- **WHEN** the person stops
+- **THEN** the docked Analyze reads "Analyze · {n} heard" with the number of amounts
+- **WHEN** the route is a cloud recipient
+- **THEN** the transcript has no marks and the dock reads Analyze
+
+#### Scenario: Hidden amounts
+
+- **WHEN** amounts are hidden
+- **THEN** the live transcript is masked and has no marks
+- **AND** the Analyze count stays
+
+### Requirement: Explicit accepted npm audit risk
+
+The repository MUST audit the whole npm lock without installation scripts.
+High and Critical findings MUST fail the gate except the owner's accepted
+GHSA-vfj7-8cjw-p6xm advisory for braces <=3.0.3. The gate SHALL report this
+accepted risk explicitly, including dependent-package findings caused only by
+that advisory. Audit errors or unknown report structures MUST fail the gate.
+Dependency versions SHALL remain unchanged for this exception.
+
+#### Scenario: Only the accepted advisory is present
+
+- **WHEN** npm reports GHSA-vfj7-8cjw-p6xm and its dependent-package entries
+- **THEN** the gate reports the accepted risk and succeeds
+- **AND** it does not claim that the vulnerability is fixed
+
+#### Scenario: Another severe finding is present
+
+- **WHEN** npm reports any other High or Critical advisory, including one in braces
+- **THEN** the gate fails and reports the affected package
+
+#### Scenario: The report is unavailable or incomplete
+
+- **WHEN** audit retrieval fails or advisory references cannot be resolved
+- **THEN** the gate fails without treating the accepted risk as a general exemption
+
+### Requirement: Validation lanes run in bounded time
+
+The repository check MUST run the Python tool tests in parallel worker processes and MUST fail when a test fails, a test module does not import, or a worker stops without a result. It SHALL report the number of tests that ran. A push to `main` SHALL analyze the Swift files changed since the previous `main` tip; when that tip is unknown, it MUST analyze all files. Scheduled and manual runs MUST analyze all files. CI SHALL run the Simulator gate on the products of its fresh analysis build. The Simulator test action SHALL NOT collect code coverage; the package coverage floor remains the coverage gate.
+
+#### Scenario: All tool tests pass
+
+- **WHEN** the repository check runs the Python tool tests and every test passes
+- **THEN** the test step succeeds and reports the number of tests that ran
+
+#### Scenario: One tool test fails
+
+- **WHEN** one test of many fails
+- **THEN** the test step fails and names the failed test
+
+#### Scenario: A test module does not import
+
+- **WHEN** a test module raises an error on import
+- **THEN** the test step fails and names the module
+
+#### Scenario: Push with a known previous tip
+
+- **WHEN** a push to `main` has a previous tip that is in the repository
+- **THEN** analysis checks the Swift files changed since that tip
+
+#### Scenario: Push without a known previous tip
+
+- **WHEN** a push to `main` has no previous tip in the repository
+- **THEN** analysis checks all Swift files
+
+#### Scenario: Simulator gate after analysis
+
+- **WHEN** CI runs the Simulator gate after the analysis build
+- **THEN** the gate uses the analysis build directory and builds only out-of-date tasks
+- **AND** a local test lane without that directory uses its own build directory
+
+### Requirement: Mockup states the route promise once per surface
+
+The root HTML mockup SHALL state that Veyrandi does not switch routes or providers by itself at most once on each surface. The AI analysis page of Settings MUST keep the long sentence as the foot of the route group. The Review request sheet MUST NOT carry a standalone route sentence. A cloud failure banner on the Ask AI page SHALL carry the short sentence only when it offers a retry or a route action, and the page MUST show the sentence at most once.
+
+#### Scenario: Settings and the review sheet
+
+- **WHEN** the AI analysis page of Settings opens
+- **THEN** the long route sentence appears once, as the foot of the route group
+- **WHEN** a question on any cloud route opens the Review request sheet
+- **THEN** neither route sentence appears on the sheet
+- **AND** the Choose another route cell stays on the sheet
+
+#### Scenario: Cloud failure banners
+
+- **WHEN** a cloud run fails with a rate limit, used-up credit, a timeout, or an offline error
+- **THEN** the banner carries "Veyrandi did not switch routes." once, and the page shows it once
+- **WHEN** a cloud route is not ready
+- **THEN** the banner carries the short sentence once
+- **WHEN** a cloud run fails because the key is rejected
+- **THEN** the banner offers Replace the key and carries no route sentence
+
+#### Scenario: Second attempt, canceled run, and Russian
+
+- **WHEN** a second attempt fails after a first failure
+- **THEN** the prior-attempt line carries no route sentence and the page shows the short sentence once
+- **WHEN** a run is canceled
+- **THEN** the page carries no route sentence
+- **WHEN** the interface language is Russian
+- **THEN** the same surfaces keep the same counts with the Russian sentences
+
+### Requirement: Mockup AI runs share one processing indicator
+
+The root HTML mockup SHALL show one processing indicator, the Thinking Orb with a named state, for every AI run: an Ask AI request, Text card analysis, receipt and file reading, and Voice listening. The indicator MUST NOT imply measured progress, MUST stay decorative for assistive technology next to a visible status text, and MUST draw its marks in the ink of the surface it sits on. The Voice listening state MUST accept a level input so that the orb follows the voice, and MUST keep one representative frame under Reduce Motion.
+
+#### Scenario: Text card and capture runs show the orb
+
+- **WHEN** a person starts Analyze on the Text card, or reading on a receipt or file
+- **THEN** the run shows the orb in its reading state next to the status text and the Stop control
+- **AND** no progress bar or other second indicator is shown
+- **AND** the status text and Stop remain reachable and unchanged by animation frames
+
+#### Scenario: Voice listening follows the voice
+
+- **WHEN** listening starts and words arrive in the transcript
+- **THEN** the disc shows the orb in its listening state
+- **AND** the level rises when a word arrives and returns to rest when none arrives
+- **AND** the timer, the live transcript, and Stop keep their roles
+
+#### Scenario: One indicator per surface
+
+- **WHEN** a sheet with a run is open over a page that also shows an indicator
+- **THEN** only the indicator of the open sheet animates
+- **WHEN** the run ends, is stopped, or the sheet closes
+- **THEN** no indicator of that run remains
+
+#### Scenario: Marks use the surface ink
+
+- **WHEN** the orb draws on Paper, on a row fill, or inside the tinted Voice disc
+- **THEN** its marks use the ink token of that surface (`--ink`, or `--on-tint` inside the disc)
+- **AND** the ink passes the 3:1 graphics floor against that surface in light and dark appearance for every palette
+- **AND** the pinned engine source and its hash are unchanged
+
+#### Scenario: Reduce Motion and the review example are unchanged
+
+- **WHEN** system or review Reduce Motion is on
+- **THEN** every run shows one representative frame with usable status text and its control
+- **WHEN** the reviewer uses the processing example
+- **THEN** its nine states, two sizes, pause, and outcomes behave as before
