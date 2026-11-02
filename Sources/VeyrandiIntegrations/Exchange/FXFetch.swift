@@ -46,9 +46,7 @@ extension FXProviderClient {
         let response = try await limitedResponse(request(query, span: span), remaining: &remaining)
         let context = FXNormalization(
             source: source, query: query, retrievedAt: dependencies.now(), requestedDate: span.day)
-        do { return try decode(response.data, context: context) } catch let error as FXError {
-            throw error
-        } catch { throw FXError.invalidResponse }
+        return try decode(response.data, context: context)
     }
 
     /// Splits a period into requests. Sources that serve a window in one request get one span; the others get one

@@ -1,13 +1,9 @@
 # Application architecture
 
-Status: target architecture, updated on 2026-10-04. The application
-contains a SwiftUI shell, test infrastructure and the complete Core business
-model surface, numerical foundation and deterministic financial engines. Core
-executes value-based accounting commands, calendars, forecasts and funding rules.
-Currency rate queries and direct source adapters are implemented in Application
-and Integrations. Persistence, durable commands, account connectors, sync and
-model analysis services are not implemented. This document records
-the requested planning baseline; it does not set a first-release feature list.
+This document defines module responsibilities and application boundaries.
+[Package.swift](../Package.swift) and [project.yml](../project.yml) own the build
+graph. Inspect the affected source and tests for current implementation and
+validation evidence; this architecture does not set a first-release feature list.
 
 ## Document map
 
@@ -34,17 +30,15 @@ The [product brief](product-brief.md), [feature registry](features/README.md), a
 owns the planned experience. This set connects those contracts; it does not
 replace individual acceptance requirements.
 
-## Current implementation and constraints
+## Source of truth and constraints
 
-| Area | Observed state or controlling source |
+| Area | Source |
 | --- | --- |
-| Entry point | `App/VeyrandiApp.swift` owns the in-memory shell state and shows `AppShell`, the native container of the five destinations |
-| Shared packages | `Package.swift` declares Core, Application, Integrations and UI; Application and Integrations implement currency rate acquisition |
-| App graph | `project.yml` owns the universal iOS target and four test layers |
-| OS and language | iOS 26 deployment floor, Swift 6 language mode, strict concurrency |
-| Visual work | Shell and typography work do not implement financial screens |
-| Future targets | macOS/watchOS declarations do not establish companion runtime support |
-| Data policy | No migrations or backward compatibility before confirmed App Store publication; no authority to delete local data |
+| Entry and concrete composition | [App/](../App/) |
+| Shared modules and dependencies | [Package.swift](../Package.swift), [Sources/](../Sources/) |
+| App targets, deployment, and language settings | [project.yml](../project.yml) |
+| Validation and its limits | [Testing guidance](testing.md), affected tests and change evidence |
+| Pre-release data policy | [AGENTS.md](../AGENTS.md) |
 
 The confirmed first release targets iPhone and iPad with EN/RU interfaces. Keep
 the universal graph and adaptive layouts. macOS/watchOS remain later stages.
@@ -79,7 +73,7 @@ funding, an investment value, and a derived total. Their links permit matching
 without another account movement. Reports explain scope, currency, period,
 inputs, and exclusions.
 
-## Target modules
+## Module responsibilities
 
 | Module | Main responsibility |
 | --- | --- |
@@ -90,19 +84,18 @@ inputs, and exclusions.
 | `VeyrandiUI` | Views, presentation state, navigation, and graphics |
 | `App/` | Concrete dependency composition, scenes, and platform setup |
 
-Core, Application, Integrations and UI exist today. Persistence remains planned.
-Add further interfaces only when a selected slice needs them. Domain calculations
-do not depend on UI, storage models, or provider DTOs. Assemble concrete adapters in App. The dependency graph and contributor
-paths are in [module contracts](architecture/module-contracts.md).
+Add interfaces only when a selected slice needs them. Domain calculations do not
+depend on UI, storage models, or provider DTOs. Assemble concrete adapters in App.
+The dependency rules and contributor paths are in
+[module contracts](architecture/module-contracts.md).
 
 ## Decisions and reasons
 
 - A common write path concentrates validation, duplicate prevention, and recovery.
 - Plans and valuations stay separate from payments, so forecasts do not change
   recorded balances.
-- SwiftData is the initial local candidate behind an application-specific
-  interface. Select it after [storage checks](architecture/storage-and-sync.md)
-  pass for the first persistent flow.
+- Keep local storage behind Application interfaces. Verify the affected adapter
+  against the [storage contract](architecture/storage-and-sync.md).
 - Compiled source adapters enter through repository review and app builds. Their
   interfaces limit accidental authority; they are not a code sandbox.
 - Financial/statistical results are deterministic. Models explain evidence and

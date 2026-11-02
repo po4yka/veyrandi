@@ -18,13 +18,15 @@ final class NativeNotificationRetryTests: XCTestCase {
         name.typeText("Notification backing")
         let opening = app.textFields["native.setup.opening"]
         opening.tap()
+        guard waitForNativeKeyboard(in: app) else { return }
         opening.typeText("500")
-        let ready = await waitForNativeAction(app.buttons["native.setup.save"], in: app)
+        let ready = await waitForNativeAction(app.buttons["native.setup.save"], in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready)
         guard ready else { return }
         app.buttons["native.setup.save"].tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("notifications", in: app)
         let retry = app.buttons["native.settings.notificationRetry"]
         reveal(retry, in: app)
         XCTAssertTrue(app.staticTexts["Notification settings could not be opened."].exists)

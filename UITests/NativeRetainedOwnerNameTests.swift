@@ -69,8 +69,12 @@ final class NativeRetainedOwnerNameTests: XCTestCase {
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         name.tap()
         name.typeText("Saved EUR900 more")
-        app.shellElement(owner.prefix + ".currency").tap()
-        app.buttons["EUR"].firstMatch.tap()
+        if owner == .budget {
+            await selectNativeBudgetEuro(after: name, raw: "Saved EUR900 more", in: app)
+        } else {
+            app.shellElement(owner.prefix + ".currency").tap()
+            app.buttons["EUR"].firstMatch.tap()
+        }
         switch owner {
         case .budget:
             app.textFields["native.budget.limit"].tap()
@@ -110,8 +114,9 @@ final class NativeRetainedOwnerNameTests: XCTestCase {
         name.tap()
         name.typeText("Owner backing")
         app.textFields["native.setup.opening"].tap()
+        guard waitForNativeKeyboard(in: app) else { return }
         app.textFields["native.setup.opening"].typeText("500")
-        let ready = await waitForNativeAction(app.buttons["native.setup.save"], in: app)
+        let ready = await waitForNativeAction(app.buttons["native.setup.save"], in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready)
         guard ready else { return }
         app.buttons["native.setup.save"].tap()

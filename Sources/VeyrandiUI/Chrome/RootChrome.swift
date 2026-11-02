@@ -29,11 +29,20 @@
         private var spaceCommand: some View {
             HStack {
                 SpaceMenu()
+                    .background {
+                        GeometryReader { proxy in
+                            Color.clear.preference(
+                                key: NativeRootSpaceMenuGeometry.self,
+                                value: .init(menus: [proxy.frame(in: .global)]))
+                        }
+                        .allowsHitTesting(false)
+                    }
                 Spacer(minLength: 0)
             }
             .textCase(nil)
             .accessibilityElement(children: .contain)
         }
+
     }
 
     /// The system large title and root toolbar. Scroll content owns the space Menu.
@@ -42,12 +51,30 @@
         let isSearchPresented: Binding<Bool>
         @Environment(\.horizontalSizeClass) private var horizontalSizeClass
         @Environment(\.dismissSearch) private var dismissSearch
+        @State private var isSpaceMenuVisible = true
 
         func body(content: Content) -> some View {
             content
                 .environment(\.shellRootDestination, destination)
+                .transformAnchorPreference(key: NativeRootSpaceMenuGeometry.self, value: .bounds) { value, anchor in
+                    value.viewport = anchor
+                }
+                .backgroundPreferenceValue(NativeRootSpaceMenuGeometry.self) { geometry in
+                    GeometryReader { proxy in
+                        Color.clear.preference(
+                            key: NativeRootSpaceMenuVisibility.self,
+                            value: menuIsVisible(geometry, in: proxy))
+                    }
+                    .allowsHitTesting(false)
+                }
+                .onPreferenceChange(NativeRootSpaceMenuVisibility.self) { visible in
+                    if isSpaceMenuVisible != visible { isSpaceMenuVisible = visible }
+                }
                 .navigationTitle(Text.shell(LocalizedStringKey(destination.titleKey)))
-                .toolbarTitleDisplayMode(.large)
+                .toolbarTitleDisplayMode(
+                    destination == .transactions && isSearchPresented.wrappedValue && horizontalSizeClass == .regular
+                        ? .inline : .large
+                )
                 .toolbar {
                     if destination == .transactions && isSearchPresented.wrappedValue {
                         if horizontalSizeClass == .regular && UIDevice.current.userInterfaceIdiom == .pad {
@@ -63,10 +90,53 @@
                         RootToolbar(
                             destination: destination,
                             isSearchPresented: isSearchPresented,
-                            isRegularWidth: horizontalSizeClass == .regular
+                            isRegularWidth: horizontalSizeClass == .regular,
+                            isSpaceMenuVisible: isSpaceMenuVisible
                         )
                     }
                 }
+        }
+
+        private func menuIsVisible(_ geometry: NativeRootSpaceMenuGeometry.Value, in proxy: GeometryProxy) -> Bool {
+            guard !geometry.menus.isEmpty else { return false }
+            guard let anchor = geometry.viewport else { return true }
+            let origin = proxy.frame(in: .global).origin
+            let viewport = proxy[anchor].offsetBy(dx: origin.x, dy: origin.y)
+            guard validBounds(viewport) else { return true }
+            return geometry.menus.contains { menu in
+                guard validBounds(menu) else { return true }
+                let intersection = menu.intersection(viewport)
+                return !intersection.isNull && intersection.width > 0 && intersection.height > 0
+            }
+        }
+
+        private func validBounds(_ bounds: CGRect) -> Bool {
+            bounds.minX.isFinite && bounds.minY.isFinite && bounds.width.isFinite && bounds.height.isFinite
+                && bounds.width > 0 && bounds.height > 0
+        }
+    }
+
+    /// Global Menu frames cross native List hosts; only the root resolves an anchor in its own host.
+    nonisolated private struct NativeRootSpaceMenuGeometry: PreferenceKey {
+        struct Value {
+            var menus: [CGRect] = []
+            var viewport: Anchor<CGRect>?
+        }
+
+        static var defaultValue: Value { Value() }
+
+        static func reduce(value: inout Value, nextValue: () -> Value) {
+            let next = nextValue()
+            value.menus.append(contentsOf: next.menus)
+            if let viewport = next.viewport { value.viewport = viewport }
+        }
+    }
+
+    nonisolated private struct NativeRootSpaceMenuVisibility: PreferenceKey {
+        static let defaultValue = false
+
+        static func reduce(value: inout Bool, nextValue: () -> Bool) {
+            value = value || nextValue()
         }
     }
 

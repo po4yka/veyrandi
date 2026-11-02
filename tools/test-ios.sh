@@ -6,10 +6,25 @@ case "$lane" in
     all|unit|ui|ipad|e2e|snapshot) ;;
     *) echo "Unknown test lane: $lane. Use all, unit, ui, ipad, e2e, or snapshot." >&2; exit 2 ;;
 esac
-if [ "$#" -gt 1 ]; then
-    echo "Usage: tools/test-ios.sh [all|unit|ui|ipad|e2e|snapshot]" >&2
-    exit 2
-fi
+[ "$#" -gt 0 ] && shift
+# Optional Target/Class[/method] filters replace the lane selection for a targeted local run.
+filters=("$@")
+case "$lane" in
+    unit) targets=" VeyrandiCoreTests VeyrandiMotionTests VeyrandiTypographyTests VeyrandiCardTests VeyrandiShellTests VeyrandiApplicationTests VeyrandiIntegrationsTests VeyrandiPersistenceTests " ;;
+    ui) targets=" VeyrandiUITests " ;;
+    e2e) targets=" VeyrandiE2ETests " ;;
+    snapshot) targets=" VeyrandiSnapshotTests " ;;
+    *) targets="" ;;
+esac
+for filter in ${filters[@]+"${filters[@]}"}; do
+    # Swift Testing names end with "()" and can sit in nested suites.
+    if [[ ! "$filter" =~ ^[A-Za-z][A-Za-z0-9_]*(/[A-Za-z_][A-Za-z0-9_]*(\(\))?){0,3}$ ]] \
+        || [[ "$targets" != *" ${filter%%/*} "* ]]; then
+        echo "Usage: tools/test-ios.sh [all|unit|ui|ipad|e2e|snapshot] [Target/Class[/method] ...]" >&2
+        echo "Test filters need the unit, ui, e2e, or snapshot lane and one of its targets; ipad and all keep their exact inventory." >&2
+        exit 2
+    fi
+done
 : "${VEYRANDI_SIMULATOR_ID:?Set VEYRANDI_SIMULATOR_ID to a dedicated supported iOS Simulator UDID.}"
 if [ "$lane" = ipad ]; then
     python3 - "$VEYRANDI_SIMULATOR_ID" <<'PY'
@@ -29,22 +44,38 @@ if device is None or not device.get("isAvailable") or ".iPad-" not in device.get
 PY
 fi
 python3 tools/verify-project.py
-mkdir -p .local-output
+output_root="${VEYRANDI_TEST_OUTPUT_ROOT:-$PWD/.local-output}"
+mkdir -p "$output_root"
+output_root="$(cd "$output_root" && pwd)"
+if [ ! -w "$output_root" ]; then
+    echo "The native test artifact root is not writable: $output_root" >&2
+    exit 1
+fi
 selection=(-parallel-testing-enabled NO)
 case "$lane" in
     unit) selection+=(-only-testing:VeyrandiCoreTests -only-testing:VeyrandiMotionTests -only-testing:VeyrandiTypographyTests -only-testing:VeyrandiCardTests -only-testing:VeyrandiShellTests -only-testing:VeyrandiApplicationTests -only-testing:VeyrandiIntegrationsTests -only-testing:VeyrandiPersistenceTests) ;;
     ui) selection+=(-only-testing:VeyrandiUITests) ;;
-    ipad) selection+=(
-        -only-testing:VeyrandiUITests/ShellIPadTests
-        -only-testing:VeyrandiUITests/ShellAddInkTests
-        -only-testing:VeyrandiUITests/ShellEmptyStateTests
-        -only-testing:VeyrandiUITests/ShellOrientationTests/testRotationFixturesReturnToPortraitAfterEverySupportedPose
-        -only-testing:VeyrandiUITests/ShellSheetTests/testManualChooserTextStaysInsideTheSheetAtTheLargestTextSize
-        -only-testing:VeyrandiUITests/ShellSheetTests/testRussianManualChooserTextStaysInsideTheSheetAtTheLargestTextSize
-    ) ;;
+    ipad)
+        # Assignment preserves generator failures; process substitution would hide them.
+        ipad_selectors="$(python3 tools/verify-test-results.py ipad-selectors)"
+        if [ -z "$ipad_selectors" ]; then
+            echo "The ipad registry must select its explicit test methods." >&2
+            exit 1
+        fi
+        while IFS= read -r selector; do
+            case "$selector" in
+                -only-testing:VeyrandiUITests/*/test*) selection+=("$selector") ;;
+                *) echo "Invalid explicit ipad test selector: $selector" >&2; exit 1 ;;
+            esac
+        done <<< "$ipad_selectors"
+        ;;
     e2e) selection+=(-only-testing:VeyrandiE2ETests) ;;
     snapshot) selection+=(-only-testing:VeyrandiSnapshotTests) ;;
 esac
+if [ "${#filters[@]}" -gt 0 ]; then
+    selection=(-parallel-testing-enabled NO)
+    for filter in "${filters[@]}"; do selection+=("-only-testing:$filter"); done
+fi
 if [ "$lane" = all ] || [ "$lane" = snapshot ]; then
     VEYRANDI_SNAPSHOT_PROFILE="$(python3 tools/snapshot_environment.py "$VEYRANDI_SIMULATOR_ID" --require-baselines)"
     export VEYRANDI_SNAPSHOT_PROFILE
@@ -56,17 +87,23 @@ export TZ=UTC
 derived_data="${VEYRANDI_DERIVED_DATA:-.local-output/DerivedData}"
 # Xcode requires a new result path for each run. Preserve previous results.
 run_id="$(date -u +%Y%m%dT%H%M%SZ)-$$"
-result_path=".local-output/tests-$lane-$run_id.xcresult"
-export SNAPSHOT_ARTIFACTS="$PWD/.local-output/snapshot-diffs-$run_id"
+result_path="$output_root/tests-$lane-$run_id.xcresult"
+log_path="$output_root/tests-$lane-$run_id.log"
+export SNAPSHOT_ARTIFACTS="$output_root/snapshot-diffs-$run_id"
+exec 3> "$log_path"
 test_status=0
+echo "iOS $lane command log: $log_path"
 xcodebuild -jobs 4 -project Veyrandi.xcodeproj -scheme Veyrandi \
     -configuration Debug -destination "platform=iOS Simulator,id=$VEYRANDI_SIMULATOR_ID" \
     -disableAutomaticPackageResolution -onlyUsePackageVersionsFromResolvedFile \
     -derivedDataPath "$derived_data" \
     -resultBundlePath "$result_path" CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= \
     "${selection[@]}" \
-    test > .local-output/test-ios.log 2>&1 || test_status=$?
-if [ "$test_status" -ne 0 ]; then tail -100 .local-output/test-ios.log; fi
+    test >&3 2>&1 || test_status=$?
+exec 3>&-
+# Preserve the native result even when a later SDK export cannot read the bundle.
+printf '%s\n' "$test_status" > "${result_path%.xcresult}-native-exit.txt"
+if [ "$test_status" -ne 0 ]; then tail -100 "$log_path"; fi
 summary_path="${result_path%.xcresult}-summary.json"
 xcrun xcresulttool get test-results summary --path "$result_path" > "$summary_path"
 verification=("$lane" "$summary_path")

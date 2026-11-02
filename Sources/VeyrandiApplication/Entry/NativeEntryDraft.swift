@@ -16,6 +16,10 @@ public struct NativeEntryDraft: Hashable, Sendable {
     public var source: ScopedReference<AccountUnit>?
     public var destination: ScopedReference<AccountUnit>?
     public var category: ScopedReference<VeyrandiCore.Category>?
+    public var counterparty: ScopedReference<Counterparty>?
+    public var tags: Set<ScopedReference<Tag>> = []
+    public var excludedFromReports = false
+    public var ruleChoiceConfirmed = false
     public var date: FinancialDate
     public var note: String
     public var overviewTripID: UUID?
@@ -28,7 +32,9 @@ public struct NativeEntryDraft: Hashable, Sendable {
     public let destinationMovementID: EntityID<AccountMovement>
     public let feeMovementID: EntityID<AccountMovement>
     public var originalUnits: [AccountUnit] = []
-    public var template: LedgerEvent?
+    public var amountCurrency: Currency?
+    public var namedTemplate: EntryTemplate?
+    public var repeatedEvent: LedgerEvent?
     public var original: LedgerEvent?
     public var prepared: NativeEntryPrepared?
 
@@ -46,6 +52,7 @@ public struct NativeEntryDraft: Hashable, Sendable {
         feeText = ""
         rateText = ""
         note = ""
+        counterparty = nil
         operationID = UUID()
         eventID = .init()
         componentID = .init()
@@ -66,14 +73,20 @@ public struct NativeEntryDraft: Hashable, Sendable {
         classificationID: EntityID<ClassificationSplit>, feeID: EntityID<EventComponent>,
         sourceMovementID: EntityID<AccountMovement>,
         destinationMovementID: EntityID<AccountMovement>, feeMovementID: EntityID<AccountMovement>,
-        originalUnits: [AccountUnit] = [], template: LedgerEvent? = nil, original: LedgerEvent? = nil,
-        prepared: NativeEntryPrepared? = nil, overviewTripID: UUID? = nil
+        originalUnits: [AccountUnit] = [], repeatedEvent: LedgerEvent? = nil, original: LedgerEvent? = nil,
+        prepared: NativeEntryPrepared? = nil, overviewTripID: UUID? = nil,
+        counterparty: ScopedReference<Counterparty>? = nil, tags: Set<ScopedReference<Tag>> = [],
+        excludedFromReports: Bool = false, ruleChoiceConfirmed: Bool = false,
+        amountCurrency: Currency? = nil, namedTemplate: EntryTemplate? = nil
     ) throws {
         try source?.require(spaceID: spaceID)
         try destination?.require(spaceID: spaceID)
         try category?.require(spaceID: spaceID)
+        try counterparty?.require(spaceID: spaceID)
+        for tag in tags { try tag.require(spaceID: spaceID) }
         try original?.metadata.require(spaceID: spaceID)
-        try template?.metadata.require(spaceID: spaceID)
+        try namedTemplate?.metadata.require(spaceID: spaceID)
+        try repeatedEvent?.metadata.require(spaceID: spaceID)
         for unit in originalUnits { try unit.metadata.require(spaceID: spaceID) }
         if let prepared { try prepared.require(spaceID: spaceID, operationID: operationID) }
         guard original == nil || original?.id == eventID else { throw DomainValidationError.conflict }
@@ -88,6 +101,12 @@ public struct NativeEntryDraft: Hashable, Sendable {
         self.source = source
         self.destination = destination
         self.category = category
+        self.counterparty = counterparty
+        self.tags = tags
+        self.excludedFromReports = excludedFromReports
+        self.ruleChoiceConfirmed = ruleChoiceConfirmed
+        self.amountCurrency = amountCurrency
+        self.namedTemplate = namedTemplate
         self.date = date
         self.note = note
         self.overviewTripID = overviewTripID
@@ -100,7 +119,7 @@ public struct NativeEntryDraft: Hashable, Sendable {
         self.destinationMovementID = destinationMovementID
         self.feeMovementID = feeMovementID
         self.originalUnits = originalUnits
-        self.template = template
+        self.repeatedEvent = repeatedEvent
         self.original = original
         self.prepared = prepared
     }

@@ -53,9 +53,11 @@ final class NativeRecordRecoveryTests: XCTestCase {
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         name.tap(); name.typeText("Recovery source")
         let opening = app.textFields["native.setup.opening"]
-        opening.tap(); opening.typeText("100")
+        opening.tap()
+        guard waitForNativeKeyboard(in: app) else { return }
+        opening.typeText("100")
         let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app)
+        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready)
         save.tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
@@ -68,11 +70,87 @@ final class NativeRecordRecoveryTests: XCTestCase {
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
         amount.tap(); amount.typeText("12.50")
         XCTAssertEqual(amount.value as? String, "12.50")
+        let inputDone = app.buttons["native.entry.inputDone"]
+        XCTAssertTrue(inputDone.waitForExistence(timeout: shellTimeout))
+        inputDone.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
         let entrySave = app.shellElement("native.entry.save")
         let entryReady = await waitForNativeAction(entrySave, in: app)
         XCTAssertTrue(entryReady)
         entrySave.tap()
         XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.entry.done"].tap()
+    }
+}
+
+extension NativeEntryTests {
+    func testKnownFailedPreparedSaveCanBeExplicitlyDiscardedAndStaysDiscarded() async throws {
+        try await assertFailedPreparedSaveCanBeDiscarded(arguments: ShellLaunch.english)
+    }
+
+    func testLargestFailedPreparedSaveIsVisibleAndCanBeDiscarded() async throws {
+        try await assertFailedPreparedSaveCanBeDiscarded(arguments: ShellLaunch.english + ShellLaunch.largestText)
+    }
+
+    func testRussianLargestFailedPreparedSaveIsVisibleAndCanBeDiscarded() async throws {
+        try await assertFailedPreparedSaveCanBeDiscarded(arguments: ShellLaunch.russian + ShellLaunch.largestText)
+    }
+
+    private func assertFailedPreparedSaveCanBeDiscarded(arguments: [String]) async throws {
+        let russian = arguments.contains("ru_RU")
+        let base = arguments + ["-native-test-store", UUID().uuidString]
+        let app = launchShell(base + ["-native-test-review-save-failure"])
+        await createFirstAccount(app)
+        app.shellElement("shell.toolbar.add").tap()
+        app.buttons["native.entry.manual"].tap()
+        chooseAccount(app)
+        let amount = app.textFields["native.entry.amount"]
+        showCoreControl(amount, in: app, completeFrame: true)
+        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
+        amount.tap(); amount.typeText(russian ? "12,50" : "12.50")
+        await finishAmountInput(in: app)
+        let save = app.buttons["native.entry.save"]
+        let ready = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(ready); guard ready else { return }
+        save.tap()
+        try await assertEntryFailureFeedback(in: app, retryLabel: russian ? "Повторить" : "Retry")
+        XCTAssertFalse(app.shellElement("native.entry.saved").exists)
+        app.buttons["native.entry.cancel"].tap()
+        let discard = app.buttons[russian ? "Удалить черновик" : "Discard draft"]
+        XCTAssertTrue(discard.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(discard.isEnabled)
+        guard discard.isEnabled else { return }
+        discard.tap()
+        XCTAssertTrue(app.shellElement("native.entry.form").waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.shellElement("shell.toolbar.add").isHittable)
+        app.terminate(); app.launchArguments = base; app.launch()
+        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
+        app.shellElement("shell.toolbar.add").tap()
+        let drafts = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.draft."))
+        XCTAssertEqual(drafts.count, 0)
+        app.buttons["shell.sheet.close"].tap()
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("reviews", in: app)
+        XCTAssertTrue(
+            app.staticTexts[russian ? "Незавершённых изменений нет" : "No unfinished changes"].waitForExistence(
+                timeout: shellTimeout))
+        app.navigationBars[russian ? "Незавершённые изменения" : "Unfinished changes"].coordinate(
+            withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)
+        )
+        .press(
+            forDuration: 0.1,
+            thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9)))
+        XCTAssertTrue(app.shellElement("native.reviews").waitForNonExistence(timeout: shellTimeout))
+        let settingsClose = app.buttons["shell.sheet.close"]
+        let closeReady = await waitForNativeAction(settingsClose, in: app)
+        XCTAssertTrue(closeReady); guard closeReady else { return }; settingsClose.tap()
+        XCTAssertTrue(app.navigationBars[russian ? "Настройки" : "Settings"].waitForNonExistence(timeout: shellTimeout))
+        shellTabButton(.overview, in: app).tap()
+        let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
+            .firstMatch
+        revealNativeOverview(account, in: app)
+        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(account.label.contains(russian ? "500,00" : "500.00"))
+        capture(app, name: "Confirmed prepared Entry discard preserves original cash")
     }
 }

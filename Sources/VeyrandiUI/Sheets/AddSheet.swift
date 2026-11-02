@@ -1,17 +1,31 @@
 #if os(iOS)
     import Foundation
     import SwiftUI
+    import UIKit
     import VeyrandiApplication
     import VeyrandiCore
 
     /// Add owns its navigation and close policy so the shared sheet chrome cannot discard raw input.
     struct AddSheet: View {
-        var initialEvent: LedgerEvent?
-        init(initialEvent: LedgerEvent? = nil) { self.initialEvent = initialEvent }
+        enum InitialSource { case edit(LedgerEvent), template(EntryTemplate) }
+        var initial: InitialSource?
+        let close: () -> Void
+        let configurePresentation: (NativeAddSheetOptions) -> Void
+
+        init(
+            initial: InitialSource? = nil, close: @escaping () -> Void,
+            configurePresentation: @escaping (NativeAddSheetOptions) -> Void
+        ) {
+            self.initial = initial
+            self.close = close
+            self.configurePresentation = configurePresentation
+        }
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
+        @Environment(\.nativePalette) private var palette
+        @Environment(\.colorScheme) private var colorScheme
+        @Environment(\.displayScale) private var displayScale
         @Environment(\.locale) private var locale
-        @Environment(\.dismiss) private var dismiss
         @Environment(\.dynamicTypeSize) private var dynamicTypeSize
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeOverviewContentSession) private var overview
@@ -21,7 +35,6 @@
         @State private var askClose = false
         @State private var returningToChooser = false
         @State private var appliedOpeningDefault = false
-        @State private var detent: PresentationDetent = .medium
         @State private var contextLinkFailed = false
 
         var body: some View {
@@ -40,10 +53,10 @@
                     ProgressView()
                 }
             }
-            .presentationDetents(
-                dynamicTypeSize.isAccessibilitySize || form ? [.large] : [.medium, .large], selection: $detent
-            )
-            .interactiveDismissDisabled(form && entry?.saved != true)
+            .background(Color(uiColor: UIColor.systemGroupedBackground))
+            .onChange(of: presentationOptions, initial: true) { _, options in
+                configurePresentation(options)
+            }
             .confirmationDialog(Text.shell("Keep this draft?"), isPresented: $askClose, titleVisibility: .visible) {
                 Button {
                 } label: {
@@ -68,8 +81,12 @@
             .task {
                 if entry == nil { entry = NativeEntrySession(ledger: ledger) }
                 await entry?.loadDrafts()
-                if let initialEvent, entry?.draft == nil {
-                    await entry?.beginEdit(initialEvent, locale: locale)
+                if let initial, entry?.draft == nil {
+                    switch initial {
+                    case .edit(let event): await entry?.beginEdit(event, locale: locale)
+                    case .template(let template):
+                        if let date = today { await entry?.startTemplate(template, date: date, locale: locale) }
+                    }
                     if entry?.draft != nil { openForm() }
                 } else if !appliedOpeningDefault {
                     appliedOpeningDefault = true
@@ -80,6 +97,13 @@
                     }
                 }
             }
+        }
+
+        private var presentationOptions: NativeAddSheetOptions {
+            NativeAddSheetOptions(
+                largeOnly: dynamicTypeSize.isAccessibilitySize || form || (initial != nil && entry?.draft == nil),
+                preventsDismiss: form && entry?.saved != true
+            )
         }
 
         private func chooser(_ entry: NativeEntrySession) -> some View {
@@ -107,12 +131,14 @@
                 if let date = today { NativeEntryRecentList(entry: entry, date: date, open: openForm) }
                 defaultsRecovery(entry)
             }
+            .listSectionSpacing(.compact)
+            .contentMargins(.top, 0, for: .scrollContent)
             .navigationTitle(Text.shell("Add"))
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
                 if !form {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button(role: .close) { dismiss() }.accessibilityIdentifier("shell.sheet.close")
+                        Button(role: .close) { close() }.accessibilityIdentifier("shell.sheet.close")
                     }
                 }
             }
@@ -122,9 +148,13 @@
             if entry.saved {
                 ToolbarItem(placement: .confirmationAction) {
                     Button {
-                        dismiss()
+                        close()
                     } label: {
-                        Text.shell("Done")
+                        Label {
+                            Text.shell("Done")
+                        } icon: {
+                            Image(systemName: "checkmark")
+                        }
                     }
                     .accessibilityIdentifier("native.entry.done")
                 }
@@ -133,7 +163,11 @@
                     Button {
                         returningToChooser = false; askClose = true
                     } label: {
-                        Text.shell("Cancel")
+                        Label {
+                            Text.shell("Cancel")
+                        } icon: {
+                            Image(systemName: "xmark")
+                        }
                     }
                     .disabled(entry.busy).accessibilityIdentifier("native.entry.cancel")
                 }
@@ -141,7 +175,13 @@
                     Button {
                         returningToChooser = true; askClose = true
                     } label: {
-                        Text.shell("Choose method")
+                        Label {
+                            Text.shell("Choose method")
+                        } icon: {
+                            NativeToolbarInkSymbol.image(
+                                systemName: "square.grid.2x2", palette: palette,
+                                colorScheme: colorScheme, displayScale: displayScale)
+                        }
                     }
                     .disabled(entry.busy)
                 }
@@ -194,7 +234,14 @@
                 Section {
                     Text.shell("Entry defaults could not be opened. Manual entry remains available.")
                     Button {
-                        Task { await entry.loadDefaults() }
+                        Task {
+                            if case .template(let template) = initial, let date = today {
+                                await entry.startTemplate(template, date: date, locale: locale)
+                                if entry.draft != nil { openForm() }
+                            } else {
+                                await entry.loadDefaults()
+                            }
+                        }
                     } label: {
                         Text.shell("Retry")
                     }
@@ -203,7 +250,7 @@
             }
         }
         private func finishClose() async {
-            if returningToChooser { form = false; detent = .medium; await entry?.loadDrafts() } else { dismiss() }
+            if returningToChooser { form = false; await entry?.loadDrafts() } else { close() }
         }
         private var today: FinancialDate? {
             let parts = Calendar(identifier: .gregorian).dateComponents(
@@ -216,7 +263,7 @@
             if let tripID = overview?.pendingTripID, draft?.original == nil, draft?.overviewTripID == nil {
                 entry?.updateInput { $0.overviewTripID = tripID }
             }
-            detent = .large; form = true
+            form = true
         }
         private func saved(_ entry: NativeEntrySession) -> some View {
             ContentUnavailableView {

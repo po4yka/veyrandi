@@ -139,3 +139,18 @@ The reviewer inspected all eight title and eight space captures, including displ
 The SDK also retains two state-update runtime warnings. These are unresolved and are not waived by the method passes. This focused result qualifies the chooser measurement correction only. It does not establish the complete ten-case iPad lane, remove its prior eight-pass/two-failure result or close its runtime-warning investigation. The complete-lane task remains open pending the current composed qualification.
 
 The parent inspected the actual English and Russian complete title crops and the Russian full portrait chooser, reviewed the eight-state geometry/ROI map and original two-method terminal result, and integrated only the qualified Main-only fixture hunk. The newer Data traversal and prior integration evidence remain intact. Final current-composition source checks remain separate.
+
+
+## Native26.5 rotation fixture boundary
+
+Native17 full phone on 5aea9e77 observed an actual failed Automatic-switch
+assertion at NativeAppearanceTests.swift:16; the Developer route has no such
+control. Other three appearance methods passed. The failed/canceled full
+bundle is tests-all-20261016T192456Z-37007.xcresult; it is not a full pass.
+The corrected public native test exercises all available state on both observed
+routes and reopens the route read-only after helper termination for exact
+restoration readback. Strict specification validation passed before editing
+the fixture. Native GREEN and later acceptance remain pending.
+
+
+Native17's second complete phone action on 60315fb0 observed all four exact NativeAppearance methods PASS, including `testSystemDriverRestoresAvailableStateAfterDeviceRotation`. SDK bundle: `.local-output/tests-all-20261016T200338Z-48963.xcresult`; no skip, expected failure or cancellation. This is GREEN for the corrected real Settings state/restoration contract. It does not prove landscape window geometry: other complete-action methods still report a portrait app window after the physical pose changes. The complete action remains RED (2,907 passed, 27 failed).

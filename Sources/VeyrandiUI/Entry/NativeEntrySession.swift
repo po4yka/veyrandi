@@ -89,31 +89,6 @@ public final class NativeEntrySession {
         } catch { failure = .changedSource }
     }
 
-    public func beginEdit(_ event: LedgerEvent, locale: Locale) async {
-        guard !busy, let book = ledger.book, draft == nil || saved else { return }
-        do {
-            var value = try NativeEntryDraft.editing(event, book: book, inputLocaleIdentifier: locale.identifier)
-            func amountText(_ money: Money) -> String {
-                money.amount.decimalValue.formatted(
-                    .number.locale(locale).precision(.fractionLength(money.currency.minorUnits)))
-            }
-            if let principal = event.components.first(where: { $0.purpose != .fee }) {
-                value.amountText = amountText(principal.amount)
-            }
-            if let received = event.movements.first(where: {
-                $0.component.id == value.componentID && $0.amount.isPositive
-            }) {
-                value.receivedText = amountText(received.amount)
-            }
-            if let fee = event.components.first(where: { $0.purpose == .fee }) {
-                value.feeText = amountText(fee.amount)
-            }
-            value.rateText = value.rateText.replacingOccurrences(of: ".", with: locale.decimalSeparator ?? ".")
-            draft = value; saved = false; inputMode = .fullForm
-            await persist(value)
-        } catch { failure = .changedSource }
-    }
-
     public func resume(_ value: NativeEntryDraft) async {
         guard !busy, value.spaceID == ledger.spaceID else { return }
         draft = value; saved = false; inputMode = .fullForm
@@ -126,9 +101,19 @@ public final class NativeEntrySession {
     }
 
     /// A native Binding must publish each edit synchronously before its next getter is evaluated.
-    public func updateInput(_ edit: (inout NativeEntryDraft) -> Void) {
+    public func updateInput(confirmingRules: Bool = false, _ edit: (inout NativeEntryDraft) -> Void) {
         guard !busy, !saved, var value = draft, value.prepared == nil else { return }
+        let oldKind = value.kind, oldSource = value.source, oldPayee = value.counterparty
+        if value.amountCurrency == nil {
+            value.amountCurrency = ledger.book?.units.first { $0.id == value.source?.id }?.currency
+        }
         edit(&value)
+        if oldSource != value.source, let book = ledger.book {
+            do { value = try value.selectingSource(value.source, in: book) } catch { failure = .changedSource; return }
+        }
+        if !confirmingRules && (oldKind != value.kind || oldSource != value.source || oldPayee != value.counterparty) {
+            value.ruleChoiceConfirmed = false
+        }
         draft = value
         pendingInput = value
         if inputWriter == nil { inputWriter = Task { await writePendingInput() } }
@@ -279,4 +264,48 @@ extension NativeEntrySession {
         } catch { failure = .draftStorage; return false }
     }
 
+}
+
+extension NativeEntrySession {
+    public func beginEdit(_ event: LedgerEvent, locale: Locale) async {
+        guard !busy, let book = ledger.book, draft == nil || saved else { return }
+        do {
+            var value = try NativeEntryDraft.editing(event, book: book, inputLocaleIdentifier: locale.identifier)
+            func amountText(_ money: Money) -> String {
+                money.amount.decimalValue.formatted(
+                    .number.locale(locale).precision(.fractionLength(money.currency.minorUnits)))
+            }
+            if let principal = event.components.first(where: { $0.purpose != .fee }) {
+                value.amountText = amountText(principal.amount)
+            }
+            if let received = event.movements.first(where: {
+                $0.component.id == value.componentID && $0.amount.isPositive
+            }) {
+                value.receivedText = amountText(received.amount)
+            }
+            if let fee = event.components.first(where: { $0.purpose == .fee }) {
+                value.feeText = amountText(fee.amount)
+            }
+            value.rateText = value.rateText.replacingOccurrences(of: ".", with: locale.decimalSeparator ?? ".")
+            draft = value; saved = false; inputMode = .fullForm
+            await persist(value)
+        } catch { failure = .changedSource }
+    }
+
+}
+
+extension NativeEntrySession {
+    public func startTemplate(_ template: EntryTemplate, date: FinancialDate, locale: Locale) async {
+        guard draftReadState == .ready, !busy, draft == nil || saved else { return }
+        busy = true
+        defer { busy = false }
+        do {
+            guard await loadDefaults(), let book = ledger.book else { return }
+            let value = try NativeTemplateUse.draft(template, in: book, date: date, locale: locale, defaults: defaults)
+            defaultSelection = defaults?.selection(in: book) ?? .unassigned
+            inputMode = defaults?.mode == .amountFirst ? .amountFirst : .fullForm
+            draft = value; saved = false
+            await persist(value)
+        } catch { failure = .changedSource }
+    }
 }

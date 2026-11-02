@@ -452,6 +452,34 @@ extension NativeEntrySessionTests {
 }
 
 extension NativeEntrySessionTests {
+    @Test func templateWaitsForCurrentPreferencesAndCanRetryWithoutLosingItsSelection() async throws {
+        let (entry, repository, _) = try await harness()
+        let date = try #require(entry.draft?.date)
+        #expect(await entry.discard())
+        let read = try #require(entry.ledger.financialRead)
+        let template = try EntryTemplate(
+            metadata: .init(spaceID: read.ledger.spaceID, createdAt: Date()), name: "Named EUR",
+            currency: .eur, candidate: .init(purpose: .expense, amount: Money("12.30", currency: .eur)))
+        let command = try NativeTemplatePreparation.prepare(
+            template, read: read, deviceID: entry.ledger.deviceID, at: Date(), operationID: UUID())
+        _ = try await repository.commit(command, expectedBasis: read.basis, at: Date())
+        await entry.ledger.load()
+        let book = try #require(entry.ledger.book)
+        let selected = try #require(book.catalog.templates.first)
+        let store = try #require(entry.ledger.entryDefaultsStore as? EntryTestDefaultsStore)
+        await store.failRead(true)
+        await entry.startTemplate(selected, date: date, locale: .init(identifier: "en_US"))
+        #expect(entry.defaultsUnavailable)
+        #expect(entry.ledger.book == book)
+        try #require(entry.draft == nil)
+        await store.failRead(false)
+        await entry.startTemplate(selected, date: date, locale: .init(identifier: "en_US"))
+        #expect(entry.draft?.namedTemplate == selected)
+        #expect(entry.draft?.amountText == "12.30")
+        #expect(entry.draft?.source != nil)
+        #expect(entry.ledger.book == book)
+    }
+
     @Test func defaultsReadFailurePreservesExistingInputAndManualChoice() async throws {
         let (entry, _, _) = try await harness()
         let original = try #require(entry.draft)
@@ -504,7 +532,7 @@ extension NativeEntrySessionTests {
         await entry.repeatRecent(operation, date: date, locale: .init(identifier: "en_US"))
         #expect(entry.draft?.source == (currency == .eur ? selected : nil))
         #expect(entry.draft?.amountText == "12.50")
-        #expect(entry.draft?.template?.components.first?.amount.currency == .eur)
+        #expect(entry.draft?.repeatedEvent?.components.first?.amount.currency == .eur)
         #expect(entry.draft?.prepared == nil)
         #expect(entry.ledger.book == before)
     }
@@ -520,7 +548,7 @@ extension NativeEntrySessionTests {
         await entry.repeatRecent(operation, date: date, locale: .init(identifier: "en_US"))
         #expect(entry.defaultsUnavailable)
         #expect(entry.draft?.source?.id == operation.source.id)
-        #expect(entry.draft?.template == operation.event)
+        #expect(entry.draft?.repeatedEvent == operation.event)
         #expect(entry.draft?.prepared == nil)
         #expect(entry.ledger.book == book)
     }
@@ -551,7 +579,7 @@ extension NativeEntrySessionTests {
         await entry.repeatRecent(operation, date: date, locale: .init(identifier: "en_US"))
         #expect(entry.draft?.source == nil)
         #expect(entry.draft?.destination == destination)
-        #expect(entry.draft?.template == operation.event)
+        #expect(entry.draft?.repeatedEvent == operation.event)
         #expect(entry.ledger.book == book)
     }
 }
@@ -690,7 +718,7 @@ extension NativeEntrySessionTests {
         await entry.loadDrafts()
         await entry.repeatRecent(recent, date: date, locale: .init(identifier: "en_US"))
         #expect(!entry.saved)
-        #expect(entry.draft?.template == recent.event)
+        #expect(entry.draft?.repeatedEvent == recent.event)
         #expect(entry.draft?.prepared == nil)
         #expect(entry.failure == nil)
         #expect(await drafts.read(spaceID: entry.ledger.spaceID).count == 1)

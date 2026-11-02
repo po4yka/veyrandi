@@ -61,6 +61,7 @@ struct LedgerWireContent: Codable {
     let components: [LedgerWireComponent]
     let movements: [LedgerWireMovement]
     let classifications: [LedgerWireClassification]
+    let tags: [LedgerWireTagLink]
     let note: String?
     let rates: [LedgerWireRate]
     let topology: Topology
@@ -70,6 +71,7 @@ struct LedgerWireContent: Codable {
         components = value.components.map(LedgerWireComponent.init)
         movements = value.movements.map(LedgerWireMovement.init)
         classifications = value.classifications.map(LedgerWireClassification.init)
+        tags = value.tagLinks.map(LedgerWireTagLink.init)
         note = value.annotations.note; rates = value.annotations.conversionRates.map(LedgerWireRate.init)
         excluded = value.annotations.excludedFromReports; place = value.annotations.place.map(LedgerWireReference.init)
         switch value.annotations.transferTopology {
@@ -87,7 +89,7 @@ struct LedgerWireContent: Codable {
         }
         return try .init(
             components: components.map { try $0.value() }, movements: movements.map { try $0.value(units: units) },
-            classifications: classifications.map { try $0.value() },
+            classifications: classifications.map { try $0.value() }, tagLinks: tags.map { try $0.value() },
             annotations: .init(
                 note: note, conversionRates: rates.map { try $0.value() },
                 transferTopology: transfer, excludedFromReports: excluded, place: place?.value()))

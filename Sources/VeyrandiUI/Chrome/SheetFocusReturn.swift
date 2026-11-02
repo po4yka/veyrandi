@@ -12,16 +12,26 @@
         func body(content: Content) -> some View {
             content
                 .accessibilityFocused($isFocused)
-                .onChange(of: state.sheetFocusReturn) { _, target in
-                    isFocused =
-                        target != nil && target?.destination == destination && target?.origin == origin
-                        && target?.route == state.path(for: destination).last
-                        && state.selection == destination && state.sheet == nil
+                .onChange(of: state.sheetFocusReturn, initial: true) { _, target in
+                    guard let target else { return }
+                    guard
+                        state.claimSheetFocusReturn(
+                            target, destination: destination, route: state.path(for: destination).last, origin: origin)
+                    else { return }
+                    isFocused = true
+                }
+                .onChange(of: state.sheet) { _, sheet in
+                    if sheet != nil { clearFocus() }
                 }
                 .onChange(of: state.selection) { _, selection in
-                    if selection != destination { isFocused = false }
+                    if selection != destination { clearFocus() }
                 }
-                .onChange(of: state.path(for: destination)) { _, _ in isFocused = false }
+                .onChange(of: state.path(for: destination)) { _, _ in clearFocus() }
+                .onDisappear { clearFocus() }
+        }
+
+        private func clearFocus() {
+            if isFocused { isFocused = false }
         }
     }
 

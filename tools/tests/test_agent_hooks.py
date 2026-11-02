@@ -61,11 +61,11 @@ class HookCheckout:
             cwd=cwd or self.root, env=env, timeout=180, check=False,
         )
 
-    def patch(self, text, session="s1", cwd=None):
+    def patch(self, text, session="s1", cwd=None, environment=None):
         """Send a Codex apply_patch edit; the test writes the resulting files first."""
         payload = {"session_id": session, "hook_event_name": "PostToolUse", "tool_name": "apply_patch",
                    "tool_input": {"command": text}, "cwd": str(cwd or self.root)}
-        return self.run("post-edit", payload, project_variable=False, cwd=cwd)
+        return self.run("post-edit", payload, environment=environment, project_variable=False, cwd=cwd)
 
     def edit(self, relative, text, session="s1"):
         path = self.write(relative, text)
@@ -104,27 +104,44 @@ class HookTestCase(unittest.TestCase):
 
 
 class SessionStartTests(HookTestCase):
-    def test_reports_active_changes_with_task_progress(self):
+    def test_reports_active_change_count_and_progress_command(self):
         self.checkout.write("openspec/changes/alpha/tasks.md", "- [x] 1.1 One\n- [ ] 1.2 Two\n- [x] 1.3 Three\n")
         self.checkout.write("openspec/changes/archive/2026-01-01-old/tasks.md", "- [x] 1.1 Done\n")
         result = self.checkout.run("session-start", {"session_id": "s1", "source": "startup"})
         context = self.context(result)
         self.assertEqual(json.loads(result.stdout)["hookSpecificOutput"]["hookEventName"], "SessionStart")
-        self.assertIn("alpha (2/3 tasks)", context)
+        self.assertIn("Active OpenSpec changes: 1.", context)
+        self.assertIn("./tools/openspec.sh list --json", context)
+        self.assertNotIn("alpha", context)
         self.assertNotIn("old", context)
         self.assertIn("VEYRANDI_SIMULATOR_ID is not set", context)
 
     def test_reports_dedicated_simulator(self):
         result = self.checkout.run("session-start", {"session_id": "s1"}, {"VEYRANDI_SIMULATOR_ID": "ABC"})
-        self.assertIn("VEYRANDI_SIMULATOR_ID is set", self.context(result))
+        context = self.context(result)
+        self.assertIn("VEYRANDI_SIMULATOR_ID is set", context)
+        self.assertIn("Active OpenSpec changes: 0.", context)
+
+    def test_large_inventory_keeps_context_bounded_and_environment_warnings(self):
+        for index in range(250):
+            (self.checkout.root / "openspec/changes" / f"change-{index}").mkdir(parents=True)
+        self.checkout.write("openspec/changes/archive/old/tasks.md", "- [x] Done\n")
+        self.checkout.write("project.yml", "name: Veyrandi\n")
+        context = self.context(self.checkout.run("session-start", {"session_id": "s1"}))
+        self.assertIn("Active OpenSpec changes: 250.", context)
+        self.assertIn("./tools/openspec.sh list --json", context)
+        self.assertNotIn("change-", context)
+        self.assertIn("VEYRANDI_SIMULATOR_ID is not set", context)
+        self.assertIn("Swift LSP index is not prepared", context)
+        self.assertLess(len(context), 1000)
 
 
 class SwiftEditTests(HookTestCase):
-    def test_formats_file_and_reports_remaining_lint(self):
+    def test_edit_keeps_source_for_batch_validation(self):
         text = "struct Sample {\nlet value: Any = 1\nvar number: Int { value as! Int }\n}\n"
         result = self.checkout.edit("App/Sample.swift", text)
-        self.assertIn("force_cast", self.reason(result))
-        self.assertIn("    let value: Any = 1\n", (self.checkout.root / "App/Sample.swift").read_text())
+        self.assertIsNone(self.output(result))
+        self.assertEqual((self.checkout.root / "App/Sample.swift").read_text(), text)
 
     def test_clean_file_returns_no_feedback(self):
         result = self.checkout.edit("App/Clean.swift", "struct Clean {\n    let value = 1\n}\n")
@@ -157,35 +174,40 @@ class SwiftEditTests(HookTestCase):
 
 
 class ProjectAndContractEditTests(HookTestCase):
-    VERIFY = "#!/usr/bin/env python3\nimport pathlib, sys\npathlib.Path('verify-called').write_text(' '.join(sys.argv[1:]))\n"
-
-    def test_project_spec_edit_regenerates_project(self):
-        self.checkout.fake_tool("tools/verify-project.py", self.VERIFY + "print('Xcode project written.')\n")
-        context = self.context(self.checkout.edit("project.yml", "name: Veyrandi\n"))
-        self.assertEqual((self.checkout.root / "verify-called").read_text(), "--write")
-        self.assertIn("Regenerated Veyrandi.xcodeproj", context)
-
-    def test_failed_regeneration_reports_error(self):
-        self.checkout.fake_tool("tools/verify-project.py", self.VERIFY + "sys.exit('xcodegen generate failed:\\nbad target')\n")
-        reason = self.reason(self.checkout.edit("project.yml", "name: [\n"))
-        self.assertIn("xcodegen generate failed:\nbad target", reason)
-
-    def test_active_change_edit_reports_failed_validation(self):
-        self.checkout.fake_tool("tools/openspec.sh", "#!/bin/bash\necho \"$*\" > openspec-called\n"
-                                "echo 'Missing specs' >&2\nexit 1\n")
-        context = self.context(self.checkout.edit("openspec/changes/alpha/proposal.md", "# Proposal\n"))
-        self.assertEqual((self.checkout.root / "openspec-called").read_text(),
-                         "validate alpha --strict --no-interactive\n")
-        self.assertIn("Missing specs", context)
-
-    def test_archived_change_edit_is_not_validated(self):
-        self.checkout.fake_tool("tools/openspec.sh", "#!/bin/bash\ntouch openspec-called\nexit 1\n")
-        result = self.checkout.edit("openspec/changes/archive/2026-01-01-old/proposal.md", "# Proposal\n")
+    def test_edit_batch_tracks_paths_without_starting_validators(self):
+        self.checkout.commit()
+        sentinel = (f"#!{sys.executable}\nfrom pathlib import Path\n"
+                    "with Path('validators-called').open('a') as output: output.write(__file__ + '\\n')\n"
+                    "raise SystemExit(1)\n")
+        for tool in ("xcrun", "swiftlint", "xcodegen", "actionlint", "zizmor", "plutil"):
+            self.checkout.fake_tool("bin/" + tool, sentinel)
+        for tool in ("verify-project.py", "openspec.sh", "verify-skills.py"):
+            self.checkout.fake_tool("tools/" + tool, sentinel)
+        files = {
+            "App/Loose.swift": "struct Loose {\nlet value = 1\n}  \n",
+            "project.yml": "name: Veyrandi  \n",
+            "openspec/changes/alpha/proposal.md": "# Proposal  \n",
+            "openspec/changes/alpha/design.md": "# Design  \n",
+            ".agents/skills/example/SKILL.md": "# Skill  \n",
+            "skills-lock.json": "{}  \n",
+            ".github/workflows/ci.yml": "name: CI  \n",
+            "App/Bad.plist": "not a plist  \n",
+        }
+        for path, text in files.items():
+            self.checkout.write(path, text)
+        patch = "*** Begin Patch\n" + "".join(
+            f"*** Add File: {path}\n" + "".join(f"+{line}\n" for line in text.splitlines())
+            for path, text in files.items()) + "*** End Patch\n"
+        result = self.checkout.patch(patch, environment={
+            "PATH": str(self.checkout.root / "bin") + os.pathsep + os.environ["PATH"],
+        })
+        calls = self.checkout.root / "validators-called"
+        self.assertFalse(calls.exists(), calls.read_text() if calls.exists() else "")
         self.assertIsNone(self.output(result))
-        self.assertFalse((self.checkout.root / "openspec-called").exists())
-
-    def test_invalid_property_list_reports_error(self):
-        self.assertIn("Bad.plist", self.reason(self.checkout.edit("App/Bad.plist", "<plist><dict><key>a</dict>")))
+        self.assertEqual((self.checkout.root / "App/Loose.swift").read_text(), files["App/Loose.swift"])
+        reason = self.reason(self.checkout.stop())
+        for path in files:
+            self.assertIn(path, reason)
 
     def test_missing_tool_skips_check_without_traceback(self):
         empty = self.checkout.root / "empty-bin"
@@ -286,6 +308,27 @@ class StopScopeTests(HookTestCase):
         self.checkout.edit("docs/new.md", "bad  \n")
         self.assertIn("docs/new.md", self.reason(self.checkout.stop()))
 
+    def test_documentation_stop_checks_whitespace_with_bounded_git_commands(self):
+        self.checkout.edit("docs/notes.md", "bad  \n")
+        self.checkout.edit("docs/new.md", "bad  \n")
+        real_git = shutil.which("git")
+        self.checkout.fake_tool("bin/git", textwrap.dedent(f"""\
+            #!{sys.executable}
+            import json, os, sys
+            with open("git-calls.jsonl", "a") as output:
+                output.write(json.dumps(sys.argv[1:]) + "\\n")
+            os.execv({real_git!r}, [{real_git!r}, *sys.argv[1:]])
+            """))
+        result = self.checkout.run("stop", {"session_id": "s1"}, {
+            "PATH": str(self.checkout.root / "bin") + os.pathsep + os.environ["PATH"],
+        })
+        reason = self.reason(result)
+        self.assertIn("docs/notes.md", reason)
+        self.assertIn("docs/new.md", reason)
+        calls = [json.loads(line) for line in (self.checkout.root / "git-calls.jsonl").read_text().splitlines()]
+        # One HEAD check, one classification per path, and both whitespace checks.
+        self.assertLessEqual(len(calls), 5, calls)
+
     def test_parallel_edits_keep_every_path(self):
         names = [f"docs/parallel-{index}.md" for index in range(16)]
         with concurrent.futures.ThreadPoolExecutor(max_workers=16) as pool:
@@ -319,29 +362,29 @@ class VerifyProjectTests(unittest.TestCase):
 
 
 class CodexPatchTests(HookTestCase):
-    def test_patch_checks_each_file(self):
-        self.checkout.write("App/Good.swift", "struct Good {\n    let value = 1\n}\n")
-        self.checkout.write("App/Bad.swift", "struct Bad {\n    let value: Any = 1\n    var number: Int { value as! Int }\n}\n")
-        reason = self.reason(self.checkout.patch(textwrap.dedent("""\
+    def test_patch_records_each_file_for_stop_review(self):
+        self.checkout.commit()
+        self.checkout.write("docs/first.md", "first  \n")
+        self.checkout.write("docs/second.md", "second  \n")
+        result = self.checkout.patch(textwrap.dedent("""\
             *** Begin Patch
-            *** Add File: App/Good.swift
-            +struct Good {
-            +    let value = 1
-            +}
-            *** Update File: App/Bad.swift
-            @@ struct Bad {
-            -    let value = 1
-            +    let value: Any = 1
-            +    var number: Int { value as! Int }
+            *** Add File: docs/first.md
+            +first
+            *** Update File: docs/second.md
+            @@
+            -old
+            +second
             *** End Patch
-            """)))
-        self.assertIn("App/Bad.swift", reason)
-        self.assertIn("force_cast", reason)
-        self.assertNotIn("App/Good.swift", reason)
+            """))
+        self.assertIsNone(self.output(result))
+        reason = self.reason(self.checkout.stop())
+        self.assertIn("docs/first.md", reason)
+        self.assertIn("docs/second.md", reason)
 
-    def test_patch_checks_moved_path_and_skips_deleted_file(self):
-        self.checkout.write("App/New.plist", "not a plist")
-        reason = self.reason(self.checkout.patch(textwrap.dedent("""\
+    def test_patch_tracks_moved_path_and_skips_deleted_file(self):
+        self.checkout.commit()
+        self.checkout.write("App/New.plist", "not a plist  \n")
+        result = self.checkout.patch(textwrap.dedent("""\
             *** Begin Patch
             *** Update File: App/Old.plist
             *** Move to: App/New.plist
@@ -350,7 +393,9 @@ class CodexPatchTests(HookTestCase):
             +not a plist
             *** Delete File: App/Gone.plist
             *** End Patch
-            """)))
+            """))
+        self.assertIsNone(self.output(result))
+        reason = self.reason(self.checkout.stop())
         self.assertIn("App/New.plist", reason)
         self.assertNotIn("Gone", reason)
 
@@ -371,31 +416,30 @@ class CodexPatchTests(HookTestCase):
 
 
 class CodexPatchEdgeTests(HookTestCase):
-    BAD_SWIFT = "struct Bad {\n    let value: Any = 1\n    var number: Int { value as! Int }\n}\n"
-
     def test_patch_paths_resolve_from_session_directory(self):
-        self.checkout.write("Sources/A/Bad.plist", "not a plist")
-        reason = self.reason(self.checkout.patch(
+        self.checkout.commit()
+        self.checkout.write("Sources/A/Bad.plist", "not a plist  \n")
+        result = self.checkout.patch(
             "*** Begin Patch\n*** Update File: A/Bad.plist\n@@\n-<plist/>\n+not a plist\n*** End Patch\n",
-            cwd=self.checkout.root / "Sources"))
-        self.assertIn("Sources/A/Bad.plist", reason)
+            cwd=self.checkout.root / "Sources")
+        self.assertIsNone(self.output(result))
+        self.assertIn("Sources/A/Bad.plist", self.reason(self.checkout.stop()))
 
-    def test_repeated_path_is_checked_once(self):
-        self.checkout.write("App/Bad.swift", self.BAD_SWIFT)
-        section = "*** Update File: App/Bad.swift\n@@\n-    let value = 1\n+    let value: Any = 1\n"
-        reason = self.reason(self.checkout.patch(f"*** Begin Patch\n{section}{section}*** End Patch\n"))
-        self.assertEqual(reason.count("swiftlint lint --strict App/Bad.swift"), 1)
+    def test_repeated_path_is_recorded_once(self):
+        self.checkout.commit()
+        self.checkout.write("App/Bad.swift", f"// {MARKER} fix the frame\n")
+        section = "*** Update File: App/Bad.swift\n@@\n-// old\n+// new\n"
+        result = self.checkout.patch(f"*** Begin Patch\n{section}{section}*** End Patch\n")
+        self.assertIsNone(self.output(result))
+        self.assertEqual(self.reason(self.checkout.stop()).count("App/Bad.swift"), 1)
 
     def test_indented_patch_header_is_recognized(self):
-        self.checkout.write("App/Bad.plist", "not a plist")
+        self.checkout.commit()
+        self.checkout.write("App/Bad.plist", "not a plist  \n")
         patch = "*** Begin Patch\n  *** Update File: App/Bad.plist\n@@\n-<plist/>\n+not a plist\n*** End Patch\n"
-        self.assertIn("App/Bad.plist", self.reason(self.checkout.patch(patch)))
-
-    def test_reformatted_file_adds_a_read_again_note(self):
-        self.checkout.write("App/Loose.swift", "struct Loose {\nlet value = 1\n}\n")
-        context = self.context(self.checkout.patch(
-            "*** Begin Patch\n*** Add File: App/Loose.swift\n+struct Loose {\n+let value = 1\n+}\n*** End Patch\n"))
-        self.assertIn("swift-format reformatted App/Loose.swift", context)
+        result = self.checkout.patch(patch)
+        self.assertIsNone(self.output(result))
+        self.assertIn("App/Bad.plist", self.reason(self.checkout.stop()))
 
 
 class RegisteredCommandTests(unittest.TestCase):
@@ -426,7 +470,7 @@ class RootDetectionTests(HookTestCase):
         with tempfile.TemporaryDirectory() as other:
             result = self.checkout.run("session-start", {"session_id": "s1", "cwd": str(self.checkout.root)},
                                        {"CLAUDE_PROJECT_DIR": other})
-        self.assertIn("alpha (0/1 tasks)", self.context(result))
+        self.assertIn("Active OpenSpec changes: 1.", self.context(result))
 
     def test_root_comes_from_git_without_project_variable(self):
         self.checkout.write("openspec/changes/alpha/tasks.md", "- [ ] 1.1 One\n")
@@ -434,7 +478,7 @@ class RootDetectionTests(HookTestCase):
         subdirectory.mkdir()
         result = self.checkout.run("session-start", {"session_id": "s1", "cwd": str(subdirectory)},
                                    project_variable=False, cwd=subdirectory)
-        self.assertIn("alpha (0/1 tasks)", self.context(result))
+        self.assertIn("Active OpenSpec changes: 1.", self.context(result))
 
 
 class UsageTests(unittest.TestCase):

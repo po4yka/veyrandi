@@ -2,15 +2,18 @@
     public import SwiftUI
     import VeyrandiCore
 
-    /// The native app shell. One `TabView` hosts the five root destinations: a tab bar on iPhone and a sidebar on
-    /// iPad. The shell never swaps the container when the size class changes. The shell state also holds the one open
-    /// sheet. The environment values and the tint (`shellEnvironment(_:)`) sit above the sheet, so the sheet shares
-    /// them. The Hide amounts flag reaches every destination and every sheet as `\.amountsHidden`. One scene-local
-    /// privacy window covers the container and native presentations, including the sheet and its dimming view.
+    /// The native app shell. One `TabView` hosts the five root destinations with width-based navigation.
+    /// The shell never swaps the container when the size class changes. The shell state holds one open modal
+    /// route: Add uses a medium native sheet and Settings uses a full-screen cover. The environment values and tint
+    /// (`shellEnvironment(_:)`) sit above both presenters. The Hide amounts flag reaches every destination and modal
+    /// as `\.amountsHidden`. One scene-local privacy window covers the container and native presentations.
     @MainActor
     public struct AppShell: View {
         private let state: ShellState
         private let ledger: NativeLedgerSession
+        @State private var addPresentationActive = false
+        @State private var settingsPresentationActive = false
+        @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
         public init(state: ShellState, ledger: NativeLedgerSession) {
             self.state = state
@@ -31,6 +34,25 @@
             .shellEnvironment(state)
             .modifier(NativeWindowWidthReader())
             .task { if ledger.book == nil { await ledger.load() } }
+        }
+
+        private var addRequested: Binding<Bool> {
+            Binding(
+                get: { state.sheet == .add && !settingsPresentationActive },
+                set: { if !$0, state.sheet == .add { state.sheet = nil } }
+            )
+        }
+
+        private var settingsRequested: Binding<Bool> {
+            Binding(
+                get: { state.sheet == .settings && !addPresentationActive },
+                set: { if !$0, state.sheet == .settings { state.sheet = nil } }
+            )
+        }
+
+        private func settingsDidDismiss() {
+            settingsPresentationActive = false
+            state.sheetDidDismiss()
         }
 
         private var startup: some View {
@@ -58,20 +80,22 @@
 
         private var tabs: some View {
             @Bindable var state = state
-            return TabView(selection: $state.selection) {
-                ForEach(RootDestination.allCases, id: \.self) { destination in
-                    Tab(value: destination) {
-                        DestinationStack(destination: destination)
-                    } label: {
-                        Label {
-                            Text.shell(LocalizedStringKey(destination.titleKey))
-                        } icon: {
-                            Image(systemName: destination.symbolName)
+            return adaptivePlacement(
+                TabView(selection: $state.selection) {
+                    ForEach(RootDestination.allCases, id: \.self) { destination in
+                        Tab(value: destination) {
+                            DestinationStack(destination: destination)
+                        } label: {
+                            Label {
+                                Text.shell(LocalizedStringKey(destination.titleKey))
+                            } icon: {
+                                Image(systemName: destination.symbolName)
+                            }
                         }
+                        .accessibilityIdentifier(destination.accessibilityIdentifier)
                     }
-                    .accessibilityIdentifier(destination.accessibilityIdentifier)
                 }
-            }
+            )
             .tabViewStyle(.sidebarAdaptable)
             .defaultAdaptableTabBarPlacement(.automatic)
             .tabViewSidebarHeader {
@@ -80,21 +104,32 @@
                     Text(verbatim: state.space.name)
                 }
             }
-            .sheet(item: $state.sheet, onDismiss: state.sheetDidDismiss) { sheet in
-                switch sheet {
-                case .add: AddSheet()
-                case .settings:
-                    SheetScaffold {
-                        SettingsSheet()
-                    }
+            .nativeAddSheet(
+                isPresented: addRequested,
+                onDismiss: state.sheetDidDismiss,
+                onPresentationChange: { addPresentationActive = $0 }
+            )
+            .fullScreenCover(isPresented: settingsRequested, onDismiss: settingsDidDismiss) {
+                SheetScaffold {
+                    SettingsSheet()
                 }
+                .onAppear { settingsPresentationActive = true }
+            }
+        }
+
+        @ViewBuilder
+        private func adaptivePlacement(_ content: some View) -> some View {
+            if #available(iOS 27.0, *) {
+                content.defaultTabBarPlacement(horizontalSizeClass == .regular ? .sidebar : .tabBar)
+            } else {
+                content
             }
         }
     }
 
     extension View {
         /// The environment of the shell: the state, the Hide amounts flag, and the tint. `AppShell` applies it above
-        /// the sheet, and the snapshot cases apply it to hosted content, so both give the same values.
+        /// both modal presenters, and snapshot cases apply it to hosted content, so both give the same values.
         @MainActor
         func shellEnvironment(_ state: ShellState) -> some View {
             modifier(ShellEnvironmentModifier(state: state))

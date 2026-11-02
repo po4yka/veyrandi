@@ -36,7 +36,7 @@ class AnalysisPlatformTests(unittest.TestCase):
     @staticmethod
     def command(paths, platform):
         target, sdk = ('arm64-apple-macosx26.0', '/SDKs/MacOSX27.sdk') if platform == 'host' else \
-            ('arm64-apple-ios26.0-simulator', '/SDKs/iPhoneSimulator27.0.sdk')
+            ('arm64-apple-ios26.0-simulator', '/SDKs/iPhoneSimulator27.2.sdk')
         return shlex.join(['/toolchain/usr/bin/swiftc', '-target', target, '-sdk', sdk,
                            '-module-name', 'Fixture', *map(str, paths)]) + '\n'
 

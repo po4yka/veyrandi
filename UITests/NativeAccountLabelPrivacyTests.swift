@@ -89,8 +89,9 @@ final class NativeAccountLabelPrivacyTests: XCTestCase {
         field.typeText(name)
         let amount = app.textFields["native.setup.opening"]
         amount.tap()
+        guard waitForNativeKeyboard(in: app) else { return }
         amount.typeText(opening)
-        let ready = await waitForNativeAction(app.buttons["native.setup.save"], in: app)
+        let ready = await waitForNativeAction(app.buttons["native.setup.save"], in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready)
         guard ready else { return }
         app.buttons["native.setup.save"].tap()

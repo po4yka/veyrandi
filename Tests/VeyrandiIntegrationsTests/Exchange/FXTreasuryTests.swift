@@ -58,14 +58,22 @@ struct FXTreasuryTests {
         #expect(table.observations.count == 1)
     }
 
-    @Test func snapshotNeedsTwoRequestsAndChecksBeforeSending() async throws {
-        for period in [FXPeriod.latest, .date(try fxDay(2026, 9, 30))] {
-            let transport = FXScriptedTransport { _ in Self.json([("Euro Zone-Euro", "2026-09-30")]) }
-            await #expect(throws: FXError.resourceLimit) {
-                try await fxClient(.treasury, transport: transport, maximumRequests: 1)
-                    .fetch(FXQuery(source: .treasury, period: period))
+    @Test func insufficientBudgetStopsBeforeSendingUnfundedRequests() async throws {
+        let day = try fxDay(2026, 9, 30)
+        let range = try fxRange(fxDay(2026, 8, 2), day)
+        let cases: [(period: FXPeriod, budget: Int, expectedRequests: Int)] = [
+            (.latest, 1, 0), (.date(day), 1, 0),
+            (.latest, 2, 2), (.date(day), 2, 2), (range, 1, 1),
+        ]
+        for item in cases {
+            let transport = FXScriptedTransport { _ in
+                Self.json([("Euro Zone-Euro", "2026-09-30")], pages: 2, totalCount: 2)
             }
-            #expect(await transport.recorded().isEmpty)
+            await #expect(throws: FXError.resourceLimit) {
+                try await fxClient(.treasury, transport: transport, maximumRequests: item.budget)
+                    .fetch(FXQuery(source: .treasury, period: item.period))
+            }
+            #expect(await transport.recorded().count == item.expectedRequests)
         }
     }
 

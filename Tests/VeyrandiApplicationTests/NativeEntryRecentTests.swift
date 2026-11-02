@@ -54,7 +54,7 @@ extension NativeEntryRecentTests {
         let draft = try NativeEntryDraft.repeating(operation, book: book, date: today, inputLocaleIdentifier: "en_US")
         #expect(draft.eventID != original.id)
         #expect(draft.original == nil)
-        #expect(draft.template == original)
+        #expect(draft.repeatedEvent == original)
         #expect(draft.date == today)
         #expect(draft.prepared == nil)
         #expect(book.events.count == 1)
@@ -108,7 +108,7 @@ extension NativeEntryRecentTests {
         var draft = NativeEntryDraft(spaceID: fixture.space, date: fixture.day, kind: .transfer)
         draft.source = .init(spaceID: fixture.space, id: fixture.sourceUnit.id)
         draft.destination = .init(spaceID: fixture.space, id: fixture.destinationUnit.id)
-        draft.template = event
+        draft.repeatedEvent = event
         #expect(throws: DomainValidationError.invalidState("entry requires detailed review")) {
             try NativeEntryPreparation.prepare(
                 draft, amounts: .init(amount: Money("100", currency: .eur), fee: oldFee.amount),

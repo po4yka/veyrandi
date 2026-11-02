@@ -10,8 +10,11 @@ final class NativeDebtTests: XCTestCase {
         let account = app.textFields["native.setup.account"]
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
         account.tap(); account.typeText("Debt source")
-        app.textFields["native.setup.opening"].tap(); app.textFields["native.setup.opening"].typeText("500")
-        let setupReady = await waitForNativeAction(app.buttons["native.setup.save"], in: app)
+        app.textFields["native.setup.opening"].tap()
+        guard waitForNativeKeyboard(in: app) else { return }
+        app.textFields["native.setup.opening"].typeText("500")
+        let setupReady = await waitForNativeAction(
+            app.buttons["native.setup.save"], in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(setupReady); guard setupReady else { return }
         app.buttons["native.setup.save"].tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
@@ -28,6 +31,9 @@ final class NativeDebtTests: XCTestCase {
         principal.tap()
         XCTAssertTrue(app.keyboards.keys["1"].waitForExistence(timeout: shellTimeout))
         principal.typeText("100")
+        guard await completeSyntheticNativeInput(in: app, identifier: "native.debt.inputDone") else { return }
+        XCTAssertEqual(principal.value as? String, "100")
+        XCTAssertTrue(principal.exists); XCTAssertFalse(app.shellElement("native.debt.saved").exists)
         let ownerReady = await waitForNativeAction(app.buttons["native.debt.save"], in: app)
         XCTAssertTrue(ownerReady); guard ownerReady else { return }
         app.buttons["native.debt.save"].tap()
@@ -48,6 +54,11 @@ final class NativeDebtTests: XCTestCase {
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout)); amount.tap()
         XCTAssertTrue(app.keyboards.keys["7"].waitForExistence(timeout: shellTimeout))
         amount.typeText("70")
+        guard await completeSyntheticNativeInput(in: app, identifier: "native.debt.payment.inputDone") else { return }
+        XCTAssertEqual(amount.value as? String, "70")
+        XCTAssertTrue(amount.exists)
+        XCTAssertFalse(app.shellElement("native.debt.payment.review.remaining").exists)
+        XCTAssertFalse(app.shellElement("native.debt.payment.saved").exists)
         let reviewReady = await waitForNativeAction(app.buttons["native.debt.payment.review"], in: app)
         XCTAssertTrue(reviewReady); guard reviewReady else { return }
         app.buttons["native.debt.payment.review"].tap()

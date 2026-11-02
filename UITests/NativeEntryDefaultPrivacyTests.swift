@@ -14,22 +14,29 @@ final class NativeEntryDefaultPrivacyTests: XCTestCase {
         name.typeText("Salary EUR900 more income")
         let opening = app.textFields["native.setup.opening"]
         opening.tap()
+        guard waitForNativeKeyboard(in: app) else { return }
         opening.typeText("500")
-        let ready = await waitForNativeAction(app.buttons["native.setup.save"], in: app)
+        let ready = await waitForNativeAction(app.buttons["native.setup.save"], in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready)
         guard ready else { return }
         app.buttons["native.setup.save"].tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("entryMode", in: app)
         let mode = app.shellElement("native.settings.entryMode")
         reveal(mode, in: app)
         mode.tap()
         app.buttons["Amount first"].tap()
+        app.shellElement("native.settings.saveEntryDefaults").tap()
+        XCTAssertTrue(app.shellElement("native.settings.entryDefaultsSaved").waitForExistence(timeout: shellTimeout))
+        returnToSettingsRoot(in: app)
+        openSettingsPage("account", in: app)
         let account = app.shellElement("native.settings.defaultAccount")
         account.tap()
         app.buttons["Salary EUR900 more income · EUR"].tap()
         app.shellElement("native.settings.saveEntryDefaults").tap()
         XCTAssertTrue(app.shellElement("native.settings.entryDefaultsSaved").waitForExistence(timeout: shellTimeout))
+        returnToSettingsRoot(in: app)
         let hidden = app.shellElement("shell.settings.amounts")
         for _ in 0..<4 {
             if hidden.isHittable { break }
@@ -37,6 +44,7 @@ final class NativeEntryDefaultPrivacyTests: XCTestCase {
         }
         setShellSwitch(hidden, to: "1")
         XCTAssertTrue(waitForShell(hidden, property: "value", equals: "1"))
+        openSettingsPage("account", in: app)
         reveal(account, in: app)
         XCTAssertFalse(account.isEnabled)
         let projected = account.label + " " + (account.value as? String ?? "")
@@ -49,6 +57,8 @@ final class NativeEntryDefaultPrivacyTests: XCTestCase {
         show.tap()
         XCTAssertTrue(account.isEnabled)
         XCTAssertTrue((account.label + " " + (account.value as? String ?? "")).contains("Salary EUR900 more income"))
+        returnToSettingsRoot(in: app)
+        openSettingsPage("entryMode", in: app)
         XCTAssertTrue((mode.label + " " + (mode.value as? String ?? "")).contains("Amount first"))
         keepDefaultCapture(in: app, name: "Explicit account reveal preserves entry defaults")
         assertDefaultAfterRelaunch(app, arguments: args)

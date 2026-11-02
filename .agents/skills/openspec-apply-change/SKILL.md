@@ -109,7 +109,7 @@ In both branches, never create the root as a side effect: do not run `openspec i
    - Keep changes minimal and focused
    - Before editing, confirm the checkbox at the returned `sourcePath` and `line` still matches the task description; if it does not, rerun the apply instructions and use the refreshed location
    - Mark the task complete at its returned `sourcePath` and `line`: `- [ ]` → `- [x]`
-   - Rerun the apply instructions and confirm that task is now done and progress changed
+   - Refresh apply instructions after a related task batch and confirm completed tasks and progress; refresh sooner if task locations, dependencies, or concurrent edits change the controlling state
    - Continue to next task
 
    **Pause if:**
@@ -121,7 +121,7 @@ In both branches, never create the root as a side effect: do not run `openspec i
 
 7. **On completion or pause, show status**
 
-   Display:
+   Refresh apply instructions if the latest result no longer reflects the edited tasks. Display:
    - Tasks completed this session
    - Overall progress: "N/M tasks complete"
    - If all done: suggest archive

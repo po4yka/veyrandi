@@ -238,18 +238,30 @@ public struct RuleAction: Hashable, Sendable {
     public let category: ScopedReference<Category>?
     public let tags: Set<ScopedReference<Tag>>
     public let excludedFromReports: Bool
+    public let accountUnit: ScopedReference<AccountUnit>?
     public init(
         category: ScopedReference<Category>? = nil, tags: Set<ScopedReference<Tag>> = [],
-        excludedFromReports: Bool = false
+        excludedFromReports: Bool = false, accountUnit: ScopedReference<AccountUnit>? = nil
     ) {
         self.category = category
         self.tags = tags
         self.excludedFromReports = excludedFromReports
+        self.accountUnit = accountUnit
     }
 
     public func require(spaceID: SpaceID) throws {
         try category?.require(spaceID: spaceID)
+        try accountUnit?.require(spaceID: spaceID)
         for tag in tags { try tag.require(spaceID: spaceID) }
+    }
+
+    fileprivate func merging(_ other: Self) throws -> Self {
+        if let category, let next = other.category, category != next { throw DomainValidationError.conflict }
+        if let accountUnit, let next = other.accountUnit, accountUnit != next { throw DomainValidationError.conflict }
+        return .init(
+            category: category ?? other.category, tags: tags.union(other.tags),
+            excludedFromReports: excludedFromReports || other.excludedFromReports,
+            accountUnit: accountUnit ?? other.accountUnit)
     }
 }
 
@@ -287,25 +299,18 @@ public struct ClassificationRule: Hashable, DomainEntity {
 
     /// Input contains rules already matched to the candidate. Archived and trashed rules are disabled.
     /// Lower rank wins. Actions of equal rank merge: tags are united, exclusion is on when any action
-    /// is on, and categories must agree or be absent, otherwise the result is a conflict.
+    /// is on, and categories and account units must agree or be absent, otherwise the result is a conflict.
     public static func resolveMatched(_ rules: [Self]) throws -> RuleAction? {
         guard Set(rules.map(\.metadata.spaceID)).count <= 1 else {
             throw DomainValidationError.scopeMismatch
         }
         let effective = rules.filter { $0.metadata.state.isActive }
         guard let best = effective.map(\.rank).min() else { return nil }
-        var category: ScopedReference<Category>?
-        var tags = Set<ScopedReference<Tag>>()
-        var excluded = false
+        var action = RuleAction()
         for rule in effective where rule.rank == best {
-            if let next = rule.action.category {
-                guard category == nil || category == next else { throw DomainValidationError.conflict }
-                category = next
-            }
-            tags.formUnion(rule.action.tags)
-            excluded = excluded || rule.action.excludedFromReports
+            action = try action.merging(rule.action)
         }
-        return RuleAction(category: category, tags: tags, excludedFromReports: excluded)
+        return action
     }
 }
 
@@ -314,12 +319,14 @@ public struct EntryTemplate: Hashable, DomainEntity {
     public let id: EntityID<EntryTemplate>
     public let metadata: RecordMetadata
     public let name: String
+    public let currency: Currency
     public let candidate: DraftCandidate
     public let details: DraftReviewDetails
     public init(
         id: EntityID<EntryTemplate> = .init(), metadata: RecordMetadata,
-        name: String, candidate: DraftCandidate, details: DraftReviewDetails = .init()
+        name: String, currency: Currency, candidate: DraftCandidate, details: DraftReviewDetails = .init()
     ) throws {
+        if let amount = candidate.amount, amount.currency != currency { throw DomainValidationError.currencyMismatch }
         try candidate.accountUnit?.require(spaceID: metadata.spaceID)
         try candidate.category?.require(spaceID: metadata.spaceID)
         try details.associations.require(spaceID: metadata.spaceID)
@@ -329,6 +336,7 @@ public struct EntryTemplate: Hashable, DomainEntity {
         self.id = id
         self.metadata = metadata
         self.name = name
+        self.currency = currency
         self.candidate = candidate
         self.details = details
     }

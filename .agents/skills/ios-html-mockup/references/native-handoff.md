@@ -62,16 +62,17 @@ names, or an observed result to complete the form.
 | Decisions | Accepted structure, remaining questions, measured values, estimates, and assets with licenses |
 | Browser evidence | Actual renders inspected, actions exercised, environments, results, and evidence paths |
 | Native validation plan | Selected scenario-to-check mapping, proposed checks, unrun checks, and any native prototype question |
-| First TDD slice | One authorized scenario, its public boundary, independent expected result, and the first failing behavior test to run |
+| Behavior and coverage | Affected public behavior, independent expected results, adequate existing coverage, and any gap that needs a new or extended check |
 
 If no OpenSpec change exists yet, name the owning contract and identify the
 proposal as future work. A mockup request does not authorize production integration.
 Before changing behavior, follow the
 [development workflow](../../../../docs/development-workflow.md) to create or
-update and strictly validate the bounded change. Store observed red/green commands
-and scenario coverage in that change's `evidence.md`; the handoff links to it.
-For a design-only artifact, the first TDD slice is proposed and unrun. For a
-technical report without a behavior change, state why TDD is not applicable.
+update and strictly validate the bounded change. Select coverage using
+[test value](../../../../docs/testing.md#test-value) and execution through
+[local acceptance](../../../../docs/testing.md#select-local-checks). Record actual
+commands, results, and material gaps in the change's `evidence.md`; the handoff
+links to it. Design-only work identifies proposed checks without claiming they ran.
 
 ## Map scenarios to native checks
 
@@ -93,9 +94,9 @@ actions and renders establish only browser behavior. Native screenshots establis
 appearance; they do not establish durable writes, VoiceOver, or motion behavior.
 Baseline recording creates candidates and cannot count as comparison acceptance.
 
-For the example, a suitable first slice is the public transfer command's accepted
-result: assert exact account effects and the single fee using the independently
-worked values. Record actual red/green only during its authorized implementation.
+For the example, check existing coverage of the public transfer command's exact
+account effects and single fee against the independently worked values. Add or
+extend a check only if a relevant gap remains.
 Review [native prototype](../../ios-ui-prototype/SKILL.md),
 [accessibility](../../ios-accessibility/SKILL.md), and
 [motion design](../../ios-motion-design/SKILL.md) only for questions that need them.

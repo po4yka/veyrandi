@@ -163,3 +163,9 @@ today's instant. The query carries an explicit time zone for that mapping; the s
 device zone. A trip's recorded expense counts the linked records that the report counts. Linked
 records dated after today or excluded from reports stay linked, are named as uncounted, and do
 not make the expense unavailable.
+
+## Post-integration native acceptance
+
+The full phone action on 60315fb0 completed with 2907 passes and 27 failures, no skips or expected failures. Existing Main already records the Budget contrast and space-menu activation failures. These remain explicit limits. The exact Daily average zero-value accessibility issue is a production regression: combine only its localized role and default value. Keep selected-day identity and all monetary formatting unchanged. The More and lazy account fixtures must reach the actual current dashboard before their unchanged privacy and identity assertions.
+
+A retained opening save must report its outcome beside the pinned action. Before moving its feedback, an installed native diagnostic must distinguish an offscreen known failure from a Save tap that never ran. The earlier exported facts alone do not decide that cause. Candidate footer code remains unapplied until this boundary is observed.

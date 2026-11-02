@@ -1,19 +1,46 @@
 # Testing procedure
 
 Veyrandi has four test layers. Select local checks for the changed
-boundary and risk. Focused validation can complete a bounded change; broad app
-changes, release validation, and normal CI use the full Simulator gate.
+boundary and risk. Focused validation can complete a bounded change, including
+its merge; release validation and the nightly CI run use the full Simulator gate.
 The local full Simulator gate is `./tools/test-ios.sh all` (the default lane) on a
 dedicated supported Simulator: all eleven test targets with snapshot comparison.
-Normal CI verifies the same complete compiled target inventory through eight
+The nightly and manual CI runs verify the same complete compiled target inventory through eight
 class-atomic UI batches and complete unit/e2e/snapshot lanes, plus the ten-case
 iPad lane. Its final gate requires the exact discovered passed union. See
 [CI execution and cache rules](ci.md#shared-host-coordination).
 It does not include `./tools/check.sh`, `./tools/build.sh`, or
 `./tools/analyze.sh`; the selection table below lists those separately.
 Use [the development workflow](development-workflow.md) for OpenSpec scenarios,
-TDD, and observed evidence. See [framework research](testing-research.md) for
-the source-based selection.
+implementation, and observed evidence. See [framework research](testing-research.md)
+for the source-based selection.
+
+## Test value
+
+Before adding or extending a test, name the concrete behavior or regression and
+check whether existing coverage already protects it. Reuse adequate coverage;
+otherwise prefer extending the relevant test. A changed file, function, or branch
+alone does not justify another test. This rule also applies to temporary
+assertions and smoke scripts, including tests suggested by skills.
+
+Use test-first work when it helps expose an uncovered behavior or regression,
+or when requested. For a bug, reproduce the failure when practical before the
+fix. It is not a prerequisite for every edit. Refactors, documentation, and
+trivial wiring can use adequate existing coverage and selected checks without
+new tests, temporary assertions, or an artificial red/green cycle.
+
+- Check application or public tool results against literal contract values or an
+  independent worked example. Do not derive the expected answer with the same
+  production function, algorithm, or mapping that produces the actual answer.
+- Use test doubles at necessary external or failure boundaries. Exercise the real
+  application/service behavior; a stub returning its configured result is not
+  evidence for that behavior. Retain separate integration evidence where needed.
+- Prefer observable results over exact source spelling, helper names, call order,
+  or file layout. Keep source checks when the structure is itself an explicit
+  architecture or security contract, not an incidental implementation choice.
+- Keep fixtures and scaffolding proportional. Do not add production abstractions
+  solely to test trivial wiring. Before removing a test or assertion, identify
+  retained coverage for its useful behavior, including failure and boundary cases.
 
 ## Mockup renderer setup
 
@@ -46,28 +73,55 @@ check; it cannot verify Keychain access or retained encrypted delivery.
 | --- | --- | --- |
 | `unit` | Core, Typography, Card, Shell, Motion, Application, Integrations, and Persistence test targets | Shared rules, application behavior, integration contracts, fonts and glyphs, summary card content, processing indicator frames, and the shell model and catalog through Swift Testing |
 | `ui` | `VeyrandiUITests` | Installed native setup and journey fixtures, accepted shell destinations, toolbar and menus, Manual chooser and Settings, Search and analysis context, Hide amounts, Russian strings and semantic accessibility audits; the processing indicator gallery behind `-show-thinking-orbs` |
-| `ipad` | Selected `VeyrandiUITests` cases | Ten installed-app cases on a dedicated iPad: three adaptive scenarios, two native Add ink checks, four complete rendered-text checks for the Manual chooser and current empty-result/budget phrases at the largest text size, and one canonical Portrait-cleanup check after all four supported iPad poses |
+| `ipad` | Selected `VeyrandiUITests` cases | Twelve installed-app cases on a dedicated iPad: three adaptive scenarios, four native Add ink checks, four complete rendered-text checks for the Manual chooser and current empty-result/budget phrases at the largest text size, and one canonical Portrait-cleanup check after all four supported iPad poses |
 | `e2e` | `VeyrandiE2ETests` | Real first-account setup, background/resume, process relaunch with the saved account, scene-local privacy state, and actual app-switcher images |
 | `snapshot` | `VeyrandiSnapshotTests` | Seven fixed hosted shell-reference renders (the earlier empty-state component and privacy cover), its Vision title check, thirteen Difference card and eleven processing indicator image comparisons; these do not render the current installed native account or transaction roots |
 | `all` | All eleven targets | The full Simulator gate across the four layers; the default |
 
 ## Select local checks
 
+Finish related edits for a behavior slice before validation. Choose checks from
+its affected behavior and inputs, not from the number of edited files.
+
 | Change | Local acceptance |
 | --- | --- |
-| Simple wording or links | Review the edited text and links; `git diff --check` |
-| Agent guidance, skills, workflow contracts, tooling, or configuration | `./tools/check.sh`; strict spec validation when a contract changes |
-| Isolated shared behavior | Relevant regression tests and `./tools/check.sh` |
-| One screen's appearance | `./tools/check.sh`, unsigned app build, and inspection of the changed screen; compare affected existing snapshots |
-| One app interaction | Repository check, app build, and the relevant UI or e2e lane |
-| Shared navigation, persistence, privacy, app graph, or release validation | Repository check, app build, full Simulator gate, and relevant manual checks |
+| Wording, instructions, or links | Review text/links and `git diff --check`; strict specs for changed workflow contracts |
+| Skills, agent hooks, or tooling | Affected command regression tests and the relevant validators, such as skill integrity, strict specs, plist lint, or workflow syntax/security checks |
+| Isolated shared Swift behavior or tests | Relevant package regression tests and lint/format for affected Swift files; compile the actual platform when its APIs or conditional code require it |
+| One screen or app interaction | Affected UI, e2e, or snapshot checks and observed flow/layout; the test action includes its build |
+| Broad impact across navigation, persistence, privacy, or graph; release validation | Full repository check, full Simulator gate, and relevant manual/build checks |
 
-Add `./tools/analyze.sh` for compiler, concurrency, API, module, or build graph
-changes. Its fresh test build also supplies compilation evidence; no extra
-`build.sh` run is needed when analysis has already built the affected targets.
-Reuse a passed check unless new edits or unresolved results require another run.
-New snapshot baselines are useful for stable screens with regression risk; they
-are not mandatory for every visual edit. Keep existing assertions and normal CI.
+Use the full repository check when coverage scope, dependencies, toolchain,
+build configuration, quality budgets, or broad impact require it. The full native
+gate runs nightly in CI; a merge does not wait for it or for any CI run. For merge
+acceptance, run only the checks this table selects for the changed behavior, and
+run native tests by name: `tools/test-ios.sh ui VeyrandiUITests/Class[/method] ...`
+(also `unit`, `e2e`, `snapshot`). Do not build a custom full-suite gate before a
+merge. Fix what the nightly run reports. A control-flow or diagnostic change to a tool can use its
+command-boundary regression tests without compiling unrelated application code.
+Select semantic analysis when changed semantic rules, concurrency/lifetime
+behavior, compiler diagnostics, or module/build graph changes need compiler-log
+evidence; see [code quality](code-quality.md#semantic-analysis).
+
+Reuse a successful check while its relevant source, tests, configuration,
+dependencies, toolchain, and environment remain unchanged. An unrelated document
+edit does not invalidate a Swift result. After a failure, inspect its diagnostic,
+fix the relevant cause, and rerun that check; expand only for changed impact,
+new evidence, or a required gate. Stop when the selected acceptance is satisfied.
+No result ledger or automatic cache is needed.
+
+`test-ios.sh` uses `xcodebuild test`, which builds its products. Analysis also
+supplies compilation evidence. Run `build.sh` only for a compilation-only or
+manual-inspection need not already met by the selected action. Reuse ordinary
+build products; do not clean DerivedData or SwiftPM scratch data routinely.
+Clean only for an observed stale-artifact problem or a gate that requires fresh
+compiler logs. Do not erase unrelated data.
+
+Start UI checks with the affected screen and a representative configuration.
+Add devices, orientations, languages, appearance, text sizes, or assistive settings
+when the changed behavior, an observed defect, or a required gate needs them.
+New snapshot baselines are not mandatory for every visual edit; preserve existing
+comparison assertions and normal CI.
 
 For layout changes, inspect the affected screen at normal and one larger text
 size. Select other accessibility checks from
@@ -82,7 +136,7 @@ after each foreground transition: the open page and the Hide amounts state stay
 after a resume, and a relaunch starts on Overview with amounts shown. The UI target also contains native financial, recovery and analysis journey fixtures.
 A recorded result proves its named cases, not the whole native inventory. Live financial
 providers, configured cloud services and eligible on-device models need their own
-positive evidence. The `ipad` lane drives a dedicated iPad. Its ten cases also run in the normal phone `ui` and `all` gates without skips. The ink and title cases check actual light and dark device appearance; each rendered-text case checks portrait and landscape. The cleanup case returns the dedicated destination to canonical Portrait after four supported iPad poses or three phone poses. Rotating fixtures start and finish in Portrait; they do not preserve an unobservable original Unknown/upside-down physical pose.
+positive evidence. The `ipad` lane drives a dedicated iPad. Its twelve cases also run in the normal phone `ui` and `all` gates without skips. The ink and title cases check actual light and dark device appearance; each rendered-text case checks portrait and landscape. The cleanup case returns the dedicated destination to canonical Portrait after four supported iPad poses or three phone poses. Rotating fixtures start and finish in Portrait; they do not preserve an unobservable original Unknown/upside-down physical pose.
 
 Screenshot tests render the earlier shell-reference component in a SwiftUI hosting
 controller and the PrivacyCover visual. That empty-state reference is not the current
@@ -101,16 +155,19 @@ runtime acceptance remain future work.
 
 Install the versions in `.mise.toml`, use the selected Xcode, and inspect the
 Simulator inventory. Set the exact UDID of a dedicated iPhone 17 with iOS
-27.0, build `24A434`. The registered local iOS 26.5 profile is also available.
-Keep personal and unrelated Simulators out of this lane.
+27.0, build `24A434`, using Xcode 27.2 (`27B52`) and SDK 27.2.
+The registered Xcode 27.0 profiles remain available with their original toolchain.
+Duo display and pose acceptance uses a separate iPhone Duo with iOS 27.1
+(`24A94425`). That runtime supports only Duo; keep reference phone and iPad tests
+on their exact iOS 27.0 runtime.
+Keep personal and unrelated Simulators out of this lane. For example, after
+selecting the UI lane:
 
 ```sh
 xcrun simctl list devices available
 xcrun simctl list runtimes
 export VEYRANDI_SIMULATOR_ID='<dedicated-simulator-udid>'
-./tools/check.sh
-./tools/build.sh
-./tools/test-ios.sh
+./tools/test-ios.sh ui
 ```
 
 `./tools/check.sh` uses four compilation jobs and a Swift Testing parallelization
@@ -131,14 +188,29 @@ import error, or a worker without a result fails the command and names the test
 or module. For one module, run
 `python3 -m unittest discover -s tools/tests -p 'test_name.py'`.
 
-`test-ios.sh` accepts one optional argument: `all`, `unit`, `ui`, `ipad`, `e2e`, or
-`snapshot`. The `ipad` lane rejects a phone before building and runs the ten adaptive, rendered-text/ink, and Portrait-cleanup cases in the existing UI target. With no argument it runs `all`. Unknown lanes fail before a build
-or device action. A focused pass proves its tested boundary. Full app acceptance
-requires the full Simulator gate; normal CI verifies its complete compiled
+`test-ios.sh` accepts an optional lane: `all`, `unit`, `ui`, `ipad`, `e2e`, or
+`snapshot`. After `unit`, `ui`, `e2e`, or `snapshot`, optional `Target/Class[/method]`
+filters (Swift Testing names end with `()`) replace the lane selection; each filter must name a target of that lane. The `ipad` lane rejects a phone before building and runs the twelve adaptive, rendered-text/ink, and Portrait-cleanup cases in the existing UI target. With no argument it runs `all`. Unknown lanes fail before a build
+or device action. A focused pass proves its tested boundary. Release
+acceptance requires the full Simulator gate; the nightly CI run verifies its complete compiled
 inventory in bounded children. `VEYRANDI_DERIVED_DATA` selects the local build
-directory; the default is `.local-output/DerivedData`. CI preparation uses fresh
+directory; the default is `.local-output/DerivedData`. `VEYRANDI_TEST_OUTPUT_ROOT`
+selects the artifact directory for raw results, logs, native exit evidence, SDK
+exports and snapshot differences. Its default is `.local-output`; an external
+directory can keep a long full run off the system volume. The native exit
+sidecar is written before SDK export, so an unreadable bundle does not erase
+the actual xcodebuild exit. CI preparation uses fresh
 analysis data for one incremental signed build. Native children then reuse its
 immutable signed products with `test-without-building`; the local script is unchanged.
+
+`VEYRANDI_TEST_OUTPUT_ROOT` selects the local test artifact directory. It defaults
+to `.local-output` in the repository. Result bundles, summaries, test trees,
+snapshot differences, and unique per-run command logs stay under this directory.
+The runner prints the log path before native execution. Set this variable to a
+directory on a volume with enough free space for a full run. Paths with spaces
+are supported. This setting does not change DerivedData, the selected tests, or
+strict result acceptance. Concurrent runs still need distinct DerivedData and
+dedicated Simulators.
 
 ```sh
 ./tools/test-ios.sh unit
@@ -239,22 +311,30 @@ entitlement, so only the credential tests that do not call the Keychain run ther
 SnapshotTesting 1.19.6 is an exact, test-only dependency. Images use exact pixel
 comparison. Each baseline profile binds all of these values:
 
-| Profile component | Local iOS 26.5 runtime | Local and hosted current runtime |
-| --- | --- | --- |
-| Profile name | `xcode27-ios26.5` | `xcode27-ios27` |
-| Xcode build | `27A266a` | `27A266a` |
-| iOS Simulator SDK | `27.0` | `27.0` |
-| Simulator runtime | iOS `26.5` / `23F77` | iOS `27.0` / `24A434` |
-| Device type | iPhone 17 Pro | iPhone 17 |
-| Host architecture | ARM64 | ARM64 |
+| Profile component | Prior local runtime | Prior current runtime | Local and hosted current runtime |
+| --- | --- | --- | --- |
+| Profile name | `xcode27-ios26.5` | `xcode27-ios27` | `xcode27.1-ios27.0` |
+| Xcode build | `27A266a` | `27A266a` | `27B52` |
+| iOS Simulator SDK | `27.0` | `27.0` | `27.2` |
+| Simulator runtime | iOS `26.5` / `23F77` | iOS `27.0` / `24A434` | iOS `27.0` / `24A434` |
+| Device type | iPhone 17 Pro | iPhone 17 | iPhone 17 |
+| Host architecture | ARM64 | ARM64 | ARM64 |
 
-Both profiles use Xcode 27. Earlier toolchain profiles are retired. The graph
+Each profile requires its exact toolchain. Existing profiles and image references
+remain separate from the Xcode 27.2 profile. The graph
 retains locked CustomDump 1.7.0 and XCTestDynamicOverlay 1.11.0. These test helper
 packages and InlineSnapshotTesting are not linked into the app or image test target.
 
 Use `SnapshotTests/Baselines/<profile>/` for each profile. An unsupported toolchain,
 SDK, runtime build, device type, or architecture fails before comparison.
 Do not choose a newer runtime or another device as a fallback.
+
+For PR13, the owner explicitly accepted `xcode27.1-ios27.0` on 2026-10-22 for
+final phone acceptance: Xcode 27A9275, SDK 27.1 and the unchanged
+iOS 27.0/24A434/iPhone 17/ARM64 destination. Use the separate references from
+main in normal comparison mode. This replaces the earlier Xcode 27 selection;
+preserve its profiles and earlier iOS 26.5 failures as separate unresolved
+evidence. A current-profile pass does not resolve their cause.
 
 Six render contracts cover phone light, phone dark, phone at the largest
 accessibility text category (`.accessibility5`, with a wrapping space name), phone in
@@ -302,7 +382,7 @@ Do not use recording to fix an unexplained mismatch.
 For the hosted profile, run the `Apple CI` workflow manually with
 `record_snapshots` enabled. It
 generates candidates and artifacts; it does not commit, approve, or publish
-references. A normal pull request or push runs comparison mode.
+references. The nightly and manual runs use comparison mode.
 
 1. Inspect every candidate image. Check text, clipping,
    spacing, light/dark appearance, large text, and both tablet dimensions.

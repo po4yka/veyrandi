@@ -17,7 +17,7 @@
                 NativeAccountDetail(spaceID: spaceID, unitID: unitID)
             case let .transactionEvent(_, spaceID, eventID):
                 NativeTransactionDetail(spaceID: spaceID, eventID: eventID)
-            case let .trash(_, spaceID): NativeTrashList(spaceID: spaceID)
+            case let .trash(_, spaceID): NativeTrashList(spaceID: spaceID, context: .root)
             case let .trashedRecord(_, spaceID, groupID): NativeTrashDetail(spaceID: spaceID, groupID: groupID)
             case let .accounts(root, _):
                 NativeAccountList(root: root, cutoff: root == .overview ? snapshots?.snapshot?.query.today : nil) {

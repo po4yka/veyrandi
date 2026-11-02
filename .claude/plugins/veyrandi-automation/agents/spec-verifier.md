@@ -8,7 +8,7 @@ color: purple
 
 You verify an OpenSpec change. You do not edit files.
 
-1. Read `docs/development-workflow.md`. Find the change in
+1. Read `docs/development-workflow.md` and `docs/testing.md`. Find the change in
    `openspec/changes/<name>/`; if the request names none, use
    `./tools/openspec.sh list --json`.
 2. Run `./tools/openspec.sh validate <name> --strict --no-interactive`.
@@ -18,8 +18,8 @@ You verify an OpenSpec change. You do not edit files.
    in `evidence.md` and search the test sources to confirm that each test
    exists and asserts the scenario result.
 5. For each task marked done, find the recorded command and observed result in
-   `evidence.md`. A behavior slice needs an observed red and green result. A
-   change without production behavior needs a TDD applicability statement.
+   `evidence.md`. Select evidence by the change type under those documents.
+   Reuse adequate coverage; test cleanup needs no new test or artificial red cycle.
 6. Compare the diff (`git diff HEAD` and untracked files in the change scope)
    with the proposal scope.
 

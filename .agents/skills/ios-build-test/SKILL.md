@@ -20,7 +20,7 @@ For launch, memory, networking, or code speed measurements, use
 | --- | --- |
 | `./tools/check.sh` | Static checks, skill and project verification, and portable Swift package tests |
 | `./tools/lint.sh` | SwiftLint and swift-format only (also part of `check.sh`) |
-| `./tools/analyze.sh` | Fresh unsigned `build-for-testing` with raw compiler diagnostics, for compiler, concurrency, API, module, or build graph changes ([code quality](../../../docs/code-quality.md)) |
+| `./tools/analyze.sh` | Fresh compiler logs and semantic checks; select through [local acceptance](../../../docs/testing.md#select-local-checks) and [code quality](../../../docs/code-quality.md#semantic-analysis) |
 | `./tools/build.sh` | Unsigned iOS Simulator app build |
 | `./tools/test-ios.sh <lane>` | Simulator tests: `all` (the default and the full Simulator gate), `unit`, `ui`, `ipad`, `e2e`, or `snapshot` |
 | `./tools/record-snapshots.sh` | Explicit screenshot recording; creates review candidates, never a test pass |
@@ -33,8 +33,9 @@ from a worktree.
 
 For iOS tests, list available devices first with
 `xcrun simctl list devices available`. Use a dedicated iPhone 17 Simulator with
-iOS 27.0 (`24A434`) or the registered local iOS 26.5 profile
-([screenshot profiles](../../../docs/testing.md#screenshot-profiles)). The `ipad`
+the current exact toolchain and runtime in the
+[screenshot profiles](../../../docs/testing.md#screenshot-profiles).
+Earlier profiles require their original toolchain. The `ipad`
 lane needs a dedicated iPad Simulator and rejects a phone before it builds. Run:
 
 ```sh

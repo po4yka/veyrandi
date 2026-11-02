@@ -6,6 +6,60 @@ function decode(value) {
   return value.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 }
 
+// Syntax only: predicates never retain a node, document or previous matching result.
+const selectorPlans = new Map();
+const SELECTOR_PLAN_LIMIT = 256;
+function selectorPlan(selector) {
+  const cached = typeof selector === 'string' && selectorPlans.get(selector);
+  if (cached) return cached;
+  const plan = compileSelector(selector);
+  if (typeof selector === 'string') {
+    if (selectorPlans.size >= SELECTOR_PLAN_LIMIT) selectorPlans.delete(selectorPlans.keys().next().value);
+    selectorPlans.set(selector, plan);
+  }
+  return plan;
+}
+
+function compileSelector(selector) {
+  if (selector.includes(',')) {
+    const alternatives = selector.split(',').map(part => selectorPlan(part.trim()));
+    return node => alternatives.some(match => match(node));
+  }
+  const parts = selector.trim().split(/\s+(?![^[]*\])/);
+  if (parts.length > 1) {
+    const child = selectorPlan(parts.pop()), ancestor = selectorPlan(parts.join(' '));
+    return node => {
+      if (!child(node)) return false;
+      let parent = node.parentNode;
+      while (parent) { if (ancestor(parent)) return true; parent = parent.parentNode; }
+      return false;
+    };
+  }
+  let simple = selector;
+  const attributes = [...simple.matchAll(/\[([\w-]+)(?:([~|^$*]?=)["']?([^\]"']*)["']?)?\]/g)];
+  simple = simple.replace(/\[[^\]]*\]/g, '');
+  const hasNot = simple.includes(':not('), notMatch = hasNot ? simple.match(/:not\(([^)]+)\)/) : null;
+  // A malformed :not throws only when the original attribute/list/descendant guards reach it.
+  const excluded = hasNot ? (notMatch ? selectorPlan(notMatch[1]) : () => notMatch[1]) : null;
+  if (hasNot) simple = simple.replace(/:not\([^)]+\)/g, '');
+  const checked = simple.includes(':checked'), disabled = simple.includes(':disabled');
+  simple = simple.replace(/:(checked|disabled|first-child)/g, '');
+  const tag = simple.match(/^[\w-]+/), id = simple.match(/#([\w-]+)/);
+  const classes = [...simple.matchAll(/\.([\w-]+)/g)].map(match => match[1]);
+  return node => {
+    for (const [, name, op, value] of attributes) {
+      const actual = node.getAttribute(name);
+      if (actual === null || (op === '=' && actual !== value) || (op === '^=' && !actual.startsWith(value))) return false;
+    }
+    if (excluded && excluded(node)) return false;
+    if (checked && !node.checked) return false;
+    if (disabled && !node.disabled) return false;
+    if (tag && node.tagName !== tag[0].toUpperCase()) return false;
+    if (id && node.id !== id[1]) return false;
+    return classes.every(name => node.classList.contains(name));
+  };
+}
+
 class Element {
   constructor(tag, attributes = {}, owner = null) {
     this.tagName = tag.toUpperCase(); this.attributes = attributes;
@@ -62,31 +116,7 @@ class Element {
   getAttribute(name) { return this.attributes[name] ?? null; }
   setAttribute(name, value) { this.attributes[name] = String(value); }
   removeAttribute(name) { delete this.attributes[name]; }
-  matches(selector) {
-    if (selector.includes(',')) return selector.split(',').some(part => this.matches(part.trim()));
-    const parts = selector.trim().split(/\s+(?![^[]*\])/);
-    if (parts.length > 1) {
-      if (!this.matches(parts.pop())) return false;
-      let parent = this.parentNode;
-      while (parent) { if (parent.matches(parts.join(' '))) return true; parent = parent.parentNode; }
-      return false;
-    }
-    let simple = selector;
-    const attributes = [...simple.matchAll(/\[([\w-]+)(?:([~|^$*]?=)["']?([^\]"']*)["']?)?\]/g)];
-    for (const [, name, op, value] of attributes) {
-      const actual = this.getAttribute(name);
-      if (actual === null || (op === '=' && actual !== value) || (op === '^=' && !actual.startsWith(value))) return false;
-    }
-    simple = simple.replace(/\[[^\]]*\]/g, '');
-    if (simple.includes(':not(')) { const excluded = simple.match(/:not\(([^)]+)\)/)[1]; if (this.matches(excluded)) return false; simple = simple.replace(/:not\([^)]+\)/g, ''); }
-    if (simple.includes(':checked') && !this.checked) return false;
-    if (simple.includes(':disabled') && !this.disabled) return false;
-    simple = simple.replace(/:(checked|disabled|first-child)/g, '');
-    const tag = simple.match(/^[\w-]+/); if (tag && this.tagName !== tag[0].toUpperCase()) return false;
-    const id = simple.match(/#([\w-]+)/); if (id && this.id !== id[1]) return false;
-    for (const [, cls] of simple.matchAll(/\.([\w-]+)/g)) if (!this.classList.contains(cls)) return false;
-    return true;
-  }
+  matches(selector) { return selectorPlan(selector)(this); }
   querySelectorAll(selector) {
     const found = []; const visit = node => node.children.forEach(child => { if (child.matches(selector)) found.push(child); visit(child); });
     visit(this); return found;
@@ -123,9 +153,25 @@ function loadMockup(path) {
     history: { replaceState(_state, _title, url) { location.hash = url; } },
     console, setTimeout, clearTimeout, requestAnimationFrame: callback => callback(),
   });
-  const run = expression => vm.runInContext(expression, context, { timeout: 3000 });
+  const evaluate = (expression, phase) => {
+    const started = process.hrtime.bigint(), cpuStarted = process.cpuUsage();
+    try {
+      return vm.runInContext(expression, context, { timeout: 3000 });
+    } catch (error) {
+      if (error?.code === 'ERR_SCRIPT_EXECUTION_TIMEOUT') {
+        try {
+          const cpu = process.cpuUsage(cpuStarted);
+          process.stderr.write('mockup-vm-timeout ' + JSON.stringify({ phase,
+            wall_ms: Number(process.hrtime.bigint() - started) / 1e6,
+            cpu_user_us: cpu.user, cpu_system_us: cpu.system }) + '\n');
+        } catch { /* Diagnostic output must not replace the original VM error. */ }
+      }
+      throw error;
+    }
+  };
+  const run = expression => evaluate(expression, 'run');
   const startup = script.lastIndexOf('\nreadHash();');
-  run(startup < 0 ? script : script.slice(0, startup));
+  evaluate(startup < 0 ? script : script.slice(0, startup), 'init');
   const nodes = new Proxy({}, { get: (_target, id) => document.getElementById(id) });
   return { run, document, nodes, location, source };
 }

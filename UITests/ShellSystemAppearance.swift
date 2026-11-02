@@ -17,6 +17,7 @@ final class ShellSystemAppearance {
 
     private let settings: XCUIApplication
     private let original: State
+    private var restorationPending = true
 
     init() throws {
         let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
@@ -36,6 +37,7 @@ final class ShellSystemAppearance {
 
     func set(_ mode: XCUIDevice.Appearance, returningTo app: XCUIApplication? = nil) throws {
         guard mode == .light || mode == .dark else { throw Failure.unsupportedMode }
+        restorationPending = true
         settings.activate()
         try Self.openAppearance(in: settings)
         try Self.setAutomatic(false, in: settings)
@@ -49,6 +51,7 @@ final class ShellSystemAppearance {
     }
 
     func restore() {
+        guard restorationPending else { return }
         settings.activate()
         defer { settings.terminate() }
         do {
@@ -60,6 +63,7 @@ final class ShellSystemAppearance {
             guard state.automatic == original.automatic,
                 original.automatic == true || state.mode == original.mode
             else { throw Failure.unavailable("Settings did not restore the original appearance.") }
+            restorationPending = false
             Self.capture("Restored original system appearance", in: settings)
         } catch {
             Self.capture("System appearance restoration failed", in: settings)
@@ -67,6 +71,25 @@ final class ShellSystemAppearance {
         }
     }
 
+}
+
+extension ShellSystemAppearance {
+    /// Sets a system Settings switch, such as Automatic, inside the Settings app and waits for its value.
+    static func setSwitch(_ control: XCUIElement, value expected: String, in settings: XCUIApplication) throws {
+        guard control.waitForExistence(timeout: shellTimeout),
+            let current = control.value as? String, ["0", "1"].contains(current)
+        else { throw Failure.unavailable("Settings did not expose a readable appearance switch.") }
+        if current != expected {
+            try position(control, in: settings, trailing: true)
+            control.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.5))
+                .withOffset(CGVector(dx: -24, dy: 0)).tap()
+        }
+        let changed = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "value == %@", expected), object: control)
+        guard XCTWaiter.wait(for: [changed], timeout: shellTimeout) == .completed else {
+            throw Failure.unavailable("Settings did not change its appearance switch.")
+        }
+    }
 }
 
 private extension ShellSystemAppearance {
@@ -156,28 +179,10 @@ private extension ShellSystemAppearance {
         try setSwitch(settings.switches["Automatic"].firstMatch, value: enabled ? "1" : "0", in: settings)
     }
 
-    static func setSwitch(_ control: XCUIElement, value expected: String, in settings: XCUIApplication) throws {
-        guard control.waitForExistence(timeout: shellTimeout),
-            let current = control.value as? String, ["0", "1"].contains(current)
-        else { throw Failure.unavailable("Settings did not expose a readable appearance switch.") }
-        if current != expected {
-            try position(control, in: settings, trailing: true)
-            control.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.5))
-                .withOffset(CGVector(dx: -24, dy: 0)).tap()
-        }
-        let changed = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "value == %@", expected), object: control)
-        guard XCTWaiter.wait(for: [changed], timeout: shellTimeout) == .completed else {
-            throw Failure.unavailable("Settings did not change its appearance switch.")
-        }
-    }
-
     static func position(_ element: XCUIElement, in settings: XCUIApplication, trailing: Bool = false) throws {
         for attempt in 0...6 {
             let window = settings.windows.firstMatch.frame
-            let navigation =
-                settings.navigationBars.allElementsBoundByIndex.filter(\.isHittable)
-                .map(\.frame.maxY).max() ?? window.minY
+            guard let navigation = settings.visibleNavigationBarBottom() else { break }
             let top = max(window.minY + 8, navigation + 8)
             let viewport = CGRect(
                 x: window.minX + 8, y: top, width: window.width - 16,

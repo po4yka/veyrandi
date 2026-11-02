@@ -20,15 +20,23 @@ public final class NativeEntrySettingsSession {
     }
 
     @discardableResult
-    public func apply(mode: NativeEntryMode, unit: ScopedReference<AccountUnit>?, in book: LedgerBook) async -> Bool {
+    public func applyMode(_ mode: NativeEntryMode) async -> Bool {
+        await save { value in
+            try .init(mode: mode, defaultUnits: value.defaultUnits, revision: value.revision)
+        }
+    }
+
+    @discardableResult
+    public func selectAccount(_ unit: ScopedReference<AccountUnit>?, in book: LedgerBook) async -> Bool {
+        await save { try $0.selecting(unit, in: book) }
+    }
+
+    private func save(_ proposal: (NativeEntryDefaults) throws -> NativeEntryDefaults) async -> Bool {
         guard !busy, let value else { return false }
         busy = true
         defer { busy = false }
         do {
-            let proposal = try NativeEntryDefaults(
-                mode: mode, defaultUnits: value.defaultUnits, revision: value.revision
-            ).selecting(unit, in: book)
-            self.value = try await store.save(proposal, expectedRevision: value.revision)
+            self.value = try await store.save(proposal(value), expectedRevision: value.revision)
             failed = false
             return true
         } catch {

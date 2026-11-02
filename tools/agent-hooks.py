@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Veyrandi agent hooks for Claude Code and Codex. They report context and check results; they never deny a tool call.
+"""Veyrandi agent hooks for Claude Code and Codex. Track edits and report context, migration reminders, and stop findings.
 
 Usage: agent-hooks.py session-start|post-edit|stop   (hook JSON on stdin)
 The checkout root is CLAUDE_PROJECT_DIR (Claude Code), else the Git top level of the hook directory (Codex).
 A Claude Code edit names one file; a Codex apply_patch edit names its files in the patch text.
 The script uses only the standard library and runs on Python 3.9, the macOS system version,
-because Claude Code can start a hook without the mise environment. A missing tool skips its check.
+because Claude Code can start a hook without the mise environment. Edit hooks do not run validators.
 """
 import fcntl
 import hashlib
@@ -24,8 +24,6 @@ from typing import Optional
 EVENTS = ("session-start", "post-edit", "stop")
 LINT_ROOTS = ("App/", "Sources/", "Tests/", "UITests/", "E2ETests/", "SnapshotTests/")
 TEST_ROOTS = ("Tests/", "UITests/", "E2ETests/", "SnapshotTests/")
-PROPERTY_LISTS = (".plist", ".xcprivacy", ".entitlements")
-SKILL_PATHS = (".agents/skills/", ".claude/skills/", ".claude/commands/opsx/")
 MIGRATION_API = re.compile(
     r"\b(SchemaMigrationPlan|VersionedSchema|MigrationStage|NSMigrationManager|NSMappingModel|"
     r"NSEntityMigrationPolicy|shouldMigrateStoreAutomatically|shouldInferMappingModelAutomatically)\b"
@@ -39,7 +37,6 @@ OWNER_PATTERN = (re.compile(r"\b(TODO|FIXME)\b(?!\()"), "TODO or FIXME without a
 STATE_DAYS = 7
 OUTPUT_LIMIT = 3000
 LINE_LIMIT = 200
-CHECK_BUDGET = 240  # Seconds for the per-file checks; the registered hook timeout is 360.
 
 
 def session_directory(data):
@@ -112,15 +109,9 @@ def locked_state(path):
 def session_start(root, data):
     lines = []
     changes = root / "openspec" / "changes"
-    active = []
-    if changes.is_dir():
-        for folder in sorted(p for p in changes.iterdir() if p.is_dir() and p.name != "archive"):
-            tasks = folder / "tasks.md"
-            text = tasks.read_text(errors="replace") if tasks.is_file() else ""
-            done = len(re.findall(r"^\s*- \[[xX]\]", text, re.MULTILINE))
-            total = done + len(re.findall(r"^\s*- \[ \]", text, re.MULTILINE))
-            active.append(f"{folder.name} ({done}/{total} tasks)")
-    lines.append("Active OpenSpec changes: " + (", ".join(active) if active else "none") + ".")
+    active = sum(1 for folder in changes.iterdir() if folder.is_dir() and folder.name != "archive") \
+        if changes.is_dir() else 0
+    lines.append(f"Active OpenSpec changes: {active}. Run ./tools/openspec.sh list --json for task progress.")
     if os.environ.get("VEYRANDI_SIMULATOR_ID"):
         lines.append("VEYRANDI_SIMULATOR_ID is set; ./tools/test-ios.sh uses that dedicated Simulator.")
     else:
@@ -140,30 +131,6 @@ def session_start(root, data):
         except OSError:
             pass
     context("SessionStart", "\n".join(lines))
-
-
-def swift_checks(root, relative, added, removed, problems, notes):
-    if relative != "Package.swift" and not relative.startswith(LINT_ROOTS):
-        return
-    if shutil.which("xcrun"):
-        before = (root / relative).read_bytes()
-        run(["xcrun", "swift-format", "format", "-i", relative], root)
-        if (root / relative).read_bytes() != before:
-            notes.append(f"swift-format reformatted {relative}. Read it again before the next exact edit or patch.")
-        status, output = run(["xcrun", "swift-format", "lint", "--strict", relative], root)
-        if status or output:
-            problems.append(f"swift-format lint --strict {relative}:\n{output}")
-    if shutil.which("swiftlint"):
-        status, output = run(["swiftlint", "lint", "--strict", "--quiet", "--no-cache", "--force-exclude", relative], root)
-        if status or output:
-            problems.append(f"swiftlint lint --strict {relative}:\n{output}")
-    found = sorted(set(MIGRATION_API.findall(added)) - set(MIGRATION_API.findall(removed)))
-    if found:
-        notes.append(
-            f"{relative} adds {', '.join(found)}. The pre-release data policy in AGENTS.md prohibits migrations "
-            "and compatibility paths until the first App Store publication. Change the schema directly unless "
-            "the user asked for this."
-        )
 
 
 def patch_edits(patch):
@@ -216,55 +183,19 @@ def post_edit(root, data):
         for relative, _, _ in edits:
             if relative not in state["paths"]:
                 state["paths"].append(relative)
-    problems, notes = [], []
-    deadline = time.time() + CHECK_BUDGET
-    skipped = []
+    notes = []
     for relative, added, removed in edits:
-        if time.time() > deadline:
-            skipped.append(relative)
+        if not relative.endswith(".swift") or (relative != "Package.swift" and not relative.startswith(LINT_ROOTS)):
             continue
-        check_file(root, relative, added, removed, problems, notes)
-    if skipped:
-        notes.append(f"The edit check stopped after {CHECK_BUDGET} seconds. Not checked: {', '.join(skipped)}.")
-    # A patch can touch many files of one change or one skill; validate each once.
-    paths = [relative for relative, _, _ in edits]
-    changes = sorted({m.group(1) for m in (re.match(r"openspec/changes/([^/]+)/", p) for p in paths)
-                      if m and m.group(1) != "archive"})
-    for name in changes if (root / "tools/openspec.sh").is_file() else ():
-        status, output = run(["./tools/openspec.sh", "validate", name, "--strict", "--no-interactive"], root)
-        if status:
-            notes.append(f"./tools/openspec.sh validate {name} --strict --no-interactive failed. "
-                         f"Fix it before you implement behavior:\n{output}")
-    if any(p.startswith(SKILL_PATHS) or p == "skills-lock.json" for p in paths) and \
-            (root / "tools/verify-skills.py").is_file():
-        status, output = run(["python3", "tools/verify-skills.py"], root)
-        if status:
-            notes.append("tools/verify-skills.py failed. Update skills-lock.json hashes and provenance "
-                         f"(docs/agent-workflow.md, Skill maintenance):\n{output}")
-    if problems:
-        emit({"decision": "block", "reason": "\n\n".join(problems + notes)})
-    elif notes:
+        found = sorted(set(MIGRATION_API.findall(added)) - set(MIGRATION_API.findall(removed)))
+        if found:
+            notes.append(
+                f"{relative} adds {', '.join(found)}. The pre-release data policy in AGENTS.md prohibits migrations "
+                "and compatibility paths until the first App Store publication. Change the schema directly unless "
+                "the user asked for this."
+            )
+    if notes:
         context("PostToolUse", "\n\n".join(notes))
-
-
-def check_file(root, relative, added, removed, problems, notes):
-    if relative.endswith(".swift"):
-        swift_checks(root, relative, added, removed, problems, notes)
-    elif relative == "project.yml" and shutil.which("xcodegen"):
-        status, output = run(["python3", "tools/verify-project.py", "--write"], root, timeout=300)
-        if status:
-            problems.append(f"python3 tools/verify-project.py --write failed:\n{output}")
-        elif status == 0:
-            notes.append("Regenerated Veyrandi.xcodeproj from project.yml with tools/verify-project.py --write.")
-    elif relative.startswith(".github/workflows/") and relative.endswith((".yml", ".yaml")):
-        for command in (["actionlint", relative], ["zizmor", "--offline", "--no-progress", relative]):
-            status, output = run(command, root)
-            if status:
-                problems.append(f"{' '.join(command)}:\n{output}")
-    elif relative.endswith(PROPERTY_LISTS):
-        status, output = run(["plutil", "-lint", relative], root)
-        if status:
-            problems.append(f"plutil -lint {relative}:\n{output}")
 
 
 def tracked(root, relative):
@@ -300,18 +231,22 @@ def stop(root, data):
     with locked_state(state_path(root, data.get("session_id"))) as state:
         paths = [p for p in state["paths"] if (root / p).is_file()]
         findings = []
+        tracked_paths = []
         for relative in paths:
             is_tracked = tracked(root, relative)
-            for line in added_lines(root, relative, is_tracked):
-                for pattern, label in patterns_for(relative):
-                    if pattern.search(line):
-                        findings.append(shorten(f"{relative}: {label}: {line.strip()}", LINE_LIMIT))
-            if not is_tracked:
+            patterns = patterns_for(relative)
+            if patterns:
+                for line in added_lines(root, relative, is_tracked):
+                    for pattern, label in patterns:
+                        if pattern.search(line):
+                            findings.append(shorten(f"{relative}: {label}: {line.strip()}", LINE_LIMIT))
+            if is_tracked:
+                tracked_paths.append(relative)
+            else:
                 # `git diff --check` skips untracked files; compare a new file with an empty one.
                 code, output = run(["git", "diff", "--no-index", "--check", "--", os.devnull, relative], root)
                 if code and output:
                     findings.append(f"git diff --check {relative}:\n{output}")
-        tracked_paths = [p for p in paths if tracked(root, p)]
         if tracked_paths:
             code, output = run(["git", "diff", "HEAD", "--check", "--", *tracked_paths], root)
             if code and output:

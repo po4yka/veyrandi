@@ -56,13 +56,13 @@ public enum PlanActualEngine {
         try requireBounded(input.records)
         let relatedContext = try PlanningEngineCapture.merge(context, input.estimate.context)
         let context = try relatedContext.capturing(
-            PlanningEngineCapture.ledger(input.ledger)
-                + input.records.costs.map { PlanningEngineCapture.record($0.id, $0.metadata) }
-                + input.records.links.map { PlanningEngineCapture.record($0.id, $0.metadata) }
-                + input.records.exposures.map { PlanningEngineCapture.record($0.id, $0.metadata) }
-                + input.records.depositSettlements.map { PlanningEngineCapture.record($0.id, $0.metadata) }
+            FinancialLedgerCapture.records(input.ledger)
+                + input.records.costs.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
+                + input.records.links.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
+                + input.records.exposures.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
+                + input.records.depositSettlements.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
                 + input.records.commitments.map {
-                    PlanningEngineCapture.record($0.obligation.id, $0.obligation.metadata)
+                    FinancialInputCapture.record($0.obligation.id, metadata: $0.obligation.metadata)
                 })
         var state = PlanActualState(context: context)
         let actuals = try actualComponents(input.ledger, cutoff: nil)

@@ -10,8 +10,10 @@ final class NativeRecordMetadataTests: XCTestCase {
         let name = app.textFields["native.setup.account"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         name.tap(); name.typeText("Metadata source")
-        app.textFields["native.setup.opening"].tap(); app.textFields["native.setup.opening"].typeText("500")
-        let ready = await waitForNativeAction(app.buttons["native.setup.save"], in: app)
+        app.textFields["native.setup.opening"].tap()
+        guard waitForNativeKeyboard(in: app) else { return }
+        app.textFields["native.setup.opening"].typeText("500")
+        let ready = await waitForNativeAction(app.buttons["native.setup.save"], in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready); guard ready else { return }
         app.buttons["native.setup.save"].tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
@@ -19,6 +21,10 @@ final class NativeRecordMetadataTests: XCTestCase {
         app.shellElement("native.entry.account").tap(); app.buttons["Metadata source · EUR"].tap()
         let amount = app.textFields["native.entry.amount"]
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout)); amount.tap(); amount.typeText("12.50")
+        let inputDone = app.buttons["native.entry.inputDone"]
+        XCTAssertTrue(inputDone.waitForExistence(timeout: shellTimeout))
+        inputDone.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
         let entryReady = await waitForNativeAction(app.buttons["native.entry.save"], in: app)
         XCTAssertTrue(entryReady); guard entryReady else { return }
         app.buttons["native.entry.save"].tap()
@@ -36,8 +42,14 @@ final class NativeRecordMetadataTests: XCTestCase {
         XCTAssertTrue(payee.waitForExistence(timeout: shellTimeout)); payee.tap(); payee.typeText("Reviewed shop")
         let note = app.textFields["native.recordMetadata.note"]
         note.tap(); note.typeText("Reviewed context")
-        app.buttons["native.recordMetadata.inputDone"].tap()
-        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
+        guard await completeSyntheticNativeInput(in: app, identifier: "native.recordMetadata.inputDone") else {
+            return
+        }
+        XCTAssertEqual(note.value as? String, "Reviewed context")
+        XCTAssertEqual(payee.value as? String, "Reviewed shop")
+        XCTAssertTrue(note.exists); XCTAssertTrue(app.buttons["native.recordMetadata.review"].exists)
+        XCTAssertFalse(app.shellElement("native.recordMetadata.reviewed").exists)
+        XCTAssertFalse(app.shellElement("native.recordMetadata.saved").exists)
         let beforeToggle = XCTAttachment(screenshot: app.screenshot())
         beforeToggle.name = "Record context native switch before interaction EN"
         beforeToggle.lifetime = .keepAlways; add(beforeToggle)

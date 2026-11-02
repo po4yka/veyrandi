@@ -8,6 +8,8 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.verticalSizeClass) private var verticalSizeClass
+        @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.nativePalette) private var palette
         private let locale: Locale
         @State var input: NativeInvestmentInput
@@ -42,15 +44,7 @@
                                     Text.shell("Cancel")
                                 }.disabled(busy || unknown)
                             }
-                            ToolbarItemGroup(placement: .keyboard) {
-                                Spacer()
-                                Button {
-                                    focused = nil
-                                } label: {
-                                    Text.shell("Done")
-                                }
-                                .accessibilityIdentifier("native.investment.inputDone")
-                            }
+                            if usesToolbarDone { inputActions.toolbarContent }
                         }
                     }
             }
@@ -72,54 +66,63 @@
             }
         }
         private var editor: some View {
-            Form {
-                identitySection
-                Section {
-                    Picker(selection: currency) {
-                        Text.shell("Choose currency").tag(Optional<String>.none)
-                        NativeCurrencyOptions(identifier: "native.investment.currency")
-                    } label: {
-                        Text.shell("Cost currency")
-                    }
-                    .accessibilityIdentifier("native.investment.currency")
-                    field("Position quantity", text: $quantityText, field: .quantity, id: "native.investment.quantity")
-                    field(
-                        "Ownership percent", text: $ownershipText, field: .ownership, id: "native.investment.ownership")
-                    Toggle(isOn: $knownCost) { Text.shell("Cost basis is known") }.accessibilityIdentifier(
-                        "native.investment.knownCost")
-                    if knownCost {
-                        field("Full position cost basis", text: $costText, field: .cost, id: "native.investment.cost")
-                    }
-                    DatePicker(selection: anchored, displayedComponents: .date) { Text.shell("Position date") }
-                        .accessibilityIdentifier("native.investment.date")
-                    Text.shell("Saving a holding does not change account cash.").font(.footnote)
+            ScrollViewReader { proxy in
+                Form {
+                    identitySection
+                    openingSection
+                    failureState
                 }
-                .disabled(busy || pending != nil)
-                failureState
-            }
-            .disabled(busy)
-            .accessibilityIdentifier("native.investment.form")
-            .safeAreaInset(edge: .bottom) {
-                Button {
-                    Task { await save() }
-                } label: {
-                    Text.shell(unknown ? "Check save status" : "Save holding")
-                        .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
+                .disabled(busy)
+                .accessibilityIdentifier("native.investment.form")
+                .safeAreaInset(edge: .bottom) {
+                    if !usesToolbarSave { inputActions }
                 }
-                .buttonStyle(.borderedProminent).controlSize(.large).frame(maxWidth: .infinity).padding()
-                .disabled(busy || ledger.isSaving || ledger.isLoading || (pending == nil && opening == nil))
-                .accessibilityIdentifier("native.investment.save")
+                .onScrollGeometryChange(for: CGSize.self) { geometry in
+                    geometry.visibleRect.size
+                } action: { _, _ in
+                    if let focused { proxy.scrollTo(focused, anchor: .center) }
+                }
             }
         }
+
+        private var openingSection: some View {
+            Section {
+                Picker(selection: currency) {
+                    Text.shell("Choose currency").tag(Optional<String>.none)
+                    NativeCurrencyOptions(identifier: "native.investment.currency")
+                } label: {
+                    Text.shell("Cost currency")
+                }
+                .accessibilityIdentifier("native.investment.currency")
+                field(
+                    "Position quantity", text: $quantityText, field: .quantity, id: "native.investment.quantity"
+                )
+                field(
+                    "Ownership percent", text: $ownershipText, field: .ownership,
+                    id: "native.investment.ownership")
+                Toggle(isOn: $knownCost) { Text.shell("Cost basis is known") }.accessibilityIdentifier(
+                    "native.investment.knownCost")
+                if knownCost {
+                    field(
+                        "Full position cost basis", text: $costText, field: .cost, id: "native.investment.cost")
+                }
+                DatePicker(selection: anchored, displayedComponents: .date) { Text.shell("Position date") }
+                    .accessibilityIdentifier("native.investment.date")
+                Text.shell("Saving a holding does not change account cash.").font(.footnote)
+            }
+            .disabled(busy || pending != nil)
+        }
+
         private var identitySection: some View {
             Section {
                 TextField(text: $input.name) { Text.shell("Name") }.focused($focused, equals: .name)
-                    .accessibilityIdentifier("native.investment.name")
+                    .accessibilityIdentifier("native.investment.name").id(Field.name)
                 TextField(text: $input.symbol) { Text.shell("Symbol (optional)") }.focused(
-                    $focused, equals: .symbol)
+                    $focused, equals: .symbol
+                ).id(Field.symbol)
                 TextField(text: $input.unitName) { Text.shell("Quantity unit") }.focused(
                     $focused, equals: .unitName
-                ).accessibilityIdentifier("native.investment.unitName")
+                ).accessibilityIdentifier("native.investment.unitName").id(Field.unitName)
                 Picker(selection: $input.kind) {
                     Text.shell("Shares").tag(AssetKind.share)
                     Text.shell("Fund").tag(AssetKind.fund)
@@ -189,15 +192,54 @@
                 set: {
                     text.wrappedValue = $0; typed = field
                 })
-            return VStack(alignment: .leading, spacing: 8) {
+            return NativeInvestmentFieldLayout {
                 Text.shell(title).fixedSize(horizontal: false, vertical: true)
                 TextField(text: binding) { Text.shell(hidden ? "Amounts are hidden" : "Value") }
-                    .keyboardType(.decimalPad).focused($focused, equals: field).accessibilityIdentifier(id)
+                    .keyboardType(.numbersAndPunctuation).autocorrectionDisabled().focused($focused, equals: field)
+                    .accessibilityIdentifier(id)
                     .accessibilityLabel(Text.shell(title))
-            }
+            }.id(field)
         }
     }
     extension NativeInvestmentForm {
+        private var usesToolbarDone: Bool {
+            focused != nil && (verticalSizeClass == .compact || textSize.isAccessibilitySize)
+        }
+
+        private var usesToolbarSave: Bool {
+            focused != nil && verticalSizeClass == .compact
+        }
+
+        private var inputActions: NativeInvestmentInputActions<some View, some View> {
+            NativeInvestmentInputActions(
+                showsFooterDone: focused != nil && !usesToolbarDone, saveInToolbar: usesToolbarSave,
+                doneIdentifier: "native.investment.inputDone", done: { focused = nil },
+                regularSave: regularSave, compactSave: compactSave)
+        }
+
+        private var regularSave: some View {
+            Button {
+                Task { await save() }
+            } label: {
+                Text.shell(unknown ? "Check save status" : "Save holding")
+                    .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
+            }
+            .buttonStyle(.borderedProminent).controlSize(.large).frame(maxWidth: .infinity)
+            .disabled(busy || ledger.isSaving || ledger.isLoading || (pending == nil && opening == nil))
+            .accessibilityIdentifier("native.investment.save")
+        }
+
+        private var compactSave: some View {
+            Button {
+                Task { await save() }
+            } label: {
+                Text.shell(unknown ? "Check save status" : "Save holding")
+            }
+            .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+            .disabled(busy || ledger.isSaving || ledger.isLoading || (pending == nil && opening == nil))
+            .accessibilityIdentifier("native.investment.save")
+        }
+
         private var completion: some View {
             Form {
                 Text.shell("Holding saved").accessibilityIdentifier("native.investment.saved")
@@ -291,6 +333,65 @@
                 input.kind = old.kind; input.quantityPrecision = old.quantityPrecision; input.currency = old.currency
                 input.account = old.account; input.date = old.date
             }
+        }
+    }
+
+    /// Shares native completion layout while each form retains its own Save view and command.
+    struct NativeInvestmentInputActions<Save: View, CompactSave: View>: View {
+        @Environment(\.dynamicTypeSize) private var textSize
+        let showsFooterDone: Bool
+        let saveInToolbar: Bool
+        let doneIdentifier: String
+        let done: () -> Void
+        let regularSave: Save
+        let compactSave: CompactSave
+
+        var body: some View {
+            let layout =
+                textSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .trailing, spacing: 8))
+                : AnyLayout(HStackLayout(spacing: 8))
+            layout {
+                if showsFooterDone {
+                    Button(action: done) { Text.shell("Done") }
+                        .buttonStyle(.actionCapsule)
+                        .accessibilityIdentifier(doneIdentifier)
+                }
+                regularSave
+            }
+            .padding().background(.background)
+        }
+
+        @ToolbarContentBuilder var toolbarContent: some ToolbarContent {
+            ToolbarItem(placement: saveInToolbar ? .topBarLeading : .confirmationAction) {
+                Button(action: done) {
+                    Text.shell("Done").fixedSize(horizontal: true, vertical: false)
+                        .padding(.horizontal, 8)
+                        .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .fixedSize(horizontal: true, vertical: false)
+                .accessibilityIdentifier(doneIdentifier)
+            }
+            if saveInToolbar {
+                ToolbarItem(placement: .confirmationAction) { compactSave }
+            }
+        }
+    }
+
+    /// AnyLayout keeps the same native field responder when the row changes direction.
+    struct NativeInvestmentFieldLayout<Content: View>: View {
+        @Environment(\.verticalSizeClass) private var verticalSizeClass
+        let content: Content
+
+        init(@ViewBuilder content: () -> Content) { self.content = content() }
+
+        var body: some View {
+            let layout =
+                verticalSizeClass == .compact
+                ? AnyLayout(HStackLayout(alignment: .lastTextBaseline, spacing: 8))
+                : AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+            layout { content }
         }
     }
 #endif

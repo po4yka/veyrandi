@@ -8,7 +8,7 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
         @Environment(\.dismiss) private var dismiss
-        @Environment(\.nativePalette) private var palette
+        @Environment(\.verticalSizeClass) private var verticalSizeClass
         @Environment(\.amountsHidden) private var hidden
         @State private var input: NativeGoalInput
         @State private var amountText: String
@@ -66,15 +66,7 @@
                             }
                             .disabled(busy || failure == .unknownOutcome)
                         }
-                        ToolbarItemGroup(placement: .keyboard) {
-                            Spacer()
-                            Button {
-                                focused = nil
-                            } label: {
-                                Text.shell("Done")
-                            }
-                            .accessibilityIdentifier("native.goal.inputDone")
-                        }
+                        if usesCompactInputActions { inputActions.toolbarContent }
                     }
                 }
             }
@@ -126,13 +118,7 @@
                     Text(verbatim: shell.space.name)
                     TextField(text: nameText) { Text.shell("Name") }
                         .focused($focused, equals: "native.goal.name").accessibilityIdentifier("native.goal.name")
-                    Picker(selection: currency) {
-                        Text.shell("Choose currency").tag(Optional<String>.none)
-                        NativeCurrencyOptions(identifier: "native.goal.currency")
-                    } label: {
-                        Text.shell("Currency")
-                    }
-                    .disabled(input.original != nil).accessibilityIdentifier("native.goal.currency")
+                    currencyPicker
                     LabeledContent {
                         Text(verbatim: inputLocale.decimalSeparator ?? ".")
                     } label: {
@@ -153,17 +139,17 @@
             }
             .accessibilityIdentifier("native.goal.form")
             .safeAreaInset(edge: .bottom) {
-                Button {
-                    save()
-                } label: {
-                    Text.shell(prepared == nil ? "Save" : "Retry original save")
-                        .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .buttonStyle(.borderedProminent)
-                .disabled(busy || ledger.isSaving || ledger.isLoading || (prepared == nil && amount == nil))
-                .accessibilityIdentifier("native.goal.save").padding().background(.background)
+                if !usesCompactInputActions { inputActions }
             }
+        }
+
+        private var usesCompactInputActions: Bool { verticalSizeClass == .compact && focused != nil }
+
+        private var inputActions: NativeGoalInputActions {
+            NativeGoalInputActions(
+                focused: focused != nil, retrying: prepared != nil,
+                saveUnavailable: busy || ledger.isSaving || ledger.isLoading || (prepared == nil && amount == nil),
+                identifier: "native.goal", done: { focused = nil }, save: save)
         }
 
         private var amountField: some View {
@@ -176,7 +162,7 @@
                             typedAmount = true; amountText = value
                         })
                 ) { Text.shell("Target amount") }
-                .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                .keyboardType(.numbersAndPunctuation).autocorrectionDisabled().multilineTextAlignment(.trailing)
                 .focused($focused, equals: "native.goal.amount").accessibilityIdentifier("native.goal.amount")
             } label: {
                 Text.shell("Target amount")
@@ -276,5 +262,38 @@
     struct GoalEditorRoute: Identifiable {
         let input: NativeGoalInput
         var id: UUID { input.operationID }
+    }
+    private extension NativeGoalForm {
+        var currencyPicker: some View {
+            Menu {
+                Picker(selection: currency) {
+                    Text.shell("Choose currency").tag(Optional<String>.none)
+                    NativeCurrencyOptions(identifier: "native.goal.currency")
+                } label: {
+                    Text.shell("Currency")
+                }
+            } label: {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text.shell("Currency").foregroundStyle(Color.primary)
+                    HStack(alignment: .firstTextBaseline) {
+                        selectedCurrency.fixedSize(horizontal: false, vertical: true)
+                        Image(systemName: "chevron.up.chevron.down").imageScale(.small).accessibilityHidden(true)
+                    }
+                    .foregroundStyle(Color.accentColor)
+                }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .disabled(input.original != nil).accessibilityIdentifier("native.goal.currency")
+        }
+
+        @ViewBuilder var selectedCurrency: some View {
+            if let currency = input.currency {
+                Text(verbatim: currency.code)
+            } else {
+                Text.shell("Choose currency")
+            }
+        }
     }
 #endif

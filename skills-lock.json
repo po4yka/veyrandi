@@ -1,11 +1,11 @@
 {
   "commands_sha256": {
-    ".claude/commands/opsx/apply.md": "9f3b1fa82c58ef3d975508816539fc35d8bf062a16503a8c152e03e69dfca767",
+    ".claude/commands/opsx/apply.md": "65906959e202dc05865aab7286366fb80e07abd40fbbf33ca6e24d2bdb2d716b",
     ".claude/commands/opsx/archive.md": "58fbb18942fae92e0b3f636691ab2175798e1b65859e5622101028d7fc509fa4",
-    ".claude/commands/opsx/explore.md": "1803d4b30f177b611bfc73c69ebf7cb56796b9129e753db294d8929efe762343",
-    ".claude/commands/opsx/propose.md": "71909c46de93df3ac9f38c29bd6285c7f29c9f05c5ea4ab5903e0ff84c7ae216",
+    ".claude/commands/opsx/explore.md": "b91db32062752eb75836a586879977531592c03678ae11a14c46ed2acdd09968",
+    ".claude/commands/opsx/propose.md": "a1736b6119acef8222e8ee5d6960cb9046aa47545cc78c6aa7af85e56dc6c275",
     ".claude/commands/opsx/sync.md": "541317de470da97beb252afba5feee82ea2c513d8a7838fbd16d8c3ad2057091",
-    ".claude/commands/opsx/update.md": "a5c675933e03763d5278bb5d71c4e5dd5460edb46f42e329089eace78ab69c87"
+    ".claude/commands/opsx/update.md": "31d51f8707dd2145c231f6f4d27bf158ac0188a95e1e3311e28edb8f994d86a9"
   },
   "metadata_sha256": {
     ".agents/skills/.openspec-target": "243b0dc9b847e66c440dca985e10fe0ce9e29c379b018ddd5747ba8948f84cc8"
@@ -121,7 +121,7 @@
     },
     "ios-build-test": {
       "files_sha256": {
-        "SKILL.md": "77cae23cb352e651ffa8985d34df45ae99e80935e40c707e538da7e816a01ac6",
+        "SKILL.md": "6803c293cbbced7bd31097d9d8a15d563e13c6f0a31512e22c5428413c7a7f06",
         "references/native-ui-quality.md": "47b4e9c112fbf11713f3f70f7a960a163b35486ffc1e2027d311cfdd4007eda4",
         "references/swift-boundaries.md": "d566c8a7cbed1f86252a64975ab3f14e5c6d7ca7574e1072a95c7b53e9b69b84"
       },
@@ -130,17 +130,17 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "742968bcfc020db5ab43b4d979c1bace1add4c278d2dead91e88f0e108e89e98"
+      "tree_sha256": "be99ec7295a7917a2248197326cfa179b71ca0d339c3cbb9bd2bba4072ad73f2"
     },
     "ios-html-mockup": {
       "files_sha256": {
         "LICENSE": "04f7cebeefa702c91d9b372e11c860fe1beda1ceb1b47987ce4329894c4bee80",
-        "SKILL.md": "b8d2766fc9b4832b5e39708acd3b391cd2edf722305a03ad125562ffec226a2a",
+        "SKILL.md": "e1ce3513794d6529ee7576319dac13c45910d8002b2dcef112d3d768bdd9da8c",
         "agents/openai.yaml": "1621ec276cc227931b17d359e5f6e1a38f44442080f222fbad3be24a514ca664",
-        "references/critique.md": "2a009980c92cc22601e46b3b7cc003482664299705354fc10ed5b27b1406d3f0",
+        "references/critique.md": "4f1fdf1192f0d4133fde5b008351b5d6924355fbb835bdad047cf46826d1025d",
         "references/design-research.md": "b07722aa8ec98c05e6bd09ee35e916962bc311c822c2c688801fd690a2e6e556",
         "references/native-component-map.md": "ee536787323e9c7db93de702a472aced531012a1130ace9ae47afa598a7398c1",
-        "references/native-handoff.md": "4630515d7df55011e9d782b062f096a544ffd37066e2d59c00333a773376b2df",
+        "references/native-handoff.md": "e641e86abaec0814cc580071f2048a2d4e8df806a7d8997b98bfe5d424c5f39f",
         "references/render-check.md": "68e47aa3e921beead49ea61e89a4f53f483163acd7f1ce10c13014c561b5887a",
         "references/selling-screens.md": "58042e68ae6f7ed66bf116f9d7b4f60117b9e603e5110c810a49a33ded79f00d",
         "references/sf-symbols-export.md": "dd968ddd97fd0a5e3be837effd758d702ecdb387a8d324c00312883e83ed3bf5",
@@ -157,21 +157,21 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "da8a33a28ce8d4cd65885b75d8f0b8f7d426a0bcc83ff158c14b2db82755c054"
+      "tree_sha256": "86e01bcf99932f232c9b6f6b53f6081f54cbb1ae22c310188c178d92f4354040"
     },
     "ios-mockup-implementation": {
       "files_sha256": {
         "LICENSE": "04f7cebeefa702c91d9b372e11c860fe1beda1ceb1b47987ce4329894c4bee80",
-        "SKILL.md": "6f2b4c1fa09c3780356cc96f85065711c756153fe49563f50d6ef51815f1d622",
+        "SKILL.md": "3f2a49f616fa7d29b7672433b2909fe42c385d70a19a32e797a5ba1cbbcd057a",
         "agents/openai.yaml": "dfd354c925972f434d7ffdbd0b249c2588a7b108573eb18398fb05be520ea4e6",
-        "references/component-crosswalk.md": "2ec6bf371d6b268e4adf0725a75e2fb7520faa2fcdaefdb14f7c409776e57ba4"
+        "references/component-crosswalk.md": "1b84d40bcc1f959b78a53244577a942d8df0f7860b73c1f18b0dcb37dd55583c"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
       "source": {
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "02d26e0299c663420c5a4efd83fc5a6f16d0b5ea42eae6fa7fc5f4e67d6c64ac"
+      "tree_sha256": "a3b4e8dfc3b1ea84967393d982710303dddf20efaf0ce48a9c6c663fb025e60e"
     },
     "ios-motion-design": {
       "files_sha256": {
@@ -199,14 +199,14 @@
     },
     "ios-privacy": {
       "files_sha256": {
-        "SKILL.md": "2add52b951076f470b5e057cb9c9f94b6974f62a3f0cd2a006e50707a24be3af"
+        "SKILL.md": "ade526a716c9dc32c701291822ef52da47a1765351b78db45396522fb0a3c721"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
       "source": {
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "4860837f04eca657a7c9e1ce968077f736798eb94061f85aaca5082181512b88"
+      "tree_sha256": "776efea22fe7f219229b1cd0c941a5e3d10e42c050f89e649de3864a7f81fc8f"
     },
     "ios-ui-prototype": {
       "files_sha256": {
@@ -238,7 +238,7 @@
     "openspec-apply-change": {
       "files_sha256": {
         "LICENSE": "c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64",
-        "SKILL.md": "758e70c5395c6b7c99bfb6f413b87c0c90b608f0145f51b4c9105876659396f6"
+        "SKILL.md": "eb22b91747ddd5d474d60f6fec0b53591da5897b330ea6598496119547126fcf"
       },
       "license": "MIT",
       "source": {
@@ -250,7 +250,7 @@
         "type": "generated",
         "version": "1.14.0"
       },
-      "tree_sha256": "0e6c72865400c37a176b758577001fac2914930af681d1bc13292085ea621417"
+      "tree_sha256": "e2b8e201ad56f07b8f28da76ccbfaaf338e342801a53f5f753b7a2745eef70a0"
     },
     "openspec-archive-change": {
       "files_sha256": {
@@ -272,7 +272,7 @@
     "openspec-explore": {
       "files_sha256": {
         "LICENSE": "c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64",
-        "SKILL.md": "a9be85fb41a1cac03fdb2928928a555ebc02f44a0849d9938cf20379f6cff8e9"
+        "SKILL.md": "2e109ed6b48b025c3a40cc1a9ea3740bfd85f76f6aa7d48c30b83d2a5044e0fa"
       },
       "license": "MIT",
       "source": {
@@ -284,12 +284,12 @@
         "type": "generated",
         "version": "1.14.0"
       },
-      "tree_sha256": "b444eb127af1ac87008df1949f1a8c8cf62d134454e1330da8ccf59db481e7e9"
+      "tree_sha256": "b51b03a04e55857cddbc0b7b93660a405697dff6dd94cd20686a5028743fa1cf"
     },
     "openspec-propose": {
       "files_sha256": {
         "LICENSE": "c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64",
-        "SKILL.md": "c97384a76d2e3bd63654b771200b841efb2fc2a9cd43fe0fd74bed102d7a11ce"
+        "SKILL.md": "5896cd87ca9d611e775b40f43a28bc1b36f0592e2f78932a877e845b746aaf10"
       },
       "license": "MIT",
       "source": {
@@ -301,7 +301,7 @@
         "type": "generated",
         "version": "1.14.0"
       },
-      "tree_sha256": "ae4ec68b722ed2bbbcc1246c26b31abc7827fdd0ba920eae2c084ba2cb6fcf32"
+      "tree_sha256": "dbe2c63599b593f82a91e494a215d2a7dfe4dbe97b6425d5a94a9f69377b68bc"
     },
     "openspec-sync-specs": {
       "files_sha256": {
@@ -323,7 +323,7 @@
     "openspec-update-change": {
       "files_sha256": {
         "LICENSE": "c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64",
-        "SKILL.md": "5cb512bc1bbe3c82663044132b7ed91dadc8b6da72815e4d3525dc79ddb181f1"
+        "SKILL.md": "6413fe10ad0a067a99f7a84a1d2ec347546cafad20dc88c4dcbb4a14eac96122"
       },
       "license": "MIT",
       "source": {
@@ -335,7 +335,7 @@
         "type": "generated",
         "version": "1.14.0"
       },
-      "tree_sha256": "a1704256bcc1fe372a7763cecafac8f0faa9d868c4f08f5d85e1feb11b99b3c6"
+      "tree_sha256": "a0fef673068407e5a796ccf8ac91d8bb9c95550c7d0300311a18df5e2282b2af"
     },
     "swift-concurrency": {
       "files_sha256": {
@@ -520,7 +520,7 @@
         "references/navigation.md": "24b95bbaa01970ff0a6625a7a201d81191ab1746dbe317bd7583d1f3f7ce53a3",
         "references/performance-plus.md": "b7c77ac07548f9f8b6440daab607b0fa22796fc498ca644e3fa9890ee7912068",
         "references/performance.md": "82ee00cc74109dd7e6296dc872d410742a8584ad6d0bc4ae902fad0220392e38",
-        "references/resizability.md": "75fe196db46ed492246b93908ab4cee799d32e67c9ae1ebbdb8a7178094efc2f",
+        "references/resizability.md": "e4172b2bf35f3fe6e0b74d4cfc825f7e837cf26201f031f46018644d8723cf4e",
         "references/swift.md": "c21c2f906d902444ad41179cf4481fb1484679f8b2c61c87122e35648aee8cd9",
         "references/views.md": "c5e5f513081877378fec699a3ff99220856640c8679fff55a702adb20cfcce01"
       },
@@ -531,7 +531,7 @@
         "revision": "f9800713b24580bc444931949aad4519128605e8",
         "type": "github"
       },
-      "tree_sha256": "3ed698b59f02a4234f9f8d6bc6e752a6cffa070f4416e42b044df6d4f3e6174c"
+      "tree_sha256": "b7e59fa9f72c649bab432b55f7af77b71974ae4bd25dcf193310f9100f427b15"
     },
     "ux-writing": {
       "files_sha256": {
@@ -627,7 +627,7 @@
     "fitness-functions": {
       "files_sha256": {
         "LICENSE": "7c90586a6b5c334e403c5fd11397926d85b1f063d68f6d1199b005cd61b148b3",
-        "SKILL.md": "eea73bfebb7f824f4b8264be8f8f629e62828477748ca097f11bd9cc637e267c",
+        "SKILL.md": "142fa6d104a09a265b75182c00720e64ae2eada7fd7e0bd8ebb92a17d15aff2f",
         "templates/ContractPinTests.swift": "de22a8ada63d5eb8fcd0b9587d761198a6fdcb79919b9f89ef403057a0ed26fb",
         "templates/ImportBoundaryTests.swift": "37c52872c53e055719858acd801da5d891d7eebb89bbda2b5d9d03fcd9de40e4",
         "templates/NetworkSentinelTests.swift": "f54be4ae7a615d3c43f2f50f48070a8b8bafe3250c295b90873e3aedee5228bd"
@@ -639,7 +639,7 @@
         "revision": "9ffb83138209057875698dd11c1720c657c47a92",
         "type": "github"
       },
-      "tree_sha256": "0d3ac0898ecdea5bdce2780f999f13b37544801ab4b48ebec2266b410cb6f968"
+      "tree_sha256": "e9a16a9e29358e462fedffcc7160aecc813d3a92ae8c0bc273cd1a4d6276a1e6"
     },
     "swiftdata-pro": {
       "files_sha256": {
@@ -665,7 +665,7 @@
     },
     "ios-performance": {
       "files_sha256": {
-        "SKILL.md": "f1f85472ea41dc65148779fa37e4f4f1df6377ce4f7fd48945cfbbc14c663302",
+        "SKILL.md": "f5c6018b1d76dfdfd9ecba6623b7533ff3a8f4069df49e423e7e1bb4b16394e2",
         "references/launch-and-field-metrics.md": "a4fb83de8fed8a82ff2ef17ec7c45fdafdc837d6bb7ddf0069a505c2d5ec821e",
         "references/memory.md": "d01d15d17c71f4069477b01c3a431db001b1de45d72b81db11de22cdc281eb09",
         "references/networking.md": "c5eab9fc842b3e020c075c6ff82bce9900736633f28c2ccda1708d3deb4435b8",
@@ -676,7 +676,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "fb2ef07c85d3bff1ff04d44c027fbb7ff9060ab09d6a11b2d396b5bc1a1323a6"
+      "tree_sha256": "6578db21f1f84d8d8826d1dd2f855f109beacf0f9571589ec9f1b5bf158ae36c"
     },
     "core-data-expert": {
       "files_sha256": {
@@ -805,6 +805,48 @@
         "type": "local"
       },
       "tree_sha256": "0d48959fac8839383930e470734f2970dcbc810bc3a7dd195a79780bb4e13eb6"
+    },
+    "ponytail": {
+      "files_sha256": {
+        "LICENSE": "fb1bc6909ac3ef82d5c22106e32ef682b0cff66788fa915fb9b53b15c9d2f3ab",
+        "SKILL.md": "971456f572dcd29c9ddad6f9a3723e5a7eb5add2551846b6fc64967b259f5c0c"
+      },
+      "license": "MIT",
+      "source": {
+        "path": "skills/ponytail",
+        "repository": "https://github.com/DietrichGebert/ponytail",
+        "revision": "09c434ab73ca43761c5d8b0c5d341926c2fba710",
+        "type": "github"
+      },
+      "tree_sha256": "1b2e4645cf764cfca92f46545a8c830d17b5646d56c80b972c1c398d57a5318a"
+    },
+    "ponytail-review": {
+      "files_sha256": {
+        "LICENSE": "fb1bc6909ac3ef82d5c22106e32ef682b0cff66788fa915fb9b53b15c9d2f3ab",
+        "SKILL.md": "29a63988b828bf48a2c1e7889d1b9276a09d52c67663790993b88856f8fff487"
+      },
+      "license": "MIT",
+      "source": {
+        "path": "skills/ponytail-review",
+        "repository": "https://github.com/DietrichGebert/ponytail",
+        "revision": "09c434ab73ca43761c5d8b0c5d341926c2fba710",
+        "type": "github"
+      },
+      "tree_sha256": "d3282f9fb4f4f7768b20979f4499e65faa16d9920bc8f951aa2fd2eaa6b49156"
+    },
+    "ponytail-audit": {
+      "files_sha256": {
+        "LICENSE": "fb1bc6909ac3ef82d5c22106e32ef682b0cff66788fa915fb9b53b15c9d2f3ab",
+        "SKILL.md": "20010468a69b85ea485b4a3a5f1e23d48fa547445657f5387cd5fe9e1a1c8d70"
+      },
+      "license": "MIT",
+      "source": {
+        "path": "skills/ponytail-audit",
+        "repository": "https://github.com/DietrichGebert/ponytail",
+        "revision": "09c434ab73ca43761c5d8b0c5d341926c2fba710",
+        "type": "github"
+      },
+      "tree_sha256": "a533cd49c1c9a51e31e11702677efdc575a046ac4ca6927e2978bf18afcdcc21"
     }
   }
 }

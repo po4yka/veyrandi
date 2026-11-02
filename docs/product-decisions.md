@@ -123,6 +123,14 @@ cost to Could save. A subscription stores one type from a fixed list; two or mor
 live subscriptions of one type overlap, except other and insurance. A what-if that
 leaves subscriptions out changes no record.
 
+Entry mode belongs to the person across spaces. The person's default account maps
+each space to one scoped account unit, including its currency. It is a local
+personal preference, separate from shared space defaults. Selection requires an
+active unit and parent account. An unavailable saved choice requires a new choice;
+it never selects another account silently. Entry-mode and account pages update
+only their own field or space, preserve unrelated fields, and use the accepted
+preference revision. Explicit personal preferences precede template defaults.
+
 ## Statistical fact defaults
 
 Keep income, consumption and net wealth distinct. Collect only inputs required by

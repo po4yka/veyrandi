@@ -44,7 +44,10 @@ extension NativeEntryDraft {
             classificationID: event.content.classifications.first?.id ?? value.classificationID,
             feeID: fee?.id ?? value.feeID,
             sourceMovementID: source.id, destinationMovementID: destination?.id ?? value.destinationMovementID,
-            feeMovementID: feeMovement?.id ?? value.feeMovementID, originalUnits: book.units, original: event)
+            feeMovementID: feeMovement?.id ?? value.feeMovementID, originalUnits: book.units, original: event,
+            counterparty: principal.counterparty, tags: event.eventTags,
+            excludedFromReports: event.content.annotations.excludedFromReports,
+            amountCurrency: principal.amount.currency)
     }
 }
 

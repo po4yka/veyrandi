@@ -49,7 +49,8 @@
                         .disabled(session.isLoading || session.isSaving)
                     }
                 } header: {
-                    Text.shell("Appearance")
+                    Text.shell("Appearance").foregroundStyle(Color.primary)
+                        .accessibilityIdentifier("native.settings.appearance.header")
                 }
             }
         }

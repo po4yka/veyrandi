@@ -53,7 +53,7 @@
                     .accessibilityIdentifier("native.settings.notificationRetry")
                 }
             } header: {
-                Text.shell("Notifications")
+                Text.shell("Notifications").foregroundStyle(Color.primary)
             } footer: {
                 Text.shell("Daily logging uses generic text on this device. A pending request does not mean delivery.")
                     .foregroundStyle(Color("ShellSecondaryLabel", bundle: VeyrandiTypography.localizationBundle))

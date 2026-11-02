@@ -61,12 +61,13 @@ not use them. Dependabot alerts, security updates, and version updates remain
 available.
 [Advanced Security availability](https://docs.github.com/en/get-started/learning-about-github/about-github-advanced-security).
 
-`Security` runs on PRs, pushes to `main`, daily at 07:17 Asia/Tbilisi, and manual
-dispatch. All of its jobs use GitHub-hosted Linux runners.
+`Security` runs daily at 07:17 Asia/Tbilisi and on manual dispatch. All of its
+jobs use GitHub-hosted Linux runners. Pull requests get the secret scan and the
+workflow checks from `tools/check.sh` in Apple CI.
 
 npm audit checks the whole lock without installation or package scripts.
 High or Critical advisories fail the job except the specific owner-accepted
-advisory below. It replaces PR dependency review: a new high or critical advisory fails the PR, push, and daily runs.
+advisory below. A new high or critical advisory fails the next daily run; run `node tools/audit-npm.mjs` locally when a change edits the npm lock.
 actionlint validates syntax; zizmor checks workflows, composite actions and Dependabot offline.
 gitleaks scans the full Git history with the default rules and
 `.gitleaks.toml`. The only allowlist entry accepts SHA-256 digests in
@@ -75,9 +76,12 @@ gitleaks scans the full Git history with the default rules and
 `.github/actionlint.yaml`.
 
 gitleaks replaces GitHub secret scanning after a commit exists. It does not block
-a push. `./tools/check.sh` scans the full local history, so run it before a
-push. It does not scan uncommitted files. The shallow Apple CI checkout scans
-only the current commit. A detected secret must be revoked; removing
+a push. Before publishing new commits, use the existing committed-history scan:
+`gitleaks git --no-banner --redact --exit-code 1 --config .gitleaks.toml .`.
+`./tools/check.sh` already includes it; reuse a passed scan while that history
+and scanner configuration remain unchanged. This does not require the other
+local CI lanes for every push. The history scan does not inspect uncommitted
+files. The shallow Apple CI checkout scans only the current commit. A detected secret must be revoked; removing
 it from the next commit does not remove it from history.
 
 No Swift, script, or Actions code scanning runs. zizmor covers workflow security.

@@ -14,6 +14,6 @@
   "devDependencies": {
     "@fission-ai/openspec": "1.14.0",
     "@modelcontextprotocol/sdk": "1.32.1",
-    "lsp-mcp-server": "1.1.25"
+    "lsp-mcp-server": "1.1.26"
   }
 }

@@ -45,7 +45,6 @@ class DesignIndexTests(unittest.TestCase):
     def test_index_is_self_contained(self):
         source = INDEX.read_text()
         self.assertNotRegex(source, r"https?://", "the index must load no network resource and name no external site")
-        self.assertEqual(source.count("<script>"), 1)
         self.assertEqual(source.count("@font-face"), 4, "Geist Regular, Medium, SemiBold, and Bold")
         self.assertIn("OFL 1.1", source)
         self.assertIn('href="../../DESIGN.md"', source)

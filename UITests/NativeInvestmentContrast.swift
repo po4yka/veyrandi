@@ -8,10 +8,12 @@ extension NativeInvestmentTests {
     func assertInvestmentDetailContrast(in app: XCUIApplication, marketValue: String) async throws {
         let quantity = app.shellElement("native.investment.currentQuantity")
         let window = app.windows.firstMatch.frame
-        let navigation = app.navigationBars.firstMatch
+        let navigation = app.visibleNavigationBarBottom()
         let tabs = app.tabBars.firstMatch
-        XCTAssertTrue(navigation.exists && tabs.exists)
-        let top = max(window.minY, navigation.frame.maxY) + 8
+        XCTAssertTrue(
+            app.navigationBars.firstMatch.exists && navigation != nil && tabs.exists,
+            "A visible navigation bar must bound the investment detail: \(app.navigationBarFacts)")
+        let top = max(window.minY, navigation ?? window.maxY) + 8
         let bottom = min(window.maxY, tabs.frame.minY) - 8
         let viewport = CGRect(x: window.minX, y: top, width: window.width, height: max(0, bottom - top))
         for _ in 0..<8 where !quantity.exists || !viewport.contains(quantity.frame) {
@@ -46,10 +48,12 @@ extension NativeInvestmentTests {
 
     private func showInvestmentFact(_ element: XCUIElement, in app: XCUIApplication) {
         let window = app.windows.firstMatch.frame
-        let navigation = app.navigationBars.firstMatch
+        let navigation = app.visibleNavigationBarBottom()
         let tabs = app.tabBars.firstMatch
-        XCTAssertTrue(navigation.exists && tabs.exists)
-        let top = max(window.minY, navigation.frame.maxY) + 8
+        XCTAssertTrue(
+            app.navigationBars.firstMatch.exists && navigation != nil && tabs.exists,
+            "A visible navigation bar must bound the investment detail: \(app.navigationBarFacts)")
+        let top = max(window.minY, navigation ?? window.maxY) + 8
         let bottom = min(window.maxY, tabs.frame.minY) - 8
         let viewport = CGRect(x: window.minX, y: top, width: window.width, height: max(0, bottom - top))
         for _ in 0..<16 {

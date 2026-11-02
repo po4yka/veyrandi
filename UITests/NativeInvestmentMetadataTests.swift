@@ -69,7 +69,8 @@ final class NativeInvestmentMetadataTests: XCTestCase {
         openHolding(in: app); assertHolding(in: app)
         attach(app, named: "Reopened unchanged financial holding after metadata correction")
         let navigationBottom = app.navigationBars["Investment holding"].frame.maxY
-        let tabTop = app.tabBars.firstMatch.frame.minY
+        let windowBottom = app.windows.firstMatch.frame.maxY
+        let tabTop = min(windowBottom, app.tabBars.allElementsBoundByIndex.map(\.frame.minY).min() ?? windowBottom)
         for _ in 0..<4 {
             if edit.exists && edit.isHittable && edit.frame.minY >= navigationBottom && edit.frame.maxY <= tabTop {
                 break
@@ -110,7 +111,7 @@ final class NativeInvestmentMetadataTests: XCTestCase {
         let amount = app.textFields["native.investment.price.amount"]
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout)); amount.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout)); amount.typeText("20")
-        let keyboardDone = app.buttons["Done"].firstMatch
+        let keyboardDone = app.buttons["native.investment.price.inputDone"]
         let doneReady = await waitForNativeAction(keyboardDone, in: app)
         XCTAssertTrue(doneReady); guard doneReady else { return }; keyboardDone.tap()
         let review = app.buttons["native.investment.price.review"]
@@ -157,12 +158,12 @@ final class NativeInvestmentMetadataTests: XCTestCase {
         create.tap()
         await enter("Editable asset", field: "native.investment.name", in: app)
         await enter("shares", field: "native.investment.unitName", in: app)
-        let currency = app.shellElement("native.investment.currency")
-        reach(currency, in: app); currency.tap(); app.buttons["EUR"].firstMatch.tap()
+        guard chooseHoldingCurrency(in: app) else { return false }
         await enter("10", field: "native.investment.quantity", in: app)
         await enter("50", field: "native.investment.ownership", in: app)
         let known = app.switches["native.investment.knownCost"]
-        reach(known, in: app); setShellSwitch(known, to: "1")
+        guard positionHoldingControl("native.investment.knownCost", in: app) else { return false }
+        setShellSwitch(known, to: "1")
         await enter("100", field: "native.investment.cost", in: app)
         let save = app.buttons["native.investment.save"]
         let ready = await waitForNativeAction(save, in: app)
@@ -178,17 +179,18 @@ final class NativeInvestmentMetadataTests: XCTestCase {
         app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
         let account = app.textFields["native.setup.account"]
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout)); account.tap()
-        account.typeText("Investment cash")
-        app.textFields["native.setup.opening"].tap(); app.textFields["native.setup.opening"].typeText("500")
+        let opening = app.textFields["native.setup.opening"]; account.typeText("Investment cash"); opening.tap()
+        guard waitForNativeKeyboard(in: app) else { return }; opening.typeText("500")
         let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app)
+        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready); guard ready else { return }
         save.tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
     }
     private func enter(_ text: String, field: String, in app: XCUIApplication) async {
         let target = app.textFields[field]
-        reach(target, in: app); target.tap()
+        guard positionHoldingControl(field, in: app) else { return }
+        target.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout)); target.typeText(text)
         let done = app.buttons["native.investment.inputDone"]
         let ready = await waitForNativeAction(done, in: app)

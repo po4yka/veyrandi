@@ -13,9 +13,11 @@ final class NativeInterfaceTests: XCTestCase {
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         name.tap(); name.typeText("Reserve exact name")
         let opening = app.textFields["native.setup.opening"]
-        opening.tap(); opening.typeText("0")
+        opening.tap()
+        guard waitForNativeKeyboard(in: app) else { return }
+        opening.typeText("0")
         let saveAccount = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(saveAccount, in: app)
+        let ready = await waitForNativeAction(saveAccount, in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready)
         saveAccount.tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
@@ -31,6 +33,7 @@ final class NativeInterfaceTests: XCTestCase {
         app.buttons["Save draft and close"].tap()
         XCTAssertTrue(app.shellElement("native.entry.form").waitForNonExistence(timeout: shellTimeout))
         openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("interface", in: app)
         let language = app.shellElement("native.settings.language")
         XCTAssertTrue(language.waitForExistence(timeout: shellTimeout))
         guard language.exists else { return }
@@ -54,6 +57,7 @@ final class NativeInterfaceTests: XCTestCase {
         app.terminate(); app.launch()
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("interface", in: app)
         for _ in 0..<4 {
             if language.exists && language.isHittable { break }
             app.swipeUp()
@@ -61,6 +65,8 @@ final class NativeInterfaceTests: XCTestCase {
         XCTAssertTrue(waitForShell(language, property: "value", equals: "Русский"))
         if !region.isHittable { app.swipeUp() }
         XCTAssertTrue(waitForShell(region, property: "value", equals: "Россия"))
+        returnToSettingsRoot(in: app)
+        openSettingsPage("privacy", in: app)
         let lock = app.shellElement("native.settings.lock")
         for _ in 0..<4 {
             if lock.exists && lock.isHittable { break }

@@ -96,9 +96,9 @@ extension BudgetEngine {
         let captured =
             try [budgetCapture(input)]
             + input.periods.map { try periodCapture($0, input: input) }
-            + input.selection.rules.map { PlanningEngineCapture.record($0.id, $0.metadata) }
-            + input.selection.contextLinks.map { PlanningEngineCapture.record($0.id, $0.metadata) }
-            + PlanningEngineCapture.ledger(input.ledger) + captureFunding(input)
+            + input.selection.rules.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
+            + input.selection.contextLinks.map { FinancialInputCapture.record($0.id, metadata: $0.metadata) }
+            + FinancialLedgerCapture.records(input.ledger) + captureFunding(input)
         return try context.capturing(captured)
     }
     /// The gaps of the spending of one period, each ending with the period id and listed once.

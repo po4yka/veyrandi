@@ -13,9 +13,13 @@ public enum ShellSheet: String, Identifiable, Hashable, Sendable {
 /// the Hide amounts flag. Nothing here persists.
 @MainActor @Observable
 public final class ShellState {
-    public var selection: RootDestination
+    public var selection: RootDestination {
+        didSet { if selection != oldValue { sheetFocusReturn = nil } }
+    }
     public private(set) var paths: [RootDestination: [ShellRoute]]
-    public var sheet: ShellSheet?
+    public var sheet: ShellSheet? {
+        didSet { if sheet != nil { sheetFocusReturn = nil } }
+    }
     /// The month that Overview shows. A relaunch returns to the current month.
     public var overviewMonth: Date
     /// The query, filters, search presentation, and selection of Transactions.
@@ -36,6 +40,17 @@ public final class ShellState {
         pendingSheetFocusReturn = nil
         guard selection == target.destination, path(for: target.destination).last == target.route else { return }
         sheetFocusReturn = target
+    }
+
+    /// Delivers one completed presentation to its exact currently selected origin.
+    func claimSheetFocusReturn(
+        _ request: ShellSheetFocusReturn, destination: RootDestination, route: ShellRoute?, origin: String
+    ) -> Bool {
+        guard sheetFocusReturn == request, request.destination == destination, request.route == route,
+            request.origin == origin, selection == destination, path(for: destination).last == route, sheet == nil
+        else { return false }
+        sheetFocusReturn = nil
+        return true
     }
 
     /// Starts on Overview with no stack, no sheet, and amounts shown.
@@ -61,7 +76,10 @@ public final class ShellState {
 
     /// Replaces the stack of one destination. It keeps only the routes that belong to the destination.
     public func setPath(_ path: [ShellRoute], for destination: RootDestination) {
-        paths[destination] = path.filter { $0.destination == destination }
+        let previous = self.path(for: destination)
+        let filtered = path.filter { $0.destination == destination }
+        paths[destination] = filtered
+        if previous != filtered, sheetFocusReturn?.destination == destination { sheetFocusReturn = nil }
     }
 
     /// Selects the destination of the route and pushes the route there, unless it is already on top.
@@ -70,7 +88,7 @@ public final class ShellState {
         selection = destination
         let stack = path(for: destination)
         if stack.last != route {
-            paths[destination] = stack + [route]
+            setPath(stack + [route], for: destination)
         }
     }
 
@@ -79,7 +97,6 @@ public final class ShellState {
     public func present(_ sheet: ShellSheet, from origin: String) {
         pendingSheetFocusReturn = ShellSheetFocusReturn(
             destination: selection, sheet: sheet, route: path(for: selection).last, origin: origin)
-        sheetFocusReturn = nil
         self.sheet = sheet
     }
 
