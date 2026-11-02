@@ -1,4 +1,3 @@
-import Foundation
 import ImageIO
 import UIKit
 import XCTest
@@ -141,13 +140,13 @@ final class NativePlanningContrastTests: XCTestCase {
         capture(caption, name: "Dark Budget complete expense-limit caption original pixels")
         let window = app.windows.firstMatch.frame
         let center = window.insetBy(dx: 8, dy: 200)
-        let periodHeaders = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", " – "))
-            .allElementsBoundByIndex.filter { window.contains($0.frame) }
+        let periodHeaders = revealBudgetPeriodHeaders(in: app)
         let edgeHeader = try XCTUnwrap(
             periodHeaders.min { abs($0.frame.midY - center.midY) < abs($1.frame.midY - center.midY) })
+        let facts = [amount, caption].allSatisfy { $0.exists && window.contains($0.frame) } ? [amount, caption] : []
         guard
             try NativeBudgetConditionalFraming.frame(
-                app, heading: edgeHeader, amount: amount, caption: caption, center: center, test: self)
+                app, heading: edgeHeader, required: facts, center: center, test: self)
         else {
             return
         }
@@ -359,9 +358,7 @@ extension NativePlanningContrastTests {
         let list = app.collectionViews["native.budget.detail"]
         XCTAssertTrue(list.exists)
         let expected = try budgetTextInventory(in: list, acceptedDates: acceptedDates)
-        try app.performAccessibilityAudit(for: [
-            .elementDetection, .hitRegion, .sufficientElementDescription, .trait,
-        ])
+        try app.performAccessibilityAudit(for: Self.budgetElementAudits) { self.admitPaceDataPoint($0, in: app) }
         var measured = Set<Int>()
         var previousBottom: [String]?
         var reachedBottom = false
@@ -393,9 +390,7 @@ extension NativePlanningContrastTests {
                 + "stable native bottom: \(reachedBottom)\n"
                 + expected.enumerated().map { "\($0.offset): \($0.element)" }.joined(separator: "\n"))
         report.name = "Complete Budget native text contrast coverage"; report.lifetime = .keepAlways; add(report)
-        try app.performAccessibilityAudit(for: [
-            .elementDetection, .hitRegion, .sufficientElementDescription, .trait,
-        ])
+        try app.performAccessibilityAudit(for: Self.budgetElementAudits) { self.admitPaceDataPoint($0, in: app) }
     }
 
     private func budgetTextInventory(
@@ -442,13 +437,25 @@ extension NativePlanningContrastTests {
     private func measureBudgetCells(
         _ cells: [XCUIElement], expected: [[String]], viewport: CGRect, measured: inout Set<Int>
     ) throws -> [String] {
-        let captured = try cells.map { cell in
+        // The pace chart rows speak amounts in words, so they are outside this exact label-equals-glyph inventory;
+        // the contrast audits and NativeChartTests cover them.
+        let all = try cells.map { cell in
             let leaves = try budgetLeaves(in: cell)
             return BudgetCellContext(leaves: leaves, labels: leaves.map(\.label), frame: cell.frame)
         }
+        let paceFrames =
+            cells.isEmpty
+            ? []
+            : try XCUIApplication().collectionViews["native.budget.detail"].snapshot().allDescendants
+                .filter { $0.identifier.hasPrefix("native.chart.budgetPace") }.map(\.frame)
+        let captured = all.filter { context in
+            context.labels != ["Cumulative spending"]
+                && !paceFrames.contains { !$0.isEmpty && context.frame.intersects($0) }
+        }
         let rows = try XCTUnwrap(
             ShellBudgetRowContext.resolve(captured.map(\.labels), expected: expected),
-            "Every current Budget row needs exact ordered term/period context: \(captured.map(\.labels))")
+            "Every current Budget row needs exact ordered term/period context: \(captured.map(\.labels)); "
+                + "all cells: \(all.map(\.labels)); pace frames: \(paceFrames)")
         var visibleRows = Set<Int>()
         var signature: [String] = []
         for (cell, row) in zip(captured, rows) {
@@ -585,16 +592,16 @@ private extension NativePlanningContrastTests {
     func auditOriginalBudgetDetail(in app: XCUIApplication, amount: XCUIElement, caption: XCUIElement) throws {
         let window = app.windows.firstMatch.frame
         let center = window.insetBy(dx: 8, dy: 200)
-        let periodHeaders = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", " – "))
-            .allElementsBoundByIndex.filter { window.contains($0.frame) }
+        let periodHeaders = revealBudgetPeriodHeaders(in: app)
         let edgeHeader = try XCTUnwrap(
             periodHeaders.min { abs($0.frame.midY - center.midY) < abs($1.frame.midY - center.midY) })
         let originalHeading = edgeHeader.label
         let openingHeading = edgeHeader.frame
+        let factsOpen = [amount, caption].allSatisfy { $0.exists && window.contains($0.frame) }
         var movements = 0
         guard
             try frameBudgetAudit(
-                app, heading: edgeHeader, amount: amount, caption: caption, center: center,
+                app, heading: edgeHeader, facts: [amount, caption], center: center,
                 originalHeading: originalHeading, openingHeading: nil, movements: &movements)
         else { return }
         XCTAssertTrue(center.contains(edgeHeader.frame), "Audit the complete original header clear of scroll edges.")
@@ -617,17 +624,27 @@ private extension NativePlanningContrastTests {
             self.captureScreen(app, name: "Whole Budget screen for unhandled contrast issue")
             return false
         }
+        // When the pace chart keeps the facts apart from the first period, the opening pose holds no facts to
+        // restore; return to the facts at the top instead.
         guard
-            try frameBudgetAudit(
-                app, heading: edgeHeader, amount: amount, caption: caption, center: center,
-                originalHeading: originalHeading, openingHeading: openingHeading, movements: &movements)
+            try !factsOpen
+                || frameBudgetAudit(
+                    app, heading: edgeHeader, facts: [amount, caption], center: center,
+                    originalHeading: originalHeading, openingHeading: openingHeading, movements: &movements)
         else { return }
+        if !factsOpen {
+            try measure(
+                edgeHeader, expected: originalHeading.components(separatedBy: " – ").first,
+                name: "Budget original period start date after audit")
+            try revealBudgetFacts([amount, caption], in: app)
+        }
         capture(amount, name: "Budget original limit after returning from the full audit")
         capture(caption, name: "Budget original caption after returning from the full audit")
         try measure(amount, expected: "€150.00", name: "Budget exact original limit after audit")
         XCTAssertEqual(caption.label, "Expense limit", "Retain the complete original native caption.")
         XCTAssertTrue(app.windows.firstMatch.frame.contains(caption.frame), "The complete caption must be visible.")
         try measure(caption, completeTextLeaf: true, name: "Budget original expense-limit caption after audit")
+        guard factsOpen else { return }
         try measure(
             edgeHeader, expected: originalHeading.components(separatedBy: " – ").first,
             name: "Budget original period start date after audit")
@@ -640,7 +657,8 @@ private extension NativePlanningContrastTests {
         let expected = try budgetTextInventory(in: list, acceptedDates: acceptedDates)
         let firstInterval = try XCTUnwrap(expected.dropFirst(7).first?.first)
         let viewport = try budgetViewport(in: app)
-        for label in ["Expense limit", "Limit", firstInterval] {
+        let paced = list.cells.containing(.staticText, identifier: "Cumulative spending").firstMatch.exists
+        for label in ["Expense limit", "Limit"] + (paced ? [] : [firstInterval]) {
             let matches = list.cells.containing(.staticText, identifier: label)
             XCTAssertEqual(matches.count, 1, "Keep each original opening row unique after the full audit.")
             let row = matches.firstMatch
@@ -655,7 +673,7 @@ private extension NativePlanningContrastTests {
 @MainActor
 private extension NativePlanningContrastTests {
     func frameBudgetAudit(
-        _ app: XCUIApplication, heading: XCUIElement, amount: XCUIElement, caption: XCUIElement, center: CGRect,
+        _ app: XCUIApplication, heading: XCUIElement, facts: [XCUIElement], center: CGRect,
         originalHeading: String, openingHeading: CGRect?, movements: inout Int
     ) throws -> Bool {
         var previous: (geometry: BudgetAuditGeometry, travel: CGFloat)?
@@ -664,7 +682,7 @@ private extension NativePlanningContrastTests {
             XCTAssertTrue(sameHeading, "Position the selected original period, without replacing it.")
             guard sameHeading else { return false }
             let geometry = try budgetAuditGeometry(
-                in: app, heading: heading, amount: amount, caption: caption, center: center,
+                in: app, heading: heading, facts: facts, center: center,
                 restoringOpening: openingHeading != nil)
             let phase = openingHeading == nil ? "full audit" : "original opening"
             let observation = XCTAttachment(string: "movement: \(movements)/10; phase: \(phase); \(geometry)")
@@ -673,7 +691,7 @@ private extension NativePlanningContrastTests {
             let complete = openingHeading == nil ? geometry.isComplete(after: 0) : geometry.isOpeningComplete
             if complete {
                 let settled = try budgetAuditGeometry(
-                    in: app, heading: heading, amount: amount, caption: caption, center: center,
+                    in: app, heading: heading, facts: facts, center: center,
                     restoringOpening: openingHeading != nil)
                 _ = try XCTUnwrap(
                     settled == geometry && heading.label == originalHeading ? true : nil,
@@ -725,7 +743,7 @@ private extension NativePlanningContrastTests {
     }
 
     func budgetAuditGeometry(
-        in app: XCUIApplication, heading: XCUIElement, amount: XCUIElement, caption: XCUIElement,
+        in app: XCUIApplication, heading: XCUIElement, facts: [XCUIElement],
         center: CGRect, restoringOpening: Bool
     ) throws -> BudgetAuditGeometry {
         let window = app.windows.firstMatch.frame
@@ -748,7 +766,7 @@ private extension NativePlanningContrastTests {
             $0.elementType == .staticText
                 && !$0.allDescendants.contains { $0.elementType == .staticText }
         }.map(\.frame).filter { !$0.isEmpty }
-        let required: [CGRect] = restoringOpening ? [amount, caption].map { $0.exists ? $0.frame : .null } : []
+        let required: [CGRect] = restoringOpening ? facts.map { $0.exists ? $0.frame : .null } : []
         return BudgetAuditGeometry(
             window: frame, content: content, center: center, heading: heading.frame, required: required, text: text)
     }
