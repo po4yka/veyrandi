@@ -112,3 +112,15 @@
 
 - [x] Retain A26 clipping evidence, strictly validate the bounded popup contract, apply the shared helper change and pass its four actual Swift regressions and scoped static checks.
 - [ ] Pass the complete affected native journeys with original financial, privacy, warning, source/product and lifecycle checks; a geometry-only pass does not close this gate.
+
+## Absorbed from correct-native-opening-input-framing (2026-11-02)
+
+The duplicate change correct-native-opening-input-framing was merged here. Its open tasks follow; 4 other open tasks were already identical items in this list.
+
+- [ ] 1.3 Run the four complete original Investment methods and inspect original pre-tap and focused captures, exact financial/persistence assertions, strict inventory, SDK warnings and owned cleanup before claiming native qualification.
+- [ ] Run the complete original ordinary correction and retained-review methods, then the four-method composition with all original input, finance, warning, inventory and cleanup gates before native qualification.
+- [ ] Pass the complete largest-phone method and all four original Investment methods with unchanged values, selection/actions/OCR, persistence, bounds, warning and cleanup gates before qualification.
+- [ ] Run the complete original phone/M5 Investment journeys on the next immutable source with original financial, privacy, caption/action, runtime and lifecycle gates.
+- [ ] Run the complete original phone/M5 Investment journeys on the next immutable source; retain all original financial, caption/action, runtime, inventory and lifecycle gates before qualification.
+- [ ] Run the unchanged complete largest phone journey and the original phone/M5 input/recovery journeys on the next immutable source, retaining exact financial/cash/owner/relaunch assertions and all original warning, inventory, source and lifecycle gates before qualification.
+- [ ] Qualify the new source through the next immutable build/native run and future exact marker/lifecycle parser regressions; retain old interrupted receipts and all runtime/Investment acceptance gaps unchanged.

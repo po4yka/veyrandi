@@ -66,3 +66,7 @@
 - [x] 9.10 Retain the separate G18 source-Picker precondition RED and ordinary watchdog, strictly validate complete source/pool readiness before code and pass scoped static checks; charge actual source preparation against the same Assignment eight-total budget without changing original actions or deadlines. Complete current native qualification remains open.
 - [x] 9.11 Retain the official G19 ordinary34.5-point source Button RED, strictly validate the exact-control target contract before source edits, add only native Picker minimum44-point height and rectangular hit content, and pass scoped format/lint/inverse/diff checks.
 - [ ] 9.12 Qualify the unchanged ordinary and largest phone/M5 journeys after the source target change; measure the exact Button at least44points high and retain original single taps, eight-total movement limit, financial, warning and lifecycle gates. A larger outer Picker or Cell does not establish acceptance.
+
+## 10. Absorbed from fix-ci-owned-process-group-lifetime (2026-11-02)
+
+- [ ] 10.1 Requalify the five Goal methods with mandatory signed build, exact inventory, SDK warnings and final source/product/config/signature/device guards. (Moved from fix-ci-owned-process-group-lifetime task 1.4.)

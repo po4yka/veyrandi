@@ -12,3 +12,10 @@
 
 - [x] 3.1 Bound the measured surface by the exact native root bar, add the one-point narrow-band target and pass scoped checks.
 - [ ] 3.2 Qualify the original phone largest English/Russian menu methods and retained original iPad closure checks without extra taps or changed deadlines.
+
+## Absorbed from correct-native-menu-audit-fixtures (2026-11-02)
+
+The duplicate change correct-native-menu-audit-fixtures was merged here. Its open tasks follow.
+
+- [ ] 2.2 Run the corrected five methods through the parent-owned native gate with zero failures or skips and inspect their original commands/audit results.
+- [ ] 2.3 Complete parent-owned composed source/compiler validation and record exact scope and remaining gaps.

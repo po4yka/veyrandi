@@ -42,3 +42,11 @@ The bounded container-relative sizing experiment is closed as rejected: actual b
 - [x] Observe the corrected policy green and qualify original13-inch Light/Dark native journeys after the minimal model-binding correction; retain every audit/signature/runtime/cleanup gate and keep framing unchanged.
 
 - [ ] Qualify the merged source with both original Light and separate Dark journeys, exact profile-specific Edit scope and all original financial/glyph/audit/cleanup checks; retain every prior RED and incomplete full gate.
+
+## Absorbed from correct-budget-caption-measurement (2026-11-02)
+
+The open tasks of the duplicate change moved here. Its other open tasks were already identical items in this list.
+
+- [ ] C5. Qualify the visible-header selection with the complete Budget contrast audit under the approved conditional contract and original pixel floors.
+- [ ] C7. Qualify complete native audit framing within the original positioning bound, with all audit issues enforced.
+- [ ] C8. Qualify measured no-op travel feedback and widest feasible intervals on phone and iPad, preserving actual geometry and the one complete audit under the approved conditional contract.

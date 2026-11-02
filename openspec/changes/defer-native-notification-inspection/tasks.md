@@ -12,3 +12,9 @@
 - [x] 3.1 Review the scoped production diff and run lightweight checks.
 - [ ] 3.2 Run fresh-device English launch and existing notification positive/retry cases with current assets; inspect the loading/recovery results.
 - [ ] 3.3 Run applicable repository checks and record their exact scope and remaining gaps before integration.
+
+## Absorbed from bound-native-notification-readback (2026-11-02)
+
+The duplicate change bound-native-notification-readback was merged here. Its open tasks follow.
+
+- [ ] 5. Run relevant formatting, strict specification, compiler and composed checks, then record scope and remaining limits.

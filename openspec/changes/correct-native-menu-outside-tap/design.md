@@ -19,3 +19,45 @@ A conservative bounding rectangle can leave no safe strip even when irregular em
 The current fixture is `ShellMenuGeometry.outsideTarget` with the presentation viewport from correct-native-validation-execution. On the phone at the largest English and Russian text sizes it chooses a target centered at (201,31), inside the system status area above the native root navigation bar at y62. The earlier strip fixture chose (201,31.5). The menu viewports (8,62,370,874) and (24,62,370,874) extend below the 402x874 window, so the top band was the only complete 44-point band.
 
 Bind exactly one navigation bar in the same window whose identifier is an English or Russian root title. The tap surface is the window below the measured top of that bar. Below the bar these viewports leave only 24-point and 8-point side bands. On 2026-11-02 the owner accepted a narrower target for this case: when no outside band holds a complete 44-point target, use the largest outside band inset by one point from each edge, at most 44 points in each dimension. A complete 44-point target stays preferred. No status-area tap, command choice, retry or wait increase is allowed. A missing, ambiguous, invalid or out-of-window bar fails before the one original tap.
+
+## Absorbed: correct-native-menu-audit-fixtures (2026-11-02)
+
+### Proposal
+
+#### Why
+
+Five existing Menu and semantic-audit fixtures still launch without accepted first-account setup. The Russian sheet fixture also expects an obsolete unavailable message instead of the current Manual chooser.
+
+#### What Changes
+
+- Reach a fresh accepted shell through real native setup in the five existing methods.
+- Select Overview before commands that depend on its toolbar and preserve all Menu and audit assertions.
+- Require the actual Russian Manual button and its localized title.
+
+#### Capabilities
+
+##### New Capabilities
+
+None.
+
+##### Modified Capabilities
+
+- `test-validation`: accepted native setup for the remaining Menu fixtures.
+
+#### Impact
+
+Only the five named methods and their shared audit helper in ShellAccessibilityTests.swift and ShellSheetTests.swift. No production, graph, audit-type, threshold, baseline or test inventory change.
+
+### Design
+
+#### Decisions
+
+Use the existing asynchronous launchAcceptedShell helper, which saves a synthetic first account through native UI in a fresh store. Select Overview explicitly before commands that assume its toolbar. Keep all five existing method names and update only their signatures/setup and the shared audit helper. The English all-root Menu journey still visits every root before selecting Overview for Settings.
+
+The Russian sheet journey must assert the actual native.entry.manual button and its complete localized title, Вручную. It must not remove the Add assertion or retain obsolete unavailable-feature copy. All four semantic audit types, selected-space/checkmark/two-row assertions, Settings/privacy checks and other fixtures stay unchanged. No production or project graph edit is needed.
+
+#### Evidence boundaries
+
+This is a fixture reachability correction, not new production behavior. Production TDD is not applicable. The current raw-launch mismatch is source-confirmed; no retained exact-method startup red was found in the bounded review. The parent is preparing a separate fresh five-method raw-source run. Its actual outcome and a later corrected run must be recorded without inventing historical red or borrowing unrelated Menu results.
+
+Source formatting and strict specification checks do not prove native acceptance. Complete source and native qualification remain parent-owned and pending. Frozen validation clones are not edited.

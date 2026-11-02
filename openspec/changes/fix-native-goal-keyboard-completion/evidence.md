@@ -645,3 +645,7 @@ Aggregate/native/strict exits are 1/65/1. SDK exports pass, warnings are empty,
 the scoped emitter has zero events, and final guards and cleanup pass.
 The animation-wait cause, complete phone/M5 qualification, task 9.12 and
 aggregate gates remain open. No deadline or assertion was changed.
+
+## Bookkeeping (2026-11-02)
+
+- Task 10.1 came from fix-ci-owned-process-group-lifetime task 1.4. Its evidence before the move stays in that change.

@@ -30,3 +30,9 @@
 ## 7. Measure the Manual chooser at its actual native boundary
 
 - [ ] 7.1 Identify the actual leading keyboard image in the exact Manual button, preserve all existing phrase, space, geometry, appearance and orientation checks, and qualify both original chooser methods in the complete ten-case iPad lane. Retain the original eight-pass/two-failure result and all runtime warnings.
+
+## Absorbed from verify-native-system-appearance (2026-11-02)
+
+The duplicate change verify-native-system-appearance was merged here. Its open tasks follow.
+
+- [ ] 2.3 Inspect native captures and complete applicable source/compiler and composed checks; retain each unverified boundary explicitly.
