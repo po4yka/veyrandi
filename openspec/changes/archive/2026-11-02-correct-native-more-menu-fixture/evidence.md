@@ -29,3 +29,9 @@ Receipt `.local-output/more-privacy-choice-current/outcome.json`, SHA256 `4f2636
 The parent inspected all five original pre-dismissal screenshots and corresponding full hierarchies/geometry. Overview kept Show amounts followed by Customize Overview; the other roots kept only Show amounts. Each single outside point at x631.75 or x632.25, y688 lay outside the complete collection and every command, and the original ten-second disappearance assertion passed. Products SHA256 `76c349b59498d25abe087bfa707469e24adab604b430cdf366a21a6aa9c03f3f` and xctestrun SHA256 `912b683b0c40fee4daecac86f71b19a645c661f3ac6fd09b709c2204ef4caed1` stayed equal through the run.
 
 The previously recorded full source check covers the identical fixture edits. These test-only fixes add no import, compiler setting, concurrency, module or graph change; the source check, current signed test build and relevant native regressions cover their bounded acceptance under docs/testing.md. The separate OCR/API semantic check, Settings accessibility finding and financial runtime-warning qualifications remain open. These results do not establish aggregate application acceptance.
+
+## Archive note (2026-11-02)
+
+- The red selector `ShellPrivacyTests/testMoreMenuHoldsOnlyHideAmountsOnEveryRoot`
+  was renamed in this change to
+  `testMoreMenuKeepsPrivacyFirstAndOnlyOverviewAddsCustomization` (commit `24477adb`).
