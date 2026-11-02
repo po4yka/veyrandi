@@ -812,3 +812,34 @@ The annotations of a ledger event SHALL carry an optional place reference. Witho
 
 - **WHEN** an event names a place reference whose space differs from the space of the event
 - **THEN** event creation fails with `scopeMismatch` and no event is created
+
+### Requirement: Native account-unit labels mask names without losing scoped identity
+The native UI SHALL project visible and spoken account-unit labels from the exact scoped unit in the complete accepted book. Hidden labels SHALL use a localized neutral Account ordinal and the original ISO currency. Visible labels SHALL preserve the original saved account name. A missing, foreign or duplicate context SHALL be rejected rather than matched by name or currency.
+
+#### Scenario: Same-currency accounts remain distinct when hidden
+- **WHEN** two EUR account commands are accepted after a USD unit in the same book
+- **THEN** their hidden labels identify full-book positions two and three in both supported languages
+- **AND** filtering selectable units to EUR does not renumber either label
+- **AND** original amounts, names and selected typed references remain unchanged
+
+#### Scenario: Invalid display reference does not disclose another account
+- **WHEN** a unit reference is missing, belongs to a different space or has duplicate context
+- **THEN** the UI exposes Unavailable without a guessed account name or ordinal
+- **AND** no financial command is executed by display projection
+
+#### Scenario: Hidden entry and funding review retain the chosen account
+- **WHEN** the person enters an Expense or Transfer, or reviews an existing cash reservation in hidden mode
+- **THEN** the same exact account ordinal and currency remain visible and accessible in choices and reviewed source captions
+- **AND** revealing amounts restores the original user-entered names without changing selection
+
+### Requirement: Native record search states are explained accessibly
+Native transaction rows SHALL expose selection accessibility values only in selection mode. Hidden search SHALL explain that amounts are not matched, while preserving existing current-space matching and correction behavior.
+
+#### Scenario: Reading a normal record row
+- **WHEN** selection mode is inactive
+- **THEN** the record row has no Selected or Not selected accessibility value
+
+#### Scenario: Searching while amounts are hidden
+- **WHEN** native search is presented in hidden mode
+- **THEN** a localized caption explains that amount matching is disabled
+- **AND** non-amount search and accepted record corrections keep their existing behavior
