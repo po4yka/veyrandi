@@ -29,7 +29,7 @@ enum NativeDailyLoggingNotificationCodec {
             request.content.attachments.isEmpty, request.content.badge == nil,
             let hour = trigger.dateComponents.hour, let minute = trigger.dateComponents.minute,
             let zone = request.content.userInfo["zone"] as? String,
-            let expectedZone = TimeZone(identifier: zone), trigger.dateComponents.timeZone == expectedZone,
+            let expectedZone = DomainTimeZone.zone(for: zone), trigger.dateComponents.timeZone == expectedZone,
             trigger.dateComponents.year == nil, trigger.dateComponents.month == nil,
             trigger.dateComponents.day == nil, trigger.dateComponents.weekday == nil
         else { throw DomainValidationError.invalidState("unexpected daily logging request") }

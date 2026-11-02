@@ -43,7 +43,9 @@ extension NativePlanningDraftContent {
     }
 
     private func clocksMatch(_ reviewed: String, _ raw: String) -> Bool {
-        guard let accepted = TimeZone(identifier: reviewed), let input = TimeZone(identifier: raw) else { return false }
+        guard let accepted = DomainTimeZone.zone(for: reviewed), let input = DomainTimeZone.zone(for: raw) else {
+            return false
+        }
         return accepted.identifier == input.identifier
     }
 

@@ -27,7 +27,7 @@ public actor UserNotificationsDailyLoggingCenter: NativeNotificationCenter {
     }
 
     public func replaceDailyLogging(_ schedule: NativeDailyLoggingSchedule) async throws {
-        guard let zone = TimeZone(identifier: schedule.timeZoneID) else {
+        guard let zone = DomainTimeZone.zone(for: schedule.timeZoneID) else {
             throw DomainValidationError.invalidValue("daily logging time zone")
         }
         var calendar = Calendar(identifier: .gregorian)

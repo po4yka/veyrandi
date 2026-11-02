@@ -14,20 +14,18 @@ public struct ReceivedCashAssignment: Hashable, Sendable {
         try allocation.metadata.require(spaceID: basis.spaceID)
         try allocation.assignment.money.require(currency: currency)
         self.basis = basis; self.cutoff = cutoff; self.currency = currency; self.allocation = allocation
-        guard let zone = TimeZone(identifier: timeZoneIdentifier) else {
+        guard let zone = DomainTimeZone.zone(for: timeZoneIdentifier) else {
             throw DomainValidationError.invalidValue("funding financial timezone")
         }
         self.timeZoneIdentifier = zone.identifier
     }
     func requireCurrentDay(at instant: Date) throws {
-        guard let zone = TimeZone(identifier: timeZoneIdentifier) else {
+        guard let today = try DomainTimeZone.day(of: instant, in: timeZoneIdentifier) else {
             throw DomainValidationError.invalidValue("funding financial timezone")
         }
-        var calendar = Calendar(identifier: .gregorian); calendar.timeZone = zone
-        let parts = calendar.dateComponents([.year, .month, .day], from: instant)
-        guard let year = parts.year, let month = parts.month, let day = parts.day,
-            try FinancialDate(year: year, month: month, day: day) == cutoff
-        else { throw DomainValidationError.invalidState("funding assignment review date changed") }
+        guard today == cutoff else {
+            throw DomainValidationError.invalidState("funding assignment review date changed")
+        }
     }
 
 }

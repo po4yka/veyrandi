@@ -3,6 +3,15 @@ import Testing
 import VeyrandiCore
 
 struct DateRolesTests {
+    @Test("The local day of an instant uses only canonical zones")
+    func localDayOfAnInstant() throws {
+        let instant = Date(timeIntervalSince1970: 1_793_656_800)  // 2026-11-02 22:00 UTC
+        #expect(try DomainTimeZone.day(of: instant, in: "UTC") == FinancialDate(year: 2026, month: 11, day: 2))
+        #expect(try DomainTimeZone.day(of: instant, in: "Asia/Tbilisi") == FinancialDate(year: 2026, month: 11, day: 3))
+        for zone in ["EST", "IST", "Mars/Olympus"] { #expect(try DomainTimeZone.day(of: instant, in: zone) == nil) }
+        #expect(try DomainTimeZone.day(of: Date(timeIntervalSinceReferenceDate: .infinity), in: "UTC") == nil)
+    }
+
     @Test("Record dates reject nonfinite instants")
     func rejectsInvalidRecordedAt() throws {
         let day = try FinancialDate(year: 2026, month: 10, day: 3)
