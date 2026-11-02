@@ -1,3 +1,6 @@
+// MemberImportVisibility needs Darwin for pow and log10; the build fails without it, but the
+// unused_import analyzer reports it as unused.
+// swiftlint:disable:next unused_import
 import Darwin
 
 /// Renderer-only numbers for the shared chart views. Financial text keeps its own exact formatting

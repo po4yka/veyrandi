@@ -29,7 +29,8 @@ public struct NativeLocalStoreIdentity: Codable, Hashable, Sendable {
             at: root, withIntermediateDirectories: true,
             attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication])
         let existing = try FileManager.default.contentsOfDirectory(atPath: root.path)
-        guard !existing.contains(where: { $0.contains(".sqlite") }) else {
+        // Restored books keep their stores under books/, so that folder also marks an existing root.
+        guard !existing.contains(where: { $0.contains(".sqlite") || $0 == "books" }) else {
             throw DomainValidationError.invalidState("local store identity missing")
         }
         let value = Self(format: format, spaceID: UUID(), deviceID: UUID(), ownerID: UUID())

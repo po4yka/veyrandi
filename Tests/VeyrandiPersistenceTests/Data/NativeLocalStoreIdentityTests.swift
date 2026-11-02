@@ -28,6 +28,17 @@ struct NativeLocalStoreIdentityTests {
         #expect(!FileManager.default.fileExists(atPath: root.appending(path: "local-identity.json").path))
     }
 
+    @Test("A root that holds only restored books fails closed")
+    func restoredBooksWithoutIdentityFailClosed() throws {
+        let root = temporaryRoot()
+        defer { try? FileManager.default.removeItem(at: root) }
+        try FileManager.default.createDirectory(
+            at: root.appending(path: "books/\(UUID().uuidString)"), withIntermediateDirectories: true)
+        #expect(throws: DomainValidationError.invalidState("local store identity missing")) {
+            try NativeLocalStoreIdentity.loadOrCreate(root: root)
+        }
+    }
+
     @Test("A damaged identity file is rejected, never replaced")
     func damagedIdentityIsRejected() throws {
         let root = temporaryRoot()

@@ -135,8 +135,17 @@
             .accessibilityIdentifier("native.transactions.trash")
         }
 
+        /// Until the new results arrive, the previous ones stay, so a keystroke does not blank the list for a frame.
+        /// Results from another space or privacy mode never stay.
+        private var shownRecords: [LedgerEvent]? {
+            guard let memo, let key = resultsKey, memo.key.spaceID == key.spaceID, memo.key.hidden == key.hidden else {
+                return nil
+            }
+            return memo.records
+        }
+
         @ViewBuilder private func results(_ book: LedgerBook) -> some View {
-            if let memo, memo.key == resultsKey, let records = memo.records {
+            if let records = shownRecords {
                 if records.isEmpty {
                     ContentUnavailableView {
                         if verticalSizeClass == .compact && textSize.isAccessibilitySize {

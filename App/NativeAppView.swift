@@ -35,6 +35,7 @@ struct NativeAppView: View {
     @State private var overviewSnapshots = NativeOverviewSnapshotSession()
     @State private var emptyLocalRegistry = false
     @Environment(\.locale) private var systemLocale
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.nativeOverviewReferenceDate) private var inheritedReferenceDate
     @Environment(\.nativeOverviewValuationInstant) private var inheritedValuationInstant
     @State private var failed = false
@@ -128,6 +129,8 @@ struct NativeAppView: View {
         .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in
             Task { await followDeviceTimeZone() }
         }
+        // A change that arrived while notification settings were busy is retried on the next activation.
+        .onChange(of: scenePhase) { if scenePhase == .active { Task { await followDeviceTimeZone() } } }
         .onReceive(protectionAvailable) { _ in
             protectedDataAvailable = UIApplication.shared.isProtectedDataAvailable
         }
@@ -386,7 +389,8 @@ private extension NativeAppView {
     }
 
     /// F-066: recalculates the daily reminder after the device time zone changed, also while the app was not running.
-    /// The last seen device zone is a cache; losing it skips at most one change.
+    /// The last seen device zone is a cache; losing it skips at most one change. A busy session keeps the cache, so
+    /// the next activation or zone change retries.
     func followDeviceTimeZone() async {
         guard let notifications else { return }
         let key = "native.notifications.device-zone" + (notificationNamespace.map { "." + $0.uuidString } ?? "")
