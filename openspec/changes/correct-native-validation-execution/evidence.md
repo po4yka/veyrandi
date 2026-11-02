@@ -784,3 +784,8 @@ All source/Git, runner/admission, device-owner and output-root guards pass; the 
 Native289 adds stderr markers and a public completion handler only to the first whole-image VN request. The original narrow method passes in 1.354s; both render calls show callback entry/exit before perform returns. The image, languages, accurate level, correction, line crops and assertions remain original, with export unset. This observation does not prove the earlier wait's cause or a callback fix. The proposed explicit-Sendable diagnostic was not applied because compilation had already started; the actual candidate remains 36e6f9ff. The diagnostic is reversed exactly to original SHA 77741f40ae57f227c059a94e099dfd5d1c5878a430900cb472c753c7f2bff268.
 
 Native291 then runs the complete original Card module with normal automatic compute selection, export unset and no diagnostic callback or markers. All 70 tests in 18 suites pass in 5.688s; actual command exit 0. The original Card reader is unchanged. The incomplete Native284 check stays red; fresh ordinary check/coverage and full native acceptance remain required. Evidence: `.local-output/overview/native289-vision-completion/` and `.local-output/overview/native291-card-original/`.
+
+## Bookkeeping (2026-11-02)
+
+- Task 4.2: PR 13 (`fix/overview-native-acceptance`) is merged into main as
+  merge commit `d6615e9c`. The checkbox was stale; it is now checked.

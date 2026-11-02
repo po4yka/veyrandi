@@ -120,7 +120,8 @@ sidebar navigation. Both paths must verify the exact query, keyboard, complete
 search field and unique reachable Close inside the current window. This is a
 test-oracle correction; RootChrome's production behavior does not change.
 
-The installed Xcode is now 27.1 (27A9275). Pin native CI to this SDK because
+The native build uses Xcode 27.1 or later (27.1 was 27A9275; the pin is now 27.2,
+27B52). Pin native CI to the pinned SDK because
 the vertical-label environment is absent from SDK 27.0. Register a distinct
 snapshot environment for iPhone 17 with iOS 27.0 (24A434), built with SDK 27.1.
 The installed iOS 27.1 runtime (24A94425) supports only Duo. Use that runtime

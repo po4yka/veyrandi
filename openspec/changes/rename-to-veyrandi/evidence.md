@@ -86,3 +86,12 @@ document has a notice; dates and outcomes were not changed.
   names and immutable Git history are unchanged.
 - README contains the owner's exact Russian name origin and product idea.
 - Final strict change validation and `git diff --check` passed.
+
+## Archive decision (2026-11-02)
+
+- Owner decision 2026-11-02: keep the `product-identity` capability from
+  `standardize-product-identity`. This change states the same public name,
+  technical graph, and preservation rules, so it is archived with `--skip-specs`
+  and does not create `veyrandi-identity`.
+- Its unique "Product idea" requirement moved into the `product-identity` delta
+  of `standardize-product-identity` before archive.

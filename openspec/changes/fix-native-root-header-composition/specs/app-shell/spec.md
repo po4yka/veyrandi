@@ -132,6 +132,20 @@ The space name in the native scroll header directly below the system large title
 - **THEN** the menu lists the active space with a checkmark and a Settings command
 - **AND** it lists nothing else
 
+#### Scenario: Collapse and restore the space header
+
+- **WHEN** the user scrolls Overview or Transactions until the space menu leaves the viewport
+- **THEN** the native inline subtitle shows the plain space name without a menu action
+- **AND** returning to the first content header restores the menu and its active space and Settings commands
+
+#### Scenario: Transactions search and the space header
+
+- **WHEN** Transactions is shown before Search is active
+- **THEN** its native Search drawer precedes the scrollable space header
+- **WHEN** Search becomes active
+- **THEN** the space menu is hidden
+- **AND** an existing example-data banner and its action to start with the person's own data remain available
+
 #### Scenario: Settings command
 
 - **WHEN** the user chooses Settings in the space menu

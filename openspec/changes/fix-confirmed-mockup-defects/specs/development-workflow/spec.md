@@ -51,14 +51,14 @@ their contract meaning.
 
 A screen artifact handoff MUST identify source scenarios, native components,
 states, expected data, decisions, and evidence gaps. It SHALL select relevant
-unit, UI, e2e, and screenshot checks by risk and identify the first TDD slice.
+unit, UI, e2e, and screenshot checks by risk and identify a bounded implementation slice.
 HTML evidence SHALL NOT prove native behavior. Decisions that require system
 interaction MUST use an authorized native prototype or remain explicitly unverified.
 
 #### Scenario: Hand off a bounded screen flow
 
 - **WHEN** a contributor delivers an HTML flow for later native implementation
-- **THEN** the handoff maps affected scenarios to proposed native checks and the first public test boundary
+- **THEN** the handoff maps affected scenarios to proposed native checks and the relevant public behavior boundary
 - **AND** it distinguishes browser observations, simulated outcomes, and unrun native checks
 - **AND** an iOS design reference does not change the supported OS version
 

@@ -584,3 +584,16 @@ The current investment schema opens a fresh development ledger and space identit
 - TDD is not applicable to adding this regression test: the appearance and palette behavior already exists, so the test was written against shipped behavior. The first run was red only because the test named the removed Copper palette; the app offers slate, sage, stone and graphite. The test now selects Sage.
 - `xcodebuild test -only-testing:VeyrandiUITests/NativeAppearanceTests` on a dedicated iOS 26.5 iPhone 17 Pro Simulator passed: `testSelectedAppearanceSurvivesRelaunchAndReachesLockWindow` (55.9 s, TEST SUCCEEDED). It covers an app Dark override while the OS is light, the Sage palette, survival across relaunch, and the separate lock window keeping the override.
 - `python3 tools/verify-project.py` confirms the tracked project now lists the test file. The full `check.sh` was not green before this commit because the stale project failed `test_verify_project`; other failed workers were not triaged and are not claimed as passing.
+
+## Bookkeeping (2026-11-02)
+
+- 4.2a and 4.2b had stale checkboxes. Their bounded behaviors are recorded above
+  ("Native expense-limit budgets", "Native savings goal owners and progress",
+  "Native explicit goal cash assignment"). The editors exist in
+  `Sources/VeyrandiUI/Planning/` (`NativeBudgetDetail.swift`,
+  `NativeCashBudgetForm.swift`, `NativeGoalForm.swift`, `NativeGoalDetail.swift`).
+- 3.2 stays open. Grouped Trash and restore exist (evidence "Native reviewed
+  grouped Trash and restore"; `TransactionsRoot.swift`), but split, attachments
+  and location are not delivered in the native record detail.
+- 4.2c stays open until its two-period attribution and recovery checks are
+  confirmed against its full wording.

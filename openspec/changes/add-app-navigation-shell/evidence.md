@@ -989,3 +989,16 @@ Hosted exact head 2b40f3fc, Apple run 38146075099, rejected one discovery import
 Strict planning passed before behavior edit. Public absolute-script-entry CLI regression launched from a temporary caller root with a sibling support package and separate tests directory, clearing inherited PYTHONPATH. RED was the actual parent-discovery `ModuleNotFoundError: caller_support`; minimal fix adds actual caller CWD to sys.path before the standard loader. No shared verifier import or test filter changed. Same CLI is GREEN; combined five affected modules: 40 PASS in 21.312 s, terminal 0 (`review-python-cwd-import-{red,green}.log`).
 
 The complete real repository command `python3 tools/run-python-tests.py` then ended with terminal 0: 1,686 tests, 106 completed worker batches, zero failed workers and zero import errors (`.local-output/review-python-cwd-complete-suite.log`). The inherited stdout word "workers" counts total batch invocations, not simultaneous processes; the cap remains four and the independent peak-worker boundary test remains green. Strict OpenSpec and diff check passed. Source/UI and graph were untouched; the integrated exact-head whole check and normal hosted native/full-SDK artifact receipt are still required.
+
+## Bookkeeping (2026-11-02)
+
+Tasks 17.2, 17.3, 18.3, 18.4 and 18.13 had stale checkboxes. The checked tree shows
+their results:
+
+- 17.2: archived `rebuild-color-system` (2026-10-15) owns the step;
+  `Tests/VeyrandiShellTests/ShellTintTests.swift` reads `docs/design/color-tokens.json`.
+- 17.3: `Sources/VeyrandiUI/Resources/Colors.xcassets/ShellTint.colorset` and
+  `ShellTintInk.colorset` exist; `tools/color_tokens.py` generates them.
+- 18.3: the `ipad` lane is in the `.github/workflows/ci.yml` matrix.
+- 18.4: `Sources/VeyrandiUI/Shell/ShellTint.swift` maps the default palette to `ShellTintInk`.
+- 18.13: `UITests/ShellAddInkTests.swift` holds the light and dark Add ink tests.

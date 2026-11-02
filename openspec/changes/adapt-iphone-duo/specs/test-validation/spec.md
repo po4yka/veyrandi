@@ -21,7 +21,7 @@ The largest-text search audit SHALL distinguish a compact native large title tha
 
 ### Requirement: Exact native Duo build validation
 
-The native Duo build SHALL use Xcode 27.1 and SDK 27.1. Reference CI and screenshot tests SHALL use the registered iPhone 17 with iOS 27.0 build 24A434. Duo-specific acceptance SHALL use iOS 27.1 build 24A94425, which supports only Duo. CI SHALL reject mismatched toolchains before building. Screenshot comparisons SHALL use a separate reviewed profile for that toolchain and runtime. Existing image references SHALL NOT be silently reused or overwritten for a different environment.
+The native Duo build SHALL use Xcode 27.1 or later and its SDK. Reference CI and screenshot tests SHALL use the registered iPhone 17 with iOS 27.0 build 24A434. Duo-specific acceptance SHALL use iOS 27.1 build 24A94425, which supports only Duo. CI SHALL reject mismatched toolchains before building. Screenshot comparisons SHALL use a separate reviewed profile for that toolchain and runtime. Existing image references SHALL NOT be silently reused or overwritten for a different environment.
 
 #### Scenario: Current toolchain identity
 
@@ -31,7 +31,7 @@ The native Duo build SHALL use Xcode 27.1 and SDK 27.1. Reference CI and screens
 
 #### Scenario: New SDK image candidates
 
-- **WHEN** screenshot candidates are recorded under Xcode 27.1
+- **WHEN** screenshot candidates are recorded under Xcode 27.1 or later
 - **THEN** they are stored in a distinct rendering profile
 - **AND** recording is followed by visual review and comparison-mode validation
 

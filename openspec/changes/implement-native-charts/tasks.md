@@ -35,4 +35,4 @@
 
 - [x] 7.1 Merge the strings in both languages, the component crosswalk rows, and the dated handoff section; run `./tools/lint.sh`, `swift test`, and `./tools/check.sh`.
 - [ ] 7.2 Run `./tools/build.sh` and the relevant Simulator lanes on the dedicated device; inspect the new charts in light, dark, hidden, Russian, and one accessibility size; record the results and the unrun checks in `evidence.md`. The build, the lanes, and the light, English, and hidden renders are done; dark, Russian, and accessibility-size renders are not inspected (evidence.md, checks that did not run).
-- [ ] 7.3 Validate the change strictly, commit the intended files, push the branch, and open the pull request.
+- [x] 7.3 Validate the change strictly, commit the intended files, push the branch, and open the pull request. Done: PR 16 merged into main as de5f1c77 (see evidence.md).

@@ -42,6 +42,18 @@ they use current naming and are not transcripts of newly executed commands.
 - **THEN** existing data containers are retained
 - **AND** current validation is recorded separately from historical evidence
 
+### Requirement: Product idea
+
+README SHALL state that Veyrandi is a phonetic reworking of Verðandi. It SHALL
+explain that financial decisions determine how a person uses life time: work
+turns time into money, and purchases, subscriptions, and savings show where that
+resource goes.
+
+#### Scenario: Read the product introduction
+
+- **WHEN** a reader opens README
+- **THEN** the name origin and the owner's life-time idea appear in the introduction
+
 ### Requirement: Xcode 27 validation
 
 Local and hosted validation SHALL use Xcode 27.0 build 27A266a and iOS Simulator

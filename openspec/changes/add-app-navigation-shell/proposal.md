@@ -89,3 +89,9 @@ Preserve compact test evidence before the full SDK artifact upload. The de2d7846
 After a second completed test run hit the same full-upload five-minute cut, allocate ten minutes only to that full transfer. Preserve all gates, files and conditions; successful Source/native results remain distinct from the failed overall artifact receipt until normal CI finishes.
 
 Bound the integrated parallel Python source-check runner to four workers and reject empty discovery. Preserve all discovered test IDs, batching and failure/import-error/missing-worker-result handling; this gates the same complete Source and native validation flow without changing app behavior.
+
+## App shell spec notes
+
+Synced on 2026-11-02: the app-shell requirements of this change were copied into `openspec/specs/app-shell/spec.md` before this change was complete, so that later changes can modify them. They are now MODIFIED requirements with the same text.
+
+Placement supersession (2026-10-16): Only the placement clauses and placement-specific scenario wording of “Active space is visible”, “Root toolbar”, and “Space menu” in the app-shell delta are superseded by the complete MODIFIED requirements in [fix-native-root-header-composition](../fix-native-root-header-composition/specs/app-shell/spec.md), following the owner-approved native header decision in DESIGN.md. Other clauses and scenarios remain unchanged. The earlier placement wording is retained for historical context.

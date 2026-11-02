@@ -92,3 +92,8 @@ The automated review of pull request 16 raised five findings; each was checked a
 - No preview was rendered and no Simulator or device screenshot was inspected: light, dark, Increase Contrast, Russian, accessibility text sizes, iPad widths, Reduce Motion, and VoiceOver reading order of every new chart remain unobserved. The Xcode preview host asks for interactive approval that an autonomous worker cannot give.
 - No UI probe exists yet for the new `native.chart.*` identifiers.
 - The Simulator test lanes (`./tools/test-ios.sh`) and the full semantic analysis (`./tools/analyze.sh`) are recorded in the final section when they run.
+
+## Bookkeeping (2026-11-02)
+
+- Task 7.3: PR 16 (`feat/native-charts`) is merged into main as merge commit
+  `de5f1c77`. The checkbox was stale; it is now checked.
