@@ -711,3 +711,49 @@ validation and explicit recording SHALL each have separate groups.
 
 - **WHEN** the daily Security schedule runs on an unchanged revision
 - **THEN** dependency advisories and the existing history/workflow checks still run
+
+### Requirement: Private repository CI
+
+The private repository SHALL run the full Apple CI gate on a ARM64
+Mac runner that the maintainer registers for this repository only. The job MUST
+NOT run automatically for pull requests from forks or dependency bots; a
+maintainer MAY run a reviewed bot branch by manual dispatch. The job MUST remove its own Simulator and
+Simulators left by interrupted runs. Workflows MUST use only features that the
+repository plan provides; they MUST NOT depend on code scanning, the dependency
+review action, or GitHub secret scanning. A pinned scanner MUST check the full
+Git history for committed secrets in CI and in the repository check.
+
+#### Scenario: A maintainer pushes to main
+
+- **WHEN** a commit reaches `main` or a same-repository pull request
+- **THEN** Apple CI runs on the runner labeled `xcode-27`
+- **AND** it verifies Xcode 27.0 (`27A266a`) and SDK 27.0 before validation
+
+#### Scenario: A fork submits a pull request
+
+- **WHEN** a pull request comes from a fork
+- **THEN** Apple CI skips the job and no fork code runs on the Mac
+
+#### Scenario: A dependency bot opens a pull request
+
+- **WHEN** Dependabot or Renovate opens a pull request
+- **THEN** Apple CI skips the job
+- **AND** a maintainer can run the reviewed branch with `workflow_dispatch`
+
+#### Scenario: A previous run was interrupted
+
+- **WHEN** the runner has a Simulator named with the CI prefix before a run
+- **THEN** the job deletes it before it creates its own Simulator
+- **AND** it deletes its own Simulator after the run
+
+#### Scenario: A secret is committed
+
+- **WHEN** Git history contains a credential that the scanner rules detect
+- **THEN** the Security secret scan and the repository check fail
+- **AND** the report redacts the secret value
+
+#### Scenario: A file digest resembles a key
+
+- **WHEN** `skills-lock.json` contains a SHA-256 file digest
+- **THEN** the secret scan accepts the digest
+- **AND** the same value in another file is still reported
