@@ -12,5 +12,5 @@
 
 ## 3. Native implementation (later change)
 
-- [ ] 3.1 Implement the five requirements in Core with Swift Testing, one vertical slice at a time, starting from the scenarios.
-- [ ] 3.2 Add the subscription type, the usage answer, and the account expiry to the stores of the current design.
+- [x] 3.1 Implement the five requirements in Core with Swift Testing, one vertical slice at a time, starting from the scenarios. Done in `implement-native-subscription-tracking`; exposure keeps one total for each currency and does not convert yet.
+- [x] 3.2 Add the subscription type, the usage answer, and the account expiry to the stores of the current design. Done in `implement-native-subscription-tracking`.

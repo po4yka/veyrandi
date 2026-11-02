@@ -134,7 +134,8 @@ struct LedgerCommandWorkingRead {
         }
         let metadata = try rebasedMetadata(value.metadata, previous: old?.metadata, at: instant)
         let updated = try Account(
-            id: value.id, metadata: metadata, name: value.name, type: value.type, inclusion: value.inclusion)
+            id: value.id, metadata: metadata, name: value.name, type: value.type, inclusion: value.inclusion,
+            expiry: value.expiry)
         accounts.upsert(updated, id: \.id)
     }
 

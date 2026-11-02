@@ -2,7 +2,7 @@ extension LedgerRestoreMapper {
     func account(_ value: Account) throws -> Account {
         try .init(
             id: id(value.id), metadata: metadata(value.metadata), name: value.name,
-            type: value.type, inclusion: value.inclusion)
+            type: value.type, inclusion: value.inclusion, expiry: value.expiry)
     }
     func unit(_ value: AccountUnit) throws -> AccountUnit {
         let result = try AccountUnit(

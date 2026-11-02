@@ -32,9 +32,21 @@
         var accessKind: ServiceIntervalKind?
         var accessStart: FinancialDate
         var accessEnd: FinancialDate
+        var kind = SubscriptionKind.other
+        var paymentAccount: EntityID<Account>?
+        var website = ""
+        var reminder = SubscriptionReminder.standard
+        var usage: SubscriptionUsageAnswer?
+        /// Starts an ended subscription again from `start` instead of changing its current terms.
+        var reactivating = false
+        let today: FinancialDate
 
         init(original: SubscriptionPlan?, spaceID: SpaceID, day: FinancialDate, locale: Locale) {
-            scope = spaceID; scheduleDay = day.day; scheduleMonth = day.month
+            scope = spaceID; scheduleDay = day.day; scheduleMonth = day.month; today = day
+            if let profile = original?.subscription.profile {
+                kind = profile.kind; paymentAccount = profile.paymentAccount?.id
+                website = profile.website?.absoluteString ?? ""; reminder = profile.reminder; usage = profile.usage
+            }
             self.original = original; ownerID = original?.subscription.id ?? .init()
             ruleID = original?.rule.id ?? .init(); name = original?.subscription.name ?? ""
             currency = original?.reportingCurrency
@@ -67,13 +79,19 @@
             let settings = try RecurrenceSettings(
                 schedule: schedule, clock: .init(timeZoneIdentifier: timeZoneIdentifier, hour: hour, minute: minute),
                 missingDay: missingDay)
+            let profile = try SubscriptionProfile(
+                kind: kind, paymentAccount: paymentAccount.map { .init(spaceID: scope, id: $0) },
+                website: SubscriptionProfile.website(from: website), usage: usage, reminder: reminder)
             if let original {
-                return try NativeSubscriptionEditing.datedChange(
-                    original,
-                    change: .init(
-                        name: name, currency: currency, charge: charge, settings: settings, anchor: anchor,
-                        dates: .init(start: start, end: end), priceID: priceID, recurrenceID: recurrenceID), at: instant
-                )
+                let change = NativeSubscriptionDatedChange(
+                    name: name, currency: currency, charge: charge, settings: settings, anchor: anchor,
+                    dates: try .init(start: start, end: end), priceID: priceID, recurrenceID: recurrenceID)
+                let changed =
+                    reactivating
+                    ? try NativeSubscriptionEditing.reactivate(original, change: change, today: today, at: instant)
+                    : try NativeSubscriptionEditing.datedChange(original, change: change, at: instant)
+                guard changed.subscription.profile != profile else { return changed }
+                return try NativeSubscriptionEditing.profile(changed, profile: profile, at: instant)
             }
             let metadata = try RecordMetadata(spaceID: scope, createdAt: instant)
             let dates = try FinancialDateRange(start: start, end: end)
@@ -84,7 +102,7 @@
                 terms: [.init(spaceID: scope, id: recurrenceID)])
             let owner = try Subscription(
                 id: ownerID, metadata: metadata, name: name,
-                recurrence: .init(spaceID: scope, id: ruleID))
+                recurrence: .init(spaceID: scope, id: ruleID), profile: profile)
             let terms = try SubscriptionTerms(
                 id: priceID, metadata: metadata,
                 subscription: .init(spaceID: scope, id: ownerID), effective: dates, currency: currency, charge: charge)
@@ -103,6 +121,24 @@
                 terms: [terms], access: access, reportingCurrency: currency,
                 horizon: .init(start: start, end: horizonEnd))
         }
+        /// A service template fills the name, the type, and the repeat; the amount stays for the person (F-063).
+        mutating func apply(_ service: NativeSubscriptionService) {
+            name = service.name
+            kind = service.kind
+            interval = 1
+            switch service.cycle {
+            case .monthly: cycle = .monthly
+            case .yearly: cycle = .yearly
+            }
+        }
+
+        /// Reactivation starts today with a fresh year of terms.
+        mutating func startReactivation() {
+            reactivating = true
+            start = today; anchor = today; scheduleDay = today.day; scheduleMonth = today.month
+            end = (try? today.adding(days: 364)) ?? today
+        }
+
         private func charge(locale: Locale, currency: Currency) throws -> EstimateRange {
             let prior = original?.terms.last { $0.metadata.state.hasFinancialEffect }
             if unknownCharge {

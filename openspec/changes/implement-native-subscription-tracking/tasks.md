@@ -1,0 +1,5 @@
+- [x] 1. Add the subscription profile and the account expiry to Core and the archive; carry them through edits and restore.
+- [x] 2. Add the decision point, charge check, usage, overlap, and exposure engines with the scenario tests.
+- [x] 3. Add service templates, discovery adoption, profile edits, reactivation, cost by type, the year comparison, and reminders.
+- [x] 4. Add the picker, the found review, the review page, the details section, reactivation, the cost sections, and the account expiry field.
+- [x] 5. Run the focused checks and record the evidence.

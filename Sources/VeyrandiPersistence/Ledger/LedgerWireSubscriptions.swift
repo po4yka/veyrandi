@@ -105,6 +105,7 @@ struct LedgerWireSubscription: Codable {
     let name: String
     let recurrence: LedgerWireReference
     let counterparty: LedgerWireReference?
+    let profile: LedgerWireSubscriptionProfile
     let ruleID: UUID
     let ruleMetadata: LedgerWireMetadata
     let ruleName: String
@@ -118,6 +119,7 @@ struct LedgerWireSubscription: Codable {
         id = value.subscription.id.rawValue; metadata = .init(value.subscription.metadata)
         name = value.subscription.name; recurrence = .init(value.subscription.recurrence)
         counterparty = value.subscription.counterparty.map(LedgerWireReference.init)
+        profile = .init(value.subscription.profile)
         ruleID = value.rule.id.rawValue; ruleMetadata = .init(value.rule.metadata); ruleName = value.rule.name
         ruleTerms = value.rule.terms.map(LedgerWireReference.init)
         recurrences = value.recurrences.map(LedgerWireSubscriptionRecurrence.init)
@@ -129,11 +131,53 @@ struct LedgerWireSubscription: Codable {
         try .init(
             subscription: .init(
                 id: .init(id), metadata: metadata.value(), name: name,
-                recurrence: recurrence.value(), counterparty: counterparty?.value()),
+                recurrence: recurrence.value(), counterparty: counterparty?.value(), profile: profile.value()),
             rule: .init(
                 id: .init(ruleID), metadata: ruleMetadata.value(), name: ruleName, terms: ruleTerms.map { $0.value() }),
             recurrences: recurrences.map { try $0.value() }, terms: terms.map { try $0.value() },
             access: access.map { try $0.value() }, reportingCurrency: Currency(code: currency), horizon: horizon.value()
         )
+    }
+}
+
+struct LedgerWireSubscriptionProfile: Codable {
+    let kind: String
+    let paymentAccount: LedgerWireReference?
+    let website: String?
+    let usageInUse: Bool?
+    let usageDay: LedgerWireDay?
+    /// `standard`, `off`, or a whole number of days before a charge.
+    let reminder: String
+
+    init(_ value: SubscriptionProfile) {
+        kind = value.kind.rawValue
+        paymentAccount = value.paymentAccount.map(LedgerWireReference.init)
+        website = value.website?.absoluteString
+        usageInUse = value.usage?.inUse
+        usageDay = value.usage.map { LedgerWireDay($0.day) }
+        reminder =
+            switch value.reminder {
+            case .standard: "standard"
+            case .off: "off"
+            case .daysBefore(let days): String(days)
+            }
+    }
+
+    func value() throws -> SubscriptionProfile {
+        guard let kind = SubscriptionKind(rawValue: kind) else { throw LedgerPersistenceError.invalidArchive }
+        let usage = try usageInUse.flatMap { inUse in
+            try usageDay.map { SubscriptionUsageAnswer(inUse: inUse, day: try $0.value()) }
+        }
+        let reminder: SubscriptionReminder
+        switch self.reminder {
+        case "standard": reminder = .standard
+        case "off": reminder = .off
+        default:
+            guard let days = Int(self.reminder) else { throw LedgerPersistenceError.invalidArchive }
+            reminder = .daysBefore(days)
+        }
+        return try .init(
+            kind: kind, paymentAccount: paymentAccount?.value(), website: website.flatMap(URL.init(string:)),
+            usage: usage, reminder: reminder)
     }
 }

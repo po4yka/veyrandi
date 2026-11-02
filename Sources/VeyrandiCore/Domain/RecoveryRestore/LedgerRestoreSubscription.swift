@@ -3,7 +3,9 @@ extension LedgerRestoreMapper {
         let subscription = try Subscription(
             id: id(value.subscription.id), metadata: metadata(value.subscription.metadata),
             name: value.subscription.name, recurrence: reference(value.subscription.recurrence),
-            counterparty: value.subscription.counterparty.map(reference))
+            counterparty: value.subscription.counterparty.map(reference),
+            profile: value.subscription.profile.with(
+                paymentAccount: .some(value.subscription.profile.paymentAccount.map(reference))))
         let rule = try RecurrenceRule(
             id: id(value.rule.id), metadata: metadata(value.rule.metadata), name: value.rule.name,
             terms: value.rule.terms.map(reference))

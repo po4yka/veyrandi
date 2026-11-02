@@ -7,12 +7,14 @@ public struct NativeAccountTerms: Hashable, Sendable {
     public let type: AccountType
     public let opening: Money
     public let date: FinancialDate
+    public let expiry: FinancialDate?
 
-    public init(name: String, type: AccountType, opening: Money, date: FinancialDate) {
+    public init(name: String, type: AccountType, opening: Money, date: FinancialDate, expiry: FinancialDate? = nil) {
         self.name = name
         self.type = type
         self.opening = opening
         self.date = date
+        self.expiry = expiry
     }
 }
 
@@ -36,7 +38,7 @@ public struct NativeAccountSetup: Hashable, Sendable {
         let name = terms.name, type = terms.type, opening = terms.opening, date = terms.date
         try opening.requireEntryPrecision()
         let metadata = try RecordMetadata(spaceID: spaceID, createdAt: instant)
-        let account = try Account(id: accountID, metadata: metadata, name: name, type: type)
+        let account = try Account(id: accountID, metadata: metadata, name: name, type: type, expiry: terms.expiry)
         let unit = try AccountUnit(
             id: unitID, metadata: metadata, account: .init(spaceID: spaceID, id: account.id),
             currency: opening.currency)
@@ -46,6 +48,7 @@ public struct NativeAccountSetup: Hashable, Sendable {
             openingID.rawValue.uuidString, name, type.rawValue, opening.currency.code,
             opening.amount.canonicalString, String(date.year), String(date.month), String(date.day),
             String(instant.timeIntervalSinceReferenceDate), deviceID.uuidString,
+            terms.expiry.map { "\($0.year)-\($0.month)-\($0.day)" } ?? "",
         ]
         let digest = SHA256.hash(data: try JSONEncoder().encode(payload)).map { String(format: "%02x", $0) }.joined()
         return try LedgerCommand(

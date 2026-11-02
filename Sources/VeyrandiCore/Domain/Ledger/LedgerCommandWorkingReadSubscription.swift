@@ -31,7 +31,7 @@ extension LedgerCommandWorkingRead {
             id: value.subscription.id,
             metadata: rebasedMetadata(value.subscription.metadata, previous: old?.subscription.metadata, at: instant),
             name: value.subscription.name, recurrence: value.subscription.recurrence,
-            counterparty: value.subscription.counterparty)
+            counterparty: value.subscription.counterparty, profile: value.subscription.profile)
         let rule = try RecurrenceRule(
             id: value.rule.id,
             metadata: rebasedMetadata(value.rule.metadata, previous: old?.rule.metadata, at: instant),

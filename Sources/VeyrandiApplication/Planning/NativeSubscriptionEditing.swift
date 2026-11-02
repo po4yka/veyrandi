@@ -59,7 +59,7 @@ public enum NativeSubscriptionEditing {
                     effective: .init(start: from, end: end), settings: change.settings), anchor: change.anchor))
         let subscription = try Subscription(
             id: owner.id, metadata: owner.metadata, name: change.name,
-            recurrence: owner.recurrence, counterparty: owner.counterparty)
+            recurrence: owner.recurrence, counterparty: owner.counterparty, profile: owner.profile)
         let rule = try RecurrenceRule(
             id: original.rule.id, metadata: original.rule.metadata, name: change.name,
             terms: recurrences.map { .init(spaceID: owner.metadata.spaceID, id: $0.terms.id) })
@@ -99,7 +99,7 @@ public enum NativeSubscriptionEditing {
             createdAt: owner.metadata.createdAt, updatedAt: instant, state: state)
         let subscription = try Subscription(
             id: owner.id, metadata: metadata, name: owner.name,
-            recurrence: owner.recurrence, counterparty: owner.counterparty)
+            recurrence: owner.recurrence, counterparty: owner.counterparty, profile: owner.profile)
         return try .init(
             subscription: subscription, rule: original.rule, recurrences: recurrences,
             terms: terms, access: original.access, reportingCurrency: original.reportingCurrency,

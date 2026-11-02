@@ -13,6 +13,8 @@
         @State private var name: String
         @State private var amount: String
         @State private var date: Date
+        @State private var expires: Bool
+        @State private var expiry: Date
         @State private var action = NativeAccountCorrection()
         @State private var submission: NativeCorrectionSubmission?
         private var command: LedgerCommand? { submission?.pending?.command }
@@ -28,6 +30,8 @@
         init(source: NativeAccountCorrectionSource, locale: Locale) {
             _source = State(initialValue: source); inputLocale = locale
             _name = State(initialValue: source.account.name)
+            _expires = State(initialValue: source.account.expiry != nil)
+            _expiry = State(initialValue: source.account.expiry.flatMap(NativeFinancialDay.display) ?? Date())
             _amount = State(
                 initialValue: source.opening.amount.amount.decimalValue.formatted(
                     .number.locale(locale).precision(.fractionLength(source.opening.amount.currency.minorUnits))))
@@ -106,6 +110,12 @@
                 .accessibilityLabel(Text.shell("Opening balance"))
                 .accessibilityIdentifier("native.accountCorrection.opening")
                 DatePicker(selection: $date, displayedComponents: .date) { Text.shell("Balance date") }
+                Toggle(isOn: $expires) { Text.shell("Expires") }
+                    .accessibilityIdentifier("native.accountCorrection.expires")
+                if expires {
+                    DatePicker(selection: $expiry, displayedComponents: .date) { Text.shell("Expiry date") }
+                        .accessibilityIdentifier("native.accountCorrection.expiry")
+                }
             }
             .disabled(busy || command != nil)
         }
@@ -180,7 +190,9 @@
                         let instant = Date()
                         let command = try action.prepare(
                             source: source,
-                            terms: .init(name: name, type: source.account.type, opening: opening, date: day),
+                            terms: .init(
+                                name: name, type: source.account.type, opening: opening, date: day,
+                                expiry: expires ? NativeFinancialDay.from(expiry) : nil),
                             deviceID: ledger.deviceID, at: instant)
                         guard await model.prepare(command, source: source.read, at: instant) else { return }
                     } else if !model.isRetained {

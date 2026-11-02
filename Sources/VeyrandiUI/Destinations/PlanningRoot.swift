@@ -13,6 +13,8 @@
         @State private var draftRecovery: NativePlanningDraftSession?
         @State private var selectedDraft: PlanningDraftRoute?
         @State private var subscriptionEditor: SubscriptionEditorRoute?
+        @State private var subscriptionPicker = false
+        @State private var subscriptionStart: NativeSubscriptionStart?
         @State private var editor: BudgetEditorRoute?
         @State private var goalEditor: GoalEditorRoute?
         @State private var cashEditor: CashBudgetEditorRoute?
@@ -64,7 +66,12 @@
                 NativePlanningDraftRestore(draft: draft.value)
             }
             .sheet(item: $subscriptionEditor) { route in
-                NativeSubscriptionForm(original: route.original, spaceID: route.spaceID, day: route.day, locale: locale)
+                NativeSubscriptionForm(
+                    original: route.original, spaceID: route.spaceID, day: route.day, locale: locale,
+                    start: route.start)
+            }
+            .sheet(isPresented: $subscriptionPicker, onDismiss: openChosenSubscription) {
+                NativeSubscriptionPicker { subscriptionStart = $0 }
             }
             .sheet(item: $editor, onDismiss: refreshDrafts) { route in
                 NativeBudgetForm(input: route.input, locale: locale, draft: nil)
@@ -118,15 +125,22 @@
         private var subscriptionsSection: some View {
             Section {
                 Button {
-                    if let day = NativeFinancialDay.current(referenceDate) {
-                        subscriptionEditor = .init(original: nil, spaceID: ledger.spaceID, day: day)
-                    }
+                    subscriptionStart = nil
+                    subscriptionPicker = true
                 } label: {
                     Text.shell("New subscription")
                 }
                 .buttonStyle(.actionCapsule)
                 .disabled(ledger.financialRead == nil).accessibilityIdentifier("native.subscription.new")
-                if ledger.book?.planning.subscriptions.isEmpty == false { NativeSubscriptionCostsLink(root: .planning) }
+                if ledger.book?.planning.subscriptions.isEmpty == false {
+                    NativeSubscriptionCostsLink(root: .planning)
+                    NavigationLink(
+                        value: ShellRoute.subscriptionReview(root: .planning, spaceID: ledger.spaceID.rawValue)
+                    ) {
+                        Text.shell("Review subscriptions")
+                    }
+                    .accessibilityIdentifier("native.subscription.review.open")
+                }
                 ForEach(ledger.book?.planning.subscriptions ?? [], id: \.subscription.id) { owner in
                     NavigationLink(
                         value: ShellRoute.subscription(
@@ -138,6 +152,13 @@
             } header: {
                 Text.shell("Subscriptions")
             }
+        }
+
+        /// The picker closes first; the form opens after it, with the chosen start.
+        private func openChosenSubscription() {
+            guard let start = subscriptionStart, let day = NativeFinancialDay.current(referenceDate) else { return }
+            subscriptionStart = nil
+            subscriptionEditor = .init(original: nil, spaceID: ledger.spaceID, day: day, start: start)
         }
 
         private var goalsSection: some View {
