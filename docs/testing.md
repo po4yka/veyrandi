@@ -335,6 +335,9 @@ iOS 27.0/24A434/iPhone 17/ARM64 destination. Use the separate references from
 main in normal comparison mode. This replaces the earlier Xcode 27 selection;
 preserve its profiles and earlier iOS 26.5 failures as separate unresolved
 evidence. A current-profile pass does not resolve their cause.
+The Xcode 27.2 upgrade later rebound the same profile name to Xcode `27B52` and
+SDK 27.2, as the table above shows. The name stays `xcode27.1-ios27.0` so that the
+baseline folder does not change; Xcode 27A9275 and SDK 27.1 now fail the profile check.
 
 Six render contracts cover phone light, phone dark, phone at the largest
 accessibility text category (`.accessibility5`, with a wrapping space name), phone in

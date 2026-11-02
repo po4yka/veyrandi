@@ -3,7 +3,10 @@
 Status: accepted product requirements. Cloud synchronization, sharing, device
 authorization and shared-key recovery remain proposed and unverified. Native
 local delivery uses authenticated encrypted storage and device-only Keychain
-keys. Portable encrypted backups use a separate user-held recovery code. These
+keys. Portable encrypted backups use a separate user-held recovery code. While a
+backup delivery job is pending, the device keeps that backup's recovery key in the
+delivery store, encrypted with a device-only Keychain key, and removes it when the
+job is retired (owner decision, 2026-11-02). These
 local services do not grant cloud access or authorize a financial operation. The [product decisions](../product-decisions.md)
 own the infrastructure decision; [storage and sync](storage-and-sync.md) owns
 financial commitment and transport consistency.

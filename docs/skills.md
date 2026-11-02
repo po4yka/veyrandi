@@ -95,7 +95,7 @@ for resizable layouts, safe areas, display scale, toolbars, and soft deprecation
 Some references describe iOS 27 and iOS 27.1 APIs. The deployment target is
 iOS 26.0. Verify each API against the installed SDK and gate it with
 `#available` before use. The iOS 27.1 APIs (iPhone Duo layouts and vertical bars)
-need the Xcode 27.1 SDK; with Xcode 27.0 they do not compile, even under
+need the Xcode 27.1 SDK or later; with Xcode 27.0 they do not compile, even under
 `#available`. Upstream recording scripts are
 optional tools; use them only for a requested profiling task and an authorized
 target. Their presence does not grant device or process access.
