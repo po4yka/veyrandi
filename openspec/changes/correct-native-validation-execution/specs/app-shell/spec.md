@@ -19,7 +19,12 @@ Financial forms SHALL keep their complete raw input clear of native bars, comple
 
 ### Requirement: Native space menu owns a complete touch target
 
-The native space Menu SHALL occupy the first scrollable content header on each root and provide a label touch target of at least 44 by 44 points. The existing app header, including the example-data banner and exit action, SHALL follow it. A normal center tap SHALL open its original active-space picker and Settings command on every root. The shell SHALL use the native inline subtitle placement for the plain space name after the Menu leaves the scroll viewport. It SHALL show no duplicate visible space name at expanded or collapsed rest. Transactions SHALL retain its native navigation-bar search drawer before this content header. Active Search SHALL hide the Menu and retain the existing example banner. It SHALL NOT forward touches from another view or require an alternate tap coordinate.
+The native space Menu SHALL occupy the first scrollable content header on each
+root and provide a label touch target of at least 44 by 44 points. The existing
+app header, including the example-data banner and exit action, SHALL follow it.
+A normal center tap SHALL open its original active-space picker and Settings
+command on every root. The Menu SHALL NOT forward touches from another view or
+require an alternate tap coordinate.
 
 #### Scenario: Space menu on a List root
 
@@ -32,6 +37,14 @@ The native space Menu SHALL occupy the first scrollable content header on each r
 - **WHEN** a user taps the visible Overview space menu
 - **THEN** the same native picker and Settings command open from its complete touch target
 - **AND** the title and space context remain available after scrolling
+
+### Requirement: Native space menu collapse and search placement
+
+The shell SHALL use the native inline subtitle placement for the plain space
+name after the Menu leaves the scroll viewport. It SHALL show no duplicate
+visible space name at expanded or collapsed rest. Transactions SHALL retain its
+native navigation-bar search drawer before this content header. Active Search
+SHALL hide the Menu and retain the existing example banner.
 
 #### Scenario: Space context after scrolling and searching
 
@@ -51,7 +64,12 @@ The native space Menu SHALL occupy the first scrollable content header on each r
 
 ### Requirement: Populated chooser has a stable readable presentation
 
-The native Add chooser SHALL present its financial content over an opaque semantic sheet background. Its ordinary-size initial presentation SHALL remain medium, with native expansion to large. It SHALL prioritize native content scrolling within the medium presentation and retain grabber expansion to large. It SHALL retain recent records, their complete accessible descriptions, Manual entry and the original no-Save chooser contract. At ordinary text sizes, recent rows SHALL use a compact horizontal arrangement only when the complete content fits; otherwise they SHALL retain the vertical arrangement. Accessibility text sizes SHALL use the vertical arrangement. It SHALL pass the existing enforced accessibility audit without an audit filter. While the native chooser is modal, presenting-root controls SHALL remain inactive and excluded from accessibility focus, without changing their rendered content or retained state. Dismissing the sheet SHALL restore the presenting-root controls and accessibility content.
+The native Add chooser SHALL present its financial content over an opaque
+semantic sheet background. Its ordinary-size initial presentation SHALL remain
+medium, with native expansion to large. It SHALL prioritize native content
+scrolling within the medium presentation and retain grabber expansion to large.
+It SHALL retain recent records, their complete accessible descriptions, Manual
+entry and the original no-Save chooser contract.
 
 #### Scenario: Populated medium chooser
 
@@ -60,11 +78,33 @@ The native Add chooser SHALL present its financial content over an opaque semant
 - **AND** financial text behind the sheet does not show through the chooser content or navigation
 - **AND** the original element-detection, hit-region, description and trait audit passes
 
+### Requirement: Populated chooser arranges recent records by text size
+
+At ordinary text sizes, recent rows SHALL use a compact horizontal arrangement
+only when the complete content fits; otherwise they SHALL retain the vertical
+arrangement. Accessibility text sizes SHALL use the vertical arrangement. The
+chooser SHALL pass the existing enforced accessibility audit without an audit
+filter.
+
 #### Scenario: Read recent records without resizing the chooser
 
 - **WHEN** the user scrolls the populated chooser content at medium
 - **THEN** the native List scrolls its recent records before resizing the presentation
 - **AND** the native drag indicator can still expand the chooser to large
+
+#### Scenario: Meaningful recent-record captions retain rendered contrast
+
+- **WHEN** the original populated chooser is displayed at ordinary size in light appearance
+- **THEN** each complete original account-and-currency description and the Repeat recent header meets 4.5:1 on its actual native glyph pixels
+- **AND** the account descriptions use the canonical secondary-label role rather than inheriting a translucent tint hierarchy from their buttons
+- **AND** all original amounts, descriptions, actions, modal focus behavior and the four unfiltered semantic audit types remain required
+
+### Requirement: Modal chooser keeps the presenting root inactive
+
+While the native chooser is modal, presenting-root controls SHALL remain
+inactive and excluded from accessibility focus, without changing their rendered
+content or retained state. Dismissing the sheet SHALL restore the
+presenting-root controls and accessibility content.
 
 #### Scenario: Modal chooser preserves focus and presenter state
 
@@ -73,14 +113,6 @@ The native Add chooser SHALL present its financial content over an opaque semant
 - **AND** presenting toolbar and tab controls cannot be activated while the modal chooser is open
 - **WHEN** the chooser closes
 - **THEN** its original root menu, toolbar and actual Settings action are available again
-
-
-#### Scenario: Meaningful recent-record captions retain rendered contrast
-
-- **WHEN** the original populated chooser is displayed at ordinary size in light appearance
-- **THEN** each complete original account-and-currency description and the Repeat recent header meets 4.5:1 on its actual native glyph pixels
-- **AND** the account descriptions use the canonical secondary-label role rather than inheriting a translucent tint hierarchy from their buttons
-- **AND** all original amounts, descriptions, actions, modal focus behavior and the four unfiltered semantic audit types remain required
 
 #### Scenario: Presented Add publishes its visible controls after navigation
 
@@ -91,7 +123,24 @@ The native Add chooser SHALL present its financial content over an opaque semant
 
 ### Requirement: Add has one native presentation owner
 
-Both shell Add and transaction Edit SHALL use one native page-sheet presentation adapter. Their existing bindings SHALL remain the sources of desired presentation state. The adapter SHALL preserve the current SwiftUI environment and Add state, use explicit Close actions, and own native detents and interactive dismissal. It SHALL initialize ordinary Add at medium, accessibility-size and edit forms at large, expand forms to large, return to medium when Choose method returns to the ordinary chooser, and preserve a user's large chooser detent across unchanged options. Unsaved forms SHALL prevent interactive dismissal. Actual dismissal SHALL complete once before focus return or a queued Settings presentation. Removing the presenting mount SHALL dismiss only its own host. No audit type, financial content or presenting-root inactivity rule is relaxed.
+Both shell Add and transaction Edit SHALL use one native page-sheet presentation
+adapter. Their existing bindings SHALL remain the sources of desired
+presentation state. The adapter SHALL preserve the current SwiftUI environment
+and Add state, use explicit Close actions, and own native detents and
+interactive dismissal.
+
+#### Scenario: Shell Add and transaction Edit share one adapter
+
+- **WHEN** shell Add or transaction Edit is presented
+- **THEN** the one native page-sheet adapter presents it, and its existing binding stays the source of desired presentation state
+- **AND** the current SwiftUI environment and Add state are kept, with explicit Close actions
+
+### Requirement: Native Add presentation detents
+
+It SHALL initialize ordinary Add at medium, accessibility-size and edit forms at
+large, expand forms to large, return to medium when Choose method returns to the
+ordinary chooser, and preserve a user's large chooser detent across unchanged
+options. Unsaved forms SHALL prevent interactive dismissal.
 
 #### Scenario: Add transitions preserve state and dismissal
 
@@ -103,6 +152,18 @@ Both shell Add and transaction Edit SHALL use one native page-sheet presentation
 - **THEN** it returns to medium and retains original entry actions
 - **WHEN** the sheet actually closes or Settings is requested during its close
 - **THEN** completion occurs once, the current route is preserved, and focus or Settings waits for actual native dismissal
+
+### Requirement: Native Add dismissal completes once
+
+Actual dismissal SHALL complete once before focus return or a queued Settings
+presentation. Removing the presenting mount SHALL dismiss only its own host. No
+audit type, financial content or presenting-root inactivity rule is relaxed.
+
+#### Scenario: Dismissal before focus return or Settings
+
+- **WHEN** the sheet actually closes, or its presenting mount is removed
+- **THEN** dismissal completes once before focus return or a queued Settings presentation
+- **AND** only its own host is dismissed
 
 ### Requirement: The daily chart exposes complete usable native semantics
 

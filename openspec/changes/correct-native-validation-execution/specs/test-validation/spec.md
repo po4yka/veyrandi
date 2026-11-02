@@ -62,7 +62,10 @@ Native export fixtures SHALL verify accepted setup and relaunch through the uniq
 
 ### Requirement: Native financial fixtures retain exact independent boundaries
 
-Goal fixtures SHALL compare exact purpose-bearing full-currency speech separately from exact visible money on the same original row capture. Notification fixtures SHALL establish the actual pre-command authorization and preserve complete pending, Recheck, relaunch and off behavior. Menu cancellation SHALL use one measured complete 44-point target outside the actual entire popup presentation viewport and SHALL preserve the original logical popup owner, item-disappearance, sheet-state and selected-root assertions. Reachability SHALL use the actual unobscured native viewport with original finite movement limits.
+Goal fixtures SHALL compare exact purpose-bearing full-currency speech
+separately from exact visible money on the same original row capture.
+Notification fixtures SHALL establish the actual pre-command authorization and
+preserve complete pending, Recheck, relaunch and off behavior.
 
 #### Scenario: A pushed Notifications page has a separate Form
 
@@ -81,12 +84,6 @@ Goal fixtures SHALL compare exact purpose-bearing full-currency speech separatel
 - **AND** sheet state and the selected root remain unchanged
 - **AND** complete geometry, the original tap point, movement caps, authorization deadline and all pending, relaunch and off assertions remain required
 
-#### Scenario: Large native fields are outside their lazy viewport
-
-- **WHEN** the selected account is committed but AX5 amount input is below the Form viewport, or Note is under the Save footer
-- **THEN** the fixture uses its existing bounded full-control reveal before the original single tap and input
-- **AND** it preserves exact input, failed-save recovery, discard, cash and privacy assertions
-
 #### Scenario: Spoken Goal currency differs from its visible symbol
 - **WHEN** the original Goal journeys create, assign, correct and reopen their exact synthetic values
 - **THEN** their full-currency spoken labels and original visible symbol amounts are checked independently
@@ -99,19 +96,6 @@ Goal fixtures SHALL compare exact purpose-bearing full-currency speech separatel
 - **THEN** the explicit command shows no system alert during the same3 seconds and retains exact authorized readback
 - **AND** every other initial status fails and no missing-alert fallback is accepted
 - **AND** separate fresh English and Russian qualification runs require actual not-requested status, real Allow and the full pending/relaunch/off route
-
-#### Scenario: Native popup overlaps the old fixed dismissal point
-- **WHEN** the complete popup covers the former normalized outside point
-- **THEN** one measured target inside the actual window below the top of its one native root navigation bar and outside the original popup dismisses it within the original timeout
-- **AND** the target is a complete 44-point target when an outside band allows one; otherwise it is the largest outside band inset by one point from each edge
-- **AND** the original item and popup disappear without opening a sheet or changing the selected root
-
-#### Scenario: Native popup content exceeds its actual presentation
-
-- **WHEN** the original native popup collection exposes a content frame larger than its observed presentation
-- **THEN** its unique original item and closest collection owner are retained, while the same snapshot chain supplies a finite positive closest Other-ancestor viewport containing the complete item and contained by the collection
-- **AND** one measured target inside the actual window below the top of its one native root navigation bar and outside that entire presentation viewport dismisses the original item and collection within the original timeout
-- **AND** sheet counts, selected root and original root owner remain unchanged; no item subregion or system status-area tap substitutes for an app dismissal target
 
 #### Scenario: Native action readiness has slow AX observations
 
@@ -158,12 +142,6 @@ Goal fixtures SHALL compare exact purpose-bearing full-currency speech separatel
 - **AND** the same sampled geometry projects the original card center to the actual content center, with a finite endpoint inside the content and window
 - **AND** the original three-movement cap, 250 velocity,0.1-second press,0.5-second hold,2-second per-page wait and10-second existence waits remain unchanged
 - **AND** the complete original card must remain hittable and wholly on screen before unchanged OCR, hidden-cover and exact unsaved-form resume assertions can qualify it
-
-#### Scenario: Fractional native viewport edge preserves a complete pan target
-
-- **WHEN** the actual root viewport has a fractional edge, including the retained top116.00000000000001
-- **THEN** the fixture builds the complete44-point start region directly within the original viewport and derives its gesture center from that region
-- **AND** it preserves raw geometry validation, the original distance and endpoint guards, the eight-movement bound and every complete-header assertion without added gesture space
 
 #### Scenario: Native shared edges contain floating-point roundoff
 
@@ -217,7 +195,6 @@ Goal fixtures SHALL compare exact purpose-bearing full-currency speech separatel
 - **THEN** pre-audit positioning uses the actual visible text leaves and original unobscured financial facts rather than requiring every retained parent rectangle to fit simultaneously
 - **AND** the original full system contrast audit runs without issue filtering and the complete original raster traversal remains required
 
-
 #### Scenario: Budget period header is virtualized before a visible fact
 
 - **WHEN** a current native Budget cell inventory starts with period facts whose preceding header has been virtualized away
@@ -226,6 +203,39 @@ Goal fixtures SHALL compare exact purpose-bearing full-currency speech separatel
 - **AND** missing, ambiguous, duplicate, unordered or invalid headers, missing or interposed facts, changed labels or values and invalid interval boundaries fail; repeated amounts never select an interval
 - **AND** normal terms and all represented period rows retain exact order and values, and context validation still runs for previously measured rows
 - **AND** the original entire-cell viewport guard, unique visible rows, exact per-leaf OCR and contrast, all59 rows/103 leaves/13 intervals, stable bottom,64-step bound, unchanged pan geometry, full unfiltered contrast audit, native chrome and initial/terminal semantic audits remain required
+
+### Requirement: Native menu cancellation and reachability fixtures
+
+Menu cancellation SHALL use one measured complete 44-point target outside the
+actual entire popup presentation viewport and SHALL preserve the original
+logical popup owner, item-disappearance, sheet-state and selected-root
+assertions. Reachability SHALL use the actual unobscured native viewport with
+original finite movement limits.
+
+#### Scenario: Large native fields are outside their lazy viewport
+
+- **WHEN** the selected account is committed but AX5 amount input is below the Form viewport, or Note is under the Save footer
+- **THEN** the fixture uses its existing bounded full-control reveal before the original single tap and input
+- **AND** it preserves exact input, failed-save recovery, discard, cash and privacy assertions
+
+#### Scenario: Native popup overlaps the old fixed dismissal point
+- **WHEN** the complete popup covers the former normalized outside point
+- **THEN** one measured target inside the actual window below the top of its one native root navigation bar and outside the original popup dismisses it within the original timeout
+- **AND** the target is a complete 44-point target when an outside band allows one; otherwise it is the largest outside band inset by one point from each edge
+- **AND** the original item and popup disappear without opening a sheet or changing the selected root
+
+#### Scenario: Native popup content exceeds its actual presentation
+
+- **WHEN** the original native popup collection exposes a content frame larger than its observed presentation
+- **THEN** its unique original item and closest collection owner are retained, while the same snapshot chain supplies a finite positive closest Other-ancestor viewport containing the complete item and contained by the collection
+- **AND** one measured target inside the actual window below the top of its one native root navigation bar and outside that entire presentation viewport dismisses the original item and collection within the original timeout
+- **AND** sheet counts, selected root and original root owner remain unchanged; no item subregion or system status-area tap substitutes for an app dismissal target
+
+#### Scenario: Fractional native viewport edge preserves a complete pan target
+
+- **WHEN** the actual root viewport has a fractional edge, including the retained top116.00000000000001
+- **THEN** the fixture builds the complete44-point start region directly within the original viewport and derives its gesture center from that region
+- **AND** it preserves raw geometry validation, the original distance and endpoint guards, the eight-movement bound and every complete-header assertion without added gesture space
 
 ### Requirement: Lazy Analytics content has an independent scroll owner
 
@@ -290,9 +300,13 @@ The ordinary local iPad lane, CI planning and result verification SHALL use the 
 - **AND** the full phone lane still includes every compiled test in all eleven bundles
 
 ### Requirement: Select an explicit local test artifact directory
-The ordinary local iOS test entry point SHALL accept an explicit artifact directory through VEYRANDI_TEST_OUTPUT_ROOT. An unset value SHALL use the existing .local-output directory. Logs, native exit evidence, result bundles, SDK exports and snapshot differences SHALL use the selected directory. Existing result bundles SHALL remain intact. A path containing spaces SHALL retain its exact argument boundaries. The selected directory SHALL NOT change the destination, selected test inventory, job ceiling, snapshot comparison mode or assertions.
 
-The entry point SHALL retain the actual native xcodebuild exit before it attempts SDK exports or result verification. An unreadable or incomplete SDK bundle SHALL fail acceptance without replacing or concealing the retained native exit. An interrupted run without a recorded native exit SHALL remain interrupted.
+The ordinary local iOS test entry point SHALL accept an explicit artifact
+directory through VEYRANDI_TEST_OUTPUT_ROOT. An unset value SHALL use the
+existing .local-output directory. Logs, native exit evidence, result bundles,
+SDK exports and snapshot differences SHALL use the selected directory. Existing
+result bundles SHALL remain intact. A path containing spaces SHALL retain its
+exact argument boundaries.
 
 #### Scenario: Ordinary full gate stores artifacts on the external volume
 - **WHEN** the owner selects a writable external artifact directory and runs the ordinary all lane
@@ -304,15 +318,27 @@ The entry point SHALL retain the actual native xcodebuild exit before it attempt
 - **THEN** the unset case uses .local-output
 - **AND** each new result bundle has a distinct path without deleting an existing bundle
 
+### Requirement: Local test artifact directory keeps native exit evidence
+
+The selected directory SHALL NOT change the destination, selected test
+inventory, job ceiling, snapshot comparison mode or assertions. The entry point
+SHALL retain the actual native xcodebuild exit before it attempts SDK exports or
+result verification. An unreadable or incomplete SDK bundle SHALL fail
+acceptance without replacing or concealing the retained native exit. An
+interrupted run without a recorded native exit SHALL remain interrupted.
+
 #### Scenario: Native failure is followed by unreadable SDK output
 - **WHEN** xcodebuild returns a failure and SDK export also fails
 - **THEN** validation fails and the original native exit is retained independently
 - **AND** the incomplete bundle and raw log remain available as failed evidence
 
-
 ### Requirement: Synthetic observation requests have complete exclusive publication
 
-For ordinary observations, the synthetic Simulator observation client SHALL publish only complete canonical requests under the reserved request filename. It SHALL stage bytes in an exclusively created owned hidden file outside the request/response namespace, close the file, publish the final entry without replacing an existing entry and remove only its own staging file. The installed-app consumer SHALL retain every directory, ownership, size, canonical JSON, nonce, sequence and operation check and the existing10-second response deadline.
+For ordinary observations, the synthetic Simulator observation client SHALL
+publish only complete canonical requests under the reserved request filename. It
+SHALL stage bytes in an exclusively created owned hidden file outside the
+request/response namespace, close the file, publish the final entry without
+replacing an existing entry and remove only its own staging file.
 
 #### Scenario: An observation request is still staged
 
@@ -326,3 +352,15 @@ For ordinary observations, the synthetic Simulator observation client SHALL publ
 - **WHEN** a final request entry appears after staging but before publication
 - **THEN** publication fails without replacing that entry and removes only its own staging file
 - **AND** the complete existing rejection cases and original Budget glyph/contrast journey remain required
+
+### Requirement: Installed-app consumer keeps its observation request checks
+
+The installed-app consumer SHALL retain every directory, ownership, size,
+canonical JSON, nonce, sequence and operation check and the existing10-second
+response deadline.
+
+#### Scenario: Consumer reads a published request
+
+- **WHEN** the installed-app consumer reads a published observation request
+- **THEN** it applies every directory, ownership, size, canonical JSON, nonce, sequence and operation check
+- **AND** its response deadline stays 10 seconds
