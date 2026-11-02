@@ -1,7 +1,11 @@
 ## ADDED Requirements
 
 ### Requirement: Complete declared native local snapshot
-The app SHALL collect a current-format snapshot from trusted accepted local reads. The snapshot SHALL retain every actual persisted native family in the selected scope: ledger records, budget and goal funding, exact financial values, removal and revision history, original command receipts, entry and raw planning drafts, unresolved reviewed commands, immutable cancellation evidence, entry defaults, reporting currency and retained manual rate facts, person appearance and interface choices, notification preferences, and retained analysis outcomes and source evidence. Coverage SHALL distinguish person settings from book data. It SHALL declare absent attachment content and every excluded or unsupported family without claiming that unavailable contents were saved. Credentials, device authorizations, key grants, cloud checkpoints, provider configuration, statistical source observations and live transport tasks SHALL NOT become restorable authority.
+
+The app SHALL collect a current-format snapshot from trusted accepted local
+reads. Coverage SHALL distinguish person settings from book data. It SHALL
+declare absent attachment content and every excluded or unsupported family
+without claiming that unavailable contents were saved.
 
 #### Scenario: Collect an accepted snapshot
 - **WHEN** the person reviews a local backup of an accepted synthetic book and its declared settings and drafts
@@ -16,8 +20,41 @@ The app SHALL collect a current-format snapshot from trusted accepted local read
 - **WHEN** the person reviews a current-format JSON or CSV export and selects a local destination
 - **THEN** preview names the selected fields and readable disclosure, hidden presentation controls the safe default, and delivery states distinguish preparing, ready, complete, failure and unknown outcome
 
+### Requirement: Native local snapshot family coverage
+
+The snapshot SHALL retain every actual persisted native family in the selected
+scope: ledger records, budget and goal funding, exact financial values, removal
+and revision history, original command receipts, entry and raw planning drafts,
+unresolved reviewed commands, immutable cancellation evidence, entry defaults,
+reporting currency and retained manual rate facts, person appearance and
+interface choices, notification preferences, and retained analysis outcomes and
+source evidence.
+
+#### Scenario: Snapshot of a selected scope
+
+- **WHEN** the app collects a snapshot for a selected scope
+- **THEN** it retains every actual persisted native family of that scope, from ledger records to retained analysis outcomes and source evidence
+- **AND** no persisted family of that scope is left out without a declaration
+
+### Requirement: Native local snapshot excludes authority
+
+Credentials, device authorizations, key grants, cloud checkpoints, provider
+configuration, statistical source observations and live transport tasks SHALL
+NOT become restorable authority.
+
+#### Scenario: Authority is not restorable
+
+- **WHEN** the app collects a snapshot
+- **THEN** credentials, device authorizations, key grants, cloud checkpoints, provider configuration, statistical source observations and live transport tasks do not become restorable authority
+
 ### Requirement: Actual authenticated encrypted backup and user-held recovery
-Local backup SHALL use real CryptoKit authenticated encryption with a fresh independent 256-bit symmetric key per artifact and a fresh nonce. Authentication SHALL cover the declared current format, purpose and opaque artifact identity. Recovery material SHALL be separately disclosed and confirmed by the person before export. The recovery code SHALL NOT appear in the ordinary database, encrypted artifact, logs or diagnostic reflection. This construction SHALL NOT claim a cloud key root, device authorization, operator recovery or provider reconnection. Invalid, oversized, damaged, unknown-format or unauthenticated input SHALL fail before any active data mutation.
+
+Local backup SHALL use real CryptoKit authenticated encryption with a fresh
+independent 256-bit symmetric key per artifact and a fresh nonce. Authentication
+SHALL cover the declared current format, purpose and opaque artifact identity.
+Recovery material SHALL be separately disclosed and confirmed by the person
+before export. The recovery code SHALL NOT appear in the ordinary database,
+encrypted artifact, logs or diagnostic reflection.
 
 #### Scenario: Real encrypted artifact and recovery
 - **WHEN** the person confirms the generated recovery code and saves the encrypted synthetic snapshot
@@ -42,16 +79,36 @@ Local backup SHALL use real CryptoKit authenticated encryption with a fresh inde
 - **WHEN** the preparation task is cancelled during current-format encoding or authenticated encryption
 - **THEN** it returns cancellation rather than a ready acknowledgement, does not publish a delivery job or destination receipt, and leaves the accepted source stores unchanged
 
+### Requirement: Local backup claims and input rejection
+
+This construction SHALL NOT claim a cloud key root, device authorization,
+operator recovery or provider reconnection. Invalid, oversized, damaged,
+unknown-format or unauthenticated input SHALL fail before any active data
+mutation.
+
 #### Scenario: Tampered input or wrong recovery code
 - **WHEN** ciphertext, authenticated header or the recovery code is changed
 - **THEN** decryption or validation fails and the current registry, accepted book, settings and source files remain unchanged
 
 ### Requirement: Checked local space registry and reviewed restore
-The host SHALL register and select actual local book namespaces through a durable typed registry. Restore SHALL default to a fresh destination SpaceID outside all source spaces. It SHALL use closed typed identity mappings and reconstruct and validate Core financial objects before checked acceptance. A reviewed registry command SHALL retain its original operation identity, expected registry revision, trusted principal, store, access and book generation. Original journals, receipts and analysis authority SHALL remain immutable imported provenance and SHALL NOT become an active replay journal, renewed consent or resumed dispatch. Removed financial effects and detailed history SHALL retain their exact meaning. Person preferences SHALL remain current by default; applying archived person choices SHALL require an explicit compared selection and checked person-settings generation.
+
+The host SHALL register and select actual local book namespaces through a
+durable typed registry. Restore SHALL default to a fresh destination SpaceID
+outside all source spaces. It SHALL use closed typed identity mappings and
+reconstruct and validate Core financial objects before checked acceptance.
 
 #### Scenario: Restore into an actual separate space
 - **WHEN** the person confirms a validated encrypted snapshot for a new local space
 - **THEN** the registry durably publishes a fresh space with typed remapped owned references and exact original financial effects, the app can select and reopen it, and the source space and original files remain intact
+
+### Requirement: Reviewed registry commands keep original provenance
+
+A reviewed registry command SHALL retain its original operation identity,
+expected registry revision, trusted principal, store, access and book
+generation. Original journals, receipts and analysis authority SHALL remain
+immutable imported provenance and SHALL NOT become an active replay journal,
+renewed consent or resumed dispatch. Removed financial effects and detailed
+history SHALL retain their exact meaning.
 
 #### Scenario: Original history is not execution authority
 - **WHEN** a restored book retains completed, cancelled or unknown source commands, drafts or analysis outcomes
@@ -64,6 +121,18 @@ The host SHALL register and select actual local book namespaces through a durabl
 #### Scenario: Stale or cancelled review
 - **WHEN** source authority, current registry revision, book generation or the selected restore scope changes, or review is cancelled
 - **THEN** acceptance fails or cancels without changing current data, preferences or source files
+
+### Requirement: Restore keeps current person preferences
+
+Person preferences SHALL remain current by default; applying archived person
+choices SHALL require an explicit compared selection and checked person-settings
+generation.
+
+#### Scenario: Archived person choices
+
+- **WHEN** a person reviews a restore
+- **THEN** current person preferences stay by default
+- **AND** archived person choices apply only after an explicit compared selection and a checked person-settings generation
 
 ### Requirement: Explicit scoped local deletion
 Local deletion SHALL require a complete explicit review of the selected book and owned data. It SHALL use the checked registry command boundary and preserve unrelated books, person preferences, external source archives and separately retained backups. It SHALL distinguish actual local acceptance, pending cleanup and unknown acknowledgement. It SHALL NOT claim cloud, provider, credential or other-device deletion without actual separate evidence.

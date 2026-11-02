@@ -12,7 +12,10 @@ Native Settings SHALL expose a person-owned daily logging opt-in, local wall-clo
 - **THEN** no schedule is changed and the prior accepted preference remains available
 
 ### Requirement: Actual local authorization and protected scheduling
-Authorization SHALL use the real UserNotifications service only after an explicit permission button. Application permission, daily logging opt-in and pending schedule SHALL remain distinct. The app SHALL schedule only its stable owned daily request with generic lock-safe text and an explicit repeating calendar time and zone. It SHALL read back the exact request before reporting it as pending. A pending request SHALL NOT be described as delivered, seen or acknowledged. The app SHALL NOT change ledger data, source permissions or financial execution authority.
+
+Authorization SHALL use the real UserNotifications service only after an
+explicit permission button. Application permission, daily logging opt-in and
+pending schedule SHALL remain distinct.
 
 #### Scenario: Real permission and pending request
 - **WHEN** the person explicitly grants notification authorization and enables daily logging
@@ -21,6 +24,14 @@ Authorization SHALL use the real UserNotifications service only after an explici
 #### Scenario: Denied or changed permission
 - **WHEN** notification permission is denied or changed outside the app
 - **THEN** rechecking reports the actual authorization and blocked schedule without claiming delivery or losing the person's saved opt-in
+
+### Requirement: Owned daily notification request
+
+The app SHALL schedule only its stable owned daily request with generic
+lock-safe text and an explicit repeating calendar time and zone. It SHALL read
+back the exact request before reporting it as pending. A pending request SHALL
+NOT be described as delivered, seen or acknowledged. The app SHALL NOT change
+ledger data, source permissions or financial execution authority.
 
 #### Scenario: Turn off and reconcile an unknown outcome
 - **WHEN** the person disables daily logging or retries after an interrupted scheduling acknowledgement

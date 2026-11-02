@@ -1,11 +1,27 @@
 ## ADDED Requirements
 
 ### Requirement: Native reporting currency and retained manual rate facts
-Native Settings SHALL save one explicit person-owned reporting currency and exact dated manual exchange-rate facts in durable local storage. A region or language SHALL NOT choose a financial currency. Rate facts SHALL reuse Core ExchangeRateBasis, including exact destination units per source unit, financial date, observation identity and manual provenance. Selection and rate acceptance SHALL publish only after durable compare-and-swap acceptance. They SHALL NOT rewrite accepted ledger movements or exchange bases retained by those movements.
+
+Native Settings SHALL save one explicit person-owned reporting currency and
+exact dated manual exchange-rate facts in durable local storage. A region or
+language SHALL NOT choose a financial currency.
 
 #### Scenario: Explicit reporting choice survives restart
 - **WHEN** the person selects USD as the reporting currency and restarts the application
 - **THEN** Settings shows USD across spaces, original account currencies remain unchanged and no source or execution authority is granted
+
+#### Scenario: First-run reporting choice is explicit and accepted before account entry
+- **WHEN** first-run copy says that the chosen currency applies to the first account and reports and the person continues
+- **THEN** the reporting choice is durably accepted before the account form opens; failed preference acceptance keeps the choice for retry without creating an account
+- **AND** adding another account does not change the person’s reporting currency
+
+### Requirement: Manual rate facts use the Core basis and durable acceptance
+
+Rate facts SHALL reuse Core ExchangeRateBasis, including exact destination units
+per source unit, financial date, observation identity and manual provenance.
+Selection and rate acceptance SHALL publish only after durable compare-and-swap
+acceptance. They SHALL NOT rewrite accepted ledger movements or exchange bases
+retained by those movements.
 
 #### Scenario: Manual dated rate and exact conversion
 - **WHEN** the person reviews and accepts 1 GEL = 0.35 EUR for 14 October 2026
@@ -30,9 +46,3 @@ Native Settings SHALL save one explicit person-owned reporting currency and exac
 #### Scenario: Same-day correction must name the active fact
 - **WHEN** a new manual fact has the same directional pair and date as an active fact but supplies no matching replacement identity
 - **THEN** acceptance conflicts rather than silently replacing it or feeding conflicting same-day rates into calculation
-
-
-#### Scenario: First-run reporting choice is explicit and accepted before account entry
-- **WHEN** first-run copy says that the chosen currency applies to the first account and reports and the person continues
-- **THEN** the reporting choice is durably accepted before the account form opens; failed preference acceptance keeps the choice for retry without creating an account
-- **AND** adding another account does not change the person’s reporting currency
