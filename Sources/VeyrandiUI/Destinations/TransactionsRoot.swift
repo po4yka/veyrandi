@@ -95,17 +95,20 @@
                     HStack(alignment: .firstTextBaseline, spacing: 12) {
                         filtersButton(inline: true).fixedSize(horizontal: true, vertical: false)
                         trashButton(inline: true).fixedSize(horizontal: true, vertical: false)
+                        NativeTransactionsImportButton(inline: true).fixedSize(horizontal: true, vertical: false)
                     }
                     .labelStyle(.titleAndIcon)
                     .fixedSize(horizontal: true, vertical: false)
                     VStack(alignment: .leading, spacing: 12) {
                         filtersButton()
                         trashButton()
+                        NativeTransactionsImportButton()
                     }
                 }
             } else {
                 filtersButton()
                 trashButton()
+                NativeTransactionsImportButton()
             }
         }
 
@@ -122,17 +125,6 @@
             }
             .buttonStyle(.actionCapsule)
             .accessibilityIdentifier("native.transactions.filters")
-        }
-
-        private func trashButton(inline: Bool = false) -> some View {
-            Button {
-                shell.open(.trash(root: .transactions, spaceID: ledger.spaceID.rawValue))
-            } label: {
-                Text.shell("Trash")
-                    .fixedSize(horizontal: inline, vertical: false)
-            }
-            .buttonStyle(.actionCapsule)
-            .accessibilityIdentifier("native.transactions.trash")
         }
 
         /// Until the new results arrive, the previous ones stay, so a keystroke does not blank the list for a frame.
@@ -214,6 +206,39 @@
                 .disabled(selected.isEmpty)
                 .accessibilityIdentifier("native.transactions.trashSelection")
             }
+        }
+    }
+
+    extension TransactionsRoot {
+        fileprivate func trashButton(inline: Bool = false) -> some View {
+            Button {
+                shell.open(.trash(root: .transactions, spaceID: ledger.spaceID.rawValue))
+            } label: {
+                Text.shell("Trash")
+                    .fixedSize(horizontal: inline, vertical: false)
+            }
+            .buttonStyle(.actionCapsule)
+            .accessibilityIdentifier("native.transactions.trash")
+        }
+    }
+
+    /// Opens the bank-file import of the current space (F-023).
+    private struct NativeTransactionsImportButton: View {
+        var inline = false
+        @Environment(NativeLedgerSession.self) private var ledger
+        @State private var importing = false
+
+        var body: some View {
+            Button {
+                importing = true
+            } label: {
+                Text.shell("Import statement")
+                    .fixedSize(horizontal: inline, vertical: false)
+            }
+            .buttonStyle(.actionCapsule)
+            .disabled(ledger.book == nil)
+            .accessibilityIdentifier("native.transactions.import")
+            .sheet(isPresented: $importing) { NativeBankImportSheet() }
         }
     }
 
