@@ -33,7 +33,8 @@ public struct NativeAccountCorrection: Hashable, Sendable {
             name: terms.name, type: terms.type,
             inclusion: .init(
                 liquidFunding: source.account.inclusion.liquidFunding
-                    && AccountInclusionPolicy.standard(for: terms.type).liquidFunding))
+                    && AccountInclusionPolicy.standard(for: terms.type).liquidFunding),
+            expiry: terms.expiry)
         let opening = try AccountOpening(
             id: source.opening.id,
             metadata: .init(spaceID: book.spaceID, createdAt: source.opening.metadata.createdAt, updatedAt: instant),
@@ -62,6 +63,7 @@ public struct NativeAccountCorrection: Hashable, Sendable {
             source.read.ledger.spaceID.rawValue.uuidString, terms.name, terms.type.rawValue,
             terms.opening.amount.canonicalString, terms.opening.currency.code,
             String(terms.date.year), String(terms.date.month), String(terms.date.day),
+            terms.expiry.map { "\($0.year)-\($0.month)-\($0.day)" } ?? "",
             String(source.account.metadata.revision.rawValue), String(source.opening.metadata.revision.rawValue),
             deviceID.uuidString, String(instant.timeIntervalSinceReferenceDate),
         ]

@@ -5,19 +5,23 @@ public struct Subscription: DomainEntity, Hashable, Sendable {
     public let name: String
     public let recurrence: ScopedReference<RecurrenceRule>
     public let counterparty: ScopedReference<Counterparty>?
+    public let profile: SubscriptionProfile
 
     public init(
         id: EntityID<Self> = EntityID(), metadata: RecordMetadata, name: String,
-        recurrence: ScopedReference<RecurrenceRule>, counterparty: ScopedReference<Counterparty>? = nil
+        recurrence: ScopedReference<RecurrenceRule>, counterparty: ScopedReference<Counterparty>? = nil,
+        profile: SubscriptionProfile = .empty
     ) throws {
         try PlanningValidation.name(name)
         try recurrence.require(spaceID: metadata.spaceID)
         try counterparty?.require(spaceID: metadata.spaceID)
+        try profile.paymentAccount?.require(spaceID: metadata.spaceID)
         self.id = id
         self.metadata = metadata
         self.name = name
         self.recurrence = recurrence
         self.counterparty = counterparty
+        self.profile = profile
     }
 }
 

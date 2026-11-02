@@ -1,0 +1,102 @@
+#if os(iOS)
+    import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    /// Could save, overlaps, paying accounts, and planned reminders. Each currency stays apart; no rate is assumed.
+    struct NativeSubscriptionSavingsSections: View {
+        let model: NativeSubscriptionReviewModel
+        let accounts: [Account]
+        @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
+
+        var body: some View {
+            if !model.couldSave.isEmpty {
+                Section {
+                    ForEach(model.couldSave, id: \.subscription) { line in
+                        row(line.name, amount: line.yearly, suffix: "each year")
+                    }
+                } header: {
+                    Text.shell("Could save")
+                } footer: {
+                    Text.shell("Subscriptions that you do not use, with their yearly cost.")
+                }
+            }
+            ForEach(model.overlaps, id: \.kind) { overlap in
+                Section {
+                    ForEach(overlap.lines, id: \.subscription) { line in
+                        row(line.name, amount: line.monthly, suffix: "each month")
+                    }
+                } header: {
+                    Text.shell("Overlap: \(Text.shell(overlap.kind.label))")
+                }
+            }
+            if !model.exposure.isEmpty {
+                Section {
+                    ForEach(model.exposure, id: \.account) { group in exposure(group) }
+                } header: {
+                    Text.shell("Paid from")
+                }
+            }
+            if !model.reminders.isEmpty {
+                Section {
+                    ForEach(model.reminders.prefix(10)) { reminder in
+                        LabeledContent {
+                            Text(verbatim: text.day(reminder.remindOn))
+                        } label: {
+                            Text(verbatim: reminder.name)
+                            Text.shell("Charge on \(text.day(reminder.charge))")
+                        }
+                    }
+                } header: {
+                    Text.shell("Reminders")
+                } footer: {
+                    Text.shell("The planned reminder days of the next 60 days. Change them on each subscription.")
+                }
+            }
+        }
+
+        private var text: NativeSubscriptionReviewText { .init(locale: locale, hidden: hidden) }
+
+        private func row(_ name: String, amount: Money?, suffix: LocalizedStringKey) -> some View {
+            LabeledContent {
+                if hidden {
+                    Text.shell("Amounts are hidden")
+                } else if let amount {
+                    HStack(spacing: 4) {
+                        Text(verbatim: text.money(amount)).monospacedDigit()
+                        Text.shell(suffix)
+                    }
+                } else {
+                    Text.shell("No price")
+                }
+            } label: {
+                Text(verbatim: name)
+            }
+        }
+
+        private func exposure(_ group: SubscriptionExposure) -> some View {
+            VStack(alignment: .leading, spacing: 2) {
+                if let id = group.account, let account = accounts.first(where: { $0.id == id }) {
+                    Text(verbatim: account.name).font(.headline)
+                } else {
+                    Text.shell("No paying account").font(.headline)
+                }
+                Text.shell("\(group.lines.count) subscriptions").font(.footnote)
+                if !hidden {
+                    ForEach(group.monthlyTotals, id: \.currency.code) { total in
+                        HStack(spacing: 4) {
+                            Text(verbatim: text.money(total)).monospacedDigit()
+                            Text.shell("each month")
+                        }
+                        .font(.subheadline)
+                    }
+                }
+                if group.unpriced > 0 {
+                    Text.shell("\(group.unpriced) without a price are left out.").font(.footnote)
+                }
+            }
+            .accessibilityElement(children: .combine)
+        }
+    }
+#endif

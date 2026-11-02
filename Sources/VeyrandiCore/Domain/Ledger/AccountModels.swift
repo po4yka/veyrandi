@@ -24,10 +24,12 @@ public struct Account: Hashable, DomainEntity {
     public let name: String
     public let type: AccountType
     public let inclusion: AccountInclusionPolicy
+    /// The last day on which the account can pay, such as the expiry of a card. It moves no money.
+    public let expiry: FinancialDate?
 
     public init(
         id: EntityID<Account> = .init(), metadata: RecordMetadata, name: String,
-        type: AccountType, inclusion: AccountInclusionPolicy? = nil
+        type: AccountType, inclusion: AccountInclusionPolicy? = nil, expiry: FinancialDate? = nil
     ) throws {
         guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             throw DomainValidationError.invalidValue("account name")
@@ -41,6 +43,7 @@ public struct Account: Hashable, DomainEntity {
         self.name = name
         self.type = type
         self.inclusion = inclusion
+        self.expiry = expiry
     }
 }
 

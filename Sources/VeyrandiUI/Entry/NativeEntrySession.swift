@@ -89,6 +89,18 @@ public final class NativeEntrySession {
         } catch { failure = .changedSource }
     }
 
+    /// Opens a prepared, unsaved draft from another entry method, such as a capture card that needs a decision.
+    public func adopt(_ value: NativeEntryDraft) async {
+        guard draftReadState == .ready, !busy, draft == nil || saved, value.spaceID == ledger.spaceID,
+            value.prepared == nil
+        else { return }
+        busy = true
+        defer { busy = false }
+        inputMode = .fullForm; defaultSelection = .unassigned
+        draft = value; saved = false
+        await persist(value)
+    }
+
     public func resume(_ value: NativeEntryDraft) async {
         guard !busy, value.spaceID == ledger.spaceID else { return }
         draft = value; saved = false; inputMode = .fullForm

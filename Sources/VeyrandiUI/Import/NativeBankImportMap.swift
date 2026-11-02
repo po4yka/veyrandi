@@ -1,0 +1,143 @@
+#if os(iOS)
+    import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    /// The map step: the sheet, the column of each field, the date, decimal, and sign conventions, the target
+    /// account, the planned accounts, and the groups and categories that the import creates.
+    struct NativeBankImportMap: View {
+        @Bindable var session: NativeBankImportSession
+
+        static let targets: [(NativeImportTarget, LocalizedStringKey)] = [
+            (.date, "Date"), (.amount, "Amount"), (.currency, "Currency"), (.account, "Account"),
+            (.accountType, "Account type"), (.category, "Category"), (.group, "Group"), (.payee, "Payee"),
+            (.note, "Note"),
+        ]
+
+        var body: some View {
+            Form {
+                if let file = session.file {
+                    fileSection(file)
+                    columnsSection(file.table.sheets[min(session.settings.sheet, file.table.sheets.count - 1)])
+                }
+                formatSection
+                accountSection
+                if let preview = session.preview {
+                    NativeBankImportAccounts(session: session, plans: preview.accounts)
+                    NativeBankImportCatalog(preview: preview)
+                    Section {
+                        Button {
+                            session.step = .review
+                        } label: {
+                            Text.shell("Review \(preview.readyRows.count) records")
+                        }
+                        .disabled(preview.readyRows.isEmpty && preview.failedCount == 0)
+                        .accessibilityIdentifier("native.import.next")
+                    }
+                }
+            }
+        }
+
+        private func fileSection(_ file: NativeImportFile) -> some View {
+            Section {
+                LabeledContent {
+                    Text(verbatim: file.name)
+                } label: {
+                    Text.shell("File")
+                }
+                if file.table.sheets.count > 1 {
+                    Picker(
+                        selection: Binding(get: { session.settings.sheet }, set: { session.selectSheet($0) })
+                    ) {
+                        ForEach(file.table.sheets.indices, id: \.self) { index in
+                            Text(verbatim: file.table.sheets[index].name).tag(index)
+                        }
+                    } label: {
+                        Text.shell("Sheet")
+                    }
+                }
+            } footer: {
+                if file.table.formulaCount > 0 {
+                    Text.shell("Formula cells use the value saved in the workbook.")
+                }
+            }
+        }
+
+        private func columnsSection(_ sheet: NativeBankFileSheet) -> some View {
+            Section {
+                ForEach(Self.targets, id: \.0) { target, label in
+                    Picker(selection: column(target)) {
+                        Text.shell("Not used").tag(String?.none)
+                        ForEach(sheet.headers, id: \.self) { header in
+                            Text(verbatim: header).tag(String?.some(header))
+                        }
+                    } label: {
+                        Text.shell(label)
+                    }
+                    .accessibilityIdentifier("native.import.column.\(target.rawValue)")
+                }
+            } header: {
+                Text.shell("Columns")
+            }
+        }
+
+        private var formatSection: some View {
+            Section {
+                Picker(selection: $session.settings.dateFormat) {
+                    ForEach(ImportMapping.dateFormats, id: \.self) { Text(verbatim: $0).tag($0) }
+                } label: {
+                    Text.shell("Date format")
+                }
+                Picker(selection: $session.settings.decimalSeparator) {
+                    Text.shell("Full stop: 1.50").tag(".")
+                    Text.shell("Comma: 1,50").tag(",")
+                } label: {
+                    Text.shell("Decimal separator")
+                }
+                Picker(selection: $session.settings.expenseSign) {
+                    Text.shell("Negative amounts are expenses").tag(ImportExpenseSign.negative)
+                    Text.shell("Positive amounts are expenses").tag(ImportExpenseSign.positive)
+                } label: {
+                    Text.shell("Amount sign")
+                }
+            } header: {
+                Text.shell("Format")
+            }
+        }
+
+        private var accountSection: some View {
+            Section {
+                Picker(selection: $session.settings.target) {
+                    Text.shell("None").tag(EntityID<AccountUnit>?.none)
+                    ForEach(session.units, id: \.unit.id) { item in
+                        Text(verbatim: "\(item.name), \(item.unit.currency.code)").tag(Optional(item.unit.id))
+                    }
+                } label: {
+                    Text.shell("Account for rows without an account")
+                }
+                .accessibilityIdentifier("native.import.target")
+                Picker(selection: $session.settings.currency) {
+                    Text.shell("None").tag(Currency?.none)
+                    ForEach(Self.currencies, id: \.code) { Text(verbatim: $0.code).tag(Optional($0)) }
+                } label: {
+                    Text.shell("Currency of rows without a currency")
+                }
+            } header: {
+                Text.shell("Accounts")
+            }
+        }
+
+        static let currencies: [Currency] = Locale.commonISOCurrencyCodes.compactMap { try? Currency(code: $0) }
+
+        private func column(_ target: NativeImportTarget) -> Binding<String?> {
+            Binding(
+                get: { session.settings.columns[target] },
+                set: { header in
+                    for (other, value) in session.settings.columns where value == header && other != target {
+                        session.settings.columns[other] = nil
+                    }
+                    session.settings.columns[target] = header
+                })
+        }
+    }
+#endif

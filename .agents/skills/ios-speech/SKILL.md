@@ -11,11 +11,13 @@ on-device Speech framework and how to verify it.
 
 ## Current state
 
-No Speech code, audio capture, microphone usage description, speech recognition
-usage description, or privacy manifest entry exists. Add them only in the change
-that implements the Voice method, with an OpenSpec change. The HTML mockup
-simulates voice with samples (`root-screens.handoff.md`, section Entry methods);
-it proves no native behavior.
+`SpeechCaptureTranscriber` (`Sources/VeyrandiIntegrations/Capture`) captures with
+an `AVAudioEngine` tap and transcribes with `SpeechAnalyzer`; the Voice step is
+`Sources/VeyrandiUI/Capture/NativeCaptureVoiceInput.swift`. `project.yml` has the
+microphone and speech recognition usage descriptions. The OpenSpec change
+`add-native-assisted-entry` records that device capture is not yet observed. The
+HTML mockup (`root-screens.handoff.md`, section Entry methods) proves no native
+behavior.
 
 ## Owners
 

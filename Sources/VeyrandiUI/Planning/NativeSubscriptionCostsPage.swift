@@ -176,6 +176,7 @@
                 NativeSubscriptionCostViews(
                     data: data, selectedMonth: month, selectMonth: selectMonth, excluded: $excluded)
                 rowsSection
+                NativeSubscriptionTypeSection(plan: plan)
                 if !plan.otherCurrency.isEmpty {
                     Section {
                         NativeSubscriptionOtherCurrencyRows(rows: plan.otherCurrency, scope: scope)

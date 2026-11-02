@@ -248,6 +248,7 @@
         let palette: NativePalette
         let overview: NativeOverviewContentSession?
         let referenceDate: Date?
+        let capture: NativeCaptureServices?
 
         init(_ values: EnvironmentValues, ledger: NativeLedgerSession, shell: ShellState) {
             self.ledger = ledger
@@ -258,6 +259,7 @@
             palette = values.nativePalette
             overview = values.nativeOverviewContentSession
             referenceDate = values.nativeOverviewReferenceDate
+            capture = values.nativeCaptureServices
         }
 
         func content(_ sheet: AddSheet) -> AnyView {
@@ -269,6 +271,7 @@
                     .environment(\.nativePalette, palette)
                     .environment(\.nativeOverviewContentSession, overview)
                     .environment(\.nativeOverviewReferenceDate, referenceDate)
+                    .environment(\.nativeCaptureServices, capture)
                     .tint(ShellTint.color(for: palette))
             )
         }

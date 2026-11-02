@@ -87,6 +87,7 @@ public enum NativeSubscriptionPreparation {
             state(plan.rule.metadata.state), plan.reportingCurrency.code, range(plan.horizon),
             plan.subscription.counterparty?.id.rawValue.uuidString ?? "", deviceID.uuidString,
         ]
+        values += profile(plan.subscription.profile)
         values += [
             review.basis.storeID.uuidString, review.basis.principal.rawValue.uuidString,
             String(review.basis.storeGeneration.rawValue),
@@ -137,5 +138,19 @@ public enum NativeSubscriptionPreparation {
         case .yearly(let count, let month, let day): "yearly:\(count):\(month):\(day)"
         case .interval(let days): "interval:\(days)"
         }
+    }
+
+    private static func profile(_ value: SubscriptionProfile) -> [String] {
+        let reminder =
+            switch value.reminder {
+            case .standard: "standard"
+            case .off: "off"
+            case .daysBefore(let days): String(days)
+            }
+        return [
+            value.kind.rawValue, value.paymentAccount?.id.rawValue.uuidString ?? "",
+            value.website?.absoluteString ?? "",
+            value.usage.map { "\($0.inUse) \(day($0.day))" } ?? "", reminder,
+        ]
     }
 }

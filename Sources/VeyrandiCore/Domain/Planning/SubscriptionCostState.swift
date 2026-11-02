@@ -63,20 +63,7 @@ struct SubscriptionCostState {
                 target: amount.target?.scaled(by: factor), high: amount.high?.scaled(by: factor)))
     }
     func monthlyFactor(_ schedule: RecurrenceSchedule) throws -> ExactRational {
-        let interval: Int
-        let daysPerMonth = try ExactRational(numerator: ExactDecimal("146097"), denominator: ExactDecimal("4800"))
-        switch schedule {
-        case .monthly(let every, _): return try .one.divided(by: ExactRational(ExactDecimal(String(every))))
-        case .yearly(let every, _, _):
-            return try .one.divided(
-                by: ExactRational(ExactDecimal(String(every))).multiplied(by: ExactRational(ExactDecimal("12"))))
-        case .daily(let every), .interval(let every): interval = every
-        case .weekly(let every, let weekdays):
-            return try daysPerMonth.multiplied(by: ExactRational(ExactDecimal(String(weekdays.count))))
-                .divided(
-                    by: ExactRational(ExactDecimal(String(every))).multiplied(by: ExactRational(ExactDecimal("7"))))
-        }
-        return try daysPerMonth.divided(by: ExactRational(ExactDecimal(String(interval))))
+        try SubscriptionNormalization.monthlyFactor(schedule)
     }
     func result(days: (active: Int, trial: Int)) throws -> SubscriptionCostCalculation {
         let costState = PlanCostState(context: context)

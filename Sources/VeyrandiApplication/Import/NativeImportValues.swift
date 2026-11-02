@@ -1,0 +1,113 @@
+import Foundation
+public import VeyrandiCore
+
+/// Exact parsing of imported cells. A cell either parses with the chosen convention or the row fails; nothing is
+/// guessed per row.
+public enum NativeImportValues {
+    /// A signed exact amount. The other separator is a group separator; spaces, apostrophes, a leading plus sign,
+    /// a trailing minus sign, and accounting parentheses are accepted. Letters and currency symbols fail.
+    public static func amount(_ text: String, decimalSeparator: String) throws -> ExactDecimal {
+        var value = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        var negative = false
+        if value.hasPrefix("("), value.hasSuffix(")") { negative = true; value = String(value.dropFirst().dropLast()) }
+        if value.hasSuffix("-") { negative.toggle(); value.removeLast() }
+        if value.hasPrefix("-") || value.hasPrefix("−") { negative.toggle(); value.removeFirst() }
+        if value.hasPrefix("+") { value.removeFirst() }
+        let group = decimalSeparator == "," ? "." : ","
+        for mark in [" ", "\u{00A0}", "\u{202F}", "'", group] { value = value.replacingOccurrences(of: mark, with: "") }
+        let parts = value.components(separatedBy: decimalSeparator)
+        guard (1...2).contains(parts.count), !parts[0].isEmpty || parts.count == 2,
+            parts.allSatisfy({ $0.allSatisfy { $0.isASCII && $0.isNumber } }),
+            !(parts.count == 2 && parts[1].isEmpty)
+        else { throw DomainValidationError.invalidValue("import amount") }
+        let canonical = (parts[0].isEmpty ? "0" : parts[0]) + (parts.count == 2 ? "." + parts[1] : "")
+        let decimal = try ExactDecimal(canonical)
+        return negative ? try decimal.negated() : decimal
+    }
+
+    /// A strict calendar date in the chosen pattern; the formatter is not lenient, so `31.02.2026` fails.
+    public static func date(_ text: String, format: String) -> FinancialDate? {
+        date(text, formatter: formatter(format))
+    }
+
+    static func formatter(_ format: String) -> DateFormatter {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.timeZone = TimeZone(identifier: "UTC")
+        formatter.isLenient = false
+        formatter.dateFormat = format
+        return formatter
+    }
+
+    static func date(_ text: String, formatter: DateFormatter) -> FinancialDate? {
+        let value = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !value.isEmpty else { return nil }
+        guard let date = formatter.date(from: value), let calendar = formatter.calendar else { return nil }
+        let parts = calendar.dateComponents(in: formatter.timeZone, from: date)
+        guard let year = parts.year, let month = parts.month, let day = parts.day, (1900...2200).contains(year)
+        else { return nil }
+        return try? FinancialDate(year: year, month: month, day: day)
+    }
+
+    /// The first date pattern that reads every filled cell, or nil when none does.
+    public static func dateFormat(for values: [String]) -> String? {
+        let filled = values.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+        guard !filled.isEmpty else { return nil }
+        return ImportMapping.dateFormats.first { format in
+            let formatter = formatter(format)
+            return filled.allSatisfy { date($0, formatter: formatter) != nil }
+        }
+    }
+
+    /// The decimal separator that the amount cells show. In a cell with both marks the last one is decimal; a lone
+    /// comma with one or two digits after it is decimal. A full stop wins a tie.
+    public static func decimalSeparator(for values: [String]) -> String {
+        var commas = 0
+        var stops = 0
+        for value in values {
+            let comma = value.lastIndex(of: ","), stop = value.lastIndex(of: ".")
+            switch (comma, stop) {
+            case (let comma?, let stop?): if comma > stop { commas += 1 } else { stops += 1 }
+            case (_?, nil):
+                if value.range(of: #",\d{1,2}\)?-?$"#, options: .regularExpression) != nil { commas += 1 }
+            case (nil, _?): stops += 1
+            case (nil, nil): break
+            }
+        }
+        return commas > stops ? "," : "."
+    }
+
+    /// Emoji are removed from imported names and notes; the app draws no imported emoji (DESIGN.md section 2).
+    public static func plain(_ text: String) -> String {
+        let scalars = text.unicodeScalars.filter { scalar in
+            let properties = scalar.properties
+            let emoji = properties.isEmojiPresentation || (properties.isEmoji && scalar.value > 0x238C)
+            return !emoji && scalar.value != 0xFE0F && scalar.value != 0x200D
+        }
+        return String(String.UnicodeScalarView(scalars)).split(whereSeparator: \.isWhitespace).joined(separator: " ")
+    }
+
+    /// A catalog or account name: plain text, at most 80 characters, or nil when nothing is left.
+    public static func name(_ text: String, maximumLength: Int = 80) -> String? {
+        let value = String(plain(text).prefix(maximumLength))
+        return DomainText.label(value, maximumLength: maximumLength)
+    }
+
+    /// `Food:Groceries`, `Food > Groceries`, and `Food / Groceries` name a group and a category.
+    public static func category(_ text: String) -> (group: String?, name: String)? {
+        let value = plain(text)
+        for separator in [">", ":", " / "] {
+            let parts = value.components(separatedBy: separator).map { $0.trimmingCharacters(in: .whitespaces) }
+            if parts.count >= 2, let last = parts.last, let lastName = name(last) {
+                return (name(parts.dropLast().joined(separator: " ")), lastName)
+            }
+        }
+        return name(value).map { (nil, $0) }
+    }
+
+    static func key(_ text: String) -> String {
+        plain(text).folding(
+            options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "en_US_POSIX"))
+    }
+}

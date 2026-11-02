@@ -18,9 +18,24 @@
         @State private var operationID = UUID()
         private let inputLocale: Locale
 
-        init(original: SubscriptionPlan?, spaceID: SpaceID, day: FinancialDate, locale: Locale) {
-            _fields = State(initialValue: .init(original: original, spaceID: spaceID, day: day, locale: locale))
+        init(
+            original: SubscriptionPlan?, spaceID: SpaceID, day: FinancialDate, locale: Locale,
+            start: NativeSubscriptionStart? = nil, reactivate: Bool = false
+        ) {
+            var fields = NativeSubscriptionFields(original: original, spaceID: spaceID, day: day, locale: locale)
+            switch start {
+            case .service(let service, let name): fields.apply(service); fields.name = name
+            case .custom(let name): fields.name = name
+            case nil: break
+            }
+            if reactivate { fields.startReactivation() }
+            _fields = State(initialValue: fields)
             inputLocale = locale
+        }
+
+        private var title: LocalizedStringKey {
+            if fields.reactivating { return "Reactivate subscription" }
+            return fields.original == nil ? "New subscription" : "Edit subscription"
         }
         var body: some View {
             NavigationStack {
@@ -28,7 +43,7 @@
                     .id(submission?.saved == true ? "saved" : submission?.pending == nil ? "editor" : "review")
                     .accessibilityIdentifier("native.subscription.form")
                     .safeAreaInset(edge: .bottom) { footer }
-                    .navigationTitle(Text.shell(fields.original == nil ? "New subscription" : "Edit subscription"))
+                    .navigationTitle(Text.shell(title))
                     .toolbarTitleDisplayMode(.inline)
                     .toolbar {
                         if focus != nil {
@@ -116,6 +131,7 @@
                 }
             } else {
                 NativeSubscriptionEditorFields(fields: $fields, focus: $focus)
+                NativeSubscriptionProfileFields(fields: $fields)
                 if invalid {
                     Text.shell(
                         "Check the subscription fields and current source. Your entries remain available.")

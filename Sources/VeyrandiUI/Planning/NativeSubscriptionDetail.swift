@@ -25,7 +25,17 @@
                     if let day = NativeFinancialDay.from(referenceDate ?? Date()) {
                         NativeSubscriptionPriceHistorySection(plan: owner, today: day)
                     }
+                    NativeSubscriptionDetailsSection(plan: owner)
                     Section {
+                        if let day = endedDay(owner) {
+                            Button {
+                                editor = .init(original: owner, spaceID: ledger.spaceID, day: day, reactivate: true)
+                            } label: {
+                                Text.shell("Reactivate")
+                            }
+                            .buttonStyle(.actionCapsule)
+                            .accessibilityIdentifier("native.subscription.reactivate")
+                        }
                         if owner.subscription.metadata.state.isActive {
                             action(.pause, owner: owner); action(.resume, owner: owner)
                             action(.end, owner: owner); action(.archive, owner: owner)
@@ -54,12 +64,22 @@
                 }
             }
             .sheet(item: $editor) { route in
-                NativeSubscriptionForm(original: route.original, spaceID: route.spaceID, day: route.day, locale: locale)
+                NativeSubscriptionForm(
+                    original: route.original, spaceID: route.spaceID, day: route.day, locale: locale,
+                    start: route.start, reactivate: route.reactivate)
             }
             .sheet(item: $lifecycle) { route in
                 NativeSubscriptionLifecycleForm(original: route.original, choice: route.choice, day: route.day)
             }
         }
+        /// Today, when the subscription is active but its terms have ended, so it can start again.
+        private func endedDay(_ owner: SubscriptionPlan) -> FinancialDate? {
+            guard let day = NativeFinancialDay.current(referenceDate), owner.subscription.metadata.state.isActive,
+                !owner.isLive(on: day)
+            else { return nil }
+            return day
+        }
+
         private func action(_ choice: SubscriptionLifecycleChoice, owner: SubscriptionPlan) -> some View {
             Button {
                 if let day = NativeFinancialDay.current(referenceDate) {
@@ -83,6 +103,8 @@
         let original: SubscriptionPlan?
         let spaceID: SpaceID
         let day: FinancialDate
+        var start: NativeSubscriptionStart?
+        var reactivate = false
     }
     struct SubscriptionLifecycleRoute: Identifiable {
         let id = UUID()
