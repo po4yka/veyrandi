@@ -1,0 +1,247 @@
+public import Foundation
+public import Observation
+public import VeyrandiApplication
+public import VeyrandiCore
+
+/// One AI-assisted entry: input, an optional data review for a cloud route, the draft review, and Save selected.
+/// Nothing is saved before Save selected, and each checked card is committed through the ordinary entry path.
+@MainActor @Observable
+public final class NativeCaptureSession {
+    public enum Phase: Hashable, Sendable { case input, reading, analyzing, review, saved }
+    public enum Failure: Hashable, Sendable { case capture(NativeCaptureFailure), save, unsaved, noAccount }
+
+    public let source: NativeCaptureSource
+    public let ledger: NativeLedgerSession
+    let services: NativeCaptureServices
+    /// The Text card, the edited transcript, or the text recognized from an image or a file.
+    public var text = ""
+    public var route: NativeCaptureRouteKind = .onDevice
+    public var unitID: EntityID<AccountUnit>?
+    public var selected: Set<UUID> = []
+    public private(set) var phase: Phase = .input
+    public private(set) var failure: Failure?
+    public private(set) var cards: [NativeCaptureCard] = []
+    public private(set) var notUnderstood: [String] = []
+    public private(set) var savedCount = 0
+    /// Set while the cloud route waits for the person to review the data to send.
+    public private(set) var envelope: NativeCaptureEnvelope?
+    public private(set) var documentName: String?
+    public private(set) var pageCount = 0
+    /// The cropped receipt image that the review shows next to the extracted values. It is never stored.
+    public private(set) var image: Data?
+    public private(set) var saving = false
+    /// The reviewed draft of each card that reached the acceptance boundary. A retry reuses its exact command, so an
+    /// unknown outcome cannot save the record twice.
+    public private(set) var reviewed: [UUID: NativeEntryDraft] = [:]
+    @ObservationIgnored private var pendingInput: NativeCaptureInput?
+    @ObservationIgnored private var task: Task<Void, Never>?
+    @ObservationIgnored private var generation = 0
+
+    public init(source: NativeCaptureSource, ledger: NativeLedgerSession, services: NativeCaptureServices) {
+        self.source = source; self.ledger = ledger; self.services = services
+    }
+
+    public var unit: AccountUnit? { units.first { $0.id == unitID } }
+
+    /// Active units of active accounts, in book order.
+    public var units: [AccountUnit] {
+        guard let book = ledger.book else { return [] }
+        return book.units.filter { unit in
+            unit.metadata.state.isActive
+                && book.accounts.contains { $0.id == unit.account.id && $0.metadata.state.isActive }
+        }
+    }
+
+    public var cloud: NativeCaptureCloudRoute? { services.cloud }
+    public var busy: Bool { phase == .reading || phase == .analyzing || saving || ledger.isSaving }
+    public var selectedReadyCount: Int {
+        cards.filter { selected.contains($0.id) && NativeCaptureReview.money($0, unit: unit) != nil }.count
+    }
+
+    public func loadDefaults() async {
+        if ledger.book == nil { await ledger.load() }
+        guard unitID == nil else { return }
+        let defaults = try? await ledger.entryDefaultsStore.read()
+        if let book = ledger.book, case .available(let unit) = defaults?.selection(in: book) {
+            unitID = unit.id
+        } else {
+            unitID = units.first?.id
+        }
+    }
+
+    // MARK: Input
+
+    public func readImage(_ data: Data, crop: NativeCaptureCrop, today: FinancialDate, locale: Locale) {
+        start(.reading) { [services] in
+            let result = try await services.recognizer.recognize(imageData: data, crop: crop)
+            self.image = data
+            self.accept(result, name: nil)
+            self.analyze(today: today, locale: locale)
+        }
+    }
+
+    public func readFile(_ url: URL, today: FinancialDate, locale: Locale) {
+        start(.reading) { [services] in
+            let result = try await services.recognizer.read(fileAt: url)
+            self.image = nil
+            self.accept(result, name: url.deletingPathExtension().lastPathComponent)
+            self.analyze(today: today, locale: locale)
+        }
+    }
+
+    private func accept(_ document: NativeCaptureDocumentText, name: String?) {
+        text = document.text; pageCount = document.pageCount; documentName = name
+    }
+
+    /// The cloud route asks for the data review first when it requires one; the device route runs at once.
+    public func analyze(today: FinancialDate, locale: Locale) {
+        failure = nil
+        let input: NativeCaptureInput
+        do {
+            input = try NativeCaptureInput(
+                source: source, text: text, today: today, localeIdentifier: locale.identifier,
+                categoryNames: ledger.book.map { book in
+                    NativeCaptureReview.categories(for: .expense, in: book).map(\.name)
+                } ?? [], documentName: documentName, pageCount: pageCount)
+        } catch {
+            failure = .capture(error as? NativeCaptureFailure ?? .failed); phase = .input; return
+        }
+        if route == .cloud, let cloud = services.cloud {
+            if cloud.reviewsBeforeSending {
+                pendingInput = input
+                envelope = NativeCaptureEnvelope(input: input, recipient: cloud.recipient)
+                phase = .input
+                return
+            }
+            run(cloud.extractor, input)
+        } else {
+            run(services.onDevice, input)
+        }
+    }
+
+    /// Send after the data review. The recipient receives the input that the review lists.
+    public func send() {
+        guard let input = envelope?.input, let cloud = services.cloud else { return }
+        envelope = nil; pendingInput = nil
+        run(cloud.extractor, input)
+    }
+
+    /// Close the data review without sending anything.
+    public func keepOnDevice(run now: Bool) {
+        let input = pendingInput
+        envelope = nil; pendingInput = nil; route = .onDevice
+        if now, let input { run(services.onDevice, input) }
+    }
+
+    private func run(_ extractor: any NativeCaptureExtractor, _ input: NativeCaptureInput) {
+        start(.analyzing) { [ledger] in
+            let result = try await extractor.extract(input)
+            try Task.checkCancellation()
+            // The initial checks need the account, so wait for the defaults before the cards appear.
+            await self.loadDefaults()
+            guard let book = ledger.book else { throw NativeCaptureFailure.failed }
+            self.cards = NativeCaptureReview.cards(result, book: book)
+            self.notUnderstood = result.notUnderstood
+            self.selected = NativeCaptureReview.initialSelection(self.cards, unit: self.unit)
+            self.reviewed = [:]
+            self.phase = .review
+        }
+    }
+
+    private func start(_ phase: Phase, _ work: @escaping @MainActor () async throws -> Void) {
+        task?.cancel()
+        generation += 1
+        let current = generation
+        let previous = self.phase == .review ? Phase.review : Phase.input
+        self.phase = phase; failure = nil
+        task = Task {
+            do {
+                try await work()
+            } catch {
+                // A cancelled or replaced task leaves the state to the newer one.
+                guard current == self.generation else { return }
+                let reason = error as? NativeCaptureFailure
+                if !(error is CancellationError), reason != .cancelled { self.failure = .capture(reason ?? .failed) }
+                self.phase = previous
+            }
+        }
+    }
+
+    /// Cancel stops reading or analysis and saves nothing.
+    public func cancel() {
+        task?.cancel(); task = nil; generation += 1
+        if phase == .reading || phase == .analyzing { phase = .input }
+    }
+
+    /// Back to the input with the same text, for another try.
+    public func editInput() {
+        cancel(); phase = .input; cards = []; notUnderstood = []; selected = []; reviewed = [:]
+    }
+
+    // MARK: Review
+
+    public func remove(_ card: NativeCaptureCard) {
+        cards.removeAll { $0.id == card.id }; selected.remove(card.id); reviewed[card.id] = nil
+    }
+
+    public func ignore(_ passage: String) { notUnderstood.removeAll { $0 == passage } }
+
+    public func setCategory(_ category: VeyrandiCore.Category?, for card: NativeCaptureCard) {
+        guard reviewed[card.id] == nil, let index = cards.firstIndex(where: { $0.id == card.id }) else { return }
+        cards[index].category = category.map { .init(spaceID: ledger.spaceID, id: $0.id) }
+        cards[index].categoryName = category?.name
+    }
+
+    /// Changing the account checks the cards again against its currency.
+    public func selectUnit(_ id: EntityID<AccountUnit>?) {
+        guard reviewed.isEmpty else { return }
+        unitID = id
+        let ready = Set(cards.filter { NativeCaptureReview.money($0, unit: unit) != nil }.map(\.id))
+        selected = selected.intersection(ready)
+    }
+
+    public func formDraft(for card: NativeCaptureCard, today: FinancialDate, locale: Locale) -> NativeEntryDraft {
+        NativeCaptureReview.formDraft(card, spaceID: ledger.spaceID, unit: unit, today: today, locale: locale)
+    }
+
+    /// Saves each checked card in order. A failure stops at that card; saved cards leave the review. A card that
+    /// reached the acceptance boundary keeps its draft in Drafts, and a retry commits the same command again.
+    /// Unchecked cards stay in the review for a decision.
+    public func save(today: FinancialDate, locale: Locale) async {
+        guard !busy, phase == .review else { return }
+        guard let unit else { failure = .noAccount; return }
+        saving = true
+        defer { saving = false }
+        failure = nil
+        for card in cards where selected.contains(card.id) {
+            guard NativeCaptureReview.money(card, unit: unit) != nil else { continue }
+            guard let draft = await reviewedDraft(card, unit: unit, today: today, locale: locale),
+                let prepared = draft.prepared
+            else { return }
+            guard await ledger.commit(prepared.command, expectedBasis: prepared.basis, at: Date()) else {
+                failure = .save; return
+            }
+            try? await ledger.draftStore.remove(id: draft.id, spaceID: draft.spaceID)
+            remove(card); savedCount += 1
+        }
+        if cards.isEmpty { phase = .saved }
+    }
+
+    /// The retained reviewed draft of a card, or a new one stored before the acceptance boundary, as the form does.
+    private func reviewedDraft(
+        _ card: NativeCaptureCard, unit: AccountUnit, today: FinancialDate, locale: Locale
+    ) async -> NativeEntryDraft? {
+        if let retained = reviewed[card.id] { return retained }
+        guard let read = ledger.financialRead else { failure = .unsaved; return nil }
+        do {
+            var (draft, amounts) = try NativeCaptureReview.draft(card, unit: unit, today: today, locale: locale)
+            draft.prepared = try NativeEntryPreparation.prepare(
+                draft, amounts: amounts, read: read, deviceID: ledger.deviceID, instant: Date())
+            try await ledger.draftStore.save(draft)
+            reviewed[card.id] = draft
+            return draft
+        } catch {
+            failure = .unsaved; return nil
+        }
+    }
+}

@@ -1,0 +1,57 @@
+import Foundation
+import XCTest
+
+/// AI-assisted entry on a real local ledger. The isolated store gets the exact parser without a model.
+extension NativeEntryTests {
+    func testTextCardReviewSavesEveryCheckedCard() async {
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
+        await createFirstAccount(app)
+        app.shellElement("shell.toolbar.add").tap()
+        let method = app.shellElement("native.entry.capture.text")
+        XCTAssertTrue(method.waitForExistence(timeout: shellTimeout))
+        method.tap()
+        XCTAssertTrue(app.shellElement("native.capture.path.device").waitForExistence(timeout: shellTimeout))
+        app.buttons["native.capture.example"].tap()
+        app.buttons["native.capture.analyze"].tap()
+        let summary = app.shellElement("native.capture.summary")
+        XCTAssertTrue(summary.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(summary.label, "Two expenses: Coffee €4.50 and lunch €12.00.")
+        XCTAssertEqual(app.shellElement("native.capture.selected").label, "Selected 2 of 2")
+        capture(app, name: "Native Capture review drafts EN")
+        let save = app.buttons["native.capture.save"]
+        XCTAssertEqual(save.label, "Save selected (2)")
+        save.tap()
+        XCTAssertTrue(app.shellElement("native.capture.saved").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.staticTexts["Saved 2 records"].exists)
+        capture(app, name: "Native Capture saved EN")
+    }
+
+    func testCloudRouteShowsTheDataBeforeAnythingIsSent() async {
+        let app = launchShell(
+            ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-capture-cloud"])
+        await createFirstAccount(app)
+        app.shellElement("shell.toolbar.add").tap()
+        let method = app.shellElement("native.entry.capture.text")
+        XCTAssertTrue(method.waitForExistence(timeout: shellTimeout))
+        method.tap()
+        app.buttons["native.capture.example"].tap()
+        let route = app.shellElement("native.capture.route")
+        XCTAssertTrue(route.waitForExistence(timeout: shellTimeout))
+        route.tap()
+        let recipient = app.buttons["Test recipient"]
+        XCTAssertTrue(recipient.waitForExistence(timeout: shellTimeout))
+        recipient.tap()
+        XCTAssertTrue(app.shellElement("native.capture.path.cloud").waitForExistence(timeout: shellTimeout))
+        app.buttons["native.capture.analyze"].tap()
+        let sentence = app.shellElement("native.capture.send.sentence")
+        XCTAssertTrue(sentence.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(
+            sentence.label,
+            "Your text, 24 characters, goes to Test recipient. Everything else stays on this iPhone.")
+        XCTAssertEqual(app.shellElement("native.capture.send.payload").label, "Coffee 4.50, lunch 12.00")
+        XCTAssertFalse(app.shellElement("native.capture.summary").exists)
+        capture(app, name: "Native Capture review the data to send EN")
+        app.buttons["native.capture.send"].tap()
+        XCTAssertTrue(app.shellElement("native.capture.summary").waitForExistence(timeout: shellTimeout))
+    }
+}

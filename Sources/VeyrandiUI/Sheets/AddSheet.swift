@@ -31,7 +31,11 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeOverviewContentSession) private var overview
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Environment(\.nativeCaptureServices) private var captureServices
         @State private var entry: NativeEntrySession?
+        @State private var capture: NativeCaptureSession?
+        /// A review that waits while one of its cards is open in the form.
+        @State private var parkedCapture: NativeCaptureSession?
         @State private var form = false
         @State private var askClose = false
         @State private var returningToChooser = false
@@ -49,6 +53,16 @@
                             .navigationBarBackButtonHidden()
                             .toolbarTitleDisplayMode(.inline)
                             .toolbar { entryToolbar(entry) }
+                        }
+                        .navigationDestination(
+                            isPresented: .init(get: { capture != nil }, set: { if !$0 { capture = nil } })
+                        ) {
+                            if let capture, let date = today {
+                                NativeCaptureFlow(
+                                    session: capture, today: date,
+                                    openForm: { openCaptured($0, entry: entry, adopted: $1) },
+                                    back: { self.capture = nil }, close: close)
+                            }
                         }
                 } else {
                     ProgressView()
@@ -102,8 +116,10 @@
 
         private var presentationOptions: NativeAddSheetOptions {
             NativeAddSheetOptions(
-                largeOnly: dynamicTypeSize.isAccessibilitySize || form || (initial != nil && entry?.draft == nil),
-                preventsDismiss: form && entry?.saved != true
+                largeOnly: dynamicTypeSize.isAccessibilitySize || form || capture != nil
+                    || (initial != nil && entry?.draft == nil),
+                preventsDismiss: (form && entry?.saved != true) || (capture != nil && capture?.phase != .saved)
+                    || parkedCapture != nil
             )
         }
 
@@ -128,6 +144,8 @@
                     .accessibilityIdentifier("native.entry.manual")
                     .disabled(entry.busy || entry.draftReadState != .ready)
                 }
+                parkedReview
+                captureMethods(entry)
                 retainedDrafts(entry)
                 if let date = today { NativeEntryRecentList(entry: entry, date: date, open: openForm) }
                 defaultsRecovery(entry)
@@ -192,6 +210,66 @@
     }
 
     extension AddSheet {
+        /// Text card, Voice, Receipt or photo, and File import. Each ends in the draft review; nothing saves before it.
+        @ViewBuilder private func captureMethods(_ entry: NativeEntrySession) -> some View {
+            if let captureServices {
+                Section {
+                    method(.text, "Text card", "text.bubble", entry: entry, services: captureServices)
+                    method(.voice, "Voice", "mic", entry: entry, services: captureServices)
+                    method(.receipt, "Receipt or photo", "doc.text.viewfinder", entry: entry, services: captureServices)
+                    method(.document, "File import", "doc", entry: entry, services: captureServices)
+                } header: {
+                    Text.shell("With AI")
+                }
+            }
+        }
+
+        private func method(
+            _ source: NativeCaptureSource, _ title: LocalizedStringKey, _ symbol: String, entry: NativeEntrySession,
+            services: NativeCaptureServices
+        ) -> some View {
+            Button {
+                capture = NativeCaptureSession(source: source, ledger: ledger, services: services)
+            } label: {
+                Label {
+                    Text.shell(title)
+                } icon: {
+                    Image(systemName: symbol)
+                }
+            }
+            .disabled(entry.busy || entry.draftReadState != .ready)
+            .accessibilityIdentifier("native.entry.capture.\(source.rawValue)")
+        }
+
+        /// A card that needs a decision continues in the ordinary form as an unsaved draft. The other cards wait in
+        /// the parked review; the card leaves the review only after the form has its draft.
+        private func openCaptured(
+            _ draft: NativeEntryDraft, entry: NativeEntrySession, adopted: @escaping @MainActor () -> Void
+        ) {
+            Task {
+                await entry.adopt(draft)
+                guard entry.draft?.id == draft.id, !entry.saved else { return }
+                adopted()
+                if let session = capture, !session.cards.isEmpty || !session.notUnderstood.isEmpty {
+                    parkedCapture = session
+                }
+                capture = nil
+                openForm()
+            }
+        }
+
+        @ViewBuilder private var parkedReview: some View {
+            if let parkedCapture {
+                Section { NativeCaptureParkedButton(session: parkedCapture, resume: resumeParkedReview) }
+            }
+        }
+
+        private func resumeParkedReview() {
+            form = false
+            capture = parkedCapture
+            parkedCapture = nil
+        }
+
         @ViewBuilder private func retainedDrafts(_ entry: NativeEntrySession) -> some View {
             if !entry.retained.isEmpty {
                 Section {
@@ -308,6 +386,10 @@
                 .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.entry.another")
                 .disabled(contextLinkFailed || entry.busy || entry.draft?.overviewTripID != nil)
+                if let parkedCapture {
+                    NativeCaptureParkedButton(session: parkedCapture, resume: resumeParkedReview)
+                        .buttonStyle(.actionCapsule)
+                }
             }
             .navigationTitle(Text.shell("Saved"))
             .task(id: entry.draft?.eventID) { await finishContextLink(entry) }

@@ -782,7 +782,7 @@
     },
     "ios-speech": {
       "files_sha256": {
-        "SKILL.md": "b333285cf4f367ed4310988b612624c4bea99aec1d4bde4da9e475e4b21625ee",
+        "SKILL.md": "8b68409b16e942814e6d87f49960df30a021c8a2513871dac0b4b61174507980",
         "references/review-and-tests.md": "bb98c0c0b840e0e281e42c13d6618f6992141d6a4d7ab0e994b560d08c80826f",
         "references/speech-api.md": "1ebc83165242cf615d2084fd0e65bafc4aeb6f7eb482abdcc8a022d321e5f393"
       },
@@ -791,11 +791,11 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "18343bfbccb342636a31210cfff3625f72d16f712eeb88e18ad1e9d15fd2ef23"
+      "tree_sha256": "07639b8f7f3538898b3493837e1fe7276a38518e818a19bc64a4a81e54f8f811"
     },
     "ios-visionkit": {
       "files_sha256": {
-        "SKILL.md": "1f9b7ec5d8b8df4f3ab9982a0a4c00c6c6dc11d18a5db1471d4aadfa4090f459",
+        "SKILL.md": "4a041b9fe382a211cdbe4ed7c5df3a1ace7ac6d655e4dd574a8afbd57d236421",
         "references/capture-ui.md": "c93ff34df78bc33c1affb279ee51f6bfc197292dd402c39a035cc9241a1df98e",
         "references/recognition.md": "6436278493cc969b1bed797dbab4652f849dccb8175cd0104148f39d9849894c"
       },
@@ -804,7 +804,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "0d48959fac8839383930e470734f2970dcbc810bc3a7dd195a79780bb4e13eb6"
+      "tree_sha256": "8af5e4afe6a5662d188b7351e6321b1ff56fb93ff59b996af067ed7fcf8409c9"
     },
     "ponytail": {
       "files_sha256": {

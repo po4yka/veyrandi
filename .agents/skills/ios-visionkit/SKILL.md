@@ -11,11 +11,12 @@ input aid ([F-015](../../../docs/features/records/f-015-receipt-image-extraction
 
 ## Current state
 
-No VisionKit, Vision, or PDFKit code exists. The app has no camera usage description,
-and the privacy manifest declares no collected data types. The HTML mockup shows the
-Receipt or photo method with sample images only
-(`docs/design/mockups/root-screens.handoff.md`, section Entry methods). Add code,
-capabilities, and usage descriptions only in the change that implements the feature.
+`VisionCaptureTextRecognizer` (`Sources/VeyrandiIntegrations/Capture`) reads images
+with `RecognizeDocumentsRequest` and PDFs with PDFKit; the Receipt or photo and File
+import steps are in `Sources/VeyrandiUI/Capture`. `project.yml` has the camera usage
+description; the privacy manifest declares no collected data types, because nothing
+leaves the device. The image is not kept with the record. The OpenSpec change
+`add-native-assisted-entry` records the open decisions.
 
 ## Owners
 
