@@ -1,4 +1,3 @@
-import Foundation
 import ImageIO
 import UIKit
 import XCTest
