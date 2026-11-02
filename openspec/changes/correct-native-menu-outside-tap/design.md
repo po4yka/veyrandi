@@ -13,3 +13,9 @@ The geometry is fixture arrangement, not a product correction or proof of a fram
 ## Risks / Trade-offs
 
 A conservative bounding rectangle can leave no safe strip even when irregular empty space exists. Fail closed in that case rather than infer a hit target. Native event routing may still reject a geometrically outside tap; preserve that failure and its evidence. A source check cannot prove native dismissal.
+
+## Native status area is outside the dismissal surface
+
+The current fixture is `ShellMenuGeometry.outsideTarget` with the presentation viewport from correct-native-validation-execution. On the phone at the largest English and Russian text sizes it chooses a target centered at (201,31), inside the system status area above the native root navigation bar at y62. The earlier strip fixture chose (201,31.5). The menu viewports (8,62,370,874) and (24,62,370,874) extend below the 402x874 window, so the top band was the only complete 44-point band.
+
+Bind exactly one navigation bar in the same window whose identifier is an English or Russian root title. The tap surface is the window below the measured top of that bar. Below the bar these viewports leave only 24-point and 8-point side bands. On 2026-11-02 the owner accepted a narrower target for this case: when no outside band holds a complete 44-point target, use the largest outside band inset by one point from each edge, at most 44 points in each dimension. A complete 44-point target stays preferred. No status-area tap, command choice, retry or wait increase is allowed. A missing, ambiguous, invalid or out-of-window bar fails before the one original tap.

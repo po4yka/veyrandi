@@ -676,15 +676,22 @@ extension XCTestCase {
     func dismissShellMenu(_ item: XCUIElement, root: ShellRoot, in app: XCUIApplication) {
         guard let popup = nativeMenuPopup(containing: item, root: root, in: app) else { return }
         let window = app.windows.firstMatch
-        guard let target = ShellMenuGeometry.outsideTarget(window: window.frame, popup: popup.viewport) else {
-            XCTFail("The actual native popup must leave a complete44pt outside dismissal region.")
+        let bars = window.navigationBars.matching(NSPredicate(format: "identifier IN %@", root.titles))
+        guard bars.count == 1,
+            let target = ShellMenuGeometry.outsideTarget(
+                window: window.frame, navigation: bars.firstMatch.frame, popup: popup.viewport)
+        else {
+            XCTFail(
+                "One native root bar in the window and an outside dismissal region below its top must exist. "
+                    + "window: \(window.frame); viewport: \(popup.viewport); bars: \(app.navigationBarFacts)")
             return
         }
         let sheetIDs = ["shell.sheet.close", "native.settings.form"]
         let before = sheetIDs.map { app.descendants(matching: .any).matching(identifier: $0).count }
         let geometry = XCTAttachment(
             string:
-                "root: \(root); window: \(window.frame); popup content: \(popup.element.frame); "
+                "root: \(root); window: \(window.frame); root bar: \(bars.firstMatch.frame); "
+                + "popup content: \(popup.element.frame); "
                 + "viewport: \(popup.viewport); item: \(item.frame); "
                 + "outside target: \(target); sheet IDs: \(sheetIDs); original counts: \(before)\n"
                 + popup.element.debugDescription)

@@ -2,29 +2,40 @@ import CoreGraphics
 
 /// Test-only geometry for one native menu cancellation; the caller establishes the actual popup owner.
 enum ShellMenuGeometry {
-    static func outsideTarget(window: CGRect, popup: CGRect) -> CGRect? {
-        guard valid(window), valid(popup), (window.width * window.height).isFinite else {
-            return nil
-        }
-        let covered = popup.intersection(window)
-        guard valid(covered) else { return nil }
+    /// The tap surface is the window below the top of the native root navigation bar; the system status area
+    /// above it is never a dismissal target. A complete 44-point target is preferred. When no band has one, the
+    /// largest band inset by one point from each edge supplies a narrower target.
+    static func outsideTarget(window: CGRect, navigation: CGRect, popup: CGRect) -> CGRect? {
+        guard valid(window), valid(navigation), valid(popup), window.contains(navigation),
+            (window.width * window.height).isFinite
+        else { return nil }
+        let surface = CGRect(
+            x: window.minX, y: navigation.minY, width: window.width, height: window.maxY - navigation.minY)
+        let covered = popup.intersection(surface)
+        guard valid(surface), valid(covered) else { return nil }
         let bands = [
-            CGRect(x: window.minX, y: window.minY, width: covered.minX - window.minX, height: window.height),
-            CGRect(x: covered.maxX, y: window.minY, width: window.maxX - covered.maxX, height: window.height),
-            CGRect(x: window.minX, y: window.minY, width: window.width, height: covered.minY - window.minY),
-            CGRect(x: window.minX, y: covered.maxY, width: window.width, height: window.maxY - covered.maxY),
-        ]
-        var chosen: CGRect?
-        for band in bands where valid(band) && band.width >= 44 && band.height >= 44 {
-            if chosen == nil || band.width * band.height > (chosen?.width ?? 0) * (chosen?.height ?? 0) {
-                chosen = band
-            }
-        }
-        guard let chosen else { return nil }
-        let target = CGRect(x: chosen.midX - 22, y: chosen.midY - 22, width: 44, height: 44)
+            CGRect(x: surface.minX, y: surface.minY, width: covered.minX - surface.minX, height: surface.height),
+            CGRect(x: covered.maxX, y: surface.minY, width: surface.maxX - covered.maxX, height: surface.height),
+            CGRect(x: surface.minX, y: surface.minY, width: surface.width, height: covered.minY - surface.minY),
+            CGRect(x: surface.minX, y: covered.maxY, width: surface.width, height: surface.maxY - covered.maxY),
+        ].filter(valid)
+        let complete = bands.filter { $0.width >= 44 && $0.height >= 44 }
+        let narrow = bands.filter { $0.width > 2 && $0.height > 2 }
+        guard let chosen = largest(complete.isEmpty ? narrow : complete) else { return nil }
+        let width = min(44, chosen.width - (complete.isEmpty ? 2 : 0))
+        let height = min(44, chosen.height - (complete.isEmpty ? 2 : 0))
+        let target = CGRect(x: chosen.midX - width / 2, y: chosen.midY - height / 2, width: width, height: height)
         let overlap = target.intersection(popup)
-        guard window.contains(target), overlap.isNull || overlap.width == 0 || overlap.height == 0 else { return nil }
+        guard surface.contains(target), overlap.isNull || overlap.width == 0 || overlap.height == 0 else { return nil }
         return target
+    }
+
+    /// The first band with the largest area, so equal areas resolve in the fixed band order.
+    private static func largest(_ bands: [CGRect]) -> CGRect? {
+        bands.reduce(nil) { chosen, band in
+            guard let chosen, chosen.width * chosen.height >= band.width * band.height else { return band }
+            return chosen
+        }
     }
 
     private static func valid(_ frame: CGRect) -> Bool {

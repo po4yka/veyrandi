@@ -7,3 +7,8 @@
 ## 2. Integration
 
 - [x] 2.1 Record composed source checks and relevant native results; keep aggregate acceptance open until observed.
+
+## 3. Native status-area exclusion
+
+- [x] 3.1 Bound the measured surface by the exact native root bar, add the one-point narrow-band target and pass scoped checks.
+- [ ] 3.2 Qualify the original phone largest English/Russian menu methods and retained original iPad closure checks without extra taps or changed deadlines.

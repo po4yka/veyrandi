@@ -102,14 +102,15 @@ Goal fixtures SHALL compare exact purpose-bearing full-currency speech separatel
 
 #### Scenario: Native popup overlaps the old fixed dismissal point
 - **WHEN** the complete popup covers the former normalized outside point
-- **THEN** one measured complete44-point target inside the actual window and outside the original popup dismisses it within the original timeout
+- **THEN** one measured target inside the actual window below the top of its one native root navigation bar and outside the original popup dismisses it within the original timeout
+- **AND** the target is a complete 44-point target when an outside band allows one; otherwise it is the largest outside band inset by one point from each edge
 - **AND** the original item and popup disappear without opening a sheet or changing the selected root
 
 #### Scenario: Native popup content exceeds its actual presentation
 
 - **WHEN** the original native popup collection exposes a content frame larger than its observed presentation
 - **THEN** its unique original item and closest collection owner are retained, while the same snapshot chain supplies a finite positive closest Other-ancestor viewport containing the complete item and contained by the collection
-- **AND** one complete 44-point target inside the actual window and outside that entire presentation viewport dismisses the original item and collection within the original timeout
+- **AND** one measured target inside the actual window below the top of its one native root navigation bar and outside that entire presentation viewport dismisses the original item and collection within the original timeout
 - **AND** sheet counts, selected root and original root owner remain unchanged; no item subregion or system status-area tap substitutes for an app dismissal target
 
 #### Scenario: Native action readiness has slow AX observations
