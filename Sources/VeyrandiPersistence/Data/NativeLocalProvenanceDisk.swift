@@ -17,14 +17,14 @@ enum NativeLocalProvenanceDisk {
         let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
         let bytes = try encoder.encode(value)
         guard bytes.count <= 64 * 1024 * 1024 else { throw LedgerPersistenceError.invalidArchive }
-        let url = book.directoryURL(in: root).appending(path: "imported-sources.json")
+        let url = book.directoryURL(in: root).appending(path: NativeLocalBookStore.importedSourcesFilename)
         guard !FileManager.default.fileExists(atPath: url.path) else { throw DomainValidationError.conflict }
         try bytes.write(to: url, options: .atomic)
         try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
     }
     static func read(book: NativeLocalBook, root: URL) throws -> [NativeDataOriginalSource] {
         if case .current = book.location { return [] }
-        let url = book.directoryURL(in: root).appending(path: "imported-sources.json")
+        let url = book.directoryURL(in: root).appending(path: NativeLocalBookStore.importedSourcesFilename)
         let bytes = try Data(contentsOf: url)
         guard bytes.count <= 64 * 1024 * 1024 else { throw LedgerPersistenceError.invalidArchive }
         let value = try JSONDecoder().decode(NativeLocalProvenanceWire.self, from: bytes)

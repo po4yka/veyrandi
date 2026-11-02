@@ -1,12 +1,14 @@
 import Foundation
+import VeyrandiApplication
 import VeyrandiCore
 
 enum NativeRestoreStagingDisk {
     private static let proofFilename = ".restore-reservation.json"
-    private static let ownedFilenames: Set<String> = [
-        proofFilename, "ledger.sqlite", "ledger.sqlite-wal", "ledger.sqlite-shm", "imported-sources.json",
-        "overview.sqlite", "overview.sqlite-wal", "overview.sqlite-shm",
-    ]
+    private static let ownedFilenames = Set(
+        [proofFilename, NativeLocalBookStore.importedSourcesFilename]
+            + NativeLocalBookStore.restored.flatMap { store in
+                NativeLocalBookStore.files(of: URL(fileURLWithPath: store.rawValue)).map(\.lastPathComponent)
+            })
     static func prepare(directory: URL, binding: Data) throws {
         if FileManager.default.fileExists(atPath: directory.path) {
             try requireDirectory(directory)

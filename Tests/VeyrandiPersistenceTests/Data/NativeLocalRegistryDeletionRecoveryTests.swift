@@ -14,8 +14,13 @@ struct NativeLocalRegistryDeletionRecoveryTests {
         let keep = fixture.disk.directory.appending(path: "currency.sqlite")
         let bytes = Data("Synthetic person preference sentinel".utf8)
         try bytes.write(to: keep)
+        let owned = NativeLocalBookStore.allCases.filter { $0 != .ledger }.flatMap {
+            NativeLocalBookStore.files(of: fixture.disk.directory.appending(path: $0.rawValue))
+        }
+        for url in owned where !FileManager.default.fileExists(atPath: url.path) { try Data().write(to: url) }
         let review = try await registry.prepareDeletion(source: fixture.source.basis, replacementSpaceID: nil)
         let accepted = try await registry.delete(review, at: Date())
+        #expect(owned.allSatisfy { !FileManager.default.fileExists(atPath: $0.path) })
         #expect(accepted.registry.books.isEmpty)
         #expect(accepted.registry.selectedSpaceID == nil)
         #expect(accepted.cleanup == .complete)

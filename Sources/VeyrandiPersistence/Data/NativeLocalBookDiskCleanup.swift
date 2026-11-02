@@ -9,17 +9,8 @@ extension NativeLocalBook {
     }
 
     func ownedFiles(in root: URL) -> [URL] {
-        let directory = directoryURL(in: root)
-        let stores =
-            [ledgerURL(in: root)]
-            + [
-                "basis-entry-drafts.sqlite", "analysis-history.sqlite", "ledger-reviews.sqlite",
-                "planning-drafts.sqlite", "discarded-intents.sqlite", "connections.sqlite", "overview.sqlite",
-            ].map { directory.appending(path: $0) }
-        return stores.flatMap { url in
-            [url, URL(fileURLWithPath: url.path + "-wal"), URL(fileURLWithPath: url.path + "-shm")]
-        }
-            + [directory.appending(path: "imported-sources.json")]
+        NativeLocalBookStore.allCases.flatMap { NativeLocalBookStore.files(of: storeURL($0, in: root)) }
+            + [directoryURL(in: root).appending(path: NativeLocalBookStore.importedSourcesFilename)]
     }
 }
 

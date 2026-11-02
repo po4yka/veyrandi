@@ -66,7 +66,7 @@ struct NativeStoreConfiguration: Sendable {
             return .init(
                 spaceID: book.spaceID, repository: services.ledger,
                 connectors: try SwiftDataConnectorStore(
-                    storeURL: selected.activeURL.deletingLastPathComponent().appending(path: "connections.sqlite"),
+                    storeURL: book.storeURL(.connections, in: rootURL),
                     ledger: services.ledger, spaceID: book.spaceID),
                 inputs: .init(
                     entry: services.drafts, planning: services.planningDrafts,
@@ -96,40 +96,34 @@ struct NativeStoreConfiguration: Sendable {
                 guard args.indices.contains(index + 1), let identity = UUID(uuidString: args[index + 1]) else {
                     throw DomainValidationError.invalidValue("test store identity")
                 }
+                let root = support.appending(path: "NativeUITests/\(identity.uuidString)", directoryHint: .isDirectory)
                 return try Self(
-                    url: support.appending(path: "NativeUITests/\(identity.uuidString)/ledger.sqlite"),
+                    url: root.appending(path: NativeLocalBookStore.ledger.rawValue),
                     spaceID: SpaceID(identity), deviceID: identity,
                     localOwner: LocalIdentity(
-                        id: .init(identifier("native.test-owner.\(identity.uuidString)")),
+                        id: .init(NativeLocalStoreIdentity.loadOrCreate(root: root).ownerID),
                         displayName: "Synthetic local owner"), isolatedNamespace: identity)
             }
         #endif
-        return try Self(
-            url: support.appending(path: "Veyrandi/subscription-source-native/ledger.sqlite"),
-            spaceID: SpaceID(identifier("native.subscription-source.personal-space")),
-            deviceID: identifier("native.device"),
-            localOwner: LocalIdentity(id: .init(identifier("native.local-owner")), displayName: "Personal"),
-            isolatedNamespace: nil)
+        return try stored(
+            root: support.appending(path: "Veyrandi/local", directoryHint: .isDirectory), ownerName: "Personal",
+            isolated: false)
     }
 
     static func demonstration(beside personal: Self) throws -> Self {
-        let key = "native.overview.example." + personal.spaceID.rawValue.uuidString
-        let namespace = try identifier(key + ".namespace")
-        return try .init(
-            url: personal.rootURL.appending(path: "example/ledger.sqlite"),
-            spaceID: SpaceID(identifier(key + ".space")), deviceID: identifier(key + ".device"),
-            localOwner: LocalIdentity(id: .init(identifier(key + ".owner")), displayName: "Example data"),
-            isolatedNamespace: namespace)
+        try stored(
+            root: personal.rootURL.appending(path: "example", directoryHint: .isDirectory),
+            ownerName: "Example data", isolated: true)
     }
 
-    private static func identifier(_ key: String) throws -> UUID {
-        if let stored = UserDefaults.standard.string(forKey: key) {
-            guard let id = UUID(uuidString: stored) else { throw DomainValidationError.invalidValue("local identity") }
-            return id
-        }
-        let id = UUID()
-        UserDefaults.standard.set(id.uuidString, forKey: key)
-        return id
+    /// Identifiers live beside the stores they name, never in UserDefaults alone.
+    private static func stored(root: URL, ownerName: String, isolated: Bool) throws -> Self {
+        let identity = try NativeLocalStoreIdentity.loadOrCreate(root: root)
+        return try .init(
+            url: root.appending(path: NativeLocalBookStore.ledger.rawValue), spaceID: SpaceID(identity.spaceID),
+            deviceID: identity.deviceID,
+            localOwner: LocalIdentity(id: .init(identity.ownerID), displayName: ownerName),
+            isolatedNamespace: isolated ? identity.spaceID : nil)
     }
 
     @concurrent
@@ -148,7 +142,7 @@ struct NativeStoreConfiguration: Sendable {
         try FileManager.default.createDirectory(
             at: activeURL.deletingLastPathComponent(), withIntermediateDirectories: true,
             attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication])
-        guard selectedBook != nil, FileManager.default.fileExists(atPath: activeURL.path) else {
+        guard let book = selectedBook, FileManager.default.fileExists(atPath: activeURL.path) else {
             throw DomainValidationError.conflict
         }
         let ledger = try SwiftDataLedgerRepository(
@@ -156,7 +150,7 @@ struct NativeStoreConfiguration: Sendable {
         let source = try await ledger.read(spaceID: activeSpaceID)
         guard source.basis.storeID == selectedBook?.storeID else { throw DomainValidationError.conflict }
         let reviews = try SwiftDataLedgerCommandReviewStore(
-            storeURL: activeURL.deletingLastPathComponent().appending(path: "ledger-reviews.sqlite"),
+            storeURL: book.storeURL(.reviews, in: rootURL),
             spaceID: activeSpaceID)
         var executor: any NativeReviewedCommandExecutor = SwiftDataReviewedCommandExecutor(
             ledger: ledger, reviews: reviews)
@@ -170,18 +164,18 @@ struct NativeStoreConfiguration: Sendable {
         return try NativeLocalServices(
             ledger: ledger,
             drafts: SwiftDataEntryDraftStore(
-                storeURL: activeURL.deletingLastPathComponent().appending(path: "basis-entry-drafts.sqlite"),
+                storeURL: book.storeURL(.entryDrafts, in: rootURL),
                 spaceID: activeSpaceID
             ),
             history: SwiftDataAnalysisHistoryStore(
-                storeURL: activeURL.deletingLastPathComponent().appending(path: "analysis-history.sqlite"),
+                storeURL: book.storeURL(.analysisHistory, in: rootURL),
                 spaceID: activeSpaceID),
             reviews: reviews,
             planningDrafts: SwiftDataPlanningDraftStore(
-                storeURL: activeURL.deletingLastPathComponent().appending(path: "planning-drafts.sqlite"),
+                storeURL: book.storeURL(.planningDrafts, in: rootURL),
                 spaceID: activeSpaceID), executor: executor,
             overview: SwiftDataOverviewStore(
-                storeURL: activeURL.deletingLastPathComponent().appending(path: "overview.sqlite"))
+                storeURL: book.storeURL(.overview, in: rootURL))
         )
     }
 
