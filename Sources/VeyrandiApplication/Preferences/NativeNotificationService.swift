@@ -44,6 +44,20 @@ public actor NativeNotificationService {
         return await reconcile(try await store.read())
     }
 
+    /// F-066 recalculates the reminder after a time zone change; the device zone is the default zone. A saved zone
+    /// that matched the previous device zone follows the device, so the reminder keeps its local time after travel.
+    /// Any other saved zone is an explicit choice and stays.
+    public func followDeviceTimeZone(_ current: String, previous: String) async throws -> NativeNotificationStatus {
+        try begin()
+        defer { finish() }
+        let stored = try await store.read()
+        guard stored.timeZoneID == previous, previous != current else { return await reconcile(stored) }
+        let moved = try NativeNotificationPreferences(
+            dailyLoggingEnabled: stored.dailyLoggingEnabled, time: stored.time, timeZoneID: current,
+            language: stored.language, revision: stored.revision)
+        return await reconcile(try await store.save(moved, expectedRevision: stored.revision))
+    }
+
     public func retire() async throws {
         isRetired = true
         if working {

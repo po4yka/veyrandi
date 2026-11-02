@@ -25,6 +25,39 @@ struct NativeNotificationServiceTests {
         #expect(await center.replacements == 1)
         #expect(try await store.read() == result.preferences)
     }
+    @Test func deviceTimeZoneChangeMovesAFollowingReminderToTheSameLocalTime() async throws {
+        let store = try NotificationTestStore()
+        let center = NotificationTestCenter()
+        let service = NativeNotificationService(store: store, center: center)
+        let time = try ReminderTimeOfDay(hour: 21, minute: 15)
+        _ = try await service.apply(
+            try .init(dailyLoggingEnabled: true, time: time, timeZoneID: "Europe/Berlin", language: .russian))
+        let moved = try await service.followDeviceTimeZone("Asia/Tokyo", previous: "Europe/Berlin")
+        #expect(moved.preferences.timeZoneID == "Asia/Tokyo")
+        #expect(moved.preferences.time == time)
+        #expect(moved.preferences.language == .russian)
+        #expect(moved.preferences.revision == Revision(2))
+        #expect(moved.schedule == .pending(try .init(time: time, timeZoneID: "Asia/Tokyo", language: .russian)))
+        #expect(await center.replacements == 2)
+        await #expect(throws: DomainValidationError.self) {
+            try await service.followDeviceTimeZone("EST", previous: "Asia/Tokyo")
+        }
+        #expect(try await store.read() == moved.preferences)
+        #expect(await center.replacements == 2)
+    }
+
+    @Test func deviceTimeZoneChangeKeepsAnExplicitlyChosenZone() async throws {
+        let store = try NotificationTestStore()
+        let center = NotificationTestCenter()
+        let service = NativeNotificationService(store: store, center: center)
+        let chosen = try await service.apply(
+            try .init(dailyLoggingEnabled: true, time: .init(hour: 8, minute: 0), timeZoneID: "Asia/Tbilisi"))
+        let result = try await service.followDeviceTimeZone("Asia/Tokyo", previous: "Europe/Berlin")
+        #expect(result.preferences == chosen.preferences)
+        #expect(result.schedule == chosen.schedule)
+        #expect(await center.replacements == 1)
+    }
+
     @Test func deniedPermissionKeepsSavedOptInWithoutPromptOrPendingSuccess() async throws {
         let store = try NotificationTestStore()
         let center = NotificationTestCenter()
@@ -184,7 +217,7 @@ actor NotificationTestStore: NativeNotificationStore {
         guard !fails, self.value.revision == expectedRevision else { throw DomainValidationError.conflict }
         self.value = try .init(
             dailyLoggingEnabled: value.dailyLoggingEnabled, time: value.time, timeZoneID: value.timeZoneID,
-            revision: expectedRevision.advanced())
+            language: value.language, revision: expectedRevision.advanced())
         return self.value
     }
 }
