@@ -18,6 +18,7 @@
         let kind: Kind
         @Environment(\.locale) private var locale
         @Environment(\.nativeCurrencySession) private var currency
+        @Environment(\.nativeSystemSurfaceSession) private var surfaces
         @State private var rateEditor: NativeManualRateEditorSelection?
 
         var body: some View {
@@ -29,7 +30,9 @@
                     case .currency: NativeCurrencySettings(onEdit: { rateEditor = $0 })
                     case .privacy: NativePrivacySettings()
                     case .interface: NativeInterfaceSettings()
-                    case .notifications: NativeNotificationSettings()
+                    case .notifications:
+                        NativeNotificationSettings()
+                        if let surfaces { NativeUpcomingReminderSettings(session: surfaces) }
                     }
                 }
                 .accessibilityIdentifier("native.settings.page.\(kind.rawValue)")

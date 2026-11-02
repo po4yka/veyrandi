@@ -1,0 +1,179 @@
+import AppIntents
+import Foundation
+import SwiftUI
+import UIKit
+import VeyrandiApplication
+import VeyrandiCore
+import VeyrandiIntegrations
+import VeyrandiUI
+
+/// The app state that system surfaces read. `NativeAppView` passes it on each update.
+@MainActor
+struct SystemSurfaceHostInput {
+    let shell: ShellState
+    let ledger: NativeLedgerSession?
+    let currency: NativeCurrencySession?
+    let overview: NativeOverviewContentSession?
+    let notifications: NativeNotificationSession?
+    let lock: AppLockSession
+    let locale: Locale
+    let namespace: UUID?
+    /// True while the example book is mounted. Its data is never published as personal data.
+    let example: Bool
+}
+
+/// Publishes the snapshot, the trip Live Activity, and the upcoming-due reminders when an input changes, and opens
+/// system surface links in the mounted space.
+@MainActor
+struct SystemSurfaceHost: ViewModifier {
+    private struct Trigger: Hashable {
+        let basis: CalculationReadBasis?
+        let spaceName: String
+        let currency: NativeCurrencyPreferences?
+        let overview: NativeOverviewState?
+        let hidden: Bool
+        let lockPreference: AppLockPreference
+        let locked: Bool
+        let preferences: SystemSurfacePreferences
+        let locale: String
+        let authorization: NativeNotificationAuthorization?
+        let example: Bool
+    }
+
+    let input: SystemSurfaceHostInput
+    @State private var session: NativeSystemSurfaceSession
+    @State private var publisher: SystemSurfacePublisher
+    @State private var inbox = SystemSurfaceLinkInbox.shared
+    @Environment(\.scenePhase) private var scenePhase
+
+    init(_ input: SystemSurfaceHostInput) {
+        self.input = input
+        _session = State(
+            initialValue: NativeSystemSurfaceSession(
+                preferences: SystemSurfacePreferenceStore.read(namespace: input.namespace))
+        )
+        _publisher = State(initialValue: SystemSurfacePublisher(namespace: input.namespace))
+    }
+
+    private var trigger: Trigger {
+        Trigger(
+            basis: input.ledger?.financialRead?.basis, spaceName: input.shell.capturedSpace.name,
+            currency: input.currency?.value, overview: input.overview?.value, hidden: input.shell.amountsHidden,
+            lockPreference: input.lock.preference, locked: input.lock.isLocked, preferences: session.preferences,
+            locale: input.locale.identifier, authorization: input.notifications?.status?.authorization,
+            example: input.example)
+    }
+
+    private static let timeChange = NotificationCenter.default.publisher(
+        for: UIApplication.significantTimeChangeNotification)
+
+    private var mountedShell: ObjectIdentifier? {
+        input.ledger.map { _ in ObjectIdentifier(input.shell) }
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .nativeSystemSurfaces(session)
+            .onChange(of: trigger, initial: true) { publish() }
+            .onChange(of: session.preferences) {
+                SystemSurfacePreferenceStore.persist(session.preferences, namespace: input.namespace)
+            }
+            .onChange(of: scenePhase) { if scenePhase == .active { publish() } }
+            .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in publish() }
+            // Fires at midnight too, so the day, the month, and the reminders move on while the app stays open.
+            .onReceive(Self.timeChange) { _ in publish() }
+            .onChange(of: inbox.pending, initial: true) { openPendingLink() }
+            .onChange(of: mountedShell) { openPendingLink() }
+    }
+
+    private func openPendingLink() {
+        guard let ledger = input.ledger, inbox.pending != nil, let link = inbox.take() else { return }
+        input.shell.open(link, mountedSpaceID: ledger.spaceID.rawValue)
+    }
+
+    private func publish() {
+        NSTimeZone.resetSystemTimeZone()
+        let now = Date()
+        let timeZone = TimeZone.current
+        guard let today = SystemSurfaceDisplay.financialDay(now, timeZone: timeZone) else { return }
+        let preferences = session.preferences
+        let appLocked = input.lock.preference == .immediate
+        let hidden = input.shell.amountsHidden
+        let publication: SystemSurfacePublication
+        if !input.example, let read = input.ledger?.financialRead, let currency = input.currency?.value {
+            publication = .space(
+                .init(
+                    read: read, spaceName: input.shell.capturedSpace.name, currency: currency,
+                    overview: input.overview?.value, today: today, firstWeekday: Calendar.current.firstWeekday,
+                    timeZone: timeZone, now: now, localeIdentifier: input.locale.identifier, amountsHidden: hidden,
+                    appLocked: appLocked, lockScreenOutput: preferences.lockScreenOutput))
+        } else {
+            publication = .unavailable(
+                .noSpace,
+                .init(
+                    appLocked: appLocked, day: today, timeZone: timeZone, now: now,
+                    localeIdentifier: input.locale.identifier, amountsHidden: hidden,
+                    lockScreenOutput: preferences.lockScreenOutput))
+        }
+        publisher.publish(publication, preferences: preferences, locale: input.locale)
+    }
+}
+
+/// Runs one publication at a time. A newer publication cancels the older one.
+@MainActor
+final class SystemSurfacePublisher {
+    private let writer = SystemSurfaceSnapshotWriter()
+    private let reminders: any NativeUpcomingDueCenter
+    private var task: Task<Void, Never>?
+
+    init(namespace: UUID?) {
+        reminders = UserNotificationsUpcomingDueCenter(isolatedTestNamespace: namespace)
+    }
+
+    func publish(_ publication: SystemSurfacePublication, preferences: SystemSurfacePreferences, locale: Locale) {
+        // One publication at a time: the newer one waits until the cancelled one has finished, so an older Live
+        // Activity update or reminder replacement can never land after a newer, more private one.
+        let previous = task
+        previous?.cancel()
+        let writer = self.writer
+        let reminders = self.reminders
+        task = Task {
+            await previous?.value
+            guard !Task.isCancelled, let published = try? await writer.publish(publication), !Task.isCancelled
+            else { return }
+            let snapshot = published.snapshot
+            let appLocked = snapshot.state == .locked
+            let timeZone = TimeZone(identifier: snapshot.timeZoneID) ?? .current
+            let activity = SystemSurfaceTripActivity.content(
+                published.content, day: snapshot.day, now: snapshot.generatedAt,
+                amountsHidden: snapshot.amountsHidden, appLocked: appLocked,
+                lockScreenOutput: snapshot.lockScreenOutput)
+            var trip: SystemSurfaceLiveActivity.Trip?
+            if let content = published.content, let activity, let value = content.trip {
+                trip = .init(tripID: value.tripID, spaceID: content.spaceID, content: activity)
+            }
+            guard !Task.isCancelled else { return }
+            await SystemSurfaceLiveActivity.apply(
+                trip, now: snapshot.generatedAt, timeZone: timeZone,
+                foreground: UIApplication.shared.applicationState == .active)
+            // The category phrases offer the categories of the new snapshot.
+            VeyrandiShortcuts.updateAppShortcutParameters()
+            guard !Task.isCancelled else { return }
+            if preferences.upcomingReminders {
+                let due = SystemSurfaceDueReminder.reminders(
+                    published.content, day: snapshot.day, amountsHidden: snapshot.amountsHidden,
+                    appLocked: appLocked, showAmounts: preferences.notificationAmounts)
+                try? await reminders.replaceUpcomingDue(
+                    due, locale: locale, timeZone: timeZone, now: snapshot.generatedAt)
+            } else {
+                try? await reminders.removeUpcomingDue()
+            }
+        }
+    }
+}
+
+extension View {
+    func systemSurfaces(_ input: SystemSurfaceHostInput) -> some View {
+        modifier(SystemSurfaceHost(input))
+    }
+}

@@ -1,0 +1,81 @@
+import Foundation
+import VeyrandiApplication
+import VeyrandiCore
+import WidgetKit
+
+/// What the host app publishes: the content of the open space, or a reason why there is none.
+enum SystemSurfacePublication: Sendable {
+    case space(SystemSurfaceSnapshotBuilder.Input)
+    case unavailable(SystemSurfaceUnavailableReason, Context)
+
+    struct Context: Sendable {
+        let appLocked: Bool
+        let day: FinancialDate
+        let timeZone: TimeZone
+        let now: Date
+        let localeIdentifier: String
+        let amountsHidden: Bool
+        let lockScreenOutput: SystemSurfaceLockScreenOutput
+    }
+}
+
+/// The written snapshot, with the hidden-projected content that ignores the app lock. The Live Activity and the
+/// reminders apply the app lock to that content in their own projections.
+struct SystemSurfacePublished: Sendable {
+    let snapshot: SystemSurfaceSnapshot
+    let content: SystemSurfaceContent?
+}
+
+/// The one writer of the snapshot file. It runs off the main actor; the caller cancels an older publication, so the
+/// latest one wins.
+actor SystemSurfaceSnapshotWriter {
+    func publish(_ publication: SystemSurfacePublication) throws -> SystemSurfacePublished {
+        let published: SystemSurfacePublished
+        switch publication {
+        case .space(let input):
+            let snapshot = SystemSurfaceSnapshotBuilder.snapshot(input)
+            let content: SystemSurfaceContent?
+            if case .ready(let ready) = snapshot.state {
+                content = ready
+            } else {
+                content = input.appLocked ? try? SystemSurfaceSnapshotBuilder.content(input) : nil
+            }
+            published = .init(snapshot: snapshot, content: content)
+        case .unavailable(let reason, let context):
+            let snapshot = SystemSurfaceSnapshotBuilder.unavailable(
+                reason, appLocked: context.appLocked, day: context.day, timeZone: context.timeZone,
+                now: context.now, localeIdentifier: context.localeIdentifier, amountsHidden: context.amountsHidden,
+                lockScreenOutput: context.lockScreenOutput)
+            published = .init(snapshot: snapshot, content: nil)
+        }
+        try Task.checkCancellation()
+        do {
+            try write(published.snapshot)
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            // A failed write must not leave older, less private content readable: remove the previous snapshot.
+            removeSnapshot()
+        }
+        return published
+    }
+
+    private func removeSnapshot() {
+        guard let container = SystemSurfaceSnapshotReader.containerURL() else { return }
+        try? FileManager.default.removeItem(at: SystemSurfaceSnapshotFile.url(in: container))
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    /// An unsigned build has no App Group container, so it writes nothing.
+    private func write(_ snapshot: SystemSurfaceSnapshot) throws {
+        guard let container = SystemSurfaceSnapshotReader.containerURL() else { return }
+        let url = SystemSurfaceSnapshotFile.url(in: container)
+        try FileManager.default.createDirectory(
+            at: url.deletingLastPathComponent(), withIntermediateDirectories: true,
+            attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication])
+        let data = try SystemSurfaceSnapshotFile.encode(snapshot)
+        try Task.checkCancellation()
+        try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+}

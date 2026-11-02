@@ -1,0 +1,73 @@
+import Foundation
+import Testing
+import VeyrandiApplication
+import VeyrandiCore
+
+struct SystemSurfaceLinkTests {
+    private static let space = UUID(uuidString: "11111111-2222-4333-8444-555555555555") ?? UUID()
+    private static let item = UUID(uuidString: "AAAAAAAA-BBBB-4CCC-8DDD-EEEEEEEEEEEE") ?? UUID()
+
+    static let links: [SystemSurfaceLink] = [
+        .overview(spaceID: space), .planning(spaceID: space), .budget(spaceID: space, budgetID: item),
+        .upcoming(spaceID: space), .capital(spaceID: space), .accounts(spaceID: space),
+        .account(spaceID: space, unitID: item), .trip(spaceID: space, tripID: item),
+        .record(spaceID: space, eventID: item), .subscription(spaceID: space, subscriptionID: item),
+        .add(spaceID: space), .add(spaceID: nil),
+    ]
+
+    @Test(arguments: links) func everyLinkSurvivesItsURL(_ link: SystemSurfaceLink) {
+        #expect(SystemSurfaceLink(url: link.url) == link)
+    }
+
+    @Test func linkURLHoldsOnlyStableIdentifiers() {
+        #expect(
+            SystemSurfaceLink.budget(spaceID: Self.space, budgetID: Self.item).url.absoluteString
+                == "veyrandi://open/budget?space=\(Self.space.uuidString)&id=\(Self.item.uuidString)")
+    }
+
+    @Test(arguments: [
+        "veyrandi://open/unknown?space=11111111-2222-4333-8444-555555555555",
+        "veyrandi://open/overview?space=11111111-2222-4333-8444-555555555555&extra=1",
+        "veyrandi://open/overview?space=11111111-2222-4333-8444-555555555555"
+            + "&space=11111111-2222-4333-8444-555555555555",
+        "veyrandi://open/budget?space=11111111-2222-4333-8444-555555555555",
+        "veyrandi://open/overview?space=not-a-uuid",
+        "veyrandi://open/overview",
+        "veyrandi://open/overview?space=11111111-2222-4333-8444-555555555555&id=AAAAAAAA-BBBB-4CCC-8DDD-EEEEEEEEEEEE",
+        "veyrandi://open/add?id=AAAAAAAA-BBBB-4CCC-8DDD-EEEEEEEEEEEE",
+        "https://open/overview?space=11111111-2222-4333-8444-555555555555",
+        "veyrandi://other/overview?space=11111111-2222-4333-8444-555555555555",
+        "veyrandi://open/overview?space=11111111-2222-4333-8444-555555555555#part",
+    ])
+    func malformedLinkIsRejected(_ text: String) throws {
+        let url = try #require(URL(string: text))
+        #expect(SystemSurfaceLink(url: url) == nil)
+    }
+}
+
+struct SystemSurfaceSnapshotFileTests {
+    @Test func snapshotSurvivesTheFileEncoding() throws {
+        let fixture = try SystemSurfaceFixture()
+        let trip = try fixture.trip("Now", from: fixture.day(9, 22), to: fixture.day(9, 26))
+        let snapshot = SystemSurfaceSnapshotBuilder.snapshot(
+            try fixture.input(rates: [fixture.dollarRate()], trips: [trip]))
+        guard case .ready = snapshot.state else {
+            Issue.record("The fixture gives content.")
+            return
+        }
+        // The file stores whole seconds.
+        let decoded = try SystemSurfaceSnapshotFile.decode(SystemSurfaceSnapshotFile.encode(snapshot))
+        #expect(decoded == snapshot)
+        let container = URL(fileURLWithPath: "/container", isDirectory: true)
+        #expect(SystemSurfaceSnapshotFile.url(in: container).path == "/container/SystemSurfaces/snapshot.json")
+    }
+
+    @Test func amountDecodingRejectsAnUnknownCurrency() throws {
+        let valid = Data(#"{"amount":"12.50","currency":"EUR","isEstimated":true}"#.utf8)
+        #expect(
+            try JSONDecoder().decode(SystemSurfaceAmount.self, from: valid)
+                == .init(try Money("12.50", currency: .eur), isEstimated: true))
+        let unknown = Data(#"{"amount":"12.50","currency":"XYZ","isEstimated":false}"#.utf8)
+        #expect(throws: (any Error).self) { try JSONDecoder().decode(SystemSurfaceAmount.self, from: unknown) }
+    }
+}

@@ -1,0 +1,65 @@
+public import Foundation
+import UserNotifications
+public import VeyrandiApplication
+import VeyrandiCore
+
+/// Schedules the upcoming-due reminders. It is separate from the daily logging center: it owns only the requests with
+/// its own prefix, and the daily logging readback ignores them.
+public protocol NativeUpcomingDueCenter: Sendable {
+    /// Replaces every owned request with `reminders`. Without notification permission it removes them all.
+    func replaceUpcomingDue(
+        _ reminders: [SystemSurfaceDueReminder], locale: Locale, timeZone: TimeZone, now: Date
+    ) async throws
+    func removeUpcomingDue() async throws
+}
+
+/// Real local OS scheduling of upcoming-due reminders. An accepted pending request is not delivery evidence.
+public actor UserNotificationsUpcomingDueCenter: NativeUpcomingDueCenter {
+    private let center = UNUserNotificationCenter.current()
+    private let namespace: UUID?
+
+    public init(isolatedTestNamespace: UUID? = nil) {
+        namespace = isolatedTestNamespace
+    }
+
+    public func replaceUpcomingDue(
+        _ reminders: [SystemSurfaceDueReminder], locale: Locale, timeZone: TimeZone, now: Date
+    ) async throws {
+        try await removeUpcomingDue()
+        let authorization = try await NativeNotificationRead.value { reply in
+            UNUserNotificationCenter.current().getNotificationSettings { settings in
+                reply(NativeDailyLoggingNotificationCodec.authorization(settings))
+            }
+        }
+        guard authorization.permitsScheduling else { return }
+        let language = NativeUpcomingDueNotificationCodec.language(locale)
+        for reminder in reminders {
+            guard let components = NativeUpcomingDueNotificationCodec.fireDate(reminder, timeZone: timeZone, now: now)
+            else { continue }
+            let content = UNMutableNotificationContent()
+            content.title = NativeUpcomingDueNotificationCodec.title(reminder.disclosure, language: language)
+            content.body = NativeUpcomingDueNotificationCodec.body(reminder.disclosure, locale: locale)
+            content.sound = .default
+            if let link = reminder.link { content.userInfo = ["link": link.url.absoluteString] }
+            let request = UNNotificationRequest(
+                identifier: NativeUpcomingDueNotificationCodec.identifier(reminder, namespace: namespace),
+                content: content, trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false))
+            try Task.checkCancellation()
+            try await center.add(request)
+        }
+    }
+
+    public func removeUpcomingDue() async throws {
+        let namespace = self.namespace
+        let owned = try await NativeNotificationRead.value { reply in
+            UNUserNotificationCenter.current().getPendingNotificationRequests { requests in
+                reply(
+                    requests.map(\.identifier).filter {
+                        NativeUpcomingDueNotificationCodec.owns($0, namespace: namespace)
+                    })
+            }
+        }
+        try Task.checkCancellation()
+        center.removePendingNotificationRequests(withIdentifiers: owned)
+    }
+}

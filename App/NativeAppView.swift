@@ -105,6 +105,13 @@ struct NativeAppView: View {
         .nativeDataDeletion(dataDeletion)
         .nativeOverviewContent(overview)
         .nativeOverviewSnapshots(overviewSnapshots)
+        .systemSurfaces(
+            .init(
+                shell: shell, ledger: ledger, currency: currencySettings, overview: overview,
+                notifications: notifications, lock: lock,
+                locale: interface?.value?.displayLocale(overriding: systemLocale) ?? systemLocale,
+                namespace: configurationOverride?.isolatedNamespace, example: demoAction != nil)
+        )
         .onChange(of: dataDeletion?.unknown) { _, unknown in
             if unknown == true { invalidateFinancialMount() }
         }
@@ -162,6 +169,11 @@ extension NativeAppView {
                 // Keep old mount callbacks disabled after this view has handed off to personal recording.
             } catch { leavingExample = false; exitFailed = true }
         }
+    }
+
+    private var mayDisclose: Bool {
+        lock.isSceneActive && protectedDataAvailable && UIApplication.shared.applicationState == .active
+            && !lock.shouldCover && UIApplication.shared.isProtectedDataAvailable
     }
 
     private var protectionUnavailable: NotificationCenter.Publisher {
@@ -239,11 +251,7 @@ extension NativeAppView {
                     recordCSV: NativeRecordCSVEncoder()),
                 verification: NativeLocalDataDeliveryVerifier(), deliveryStore: deliveries),
             capture: { try await capture.service.capture(spaceIDs: $0, at: $1) },
-            mayDisclose: {
-                lock.isSceneActive && protectedDataAvailable
-                    && UIApplication.shared.applicationState == .active && !lock.shouldCover
-                    && UIApplication.shared.isProtectedDataAvailable
-            })
+            mayDisclose: { mayDisclose })
     }
 
     private func configureOverview(store: any NativeOverviewStore, read: FinancialEngineRead, namespace: UUID?) async {
@@ -316,11 +324,7 @@ extension NativeAppView {
                     selected.selectedBook = descriptor
                     return try await selected.open().ledger.read(spaceID: spaceID)
                 }),
-            mayDisclose: {
-                lock.isSceneActive && protectedDataAvailable
-                    && UIApplication.shared.applicationState == .active && !lock.shouldCover
-                    && UIApplication.shared.isProtectedDataAvailable
-            },
+            mayDisclose: { mayDisclose },
             onRetired: { _ in invalidateFinancialMount() },
             onContinue: { await select($0, registry: registry, configuration: configuration) })
     }
@@ -351,11 +355,7 @@ extension NativeAppView {
                     let services = try await selected.open()
                     return try await services.ledger.read(spaceID: spaceID)
                 }),
-            mayDisclose: {
-                lock.isSceneActive && protectedDataAvailable
-                    && UIApplication.shared.applicationState == .active && !lock.shouldCover
-                    && UIApplication.shared.isProtectedDataAvailable
-            },
+            mayDisclose: { mayDisclose },
             onAccepted: { await select($0, registry: registry, configuration: configuration) })
     }
 }

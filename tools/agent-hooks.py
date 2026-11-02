@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Optional
 
 EVENTS = ("session-start", "post-edit", "stop")
-LINT_ROOTS = ("App/", "Sources/", "Tests/", "UITests/", "E2ETests/", "SnapshotTests/")
+LINT_ROOTS = ("App/", "Sources/", "Tests/", "UITests/", "E2ETests/", "SnapshotTests/", "Widgets/")
 TEST_ROOTS = ("Tests/", "UITests/", "E2ETests/", "SnapshotTests/")
 MIGRATION_API = re.compile(
     r"\b(SchemaMigrationPlan|VersionedSchema|MigrationStage|NSMigrationManager|NSMappingModel|"

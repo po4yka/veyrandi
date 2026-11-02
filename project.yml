@@ -46,6 +46,9 @@ targets:
     platform: iOS
     sources:
       - App
+      # The snapshot reader, the activity attributes, the snippet view, and their strings are shared with the
+      # widget extension.
+      - Widgets/Shared
     dependencies:
       - package: Veyrandi
         product: VeyrandiUI
@@ -55,6 +58,7 @@ targets:
         product: VeyrandiPersistence
       - package: Veyrandi
         product: VeyrandiIntegrations
+      - target: VeyrandiWidgets
     configFiles:
       Debug: config/Signing.xcconfig
       Release: config/Signing.xcconfig
@@ -74,8 +78,39 @@ targets:
         # INFOPLIST_KEY_UIApplicationSupportsMultipleScenes is not read, so one window needs the file.
         INFOPLIST_FILE: App/Info.plist
         INFOPLIST_KEY_UILaunchScreen_Generation: "YES"
+        INFOPLIST_KEY_NSSupportsLiveActivities: "YES"
+        CODE_SIGN_ENTITLEMENTS: App/Veyrandi.entitlements
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+  VeyrandiWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Widgets
+        excludes: [Info.plist]
+    dependencies:
+      - package: Veyrandi
+        product: VeyrandiUI
+      - package: Veyrandi
+        product: VeyrandiApplication
+      - package: Veyrandi
+        product: VeyrandiCore
+    configFiles:
+      Debug: config/Signing.xcconfig
+      Release: config/Signing.xcconfig
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.widgets
+        PRODUCT_NAME: VeyrandiWidgets
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTS_MACCATALYST: "NO"
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: "NO"
+        GENERATE_INFOPLIST_FILE: "YES"
+        # The extension point is a dictionary, which the INFOPLIST_KEY_ settings cannot express.
+        INFOPLIST_FILE: Widgets/Info.plist
+        INFOPLIST_KEY_CFBundleDisplayName: Veyrandi
+        CODE_SIGN_ENTITLEMENTS: Widgets/VeyrandiWidgets.entitlements
+        SKIP_INSTALL: "YES"
   VeyrandiCoreTests:
     type: bundle.unit-test
     platform: iOS

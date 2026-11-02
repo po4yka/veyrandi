@@ -6,6 +6,7 @@ included:
   - UITests
   - E2ETests
   - SnapshotTests
+  - Widgets
   - Package.swift
 excluded:
   - .build

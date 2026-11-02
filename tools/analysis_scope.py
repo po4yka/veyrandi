@@ -6,7 +6,7 @@ import subprocess
 import sys
 import unicodedata
 
-SOURCE_DIRECTORIES = ("App", "Sources", "Tests", "UITests", "E2ETests", "SnapshotTests")
+SOURCE_DIRECTORIES = ("App", "Sources", "Tests", "UITests", "E2ETests", "SnapshotTests", "Widgets")
 MAXIMUM_GROUPS = 64
 # A change to one of these can produce findings in any file, so it selects every file.
 # The workflow pins Xcode and the SDK; build settings can change which imports are used.
