@@ -581,7 +581,7 @@ A reconciliation SHALL carry the ledger generation it was read at as an explicit
 - **THEN** the adjustment event moves the unit by the difference
 
 ### Requirement: Accepted event annotations
-The annotations of an event accepted from a reviewed draft SHALL carry the draft review note. Report exclusion SHALL be on when the draft review sets it or when the matched classification rule action sets it. An explicit exclusion from either source wins, and no source can turn exclusion off for the other.
+The annotations of an event accepted from a reviewed draft SHALL carry the draft review note and the place of the draft associations. Report exclusion SHALL be on when the draft review sets it or when the matched classification rule action sets it. An explicit exclusion from either source wins, and no source can turn exclusion off for the other.
 
 #### Scenario: Draft review excludes
 - **WHEN** a draft review sets report exclusion and the matched rule does not
@@ -594,3 +594,221 @@ The annotations of an event accepted from a reviewed draft SHALL carry the draft
 #### Scenario: Neither excludes
 - **WHEN** neither the draft review nor the matched rule sets report exclusion
 - **THEN** the accepted annotations are not excluded and carry the note
+
+#### Scenario: Reviewed place
+- **WHEN** a draft review names a place in its associations
+- **THEN** the accepted annotations carry that place, and a review without a place gives no place
+
+### Requirement: Native Account correction retains explicit input and Save authority
+
+Account correction SHALL expose one native Done action only while an editor field is focused without an explicit keyboard toolbar host. Done SHALL clear focus without saving, changing raw input or granting hidden-value access. Inline Save, Cancel and all existing financial and recovery semantics SHALL remain unchanged.
+
+The opening field SHALL retain its localized accessible name Opening balance independently of its placeholder and value, including while hidden, focused, typed, after Done and after a known Save failure. The accessible name SHALL NOT include the retained or typed financial value.
+
+#### Scenario: Masking preserves the opening field purpose
+
+- **WHEN** the same opening field is visible or hidden during the complete ordinary, largest-text or known-failure Account correction journey
+- **THEN** its public accessibility label is exactly Opening balance in English at each existing input observation
+- **AND** the hidden value remains the mask before typing and after Done or failure, while fresh input remains exact raw400 during typing
+- **AND** original native pixels and full hierarchy precede the first hidden label assertion, and focused geometry facts retain the actual label
+- **AND** no additional activation, timeout, financial command or weaker value assertion substitutes for the semantic name
+
+#### Scenario: Complete native Done preserves the raw opening
+
+- **WHEN** the user replaces the real Account opening500 with raw450.25 and invokes Done
+- **THEN** the keyboard dismisses and the exact raw450.25 remains in the same editor
+- **AND** Done disappears after focus ends without saving or mutating account facts
+- **AND** Done remains complete and usable with a minimum44x44 native target while focused, separate from Cancel and actual keyboard UI at ordinary and largest text
+- **AND** no delay, retap, focus rewrite or warning filter substitutes for qualification
+
+#### Scenario: Explicit Save retains the corrected opening after relaunch
+
+- **WHEN** the user invokes the unchanged inline Save and observes Account saved before relaunch
+- **THEN** the same account retains its corrected450.25 opening
+- **AND** the original command, raw parsing, name/type/currency/date and persistence assertions remain required
+- **AND** original SDK runtime warnings and matching own-AUT Invalid-frame events must be absent for qualification
+
+#### Scenario: Hidden and failed correction retains existing authority
+
+- **WHEN** values are hidden, focus ends, or a correction is failed, retained or unknown
+- **THEN** the existing masking and newlyTyped policy remain unchanged
+- **AND** Done cannot save, discard, repeat a command or grant access to protected input
+- **AND** original Save eligibility, Cancel restrictions and explicit review/retry behavior remain unchanged
+
+#### Scenario: Largest correction preserves its responder through both poses
+
+- **WHEN** the original raw450.25 opening is focused at largest English text and the native window rotates between portrait and landscape
+- **THEN** the same field and keyboard remain active without a retap, delay or focus assignment
+- **AND** the complete input is clear below the native Edit account bar and above actual keyboard or input-assistant UI
+- **AND** unique complete Done and Cancel remain separate, enabled and hittable, with the original window pixels and hierarchy captured before assertions
+- **AND** one Done then the unchanged explicit Save, Account saved acknowledgement and relaunch preserve the complete original financial journey
+- **AND** any false observation fails before early return, without skipping a pose or claiming largest qualification
+
+#### Scenario: Retain the original native edit-menu diagnostic boundary
+
+- **WHEN** either original Account journey completes its single one-second opening-field press
+- **THEN** the fixture retains the original native-window pixels and full app hierarchy before the existing Select All wait
+- **AND** the exact Select All action, ten-second wait, raw450.25 replacement and complete Save/relaunch assertions remain unchanged
+- **AND** diagnostic capture cannot count as successful selection, input geometry or native qualification
+
+#### Scenario: Hidden Done and a known failed Save keep the original opening
+
+- **WHEN** the original opening is500, amounts are hidden and the user enters fresh400 in the same Account correction field
+- **THEN** the original opening remains masked before and after focus until fresh input is typed
+- **AND** the mask is presentation only and never part of editable text; fresh400 is exactly400 in the visible and accessible field value
+- **AND** masking preserves the raw draft, and invalid raw input remains subject to the unchanged strict parser
+- **AND** one Done dismisses the keyboard, hides Done and masks the field again without Account saved
+- **AND** one explicit Save through the existing read-only test executor reports the known save failure while the input remains masked and no saved acknowledgement appears
+- **AND** explicit Cancel and Discard followed by relaunch show the same account with its original500 and no unfinished intent
+- **AND** this regression adds no unknown-outcome or device-lock claim and leaves all financial commands and recovery authority unchanged
+
+### Requirement: Retained Account correction names follow hidden display privacy
+Account correction SHALL conceal the original saved name while amounts are hidden, including during focus alone. Display privacy SHALL preserve the raw name and exact account identity. Existing deliberate name editing, opening input and explicit Save, Cancel and failure authority SHALL remain unchanged.
+
+Hidden opening presentation SHALL preserve the localized accessible name Opening balance without adding any financial value to that name. The mask and exact fresh typed value SHALL remain separate from the accessible purpose.
+
+#### Scenario: Opening and focusing the hidden retained name
+- **WHEN** Account correction opens with Hide amounts active and the saved name is Salary500more
+- **THEN** the name field's visible and accessible value does not disclose that original saved name
+- **AND** focusing the field alone does not disclose or change the saved name
+- **AND** original native pixels and the full accessibility tree are captured before the privacy assertion
+
+#### Scenario: Existing hidden correction can fail and be discarded
+- **WHEN** the same account has an original opening500 and the person enters fresh400 while hidden
+- **THEN** the existing single Done masks the opening without saving
+- **AND** the existing explicit Save reports its known failure without a saved acknowledgement
+- **AND** Cancel and Discard followed by relaunch preserve the same account, original Salary500more name and original500 opening without an unfinished intent
+- **AND** no unknown-outcome or protected-device result is inferred from this known-failure scenario
+
+### Requirement: Hidden retained-name updates preserve raw input until replacement
+The shared retained-name projection SHALL reject an initial empty hidden-field update while no active replacement exists. Focus and blur SHALL preserve the retained raw name. The projection SHALL keep the original name concealed and SHALL NOT prepare or dispatch a financial command.
+
+#### Scenario: Initial empty hidden display update
+- **WHEN** a hidden retained-name field has no active replacement and sends an empty update during focus or blur
+- **THEN** the projection rejects the update and the caller keeps its exact original raw name
+- **AND** the same rule applies after display permission resets without erasing the current raw draft
+
+#### Scenario: Deliberate replacement and deletion
+- **WHEN** the person enters a replacement in the focused hidden field and then deletes that replacement
+- **THEN** the projection accepts the exact replacement and its deliberate deletion to empty
+- **AND** focus loss conceals the value without changing the raw draft
+- **AND** visible edits continue to accept exact replacement and empty input without granting later hidden disclosure
+
+### Requirement: Hidden account routes retain distinct scoped identity
+Hidden native account rows and destination context SHALL use a neutral full-book ordinal and ISO currency resolved by exact scoped account-unit identity. They SHALL hide saved names and preserve exact route, accepted money, visible original names and current amount presentation.
+
+#### Scenario: Two same-currency accepted accounts remain distinguishable
+- **WHEN** EUR500 and EUR100 accounts are hidden and the person opens Account2
+- **THEN** its row and detail context identify Account2 without saved name or amount disclosure
+- **AND** showing details restores its original name and100EUR while Account1 remains500EUR
+
+#### Scenario: Retained records and invalid references do not change identity
+- **WHEN** another unit is inactive or a display reference is missing or foreign
+- **THEN** ordinals still derive from all accepted units and invalid references cannot select another account
+- **AND** currency is not duplicated by the hidden row caption
+
+### Requirement: Correction editors preserve their exact retained intent
+Account correction and record payee/note editors SHALL resolve their original retained reviewed command through the authoritative executor before Discard, Keep editing or Review current source clears it. They SHALL retain raw fields and exact command/basis when cancellation or receipt lookup is blocked. A new review after confirmed abandonment SHALL use a fresh operation identity; an accepted original receipt SHALL reconcile as Saved instead of being discarded.
+
+#### Scenario: Discard after a failed durable correction save
+- **GIVEN** an account or payee/note correction has been retained and its ledger save fails
+- **WHEN** the person confirms Discard or returns to editing
+- **THEN** the exact operation/digest/basis is cancelled durably before local state clears, and relaunch does not offer the discarded command for execution
+- **AND** the original accepted cash and record remain unchanged; edited replacement fields use a fresh operation identity
+
+#### Scenario: Cancellation is blocked or the original was accepted
+- **WHEN** an authoritative cancellation read/write fails, or the original correction has an accepted receipt
+- **THEN** failure keeps the exact reviewed command and fields available without dismissing or preparing another command
+- **AND** an accepted receipt produces Saved once, while a blocked outcome cannot be claimed as Discarded
+
+#### Scenario: Retention failure keeps review without dispatch
+- **WHEN** the reviewed command cannot be retained or its acknowledgement is uncertain before confirmation
+- **THEN** the editor keeps its exact candidate, offers retry of retaining that review and does not dispatch it until durable retention is confirmed
+- **AND** original receipt recovery and authoritative abandonment remain the only routes that resolve a retained intent
+
+### Requirement: Entry defaults hide saved account names
+The native Settings boundary SHALL preserve accepted identities and local input while providing this recovery and privacy behavior.
+
+#### Scenario: Hidden saved name does not disclose financial text
+- **WHEN** amounts are hidden and the saved default account name contains an amount or direction
+- **THEN** the picker shows and speaks a neutral localized account label and the original currency
+- **AND** the stored reference and unsaved entry-default fields do not change
+
+#### Scenario: Account selection requires deliberate reveal
+- **WHEN** the person selects Show account details
+- **THEN** the existing shell state reveals amounts across the app
+- **AND** named account choices become enabled without changing the stored default
+
+### Requirement: Entry creation waits for readable retained drafts
+Native entry SHALL block manual creation, amount-first opening, full-form opening, and Repeat recent after its retained draft family read fails. A successful write of a new draft SHALL NOT clear that read failure. Only a successful retained-family retry SHALL enable those new-entry paths. Existing exact retained inputs and accepted financial state SHALL stay unchanged.
+
+#### Scenario: Failed family read cannot be bypassed by an entry mode
+- **WHEN** the retained draft family is unreadable but new-ID writes remain available
+- **THEN** each new-entry mode leaves the form closed and creates no draft
+- **AND** the recovery error stays visible until a successful read retry
+
+#### Scenario: Recent accepted operation cannot bypass failed draft recovery
+- **WHEN** the family read fails and the user selects Repeat recent
+- **THEN** no replacement draft is created and the accepted original operation stays unchanged
+- **AND** after a successful retry the same operation can populate an unprepared review draft
+
+#### Scenario: Defaults read failure keeps manual entry available
+- **WHEN** entry defaults are unreadable but the retained draft family is readable
+- **THEN** manual entry remains available without an inferred account selection
+
+### Requirement: Draft recovery leads unavailable entry choices
+When scoped retained drafts cannot be read, the native Add chooser SHALL present the existing error and Retry before Manual, retained draft rows and Repeat recent. The full warning and Retry SHALL be visible inside the compact chooser viewport immediately without scrolling. Existing scope context SHALL remain visible.
+
+#### Scenario: Unreadable draft family opens compact Add
+- **WHEN** a readable accepted recent record exists but the retained draft family read fails
+- **THEN** the complete warning and Retry appear inside the visible chooser viewport before disabled entry choices
+- **AND** Retry is hittable without scrolling and no new draft or accepted operation is created
+
+### Requirement: Confirmed prepared draft discard is reachable
+After a nonaccepted save failure the native Discard draft action SHALL remain available when the entry session is idle. It SHALL call the existing authoritative exact-command abandonment before removing raw input or dismissing. An unresolved outcome SHALL keep the same operation, digest, captured basis, and input recoverable.
+
+#### Scenario: Known nonaccepted prepared review is explicitly discarded
+- **WHEN** a real save failure leaves an exact prepared draft and the user confirms Discard draft
+- **THEN** the action can be activated and abandons that exact unaccepted review
+- **AND** only after acknowledged removal does the form close
+- **AND** relaunch contains no pending review, raw draft, or accepted expense
+
+#### Scenario: Unknown outcome blocks destructive dismissal
+- **WHEN** authoritative lookup is unavailable during confirmed discard
+- **THEN** the form stays open with the original prepared identity and raw fields
+- **AND** no replacement operation or second financial dispatch occurs
+
+### Requirement: Accepted space presentation protects saved names
+The shell SHALL validate accepted space presentation against the exact selected registry space, store and principal. Hidden presentation SHALL replace saved restored-space names and monograms with a neutral localized ordinal from the full accepted registry order. Stored original names and financial authority SHALL remain unchanged.
+
+#### Scenario: Hidden restored book keeps exact ordinal through reopening
+- **WHEN** a real accepted registry contains two restored books with identical financial names and the second is selected
+- **THEN** hidden chrome, Add and form scope labels use its full-registry ordinal and disclose no saved name
+- **AND** reopening or showing details preserves the exact selected identity and original name
+
+#### Scenario: Invalid presentation identity is rejected
+- **WHEN** the selected descriptor is missing, foreign, duplicated or differs from the financial store or principal
+- **THEN** presentation construction rejects the input rather than guessing a name or ordinal
+
+#### Scenario: Personal and locale refresh preserve context
+- **WHEN** the built-in Personal space is hidden or the interface locale changes
+- **THEN** its localized built-in label stays available and the shell keeps navigation, privacy and accepted identity
+
+### Requirement: Event place reference
+
+The annotations of a ledger event SHALL carry an optional place reference. Without a place, the reference SHALL be absent. A ledger event SHALL reject a place reference from another space with `DomainValidationError.scopeMismatch`. One event SHALL name at most one place, and the place applies to all components of the event.
+
+#### Scenario: Event at a place
+
+- **WHEN** an expense event in a space names a place of the same space
+- **THEN** the event is created and its annotations return that place reference
+
+#### Scenario: Event without a place
+
+- **WHEN** an event is created with default annotations
+- **THEN** its place reference is absent
+
+#### Scenario: Place of another space
+
+- **WHEN** an event names a place reference whose space differs from the space of the event
+- **THEN** event creation fails with `scopeMismatch` and no event is created

@@ -60,3 +60,37 @@ The product SHALL register every bundled font face, and a face that is already r
 #### Scenario: Missing resource bundle
 - **WHEN** the UI resource bundle is absent from the host
 - **THEN** a display style falls back to the system font and the process keeps running
+
+### Requirement: Readable read-only investment detail facts
+Native investment detail SHALL show necessary regular values and context at a contrast ratio of at least 4.5:1 on the actual light canvas. This SHALL preserve exact current quantity, ownership, original full cost basis, original currency, valuation and dates. Hidden values SHALL remain masked and action tint SHALL remain independent.
+
+#### Scenario: Original holding and selected quote remain exact and readable
+- **WHEN** the person reopens a real quantity 10 holding with 50% ownership, full position cost EUR 100 and selected unit price EUR 20
+- **THEN** exact quantity 10, ownership 50%, full cost EUR 100 and owned market value EUR 100 meet the regular-text contrast floor
+- **AND** the declared unit, cost currency and accepted position date are readable at the same floor
+- **AND** pixel checks measure each exact value glyph independently of the row's black label
+- **AND** quote correction and relaunch preserve the original holding and cash assertions
+
+### Requirement: Readable original and proposed investment quote facts
+Native investment quote review SHALL show necessary read-only value, currency, date, source, selection and section headings at a contrast ratio of at least4.5:1 on the actual light canvas. This SHALL preserve the exact captured original/proposed quotes, selected-quote context and retained operation identity. Hidden source facts SHALL remain masked.
+
+#### Scenario: Direct quote correction preserves readable original and proposed facts
+- **WHEN** an accepted selected manual EUR20 quote is reviewed for correction to EUR25
+- **THEN** exact original20 and proposed25 glyphs and their original currency, date, source, selection and section headings meet the regular contrast floor
+- **AND** each value is measured separately from the row label
+- **AND** existing financial and quote-selection assertions remain unchanged
+
+#### Scenario: Real failed-save review remains readable after relaunch
+- **WHEN** that exact correction is retained after a real save failure and opened after relaunch
+- **THEN** the same original/proposed values and captured original date are displayed and readable
+- **AND** confirmation resolves the original command once, without recreating the quote or its reviewed context
+
+### Requirement: Retained review title is fully rendered
+The native retained-command detail SHALL render its exact localized navigation title without ellipsis at the supported normal phone text size. It SHALL keep the native navigation typography and Done action. Title presentation SHALL NOT change the retained command, captured basis or save/recovery behavior.
+
+#### Scenario: Failed save opens a readable retained review after relaunch
+- **WHEN** a real failed-save review is retained and opened after relaunch on the phone
+- **THEN** the complete title “Review unfinished changes” is visible in the navigation bar
+- **AND** the entire title's bounds fit in the visible navigation bar and window
+- **AND** pixel recognition reads the exact full phrase, with no truncated acceptance
+- **AND** the original reviewed command can be confirmed once through the existing save action

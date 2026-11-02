@@ -1230,3 +1230,385 @@ Card funding validation SHALL convert each link amount once for each coverage ch
 #### Scenario: Purchase cap across two cards
 - **WHEN** 30 USD of the same purchase is consumed directly and links reserve 30 USD for the first card and 40 USD for the second card
 - **THEN** a request for 0.01 USD more for the first card fails with the card actual reserve coverage error, although the first card holds only 30 USD of its 60 USD
+
+### Requirement: Durable local subscription owners
+The application SHALL retain subscriptions in the accepted financial snapshot through a typed owner command. The owner SHALL retain its Subscription, recurrence rule and anchored dated terms, dated original-currency charges, declared service intervals, reporting currency and explicit review horizon. Owner creation, correction and tracking lifecycle SHALL use the current trusted full calculation basis, owner revision, original command identity and common retained review boundary. They SHALL not create an actual charge, account movement, payment evidence, merchant cancellation or autopayment authority.
+
+#### Scenario: Save an annual forecast without creating cash effects
+- **GIVEN** accepted original-currency cash500 and no subscription owner
+- **WHEN** the person reviews one yearly subscription with charge120, one explicit anchor and declared annual terms
+- **THEN** acceptance and relaunch preserve one owner and all typed dated identities, scheduled120 and normalized monthly10 remain separate from linked recorded actual0, and cash remains500
+- **AND** an unknown charge remains a named calculation gap rather than a known zero
+
+#### Scenario: Correct dated terms without replacing the original history
+- **GIVEN** an accepted subscription and its dated charge and recurrence identities
+- **WHEN** the person reviews a name or a price/schedule change with an explicit Apply from date, timezone and missing-day policy
+- **THEN** the command captures the original owner and full basis, retains prior terms and identities, and changes only the declared later forecast
+- **AND** cash and recorded events remain unchanged; stale scope, revisions or changed-payload retry reject before a new effect
+
+#### Scenario: Persist local renewal pause resume and end
+- **WHEN** the person reviews a pause interval, resumes from an explicit date, or ends local renewal tracking on a declared date
+- **THEN** the accepted recurrence terms and detailed history preserve those dates and original owner identities across relaunch, and SubscriptionCostEngine supplies the resulting schedule and service normalization
+- **AND** archived owners remain recoverable with their financial history; restoring tracking does not infer a merchant reactivation or payment
+- **AND** the native command explains that local tracking does not pause, cancel or pay the merchant
+
+#### Scenario: Keep source facts and outcome recovery
+- **WHEN** subscription save fails, acknowledgement is unknown, another command changes the source, or the app restarts
+- **THEN** retention and replay keep the original immutable command and full basis, failed persistence leaves the prior accepted snapshot intact, and receipt reconciliation produces no duplicate owner or cash effect
+- **AND** native hidden mode masks retained names, original charge values and financial direction; current-format backup and private restore retain the typed owner with imported receipts as read-only provenance
+
+#### Scenario: Retain an unknown original price currency without inferring a conversion
+- **GIVEN** an unknown USD charge and EUR reporting currency
+- **WHEN** the owner is reviewed, saved, relaunched, backed up or privately restored
+- **THEN** every dated price term retains its explicitly selected original USD currency independently of its unknown amount and EUR reporting currency
+- **AND** known monetary bounds must match that original currency; no value is relabeled or converted without accepted exchange evidence
+- **AND** original and proposed owner state, price currency and declared service kind remain reviewable with exact retained source basis
+
+#### Scenario: Retain the reviewed subscription clock and original state
+- **WHEN** a local owner command is retained and the app restarts or its display timezone changes
+- **THEN** the closed command retains the exact original and proposed plans, full trusted source basis, financial cutoff, captured timezone and preparation time
+- **AND** recovery renders the same original and proposed dated facts and calculation cutoff without creating another command or using the current display clock
+- **AND** a new dispatch checks the captured financial day, source generation and original owner; an exact already accepted receipt is resolved before date freshness, while store identity, principal and access remain required
+- **AND** the retained envelope requires the same full basis as its subscription intent, and the payload digest includes the explicit original term currency and captured review clock
+
+### Requirement: Budget mockup cycles and historical review
+The budget mockup SHALL support anchored day, week, biweekly, month, year and custom-date cycles, repeating or one-cycle. It MUST show non-overlapping inclusive periods, the month-end clamp rule, selected history and an optional retained closed basis. Reports SHALL retain calendar months. Invalid dates and incomplete inputs MUST keep the last accepted state.
+
+#### Scenario: Anchored and custom cycles
+- **WHEN** a monthly cycle starts on 31 January 2026
+- **THEN** its next starts are 28 February and 31 March, with no overlapping day
+- **AND** a repeating custom cycle from 1 to 10 September next runs from 11 to 20 September
+- **AND** one-cycle stops after its stated end
+
+#### Scenario: Historical correction and closed basis
+- **WHEN** a closed limit period has allocation 100 and spending 120, and a correction changes spending to 110
+- **THEN** its current spending is 110, retained spending is 120, divergence is -10, and subsequent signed carry recalculates
+
+### Requirement: Budget mockup limit rollover
+Expense-limit periods SHALL support none, positive-only and signed rollover, with an optional cap on positive carry. Starting limits, incoming adjustment, spending and remaining MUST be traceable per category and period. Carry from an unfinished period and its descendants SHALL be marked provisional. Cash-assignment periods MUST have no period limit or rollover.
+
+#### Scenario: Signed and capped carry
+- **WHEN** a limit 100 has spending 120 and signed rollover
+- **THEN** the next limit 100 has capacity 80
+- **AND** positive-only carries zero from that deficit, while a positive remainder 40 with cap 25 carries 25
+
+### Requirement: Budget mockup received funding
+Cash-assignment category capacity SHALL derive from accepted allocations. The unassigned pool MUST net signed eligible cash and subtract each outstanding purpose once across current and future periods, including plan and goal reservations. Credit, asset value and expected receipts MUST stay excluded. Missing backing SHALL block dependent new allocations; backing loss SHALL expose shortage without changing the ledger.
+
+#### Scenario: Shared current and future backing
+- **WHEN** eligible received cash is 500 and accepted current/future assignments reserve 300
+- **THEN** assigning 200 leaves zero unassigned, with unchanged account balances
+- **AND** a request above 200 changes nothing and explains its shortage
+- **AND** a later backing reduction to 400 exposes shortage 100 across retained assignments
+
+#### Scenario: Signed cash and missing rate
+- **WHEN** eligible accounts hold 100 and -30
+- **THEN** available backing is 70
+- **AND** a nonzero eligible unit without a conversion basis reports incomplete backing and blocks dependent assignments
+
+### Requirement: Budget mockup targets and reallocation
+Category targets SHALL support fixed, top-up, recurring and amount-by-date contributions, explicit priority/order and minimum/protected reserves. Local selected-category proposals MUST remain previews until accepted. Reallocation and release MUST name both periods and targets, preserve cash/spending, show resulting future shortfalls and require explicit protected release.
+
+#### Scenario: Target contribution and priority
+- **WHEN** a top-up target is 100 with 40 held
+- **THEN** its suggestion is 60, while a fixed add-100 contribution still requests 100
+- **AND** a by-date gap 100 with three slots distributes 33.34, 33.33 and 33.33
+- **AND** limited cash follows higher priority, explicit order and stable identity with visible partial shortfalls
+
+#### Scenario: Reviewed move and protected release
+- **WHEN** 30 moves from a category with 50 available to one overspent by 30
+- **THEN** their available amounts become 20 and zero, with unchanged cash and spending
+- **AND** a future-period source displays its new shortage and a protected source requires explicit release confirmation
+
+### Requirement: Budget mockup commit and privacy boundaries
+Budget configuration and funding commands SHALL recheck the active space, current write role and reviewed generation. Failure, conflict or cancellation MUST preserve prior state and recoverable input; retry MUST not duplicate an allocation. Hidden values, EN/RU, larger text and iPad MUST retain usable review controls. HTML evidence SHALL remain distinct from native, durable and remote acceptance.
+
+#### Scenario: Failed or stale confirmation
+- **WHEN** saving fails or a reviewed source changes before confirmation
+- **THEN** no configuration or allocation changes, the draft stays, and retry or refresh review is available
+- **AND** Viewer, removed-member and foreign-space mutation attempts change nothing
+
+#### Scenario: Escape keeps a dirty budget draft
+- **WHEN** a person edits an envelope and opens the discard alert
+- **THEN** Tab stays within the alert, and Escape runs Keep editing
+- **AND** the edited amount stays while the accepted budget remains unchanged
+
+#### Scenario: Confirmed limit changes survive an empty corrected period
+- **WHEN** a confirmed category limit change remains after its period's only expense is trashed
+- **THEN** later rollover retains that period's changed category quotas
+- **AND** sparse replay does not skip the accepted limit change
+
+#### Scenario: Linked refund restores only its original funding
+- **WHEN** an expense 120 has funding 50 and a linked refund returns 120
+- **THEN** outstanding category funding is 50 and unfunded payment is zero
+- **AND** a card refund that restores covered funding removes the same repayment claim
+
+#### Scenario: Funding preview includes prior spending coverage
+- **WHEN** a person funds an already recorded cash expense 30 from unassigned 470
+- **THEN** accepted coverage consumes that assignment and unassigned stays 470
+- **AND** funding 470 through a proposal leaves outstanding funding 440 and unassigned 30
+- **AND** both reviews show the same resulting pool as confirmation
+
+### Requirement: Plans mockup discovery
+The mockup SHALL search plan names, notes and costs and filter type, status, target/payment date range, category and current book. Archive visibility SHALL remain independent of status. Results and qualified totals MUST keep current-space scope. Empty results SHALL offer clear filters and both creation routes. Search and filters MUST NOT change money.
+
+#### Scenario: Combined filters and scope
+- **WHEN** a person searches a name with active purchase, category and date filters
+- **THEN** only matching current-book plans appear; clearing restores the list and balances are unchanged
+
+### Requirement: Plan mockup lifecycle and independent facts
+The mockup SHALL review draft, active, hold, completed and cancelled states with reasons/dates and archive visibility. Booking and fulfilment SHALL be recorded separately from payment. Completion MUST require selected required costs fulfilled or waived, required stages settled or waived and required milestones done or waived. Cancellation MUST retain payments, deposit exposure and contracts, and release only reviewed unused funding.
+
+#### Scenario: Fulfilled does not mean paid
+- **WHEN** a required purchase is delivered but its payment is unpaid
+- **THEN** delivery is visible, cash is unchanged and completion stays blocked until payment or an explicit reasoned waiver
+
+#### Scenario: Hold and reopen
+- **WHEN** a plan is held then reopened
+- **THEN** its dated history remains and no payment or allocation is recreated
+
+### Requirement: Plan mockup milestones and reminder states
+The mockup SHALL create/edit ordered required or optional milestones for saving review, quote expiry, payment, booking review and event dates. Status, fulfilment, waiver reason and evidence MUST remain inspectable. Reminder requests SHALL show scheduled/disabled/unavailable in-app states without claiming notification delivery. Pause/cancel SHALL review reminder policy; denied notifications MUST preserve milestone access.
+
+#### Scenario: Required milestone
+- **WHEN** required payment is settled but a required milestone remains pending
+- **THEN** completion names that milestone; marking it done or waiving it with a reason changes no cash
+
+### Requirement: Plan mockup affordability scenarios
+The mockup SHALL retain explicit horizon, balance floor, payment dates, estimates, priority, selected options and dated receipts. It SHALL project signed received cash, active unpaid plan stages, bills and debt commitments once; undated income, rates or obligations MUST qualify coverage. Funding allocations MUST remain purposes, not extra receipts. Preview and snapshot saving MUST NOT change plans or money; applying selected inputs SHALL require a current reviewed command.
+
+#### Scenario: Timing and receipt
+- **WHEN** cash 100 and bill 30 precede plan cost 90, with receipt 50 arriving one month later
+- **THEN** the early scenario reaches minus 20; moving only the scenario payment after the receipt leaves 30, without changing the plan deadline or cash
+
+#### Scenario: Missing date or changed source
+- **WHEN** a receipt has no date or an actual changes after review
+- **THEN** coverage stays incomplete or confirmation requires refreshed review; no definitely affordable result or stale change is accepted
+
+### Requirement: Plan mockup option comparison
+The mockup SHALL create/edit candidate options for buy-now/later and repair/replace with required/optional/included costs, quantity, one-time/running cost horizon, resale and provenance. Comparisons MUST align currency, horizon and included cost scope and disclose unknown prices, rates or resale. Work/salary/saving equivalents SHALL name an explicit basis; missing earnings MUST remain unavailable. Selecting an option MUST be reviewed and SHALL create no purchase.
+
+#### Scenario: Aligned running costs
+- **WHEN** repair costs 100 plus monthly 10 and replacement costs 200 plus monthly 2 over 12 months, with known resale zero
+- **THEN** aligned totals are 220 and 224; a 10 net-per-hour basis gives 22 and 22.4 hours, and selecting either records no expense
+
+#### Scenario: Missing resale and differing horizons
+- **WHEN** an option lacks a resale estimate or candidates use different horizons
+- **THEN** comparison is qualified or requires horizon alignment, rather than treating unknown as zero or presenting unlike totals as directly comparable
+
+### Requirement: Plan mockup command integrity and presentation
+Every new command SHALL recheck current key, role and reviewed source generation. Save failure/cancel/conflict MUST keep accepted state and recoverable input; retry MUST be idempotent. Hidden amounts, EN/RU, larger text and compact/iPad routes MUST keep commands usable. Source, template and browser evidence MUST stay distinct from native, durable and remote acceptance.
+
+#### Scenario: Failed or foreign confirmation
+- **WHEN** a save fails or the active space/role changes after review
+- **THEN** no change applies; the same entered draft can be retried or corrected under its original authorized scope
+
+### Requirement: Executable purchase check and financing mockup
+The root mockup SHALL route Add and Plans to a read-only purchase check with exact price, category, optional link, note, repeats and stated installment terms. Effects SHALL retain their basis and unavailable reasons. Buy now, Wait and Skip SHALL have equal weight. A price below the first wait tier SHALL offer no Wait. Financing SHALL require explicit fees and interest including zero, retain final-rounding adjustment, and add obligations only after a separate save, without another purchase expense.
+
+#### Scenario: Check and dismiss
+- **WHEN** a check of 90.00 uses an envelope of 50.00 and pay basis of 18.00 an hour
+- **THEN** it shows Over by 40.00 and 5 hours
+- **AND** closing the check changes no plan, actual, funding, or balance
+
+#### Scenario: Installment terms
+- **WHEN** 600.00 is split into four monthly payments from 5 Nov with fees 24.00 and interest 0.00
+- **THEN** the preview shows total 624.00 and four 156.00 payments with principal and fee separately
+- **AND** a 100.00 three-payment principal splits 33.33, 33.33 and 33.34
+
+### Requirement: Executable waits and decisions
+Waits SHALL attach to purchase plans, retain local start and end, fixed tier, optional ratings, reasons and extensions. Outcomes SHALL retain early decisions and last price. Buy SHALL present eligible candidates without selecting one and create an expense only through Add new and Save. Confirmed skips SHALL create not-spent estimates separate from confirmed goal funding. A later bought link SHALL cancel its skip estimate.
+
+#### Scenario: Wait across clock change
+- **WHEN** a 240.00 wait starts 22 Oct at 19:30 in Europe/Berlin
+- **THEN** it ends 29 Oct at 19:30 and a price edit to 80.00 cannot shorten it
+
+#### Scenario: Confirm actual
+- **WHEN** a 240.00 plan started 22 Oct has an eligible 228.00 expense on 30 Oct and an ineligible 270.00 expense
+- **THEN** only the eligible candidate is offered and variance -12.00 appears only after confirmation
+
+### Requirement: Executable purchase reviews and patterns
+Linked actuals SHALL be reviewable at every amount. Selected-category actuals SHALL use the 50.00 threshold and day-14 review. Return dates SHALL reject a date before purchase, retain a two-day reminder and route to the existing refund form while open. Edits SHALL preserve answers; refunds SHALL mark them refunded and remove pending return reminders; deletion SHALL remove answers from rates. Patterns SHALL group by category, payee, weekday, time band and days since confirmed income, require five answers for a rate, and link each figure to its records. Small purchases SHALL show count and net total without a savings projection.
+
+#### Scenario: Threshold and correction
+- **WHEN** a linked 30.00 actual and selected-category 49.99 and 50.00 actuals are reviewed
+- **THEN** the linked 30.00 and the 50.00 qualify
+- **AND** deleting one of five answered actuals changes its group to 4 of 5 answers without a rate
+
+### Requirement: Executable commitments and challenges
+Commitments SHALL support scoped wait thresholds and weekly/monthly category caps. Stricter changes SHALL take effect immediately; every loosening, pause or deletion SHALL take effect after 48 elapsed hours and allow cancellation. Challenges SHALL evaluate actuals and unreviewed captures with Over before Unknown before On track, expose source records and day states, and never create money or block entry.
+
+#### Scenario: Delayed cap change
+- **WHEN** a cap of 100.00 is raised to 150.00 on 13 Oct at 14:00
+- **THEN** 100.00 remains effective until 15 Oct at 14:00 unless cancelled
+- **AND** a lower cap of 80.00 applies immediately
+
+### Requirement: Executable system purchase handoffs and recovery
+Offline system surfaces SHALL request missing intent fields, render without writes, and require confirmation for decisions. Wallet feedback SHALL say Not confirmed, deduplicate event identity, keep declined drafts out of totals and create nothing on timeout. Reminder topics SHALL have generic private text and actionable denied delivery. Every family surface SHALL honor hidden amounts and current-space roles. Failed or stale writes SHALL preserve input and prior state; a retry SHALL have one effect.
+
+#### Scenario: Cancel and declined tap
+- **WHEN** an intent confirmation is cancelled or a declined Wallet draft is rejected
+- **THEN** plans, actuals and balances stay unchanged
+- **AND** a repeated Wallet event creates only one draft
+
+### Requirement: Budget input completion retains the unfinished editor
+The native Budget editor SHALL expose exactly one localized Done input action while a field has input focus. The action SHALL be enabled and hittable, have a complete native target of at least 44 by 44 points inside the actual app viewport, and release input focus and the software keyboard through one normal activation. It SHALL preserve the entered values and the open editor without saving or bypassing validation. The input action SHALL disappear when editing ends. At regular height it SHALL use the form-owned footer above Save. During compact-height focused input, Done and Save SHALL use the owning native navigation bar once, retaining their actions, identifiers and eligibility; the footer SHALL return when input ends.
+
+#### Scenario: Complete real Limit input
+- **WHEN** real accepted-account setup opens a fresh English Budget form and its native Limit field receives `150`
+- **AND** Name and Currency remain unfinished
+- **THEN** exactly one Done button is enabled, hittable, at least 44 by 44 points and fully inside the app viewport
+- **AND** one normal activation satisfies the original bounded keyboard-disappearance predicate
+- **AND** Limit remains exactly `150`, the editor stays open, no Saved state appears, Save remains disabled and Done disappears
+
+#### Scenario: Complete input at the largest accessibility text size
+- **WHEN** the same real setup and Limit input run at the largest supported accessibility text size
+- **THEN** the same complete-target, keyboard, retained-input and unsaved-editor requirements hold without a font cap or alternate activation coordinate
+
+#### Scenario: Complete a second editing session
+- **WHEN** the same Limit field is focused again after the first successful completion
+- **THEN** exactly one enabled, hittable Done action reappears with the same minimum target and viewport containment
+- **AND** one normal activation dismisses the keyboard, removes Done and keeps Limit `150` and the unfinished editor intact
+
+#### Scenario: Preserve localized and invalid numeric input
+- **WHEN** a Budget numeric field receives a locale-valid decimal such as English `150.25` or Russian `150,25`
+- **THEN** input completion retains its raw text and the existing exact parser determines its value without changing the amount or currency
+- **WHEN** the field instead contains incomplete or invalid input, such as a trailing decimal separator or an exponent
+- **THEN** the raw text remains available for correction and input completion does not enable an invalid save or bypass validation
+- **AND** the same rules apply to the optional Rollover cap
+
+#### Scenario: Complete active input after rotation
+- **WHEN** a person rotates from portrait to landscape with Limit `150` and its software keyboard active
+- **AND** then starts another editing session and rotates back to portrait
+- **THEN** the native fixture reaches Limit within eight scroll movements, toward the beginning when it is above the modal navigation bar and toward the end when it is below the editor viewport
+- **AND** that pre-focus positioning viewport is the actual Form and window intersection below its owning navigation bar and above the footer Save action
+- **AND** when an exposed field lies outside that viewport, each movement aims its center at the actual viewport center with slow native velocity and a 0.1-second terminal hold, retaining 44-point touch insets without a minimum travel distance
+- **AND** each movement retains its before/after native field and viewport geometry without changing the eight-movement bound or final full-window, full-viewport and hittability assertions
+- **AND** each orientation retains the exact raw input and one fully visible, enabled, hittable Done target of at least 44 by 44 points
+- **AND** one normal Done activation in each orientation dismisses the keyboard without saving or closing the editor
+
+#### Scenario: Exercise settled native input before Budget commands
+- **WHEN** a native Budget journey completes Name input before choosing Currency
+- **THEN** it uses the real Done action, proves Name retention and keyboard dismissal, and activates Currency only after native readiness
+- **AND** it waits for the registered EUR option before its single activation and verifies the selected currency
+- **WHEN** the journey completes numeric input
+- **THEN** it waits for actual numeric keys and the complete native Done target before its single activation
+- **AND** exact raw input, Save predicates and all later public assertions remain unchanged
+
+#### Scenario: Replace existing Budget input through native software editing
+- **WHEN** an original Save/edit or restored-draft journey corrects a prefilled numeric field
+- **THEN** actual numeric keys and native field readiness precede one native edit-menu request and one Select All activation followed by disappearance of that same command
+- **AND** native typing replaces the exact previous raw value with the exact requested raw value without caret assumptions or programmatic assignment
+- **AND** all original Save, relaunch, draft and account-retention assertions remain required
+- **AND** intermediate diagnostic captures, sleeps, retry taps and alternate selection routes are not used to stabilize that editing sequence
+
+### Requirement: Budget active input remains visible through rotation
+The Budget editor SHALL keep its complete active field and its visible label below its owning navigation bar, clear of input actions and above the software keyboard and its visible prediction or accessory regions after rotation. It SHALL retain input focus, exact raw text and editor identity. Done SHALL keep its native minimum target and one-activation behavior; Save validation and privacy rules SHALL remain unchanged.
+
+#### Scenario: Rotate active Limit to landscape and back
+- **WHEN** a person enters `150` in Limit with the software keyboard active, rotates to landscape, then refocuses Limit and rotates back to portrait
+- **THEN** the complete active Limit value and label frames remain in the Form/window intersection below navigation, clear of Done and Save and above the keyboard and its actual prediction/accessory regions in each orientation
+- **AND** keyboard focus and exact `150` remain, with one complete enabled hittable Done target and one complete Save target, each at least 44 by 44 points with complete visible command labels
+- **AND** one native Done activation ends the keyboard session without saving or closing the editor
+
+#### Scenario: Retain larger-text input completion
+- **WHEN** the Budget editor receives Limit input at the largest supported accessibility text size and rotates to landscape and back
+- **THEN** the complete active input and its label remain visible and the native completion action remains reachable in both poses without capping text size
+- **AND** completion preserves exact raw input, the unfinished form and its original Save eligibility
+
+#### Scenario: Use compact-height native commands
+- **WHEN** an input is focused in the native compact vertical size class
+- **THEN** the owning navigation bar presents the same Done and Save actions once, with their original identifiers and Save eligibility
+- **AND** the footer returns after completion or when height is regular, without recreating the Form or changing raw input or focus
+
+#### Scenario: Preserve unfinished and protected input
+- **WHEN** the layout adapts while Budget fields are unfinished or private input is protected
+- **THEN** layout changes do not change input values, focus identity, privacy permissions or Save eligibility
+- **AND** existing privacy transitions continue to clear protected input focus when required
+
+#### Scenario: Reposition the active row after native viewport changes
+- **WHEN** rotation or keyboard avoidance changes the Budget Form size or native safe-area insets while an input remains focused
+- **THEN** layout handling keeps the complete focused row, including its label, in the usable native editor viewport
+- **AND** layout observation does not write focus or raw input, recreate the Form, add a timer or delay, or apply measured safe-area insets as new layout padding
+- **AND** one Form size/safe-area signature excludes scroll offset and targets the same stable focused-row identity
+
+#### Scenario: Exact money input and actual keyboard accessories
+- **WHEN** a person enters a raw Budget amount with the software keyboard active
+- **THEN** automatic spelling corrections do not replace that raw amount
+- **AND** the complete active amount and label remain clear of every visible native keyboard prediction/accessory region, whether autocorrection settings hide that region or leave it present
+- **AND** the field keeps its existing supported characters, exact raw input, focus and validation rules
+
+#### Scenario: Read the complete compact completion command
+- **WHEN** a focused Budget input uses compact native navigation actions at the largest supported text size
+- **THEN** the native Done and Save labels remain visibly complete without font caps or truncation
+- **AND** actual captured Done pixels retain the complete localized command independently of its accessibility label and minimum target frame
+
+#### Scenario: Measure visibility on the actual capture grid
+- **WHEN** the native accessibility frames differ at a shared visible boundary only by an amount that has no pixel on the captured window grid
+- **THEN** containment and obstruction checks compare those frames projected to that actual capture scale
+- **AND** any complete physical pixel outside the viewport or inside an obstruction still fails at both 2x and 3x scales
+- **AND** native Done and Save minimum width and height remain checked against the raw 44-point floor, while all focus, raw-input, lifecycle and visible-text assertions remain unchanged
+
+#### Scenario: Arrange the next focus within the clear viewport
+- **WHEN** the first Done activation completes and the next Limit focus requires native scrolling below its navigation bar and above footer Save
+- **THEN** at most eight native movements target the exposed field center at the actual viewport center using slow velocity and a 0.1-second terminal hold
+- **AND** 44-point touch insets constrain endpoints without imposing a minimum travel distance
+- **AND** before/after movement receipts and the existing complete-window, complete-viewport, hittability, raw-input, Done, Save and OCR requirements remain unchanged
+
+### Requirement: Hidden planning owner names
+Native budget and goal surfaces SHALL replace user-entered owner names with the localized generic Budget or Goal label before visible and accessibility output when amounts are hidden. This SHALL apply to root rows, detail titles and assignment, recorded-spending matching and release review headers. The stored and entered original names SHALL remain exact and become available again when amounts are shown.
+
+#### Scenario: A planning name contains a financial value
+- **GIVEN** an accepted budget or goal name contains an amount or financial direction
+- **WHEN** the person hides amounts and opens its detail or funding review
+- **THEN** neither visible nor spoken owner labels include the original name, while the route remains available with a generic localized label
+- **AND** showing amounts again restores the original name without editing the accepted owner or its financial effects
+
+#### Scenario: Hidden planning owner labels are localized
+- **WHEN** English or Russian hidden mode displays a budget or goal name in a financial route
+- **THEN** it uses the corresponding localized generic label, independent of the content or script of the original name
+
+### Requirement: Retained owner names remain private until deliberate replacement
+Native Budget, cash budget, Goal and Debt owner editors SHALL preserve the exact accepted or retained raw name while showing no original saved name in hidden mode. Only a newly typed replacement in the currently focused name field SHALL be displayed. Focus alone SHALL NOT reveal, erase or append to the original. Blur, hiding, review and a changed source value SHALL remask the field without losing raw input or changing financial identity.
+
+#### Scenario: Opening a hidden owner Edit preserves the original
+- **WHEN** an accepted owner's saved name contains financial text and Edit opens with amounts hidden
+- **THEN** the field's visible and accessible value is empty
+- **AND** focus alone leaves the original raw name intact and hidden
+
+#### Scenario: Explicit replacement is temporary visible input
+- **WHEN** the person types a replacement in the focused hidden name field
+- **THEN** the replacement becomes the raw draft name and is visible only in that active field
+- **AND** keyboard Done or review masks it again without dropping the draft value
+- **AND** a programmatic source-name change cannot reuse prior typed permission
+
+#### Scenario: Discard keeps accepted owner and cash
+- **WHEN** the person discards a hidden Edit after typing a replacement
+- **THEN** the accepted original name and financial balance remain unchanged after relaunch
+- **AND** no replacement owner or accepted financial command is created
+
+### Requirement: Native subscription facts remain readable
+Read-only native subscription values, dates, currency, lifecycle context and necessary explanations SHALL meet the DESIGN.md regular-text4.5:1 contrast floor on their actual rendered canvas. This SHALL preserve exact values, privacy, layout and accepted financial meaning.
+
+#### Scenario: Light paused subscription retains readable exact facts
+- **WHEN** a real accepted annual180EUR subscription is paused with normalized15EUR/month and recorded0/scheduled0
+- **THEN** each exact value leaf and necessary explanation meets4.5:1 on the light canvas
+- **AND** accepted account cash remains500EUR after relaunch
+
+#### Scenario: Hidden and unavailable facts preserve their meaning
+- **WHEN** the same facts are hidden, missing or retained in an owner review
+- **THEN** existing masked/unavailable/original/proposed meanings and combined identities remain unchanged
+- **AND** the read-only foreground remains semantic primary rather than reducing regular text contrast
+
+### Requirement: Same-day subscription corrections preserve retired child provenance
+A reviewed subscription correction that applies from the first effective day SHALL retire replaced price and recurrence children without dropping their identities or creating overlapping financial effects. The closed reviewed-subscription command SHALL permit retirement only for exact existing children and preserve their retirement on later owner edits. Generic record removal protection SHALL remain intact; new children cannot arrive pre-removed, and retirement must use the captured preparation instant. No correction SHALL rewrite the review operation, digest, full basis, cutoff or time zone to bypass validation.
+
+#### Scenario: First-day annual subscription correction
+- **GIVEN** an accepted annual EUR 120 subscription begins on the current financial day with normalized monthly EUR 10 and cash EUR 500
+- **WHEN** a correction on that same day changes its annual charge to EUR 180 and is reviewed and accepted
+- **THEN** the original price and recurrence identities remain retired, replacement children provide annual EUR 180 and monthly EUR 15, and the owner remains unique after reopen and identical retry
+- **AND** actual charges remain zero and cash EUR 500 is unchanged
+
+#### Scenario: Invalid removed subscription children
+- **WHEN** a new owner contains an already removed child, or an existing child retirement uses another instant
+- **THEN** the financial command is rejected without weakening the generic removed-record guard or changing the accepted owner

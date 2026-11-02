@@ -455,7 +455,7 @@ Ledger and plan links on Job income components, OwnedItem purchase and asset pos
 - **THEN** creation fails with a scope error
 
 ### Requirement: Deterministic report order
-A report SHALL list rows in one defined order that does not depend on random identifiers or hash seeds. Events SHALL be ordered by the selected date, then financial date, then recording instant, then event id. Rows of one component SHALL follow the component and split order of the event, and the rows of a multi-account component SHALL follow account id. Grouped totals SHALL list groups in a defined key order: day groups by date, currency groups by currency code, purpose groups by the purpose declaration order, and category, counterparty and account groups by id, with the absent key first. Identical inputs SHALL give equal reports.
+A report SHALL list rows in one defined order that does not depend on random identifiers or hash seeds. Events SHALL be ordered by the selected date, then financial date, then recording instant, then event id. Rows of one component SHALL follow the component and split order of the event, and the rows of a multi-account component SHALL follow account id. Grouped totals SHALL list groups in a defined key order: day groups by date, currency groups by currency code, purpose groups by the purpose declaration order, and category, counterparty, account and place groups by id, with the absent key first. Identical inputs SHALL give equal reports.
 
 #### Scenario: Rows follow dates, not identifiers
 - **WHEN** two events have the same selected date and different financial dates, and a third has an earlier selected date, and their ids sort in the reverse order
@@ -468,6 +468,10 @@ A report SHALL list rows in one defined order that does not depend on random ide
 #### Scenario: Day groups sort as dates
 - **WHEN** rows exist on 9 October and 10 October, and on 9 September and 10 October
 - **THEN** day groups list 9 October before 10 October and 9 September before 10 October
+
+#### Scenario: Place groups sort by id
+- **WHEN** rows exist at a place with a high id, without a place, and at a place with a low id
+- **THEN** place groups list the absent place first, then the low id, then the high id
 
 ### Requirement: Report rate coverage and elapsed average
 Savings rate SHALL require positive income and no gap that changes an income, expense or refund value. Relative period change SHALL require a positive previous net spending, no such gap in either report, and no report whose period extends past the cutoff. A rate gap for a row that is not income, expense or refund, and a cash-rate gap, SHALL NOT block either percentage. Average daily spending SHALL divide net spending by the days from the period start through the earlier of the period end and the cutoff, and SHALL be absent when no day of the period has elapsed. `FinancialReport.flowTotalsComplete` SHALL state whether every income, expense and refund row has a known value and every selected undated event contributes no such row.
@@ -1238,3 +1242,225 @@ Validation of the context shares of a report SHALL look up each event of a conte
 - **WHEN** a report reads 2000 events and each event has a link to the selected context, half of them full references and half of them shares of 4 out of 10
 - **THEN** the report completes within the test time limit
 - **AND** its net spending is exactly 14 for every pair of events
+
+### Requirement: Goal mockup funding journeys
+The mockup SHALL create and edit named goals with currency, target/date, starting funds, image and optional linked account. Contributions, withdrawals, recurring review and reversal MUST use one received backing pool, preserve linked plan reservations and show history, shortage and overfunding. Suggestions MUST NOT allocate cash.
+
+#### Scenario: Goal funding is one purpose
+- **WHEN** cash 1000 funds a pooled goal by 100 and then releases 30
+- **THEN** cash remains 1000, goal funding is 70 and unassigned is 930; a linked plan uses this purpose without another reservation
+
+#### Scenario: Failed or missing conversion
+- **WHEN** a contribution fails or lacks its target conversion
+- **THEN** the goal and cash stay unchanged and the entered data can be corrected or retried
+
+### Requirement: Debt mockup settlement journeys
+The mockup SHALL create owed/receivable debts, edit dated terms, record principal/interest/fee settlements and noncash adjustments, retain history and reverse linked actuals. Overpayment MUST show credit and require confirmation. Linked accounts MUST count once in net worth.
+
+#### Scenario: Partial and excess principal
+- **WHEN** principal 100 receives principal settlements 70 and 40
+- **THEN** principal is zero and credit is 10; cash changes by 110 once and principal is not spending
+
+#### Scenario: Settlement reversal
+- **WHEN** a person reverses a settlement
+- **THEN** the same linked cash effects reverse and remaining debt recalculates; failed reversal changes nothing
+
+### Requirement: Investment mockup trade journeys
+The mockup SHALL create assets with exact quantity precision, unknown opening basis, photos and ownership, then buy/sell with quantities, prices, dated currencies, fees and cash provenance. FIFO, average and selected-lot disposal and corrections MUST preserve quantities and basis. Overselling and failed commands MUST leave holdings unchanged.
+
+#### Scenario: Buy then sell
+- **WHEN** cash 1000 buys quantity 2 at 50 with fee 1, then sells 1 at 60 with fee 1
+- **THEN** cash is 958, quantity is 1, remaining FIFO basis is 50.50 and realized result is 8.50; only fees count as spending
+
+#### Scenario: Unknown basis
+- **WHEN** an opening position has no cost
+- **THEN** its affected realized result remains unavailable, not zero
+
+### Requirement: Valuation mockup editing and economic identity
+The mockup SHALL edit dated asset quotes, provenance, freshness, ownership, inclusion and allocation targets. Named noncash assets/liabilities and linked representations MUST have one economic identity. Missing price/rate or inconsistent linked values MUST show incomplete coverage. Valuation MUST NOT rewrite trades or cash.
+
+#### Scenario: Price changes only valuation
+- **WHEN** quantity 2 with ownership 0.5 receives quote 50
+- **THEN** owned valuation is 50; a quote edit changes valuation only
+
+#### Scenario: Missing or stale basis
+- **WHEN** a selected price is missing or older than its freshness policy
+- **THEN** the screen names the gap and allows correction; a retained snapshot stays unchanged
+
+### Requirement: Work mockup journeys
+The mockup SHALL create ordered jobs with dated hourly/fixed/piece pay, record and correct shifts, unpaid breaks, overtime and deductions, and inspect receipts separately. Purchase-hour estimates MUST name their selected pay basis. Invalid spans, overlap or missing/zero pay MUST prevent the affected estimate.
+
+#### Scenario: Work and receipts are separate
+- **WHEN** eight paid hours at 10 include two overtime hours at 1.5 with deduction 10 percent
+- **THEN** gross estimate is 90, net is 81 and cash stays unchanged until a receipt is confirmed
+
+#### Scenario: Corrected or overlapping shift
+- **WHEN** a shift changes or overlaps another shift of the same job
+- **THEN** a valid correction recalculates estimates without changing receipts; overlap is refused
+
+### Requirement: Business mockup records and summaries
+The mockup SHALL create business contexts and clients, record or link capped actual allocations, keep invoices separate from receipts, and show period/client cash flow and user-entered tax scenarios with source links. Unknown classification/rates MUST remain unresolved. Summaries and export MUST claim no filing authority.
+
+#### Scenario: Explicit business scope
+- **WHEN** income 100 and expense 20 are allocated to one business, beside an unallocated personal expense
+- **THEN** that business shows profit 80 and user tax 8 at 10 percent; the personal expense stays outside
+
+#### Scenario: Allocation cap
+- **WHEN** two clients attempt claims above one actual
+- **THEN** the second command is refused and the original record is unchanged
+
+### Requirement: Shopping mockup checkout journeys
+The mockup SHALL create/edit lists and quantity/unit/price/discount/tax items, distinguish unknown from zero, preserve checks and show running estimates. Checkout MUST be reviewed and link one accepted expense. Completion alone MUST NOT create cash. Activity denial MUST retain the usable list.
+
+#### Scenario: Basket and checkout
+- **WHEN** two items at 10 have discount 2 and tax 10 percent
+- **THEN** estimate is 19.80; one confirmed checkout posts one expense and retry cannot duplicate it
+
+#### Scenario: Unknown basket price
+- **WHEN** one checked item has no price
+- **THEN** the estimate is incomplete and checkout needs an explicit actual amount
+
+### Requirement: Habit and weekend mockup journeys
+The mockup SHALL create and edit baseline/frequency/date rules, nominal avoided/consumed/unknown occurrences, pause/resume and weekend windows. Corrections MUST recalculate streak and estimates. Future/unknown slots MUST NOT imply saving. Only a separately confirmed funding command may increase a goal.
+
+#### Scenario: Avoided cost is not received money
+- **WHEN** three nominal slots at baseline 5 are avoided, then one changes to consumed
+- **THEN** avoided estimate falls from 15 to 10; cash and goal funding remain unchanged
+
+#### Scenario: Unavailable activity or baseline
+- **WHEN** the system activity is denied or a baseline is absent
+- **THEN** the in-app window remains usable and an unsupported avoided-cost claim stays unavailable
+
+### Requirement: Owned item and warranty mockup journeys
+The mockup SHALL reuse purchase plans as wishlists, link bought status to confirmed actuals, select work/goal bases and retain item images, proof, terms, dates and reminders. Postponed/removed/expired states MUST remain reviewable. Reminder state MUST imply no legal coverage or purchase/claim execution.
+
+#### Scenario: Warranty date boundary
+- **WHEN** a warranty ends on 24 September 2026
+- **THEN** it has zero days left on that day and is expired with no days left the next day; missing terms stay unresolved
+
+#### Scenario: Bought links a source
+- **WHEN** a wishlist item is marked bought
+- **THEN** a confirmed purchase is required; editing a planned price does not change the linked actual
+
+### Requirement: Capital and repayment mockup scenarios
+The mockup SHALL compare debt payoff orderings and capital growth from explicit dated rates, minimums, budget, horizon, contributions, inflation and costs. Infeasible inputs MUST name their cause. Applying a repayment plan MUST stay separate from payment. Retained snapshots MUST expose changed source inputs.
+
+Debt editors SHALL expose explicit priority and dated payment pauses. Pauses MUST retain accrual and disclose an unfinished horizon. Portfolio review SHALL compare current and target weights, disclose missing valuation, require target weights to total 100 percent, and refuse weights for a zero total. Job lists SHALL follow the entered order. Business tax classification SHALL exclude excluded allocations from the tax base while retaining them in cash flow. Client editing and older habit occurrence review SHALL remain reachable.
+
+#### Scenario: Reviewed priority and pause
+- **WHEN** two zero-rate debts have minimums 10 and a budget 50, with one debt paused for the first month
+- **THEN** the active debt receives 50 that month; after the pause, each minimum is preserved and extra follows entered priority; no actual posts
+
+#### Scenario: Allocation and excluded tax
+- **WHEN** two valued holdings total 100 with values 60 and 40 and targets 50 percent each
+- **THEN** current weights are 60 and 40 percent and correction estimates are minus 10 and plus 10; an excluded business receipt remains cash flow but contributes zero to the tax base
+
+#### Scenario: Payoff and growth
+- **WHEN** zero-rate debt 100 uses monthly budget 40, or growth starts at 100 with zero return, inflation, costs and contributions
+- **THEN** payoff schedules 40, 40, 20; growth ends at 100; neither creates actual money
+
+#### Scenario: Changed source and infeasible budget
+- **WHEN** source holdings change or repayment budget is below minimums
+- **THEN** the snapshot is stale or scenario infeasible, with no actual mutation
+
+### Requirement: Capital life mockup command and presentation integrity
+Every command MUST recheck active space, current write role and reviewed generation. Failure/cancel/conflict MUST preserve accepted state and recoverable input; retry MUST be idempotent. Hidden values, EN/RU, compact/larger/iPad routes MUST remain usable. All evidence SHALL remain distinct from native, durable and remote acceptance.
+
+#### Scenario: Denied or stale command
+- **WHEN** a source changes, role is lost or a foreign-space draft confirms
+- **THEN** no command applies; entered data stays with a neutral access or refresh-review route
+
+#### Scenario: Privacy and recovery
+- **WHEN** amounts are hidden or a save fails
+- **THEN** financial values and derived signs stay hidden; a failed save offers retry without an extra cash effect
+
+### Requirement: Native debt detail read-only text meets contrast floors
+Native debt quantities, opening and repayment dates, and read-only captions SHALL use a readable semantic primary text role and SHALL meet the DESIGN.md normal-text contrast floor. Control tint, financial calculations, hidden projection and owner masking SHALL remain unchanged.
+
+#### Scenario: Light debt remaining principal
+- **WHEN** the actual native English light detail displays100EUR remaining principal
+- **THEN** the regular value glyphs have at least4.5:1 contrast against their rendered background
+
+#### Scenario: Other read-only debt facts
+- **WHEN** the native detail shows interest, fees, overpayment, opening date or repayments
+- **THEN** its read-only values and captions use primary text without changing tint or money semantics
+
+#### Scenario: Hidden debt facts
+- **WHEN** amounts are hidden
+- **THEN** neutral amount placeholders remain readable and raw owner names, values and directions stay hidden
+
+### Requirement: Native quote review retains original and proposed valuation facts
+A native manual-price correction SHALL retain the exact original investment owner from its captured trusted read in the prepared review. Before confirmation it SHALL show original and proposed quote amount, original currency, financial date and source, plus the original selected quote and the proposed selection. It SHALL not recover original facts from live data or regenerate the command on retry. Hidden mode SHALL mask sensitive values and names before visible and spoken output.
+
+#### Scenario: An existing selected quote is corrected
+- **WHEN** a captured selected manual EUR 20 quote is corrected to EUR 25
+- **THEN** confirmation shows EUR 20 as original and EUR 25 as proposed with their dates, manual source and selection context
+- **AND** the same quote identity and trusted basis remain captured, original owner facts remain unchanged before acceptance, and no cash, quantity or full cost changes
+
+#### Scenario: A new quote replaces a different selected quote
+- **WHEN** a new manual quote is reviewed while a different captured quote is selected
+- **THEN** it does not invent an original same-identity quote, and explicitly shows the previously selected quote and proposed selection from the retained source and owner
+
+### Requirement: Native quote submission preserves original preparation time
+The native price submission SHALL preserve its immutable command, basis, units, quote observation time and digest through retention and retry. A later dispatch SHALL use its own actual time without changing the original review. No financial write SHALL occur if exact review retention or reconstruction fails.
+
+#### Scenario: Delayed failed Save and relaunch
+- **WHEN** a price correction is prepared at one instant and Save is attempted at a later instant but financial persistence fails
+- **THEN** reopening the real original review reconstructs the original and proposed quote facts with the preparation instant, original IDs and unchanged cash/quantity
+
+#### Scenario: Exact saved receipt or pending original
+- **WHEN** explicit retry finds an exact active receipt or reconstructable pending original
+- **THEN** existing commit checks refresh actual authority and reconcile the same original without a second financial application
+
+#### Scenario: Retention acknowledgement lost
+- **WHEN** review retention saved but acknowledgement fails
+- **THEN** checked original lookup resolves that exact review before dispatch and never creates a replacement review
+
+#### Scenario: Blocked retention or mismatched review
+- **WHEN** retention fails before save, a different payload/clock/units exists, or current basis/access differs
+- **THEN** dispatch is blocked and accepted source records remain unchanged
+
+### Requirement: Hidden repayment confirmation is neutral
+When amounts are hidden, native repayment review SHALL show the same neutral explicit confirmation for both ordinary repayment and overpayment. Its control presence, label and Save eligibility SHALL not disclose whether overpayment credit exists. No hidden repayment SHALL dispatch without this affirmation. Visible mode SHALL preserve the existing explicit overpayment-credit confirmation, and Core SHALL reject unconfirmed overpayment regardless of UI state.
+
+#### Scenario: Ordinary and excess principal are reviewed while hidden
+- **WHEN** the person reviews either EUR 70 or EUR 120 principal against an original EUR 100 debt while amounts are hidden
+- **THEN** both show the same neutral confirmation and disable Save until affirmed, without disclosing which produces credit
+- **AND** after affirmation each uses its exact reviewed source and values, and overpayment credit remains explicitly confirmed in the accepted command
+
+#### Scenario: Visible overpayment requires its existing confirmation
+- **WHEN** amounts are shown and a reviewed repayment exceeds remaining principal
+- **THEN** the overpayment-credit confirmation remains required before acceptance, and an unconfirmed command cannot bypass the Core guard
+
+### Requirement: Retained manual-price reviews recover only from their exact source
+After failed Save and restart, a manual-price review SHALL reconstruct original and proposed quote facts only from a read whose full trusted basis matches the retained review. It SHALL preserve the retained command, operation identity, digest and preparation time. Changed authority/generation, compound or mixed owner payloads and unsupported source changes SHALL reject reconstruction instead of substituting current facts. Accepted receipt reconciliation SHALL remain a separate outcome.
+
+#### Scenario: Failed price correction is reopened
+- **GIVEN** a selected EUR 20 quote correction to EUR 25 is retained and its real ledger save fails
+- **WHEN** the ledger and review stores reopen without accepted financial changes
+- **THEN** recovery shows the exact original EUR 20, proposed EUR 25, source dates/origins/selection and original command identity from the same full basis
+- **AND** identical execution accepts the quote once without changing cash, holding quantity or cost
+
+#### Scenario: Source authority or intent changed
+- **WHEN** a retained price review is paired with changed store, principal, access or generation, or a compound/mixed owner command
+- **THEN** reconstruction is unavailable and cannot grant fresh execution authority or claim current data as the original review
+
+### Requirement: Spending by place
+
+Each report row SHALL carry the place reference of its event, or no place. A report grouped by place SHALL give one group for each referenced place and one group for rows without a place. The group expenses, refunds, and net spending SHALL use the same row flags as the report totals. Net spending is expenses minus refunds, so a refund at a place lowers the net spending of that place. An event excluded from reports SHALL add no row to any place group. The sum of the net spending of all place groups SHALL equal the net spending of the report when every flow row has a known value. A place group SHALL identify the place only by its reference. Two places with the same name SHALL stay separate groups.
+
+#### Scenario: Refund at a place
+
+- **WHEN** a report has a 30 expense and a 10 refund at place A, and a 20 expense without a place
+- **THEN** the place A group has expenses 30, refunds 10, and net spending 20
+- **AND** the group without a place has net spending 20, and the sum of both groups equals the report net spending of 40
+
+#### Scenario: Excluded event at a place
+
+- **WHEN** an expense event of 15 at place A is excluded from reports, and another expense of 25 at place A is not excluded
+- **THEN** the place A group has one row and expenses 25
+
+#### Scenario: Two places with one name
+
+- **WHEN** two places have the same name and different ids, and each has one expense of 10
+- **THEN** the report has two place groups, each with expenses 10

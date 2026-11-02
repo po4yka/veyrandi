@@ -566,3 +566,462 @@ The evidence matching records SHALL accept external account bindings. Evidence m
 #### Scenario: Foreign binding
 - **WHEN** a binding belongs to another space
 - **THEN** the call fails with a scope mismatch
+
+### Requirement: Reviewable retained AI sessions
+The HTML mockup SHALL retain current-book attempt metadata and immutable completed result snapshots. It SHALL provide inspection, explicit save/dismiss, reviewed export and local trash with a 30-day policy. Revoked access SHALL block disclosure. Follow-ups SHALL keep one thread only while scope, source snapshot, route, model and profile remain authorized.
+
+#### Scenario: Completed request and follow-up
+- **WHEN** a validated request completes and the user opens Analysis runs
+- **THEN** its scope, cutoff, profile/model, result and usage are inspectable
+- **AND** a same-scope follow-up joins its thread without changing any ledger record
+
+#### Scenario: Source or access changes
+- **WHEN** records change or selected-book access is removed
+- **THEN** the stored result remains immutable and is respectively stale or unavailable
+- **AND** a fresh run needs current authorization
+
+### Requirement: Explicit model capability and profile review
+The mockup SHALL expose payer, account/workspace, recipient policy, catalog retrieval time and task capabilities separately from secrets. Missing permission, stale/retired/changed alias and unknown required capability SHALL stop generation. Route changes SHALL require new disclosure review and never silently select a paid fallback.
+
+#### Scenario: Catalog is not permission
+- **WHEN** a listed model has no account permission or required structured/tool capability
+- **THEN** selection cannot authorize a financial request
+
+### Requirement: Usage and uncertain charges
+The mockup SHALL distinguish estimates, reported token use, calculated cost, reported provider charge and unknown settlement. A timeout or stopped external run SHALL retain the original identity and unknown charge until evidence resolves it. Retries SHALL be distinct visible attempts with possible additional cost.
+
+#### Scenario: Timeout recovery
+- **WHEN** an external request times out and its original receipt is unknown
+- **THEN** charge status remains unknown without financial writes or automatic retries
+- **AND** later receipt evidence can resolve that attempt without changing other attempts
+
+### Requirement: Bounded periodic review policy
+The mockup SHALL review cadence, fixed scope, route/recipients, cost allowance, consent expiry and notification privacy before enabling a periodic policy. Pause/revoke, missing credentials/access/readiness and exhausted allowance SHALL block generation. Stable policy/period identity SHALL coalesce missed work and prevent duplicate reviews.
+
+#### Scenario: Denied notification and repeated delivery
+- **WHEN** an authorized manual or simulated due review completes with notifications denied
+- **THEN** the result remains in Analysis runs
+- **AND** repeated delivery for that policy period produces no duplicate run
+
+### Requirement: Mockup automation installation and bindings
+The HTML artifact SHALL expose installation guidance, action schemas, source/trigger/model disclosure, synthetic validation, profile lifecycle, checkpoint reset, template sharing and explicit local rebinding without claiming system installation or activation. Entity resolution SHALL distinguish missing, deleted and inaccessible IDs without replacement.
+
+#### Scenario: Install a profile
+- **WHEN** a person selects an explicit book, account, category and reviewed policy and completes a synthetic test
+- **THEN** the local profile can be activated, while system configuration remains user-reported and no ledger record is saved
+
+#### Scenario: Rebind a template
+- **WHEN** a template is imported or a bound account is removed
+- **THEN** the profile remains inactive until explicit local rebinding and a new synthetic test
+
+### Requirement: Mockup automation command review and recovery
+The artifact SHALL expose typed entry, bounded queries and capture/composition results, read-only repeated review, replay identity, batch selection, version/access checks, active profile policy, supported modes, protected execution, interruption and eligible version-checked local undo. Rendering or an external model/trigger SHALL grant no write authority.
+
+#### Scenario: Review and replay
+- **WHEN** a reviewed EUR 8.00 expense is saved in a fresh EUR 1,000.00 account and the same operation is replayed
+- **THEN** one expense exists and the account is EUR 992.00
+
+#### Scenario: Blocked or interrupted write
+- **WHEN** input or authority is missing, protected data is unavailable, or cancellation occurs before commit
+- **THEN** no record is saved and a recoverable blocked, deferred or cancelled result is shown
+
+#### Scenario: Unknown response
+- **WHEN** commit completes before its response is lost
+- **THEN** the original operation is resolved before retry and the ledger effect is not repeated
+
+#### Scenario: Composition and planning
+- **WHEN** selected capture rows or planning actions are reviewed
+- **THEN** unresolved rows remain visible and planned/funding owner routes cannot silently create expenses
+
+### Requirement: Mockup automation system handoff and delivery
+The artifact SHALL expose user-selected launcher configuration and foreground URL run/edit handoffs with encoded limited input, pending identity validation, cancellation/error/unknown recovery, and separate scoped output creation and recipient delivery. It SHALL disclose selected fields and retained external copies, protect hidden or inaccessible data, and clear temporary files after consumption, cancellation or expiry.
+
+#### Scenario: Return from a shortcut
+- **WHEN** a matching callback returns success or no callback returns
+- **THEN** the workflow return is unverified or unknown and only app-owned operation evidence can establish a saved record
+
+#### Scenario: Export and deliver
+- **WHEN** a selected report or retained statistical fact is reviewed and emitted to Shortcuts
+- **THEN** the output retains scope and provenance, delivery needs a separate recipient approval, and unknown delivery is resolved before retry
+
+#### Scenario: Protected output
+- **WHEN** access is revoked or amounts are hidden before output confirmation
+- **THEN** private output is withheld or redacted and no other book or unapproved field is disclosed
+
+### Requirement: Executable connection discovery and authorization mockup
+Connections SHALL discover declared bundled source capabilities by exact region, type, route and dataset, disclose recipients/rights/history/fees, and show manual/file alternatives for unsupported or backend-bound routes. Positive authorization SHALL retain request binding and current-book generation before explicit account/history selection. Cancellation or a mismatched callback SHALL create no active connection or actual. Binding SHALL use external identity and existing account identity, never names alone.
+
+#### Scenario: Scoped positive binding
+- **WHEN** a user authorizes a supported source and selects one EUR account from 24 Sep
+- **THEN** only that account and range are staged and no balance changes until ledger review
+- **AND** cancel or wrong callback leaves no connection
+
+### Requirement: Executable source review and lifecycle mockup
+Normalized evidence SHALL retain source account/dataset/id/revision, exact value, date/state and coverage. Pending evidence SHALL create no actual. Repeated revisions SHALL have one effect; equal-value records with different reliable IDs SHALL remain distinct. Settlements/corrections SHALL require proved linkage or user review, preserve classifications and show differences. Staging failures SHALL preserve prior checkpoint and accepted history. Freshness SHALL advance only after complete reviewed acceptance. Pause, unlink, disconnect, access expiry and adapter retirement SHALL invalidate late writes and preserve accepted records unless deletion is separately reviewed. Remote revocation SHALL report supported, confirmed, failed or unknown accurately.
+
+#### Scenario: One settlement and a conflicting correction
+- **WHEN** a pending source item settles and later changes amount while its ledger label was edited
+- **THEN** accepted settlement creates one actual and repeated pages create no duplicate
+- **AND** the corrected amount and label conflict remain reviewable without silently replacing the user label
+
+#### Scenario: Stop and retain
+- **WHEN** a connection is disconnected while a batch is open
+- **THEN** the late batch cannot commit and accepted history stays usable
+- **AND** credential removal does not claim confirmed remote revocation
+
+### Requirement: Executable personal API and spreadsheet mockup
+The personal interface SHALL offer scoped named expiring foreground/local grants, positive paginated reads, reviewed record submission, duplicate replay and stale-version checks. Read-only, revoked, expired or wrong-space grants SHALL reject writes without changing records. No always-on internet endpoint SHALL be offered. Spreadsheet export SHALL select account/destination/period/fields and inspect exact source rows/totals before delivery. Each job SHALL retain one stable identity and external copy; unknown results SHALL resolve before retry, partial retry SHALL extend the same copy, and disconnect SHALL not delete external copies or publish sharing.
+
+#### Scenario: Replay and revoke
+- **WHEN** a permitted submission is confirmed twice with the same request identity
+- **THEN** there is one actual and the prior result is returned
+- **AND** revoking the grant denies its next request without deleting that actual
+
+#### Scenario: Unknown export completion
+- **WHEN** a delivery result is unknown after its copy was created
+- **THEN** checking its identity resolves that copy before retry
+- **AND** a partial retry completes the same copy with matching totals and no ledger mutation
+
+### Requirement: Connection privacy and recovery
+Every connection family surface SHALL obey hidden amounts and current-space roles. Secrets and raw provider data SHALL NOT appear in logs, diagnostics or report rows. Failed/stale writes SHALL preserve entered values and prior state. System/source callbacks in the mockup SHALL remain synthetic review inputs and SHALL NOT establish native or provider acceptance.
+
+#### Scenario: Access changes before acceptance
+- **WHEN** a current-book reader role replaces writer access after review
+- **THEN** applying the batch changes no actual, binding, grant or delivery
+
+### Requirement: Executable provider authorization and action confirmation mockup
+F-130 routes SHALL disclose eligibility, source account, recipient, exact amount/currency, fees, both exchange amounts/rate and quote expiry. Every provider mutation SHALL require separate action-specific execution authorization and explicit current review. Read-only source permission, local ledger grant, callback, reminder and AI suggestion SHALL grant no execution authority. Unsupported/backend-bound routes SHALL remain unavailable with alternatives.
+
+#### Scenario: Read access is not execution
+- **WHEN** a source connection has read permission and a user prepares a payment
+- **THEN** the payment requires separate provider authorization and no confirmed ledger record is created by preparation or handoff
+
+#### Scenario: Changed or expired terms
+- **WHEN** amount, recipient, account, rights or quote expiry changes after review
+- **THEN** confirmation refuses the stale review and preserves input without submitting
+
+### Requirement: Executable provider outcome recovery and ledger reconciliation
+Action results SHALL use stable request identity and source-scoped provider references. Pending/confirmed results SHALL have a provider reference; confirmed financial results SHALL retain source evidence before ledger linking. Unknown or pending outcomes SHALL resolve the original identity before retry. Repeated callbacks, status checks and proved feed matches SHALL not duplicate an economic effect. Failed/cancelled/handoff states SHALL not mark paid. Exchange linking SHALL preserve both actual amounts and fees.
+
+#### Scenario: Unknown after provider accepted
+- **WHEN** the provider accepted a request but its response is unknown
+- **THEN** no paid actual or blind retry is offered
+- **AND** resolving the original receipt reveals one outcome that can be matched to one accepted event
+
+### Requirement: Executable provider mandate and card control mockup
+Mandates SHALL retain fixed-date/bill/threshold scope, funding/payee, limits, dates, next execution and confirmed effective state. Create/edit/pause/resume/skip/revoke requests SHALL change confirmed state only after provider confirmation and preserve failed/unknown state with original-reference recovery. Local reminders SHALL remain independent. Card/merchant controls SHALL retain exact affected scope, confirmed state and reusable/single-use virtual-card restrictions without card numbers/security codes. Blocking a merchant SHALL not cancel a service or promise universal charge blocking.
+
+#### Scenario: Local reminder and uncertain provider pause
+- **WHEN** a local reminder is disabled or a provider pause result is unknown
+- **THEN** the external mandate remains active until a confirmed provider outcome changes it
+
+#### Scenario: Unknown card freeze
+- **WHEN** the freeze response is unknown
+- **THEN** the confirmed card state stays unchanged and status lookup/provider reopening resolves the original request
+
+### Requirement: Executable charge dispute and refund mockup
+Disputes SHALL start from an accessible actual and disclose source, duplicates, linked refunds/disputes, eligibility, selected evidence and destination. Submission SHALL require separate authority and explicit review. Submitted/needs-information/in-review/resolved/rejected/unknown states SHALL preserve history. Only a confirmed refund receipt and reviewed ledger acceptance SHALL reduce the linked charge once; expected refunds and provider opening SHALL create no cash.
+
+#### Scenario: Confirmed partial refund
+- **WHEN** a 100.00 charge has a confirmed 30.00 refund receipt and the user accepts its ledger link twice
+- **THEN** one refund links to the original charge and remaining net spending is 70.00
+
+### Requirement: Provider mockup privacy and failures
+Every action SHALL recheck current book, role, authority scope and generation. Hidden amounts and locked previews SHALL disclose no financial terms. Failed or stale saves SHALL preserve input and prior state. Provider/card secrets and selected protected evidence SHALL not appear in logs or ordinary reports. Synthetic outcomes SHALL not establish native/provider acceptance.
+
+#### Scenario: Authority revoked before confirmation
+- **WHEN** execution authority or space access is revoked after review
+- **THEN** no submission or ledger effect is accepted and the draft remains recoverable
+
+### Requirement: Mockup sync acknowledgement and storage recovery
+The artifact SHALL expose scoped local save failure and retained drafts, queued/uploaded/device-received states, storage-full, background/deferred, protected-data, key/account/access loss and bounded retry. Known operation identity SHALL prevent duplicate delivery. Unknown outcomes SHALL resolve the original receipt before retry. Conflicts SHALL retain both versions and require current authority.
+
+#### Scenario: Storage and deferred delivery
+- **WHEN** an offline EUR 8.00 expense is locally saved then cloud storage is full or execution is deferred
+- **THEN** EUR 992.00 and one local expense remain, and remote acknowledgement is pending
+
+#### Scenario: Unknown upload and duplicate receipt
+- **WHEN** the same upload is interrupted and later resolved and delivered twice to an authorized device
+- **THEN** one operation receipt and one device application exist
+
+#### Scenario: Stale authority or conflicting revision
+- **WHEN** a queued operation loses access or meets a competing record revision
+- **THEN** it remains unresolved and no stale upload or silent overwrite occurs
+
+### Requirement: Mockup complete backup and scoped restore
+The artifact SHALL expose selected-book complete current-format snapshots with all canonical record families, settings, drafts and attachment coverage plus non-restorable exclusions. Confirmed new-space restore SHALL apply actual snapshot contents with scoped identity/link remapping. Replacement SHALL require current owner review and retain newer data in a separate recovery copy. Invalid, incomplete, incompatible or wrong-key snapshots SHALL fail before mutation. Archive restore SHALL not activate credentials, device/replica state, consent or entitlement.
+
+#### Scenario: Restore an immutable snapshot
+- **WHEN** a EUR 992.00 snapshot is followed by a EUR 3.00 source expense and restored as a new book
+- **THEN** the restored book is EUR 992.00 with its snapshot records and the source stays EUR 989.00
+
+#### Scenario: Restore failure or stale review
+- **WHEN** validation fails, local storage fills, interruption precedes commit, or scope/authority changes
+- **THEN** existing data remains intact and retry/reconciliation is explicit
+
+#### Scenario: Complete coverage
+- **WHEN** a full backup is reviewed
+- **THEN** all ten families and actual included contents are listed, with explicit excluded credentials and runtime authorities
+
+### Requirement: Mockup deletion and user-owned file lifecycle
+The artifact SHALL expose confirmation of exact local/book/cloud/provider scope and separate pending/failed/unknown/confirmed deletion outcomes, original-identity recovery, retained independent copies, and current ownership checks. User-owned encrypted-file setup SHALL disclose account/file/recipients/key consequences, authorize an eligible device, and retain local data across missing/damaged/conflicting files, lost key or revoked storage access.
+
+#### Scenario: Scoped remote deletion
+- **WHEN** a book or selected service copy is removed locally while remote deletion fails or is unknown
+- **THEN** the exact pending remote scope and original retry/check path remain visible without claiming global deletion
+
+#### Scenario: Disconnect and recover file access
+- **WHEN** file storage access is revoked or a file/key is invalid
+- **THEN** local financial records remain and recovery does not delete a remote file or infer device authorization
+
+### Requirement: Mockup entitlement and purchase restoration
+The artifact SHALL expose synthetic subscription/prepaid/lifetime/support offers with visible price/period/renewal/trial/features and separate verified purchase/restore receipts. Pending, failed, unknown, expired, grace, refunded and revoked states SHALL not grant undefined authority or delete records. Entitlement, payer/quota, Family Sharing and book membership SHALL remain independent.
+
+#### Scenario: Verify or restore a purchase
+- **WHEN** a matching synthetic verified receipt completes a purchase or restore request
+- **THEN** only its named paid capabilities are granted and financial balances/membership are unchanged
+
+#### Scenario: Pending expiry and revoked membership
+- **WHEN** a purchase/restore is pending or an owner entitlement expires while a member has queued work
+- **THEN** local records/read/export and the queue remain; paid actions pause and restored purchase rights cannot restore revoked book access
+
+### Requirement: Reviewable statistical profiles
+The HTML mockup SHALL retain reviewed local components and original/adjusted values with measure, geography, unit, period, tax basis, cohort, ownership and coverage. Missing components SHALL remain missing. Ledger-derived input SHALL require review and SHALL change no financial record. Household allocation SHALL require the selected source rule and explicit counts.
+
+#### Scenario: Explicit negative wealth
+- **WHEN** owned assets are 240000 and liabilities are 260000 with compatible dates and complete coverage
+- **THEN** the comparison input is -20000
+- **AND** missing liabilities cannot become zero
+
+### Requirement: Inspectable bounded public retrieval
+The mockup SHALL expose metric approval, rights, provenance, cadence and retention before retrieval. Public query metadata SHALL exclude private profile and ledger values. Only a complete bounded validated release SHALL publish atomically. Failure, cancellation and bounded retry SHALL preserve an allowed last-good snapshot and correct success time.
+
+#### Scenario: Incomplete revision
+- **WHEN** a valid release is active and a refresh is partial or incompatible
+- **THEN** the active revision and success time remain unchanged
+- **AND** the incomplete revision cannot supply a current fact
+
+### Requirement: Conservative comparison and reach routes
+The mockup SHALL match the canonical contract fields or retain an approved transformation. It SHALL show source-supported strict-below/tie/above results or threshold bands without extrapolation. Population and cohorts SHALL match the distribution contract and preserve uncertainty and outward rounding. Unavailable results SHALL name the failing basis.
+
+#### Scenario: Matching adults and band
+- **WHEN** a compatible profile has a 60–70% strict-below interval among 10000 adults
+- **THEN** the exact reach is 6000–7000 adults
+- **AND** a display quantum of 400 gives approximately 6000–7200, never an all-age world count
+
+### Requirement: Published cost context routes
+CPI, PPP and aggregate context SHALL expose exact input, source/basket/purpose, population, periods, factors and formula. Context SHALL preserve the original ledger value and SHALL NOT invent item-price changes or personal wages. Unsupported factors or contracts SHALL block the affected result.
+
+#### Scenario: Basket alignment
+- **WHEN** a selected compatible amount is 80 and approved basket indexes are 100 and 110
+- **THEN** its later basket equivalent is 88
+- **AND** the original amount remains 80
+
+### Requirement: Retained statistical fact control
+Current facts SHALL reflect current compatible inputs. Saved facts SHALL preserve immutable input/result/source snapshots, expose staleness and support inspection, favorites, hide/revisit, recalculation and local Trash. Topics/reminders and reviewed sharing SHALL be explicit. Hidden/locked or revoked-book data and restricted source rights SHALL prevent disclosure.
+
+#### Scenario: Source revision and retained evidence
+- **WHEN** a saved CPI fact used index 110 and a valid later revision uses 121
+- **THEN** the saved result stays 88 with its original evidence and a stale notice
+- **AND** recalculation produces a separate 96.80 result without rewriting an exported copy
+
+### Requirement: Ambiguous hidden account context needs explicit reveal
+Native analysis SHALL require an explicit reveal before selecting, reviewing or generating a hidden account context whose selected currency has multiple active account units. The gate SHALL use the full accepted source read, not partial reviewed facts or retained history. It SHALL preserve selected identities, captured reviews, consent and history. One-account and distinct-currency hidden contexts SHALL remain usable. Reveal SHALL use the existing Hide amounts action and SHALL NOT dispatch a model or imply new consent.
+
+#### Scenario: Two accepted EUR accounts while hidden
+- **WHEN** two active EUR account units exist and amounts are hidden
+- **THEN** neither ambiguous choice can be selected and a clear Show account details action reveals their actual names before selection
+
+#### Scenario: Hide an already reviewed ambiguous context
+- **WHEN** one EUR unit from a two-EUR source has already been reviewed and hidden mode is enabled
+- **THEN** generation is blocked without clearing the original review or retained history until an explicit reveal
+
+#### Scenario: Unambiguous hidden context
+- **WHEN** a hidden source has one active unit per currency
+- **THEN** selection, review and generation remain available with the existing explicit consent
+
+### Requirement: A changed disclosure basis fails visibly without replacing the original
+The native analysis Session SHALL keep the exact source-basis and selected-unit guards. A source-generation mismatch during Review or Generate SHALL publish a stale-review failure. A source store, principal or access mismatch during Generate SHALL publish an access-changed failure. Rejected generation SHALL preserve the original prepared request and retained history, and SHALL NOT invoke the model or write history. Busy and hidden-ambiguity guards SHALL remain unchanged.
+
+#### Scenario: Accepted financial write after account review
+- **WHEN** an actual accepted command advances the source after Review and Generate receives its current disclosure basis
+- **THEN** Generate returns a visible stale-review failure without dispatch, while preserving the original prepared request and history
+
+#### Scenario: Source changes between captured disclosure and preparation
+- **WHEN** Review captures one disclosure basis and service preparation returns a different source generation
+- **THEN** the Session publishes a stale-review failure without publishing mismatched prepared facts or dispatching the model
+
+#### Scenario: Source authority changes after review
+- **WHEN** Generate receives a different source store, principal or access revision
+- **THEN** it publishes an access-changed failure and preserves the original prepared request and history without model dispatch
+
+### Requirement: Read-only analysis text meets contrast floors
+Meaningful regular-text analysis dates, currency, device-only disclosure, model metadata and authority captions SHALL meet DESIGN.md normal text contrast floors. Semantic primary text SHALL be used when a default secondary role fails the observed floor. This SHALL NOT alter model routing, data consent, or control tint.
+
+#### Scenario: Light read-only facts and authority
+- **WHEN** account facts and readiness metadata are rendered in light appearance
+- **THEN** the actual foreground/background pixels of meaningful regular text meet at least 4.5:1 contrast
+
+### Requirement: Account facts header meets regular-text contrast
+The native Account facts delivery/history header SHALL meet at least 4.5:1 in normal light appearance. Semantic primary text SHALL correct an observed secondary-header failure without adding a duplicate row, changing header typography or overriding child identifiers.
+
+#### Scenario: Retained history facts header
+- **WHEN** a saved summary is opened from history
+- **THEN** the single Account facts header identified by native.analysis.history.detail meets the actual regular-text contrast floor
+
+### Requirement: History details have one financial facts section
+Native history details SHALL render one financial facts section without a separate marker-only row. The retained detail identifier SHALL identify the actual delivery header without overriding child identifiers.
+
+#### Scenario: Open a retained summary
+- **WHEN** a saved account summary is opened from history
+- **THEN** Account facts appears once as the section header and the existing detail route remains testable
+
+### Requirement: Retained run timestamps distinguish requests within one minute
+Native analysis history SHALL show captured timestamps with seconds in the person's locale. It SHALL preserve the original captured instant and SHALL NOT infer request identity from a minute-only label.
+
+#### Scenario: Two completed summaries in one minute
+- **WHEN** two separately approved summaries are retained at different seconds within one minute
+- **THEN** their visible and accessible history timestamps differ while their original run identities and facts remain unchanged
+
+### Requirement: Explicit next request preserves completed history
+After a request finishes, native UI SHALL offer an explicit new request. This action SHALL clear transient review, delivery, failure and consent and SHALL preserve original history. It SHALL NOT dispatch a model or repeat an accepted request. It SHALL reject a reset while loading or generating.
+
+#### Scenario: Request again after a completed summary
+- **WHEN** a person chooses a new request after a saved summary
+- **THEN** account context is available with fresh affirmative consent required, original history remains, and no model dispatch occurs until a separately reviewed request is confirmed
+
+#### Scenario: Generating request cannot reset
+- **WHEN** a request is still loading or generating
+- **THEN** the reset does not discard or replace that original attempt
+
+#### Scenario: Final history save is unresolved
+- **WHEN** a completed result has not been saved to history
+- **THEN** the new-request action is unavailable and the original result remains available for history recovery
+
+### Requirement: Native analysis identity obeys display privacy
+Native account context, reviewed facts, completed results and history SHALL mask freeform account names before visible and accessible presentation when amounts are hidden. Visible presentation SHALL preserve names exactly.
+
+#### Scenario: Financial text in an account name
+- **WHEN** an account name contains an amount or direction and hidden mode is enabled
+- **THEN** context and fact presentation use a neutral localized account label without exposing the original name or modifying stored facts
+
+### Requirement: Notification editor recovers from initial load failure
+The native Settings boundary SHALL preserve accepted identities and local input while providing this recovery and privacy behavior.
+
+#### Scenario: Initial retry enables accepted fields
+- **WHEN** initial notification loading fails and Check again later reads accepted preferences
+- **THEN** the editor initializes the exact accepted time and zone and enables its controls
+- **AND** reading or retrying does not save preferences or schedule a notification
+
+#### Scenario: Rechecking preserves local edits
+- **WHEN** an initialized editor has changed local time or zone and a status refresh completes
+- **THEN** those local fields remain unchanged until explicit Save
+- **AND** the accepted preferences remain distinct from the local input
+
+### Requirement: Native category and tag management
+The app SHALL let the person create, edit, archive and restore categories and tags of the current space. Category parent, order and income/expense applicability SHALL be explicit. Edits SHALL retain identities and validate hierarchy and existing classifications. Blank names and invalid scope SHALL fail without a partial write.
+
+#### Scenario: Retained category and tag
+- **WHEN** a person creates a category and tag, renames them and restarts
+- **THEN** Settings shows the accepted names and states with the same identities
+- **AND** an archived category is not offered for a new record and historical classification remains valid
+
+#### Scenario: Category order
+- **WHEN** a person reorders categories and restarts
+- **THEN** Settings and the entry picker retain the same accepted order
+
+#### Scenario: Failed or stale edit
+- **WHEN** saving fails or the accepted source changes after review
+- **THEN** no partial catalog or financial change is accepted and the reviewed operation remains recoverable
+
+#### Scenario: Consecutive catalog input completion
+- **WHEN** a person saves a category, opens a tag editor and selects Done after typing its name
+- **THEN** Done ends the active editor input without saving, and Review remains available
+
+### Requirement: Native payees and classification rules
+The app SHALL manage scoped payees and ranked rules. Only active rules SHALL affect new draft suggestions. Lower rank SHALL win; equal-rank contradictory categories SHALL require a person choice. Rules SHALL NOT change accepted history without a separate explicit command.
+
+Native rule conditions SHALL use account, currency, payee, purpose and payee-text conditions. The native purpose picker and preparation SHALL accept only expense, income and transfer principal, which the current manual entry can match. A text condition SHALL search the current payee name without case or accent sensitivity. An account action SHALL name one scoped account unit and its currency. Compatible tag actions SHALL merge and report exclusion SHALL use OR. Contradictory account units at equal rank SHALL require a person choice. A person SHALL inspect and accept suggested defaults before they enter a new record. Tags SHALL be retained as typed event links without another financial movement.
+
+#### Scenario: Reachable record types
+- **WHEN** a person prepares a rule for expense, income or transfer principal
+- **THEN** the matching new manual draft can receive its suggested action
+- **AND** a purpose that the manual entry cannot match is not offered or accepted by native rule preparation
+
+#### Scenario: Complete account in native review
+- **WHEN** a person reviews a rule at an accessibility text size
+- **THEN** the review shows the full selected account name and currency without an ellipsis
+- **AND** no rule or financial record is saved before explicit Save
+
+#### Scenario: Account action and currency
+- **WHEN** a person accepts a rule that selects another currency
+- **THEN** the draft selects the specified account unit and clears its raw amount, received amount, fee and conversion rate for fresh input
+- **AND** no rate, conversion or financial effect is inferred
+
+#### Scenario: Rule in a new record
+- **WHEN** a new record matches an active payee rule
+- **THEN** the draft shows its category result before Save and existing records are unchanged
+
+#### Scenario: Archive or conflict
+- **WHEN** a matched rule is archived or equal-rank rules conflict
+- **THEN** an archived rule contributes nothing and a conflict does not silently choose a category
+
+#### Scenario: Accepted tag and exclusion defaults
+- **WHEN** a person accepts suggested tags and report exclusion, reviews the record and saves it
+- **THEN** restart and a new-space restore retain the tag links and exclusion
+- **AND** tags add no financial movement and original metadata remains on a corrected record
+
+### Requirement: Native reusable entry templates
+The app SHALL manage named scoped templates and open a selected active template as an editable unsaved record with today's date and new operation identity. Archived or unavailable references SHALL require correction before saving. Selecting a template SHALL NOT commit financial effects.
+
+A native template SHALL retain expense or income type, currency, optional account, category, tags, note and amount. Currency SHALL remain explicit when the amount is absent. Explicit entry preferences SHALL precede template defaults. A preferred account with a different currency SHALL NOT reinterpret a template amount; the draft SHALL require fresh monetary input and retain the original template context for inspection.
+
+#### Scenario: Reuse after restart
+- **WHEN** a person saves a template, restarts and selects it
+- **THEN** a new editable draft retains its defaults and no ledger event exists until Save
+
+#### Scenario: Optional amount and currency context
+- **WHEN** a person saves a template without an amount and restarts
+- **THEN** its selected currency remains available for editing and reuse
+- **AND** choosing an account in a different currency clears incompatible raw monetary inputs instead of converting or relabeling them
+
+#### Scenario: Focused template input
+- **WHEN** a person edits template text with the keyboard open
+- **THEN** the form keeps the complete active raw input above the keyboard and its Done action and presents Review after input ends
+- **AND** Done retains the raw input without saving a template or a financial record
+
+#### Scenario: Preference read failure before template use
+- **WHEN** current entry preferences cannot be read while opening a template
+- **THEN** no draft is created from cached preferences
+- **AND** Retry retains the selected template and opens it after the current preferences are read
+
+### Requirement: Visible native entry save failure
+The shared manual/template entry form SHALL show save-problem feedback within its visible form viewport without a manual scroll. It SHALL retain raw input and the original reviewed operation. Retry, correction or discard SHALL respect that operation's acceptance status. A known rejected Save SHALL NOT report success or change accepted money.
+
+#### Scenario: Failed Save with catalog fields
+- **WHEN** a prepared entry has a known read-only save failure at a normal or accessibility text size
+- **THEN** its complete failure message is visible above the action controls
+- **AND** explicit discard removes that original draft and unfinished operation after restart while accepted cash remains unchanged
+
+### Requirement: Native scoped Settings navigation
+Settings SHALL group working commands by current space, person in the space and person across spaces. Catalog, defaults, appearance, privacy, interface, notification and local-data pages SHALL open inside its own navigation stack. Back SHALL return to Settings. Hidden mode SHALL mask saved private catalog content.
+
+The entry-mode page SHALL change only the person-wide mode. The default-account page SHALL change only the current space's account preference. Each save SHALL retain unrelated preference fields and use the current revision boundary; a stale save SHALL fail without overwriting another scope.
+
+#### Scenario: Catalog page and Back
+- **WHEN** a person opens Categories and tags from current-space Settings and returns
+- **THEN** the same Settings stack and current space remain selected
+
+#### Scenario: Independent preference scopes
+- **WHEN** a person saves a default account in one space and then changes entry mode
+- **THEN** the account choice remains attached to that space and all other space choices remain unchanged
+- **AND** a stale page cannot overwrite a newer preference revision
+
+### Requirement: Investment input completion during native integration
+Investment creation and opening correction SHALL provide one native Done action while an input is focused. Done SHALL end input without saving or changing raw values. Save, review, acceptance status and retained recovery SHALL keep their existing authority.
+
+#### Scenario: Complete original Investment correction and recovery
+- **WHEN** a holding with quantity 10, cost 100 and ownership 50 percent is corrected to quantity 12 and cost 0.0001
+- **THEN** input completion, review, Save and restart finish without a stalled keyboard-toolbar transition
+- **AND** exact corrected facts and ownership remain attached to the single holding while cash remains 500
+- **AND** a real failed save retains its original review and can finish after restart without a duplicate operation
