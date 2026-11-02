@@ -73,16 +73,19 @@ enum NativeOverviewCapitalProjection {
         read: FinancialEngineRead, query: NativeOverviewQuery
     ) throws -> [NativeOverviewCapitalPoint] {
         let selected = query.period.end.year * 12 + query.period.end.month - 1
+        // The points are the six months before the selected month and the selected month, which ends today when
+        // it is the current month. The month before the first point is read as the basis of its change only.
+        let firstShown = selected - 6
         var previous: ExactQuantity?
         var previousEstimated = false
         var result: [NativeOverviewCapitalPoint] = []
-        for month in max(12, selected - 6)...selected {
+        for month in max(12, firstShown - 1)...selected {
             let next = month + 1
             let nextStart = try FinancialDate(year: next / 12, month: next % 12 + 1, day: 1)
             let end = try nextStart.adding(days: -1)
             let first = try FinancialDate(year: month / 12, month: month % 12 + 1, day: 1)
             if first > query.today {
-                if month > selected - 6 {
+                if month >= firstShown {
                     result.append(
                         .init(date: end, assets: nil, liabilities: nil, netWorth: nil, change: nil, isEstimated: false))
                 }
@@ -92,7 +95,7 @@ enum NativeOverviewCapitalProjection {
             }
             let cutoff = min(end, query.today)
             let captured = try NativeOverviewCapitalSources.capture(read: read, query: query, cutoff: cutoff)
-            if month > selected - 6 {
+            if month >= firstShown {
                 result.append(
                     try .init(
                         date: cutoff, assets: captured.assets.map(NativeOverviewCapitalRead.money),

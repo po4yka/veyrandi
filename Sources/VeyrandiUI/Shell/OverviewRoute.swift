@@ -40,6 +40,8 @@ public enum OverviewRoute: Hashable, Codable, Sendable {
     case categories(Scope)
     case upcoming
     case capitalHistory
+    /// The detail of the Net worth snapshot of one day. The day is a month end or today.
+    case capitalSnapshot(FinancialDate)
     case positions(liabilities: Bool)
     case unavailableValues
     case trips

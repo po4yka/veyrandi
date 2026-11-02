@@ -14,9 +14,14 @@ DESIGN.md does not state, stop and ask the owner.
 
 ## Current state
 
-No Swift Charts code exists yet. `VeyrandiUI` has no chart view and
-`Colors.xcassets` has only the shell tint pair. The HTML mockups show the decided
-forms: use the chart gallery in `docs/design/index.html` and the chart functions
+The Overview charts exist in `Sources/VeyrandiUI/Overview/` (`NativeOverviewDailyChart`,
+`NativeOverviewFlowChart`, `NativeOverviewTileChart`, `NativeOverviewShareStrip`), and
+`Sources/VeyrandiUI/Charts/` holds the shared kit: `NativeChartGeometry` (axis steps,
+line runs), `NativeChartStyle` with `NativeShareTrack` and `NativePlannedStripes`,
+`NativeChartReadout`, and `NativeTrendLineChart` (the trend-line rule). `Colors.xcassets`
+holds the chart ink and neutral per palette, the status colors, and the category colors.
+Reuse the kit and `OverviewColors` before you add a helper. The HTML mockups show the
+decided forms: use the chart gallery in `docs/design/index.html` and the chart functions
 of `docs/design/mockups/root-screens.html` as references (see
 [chart forms](references/chart-forms.md#mockup-references)). A mockup is not
 acceptance ([ios-mockup-implementation](../ios-mockup-implementation/SKILL.md)).

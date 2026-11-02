@@ -97,64 +97,26 @@
             }
         }
 
+        /// The change of each of the last six months on one scale through zero, with a zero line when a month is a
+        /// loss. The first month end of the history only gives the basis of the second.
         private var worth: some View {
-            Chart {
-                ForEach(snapshot.capital.monthly, id: \.date) { point in
-                    if let date = NativeFinancialDay.display(point.date) {
-                        BarMark(
-                            x: .value("Month", date, unit: .month), y: .value("Track", worthTop), stacking: .unstacked
-                        )
-                        .foregroundStyle(colors.ink.opacity(0.10)).cornerRadius(4)
-                        if !hidden, let change = point.change {
-                            BarMark(
-                                x: .value("Month", date, unit: .month),
-                                y: .value("Change", OverviewPresentation.geometry(change)), stacking: .unstacked
-                            )
-                            .foregroundStyle(colors.ink).cornerRadius(4)
-                        }
-                    }
-                }
-            }
-            .chartXAxis {
-                AxisMarks(values: .stride(by: .month)) { _ in
-                    AxisValueLabel(format: .dateTime.month(.narrow)).foregroundStyle(OverviewColors.secondaryLabel)
-                }
-            }
-            .chartXAxis(dynamicTypeSize.isAccessibilitySize ? .hidden : .automatic)
-            .chartYAxis(.hidden)
+            NativeNetWorthTileColumns(
+                months: snapshot.capital.monthly.suffix(6).map {
+                    NativeNetWorthTileMonth(date: $0.date, change: $0.change)
+                })
         }
 
-        private var worthTop: Double {
-            max(
-                1,
-                snapshot.capital.monthly.compactMap(\.change).map { abs(OverviewPresentation.geometry($0)) }.max() ?? 0
-            )
-        }
-
+        /// The liabilities of each snapshot as a trend line; the point of today is the current period.
         private var liabilities: some View {
-            Chart {
-                if !hidden {
-                    ForEach(Array(snapshot.capital.monthly.enumerated()), id: \.element.date) { index, point in
-                        if let date = NativeFinancialDay.display(point.date), let money = point.liabilities {
-                            LineMark(
-                                x: .value("Month", date),
-                                y: .value("Liabilities", OverviewPresentation.geometry(money)),
-                                series: .value(
-                                    "Coverage",
-                                    snapshot.capital.monthly.prefix(index).filter { $0.liabilities == nil }.count
-                                )
-                            )
-                            .foregroundStyle(colors.neutral).lineStyle(.init(lineWidth: 2))
-                            PointMark(
-                                x: .value("Month", date), y: .value("Liabilities", OverviewPresentation.geometry(money))
-                            )
-                            .foregroundStyle(colors.ink).symbolSize(20)
-                        }
-                    }
-                }
-            }
-            .chartXAxis(.hidden).chartYAxis(.hidden)
-            .background(alignment: .center) { Capsule().fill(colors.ink.opacity(0.10)).frame(height: hidden ? 3 : 0) }
+            NativeLiabilitiesTileLine(
+                points: snapshot.capital.monthly.map { point in
+                    NativeTrendPoint(
+                        day: point.date, value: point.liabilities.map { OverviewPresentation.geometry($0) },
+                        isCurrent: point.date == snapshot.query.today,
+                        spoken: point.liabilities.map {
+                            OverviewPresentation.spoken($0, estimated: point.isEstimated, locale: locale)
+                        } ?? Localizer(locale: locale)("Unavailable"))
+                })
         }
 
         private var assets: some View {

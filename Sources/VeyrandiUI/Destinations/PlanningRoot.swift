@@ -15,6 +15,7 @@
         @State private var editor: BudgetEditorRoute?
         @State private var goalEditor: GoalEditorRoute?
         @State private var cashEditor: CashBudgetEditorRoute?
+        @State private var bars: NativeBudgetBars = [:]
 
         var body: some View {
             List {
@@ -39,9 +40,7 @@
                             value: ShellRoute.budget(
                                 root: .planning, spaceID: ledger.spaceID.rawValue, budgetID: plan.budget.id.rawValue)
                         ) {
-                            Text(
-                                verbatim: NativePlanningOwnerLabel.text(
-                                    plan.budget.definition.name, kind: .budget, hidden: hidden, locale: locale))
+                            budgetLabel(plan)
                         }
                         .accessibilityIdentifier(
                             (plan.budget.definition.mode == .cashAssignment
@@ -58,6 +57,7 @@
             .accessibilityIdentifier("shell.root.planning")
             .rootChrome(for: .planning)
             .task(id: ledger.spaceID) { await reloadDrafts() }
+            .budgetBars($bars, today: NativeFinancialDay.current())
             .onChange(of: ledger.financialRead?.basis) { _, _ in Task { await reloadDrafts() } }
             .sheet(item: $selectedDraft, onDismiss: refreshDrafts) { draft in
                 NativePlanningDraftRestore(draft: draft.value)
@@ -76,6 +76,18 @@
             }
         }
         private func refreshDrafts() { Task { await reloadDrafts() } }
+
+        /// The name of a budget, with its bar and status once the current period is calculated. A cash budget keeps
+        /// its name only: its remaining amount is the outstanding funded cash, not the limit less the spending.
+        @ViewBuilder private func budgetLabel(_ plan: BudgetPlan) -> some View {
+            let name = NativePlanningOwnerLabel.text(
+                plan.budget.definition.name, kind: .budget, hidden: hidden, locale: locale)
+            if let shares = bars[plan.budget.id] {
+                NativeBudgetRowLabel(name: name, shares: shares)
+            } else {
+                Text(verbatim: name)
+            }
+        }
 
         private func reloadDrafts() async {
             let model: NativePlanningDraftSession
@@ -113,6 +125,7 @@
                 }
                 .buttonStyle(.actionCapsule)
                 .disabled(ledger.financialRead == nil).accessibilityIdentifier("native.subscription.new")
+                if ledger.book?.planning.subscriptions.isEmpty == false { NativeSubscriptionCostsLink(root: .planning) }
                 ForEach(ledger.book?.planning.subscriptions ?? [], id: \.subscription.id) { owner in
                     NavigationLink(
                         value: ShellRoute.subscription(

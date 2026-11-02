@@ -91,44 +91,9 @@ extension BudgetEngine {
         context: FinancialCalculationContext, gaps: inout [String]
     ) throws -> ExactQuantity {
         var total = PlanningEngineArithmetic.zero(input.budget.definition.currency)
+        let spender = BudgetSpender(input: input, index: index, context: context)
         for entry in index.entries(in: period.definition.dates) {
-            let event = entry.event
-            guard entry.day != nil else {
-                gaps.append("budget missing date \(event.id.rawValue)")
-                continue
-            }
-            for part in entry.consumed {
-                let splits = event.content.classifications.filter { $0.component.id == part.id }
-                let relatedAccounts = Set(
-                    event.movements.filter { $0.component.id == part.id }
-                        .compactMap { index.accounts[$0.accountUnit.id] })
-                let eventTargets = index.links.targets(event: event, component: part)
-                let contexts = index.links.contexts(event: event)
-                if splits.isEmpty {
-                    let slice = BudgetSliceSelection(
-                        categories: [], accounts: relatedAccounts, tags: index.links.tags(eventTargets),
-                        contexts: contexts.full, sharedContexts: contexts.shared)
-                    if try selected(input.selection.rules, slice: slice, gaps: &gaps) {
-                        try add(
-                            part.amount, refund: part.purpose == .refund, context: context, total: &total, gaps: &gaps)
-                    } else if part.purpose == .refund, index.restrictsByCategory {
-                        gaps.append("budget unclassified refund \(part.id.rawValue)")
-                    }
-                } else {
-                    for split in splits where split.metadata.state.hasFinancialEffect {
-                        let target = ClassificationTarget.split(.init(spaceID: event.metadata.spaceID, id: split.id))
-                        let slice = BudgetSliceSelection(
-                            categories: index.categories(split.category),
-                            accounts: relatedAccounts, tags: index.links.tags(eventTargets.union([target])),
-                            contexts: contexts.full, sharedContexts: contexts.shared)
-                        if try selected(input.selection.rules, slice: slice, gaps: &gaps) {
-                            try add(
-                                split.amount, refund: part.purpose == .refund,
-                                context: context, total: &total, gaps: &gaps)
-                        }
-                    }
-                }
-            }
+            try spender.accumulate(entry, total: &total, gaps: &gaps)
         }
         return total
     }
@@ -182,6 +147,56 @@ extension BudgetEngine {
         let excludes = top.contains(where: { $0.selection.excluded })
         if excludes && top.contains(where: { !$0.selection.excluded }) { gaps.append("budget rule review") }
         return !excludes
+    }
+}
+
+/// The inputs that every entry of one evaluation reads. The period total and the per-day spending both sum
+/// through `accumulate`, so the days add up to the period total and a gap is the same gap.
+struct BudgetSpender {
+    let input: BudgetCalculationInput
+    let index: BudgetSpendingIndex
+    let context: FinancialCalculationContext
+
+    /// Adds the selected, converted consumption of one entry to `total`. An entry without a day on the selected
+    /// basis adds a gap instead.
+    func accumulate(_ entry: BudgetSpendingIndex.Entry, total: inout ExactQuantity, gaps: inout [String]) throws {
+        let event = entry.event
+        guard entry.day != nil else {
+            gaps.append("budget missing date \(event.id.rawValue)")
+            return
+        }
+        for part in entry.consumed {
+            let splits = event.content.classifications.filter { $0.component.id == part.id }
+            let relatedAccounts = Set(
+                event.movements.filter { $0.component.id == part.id }
+                    .compactMap { index.accounts[$0.accountUnit.id] })
+            let eventTargets = index.links.targets(event: event, component: part)
+            let contexts = index.links.contexts(event: event)
+            if splits.isEmpty {
+                let slice = BudgetSliceSelection(
+                    categories: [], accounts: relatedAccounts, tags: index.links.tags(eventTargets),
+                    contexts: contexts.full, sharedContexts: contexts.shared)
+                if try BudgetEngine.selected(input.selection.rules, slice: slice, gaps: &gaps) {
+                    try BudgetEngine.add(
+                        part.amount, refund: part.purpose == .refund, context: context, total: &total, gaps: &gaps)
+                } else if part.purpose == .refund, index.restrictsByCategory {
+                    gaps.append("budget unclassified refund \(part.id.rawValue)")
+                }
+            } else {
+                for split in splits where split.metadata.state.hasFinancialEffect {
+                    let target = ClassificationTarget.split(.init(spaceID: event.metadata.spaceID, id: split.id))
+                    let slice = BudgetSliceSelection(
+                        categories: index.categories(split.category),
+                        accounts: relatedAccounts, tags: index.links.tags(eventTargets.union([target])),
+                        contexts: contexts.full, sharedContexts: contexts.shared)
+                    if try BudgetEngine.selected(input.selection.rules, slice: slice, gaps: &gaps) {
+                        try BudgetEngine.add(
+                            split.amount, refund: part.purpose == .refund,
+                            context: context, total: &total, gaps: &gaps)
+                    }
+                }
+            }
+        }
     }
 }
 

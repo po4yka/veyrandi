@@ -29,6 +29,26 @@ enum OverviewRouteResolution {
         Set(snapshot.report.value?.rows.map(\.event.id) ?? [])
     }
 
+    /// One snapshot of the Net worth history as its detail page shows it: the Capital point of the day, the change
+    /// since the previous snapshot, and whether the day is today.
+    struct CapitalSnapshot: Hashable {
+        let point: NativeOverviewCapitalPoint
+        /// The history drops the change of the first snapshot and a change that crosses an incomplete snapshot.
+        let change: Money?
+        let isCurrent: Bool
+    }
+
+    /// The snapshot of `day` in the history that the Net worth page builds from the published result, or `nil` when
+    /// the day is no longer one of its snapshots. An incomplete snapshot resolves too: its page shows the figures
+    /// as unavailable.
+    static func capitalSnapshot(_ day: FinancialDate, in snapshot: NativeOverviewSnapshot) -> CapitalSnapshot? {
+        let history = NativeNetWorthHistory(points: snapshot.capital.monthly, today: snapshot.query.today)
+        guard let row = history.rows.first(where: { $0.date == day }),
+            let point = snapshot.capital.monthly.first(where: { $0.date == day })
+        else { return nil }
+        return CapitalSnapshot(point: point, change: row.change, isCurrent: row.isCurrent)
+    }
+
     /// The selector that names a category row of a scope.
     static func selector(
         for category: NativeOverviewCategory, scope: OverviewRoute.Scope

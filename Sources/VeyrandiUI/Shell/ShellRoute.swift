@@ -18,8 +18,12 @@ public enum ShellRoute: Hashable, Codable, Sendable {
 
     case accounts(root: RootDestination, spaceID: UUID)
     case budget(root: RootDestination, spaceID: UUID, budgetID: UUID)
+    /// The days of the Cumulative spending chart of one period of a budget, as a list.
+    case budgetDays(root: RootDestination, spaceID: UUID, budgetID: UUID, periodID: UUID)
     case goal(root: RootDestination, spaceID: UUID, goalID: UUID)
     case subscription(root: RootDestination, spaceID: UUID, ownerID: UUID)
+    /// The Subscription costs page: the planned charges of the next 12 months.
+    case subscriptionCosts(root: RootDestination, spaceID: UUID)
     case debt(root: RootDestination, spaceID: UUID, debtID: UUID)
     case investment(root: RootDestination, spaceID: UUID, positionID: UUID)
     case overview(spaceID: UUID, OverviewRoute)
@@ -35,8 +39,10 @@ public enum ShellRoute: Hashable, Codable, Sendable {
         case let .trashedRecord(root, _, _): root
         case let .accounts(root, _): root
         case let .budget(root, _, _): root
+        case let .budgetDays(root, _, _, _): root
         case let .goal(root, _, _): root
         case let .subscription(root, _, _): root
+        case let .subscriptionCosts(root, _): root
         case let .debt(root, _, _): root
         case let .investment(root, _, _): root
         }

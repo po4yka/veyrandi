@@ -9,6 +9,7 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @State private var editor: SubscriptionEditorRoute?
         @State private var lifecycle: SubscriptionLifecycleRoute?
         private var owner: SubscriptionPlan? {
@@ -21,6 +22,9 @@
                         owner.subscription.metadata.state == .archived
                             ? "Archived local tracking" : "Local subscription tracking")
                     NativeSubscriptionFacts(plan: owner, scope: "native.subscription", calculation: calculation(owner))
+                    if let day = NativeFinancialDay.from(referenceDate ?? Date()) {
+                        NativeSubscriptionPriceHistorySection(plan: owner, today: day)
+                    }
                     Section {
                         if owner.subscription.metadata.state.isActive {
                             action(.pause, owner: owner); action(.resume, owner: owner)

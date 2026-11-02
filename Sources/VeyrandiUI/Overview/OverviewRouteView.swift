@@ -33,6 +33,7 @@
             case let .categories(scope): calculated { categories($0, scope: scope) }
             case .upcoming: calculated { NativeOverviewUpcomingList(snapshot: $0) }
             case .capitalHistory: calculated { NativeOverviewCapitalHistory(snapshot: $0) }
+            case let .capitalSnapshot(day): calculated { snapshotDetail(day, in: $0) }
             case let .positions(liabilities):
                 calculated { NativeOverviewPositions(snapshot: $0, liabilities: liabilities) }
             case .unavailableValues: calculated { NativeOverviewUnavailableValues(snapshot: $0) }
@@ -52,6 +53,17 @@
         @ViewBuilder private func records(_ eventIDs: Set<EntityID<LedgerEvent>>?, title: String) -> some View {
             if let eventIDs {
                 NativeOverviewSourceRecords(eventIDs: eventIDs, title: title)
+            } else {
+                NativeOverviewRouteUnavailable()
+            }
+        }
+
+        /// The detail of one snapshot of the Net worth history, or the recovery page when the day is gone from it.
+        @ViewBuilder private func snapshotDetail(_ day: FinancialDate, in result: NativeOverviewSnapshot) -> some View {
+            if let found = OverviewRouteResolution.capitalSnapshot(day, in: result) {
+                NativeNetWorthSnapshotDetail(
+                    figures: NativeNetWorthSnapshotFigures(found.point, change: found.change),
+                    isCurrent: found.isCurrent)
             } else {
                 NativeOverviewRouteUnavailable()
             }

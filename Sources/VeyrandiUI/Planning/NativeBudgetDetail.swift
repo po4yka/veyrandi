@@ -7,6 +7,8 @@
 
     struct NativeBudgetDetail: View {
         let budgetID: EntityID<Budget>
+        /// The root of the stack that holds the page, which the pages it pushes inherit.
+        let root: RootDestination
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
@@ -19,6 +21,9 @@
                 List {
                     if let plan {
                         terms(plan)
+                        if plan.budget.definition.mode == .expenseLimit {
+                            NativeBudgetPaceSection(plan: plan, root: root)
+                        }
                         periodRows(plan)
                     } else {
                         Text.shell("Unavailable").foregroundStyle(Color.primary)
@@ -141,6 +146,7 @@
                     verbatim: start.formatted(.dateTime.locale(locale).year().month().day()) + " – "
                         + end.formatted(.dateTime.locale(locale).year().month().day())
                 ).foregroundStyle(Color.primary)
+                    .accessibilityIdentifier("native.budget.period")
             }
         }
 

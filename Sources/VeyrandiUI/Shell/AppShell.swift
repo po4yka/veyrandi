@@ -32,6 +32,7 @@
             }
             .environment(ledger)
             .shellEnvironment(state)
+            .modifier(NativeWindowWidthReader())
             .task { if ledger.book == nil { await ledger.load() } }
         }
 

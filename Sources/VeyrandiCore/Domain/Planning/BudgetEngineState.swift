@@ -41,10 +41,7 @@ struct BudgetCalculationState {
         advanceCarry(after: period, next: next)
         let closed = input.retained.closedBases[period.id]
         if closed == nil, period.definition.closedSnapshot != nil { found.append("budget closed basis missing") }
-        var periodGaps = found.reduce(into: [String]()) { list, gap in
-            let text = gap + " period \(period.id.rawValue)"
-            if !list.contains(text) { list.append(text) }
-        }
+        var periodGaps = BudgetEngine.tagged(found, period: period)
         if effective == nil { periodGaps.append("budget capacity \(period.id.rawValue)") }
         gaps.append(contentsOf: periodGaps.filter { !gaps.contains($0) })
         let ratio =
