@@ -16,9 +16,9 @@
   },
   "mcpBridge": {
     "repository": "https://github.com/ProfessioneIT/lsp-mcp-server",
-    "revision": "0c01802311e3b8bdd231c7948ad3d4cb04eaa1bb",
+    "revision": "2b9005387fbf5ebd101ec84cfc34a8196bf9d347",
     "package": "lsp-mcp-server",
-    "version": "1.1.26",
+    "version": "1.1.27",
     "license": "MIT",
     "integritySource": "package-lock.json"
   }
