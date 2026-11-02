@@ -14,11 +14,14 @@ python3 tools/mockup_browser.py install
 ./tools/openspec.sh --version
 ```
 
-Node 24.22.0 is pinned in `.mise.toml`. OpenSpec 1.14.0 is an exact npm development
+Node 26.13.0 is pinned in `.mise.toml`. OpenSpec 1.16.0 is an exact npm development
 dependency; `package-lock.json` pins its transitive packages and integrity values.
 The wrapper uses only that local CLI, disables telemetry and update checks for
 its process, and stops with installation instructions if the CLI is absent.
 These tools are not linked into the Swift application.
+`tools/check-specs.sh` validates strictly but lets OpenSpec's requirement-length
+advice through, because the existing contracts predate it. Keep new requirements
+under 500 characters; every error and other warning still fails.
 
 The standard `spec-driven` schema is configured in `openspec/config.yaml`.
 Project context and artifact rules route implementation and validation to the

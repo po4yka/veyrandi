@@ -8,7 +8,7 @@ matching is case-insensitive. This includes snapshot baselines and skill referen
 images. HTML, JSON, prompts, Markdown, scripts and other metadata remain Git text.
 Archives retain their exact bytes, including historical self-contained galleries.
 
-Install Git LFS 3.8.0 through the repository's `.mise.toml`. For an existing clone:
+Install Git LFS 3.8.1 through the repository's `.mise.toml`. For an existing clone:
 
 ```sh
 mise install
@@ -17,7 +17,7 @@ git lfs pull
 python3 tools/verify-artwork-lfs.py
 ```
 
-For a fresh clone, install Git LFS 3.8.0 first. Use
+For a fresh clone, install Git LFS 3.8.1 first. Use
 `GIT_LFS_SKIP_SMUDGE=1 git clone <repository-url>`, enter the clone, then run the
 setup commands above. This keeps filter and hook setup repository-local and
 makes the payload download explicit. A GitHub source ZIP is not a substitute

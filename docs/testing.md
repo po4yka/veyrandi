@@ -44,7 +44,7 @@ new tests, temporary assertions, or an artificial red/green cycle.
 
 ## Mockup renderer setup
 
-The layout tests use official Chrome headless-shell 155.0.8059.79 on macOS
+The layout tests use official Chrome headless-shell 156.0.8078.80 on macOS
 ARM64. Run `python3 tools/mockup_browser.py install` explicitly after tool setup.
 It downloads about 100 MB, verifies the fixed archive size and SHA-256, checks
 all sixteen installed files, and keeps the upstream notices in the local cache.
@@ -308,7 +308,7 @@ entitlement, so only the credential tests that do not call the Keychain run ther
 
 ## Screenshot profiles
 
-SnapshotTesting 1.19.6 is an exact, test-only dependency. Images use exact pixel
+SnapshotTesting 1.19.7 is an exact, test-only dependency. Images use exact pixel
 comparison. Each baseline profile binds all of these values:
 
 | Profile component | Prior local runtime | Prior current runtime | Local and hosted current runtime |
@@ -322,7 +322,7 @@ comparison. Each baseline profile binds all of these values:
 
 Each profile requires its exact toolchain. Existing profiles and image references
 remain separate from the Xcode 27.2 profile. The graph
-retains locked CustomDump 1.7.0 and XCTestDynamicOverlay 1.11.0. These test helper
+retains locked CustomDump 1.7.3 and XCTestDynamicOverlay 1.13.1. These test helper
 packages and InlineSnapshotTesting are not linked into the app or image test target.
 
 Use `SnapshotTests/Baselines/<profile>/` for each profile. An unsupported toolchain,

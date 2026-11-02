@@ -23,12 +23,12 @@ The bundle also includes the orb image cases in `ThinkingOrbSnapshotTests` and
 `ThinkingOrbSequenceSnapshotTests`. The recording verifier owns the complete
 shell, card, and orb inventory; counts must follow that actual case set.
 
-The test target uses Point-Free SnapshotTesting **1.19.6**, exact and test-only.
+The test target uses Point-Free SnapshotTesting **1.19.7**, exact and test-only.
 This was the latest stable release checked on 2026-10-03. Tests call UIKit and
 SwiftUI from the main actor. The package supports Swift Testing too; this suite
 uses XCTest for image attachments and its UIKit hosting path. See the
-[release](https://github.com/pointfreeco/swift-snapshot-testing/releases/tag/1.19.6)
-and [package manifest](https://github.com/pointfreeco/swift-snapshot-testing/blob/1.19.6/Package.swift).
+[release](https://github.com/pointfreeco/swift-snapshot-testing/releases/tag/1.19.7)
+and [package manifest](https://github.com/pointfreeco/swift-snapshot-testing/blob/1.19.7/Package.swift).
 
 ## Environment and profiles
 
@@ -69,8 +69,8 @@ SnapshotTesting reports a test failure while recording with `.all`, even when
 it writes the images. Keep the candidate files and result bundle from that run.
 A recording run does not establish passing regression tests. The source defines
 these modes in
-[SnapshotTestingConfiguration](https://github.com/pointfreeco/swift-snapshot-testing/blob/1.19.6/Sources/SnapshotTesting/SnapshotTestingConfiguration.swift)
-and [AssertSnapshot](https://github.com/pointfreeco/swift-snapshot-testing/blob/1.19.6/Sources/SnapshotTesting/AssertSnapshot.swift).
+[SnapshotTestingConfiguration](https://github.com/pointfreeco/swift-snapshot-testing/blob/1.19.7/Sources/SnapshotTesting/SnapshotTestingConfiguration.swift)
+and [AssertSnapshot](https://github.com/pointfreeco/swift-snapshot-testing/blob/1.19.7/Sources/SnapshotTesting/AssertSnapshot.swift).
 
 Inspect text, clipping, spacing, navigation, colors, safe areas, and the large
 text case. Review unexpected changes before accepting a candidate. Keep
@@ -88,7 +88,7 @@ The default image strategy uses the software layer renderer. It does not prove
 Metal shaders or all material and visual effects. The alternative
 `drawHierarchyInKeyWindow` path needs an application host. Use native app
 screenshots for system chrome and effect evidence. See the
-[UIViewController strategy](https://github.com/pointfreeco/swift-snapshot-testing/blob/1.19.6/Sources/SnapshotTesting/Snapshotting/UIViewController.swift).
+[UIViewController strategy](https://github.com/pointfreeco/swift-snapshot-testing/blob/1.19.7/Sources/SnapshotTesting/Snapshotting/UIViewController.swift).
 
 Native XCTest screenshot attachments preserve images for inspection; an
 attachment alone does not compare an image with a baseline. See

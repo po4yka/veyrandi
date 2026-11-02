@@ -4829,7 +4829,7 @@
 			repositoryURL = "https://github.com/pointfreeco/swift-snapshot-testing";
 			requirement = {
 				kind = exactVersion;
-				version = 1.19.6;
+				version = 1.19.7;
 			};
 		};
 		A893BE8E914A8153C5740ED3 /* XCRemoteSwiftPackageReference "swift-custom-dump" */ = {
@@ -4837,7 +4837,7 @@
 			repositoryURL = "https://github.com/pointfreeco/swift-custom-dump";
 			requirement = {
 				kind = exactVersion;
-				version = 1.7.0;
+				version = 1.7.3;
 			};
 		};
 		AF538F89395D206C75AD3D81 /* XCRemoteSwiftPackageReference "xctest-dynamic-overlay" */ = {
@@ -4845,7 +4845,7 @@
 			repositoryURL = "https://github.com/pointfreeco/xctest-dynamic-overlay";
 			requirement = {
 				kind = exactVersion;
-				version = 1.11.0;
+				version = 1.13.1;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

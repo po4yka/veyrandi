@@ -1,11 +1,11 @@
 {
   "commands_sha256": {
-    ".claude/commands/opsx/apply.md": "65906959e202dc05865aab7286366fb80e07abd40fbbf33ca6e24d2bdb2d716b",
+    ".claude/commands/opsx/apply.md": "a60375bd09fef82e4e927164c2716c9d5db7ac1c273209a6123bcfcc0c16f762",
     ".claude/commands/opsx/archive.md": "58fbb18942fae92e0b3f636691ab2175798e1b65859e5622101028d7fc509fa4",
-    ".claude/commands/opsx/explore.md": "b91db32062752eb75836a586879977531592c03678ae11a14c46ed2acdd09968",
-    ".claude/commands/opsx/propose.md": "a1736b6119acef8222e8ee5d6960cb9046aa47545cc78c6aa7af85e56dc6c275",
+    ".claude/commands/opsx/explore.md": "d859be9b6adf30e64371d9e5ee9106a93f8dd3aacf9d1cf4c9264736617de7e6",
+    ".claude/commands/opsx/propose.md": "0eab847abfcfebccc949ce30c15f2df944176e74a7a51003053fce4d9a66024d",
     ".claude/commands/opsx/sync.md": "541317de470da97beb252afba5feee82ea2c513d8a7838fbd16d8c3ad2057091",
-    ".claude/commands/opsx/update.md": "31d51f8707dd2145c231f6f4d27bf158ac0188a95e1e3311e28edb8f994d86a9"
+    ".claude/commands/opsx/update.md": "7ccdd408b27edf7c72ada727f5c14e969c26040e5d9bde17785645e31ac64073"
   },
   "metadata_sha256": {
     ".agents/skills/.openspec-target": "243b0dc9b847e66c440dca985e10fe0ce9e29c379b018ddd5747ba8948f84cc8"
@@ -238,104 +238,104 @@
     "openspec-apply-change": {
       "files_sha256": {
         "LICENSE": "c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64",
-        "SKILL.md": "eb22b91747ddd5d474d60f6fec0b53591da5897b330ea6598496119547126fcf"
+        "SKILL.md": "d6dd0ec6a03e08a92863411df6753cf9051a0eb5d72bce981cbc866167f305e9"
       },
       "license": "MIT",
       "source": {
         "generator": "@fission-ai/openspec",
-        "package_integrity": "sha512-V+zitRK918I6B3EIcYL3gVYoPoPgzknSxE1zL0zUQdbd4NsO5kbrxU5jVceuNNEznD94pbRPCvpCDIa6BeEaPA==",
+        "package_integrity": "sha512-WQVhZoIR5PoacH/H0qh84VKMcXFbKCIKuAI96arHS3KiKYhJStlRrjUKGxLqLYKLym0j+2hAAY5MZUrPE5qXIA==",
         "profile": "core",
         "repository": "https://github.com/Fission-AI/OpenSpec",
-        "revision": "94ca9c1eb15d1b49c06c988419b75c3d95f8b2b5",
+        "revision": "27c0515724decc633818c735ee596481eec78a8b",
         "type": "generated",
-        "version": "1.14.0"
+        "version": "1.16.0"
       },
-      "tree_sha256": "e2b8e201ad56f07b8f28da76ccbfaaf338e342801a53f5f753b7a2745eef70a0"
+      "tree_sha256": "e47be2c16e139608123080052e4fe7332b8e1d341352d5c80821a70b6a2fbc0b"
     },
     "openspec-archive-change": {
       "files_sha256": {
         "LICENSE": "c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64",
-        "SKILL.md": "a43d2e080979b07fad69d7d3c9b0ed141ed07631aced2708c058196c425aa1c8"
+        "SKILL.md": "3de71c34b2fc2337fe4415a321f89c2fc98f9a9b174d6c5f28daa61f43ae17c1"
       },
       "license": "MIT",
       "source": {
         "generator": "@fission-ai/openspec",
-        "package_integrity": "sha512-V+zitRK918I6B3EIcYL3gVYoPoPgzknSxE1zL0zUQdbd4NsO5kbrxU5jVceuNNEznD94pbRPCvpCDIa6BeEaPA==",
+        "package_integrity": "sha512-WQVhZoIR5PoacH/H0qh84VKMcXFbKCIKuAI96arHS3KiKYhJStlRrjUKGxLqLYKLym0j+2hAAY5MZUrPE5qXIA==",
         "profile": "core",
         "repository": "https://github.com/Fission-AI/OpenSpec",
-        "revision": "94ca9c1eb15d1b49c06c988419b75c3d95f8b2b5",
+        "revision": "27c0515724decc633818c735ee596481eec78a8b",
         "type": "generated",
-        "version": "1.14.0"
+        "version": "1.16.0"
       },
-      "tree_sha256": "0c76d4ec428bda01d84f1a1ab54c6542e5fa71d088c54181adea8e6524bcee1d"
+      "tree_sha256": "0055578b75888830f2c1304a1b023c37015bfdf2cadfafed83f07c8f4af6934c"
     },
     "openspec-explore": {
       "files_sha256": {
         "LICENSE": "c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64",
-        "SKILL.md": "2e109ed6b48b025c3a40cc1a9ea3740bfd85f76f6aa7d48c30b83d2a5044e0fa"
+        "SKILL.md": "76622f7dad2447fb214143d7815cf544b8a6bfa01b911238c6fe855a52c52913"
       },
       "license": "MIT",
       "source": {
         "generator": "@fission-ai/openspec",
-        "package_integrity": "sha512-V+zitRK918I6B3EIcYL3gVYoPoPgzknSxE1zL0zUQdbd4NsO5kbrxU5jVceuNNEznD94pbRPCvpCDIa6BeEaPA==",
+        "package_integrity": "sha512-WQVhZoIR5PoacH/H0qh84VKMcXFbKCIKuAI96arHS3KiKYhJStlRrjUKGxLqLYKLym0j+2hAAY5MZUrPE5qXIA==",
         "profile": "core",
         "repository": "https://github.com/Fission-AI/OpenSpec",
-        "revision": "94ca9c1eb15d1b49c06c988419b75c3d95f8b2b5",
+        "revision": "27c0515724decc633818c735ee596481eec78a8b",
         "type": "generated",
-        "version": "1.14.0"
+        "version": "1.16.0"
       },
-      "tree_sha256": "b51b03a04e55857cddbc0b7b93660a405697dff6dd94cd20686a5028743fa1cf"
+      "tree_sha256": "c39bb8225efcfd3005e4abd7be895b863f01f2dd1706bc49b89e71c8f1e30ffc"
     },
     "openspec-propose": {
       "files_sha256": {
         "LICENSE": "c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64",
-        "SKILL.md": "5896cd87ca9d611e775b40f43a28bc1b36f0592e2f78932a877e845b746aaf10"
+        "SKILL.md": "429db2b1f795a17c25c2c0564ca2a9747357555e79d50ce0f70a9bf192efcbb8"
       },
       "license": "MIT",
       "source": {
         "generator": "@fission-ai/openspec",
-        "package_integrity": "sha512-V+zitRK918I6B3EIcYL3gVYoPoPgzknSxE1zL0zUQdbd4NsO5kbrxU5jVceuNNEznD94pbRPCvpCDIa6BeEaPA==",
+        "package_integrity": "sha512-WQVhZoIR5PoacH/H0qh84VKMcXFbKCIKuAI96arHS3KiKYhJStlRrjUKGxLqLYKLym0j+2hAAY5MZUrPE5qXIA==",
         "profile": "core",
         "repository": "https://github.com/Fission-AI/OpenSpec",
-        "revision": "94ca9c1eb15d1b49c06c988419b75c3d95f8b2b5",
+        "revision": "27c0515724decc633818c735ee596481eec78a8b",
         "type": "generated",
-        "version": "1.14.0"
+        "version": "1.16.0"
       },
-      "tree_sha256": "dbe2c63599b593f82a91e494a215d2a7dfe4dbe97b6425d5a94a9f69377b68bc"
+      "tree_sha256": "1823bf843de81a832e3cea66594b63ba00ebb549a6266e98870931abbc2eb086"
     },
     "openspec-sync-specs": {
       "files_sha256": {
         "LICENSE": "c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64",
-        "SKILL.md": "c23b11f55e0f4f8513df5439bf13040c0f2c900e87aa5db8db8b9d640ca4c803"
+        "SKILL.md": "ca60ae69f9fbe794e8e2c514b1c72485bb3ada42e14dfa1836369aa66ec3d97a"
       },
       "license": "MIT",
       "source": {
         "generator": "@fission-ai/openspec",
-        "package_integrity": "sha512-V+zitRK918I6B3EIcYL3gVYoPoPgzknSxE1zL0zUQdbd4NsO5kbrxU5jVceuNNEznD94pbRPCvpCDIa6BeEaPA==",
+        "package_integrity": "sha512-WQVhZoIR5PoacH/H0qh84VKMcXFbKCIKuAI96arHS3KiKYhJStlRrjUKGxLqLYKLym0j+2hAAY5MZUrPE5qXIA==",
         "profile": "core",
         "repository": "https://github.com/Fission-AI/OpenSpec",
-        "revision": "94ca9c1eb15d1b49c06c988419b75c3d95f8b2b5",
+        "revision": "27c0515724decc633818c735ee596481eec78a8b",
         "type": "generated",
-        "version": "1.14.0"
+        "version": "1.16.0"
       },
-      "tree_sha256": "1ac2caf89e7e7287254f40ba6fbed818fa2131c511ae699c40343224d148dd07"
+      "tree_sha256": "0d218e394a17698c6874d97c77873ae8792175e79bdefb279d38bb6f761553a9"
     },
     "openspec-update-change": {
       "files_sha256": {
         "LICENSE": "c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64",
-        "SKILL.md": "6413fe10ad0a067a99f7a84a1d2ec347546cafad20dc88c4dcbb4a14eac96122"
+        "SKILL.md": "f5d3009d08fe63aa4a2592b2df144de54016e9b89999339ff5737e4afbc10f1d"
       },
       "license": "MIT",
       "source": {
         "generator": "@fission-ai/openspec",
-        "package_integrity": "sha512-V+zitRK918I6B3EIcYL3gVYoPoPgzknSxE1zL0zUQdbd4NsO5kbrxU5jVceuNNEznD94pbRPCvpCDIa6BeEaPA==",
+        "package_integrity": "sha512-WQVhZoIR5PoacH/H0qh84VKMcXFbKCIKuAI96arHS3KiKYhJStlRrjUKGxLqLYKLym0j+2hAAY5MZUrPE5qXIA==",
         "profile": "core",
         "repository": "https://github.com/Fission-AI/OpenSpec",
-        "revision": "94ca9c1eb15d1b49c06c988419b75c3d95f8b2b5",
+        "revision": "27c0515724decc633818c735ee596481eec78a8b",
         "type": "generated",
-        "version": "1.14.0"
+        "version": "1.16.0"
       },
-      "tree_sha256": "a0fef673068407e5a796ccf8ac91d8bb9c95550c7d0300311a18df5e2282b2af"
+      "tree_sha256": "5a66cfdf8fbff1ffed87c2803e1d28209d4f01bb4711b04aabe8e9a6eb9f45c9"
     },
     "swift-concurrency": {
       "files_sha256": {

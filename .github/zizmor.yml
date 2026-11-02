@@ -1,0 +1,4 @@
+# actionlint 1.7.12 rejects the "$/" self-repository syntax that this audit asks for, so keep "./" paths.
+rules:
+  self-repository:
+    disable: true

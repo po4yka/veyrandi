@@ -91,7 +91,7 @@ class SkillIntegrityTests(unittest.TestCase):
 
     def test_generator_package_mismatch_fails(self):
         path = self.root / "package.json"
-        path.write_text(path.read_text().replace('"1.14.0"', '"0.0.0"'))
+        path.write_text(path.read_text().replace('"1.16.0"', '"0.0.0"'))
         result = self.run_cli()
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Generator dependency differs from provenance", result.stderr)

@@ -34,7 +34,7 @@ Financial UI, persistence, durable commands and sync remain Planned.
 ## Start
 
 Use macOS with Xcode 27.2 (27B52), its bundled Swift compiler, and the reference iOS 27.0 Simulator.
-OpenSpec needs the Node 24.22.0 runtime pinned in `.mise.toml`.
+OpenSpec needs the Node 26.13.0 runtime pinned in `.mise.toml`.
 The initial app setup was checked with Xcode 27.0 and Swift 6.4. Select a compatible
 Xcode with `DEVELOPER_DIR` for the current task or `xcode-select` before using the tools. Install the versions of XcodeGen
 and SwiftLint in `.mise.toml` (`mise install` if you use mise).
@@ -88,7 +88,7 @@ contracts. Implement the smallest complete slice, select coverage and validation
 through [docs/testing.md](docs/testing.md), and reuse results while their inputs
 remain unchanged. Archive only completed work. Normal CI retains its full gate.
 
-OpenSpec 1.14.0 is a locked development dependency. Use the local wrapper:
+OpenSpec 1.16.0 is a locked development dependency. Use the local wrapper:
 
 ```sh
 ./tools/openspec.sh list --specs
@@ -128,7 +128,7 @@ Codex reads the same hooks, agents, command rules, and Xcode MCP bridge from
 | Unit | Bundled Swift Testing | App identity, all Core model families, exact values and local invariant checks |
 | UI | XCTest + XCUIAutomation | Installed app shell on a phone: five roots, toolbar, menus, sheets, Search, Ask AI page, Hide amounts, Russian strings, system accessibility audit (semantic types) |
 | E2E | XCTest + XCUIAutomation | Launch, background, resume, terminate, relaunch of the shell with its in-memory state |
-| Screenshot | Point-Free SnapshotTesting 1.19.6, test-only | Seven hosted shell renders (phone, tablet, and the privacy cover visual) and thirteen Difference card renders |
+| Screenshot | Point-Free SnapshotTesting 1.19.7, test-only | Seven hosted shell renders (phone, tablet, and the privacy cover visual) and thirteen Difference card renders |
 
 `./tools/test-ios.sh` runs all layers. Its optional argument selects `unit`, `ui`,
 `ipad`, `e2e`, or `snapshot` for focused validation of bounded changes. The `ipad`

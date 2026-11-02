@@ -8,7 +8,7 @@ from test_root_mockup_signature import CHROME
 class PinnedRendererTests(unittest.TestCase):
     def test_layout_renderer_is_the_repository_pinned_shell(self):
         root = pathlib.Path(__file__).resolve().parents[2]
-        self.assertEqual(CHROME, root / '.local-output/mockup-browser/155.0.8059.79'
+        self.assertEqual(CHROME, root / '.local-output/mockup-browser/156.0.8078.80'
                          / 'chrome-headless-shell-mac-arm64/chrome-headless-shell')
 
 

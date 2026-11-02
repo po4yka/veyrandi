@@ -318,7 +318,7 @@ privacy, selective validation, and pre-release data remain in force.
 
 ## OpenSpec integrations
 
-The core profile of OpenSpec 1.14.0 adds six generated shared skills:
+The core profile of OpenSpec 1.16.0 adds six generated shared skills:
 `openspec-propose`, `openspec-explore`, `openspec-apply-change`,
 `openspec-update-change`, `openspec-sync-specs`, and `openspec-archive-change`.
 The same generation creates six Claude commands under `.claude/commands/opsx/`.
@@ -327,12 +327,12 @@ Codex uses the skills directly. All tools read the same repository specs.
 Generation used the locked project CLI with `init --tools claude,codex
 --profile core` in a temporary project. The canonical copies retain their
 MIT license and generator version. `skills-lock.json` records the npm package
-integrity and the upstream v1.14.0 commit
-`94ca9c1eb15d1b49c06c988419b75c3d95f8b2b5`.
+integrity and the upstream v1.16.0 commit
+`27c0515724decc633818c735ee596481eec78a8b`.
 The `.openspec-target` discovery marker is tracked and hashed separately.
 The six `/opsx` command files are hashed in `commands_sha256`; the verifier
 fails when a command changes, appears, or disappears.
-[Generator source](https://github.com/Fission-AI/OpenSpec/tree/94ca9c1eb15d1b49c06c988419b75c3d95f8b2b5).
+[Generator source](https://github.com/Fission-AI/OpenSpec/tree/27c0515724decc633818c735ee596481eec78a8b).
 
 Use `./tools/openspec.sh` for every CLI example in these generated files.
 Keep test value and validation in `docs/testing.md`, authority in `AGENTS.md`,

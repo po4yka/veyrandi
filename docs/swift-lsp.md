@@ -6,7 +6,7 @@ The tools provide semantic navigation and diagnostics for the iOS workspace.
 
 ## Setup
 
-Use the Xcode and Node versions in `README.md` and `.mise.toml`. Use Python 3.11.14
+Use the Xcode and Node versions in `README.md` and `.mise.toml`. Use Python 3.15.2
 or newer; archive extraction needs the standard library's data filter.
 From the repository root:
 

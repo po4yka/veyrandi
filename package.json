@@ -5,14 +5,14 @@
   "description": "Development workflow tools for Veyrandi",
   "license": "PolyForm-Noncommercial-1.0.0",
   "engines": {
-    "node": ">=24.22.0 <25"
+    "node": ">=26.13.0 <27"
   },
   "scripts": {
     "openspec": "./tools/openspec.sh",
     "spec:check": "./tools/check-specs.sh"
   },
   "devDependencies": {
-    "@fission-ai/openspec": "1.14.0",
+    "@fission-ai/openspec": "1.16.0",
     "@modelcontextprotocol/sdk": "1.32.2",
     "lsp-mcp-server": "1.1.27"
   }
