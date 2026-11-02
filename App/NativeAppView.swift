@@ -22,6 +22,7 @@ struct NativeAppView: View {
     @State private var interface: NativeInterfaceSession?
     @State private var currencySettings: NativeCurrencySession?
     @State private var analysis: NativeAnalysisSession?
+    @State private var capture = NativeCaptureComposition.services()
     @State private var notifications: NativeNotificationSession?
     @State private var notificationNamespace: UUID?
     @State private var exampleNotifications: [NativeNotificationSession] = []
@@ -98,6 +99,7 @@ struct NativeAppView: View {
         .nativeInterface(interface)
         .nativeCurrency(currencySettings)
         .nativeAnalysis(analysis)
+        .nativeCapture(capture)
         .nativeNotifications(notifications)
         .nativeLocalBooks(localBooks)
         .nativeDataExport(dataExport)
