@@ -54,6 +54,11 @@ struct SurfacePage {
     /// The financial day of the entry. Day counts use it, not the snapshot day.
     let day: FinancialDate
     let text: SystemSurfaceText
+    var typeSize: DynamicTypeSize = .large
+
+    /// DESIGN.md section 16: at larger text a small widget keeps its figure and caption and drops its bar,
+    /// secondary figures, and status.
+    var dropsDetail: Bool { family == .systemSmall && typeSize >= .xxLarge }
 
     var isAccessory: Bool { [.accessoryInline, .accessoryCircular, .accessoryRectangular].contains(family) }
     var isCompact: Bool { family == .systemSmall || isAccessory }
@@ -100,6 +105,7 @@ struct SurfaceWidgetView<Ready: View>: View {
     @ViewBuilder let ready: (SurfacePage) -> Ready
     @Environment(\.widgetFamily) private var family
     @Environment(\.showsWidgetContainerBackground) private var showsBackground
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var isAccessory: Bool { [.accessoryInline, .accessoryCircular, .accessoryRectangular].contains(family) }
 
@@ -141,7 +147,7 @@ struct SurfaceWidgetView<Ready: View>: View {
         return SurfacePage(
             snapshot: snapshot, content: content,
             disclosure: SystemSurfaceDisplay.disclosure(snapshot, audience: audience), audience: audience,
-            family: family, day: day ?? snapshot.day, text: text)
+            family: family, day: day ?? snapshot.day, text: text, typeSize: typeSize)
     }
 }
 

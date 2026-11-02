@@ -100,13 +100,14 @@ struct BudgetSystemView: View {
             case .systemMedium:
                 HStack(alignment: .top, spacing: 12) {
                     summary.frame(maxWidth: .infinity, alignment: .leading)
-                    chart.frame(width: 132, height: 118)
+                    if showsChart { BudgetPaceChart(budget: facts.budget).frame(width: 132, height: 118) }
                 }
             case .systemLarge:
                 VStack(alignment: .leading, spacing: 10) {
                     summary
-                    chart.frame(height: 96)
+                    if showsChart { BudgetPaceChart(budget: facts.budget).frame(height: 96) }
                     figures
+                    Spacer(minLength: 0)
                 }
             default:
                 summary
@@ -121,15 +122,17 @@ struct BudgetSystemView: View {
         VStack(alignment: .leading, spacing: 4) {
             SurfaceHeader(
                 block: .budget, text: text, trailing: page.family == .systemSmall ? page.spaceInitial : page.space)
-            Spacer(minLength: 0)
+            // The large layout lists its parts from the top; the smaller ones keep the figure near the bottom.
+            if page.family != .systemLarge { Spacer(minLength: 0) }
             SurfaceHero(page: page, amount: facts.budget.remaining)
             SurfaceCaption(
                 text: text, facts: [facts.month, text("Remaining"), facts.daysLeft], updated: page.updated,
                 isCompact: page.family == .systemSmall)
-            if page.family == .systemSmall {
+            // Without a chart (hidden mode, or no spending yet) the medium and large layouts keep the bar track.
+            if page.family == .systemSmall || !showsChart, !page.dropsDetail {
                 SurfaceBar(fraction: facts.fraction, isOver: facts.isOver).padding(.top, 2)
             }
-            if let status = facts.overStatus {
+            if let status = facts.overStatus, !page.dropsDetail {
                 SurfaceStatus(
                     symbol: "exclamationmark.circle", text: status, color: SystemSurfaceColor.negative,
                     isSensitive: page.isSensitive)
@@ -148,13 +151,8 @@ struct BudgetSystemView: View {
         }
     }
 
-    @ViewBuilder private var chart: some View {
-        if page.isHidden || facts.budget.cumulative.isEmpty {
-            RoundedRectangle(cornerRadius: 8).fill(.quaternary.opacity(0.4))
-        } else {
-            BudgetPaceChart(budget: facts.budget)
-        }
-    }
+    /// Hidden mode draws no pace chart: an empty chart area would read as a value.
+    private var showsChart: Bool { !page.isHidden && !facts.budget.cumulative.isEmpty }
 }
 
 /// The cumulative spending of the period: a line with a light fill and an end dot. The domain reaches the

@@ -33,9 +33,23 @@ Independent privacy, money, and correctness reviews ran on the patch with advers
 - The Live Activity mask uses the trip currency.
 - Refunds larger than spending give their own sentence in the snippet and the intent.
 
+## Rendered widget previews (2026-11-03)
+
+`Widgets/SurfacePreviews.swift` renders the synthetic 24 September 2026 fixture through the Xcode preview renderer (`RenderPreview`, iPhone 18 Pro, iOS 27.0). Observed: Cash flow small, medium, and large; Budget small, medium hidden, and large; Accounts medium; Upcoming large; Net worth medium; Trip medium; the locked state; Cash flow large in Russian; Budget small in dark appearance at the XXX Large text size. The images are in the ignored `.local-output/widgets/previews/`.
+
+Defects found and fixed in the renders:
+
+- Cash flow medium cut its legend to "Weekly expens…": the income key now takes its own line.
+- Hidden Budget medium drew an empty chart block: hidden mode now draws no chart area and keeps the bar track.
+- Budget large left a large gap above the figure: the large layout now lists its parts from the top.
+- The Trip figure drew "9 days to start" at one size: the digits are now the hero and the words are at 0.58 size in the caption color.
+- At larger text, small Budget dropped caption parts and kept its bar and status: the caption now puts each part on its own line, and small widgets drop the bar, secondary figures, and status (DESIGN.md section 16).
+
+Not observable this way: the widget preview draws accessory families fully transparent, and a widget extension can host only widget previews, so the Lock Screen accessories, StandBy, the Live Activity, and the Add entry control stay for task 4.3.
+
 ## Gaps
 
-- Widget, accessory, StandBy, Live Activity, control, and Siri rendering were not observed: the Xcode preview renderer needs the owner's approval, and Lock Screen, StandBy, and Dynamic Island surfaces need manual Simulator or device steps. `Widgets/SurfacePreviews.swift` holds synthetic previews for that check.
+- Lock Screen accessory, StandBy, Live Activity, control, and Siri rendering are not observed (task 4.3).
 - Notification delivery and App Intents in Shortcuts or Siri were not run.
 - Hidden mode starts a new publication at once, but the write is asynchronous, so a widget can show the previous snapshot for a short time.
 - Small and accessory figures round the stored minor-unit value to whole units in the view. The accessible value stays exact.

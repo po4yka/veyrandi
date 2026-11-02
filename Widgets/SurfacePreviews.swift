@@ -85,7 +85,7 @@
             SystemSurfaceBudget(
                 budgetID: UUID(), name: "Monthly", period: month, daysLeft: 6, limit: value("400.00"),
                 spent: value("507.72"), remaining: value("-107.72"), isOver: hidden ? nil : true,
-                cumulative: hidden ? [] : [20, 60, 140, 210, 300, 380, 420, 470, 507.72])
+                cumulative: hidden ? [] : (1...24).map { 507.72 * Double($0) / 24 })
         }
 
         func accounts() -> SystemSurfaceAccounts {
@@ -110,26 +110,27 @@
         }
     }
 
-    #Preview("Cash flow S", as: .systemSmall) { CashFlowWidget() } timeline: { SurfacePreviewFixture.entry() }
-    #Preview("Cash flow M", as: .systemMedium) { CashFlowWidget() } timeline: { SurfacePreviewFixture.entry() }
-    #Preview("Cash flow L", as: .systemLarge) { CashFlowWidget() } timeline: { SurfacePreviewFixture.entry() }
-    #Preview("Budget S", as: .systemSmall) { BudgetWidget() } timeline: { SurfacePreviewFixture.entry() }
-    #Preview("Budget M hidden", as: .systemMedium) { BudgetWidget() } timeline: {
-        SurfacePreviewFixture.entry(hidden: true)
+    extension SurfacePreviewFixture {
+        static var shown: SurfaceEntry { entry() }
+        static var hiddenEntry: SurfaceEntry { entry(hidden: true) }
+        static var named: SurfaceEntry { entry(output: .namesAndAmounts) }
+        static var lockedEntry: SurfaceEntry { entry(locked: true) }
     }
-    #Preview("Budget L", as: .systemLarge) { BudgetWidget() } timeline: { SurfacePreviewFixture.entry() }
-    #Preview("Budget inline generic", as: .accessoryInline) { BudgetWidget() } timeline: {
-        SurfacePreviewFixture.entry()
-    }
-    #Preview("Budget rectangular shown", as: .accessoryRectangular) { BudgetWidget() } timeline: {
-        SurfacePreviewFixture.entry(output: .namesAndAmounts)
-    }
-    #Preview("Accounts M", as: .systemMedium) { AccountsWidget() } timeline: { SurfacePreviewFixture.entry() }
-    #Preview("Upcoming L", as: .systemLarge) { UpcomingWidget() } timeline: { SurfacePreviewFixture.entry() }
-    #Preview("Upcoming rectangular generic", as: .accessoryRectangular) { UpcomingWidget() } timeline: {
-        SurfacePreviewFixture.entry()
-    }
-    #Preview("Net worth M", as: .systemMedium) { NetWorthWidget() } timeline: { SurfacePreviewFixture.entry() }
-    #Preview("Trip M", as: .systemMedium) { TripWidget() } timeline: { SurfacePreviewFixture.entry() }
-    #Preview("Locked S", as: .systemSmall) { BudgetWidget() } timeline: { SurfacePreviewFixture.entry(locked: true) }
+
+    private typealias Fixture = SurfacePreviewFixture
+
+    #Preview("Cash flow S", as: .systemSmall) { CashFlowWidget() } timeline: { Fixture.shown }
+    #Preview("Cash flow M", as: .systemMedium) { CashFlowWidget() } timeline: { Fixture.shown }
+    #Preview("Cash flow L", as: .systemLarge) { CashFlowWidget() } timeline: { Fixture.shown }
+    #Preview("Budget S", as: .systemSmall) { BudgetWidget() } timeline: { Fixture.shown }
+    #Preview("Budget M hidden", as: .systemMedium) { BudgetWidget() } timeline: { Fixture.hiddenEntry }
+    #Preview("Budget L", as: .systemLarge) { BudgetWidget() } timeline: { Fixture.shown }
+    #Preview("Budget inline generic", as: .accessoryInline) { BudgetWidget() } timeline: { Fixture.shown }
+    #Preview("Budget rectangle named", as: .accessoryRectangular) { BudgetWidget() } timeline: { Fixture.named }
+    #Preview("Accounts M", as: .systemMedium) { AccountsWidget() } timeline: { Fixture.shown }
+    #Preview("Upcoming L", as: .systemLarge) { UpcomingWidget() } timeline: { Fixture.shown }
+    #Preview("Upcoming rectangle", as: .accessoryRectangular) { UpcomingWidget() } timeline: { Fixture.shown }
+    #Preview("Net worth M", as: .systemMedium) { NetWorthWidget() } timeline: { Fixture.shown }
+    #Preview("Trip M", as: .systemMedium) { TripWidget() } timeline: { Fixture.shown }
+    #Preview("Locked S", as: .systemSmall) { BudgetWidget() } timeline: { Fixture.lockedEntry }
 #endif

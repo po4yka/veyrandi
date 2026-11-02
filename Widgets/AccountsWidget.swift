@@ -74,12 +74,16 @@ struct AccountsLines {
                 SurfaceHero(page: page, amount: accounts.total)
             }
             SurfaceCaption(text: text, facts: facts, updated: page.updated, isCompact: page.family == .systemSmall)
-            if accounts.missingRates > 0, !page.isHidden {
+            if accounts.missingRates > 0, !page.isHidden, !page.dropsDetail {
                 SurfaceStatus(
                     symbol: "exclamationmark.circle", text: text("\(accounts.missingRates) rates missing"),
                     color: .secondary)
             }
-            if page.family == .systemSmall { pairs } else { list }
+            if page.family != .systemSmall {
+                list
+            } else if !page.dropsDetail {
+                pairs
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .accessibilityElement(children: .ignore)

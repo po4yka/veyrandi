@@ -91,10 +91,30 @@ struct TripView: View {
         .accessibilityLabel(Text(verbatim: page.spoken(label(trip))))
     }
 
+    /// The day count as the hero figure (DESIGN.md section 16): the digits in Geist Bold, the words at 0.58 of the
+    /// digit size in the caption color. Styling the digit runs of the localized phrase keeps the Russian order.
     private func hero(_ trip: SystemSurfaceTrip) -> some View {
-        Text(verbatim: days(trip))
-            .font(SystemSurfaceFigure.font(face: "Geist-Bold", size: page.family == .systemSmall ? 24 : 28))
-            .lineLimit(2)
+        let size: CGFloat = page.family == .systemSmall ? 34 : 36
+        var phrase = AttributedString()
+        var run = ""
+        var runIsDigit = false
+        func flush() {
+            guard !run.isEmpty else { return }
+            var piece = AttributedString(run)
+            piece.font = SystemSurfaceFigure.font(
+                face: runIsDigit ? "Geist-Bold" : "Geist-Medium", size: runIsDigit ? size : size * 0.58)
+            if !runIsDigit { piece.foregroundColor = .secondary }
+            phrase += piece
+            run = ""
+        }
+        for character in days(trip) {
+            if character.isNumber != runIsDigit { flush() }
+            runIsDigit = character.isNumber
+            run.append(character)
+        }
+        flush()
+        return Text(phrase)
+            .lineLimit(1)
             .minimumScaleFactor(0.7)
             .widgetAccentable()
     }

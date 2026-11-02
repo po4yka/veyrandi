@@ -87,13 +87,15 @@ struct CashFlowLines {
             SurfaceCaption(
                 text: text, facts: [month, text("Difference")], updated: page.updated,
                 isCompact: page.family == .systemSmall)
-            HStack(spacing: 12) {
-                SurfaceFigurePair(
-                    label: text("Income"), value: page.amount(flow.income) ?? text("Not available"),
-                    isSensitive: page.isSensitive)
-                SurfaceFigurePair(
-                    label: text("Expense"), value: page.amount(flow.expense) ?? text("Not available"),
-                    isSensitive: page.isSensitive)
+            if !page.dropsDetail {
+                HStack(spacing: 12) {
+                    SurfaceFigurePair(
+                        label: text("Income"), value: page.amount(flow.income) ?? text("Not available"),
+                        isSensitive: page.isSensitive)
+                    SurfaceFigurePair(
+                        label: text("Expense"), value: page.amount(flow.expense) ?? text("Not available"),
+                        isSensitive: page.isSensitive)
+                }
             }
         }
     }
@@ -101,16 +103,18 @@ struct CashFlowLines {
     func weeks(labels: Bool) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             if !labels {
-                HStack(spacing: 4) {
-                    Text(verbatim: text("Weekly expense totals"))
+                // The legend does not fit one line of the 140 pt column, so the income key takes its own line.
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: text("Weekly expense totals")).lineLimit(1).minimumScaleFactor(0.85)
                     if !page.isHidden {
-                        Circle().fill(SystemSurfaceColor.positive).frame(width: 5, height: 5)
-                        Text(verbatim: text("income"))
+                        HStack(spacing: 4) {
+                            Circle().fill(SystemSurfaceColor.positive).frame(width: 5, height: 5)
+                            Text(verbatim: text("income")).lineLimit(1)
+                        }
                     }
                 }
                 .font(.caption2)
                 .foregroundStyle(.secondary)
-                .lineLimit(1)
             }
             SurfaceWeekColumns(weeks: flow.weeks, text: text, showsLabels: labels)
         }

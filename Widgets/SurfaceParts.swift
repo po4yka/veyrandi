@@ -55,6 +55,10 @@ struct SurfaceCaption: View {
                         line(Array(all.prefix(split)))
                         line(Array(all.dropFirst(split)))
                     }
+                    // At larger text each part takes its own line before any part is left out.
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(Array(all.enumerated()), id: \.offset) { line([$0.element]) }
+                    }
                 }
                 line(Array(all.prefix(1)))
             }
