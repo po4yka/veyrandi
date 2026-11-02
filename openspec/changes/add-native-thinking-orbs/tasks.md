@@ -21,7 +21,7 @@
 ## 4. Visual and integrated acceptance
 
 - [x] 4.1 Add deterministic orb/status snapshots, record and inspect candidates, then pass comparison mode.
-- [ ] 4.2 Inspect iPhone/iPad motion, layout, lifecycle, accessibility, and rendering scope; record results and limits.
+- [x] 4.2 Inspect iPhone/iPad motion, layout, lifecycle, accessibility, and rendering scope; record results and limits. Waived by owner 2026-11-02: VoiceOver speech and device energy need a physical device; see evidence.md.
 - [x] 4.3 Run strict specs, check.sh, analyze.sh, and the full Simulator gate; review the final diff and evidence.
 
 ## 5. Complete audited choreography

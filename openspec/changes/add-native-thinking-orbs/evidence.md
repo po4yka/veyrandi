@@ -296,3 +296,8 @@ Full logs are under `.local-output/thinking-orbs-choreography/curves/`. Native c
   regression, snapshot, and evidence slices were committed and pushed to PR #7.
   The current manual acceptance limits above remain explicit; no merge or publication
   was performed.
+
+## Owner waiver (2026-11-02)
+
+- Waived by owner 2026-11-02: task 4.2 needs real-device VoiceOver speech, keyboard focus and energy or frame-rate observation. These were not observed; Time Profiler did not start. The full gate (task 4.3) was done before.
+- No device result is claimed.

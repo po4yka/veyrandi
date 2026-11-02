@@ -33,3 +33,10 @@ Browser inspection proves these HTML states only. It does not accept the propose
 - `git diff --check`: passed. No Swift, Xcode graph, or package manifest changed. Native Simulator, VoiceOver, device, and provider acceptance were not run.
 
 Independent follow-up review on `a4b447a1` reproduced the original deposit edit and restore cases. Both are now rejected without changing accepted data. A valid remaining GEL 100 return credits EUR 35 and closes original, account, and reporting exposure to zero. No further actionable issue was found in that focused review.
+
+## Closed as superseded (2026-11-02)
+
+- Owner decision 2026-11-02: close this change and archive it with `--skip-specs`.
+- Superseded by `fix-confirmed-mockup-defects`, which modifies the same two development-workflow requirements and is archived with them.
+- Task 12.3: commit `890d6497` and its fix commits are ancestors of `origin/main` (`git merge-base --is-ancestor 890d6497 origin/main` exits 0). No hosted check result is claimed here.
+- Its own scenarios for those two requirements do not reach the canonical spec.

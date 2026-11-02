@@ -7,9 +7,9 @@
 
 ## 2. Native implementation (later change)
 
-- [ ] 2.1 Write the red test in `ExperienceRecordsTests` for the seventeen kinds and the new default order, and record the observed failure in `evidence.md`.
-- [ ] 2.2 Add the five enum cases to `DashboardBlockKind` and verify the kinds test is green.
-- [ ] 2.3 Add the new default arrangement to the dashboard layout and verify the default order test is green.
-- [ ] 2.4 Run `./tools/check.sh` and record the result in `evidence.md`.
+- [x] 2.1 Write the red test in `ExperienceRecordsTests` for the seventeen kinds and the new default order, and record the observed failure in `evidence.md`. Superseded (2026-11-02): closed by owner decision; see evidence.md.
+- [x] 2.2 Add the five enum cases to `DashboardBlockKind` and verify the kinds test is green. Superseded (2026-11-02): closed by owner decision; see evidence.md.
+- [x] 2.3 Add the new default arrangement to the dashboard layout and verify the default order test is green. Superseded (2026-11-02): closed by owner decision; see evidence.md.
+- [x] 2.4 Run `./tools/check.sh` and record the result in `evidence.md`. Superseded (2026-11-02): closed by owner decision; see evidence.md.
 
 This change defines the contract only. Tasks 2.1 to 2.4 start when the implementation slice is authorized.

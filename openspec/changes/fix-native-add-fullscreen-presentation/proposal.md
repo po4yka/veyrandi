@@ -1,3 +1,13 @@
+## Rescope (2026-11-02)
+
+Owner decision 2026-11-02: this change keeps only its one-shot sheet focus work
+(task 9.2, unique transient request identity with an exact consume-once claim)
+and its verification (task 9.3). The full-screen Add host contradicts the owner
+decision of 2026-10-22 in DESIGN.md: Add opens a native medium chooser. The
+full-screen tasks are marked superseded and the MODIFIED "Add sheet host"
+requirement is removed. The delivered OCR, system decoration and keyboard
+readiness requirements stay. The text below is the history before the rescope.
+
 ## Why
 
 The original native Add audits still fail. A controlled Apple-only comparison passes the unchanged audit with full-screen presentation, and the owner approved full-screen Add on iPhone and iPad on 2026-10-19. The real Veyrandi routes must now be implemented and verified; the comparison alone does not qualify them or prove an SDK cause.

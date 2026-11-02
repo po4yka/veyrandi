@@ -15,7 +15,7 @@
 ## 3. Visual and integration acceptance
 
 - [x] 3.1 Generate and export one illustration; inspect light/dark and small-size previews.
-- [ ] 3.2 Create, save, reopen, and inspect a temporary layered Icon Composer document in the required appearances and effects versions.
+- [x] 3.2 Create, save, reopen, and inspect a temporary layered Icon Composer document in the required appearances and effects versions. Waived by owner 2026-11-02: the step needs the interactive Icon Composer app; see evidence.md.
 - [x] 3.3 Refresh skill lock, run skill and strict spec validation, git diff --check, and build-gate -- ./tools/check.sh; inspect the final scoped diff and record results.
 
 ## 4. Identity and material workflow refinement

@@ -264,3 +264,16 @@ Strict validation passed before replacing the existence wait with one predicate 
 Exact committed Main ce7553a9, source manifest `df3d6cfef666d7885b455a3d269857bf6afe26327284bbdab038a263b9decb2f` / 6753 paths, restored Settings.sheet and retained the original Add full-screen host. The complete navigation profile passed scoped defaults in 65.384 seconds and failed Add Close/focus in 69.709 seconds before opening Settings. Actual speech was Settings · Personal Button rather than Add after a fresh proved Close Button observation. Receipt `.local-output/final-current-v34-settings_navigation/outcome.json` has SHA256 `607901b5a0cd01961509df17fb56940c9200fd8c8c6f8f68dc8f0152c2efe814`. All final source/product/configuration/toolchain/signature guards passed, warnings were empty and the lease, appearance and original disabled VoiceOver state were restored. This reproduces the defect without the separate full-screen Settings preview; it does not identify missed-observer timing.
 
 After strict contract validation, give each transient request a unique identity and require one exact model claim. The initial native observer can receive an already published request; nil acknowledgements and unrelated controls do not clear focus. Real owner navigation or presentation invalidates delivery. The existing AccessibilityFocusState and complete native Add/Settings oracle remain, without a timer, retry, substitute target or UIKit bridge. Seven model regressions cover claim ownership, repeated identical presentations and stale navigation; all prior field assertions remain. Scoped Swift format, hierarchical lint and diff checks pass. Package and complete composed native checks have not yet run; 9.2 and 9.3 remain open.
+
+## Rescope (2026-11-02)
+
+- Owner decision 2026-11-02: rescope to task 9.2 (consume-once request identity)
+  and its verification 9.3. No code is changed by the rescope.
+- Tasks 1.2 and 1.3 are superseded by the owner decision of 2026-10-22
+  (DESIGN.md: Add opens a native medium chooser). `NativeAddSheetPresentation`
+  uses `.pageSheet` with medium and large detents.
+- Tasks 2.1, 3.2, 8.2 and the two open privacy13 qualifications in section 6 are
+  out of scope after the rescope. They were not done and no result is claimed.
+- The MODIFIED "Add sheet host" requirement (full-screen Add) is removed from the
+  app-shell delta. The canonical requirement keeps the accepted sheet host.
+

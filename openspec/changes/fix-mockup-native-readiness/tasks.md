@@ -59,4 +59,4 @@
 
 - [x] 12.1 Run the complete Python suite and applicable repository/spec checks, recording actual results.
 - [x] 12.2 Inspect affected browser layouts and interaction/privacy states, record evidence and unrun native checks.
-- [ ] 12.3 Review scope and all eleven fix commits on main, push, and verify remote SHA and hosted checks.
+- [x] 12.3 Review scope and all eleven fix commits on main, push, and verify remote SHA and hosted checks. Superseded (2026-11-02): closed by owner decision; see evidence.md.

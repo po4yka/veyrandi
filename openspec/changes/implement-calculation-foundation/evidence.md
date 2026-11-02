@@ -102,3 +102,8 @@ The requested commit targets main and only intended files. Remote main matched
 the inspected local base 7df534ca51952b91ee675049a18147252a25b811 before publication.
 The parent will record the actual commit and verified remote SHA in the handoff.
 Unrelated .omc and add-root-screen-wireframes remain user-owned and excluded.
+
+## Owner waiver (2026-11-02)
+
+- Waived by owner 2026-11-02: tasks 1.1, 1.3, 3.1, 3.3 and 3.5 ask for an assertion-red result before implementation. The implementation exists, so that red cannot be observed now. The task notes record that implementation and regression checks are complete.
+- No red result is claimed for these tasks.

@@ -17,3 +17,9 @@ The broader command `python3 -m unittest tools.tests.test_ci_ios tools.tests.tes
 The original no-export host `DifferenceCardRenderTests` passed on the approved toolchain: two methods, including all ten card variants and the narrow/wide layout, exit0 after76.247s. The helper and assertions were unchanged; no backend workaround or source fix is credited. Log `.local-output/remediation-host-ocr-xcode271/test.log`, SHA1419a450252edddd2feebb8959f492becb18fc7a0ce502f91b3ad246603e482b. This result does not identify the prior e5rtError13 cause or replace the full check. The fresh normal native build also passed all eleven targets; its selected largest Investment test stopped at the lazy Capital fixture precondition, not the changed toolchain contract.
 
 Strict SwiftLint and bundled swift-format passed through `mise exec -- ./tools/lint.sh` on the unchanged isolated qualification source, exit 0. Toolchain pins are integrated separately; task 1.5 stays open until the full check, fresh analysis and required native and snapshot qualification finish.
+
+## Closed as superseded (2026-11-02)
+
+- Owner decision 2026-11-02: close this change and archive it with `--skip-specs`.
+- Superseded by `upgrade-xcode-27-2`. The installed and pinned toolchain is Xcode 27.2 (27B52); `tools/ci-ios.py` requires build 27B52 and SDK 27.2.
+- Task 1.5 (full qualification on Xcode 27.1) was not run. No result is claimed for it.

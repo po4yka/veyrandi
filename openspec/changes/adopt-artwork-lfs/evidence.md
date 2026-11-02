@@ -306,3 +306,8 @@ The earlier local results below predate that authorization.
 - Original bundles, worktree snapshots, all original LFS payloads, the 1,850-entry
   commit map and fresh-clone reports remain in the verified local backup. Existing
   user worktrees were not reset or rebased.
+
+## Owner waiver (2026-11-02)
+
+- Waived by owner 2026-11-02: task 4.4 needs hosted acceptance after the account billing and runner checkout blockers are solved. It was not done. The `.gitattributes` LFS rules are in place and local validation was recorded before.
+- No hosted result is claimed.

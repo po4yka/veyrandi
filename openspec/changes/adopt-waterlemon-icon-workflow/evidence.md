@@ -248,3 +248,8 @@ sample tint. No application update, production integration, or store action ran.
   code or provenance issue. The native acceptance gap above remains explicit.
 - The owner requested a local commit of the reviewed working diff. No push,
   archive, production icon integration, or publication is included.
+
+## Owner waiver (2026-11-02)
+
+- Waived by owner 2026-11-02: task 3.2 needs a manual layered document in the interactive Icon Composer app. It was not done.
+- No Icon Composer result is claimed.
