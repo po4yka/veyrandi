@@ -23,6 +23,7 @@ struct NativeAppView: View {
     @State private var currencySettings: NativeCurrencySession?
     @State private var analysis: NativeAnalysisSession?
     @State private var notifications: NativeNotificationSession?
+    @State private var notificationNamespace: UUID?
     @State private var exampleNotifications: [NativeNotificationSession] = []
     @State private var leavingExample = false
     @State private var exitFailed = false
@@ -124,6 +125,9 @@ struct NativeAppView: View {
             NativeLockComposition.persist(lock.preference, namespace: configurationOverride?.isolatedNamespace)
         }
         .onReceive(protectionUnavailable) { _ in protectedDataAvailable = false }
+        .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in
+            Task { await followDeviceTimeZone() }
+        }
         .onReceive(protectionAvailable) { _ in
             protectedDataAvailable = UIApplication.shared.isProtectedDataAvailable
         }
@@ -375,7 +379,24 @@ private extension NativeAppView {
                 center: UserNotificationsDailyLoggingCenter(isolatedTestNamespace: namespace))
         )
         self.notifications = notifications
+        notificationNamespace = namespace
         // Every mount shares one store and center, so the newest session retires them; a busy one keeps its work.
         if demoAction != nil { exampleNotifications = exampleNotifications.filter(\.busy) + [notifications] }
+        await followDeviceTimeZone()
+    }
+
+    /// F-066: recalculates the daily reminder after the device time zone changed, also while the app was not running.
+    /// The last seen device zone is a cache; losing it skips at most one change.
+    func followDeviceTimeZone() async {
+        guard let notifications else { return }
+        let key = "native.notifications.device-zone" + (notificationNamespace.map { "." + $0.uuidString } ?? "")
+        NSTimeZone.resetSystemTimeZone()
+        let current = TimeZone.current.identifier
+        let previous = UserDefaults.standard.string(forKey: key) ?? current
+        if previous != current {
+            if notifications.status == nil { await notifications.load() }
+            guard await notifications.followDeviceTimeZone(current, previous: previous) else { return }
+        }
+        UserDefaults.standard.set(current, forKey: key)
     }
 }

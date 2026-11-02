@@ -21,7 +21,7 @@ public struct ReviewedFundingUse: Hashable, Sendable {
         if case .reassigned = use.kind {
             throw DomainValidationError.invalidValue("funding use requires destination review")
         }
-        guard let zone = TimeZone(identifier: timeZoneIdentifier) else {
+        guard let zone = DomainTimeZone.zone(for: timeZoneIdentifier) else {
             throw DomainValidationError.invalidValue("funding financial timezone")
         }
         self.basis = basis; self.cutoff = cutoff; self.currency = currency; self.use = use
@@ -30,13 +30,11 @@ public struct ReviewedFundingUse: Hashable, Sendable {
     }
 
     func requireCurrentDay(at instant: Date) throws {
-        guard let zone = TimeZone(identifier: timeZoneIdentifier) else {
+        guard let today = try DomainTimeZone.day(of: instant, in: timeZoneIdentifier) else {
             throw DomainValidationError.invalidValue("funding financial timezone")
         }
-        var calendar = Calendar(identifier: .gregorian); calendar.timeZone = zone
-        let parts = calendar.dateComponents([.year, .month, .day], from: instant)
-        guard let year = parts.year, let month = parts.month, let day = parts.day,
-            try FinancialDate(year: year, month: month, day: day) == cutoff
-        else { throw DomainValidationError.invalidState("funding use review date changed") }
+        guard today == cutoff else {
+            throw DomainValidationError.invalidState("funding use review date changed")
+        }
     }
 }

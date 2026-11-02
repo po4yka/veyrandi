@@ -18,7 +18,7 @@ public struct ReviewedInvestmentOpening: Hashable, Sendable {
         try source.position.metadata.require(spaceID: basis.spaceID)
         try account?.require(spaceID: basis.spaceID)
         try opening.cost?.require(currency: costCurrency)
-        guard opening.asOf <= cutoff, let zone = TimeZone(identifier: timeZoneIdentifier),
+        guard opening.asOf <= cutoff, let zone = DomainTimeZone.zone(for: timeZoneIdentifier),
             opening.quantity.isPositive || opening.cost == nil || opening.cost?.amount.isZero == true
         else { throw DomainValidationError.invalidValue("investment opening review") }
         self.basis = basis; self.source = source; self.opening = opening; self.costCurrency = costCurrency
@@ -26,13 +26,11 @@ public struct ReviewedInvestmentOpening: Hashable, Sendable {
         self.timeZoneIdentifier = zone.identifier
     }
     public func requireCurrentDay(at instant: Date) throws {
-        guard let zone = TimeZone(identifier: timeZoneIdentifier) else {
+        guard let today = try DomainTimeZone.day(of: instant, in: timeZoneIdentifier) else {
             throw DomainValidationError.invalidValue("investment financial timezone")
         }
-        var calendar = Calendar(identifier: .gregorian); calendar.timeZone = zone
-        let parts = calendar.dateComponents([.year, .month, .day], from: instant)
-        guard let year = parts.year, let month = parts.month, let day = parts.day,
-            try FinancialDate(year: year, month: month, day: day) == cutoff
-        else { throw DomainValidationError.invalidState("investment opening review date changed") }
+        guard today == cutoff else {
+            throw DomainValidationError.invalidState("investment opening review date changed")
+        }
     }
 }

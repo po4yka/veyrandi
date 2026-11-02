@@ -114,6 +114,25 @@ struct NativeLedgerRecoveryTests {
         #expect(try await repository.read(spaceID: fixture.space).ledger.accounts.isEmpty)
     }
 
+    @Test("A read on a read-only repository never writes the store identity")
+    func readOnlyReadLeavesIdentityUnwritten() async throws {
+        let fixture = try NativeLedgerFixture()
+        let folder = try directory()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent("ledger.store")
+        let denied = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, allowsWrites: false)
+        let deniedStore = try await denied.read(spaceID: fixture.space).basis.storeID
+        let unsaved = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, storageAllowsSave: false)
+        let unsavedStore = try await unsaved.read(spaceID: fixture.space).basis.storeID
+        let writer = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let accepted = try await writer.read(spaceID: fixture.space).basis.storeID
+        #expect(accepted != deniedStore)
+        #expect(accepted != unsavedStore)
+        #expect(try await denied.read(spaceID: fixture.space).basis.storeID == accepted)
+    }
+
     private func directory() throws -> URL {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

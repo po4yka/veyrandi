@@ -20,7 +20,7 @@ public actor SwiftDataLedgerCommandReviewStore: NativeLedgerCommandReviewStore {
     private let gate: LedgerStoreGate
     nonisolated let storeURL: URL
     nonisolated var cancellationURL: URL {
-        storeURL.deletingLastPathComponent().appending(path: "discarded-intents.sqlite")
+        storeURL.deletingLastPathComponent().appending(path: NativeLocalBookStore.discardedIntents.rawValue)
     }
 
     public init(storeURL: URL, spaceID: SpaceID, storageAllowsSave: Bool = true) throws {

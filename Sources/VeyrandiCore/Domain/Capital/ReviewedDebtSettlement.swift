@@ -22,7 +22,7 @@ public struct ReviewedDebtSettlement: Hashable, Sendable {
             settlement.date >= source.opened, settlement.date <= cutoff,
             case .payment(let reference) = settlement.settlement.kind,
             event.components.contains(where: { $0.id == reference.id }),
-            let zone = TimeZone(identifier: timeZoneIdentifier)
+            let zone = DomainTimeZone.zone(for: timeZoneIdentifier)
         else { throw DomainValidationError.invalidValue("debt repayment review") }
         self.basis = basis; self.source = source; self.event = event; self.settlement = settlement
         self.cutoff = cutoff; self.timeZoneIdentifier = zone.identifier
@@ -30,13 +30,11 @@ public struct ReviewedDebtSettlement: Hashable, Sendable {
     }
 
     public func requireCurrentDay(at instant: Date) throws {
-        guard let zone = TimeZone(identifier: timeZoneIdentifier) else {
+        guard let today = try DomainTimeZone.day(of: instant, in: timeZoneIdentifier) else {
             throw DomainValidationError.invalidValue("debt financial timezone")
         }
-        var calendar = Calendar(identifier: .gregorian); calendar.timeZone = zone
-        let parts = calendar.dateComponents([.year, .month, .day], from: instant)
-        guard let year = parts.year, let month = parts.month, let day = parts.day,
-            try FinancialDate(year: year, month: month, day: day) == cutoff
-        else { throw DomainValidationError.invalidState("debt repayment review date changed") }
+        guard today == cutoff else {
+            throw DomainValidationError.invalidState("debt repayment review date changed")
+        }
     }
 }

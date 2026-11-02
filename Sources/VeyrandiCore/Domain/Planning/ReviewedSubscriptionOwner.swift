@@ -25,17 +25,10 @@ public struct ReviewedSubscriptionOwner: Hashable, Sendable {
         else { throw DomainValidationError.conflict }
     }
     private func financialDay(_ instant: Date) throws -> FinancialDate {
-        guard instant.timeIntervalSinceReferenceDate.isFinite,
-            let zone = DomainTimeZone.zone(for: timeZoneIdentifier)
-        else {
+        guard let day = try DomainTimeZone.day(of: instant, in: timeZoneIdentifier) else {
             throw DomainValidationError.invalidValue("subscription review clock")
         }
-        var calendar = Calendar(identifier: .gregorian); calendar.timeZone = zone
-        let parts = calendar.dateComponents([.year, .month, .day], from: instant)
-        guard let year = parts.year, let month = parts.month, let day = parts.day else {
-            throw DomainValidationError.invalidValue("subscription review day")
-        }
-        return try .init(year: year, month: month, day: day)
+        return day
     }
 
 }

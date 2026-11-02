@@ -36,8 +36,33 @@ public struct NativeLocalBook: Hashable, Sendable {
     public func ledgerURL(in root: URL) -> URL {
         switch location {
         case .current(let filename): root.appending(path: filename)
-        case .restored: directoryURL(in: root).appending(path: "ledger.sqlite")
+        case .restored: directoryURL(in: root).appending(path: NativeLocalBookStore.ledger.rawValue)
         }
+    }
+
+    public func storeURL(_ store: NativeLocalBookStore, in root: URL) -> URL {
+        store == .ledger ? ledgerURL(in: root) : directoryURL(in: root).appending(path: store.rawValue)
+    }
+}
+
+/// The one list of per-book store files. Book deletion and restore staging read it, so neither can miss a store.
+public enum NativeLocalBookStore: String, CaseIterable, Sendable {
+    case ledger = "ledger.sqlite"
+    case reviews = "ledger-reviews.sqlite"
+    case discardedIntents = "discarded-intents.sqlite"
+    case entryDrafts = "basis-entry-drafts.sqlite"
+    case planningDrafts = "planning-drafts.sqlite"
+    case analysisHistory = "analysis-history.sqlite"
+    case connections = "connections.sqlite"
+    case overview = "overview.sqlite"
+
+    /// Restore writes only these stores. The other stores of a restored book start empty.
+    public static let restored: [Self] = [.ledger, .overview]
+    public static let importedSourcesFilename = "imported-sources.json"
+
+    /// A SQLite store keeps its write-ahead log and shared memory beside the main file.
+    public static func files(of store: URL) -> [URL] {
+        [store, URL(fileURLWithPath: store.path + "-wal"), URL(fileURLWithPath: store.path + "-shm")]
     }
 }
 

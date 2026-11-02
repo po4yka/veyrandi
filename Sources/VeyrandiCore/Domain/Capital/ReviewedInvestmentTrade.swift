@@ -23,7 +23,7 @@ public struct ReviewedInvestmentTrade: Hashable, Sendable {
         try event.metadata.require(spaceID: basis.spaceID)
         try movement.metadata.require(spaceID: basis.spaceID)
         try trade.metadata.require(spaceID: basis.spaceID)
-        guard let zone = TimeZone(identifier: timeZoneIdentifier),
+        guard let zone = DomainTimeZone.zone(for: timeZoneIdentifier),
             movement.position.id == source.position.id, trade.position.id == source.position.id,
             movement.definition.cashEvent?.id == event.id, trade.cashEvent.id == event.id,
             trade.terms.date == event.dates.financialDate, movement.definition.date == trade.terms.date,
@@ -36,13 +36,11 @@ public struct ReviewedInvestmentTrade: Hashable, Sendable {
         self.cutoff = cutoff; self.timeZoneIdentifier = zone.identifier
     }
     public func requireCurrentDay(at instant: Date) throws {
-        guard let zone = TimeZone(identifier: timeZoneIdentifier) else {
+        guard let today = try DomainTimeZone.day(of: instant, in: timeZoneIdentifier) else {
             throw DomainValidationError.invalidValue("investment financial timezone")
         }
-        var calendar = Calendar(identifier: .gregorian); calendar.timeZone = zone
-        let parts = calendar.dateComponents([.year, .month, .day], from: instant)
-        guard let year = parts.year, let month = parts.month, let day = parts.day,
-            try FinancialDate(year: year, month: month, day: day) == cutoff
-        else { throw DomainValidationError.invalidState("investment trade review date changed") }
+        guard today == cutoff else {
+            throw DomainValidationError.invalidState("investment trade review date changed")
+        }
     }
 }

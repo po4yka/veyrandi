@@ -18,6 +18,7 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
     private let localOwner: LocalIdentity
     private let proposedStoreID = UUID()
     private let allowsWrites: Bool
+    private let storageAllowsSave: Bool
     private let commitObserver: (@Sendable (LedgerCommitStage) throws -> Void)?
     private let container: ModelContainer
     private let gate: LedgerStoreGate
@@ -34,6 +35,7 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
         let gate = LedgerStoreGate.forStore(storeURL)
         self.gate = gate
         self.allowsWrites = allowsWrites
+        self.storageAllowsSave = storageAllowsSave
         self.commitObserver = commitObserver
         let schema = Schema([StoredLedgerSnapshot.self, StoredLocalLedgerIdentity.self])
         let configuration = ModelConfiguration(
@@ -55,7 +57,8 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
         let context = makeContext()
         let current = try load(context)
         let identity = current.identity ?? makeIdentity()
-        if current.identity == nil {
+        // A read-only repository reports a store without an identity row; only a writer creates the row.
+        if current.identity == nil, allowsWrites, storageAllowsSave {
             context.insert(identity)
             do { try Task.checkCancellation(); try context.save() } catch { context.rollback(); throw error }
         }
