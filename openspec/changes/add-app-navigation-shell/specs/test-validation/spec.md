@@ -81,7 +81,39 @@ UI and end-to-end tests SHALL find every app-owned shell element except a tab by
 
 ### Requirement: Installed privacy cover regression
 
-E2e tests SHALL inspect the system app-switcher card of the installed application with amounts hidden, first on a root and then with Settings open. They SHALL assert that the whole application card interior is opaque and uniform outside the app name, without sheet contours or dimmed presenting content. The capture SHALL center the exact Veyrandi card with bounded native paging if another application card is selected. It SHALL require the whole card to fit the native screen before cropping, without intersecting away missing content. A visible-content control SHALL prove that the capture reads the application card rather than the SpringBoard label. Removing the sole AppShell scene/window cover integration SHALL fail both root and Settings regressions; restoring it SHALL make both pass. No redundant sheet cover SHALL be retained for a separate mutation test. Foreground return SHALL restore the prior screen, sheet, and hidden state.
+E2e tests SHALL inspect the system app-switcher card of the installed
+application with amounts hidden, first on a root and then with Settings open.
+They SHALL assert that the whole application card interior is opaque and uniform
+outside the app name, without sheet contours or dimmed presenting content.
+
+#### Scenario: Hosted privacy visual boundary
+
+- **WHEN** the snapshot bundle compares the privacy surface
+- **THEN** it renders the production PrivacyCover view directly with its reviewed baseline
+- **AND** it does not inject a synthetic inactive scene or claim native root/sheet cover wiring
+- **AND** the duplicate hosted sheet-cover case is absent and the recording inventory matches the actual cases
+
+### Requirement: Installed privacy cover capture boundary
+
+The capture SHALL center the exact Veyrandi card with bounded native paging if
+another application card is selected. It SHALL require the whole card to fit the
+native screen before cropping, without intersecting away missing content. A
+visible-content control SHALL prove that the capture reads the application card
+rather than the SpringBoard label.
+
+#### Scenario: Native card boundary calibration
+
+- **WHEN** the checker excludes SpringBoard pixels outside the native card contour and its measured antialiasing boundary
+- **THEN** the curved boundary excludes no more than the supported three-pixel antialiasing region
+- **AND** the four-pixel flat boundary and detection of all sixteen pixels in the valid corner marker remain unchanged
+- **AND** internal sheet chrome, nonuniform interior pixels, unexpected text, or nonopaque content still fail
+
+### Requirement: Installed privacy cover wiring regression
+
+Removing the sole AppShell scene/window cover integration SHALL fail both root
+and Settings regressions; restoring it SHALL make both pass. No redundant sheet
+cover SHALL be retained for a separate mutation test. Foreground return SHALL
+restore the prior screen, sheet, and hidden state.
 
 #### Scenario: Root cover wiring
 
@@ -96,23 +128,13 @@ E2e tests SHALL inspect the system app-switcher card of the installed applicatio
 - **AND** removing the same sole AppShell integration fails both privacy regressions
 - **AND** restoring it makes both pass with Settings still presented after foreground return
 
-#### Scenario: Hosted privacy visual boundary
-
-- **WHEN** the snapshot bundle compares the privacy surface
-- **THEN** it renders the production PrivacyCover view directly with its reviewed baseline
-- **AND** it does not inject a synthetic inactive scene or claim native root/sheet cover wiring
-- **AND** the duplicate hosted sheet-cover case is absent and the recording inventory matches the actual cases
-
-#### Scenario: Native card boundary calibration
-
-- **WHEN** the checker excludes SpringBoard pixels outside the native card contour and its measured antialiasing boundary
-- **THEN** the curved boundary excludes no more than the supported three-pixel antialiasing region
-- **AND** the four-pixel flat boundary and detection of all sixteen pixels in the valid corner marker remain unchanged
-- **AND** internal sheet chrome, nonuniform interior pixels, unexpected text, or nonopaque content still fail
-
 ### Requirement: Installed iPad UI lane
 
-The test runner SHALL offer an ipad lane for the existing UI bundle. It SHALL reject a phone destination before building that lane. The lane SHALL exercise the five destinations and root controls, native Search activation and Cancel in both orientations and at largest Russian text, sheet dismissal, and stack retention while changing native sidebar or tab presentation and orientation. It SHALL include the native Portrait-cleanup regression after all four supported iPad poses, bringing the selected lane to ten cases. Shared adaptive UI scenarios SHALL also run in the normal UI and full gates, without skipped tests. Screenshots SHALL show the native chrome in normal and larger text and the dark appearance. Normal Apple CI SHALL run the ipad lane on a separate, job-owned 11-inch iPad in Dark appearance with the fixed iOS 27 rendering runtime after the full phone gate. It SHALL retain both result bundles and clean up only the exact device identifiers created by that job. Snapshot recording SHALL not run the iPad acceptance lane.
+The test runner SHALL offer an ipad lane for the existing UI bundle. It SHALL
+reject a phone destination before building that lane. The lane SHALL exercise
+the five destinations and root controls, native Search activation and Cancel in
+both orientations and at largest Russian text, sheet dismissal, and stack
+retention while changing native sidebar or tab presentation and orientation.
 
 #### Scenario: iPad validation
 
@@ -121,6 +143,33 @@ The test runner SHALL offer an ipad lane for the existing UI bundle. It SHALL re
 - **AND** screenshot evidence includes the native sidebar or top tab bar
 - **AND** its native orientation regression proves canonical Portrait cleanup after all four supported iPad poses
 
+#### Scenario: Wrong device
+
+- **WHEN** the ipad lane receives an iPhone Simulator identifier
+- **THEN** it fails before any build or test starts
+
+### Requirement: Installed iPad lane coverage and screenshots
+
+The ipad lane SHALL include the native Portrait-cleanup regression after all
+four supported iPad poses, bringing the selected lane to ten cases. Shared
+adaptive UI scenarios SHALL also run in the normal UI and full gates, without
+skipped tests. Screenshots SHALL show the native chrome in normal and larger
+text and the dark appearance.
+
+#### Scenario: Complete iPad lane selection
+
+- **WHEN** the ipad lane is selected
+- **THEN** it runs ten cases, including the native Portrait-cleanup regression after all four supported iPad poses
+- **AND** the shared adaptive UI scenarios also run in the normal UI and full gates without skipped tests
+
+### Requirement: Installed iPad lane in normal Apple CI
+
+Normal Apple CI SHALL run the ipad lane on a separate, job-owned 11-inch iPad in
+Dark appearance with the fixed iOS 27 rendering runtime after the full phone
+gate. CI SHALL retain both result bundles and clean up only the exact device
+identifiers created by that job. Snapshot recording SHALL not run the iPad
+acceptance lane.
+
 #### Scenario: CI protects regular-width toolbar behavior
 
 - **WHEN** normal Apple CI validates the app shell
@@ -128,14 +177,13 @@ The test runner SHALL offer an ipad lane for the existing UI bundle. It SHALL re
 - **AND** a missing root action or duplicate Search trigger fails validation
 - **AND** an interrupted creation or test still cleans up each exact job-owned device
 
-#### Scenario: Wrong device
-
-- **WHEN** the ipad lane receives an iPhone Simulator identifier
-- **THEN** it fails before any build or test starts
-
 ### Requirement: Sheet focus request boundary
 
-The shell SHALL request accessibility focus only after the sheet dismissal callback. Add SHALL request its Add control and Settings SHALL request its avatar, including Settings opened from the space menu. The target SHALL include the presenting root so hidden stacks cannot compete for focus. A new presentation SHALL clear the old request. Model tests SHALL prove these requests and navigation preservation; Simulator tests SHALL prove dismissal and reachable target controls. Neither SHALL claim observed VoiceOver focus or speech.
+The shell SHALL request accessibility focus only after the sheet dismissal
+callback. Add SHALL request its Add control and Settings SHALL request its
+avatar, including Settings opened from the space menu. The target SHALL include
+the presenting root so hidden stacks cannot compete for focus. A new
+presentation SHALL clear the old request.
 
 #### Scenario: Dismissal timing and target
 
@@ -148,6 +196,18 @@ The shell SHALL request accessibility focus only after the sheet dismissal callb
 - **WHEN** the same sheet is opened and closed again
 - **THEN** a fresh focus request follows dismissal
 - **AND** the earlier request does not focus a hidden root
+
+### Requirement: Sheet focus evidence boundary
+
+Model tests SHALL prove these requests and navigation preservation; Simulator
+tests SHALL prove dismissal and reachable target controls. Neither SHALL claim
+observed VoiceOver focus or speech.
+
+#### Scenario: Focus evidence by test kind
+
+- **WHEN** the sheet focus requests are validated
+- **THEN** model tests prove the requests and navigation preservation, and Simulator tests prove dismissal and reachable target controls
+- **AND** neither claims observed VoiceOver focus or speech
 
 ### Requirement: CI analysis capacity
 
@@ -182,7 +242,11 @@ The repository check SHALL preserve the combined report from all seven package t
 
 ### Requirement: Canonical portrait isolation for rotating fixtures
 
-Rotating shell UI fixtures SHALL use their dedicated destination in canonical Portrait before work and return it to Portrait after work, including after failure. They SHALL not promise to preserve an original physical pose reported as Unknown or infer upside-down orientation from UIImage.up, which the observed SDK capture also uses for inverted pixels. Failure-safe cleanup SHALL use a synchronous nonisolated global native Portrait setter, without capturing the test instance, a speculative pose mapper, unchecked Sendable, an asynchronous actor hop, or a synchronous waiter. It SHALL retain actual bitmap evidence in an XCTest activity. The native regression SHALL check the concrete Portrait getter, screen metadata and portrait app window, with pre/post PNG inspection. Existing fail-fast, appearance, OCR, bounds, and ink assertions SHALL remain unchanged.
+Rotating shell UI fixtures SHALL use their dedicated destination in canonical
+Portrait before work and return it to Portrait after work, including after
+failure. They SHALL not promise to preserve an original physical pose reported
+as Unknown or infer upside-down orientation from UIImage.up, which the observed
+SDK capture also uses for inverted pixels.
 
 #### Scenario: Unknown provider after rotation
 
@@ -197,11 +261,30 @@ Rotating shell UI fixtures SHALL use their dedicated destination in canonical Po
 - **AND** it does not require UIImage.down to encode upside-down pixels or claim to preserve an unobservable original pose
 - **AND** the actual pre/post PNG evidence does not claim that a separate OCR or system appearance failure is resolved
 
+### Requirement: Failure-safe Portrait cleanup for rotating fixtures
+
+Failure-safe cleanup SHALL use a synchronous nonisolated global native Portrait
+setter, without capturing the test instance, a speculative pose mapper,
+unchecked Sendable, an asynchronous actor hop, or a synchronous waiter. It SHALL
+retain actual bitmap evidence in an XCTest activity.
+
 #### Scenario: Fail-fast assertion still cleans up
 
 - **WHEN** an async main-actor UI test fails with continueAfterFailure disabled
 - **THEN** synchronous cleanup returns to Portrait without waiting for a teardown task on the held actor
 - **AND** the earlier natural old-getter red and interrupted async cleanup remain historical evidence, without crediting diagnostic SIGTERM as natural cleanup or green
+
+### Requirement: Native Portrait regression for rotating fixtures
+
+The native regression SHALL check the concrete Portrait getter, screen metadata
+and portrait app window, with pre/post PNG inspection. Existing fail-fast,
+appearance, OCR, bounds, and ink assertions SHALL remain unchanged.
+
+#### Scenario: Native Portrait regression
+
+- **WHEN** the native Portrait regression runs
+- **THEN** it checks the concrete Portrait getter, screen metadata and portrait app window, with pre and post PNG inspection
+- **AND** the existing fail-fast, appearance, OCR, bounds and ink assertions are unchanged
 
 ### Requirement: Atomic counters for concurrent package coverage
 
@@ -232,13 +315,24 @@ Integration regression tests SHALL exercise completion with no error and no HTTP
 
 ### Requirement: Actual normal-lane result verification
 
-Every normal Simulator lane SHALL verify its generated xcresult summary before reporting success. The result SHALL be Passed, with a positive total, every test passed, and no failed, skipped, or expected failures. The dedicated ipad lane SHALL also verify exactly ten distinct known passed UI cases in the SDK test tree, including orientation restoration. A successful Xcode exit alone SHALL not earn acceptance. Unique summary and iPad test-tree sidecars SHALL be retained with CI diagnostics on success or failure. Recording remains a separate command with its existing expected-failure verifier.
+Every normal Simulator lane SHALL verify its generated xcresult summary before
+reporting success. The result SHALL be Passed, with a positive total, every test
+passed, and no failed, skipped, or expected failures. A successful Xcode exit
+alone SHALL not earn acceptance.
 
 #### Scenario: Successful Xcode command executed no tests
 
 - **WHEN** Xcode exits successfully but the actual result summary reports zero tests
 - **THEN** the normal runner fails without reporting a lane pass
 - **AND** it retains the result summary for diagnosis
+
+### Requirement: iPad lane result and sidecar verification
+
+The dedicated ipad lane SHALL also verify exactly ten distinct known passed UI
+cases in the SDK test tree, including orientation restoration. Unique summary
+and iPad test-tree sidecars SHALL be retained with CI diagnostics on success or
+failure. Recording remains a separate command with its existing expected-failure
+verifier.
 
 #### Scenario: Incomplete or skipped iPad acceptance
 
@@ -254,7 +348,11 @@ Every normal Simulator lane SHALL verify its generated xcresult summary before r
 
 ### Requirement: Owned-phone appearance preflight and complete run capacity
 
-After booting its exact job-owned phone, Apple CI SHALL perform one live CLI Dark then Light transition before testing. It SHALL retain both appearance getters and actual screenshots, using the built-in Settings app only as a diagnostic foreground surface and terminating it before tests. It SHALL not override the application style, retry a failed test, restart a shared service, erase data, or weaken the actual-canvas oracle. This initialization remains an experiment until exact-head native tests pass. The full phone step SHALL allow fifty minutes while retaining every test and diagnostics collection. The job, host-lock and intended validation-run budgets SHALL remain unchanged.
+After booting its exact job-owned phone, Apple CI SHALL perform one live CLI
+Dark then Light transition before testing. It SHALL retain both appearance
+getters and actual screenshots, using the built-in Settings app only as a
+diagnostic foreground surface and terminating it before tests. This
+initialization remains an experiment until exact-head native tests pass.
 
 #### Scenario: Getter Dark with actual Light canvas
 
@@ -262,24 +360,28 @@ After booting its exact job-owned phone, Apple CI SHALL perform one live CLI Dar
 - **THEN** the strict UI test still fails
 - **AND** the next run's one-time owned-device CLI preflight retains actual mode images without claiming the getter proves delivery
 
+### Requirement: Owned-phone preflight limits and full phone capacity
+
+The preflight SHALL not override the application style, retry a failed test,
+restart a shared service, erase data, or weaken the actual-canvas oracle. The
+full phone step SHALL allow fifty minutes while retaining every test and
+diagnostics collection. The job, host-lock and intended validation-run budgets
+SHALL remain unchanged.
+
 #### Scenario: Full phone flow exceeds the earlier deadline
 
 - **WHEN** the previous thirty-five-minute run is cancelled while Settings privacy is still executing
 - **THEN** the complete phone gate retains its forty-nine UI cases, seven E2E cases and thirty-four snapshot cases within a fifty-minute step budget
 - **AND** the larger capacity is separate from the five observed mode failures and does not make them pass
 
-
 ### Requirement: Native rendered-text completeness equivalence
 
-Installed rendered-text checks SHALL retain exact canonical accessibility labels, full element-capture geometry, complete visible-glyph ROI, actual opaque canvas checks and original native crops. Their OCR completeness comparison SHALL permit only Unicode lowercase equivalence and a native line-break hyphen supported by independent OCR geometry. The normalizer SHALL receive recognized strings and boxes, not the expected phrase. It SHALL preserve all other characters, including ellipsis, missing-word boundaries, word-internal hyphens, punctuation, diacritics and confusable letters. It SHALL NOT use language correction, custom words, retries, fuzzy matching or an expected-character filter. This comparison proves content completeness, not the capitalization of each rendered glyph.
-
-A join SHALL require one ASCII hyphen at the end of a recognized line, preceded by a letter, and a lowercase letter at the start of the next geometrically separate lower line. Geometry SHALL have finite coordinates and positive dimensions; prove the relation between observed rows, not an absolute zero-to-one range for a Vision estimate. The native estimate MAY slightly extend beyond a crop edge. This SHALL NOT relax the separate full visible target, ROI or opaque canvas checks. Nonfinite or empty boxes SHALL NOT qualify. Same-row fragments, right-hand peers, a second hyphen or ambiguous geometry SHALL NOT qualify. Determine continuation from the raw recognition before lowercasing. Preserve ordinary line whitespace except this proved continuation boundary. A lexical hyphen that cannot be distinguished from a wrap SHALL fail canonical comparison rather than be repaired using the expected phrase.
-
-#### Scenario: Native line-break continuation
-
-- **WHEN** native pixels show the complete Russian word split across distinct lines as "Планирова-" and "ние пока недоступно"
-- **THEN** the expected-independent reading retains the complete word for the canonical phrase comparison
-- **AND** a missing syllable, ellipsis or omitted following word still fails
+Installed rendered-text checks SHALL retain exact canonical accessibility
+labels, full element-capture geometry, complete visible-glyph ROI, actual opaque
+canvas checks and original native crops. Their OCR completeness comparison SHALL
+permit only Unicode lowercase equivalence and a native line-break hyphen
+supported by independent OCR geometry. This comparison proves content
+completeness, not the capitalization of each rendered glyph.
 
 #### Scenario: Case-only recognition error
 
@@ -287,22 +389,57 @@ A join SHALL require one ASCII hyphen at the end of a recognized line, preceded 
 - **THEN** the semantic reading compares equal without altering canonical labels or native pixels
 - **AND** a different letter, script, accent or missing word still fails
 
+### Requirement: Rendered-text normalizer input and preserved characters
+
+The normalizer SHALL receive recognized strings and boxes, not the expected
+phrase. It SHALL preserve all other characters, including ellipsis, missing-word
+boundaries, word-internal hyphens, punctuation, diacritics and confusable
+letters. It SHALL NOT use language correction, custom words, retries, fuzzy
+matching or an expected-character filter.
+
 #### Scenario: Independent rejection regressions
 
 - **WHEN** the pure test-support normalizer receives ellipsis, omitted syllables or descriptions, word-internal or double hyphens, or a same-row fragment
 - **THEN** regression tests prove it does not turn that incomplete or ambiguous reading into the canonical phrase
 - **AND** controlled strings and boxes are unit evidence, not installed-app rendering proof
 
+### Requirement: Rendered-text line-break join
+
+A join SHALL require one ASCII hyphen at the end of a recognized line, preceded
+by a letter, and a lowercase letter at the start of the next geometrically
+separate lower line. Determine continuation from the raw recognition before
+lowercasing. Preserve ordinary line whitespace except this proved continuation
+boundary. A lexical hyphen that cannot be distinguished from a wrap SHALL fail
+canonical comparison rather than be repaired using the expected phrase.
+
+#### Scenario: Native line-break continuation
+
+- **WHEN** native pixels show the complete Russian word split across distinct lines as "Планирова-" and "ние пока недоступно"
+- **THEN** the expected-independent reading retains the complete word for the canonical phrase comparison
+- **AND** a missing syllable, ellipsis or omitted following word still fails
+
+### Requirement: Rendered-text join geometry
+
+Geometry SHALL have finite coordinates and positive dimensions; prove the
+relation between observed rows, not an absolute zero-to-one range for a Vision
+estimate. The native estimate MAY slightly extend beyond a crop edge. This SHALL
+NOT relax the separate full visible target, ROI or opaque canvas checks.
+Nonfinite or empty boxes SHALL NOT qualify. Same-row fragments, right-hand
+peers, a second hyphen or ambiguous geometry SHALL NOT qualify.
+
+#### Scenario: Join geometry does not qualify
+
+- **WHEN** a recognized line ends with a hyphen but a box is nonfinite or empty, or the next fragment is on the same row or to the right
+- **THEN** the join does not qualify
+- **AND** the separate full visible target, ROI and opaque canvas checks stay unchanged
 
 ### Requirement: Source-validation capacity for the complete checkout
 
-Normal Apple CI SHALL allow fifteen minutes for its unchanged source, specification and package check. The check SHALL retain every Python and Swift case, all source checks, four compiler/execution workers, atomic coverage instrumentation, combined production measurement and its unchanged floor. Budget correction SHALL NOT skip tests or shorten native diagnostics. The capacity SHALL cover the actual PR merge checkout, including current main changes; a previous branch-only count SHALL NOT stand in for that checkout's completed result. The 240-minute job, 120-minute host wait and intended run envelope, fifty-minute phone and twenty-five-minute iPad limits SHALL remain unchanged.
-
-#### Scenario: Python completes near the old source deadline
-
-- **WHEN** the PR merge checkout completes 1,591 Python checks in 583.996 seconds and starts Swift compilation before the old ten-minute timeout
-- **THEN** the source step has fifteen minutes to complete the same package tests and coverage verification
-- **AND** the interrupted Swift build is not credited as a package or coverage pass
+Normal Apple CI SHALL allow fifteen minutes for its unchanged source,
+specification and package check. The check SHALL retain every Python and Swift
+case, all source checks, four compiler/execution workers, atomic coverage
+instrumentation, combined production measurement and its unchanged floor. Budget
+correction SHALL NOT skip tests or shorten native diagnostics.
 
 #### Scenario: Budget configuration regression
 
@@ -310,15 +447,48 @@ Normal Apple CI SHALL allow fifteen minutes for its unchanged source, specificat
 - **THEN** the configuration regression fails without a compiler, Simulator or mocked live result
 - **AND** the corrected workflow continues to invoke the same complete check command
 
+### Requirement: Source-validation capacity covers the merge checkout
+
+The capacity SHALL cover the actual PR merge checkout, including current main
+changes; a previous branch-only count SHALL NOT stand in for that checkout's
+completed result. The 240-minute job, 120-minute host wait and intended run
+envelope, fifty-minute phone and twenty-five-minute iPad limits SHALL remain
+unchanged.
+
+#### Scenario: Python completes near the old source deadline
+
+- **WHEN** the PR merge checkout completes 1,591 Python checks in 583.996 seconds and starts Swift compilation before the old ten-minute timeout
+- **THEN** the source step has fifteen minutes to complete the same package tests and coverage verification
+- **AND** the interrupted Swift build is not credited as a package or coverage pass
+
 ### Requirement: Compact diagnostics before full SDK upload
 
-The full SDK artifact upload SHALL allow ten minutes. Its contents, action, conditions and retention SHALL remain unchanged. Apple CI SHALL always upload compact SDK summary and test-tree JSON, package coverage and bounded logs in a separate artifact before its existing full SDK artifact upload. It SHALL export original PNG and TXT attachments for exact failed test identities from SDK summaries, including keepAlways attachments, with bounded collection and explicit incomplete-export errors. No image resizing or redraw, assertion change, retry or test omission is permitted. On rejection, the normal-result verifier SHALL print bounded actual SDK failure metadata to the console, retaining test identity and available message/file/line fields.
+The full SDK artifact upload SHALL allow ten minutes. Its contents, action,
+conditions and retention SHALL remain unchanged. Apple CI SHALL always upload
+compact SDK summary and test-tree JSON, package coverage and bounded logs in a
+separate artifact before its existing full SDK artifact upload.
 
 #### Scenario: Full artifact transfer does not finalize
 
 - **WHEN** the full SDK upload times out after transferring data
 - **THEN** a separate compact upload has already been attempted
 - **AND** actual failure metadata is present in the verification console independently of artifact service success
+
+#### Scenario: Full SDK transfer exceeds the old capacity
+
+- **WHEN** two complete uploads reach the five-minute deadline after transferring 243,269,632 and 234,881,024 bytes without finalizing
+- **THEN** the full SDK upload has ten minutes with the same action, artifact contents, conditions and retention
+- **AND** no retry, continue-on-error, filtering, test omission or assertion change is introduced
+- **AND** successful test gates remain distinct from the failed artifact receipt until the new upload completes on the exact head
+
+### Requirement: Failed test attachments and failure metadata
+
+Apple CI SHALL export original PNG and TXT attachments for exact failed test
+identities from SDK summaries, including keepAlways attachments, with bounded
+collection and explicit incomplete-export errors. No image resizing or redraw,
+assertion change, retry or test omission is permitted. On rejection, the
+normal-result verifier SHALL print bounded actual SDK failure metadata to the
+console, retaining test identity and available message/file/line fields.
 
 #### Scenario: Failed test attachments are keepAlways
 
@@ -332,16 +502,13 @@ The full SDK artifact upload SHALL allow ten minutes. Its contents, action, cond
 - **THEN** partial original files and explicit errors remain available for the always-run upload
 - **AND** the full artifact upload still runs with its specified capacity and unchanged contents
 
-#### Scenario: Full SDK transfer exceeds the old capacity
-
-- **WHEN** two complete uploads reach the five-minute deadline after transferring 243,269,632 and 234,881,024 bytes without finalizing
-- **THEN** the full SDK upload has ten minutes with the same action, artifact contents, conditions and retention
-- **AND** no retry, continue-on-error, filtering, test omission or assertion change is introduced
-- **AND** successful test gates remain distinct from the failed artifact receipt until the new upload completes on the exact head
-
 ### Requirement: Bounded nonempty Python source-check runner
 
-The complete source-check Python runner SHALL execute every discovered test ID with at most four concurrent worker processes regardless of host CPU count. It SHALL reject zero discovered tests and continue to reject test failures, import errors, count mismatches and missing worker results. It SHALL retain the caller working directory in parent discovery and worker import paths, as the original module-entry unittest discovery command did. It SHALL retain parallel batching and SHALL NOT narrow test selection or change application behavior.
+The complete source-check Python runner SHALL execute every discovered test ID
+with at most four concurrent worker processes regardless of host CPU count. It
+SHALL reject zero discovered tests and continue to reject test failures, import
+errors, count mismatches and missing worker results. It SHALL retain parallel
+batching and SHALL NOT narrow test selection or change application behavior.
 
 #### Scenario: High-core host
 
@@ -354,6 +521,12 @@ The complete source-check Python runner SHALL execute every discovered test ID w
 - **WHEN** the selected source-test directory discovers zero tests
 - **THEN** the runner exits nonzero with an explicit diagnostic
 - **AND** it does not report a successful complete Source check
+
+### Requirement: Python source-check runner keeps the caller directory
+
+The runner SHALL retain the caller working directory in parent discovery and
+worker import paths, as the original module-entry unittest discovery command
+did.
 
 #### Scenario: Tests import a package in the caller directory
 
