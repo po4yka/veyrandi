@@ -611,7 +611,7 @@ final class NativeBudgetContrastAdmissionTests: XCTestCase {
 @MainActor
 enum NativeBudgetConditionalFraming {
     static func frame(
-        _ app: XCUIApplication, heading: XCUIElement, amount: XCUIElement, caption: XCUIElement, center: CGRect,
+        _ app: XCUIApplication, heading: XCUIElement, required facts: [XCUIElement], center: CGRect,
         test: XCTestCase
     ) throws -> Bool {
         let originalHeading = heading.label
@@ -643,7 +643,7 @@ enum NativeBudgetConditionalFraming {
             }.map(\.frame).filter { !$0.isEmpty }
             let geometry = ConditionalBudgetAuditGeometry(
                 window: frame, content: content, center: center, heading: heading.frame,
-                required: [amount.frame, caption.frame], text: text)
+                required: facts.map(\.frame), text: text)
             let observation = XCTAttachment(string: "movement: \(movement)/10; \(geometry)")
             observation.name = "Complete Budget audit frame \(movement)"; observation.lifetime = .keepAlways
             test.add(observation)

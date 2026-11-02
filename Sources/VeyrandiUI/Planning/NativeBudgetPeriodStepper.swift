@@ -42,6 +42,7 @@
             } label: {
                 Text(verbatim: periods.first { $0.id == selection }.map(text) ?? "")
                     .font(.subheadline).monospacedDigit().multilineTextAlignment(.center)
+                    .frame(minHeight: 44).contentShape(Rectangle())
             }
             .accessibilityIdentifier("native.chart.budgetPace.period.menu")
         }
