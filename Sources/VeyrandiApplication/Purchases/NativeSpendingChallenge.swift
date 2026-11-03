@@ -1,0 +1,133 @@
+public import Foundation
+public import VeyrandiCore
+
+/// A period with an allowance for spending in a scope (F-266). An allowance of zero is a no-spend period. A
+/// challenge tracks progress only: it creates no money and blocks no entry.
+public struct NativeSpendingChallenge: Hashable, Sendable, Identifiable {
+    public let id: UUID
+    public var name: String
+    public var period: FinancialDateRange
+    public var categories: Set<EntityID<VeyrandiCore.Category>>
+    public var payees: Set<EntityID<Counterparty>>
+    public var allowance: Money
+
+    public init(
+        id: UUID = UUID(), name: String, period: FinancialDateRange,
+        categories: Set<EntityID<VeyrandiCore.Category>> = [], payees: Set<EntityID<Counterparty>> = [],
+        allowance: Money
+    ) throws {
+        guard DomainText.label(name, maximumLength: 80) != nil, !categories.isEmpty || !payees.isEmpty,
+            !allowance.isNegative
+        else { throw DomainValidationError.invalidValue("spending challenge") }
+        self.id = id
+        self.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.period = period
+        self.categories = categories
+        self.payees = payees
+        self.allowance = allowance
+    }
+}
+
+public enum NativeChallengeStatus: Hashable, Sendable {
+    /// Spending passed the allowance; the records caused it.
+    case over(spent: Money, records: [EntityID<LedgerEvent>])
+    /// No overrun yet, but in-scope drafts wait for review.
+    case unknown(drafts: Int, left: Money)
+    case onTrack(left: Money)
+}
+
+public enum NativeChallengeDay: Hashable, Sendable { case avoided, consumed, unknown, upcoming }
+
+/// One in-scope expense of a challenge.
+public struct NativeChallengeExpense: Hashable, Sendable {
+    public let event: EntityID<LedgerEvent>
+    public let day: FinancialDate
+    public let amount: Money
+}
+
+public enum NativeChallenges {
+    /// Over before Unknown before On track. Refund components in scope lower the spent amount.
+    public static func status(
+        _ challenge: NativeSpendingChallenge, ledger: LedgerBook, captures: [NativeWalletCapture], today: FinancialDate
+    ) throws -> NativeChallengeStatus {
+        let expenses = try self.expenses(challenge, ledger: ledger)
+        var spent = Money(.zero, currency: challenge.allowance.currency)
+        for expense in expenses { spent = try spent.adding(expense.amount) }
+        if spent.amount > challenge.allowance.amount {
+            return .over(spent: spent, records: expenses.map(\.event))
+        }
+        let left = try challenge.allowance.subtracting(spent)
+        let drafts = pendingDrafts(challenge, captures: captures, ledger: ledger).count
+        return drafts > 0 ? .unknown(drafts: drafts, left: left) : .onTrack(left: left)
+    }
+
+    /// The state of each day of the period, from actuals and pending drafts.
+    public static func days(
+        _ challenge: NativeSpendingChallenge, ledger: LedgerBook, captures: [NativeWalletCapture], today: FinancialDate
+    ) throws -> [(day: FinancialDate, state: NativeChallengeDay)] {
+        let spentDays = Set(try expenses(challenge, ledger: ledger).map(\.day))
+        let draftDays = Set(pendingDrafts(challenge, captures: captures, ledger: ledger).compactMap(\.day))
+        var result: [(day: FinancialDate, state: NativeChallengeDay)] = []
+        var day = challenge.period.start
+        while day <= challenge.period.end {
+            let state: NativeChallengeDay
+            if day > today {
+                state = .upcoming
+            } else if spentDays.contains(day) {
+                state = .consumed
+            } else if draftDays.contains(day) {
+                state = .unknown
+            } else {
+                state = .avoided
+            }
+            result.append((day, state))
+            day = try day.adding(days: 1)
+        }
+        return result
+    }
+
+    /// Active expense actuals in scope inside the period, in the allowance currency.
+    public static func expenses(
+        _ challenge: NativeSpendingChallenge, ledger: LedgerBook
+    ) throws -> [NativeChallengeExpense] {
+        var result: [NativeChallengeExpense] = []
+        for event in ledger.events
+        where event.metadata.state.isActive && challenge.period.contains(event.dates.financialDate) {
+            var amount = Money(.zero, currency: challenge.allowance.currency)
+            for component in event.components where component.amount.currency == challenge.allowance.currency {
+                guard inScope(component, event: event, challenge: challenge) else { continue }
+                switch component.purpose {
+                case .expense: amount = try amount.adding(component.amount)
+                case .refund: amount = try amount.subtracting(component.amount)
+                default: break
+                }
+            }
+            if !amount.isZero {
+                result.append(.init(event: event.id, day: event.dates.financialDate, amount: amount))
+            }
+        }
+        return result.sorted { $0.day < $1.day }
+    }
+
+    static func inScope(_ component: EventComponent, event: LedgerEvent, challenge: NativeSpendingChallenge) -> Bool {
+        if let payee = component.counterparty?.id, challenge.payees.contains(payee) { return true }
+        return event.content.classifications.contains { split in
+            split.component.id == component.id && split.category.map { challenge.categories.contains($0.id) } == true
+        }
+    }
+
+    /// Pending Wallet drafts in the period. A draft has no category yet, so it is in scope for a category
+    /// challenge; for a payee-only challenge its merchant must name a payee in scope.
+    static func pendingDrafts(
+        _ challenge: NativeSpendingChallenge, captures: [NativeWalletCapture], ledger: LedgerBook
+    ) -> [NativeWalletCapture] {
+        let names = Set(
+            ledger.catalog.counterparties.filter { challenge.payees.contains($0.id) }.map { $0.name.lowercased() })
+        return captures.filter { capture in
+            guard capture.state == .pending, let day = capture.day, challenge.period.contains(day),
+                capture.amount.currency == challenge.allowance.currency
+            else { return false }
+            return !challenge.categories.isEmpty || names.contains(capture.merchant.lowercased())
+        }
+    }
+}

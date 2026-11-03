@@ -12,6 +12,7 @@ struct NativeLocalServices: Sendable {
     let planningDrafts: SwiftDataPlanningDraftStore
     let executor: any NativeReviewedCommandExecutor
     let overview: SwiftDataOverviewStore
+    let purchases: SwiftDataPurchaseDecisionStore
 }
 
 struct NativePersonServices: Sendable {
@@ -178,7 +179,9 @@ struct NativeStoreConfiguration: Sendable {
                 storeURL: book.storeURL(.planningDrafts, in: rootURL),
                 spaceID: activeSpaceID), executor: executor,
             overview: SwiftDataOverviewStore(
-                storeURL: book.storeURL(.overview, in: rootURL))
+                storeURL: book.storeURL(.overview, in: rootURL)),
+            purchases: SwiftDataPurchaseDecisionStore(
+                storeURL: book.storeURL(.purchases, in: rootURL), spaceID: activeSpaceID)
         )
     }
 
