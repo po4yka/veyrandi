@@ -2,6 +2,7 @@ import Foundation
 import VeyrandiApplication
 import VeyrandiIntegrations
 import VeyrandiPersistence
+import VeyrandiUI
 
 /// The person's own AI providers: keys in the Keychain, one client, and one router that reads the choice of
 /// Settings > AI analysis for Ask AI and AI-assisted entry.
@@ -9,9 +10,17 @@ enum NativeAIComposition {
     struct Stack {
         let service: any NativeAIService
         let router: NativeAIRouter
+        let settings: NativeAISettingsSession
+        let capture: NativeCaptureServices
+        let analysis: NativeAnalysisSession
     }
 
-    static func stack(preferences: SwiftDataAIPreferencesStore, onDevice: any NativeAnalysisModel) throws -> Stack {
+    /// One router for Ask AI and AI-assisted entry, with the settings session that changes its choice.
+    @MainActor
+    static func stack(
+        preferences: SwiftDataAIPreferencesStore, ledger repository: NativeLocalServices
+    ) throws -> Stack {
+        let onDevice = NativeAnalysisComposition.model()
         let service: any NativeAIService
         #if DEBUG
             if let controlled = NativeAITestComposition.service(ProcessInfo.processInfo.arguments) {
@@ -22,8 +31,13 @@ enum NativeAIComposition {
         #else
             service = try NativeAIClient.live()
         #endif
+        let router = NativeAIRouter(preferences: preferences, service: service, onDevice: onDevice)
         return Stack(
-            service: service, router: NativeAIRouter(preferences: preferences, service: service, onDevice: onDevice))
+            service: service, router: router, settings: NativeAISettingsSession(store: preferences, service: service),
+            capture: NativeCaptureComposition.services(cloud: router),
+            analysis: NativeAnalysisSession(
+                service: NativeAnalysisService(
+                    repository: repository.ledger, model: router, history: repository.history)))
     }
 }
 

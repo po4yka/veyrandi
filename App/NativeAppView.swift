@@ -24,6 +24,7 @@ struct NativeAppView: View {
     @State private var analysis: NativeAnalysisSession?
     @State private var capture = NativeCaptureComposition.services()
     @State private var aiSettings: NativeAISettingsSession?
+    @State private var attachments: SwiftDataAttachmentStore?
     @State private var notifications: NativeNotificationSession?
     @State private var notificationNamespace: UUID?
     @State private var exampleNotifications: [NativeNotificationSession] = []
@@ -103,6 +104,7 @@ struct NativeAppView: View {
         .nativeAnalysis(analysis)
         .nativeCapture(capture)
         .nativeAISettings(aiSettings)
+        .nativeAttachments(attachments)
         .nativeNotifications(notifications)
         .nativeLocalBooks(localBooks)
         .nativeDataExport(dataExport)
@@ -226,13 +228,9 @@ extension NativeAppView {
         try await configureData(
             value, registry: registry, configuration: configuration, preferences: preferences, deliveries: deliveries)
         try Task.checkCancellation()
-        let assistant = try NativeAIComposition.stack(
-            preferences: preferences.aiPreferences, onDevice: NativeAnalysisComposition.model())
-        aiSettings = NativeAISettingsSession(store: preferences.aiPreferences, service: assistant.service)
-        capture = NativeCaptureComposition.services(cloud: assistant.router)
-        analysis = NativeAnalysisSession(
-            service: NativeAnalysisService(
-                repository: repository.ledger, model: assistant.router, history: repository.history))
+        let assistant = try NativeAIComposition.stack(preferences: preferences.aiPreferences, ledger: repository)
+        aiSettings = assistant.settings; attachments = repository.attachments
+        capture = assistant.capture; analysis = assistant.analysis
         await configureOverview(
             store: repository.overview, read: acceptedSpaceRead, namespace: selected.isolatedNamespace)
         purchases = await NativePurchaseComposition.session(
@@ -289,7 +287,7 @@ extension NativeAppView {
         guard !opening, !leavingExample else { return }
         opening = true
         defer { opening = false }
-        ledger = nil; analysis = nil; aiSettings = nil
+        ledger = nil; analysis = nil; aiSettings = nil; attachments = nil
         localBooks = nil; dataExport = nil; dataRestore = nil; overview = nil
         purchases = nil
         overviewSnapshots.publish(nil)
@@ -320,7 +318,7 @@ extension NativeAppView {
     }
 
     private func invalidateFinancialMount() {
-        ledger = nil; analysis = nil; aiSettings = nil
+        ledger = nil; analysis = nil; aiSettings = nil; attachments = nil
         localBooks = nil; dataExport = nil; dataRestore = nil; overview = nil
         purchases = nil
         overviewSnapshots.publish(nil)

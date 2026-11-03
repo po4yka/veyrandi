@@ -112,7 +112,11 @@ public struct NativeAnalysisBlock: Hashable, Sendable {
 
 public struct NativeAnalysisSelection: Hashable, Sendable {
     public let blocks: [NativeAnalysisBlock]
-    public init(blocks: [NativeAnalysisBlock]) { self.blocks = blocks }
+    /// The usage that a cloud provider reported. The on-device model reports none.
+    public let usage: NativeAIUsage?
+    public init(blocks: [NativeAnalysisBlock], usage: NativeAIUsage? = nil) {
+        self.blocks = blocks; self.usage = usage
+    }
 }
 
 public protocol NativeAnalysisModel: Sendable {

@@ -84,6 +84,10 @@
                         } label: {
                             Text.shell("Paid by")
                         }
+                        if envelope.recipient.provider != nil {
+                            NativeAIEstimateText(
+                                pricing: envelope.recipient.pricing, inputBytes: envelope.payload.utf8.count)
+                        }
                         if let note = retention {
                             Text.shell(note).font(.footnote).foregroundStyle(.secondary)
                                 .accessibilityIdentifier("native.capture.send.retention")

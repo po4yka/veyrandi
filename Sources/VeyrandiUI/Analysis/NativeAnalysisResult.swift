@@ -44,6 +44,7 @@
                     result(record, freshness: freshness)
                     Text.shell(LocalizedStringKey(record.statusKey))
                     if let failure = record.failure { NativeAnalysisCloudFailureText(failure: failure) }
+                    if let usage = record.selection?.usage { NativeAIUsageText(usage: usage) }
                 case .historyUnsaved(let record, let freshness):
                     result(record, freshness: freshness)
                     Text.shell(

@@ -1,6 +1,6 @@
 # F-017 — Transaction attachments and location
 
-Status: Planned.
+Status: Attachments implemented (OpenSpec change `add-record-attachments-and-ai-usage`); location is still planned.
 
 ## Purpose
 

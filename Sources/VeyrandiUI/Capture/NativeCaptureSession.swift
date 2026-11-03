@@ -27,7 +27,8 @@ public final class NativeCaptureSession {
     public private(set) var envelope: NativeCaptureEnvelope?
     public private(set) var documentName: String?
     public private(set) var pageCount = 0
-    /// The cropped receipt image that the review shows next to the extracted values. It is never stored.
+    /// The receipt image that the review shows next to the extracted values. It is stored only as an attachment,
+    /// cropped, when "Keep the image with the record" is on.
     public private(set) var image: Data?
     public private(set) var saving = false
     /// The reviewed draft of each card that reached the acceptance boundary. A retry reuses its exact command, so an
@@ -37,9 +38,29 @@ public final class NativeCaptureSession {
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var generation = 0
 
-    public init(source: NativeCaptureSource, ledger: NativeLedgerSession, services: NativeCaptureServices) {
+    /// Keeps the receipt image with each saved record. Off until the person turns it on.
+    public var keepsImage = false
+    /// A record was saved, but its image or its trip link was not kept. The record itself is accepted.
+    public private(set) var imageNotKept = false
+    @ObservationIgnored private var imageCrop = NativeCaptureCrop.full
+    public private(set) var tripLinkPending = false
+    /// The usage that a cloud provider reported for the last analysis.
+    public private(set) var usage: NativeAIUsage?
+    let attachments: (any NativeAttachmentStore)?
+    let tripID: UUID?
+    let linkTrip: ((NativeEntryDraft, FinancialEngineRead) async -> Bool)?
+
+    public init(
+        source: NativeCaptureSource, ledger: NativeLedgerSession, services: NativeCaptureServices,
+        attachments: (any NativeAttachmentStore)? = nil, tripID: UUID? = nil,
+        linkTrip: ((NativeEntryDraft, FinancialEngineRead) async -> Bool)? = nil
+    ) {
         self.source = source; self.ledger = ledger; self.services = services
+        self.attachments = attachments; self.tripID = tripID; self.linkTrip = linkTrip
     }
+
+    /// The receipt image can be kept only when the book has an attachment store.
+    public var canKeepImage: Bool { image != nil && attachments != nil }
 
     public var unit: AccountUnit? { units.first { $0.id == unitID } }
 
@@ -81,7 +102,7 @@ public final class NativeCaptureSession {
     public func readImage(_ data: Data, crop: NativeCaptureCrop, today: FinancialDate, locale: Locale) {
         start(.reading) { [services] in
             let result = try await services.recognizer.recognize(imageData: data, crop: crop)
-            self.image = data
+            self.image = data; self.imageCrop = crop
             self.accept(result, name: nil)
             self.analyze(today: today, locale: locale)
         }
@@ -149,6 +170,7 @@ public final class NativeCaptureSession {
             guard let book = ledger.book else { throw NativeCaptureFailure.failed }
             self.cards = NativeCaptureReview.cards(result, book: book)
             self.notUnderstood = result.notUnderstood
+            self.usage = result.usage
             self.selected = NativeCaptureReview.initialSelection(self.cards, unit: self.unit)
             self.reviewed = [:]
             self.phase = .review
@@ -183,6 +205,7 @@ public final class NativeCaptureSession {
     /// Back to the input with the same text, for another try.
     public func editInput() {
         cancel(); phase = .input; cards = []; notUnderstood = []; selected = []; reviewed = [:]
+        imageNotKept = false; tripLinkPending = false
     }
 
     // MARK: Review
@@ -210,7 +233,9 @@ public final class NativeCaptureSession {
     public func formDraft(for card: NativeCaptureCard, today: FinancialDate, locale: Locale) -> NativeEntryDraft {
         NativeCaptureReview.formDraft(card, spaceID: ledger.spaceID, unit: unit, today: today, locale: locale)
     }
+}
 
+extension NativeCaptureSession {
     /// Saves each checked card in order. A failure stops at that card; saved cards leave the review. A card that
     /// reached the acceptance boundary keeps its draft in Drafts, and a retry commits the same command again.
     /// Unchecked cards stay in the review for a decision.
@@ -219,7 +244,7 @@ public final class NativeCaptureSession {
         guard let unit else { failure = .noAccount; return }
         saving = true
         defer { saving = false }
-        failure = nil
+        failure = nil; imageNotKept = false; tripLinkPending = false
         for card in cards where selected.contains(card.id) {
             guard NativeCaptureReview.money(card, unit: unit) != nil else { continue }
             guard let draft = await reviewedDraft(card, unit: unit, today: today, locale: locale),
@@ -228,7 +253,11 @@ public final class NativeCaptureSession {
             guard await ledger.commit(prepared.command, expectedBasis: prepared.basis, at: Date()) else {
                 failure = .save; return
             }
-            try? await ledger.draftStore.remove(id: draft.id, spaceID: draft.spaceID)
+            await keepImage(for: draft)
+            // A record that waits for its trip link stays in Drafts, where opening it retries the link.
+            if await finishTripLink(draft) {
+                try? await ledger.draftStore.remove(id: draft.id, spaceID: draft.spaceID)
+            }
             remove(card); savedCount += 1
         }
         if cards.isEmpty { phase = .saved }
@@ -242,6 +271,7 @@ public final class NativeCaptureSession {
         guard let read = ledger.financialRead else { failure = .unsaved; return nil }
         do {
             var (draft, amounts) = try NativeCaptureReview.draft(card, unit: unit, today: today, locale: locale)
+            draft.overviewTripID = tripID
             draft.prepared = try NativeEntryPreparation.prepare(
                 draft, amounts: amounts, read: read, deviceID: ledger.deviceID, instant: Date())
             try await ledger.draftStore.save(draft)
@@ -250,5 +280,24 @@ public final class NativeCaptureSession {
         } catch {
             failure = .unsaved; return nil
         }
+    }
+
+    private func keepImage(for draft: NativeEntryDraft) async {
+        guard keepsImage, let image, let attachments else { return }
+        guard let jpeg = await NativeAttachmentImage.photo(image, crop: imageCrop),
+            (try? await attachments.add(jpeg, contentType: "image/jpeg", to: draft.eventID, at: Date())) != nil
+        else {
+            imageNotKept = true
+            return
+        }
+    }
+
+    private func finishTripLink(_ draft: NativeEntryDraft) async -> Bool {
+        guard draft.overviewTripID != nil else { return true }
+        guard let linkTrip, let read = ledger.financialRead, await linkTrip(draft, read) else {
+            tripLinkPending = true
+            return false
+        }
+        return true
     }
 }

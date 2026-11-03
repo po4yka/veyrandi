@@ -12,5 +12,5 @@
 
 ## 3. Acceptance
 
-- [ ] 3.1 Run voice and camera capture on a physical device and record the speech module, the locale, and the permission prompts. Not run: no device was requested.
-- [ ] 3.2 Decide the open F-014, F-015, and F-016 items: cloud providers, planned payments from invoices, attachment retention.
+- [x] 3.1 Moved to `verify-ai-entry-and-providers`: Run voice and camera capture on a physical device and record the speech module, the locale, and the permission prompts. Not run: no device was requested.
+- [x] 3.2 Moved to `verify-ai-entry-and-providers`: Decide the open F-014, F-015, and F-016 items: cloud providers, planned payments from invoices, attachment retention.

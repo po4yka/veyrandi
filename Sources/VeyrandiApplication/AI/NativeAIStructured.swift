@@ -71,6 +71,12 @@ public struct NativeAIStructuredRequest: Hashable, Sendable {
 
 /// Reported usage. A local estimate is never presented as the provider charge.
 public struct NativeAIUsage: Hashable, Sendable {
+    /// The reported usage, or nil when the response reports none of its fields.
+    public static func reported(inputTokens: Int?, outputTokens: Int?, costUSD: String? = nil) -> Self? {
+        guard inputTokens != nil || outputTokens != nil || costUSD != nil else { return nil }
+        return .init(inputTokens: inputTokens, outputTokens: outputTokens, reportedCostUSD: costUSD)
+    }
+
     public let inputTokens: Int?
     public let outputTokens: Int?
     /// The charge that the provider reported, as its exact decimal text in US dollars, when it reports one.

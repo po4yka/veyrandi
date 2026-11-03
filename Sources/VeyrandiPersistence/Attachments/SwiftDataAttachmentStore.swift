@@ -1,0 +1,106 @@
+public import Foundation
+import SwiftData
+import Synchronization
+public import VeyrandiApplication
+public import VeyrandiCore
+
+@Model
+final class StoredAttachment {
+    @Attribute(.unique) var id: UUID
+    var eventID: UUID
+    var blobReference: String
+    var contentType: String
+    var byteCount: Int
+    var checksum: String
+    var createdAt: Date
+    /// The body stays inside the store file, so deleting the book's stores deletes every attachment.
+    var body: Data
+
+    init(_ value: NativeAttachment, body: Data) {
+        id = value.attachment.id.rawValue; eventID = value.event.rawValue
+        blobReference = value.attachment.descriptor.blobReference
+        contentType = value.attachment.descriptor.contentType
+        byteCount = Int(value.attachment.descriptor.byteCount); checksum = value.attachment.descriptor.checksum
+        createdAt = value.attachment.metadata.createdAt; self.body = body
+    }
+}
+
+/// The attachments of one book. The store is listed with the other stores of the book, so deleting the book
+/// removes it.
+public actor SwiftDataAttachmentStore: NativeAttachmentStore {
+    private let container: ModelContainer
+    private let gate: LedgerStoreGate
+    private let spaceID: SpaceID
+
+    public init(storeURL: URL, spaceID: SpaceID, storageAllowsSave: Bool = true) throws {
+        gate = LedgerStoreGate.forStore(storeURL)
+        self.spaceID = spaceID
+        let schema = Schema([StoredAttachment.self])
+        let configuration = ModelConfiguration(
+            "Attachments", schema: schema, url: storeURL, allowsSave: storageAllowsSave, cloudKitDatabase: .none)
+        container = try ModelContainer(for: schema, configurations: [configuration])
+    }
+
+    public func attachments(for event: EntityID<LedgerEvent>) async throws -> [NativeAttachment] {
+        try gate.criticalSection.withLock { _ in
+            let id = event.rawValue
+            let rows = try makeContext().fetch(
+                FetchDescriptor<StoredAttachment>(
+                    predicate: #Predicate { $0.eventID == id }, sortBy: [SortDescriptor(\.createdAt)]))
+            return try rows.map(value)
+        }
+    }
+
+    public func content(of attachment: EntityID<Attachment>) async throws -> Data {
+        try gate.criticalSection.withLock { _ in
+            guard let row = try row(attachment.rawValue, in: makeContext()),
+                row.body.count == row.byteCount, NativeAttachmentContent.checksum(row.body) == row.checksum
+            else { throw NativeAttachmentFailure.damaged }
+            return row.body
+        }
+    }
+
+    public func add(
+        _ data: Data, contentType: String, to event: EntityID<LedgerEvent>, at instant: Date
+    ) async throws -> NativeAttachment {
+        let descriptor = try NativeAttachmentContent.descriptor(data, contentType: contentType)
+        let attachment = Attachment(
+            metadata: try RecordMetadata(spaceID: spaceID, createdAt: instant), descriptor: descriptor)
+        let value = NativeAttachment(attachment: attachment, event: event)
+        try gate.criticalSection.withLock { _ in
+            let context = makeContext()
+            context.insert(StoredAttachment(value, body: data))
+            do { try context.save() } catch { context.rollback(); throw NativeAttachmentFailure.storeUnavailable }
+        }
+        return value
+    }
+
+    public func remove(_ attachment: EntityID<Attachment>) async throws {
+        try gate.criticalSection.withLock { _ in
+            let context = makeContext()
+            guard let row = try row(attachment.rawValue, in: context) else { return }
+            context.delete(row)
+            do { try context.save() } catch { context.rollback(); throw NativeAttachmentFailure.storeUnavailable }
+        }
+    }
+
+    private func makeContext() -> ModelContext {
+        let context = ModelContext(container)
+        context.autosaveEnabled = false
+        return context
+    }
+
+    private func row(_ id: UUID, in context: ModelContext) throws -> StoredAttachment? {
+        try context.fetch(FetchDescriptor<StoredAttachment>(predicate: #Predicate { $0.id == id })).first
+    }
+
+    private func value(_ row: StoredAttachment) throws -> NativeAttachment {
+        let descriptor = try AttachmentDescriptor(
+            blobReference: row.blobReference, contentType: row.contentType, byteCount: UInt64(row.byteCount),
+            checksum: row.checksum)
+        let metadata = try RecordMetadata(spaceID: spaceID, createdAt: row.createdAt)
+        return .init(
+            attachment: Attachment(id: .init(row.id), metadata: metadata, descriptor: descriptor),
+            event: .init(row.eventID))
+    }
+}

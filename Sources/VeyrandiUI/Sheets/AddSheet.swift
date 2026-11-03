@@ -32,6 +32,7 @@
         @Environment(\.nativeOverviewContentSession) private var overview
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.nativeCaptureServices) private var captureServices
+        @Environment(\.nativeAttachmentStore) private var attachmentStore
         @State private var entry: NativeEntrySession?
         @State private var capture: NativeCaptureSession?
         /// A review that waits while one of its cards is open in the form.
@@ -46,6 +47,8 @@
             NavigationStack {
                 if let entry {
                     chooser(entry)
+                        // A capture can leave a saved draft that waits for its trip link, so Drafts reloads.
+                        .onChange(of: capture == nil) { _, closed in if closed { Task { await entry.loadDrafts() } } }
                         .navigationDestination(isPresented: $form) {
                             Group {
                                 if entry.saved { saved(entry) } else { NativeEntryForm(entry: entry) }
@@ -229,7 +232,11 @@
             services: NativeCaptureServices
         ) -> some View {
             Button {
-                capture = NativeCaptureSession(source: source, ledger: ledger, services: services)
+                let overview = overview
+                capture = NativeCaptureSession(
+                    source: source, ledger: ledger, services: services, attachments: attachmentStore,
+                    tripID: overview?.pendingTripID,
+                    linkTrip: { draft, read in await overview?.linkAcceptedEntry(draft, read: read) ?? false })
             } label: {
                 Label {
                     Text.shell(title)

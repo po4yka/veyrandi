@@ -80,6 +80,10 @@ struct AnalysisWireRecord: Codable {
     let runtime: String
     let state: String
     let blocks: [AnalysisWireBlock]?
+    /// The usage that a cloud provider reported, kept with the result.
+    let inputTokens: Int?
+    let outputTokens: Int?
+    let reportedCostUSD: String?
     let failure: String?
     let revision: UInt64
     init(_ value: NativeAnalysisRecord) {
@@ -90,8 +94,15 @@ struct AnalysisWireRecord: Codable {
         provider = prepared.model.provider?.rawValue
         contextSize = prepared.model.contextSize; runtime = prepared.model.runtime
         state = AnalysisWireState.name(value.state); blocks = value.selection?.blocks.map(AnalysisWireBlock.init)
+        inputTokens = value.selection?.usage?.inputTokens; outputTokens = value.selection?.usage?.outputTokens
+        reportedCostUSD = value.selection?.usage?.reportedCostUSD
         failure = value.failure?.rawValue; revision = value.revision.rawValue
     }
+    private var usage: NativeAIUsage? {
+        guard inputTokens != nil || outputTokens != nil || reportedCostUSD != nil else { return nil }
+        return .init(inputTokens: inputTokens, outputTokens: outputTokens, reportedCostUSD: reportedCostUSD)
+    }
+
     func value() throws -> NativeAnalysisRecord {
         let cloud = try provider.map {
             guard let value = NativeAIProvider(rawValue: $0) else { throw LedgerPersistenceError.invalidArchive }
@@ -121,7 +132,7 @@ struct AnalysisWireRecord: Codable {
                 keyOrigin: credential.map { $0.authentication == .nativeOAuth ? .signIn : .pasted }))
         let record = try NativeAnalysisRecord(
             prepared: prepared, state: AnalysisWireState.value(state),
-            selection: blocks.map { try .init(blocks: $0.map { try $0.value() }) },
+            selection: blocks.map { try .init(blocks: $0.map { try $0.value() }, usage: usage) },
             failure: decodedFailure, revision: .init(revision))
         try record.validate()
         return record

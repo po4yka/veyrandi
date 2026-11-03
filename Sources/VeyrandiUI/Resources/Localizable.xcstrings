@@ -245,6 +245,40 @@
         }
       }
     },
+    "A record is saved, but its image could not be kept. Add it from the record." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A record is saved, but its image could not be kept. Add it from the record."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Операция сохранена, но изображение не удалось сохранить. Добавьте его из операции."
+          }
+        }
+      }
+    },
+    "A record is saved, but its trip link is not saved yet. Open it in Drafts to retry." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A record is saved, but its trip link is not saved yet. Open it in Drafts to retry."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Операция сохранена, но связь с поездкой ещё не сохранена. Откройте её в черновиках, чтобы повторить."
+          }
+        }
+      }
+    },
     "Account summary" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -313,6 +347,23 @@
         }
       }
     },
+    "Add document" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add document"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить документ"
+          }
+        }
+      }
+    },
     "Add manually" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -326,6 +377,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Добавить вручную"
+          }
+        }
+      }
+    },
+    "Add photo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add photo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить фото"
           }
         }
       }
@@ -568,6 +636,23 @@
         }
       }
     },
+    "Anthropic, paid by Veyrandi" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anthropic, paid by Veyrandi"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anthropic за счёт Veyrandi"
+          }
+        }
+      }
+    },
     "API key" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -585,6 +670,23 @@
         }
       }
     },
+    "Apple Private Cloud Compute" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Private Cloud Compute"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Private Cloud Compute"
+          }
+        }
+      }
+    },
     "Ask AI and cloud analysis are off." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -598,6 +700,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Вопросы ИИ и облачный анализ выключены."
+          }
+        }
+      }
+    },
+    "Attached photo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attached photo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прикреплённое фото"
+          }
+        }
+      }
+    },
+    "Attachments" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attachments"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вложения"
+          }
+        }
+      }
+    },
+    "Attachments are hidden while amounts are hidden." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attachments are hidden while amounts are hidden."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вложения скрыты, пока скрыты суммы."
+          }
+        }
+      }
+    },
+    "Attachments could not be saved. Try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attachments could not be saved. Try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить вложения. Попробуйте ещё раз."
           }
         }
       }
@@ -736,6 +906,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "в"
+          }
+        }
+      }
+    },
+    "ChatGPT plan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT plan"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "План ChatGPT"
           }
         }
       }
@@ -1029,6 +1216,23 @@
         }
       }
     },
+    "Estimate: at most %@, from the price list of %@." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimate: at most %@, from the price list of %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оценка: не больше %1$@ по прайс-листу от %2$@."
+          }
+        }
+      }
+    },
     "Everything else stays on this iPhone." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1178,6 +1382,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Оставить текущий ключ"
+          }
+        }
+      }
+    },
+    "Keep the image with the record" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep the image with the record"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить изображение с операцией"
           }
         }
       }
@@ -1335,6 +1556,57 @@
         }
       }
     },
+    "Needs a registered App Attest workspace that Veyrandi pays for." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Needs a registered App Attest workspace that Veyrandi pays for."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужно зарегистрированное рабочее пространство App Attest, которое оплачивает Veyrandi."
+          }
+        }
+      }
+    },
+    "Needs an Apple entitlement for this app and iOS 27." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Needs an Apple entitlement for this app and iOS 27."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужны разрешение Apple для этого приложения и iOS 27."
+          }
+        }
+      }
+    },
+    "Needs an approved Sign in with ChatGPT registration for this app." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Needs an approved Sign in with ChatGPT registration for this app."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужна одобренная регистрация входа через ChatGPT для этого приложения."
+          }
+        }
+      }
+    },
     "No amount" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1450,6 +1722,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Текст не найден. Попробуйте другое изображение или файл или используйте форму."
+          }
+        }
+      }
+    },
+    "Not available" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not available"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Недоступно"
+          }
+        }
+      }
+    },
+    "Not available yet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not available yet"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока недоступно"
           }
         }
       }
@@ -1743,6 +2049,57 @@
         }
       }
     },
+    "PDF document" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF document"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF-документ"
+          }
+        }
+      }
+    },
+    "Photo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фото"
+          }
+        }
+      }
+    },
+    "Photos and PDF documents up to 10 MB stay on this device with the record." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photos and PDF documents up to 10 MB stay on this device with the record."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фото и PDF-документы до 10 МБ хранятся на этом устройстве вместе с операцией."
+          }
+        }
+      }
+    },
     "Price per token: %@ in, %@ out, US dollars" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1964,6 +2321,23 @@
         }
       }
     },
+    "Remove attachment" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove attachment"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить вложение"
+          }
+        }
+      }
+    },
     "Remove the key" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1998,6 +2372,23 @@
         }
       }
     },
+    "Remove this attachment?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove this attachment?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить это вложение?"
+          }
+        }
+      }
+    },
     "Replace the key" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2011,6 +2402,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Заменить ключ"
+          }
+        }
+      }
+    },
+    "Reported charge: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reported charge: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Списание по данным провайдера: %@"
+          }
+        }
+      }
+    },
+    "Reported use: %lld input and %lld output tokens" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reported use: %lld input and %lld output tokens"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Использование по данным провайдера: токенов на входе %1$lld, на выходе %2$lld"
           }
         }
       }
@@ -2682,6 +3107,23 @@
         }
       }
     },
+    "The image stays on this device as an attachment of the saved record." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The image stays on this device as an attachment of the saved record."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изображение хранится на этом устройстве как вложение сохранённой операции."
+          }
+        }
+      }
+    },
     "The input language" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2750,6 +3192,23 @@
         }
       }
     },
+    "The model list has no prices. Your provider account shows the charge." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model list has no prices. Your provider account shows the charge."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В списке моделей нет цен. Списание видно в аккаунте провайдера."
+          }
+        }
+      }
+    },
     "The model list is not loaded yet." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2763,6 +3222,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Список моделей ещё не загружен."
+          }
+        }
+      }
+    },
+    "The provider bills the actual use." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The provider bills the actual use."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Провайдер выставит счёт за фактическое использование."
           }
         }
       }
@@ -2869,6 +3345,23 @@
         }
       }
     },
+    "The provider did not report a charge. See your provider account." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The provider did not report a charge. See your provider account."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Провайдер не сообщил о списании. Проверьте аккаунт провайдера."
+          }
+        }
+      }
+    },
     "The provider did not return a usable answer. Nothing was saved." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2933,6 +3426,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Провайдер сохраняет ключ, пока вы не отзовёте его в своём аккаунте."
+          }
+        }
+      }
+    },
+    "The record and its amount do not change." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The record and its amount do not change."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Операция и её сумма не изменятся."
           }
         }
       }
@@ -3107,6 +3617,23 @@
         }
       }
     },
+    "These routes stay off until their registration is complete." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These routes stay off until their registration is complete."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эти маршруты выключены, пока регистрация не завершена."
+          }
+        }
+      }
+    },
     "This amount cannot be saved in the account currency. Edit it in the form." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3120,6 +3647,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Эту сумму нельзя сохранить в валюте счёта. Измените её в форме."
+          }
+        }
+      }
+    },
+    "This attachment could not be read." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This attachment could not be read."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось прочитать это вложение."
           }
         }
       }
@@ -3494,6 +4038,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Использовать %@"
+          }
+        }
+      }
+    },
+    "Use a photo or a PDF document." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use a photo or a PDF document."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Используйте фото или PDF-документ."
           }
         }
       }

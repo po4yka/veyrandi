@@ -13,6 +13,8 @@ struct NativeLocalServices: Sendable {
     let executor: any NativeReviewedCommandExecutor
     let overview: SwiftDataOverviewStore
     let purchases: SwiftDataPurchaseDecisionStore
+    /// Nil when the attachment store cannot open. It holds no financial data, so the book still opens.
+    let attachments: SwiftDataAttachmentStore?
 }
 
 struct NativePersonServices: Sendable {
@@ -182,7 +184,9 @@ struct NativeStoreConfiguration: Sendable {
             overview: SwiftDataOverviewStore(
                 storeURL: book.storeURL(.overview, in: rootURL)),
             purchases: SwiftDataPurchaseDecisionStore(
-                storeURL: book.storeURL(.purchases, in: rootURL), spaceID: activeSpaceID)
+                storeURL: book.storeURL(.purchases, in: rootURL), spaceID: activeSpaceID),
+            attachments: try? SwiftDataAttachmentStore(
+                storeURL: book.storeURL(.attachments, in: rootURL), spaceID: activeSpaceID)
         )
     }
 

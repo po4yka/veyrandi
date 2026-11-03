@@ -45,8 +45,10 @@ public struct NativeCaptureResult: Hashable, Sendable {
     public var items: [NativeCaptureItem]
     /// Passages with words but no amount. The person adds them manually or ignores them.
     public var notUnderstood: [String]
-    public init(items: [NativeCaptureItem], notUnderstood: [String] = []) {
-        self.items = items; self.notUnderstood = notUnderstood
+    /// The usage that a cloud provider reported for this analysis.
+    public var usage: NativeAIUsage?
+    public init(items: [NativeCaptureItem], notUnderstood: [String] = [], usage: NativeAIUsage? = nil) {
+        self.items = items; self.notUnderstood = notUnderstood; self.usage = usage
     }
 }
 
@@ -120,11 +122,14 @@ public struct NativeCaptureRecipient: Hashable, Sendable {
     public let model: String?
     /// The model keeps request data for a period, as its provider reports.
     public let retainsData: Bool
+    /// Prices from the provider's model list, when it lists them.
+    public let pricing: NativeAIPricing?
     public init(
-        name: String, payer: String, provider: NativeAIProvider? = nil, model: String? = nil, retainsData: Bool = false
+        name: String, payer: String, provider: NativeAIProvider? = nil, model: String? = nil, retainsData: Bool = false,
+        pricing: NativeAIPricing? = nil
     ) {
         self.name = name; self.payer = payer; self.provider = provider; self.model = model
-        self.retainsData = retainsData
+        self.retainsData = retainsData; self.pricing = pricing
     }
 }
 

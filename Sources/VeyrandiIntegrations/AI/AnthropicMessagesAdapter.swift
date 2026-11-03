@@ -36,7 +36,8 @@ struct AnthropicMessagesAdapter: NativeAIAdapter {
         let usage = body["usage"] as? [String: Any]
         return .init(
             json: try Self.answer(text), returnedModel: body["model"] as? String,
-            usage: .init(inputTokens: usage?["input_tokens"] as? Int, outputTokens: usage?["output_tokens"] as? Int),
+            usage: .reported(
+                inputTokens: usage?["input_tokens"] as? Int, outputTokens: usage?["output_tokens"] as? Int),
             requestID: response.headers["request-id"])
     }
 

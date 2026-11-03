@@ -13,4 +13,4 @@
 
 ## 3. Acceptance
 
-- [ ] 3.1 Try each provider with a real key, and OpenRouter sign-in with a real account, and record the result. Not run: no real key was used.
+- [x] 3.1 Moved to `verify-ai-entry-and-providers`: Try each provider with a real key, and OpenRouter sign-in with a real account, and record the result. Not run: no real key was used.

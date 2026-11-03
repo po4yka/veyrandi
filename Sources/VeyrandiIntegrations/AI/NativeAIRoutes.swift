@@ -34,8 +34,10 @@ public struct CloudCaptureExtractor: NativeCaptureExtractor {
             guard let answer = try? JSONDecoder().decode(Answer.self, from: response.json) else {
                 throw NativeCaptureFailure.cloudRefused
             }
-            return NativeCaptureProposals.merge(
+            var result = NativeCaptureProposals.merge(
                 baseline, proposals: Array(answer.passages.prefix(Self.passageLimit)), input: input)
+            result.usage = response.usage
+            return result
         } catch let failure as NativeAIFailure {
             throw NativeCaptureFailure(failure)
         }
@@ -85,7 +87,7 @@ public struct CloudAnalysisModel: Sendable {
                         throw NativeAnalysisFailure.invalidOutput
                     }
                     return .init(section: section, factIDs: block.factIDs)
-                })
+                }, usage: response.usage)
         } catch let failure as NativeAIFailure {
             throw NativeAnalysisFailure(failure)
         }
@@ -156,11 +158,15 @@ public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
         guard let provider = value.route.provider.flatMap({ ready.contains($0) ? $0 : nil }) ?? ready.first,
             let model = value.models[provider]
         else { return nil }
-        let retains =
-            (try? await preferences.catalog(for: provider))?.models
-            .first { $0.id == model }?.requiresRetention ?? false
+        let catalog = try? await preferences.catalog(for: provider)
+        let listed = catalog?.models.first { $0.id == model }
+        let pricing = catalog.flatMap { catalog in
+            NativeAIPricing(
+                prompt: listed?.promptPriceUSD, completion: listed?.completionPriceUSD, listedAt: catalog.fetchedAt)
+        }
         let recipient = NativeCaptureRecipient(
-            name: provider.name, payer: provider.name, provider: provider, model: model, retainsData: retains)
+            name: provider.name, payer: provider.name, provider: provider, model: model,
+            retainsData: listed?.requiresRetention ?? false, pricing: pricing)
         return .init(
             recipient: recipient, reviewsBeforeSending: value.reviewsBeforeSending,
             extractor: CloudCaptureExtractor(service: service, provider: provider, model: model),
