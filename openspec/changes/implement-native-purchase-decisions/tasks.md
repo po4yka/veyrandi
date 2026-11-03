@@ -1,0 +1,5 @@
+- [x] 1. Add the purchase book models and rules with tests of the feature examples.
+- [x] 2. Add the per-book SwiftData store with a round-trip test.
+- [x] 3. Add the Purchase decisions page, its sections and forms, and the Planning entry.
+- [x] 4. Add the Wallet inbox, the App Intent, and the app wiring.
+- [x] 5. Run the focused checks and record the evidence.

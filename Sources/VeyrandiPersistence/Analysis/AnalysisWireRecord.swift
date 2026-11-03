@@ -75,10 +75,15 @@ struct AnalysisWireRecord: Codable {
     let captured: Date
     let manifest: UUID
     let model: String
+    let provider: String?
     let contextSize: Int
     let runtime: String
     let state: String
     let blocks: [AnalysisWireBlock]?
+    /// The usage that a cloud provider reported, kept with the result.
+    let inputTokens: Int?
+    let outputTokens: Int?
+    let reportedCostUSD: String?
     let failure: String?
     let revision: UInt64
     init(_ value: NativeAnalysisRecord) {
@@ -86,13 +91,25 @@ struct AnalysisWireRecord: Codable {
         format = 1; request = .init(prepared.request); source = .init(prepared.source)
         facts = prepared.facts.map(AnalysisWireFact.init); captured = prepared.capturedAt
         manifest = prepared.manifestID.rawValue; model = prepared.model.modelID
+        provider = prepared.model.provider?.rawValue
         contextSize = prepared.model.contextSize; runtime = prepared.model.runtime
         state = AnalysisWireState.name(value.state); blocks = value.selection?.blocks.map(AnalysisWireBlock.init)
+        inputTokens = value.selection?.usage?.inputTokens; outputTokens = value.selection?.usage?.outputTokens
+        reportedCostUSD = value.selection?.usage?.reportedCostUSD
         failure = value.failure?.rawValue; revision = value.revision.rawValue
     }
+    private var usage: NativeAIUsage? {
+        guard inputTokens != nil || outputTokens != nil || reportedCostUSD != nil else { return nil }
+        return .init(inputTokens: inputTokens, outputTokens: outputTokens, reportedCostUSD: reportedCostUSD)
+    }
+
     func value() throws -> NativeAnalysisRecord {
-        guard format == 1, contextSize > 0, model == NativeAnalysisModelInfo.onDeviceModelID,
-            !runtime.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        let cloud = try provider.map {
+            guard let value = NativeAIProvider(rawValue: $0) else { throw LedgerPersistenceError.invalidArchive }
+            return value
+        }
+        guard format == 1, contextSize > 0, cloud != nil || model == NativeAnalysisModelInfo.onDeviceModelID,
+            !model.isEmpty, !runtime.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         else { throw LedgerPersistenceError.invalidArchive }
         let decodedFailure: NativeAnalysisFailure?
         if let failure {
@@ -103,13 +120,19 @@ struct AnalysisWireRecord: Codable {
         } else {
             decodedFailure = nil
         }
+        let request = try request.value()
+        // The key reference of a cloud route is stored once, in the reviewed request.
+        let credential = request.authorization.provider.credential
         let prepared = try NativeAnalysisPrepared(
-            request: request.value(), source: source.value(), facts: facts.map { try $0.value() },
+            request: request, source: source.value(), facts: facts.map { try $0.value() },
             capturedAt: captured, manifestID: .init(manifest),
-            model: .init(modelID: model, contextSize: contextSize, runtime: runtime))
+            model: .init(
+                modelID: model, contextSize: contextSize, runtime: runtime, provider: cloud,
+                keyHandle: credential?.handle,
+                keyOrigin: credential.map { $0.authentication == .nativeOAuth ? .signIn : .pasted }))
         let record = try NativeAnalysisRecord(
             prepared: prepared, state: AnalysisWireState.value(state),
-            selection: blocks.map { try .init(blocks: $0.map { try $0.value() }) },
+            selection: blocks.map { try .init(blocks: $0.map { try $0.value() }, usage: usage) },
             failure: decodedFailure, revision: .init(revision))
         try record.validate()
         return record

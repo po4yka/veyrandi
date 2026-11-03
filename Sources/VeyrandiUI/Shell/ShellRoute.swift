@@ -24,6 +24,8 @@ public enum ShellRoute: Hashable, Codable, Sendable {
     case subscription(root: RootDestination, spaceID: UUID, ownerID: UUID)
     /// The Subscription costs page: the planned charges of the next 12 months.
     case subscriptionCosts(root: RootDestination, spaceID: UUID)
+    /// Purchase decisions: the waiting list, reviews, Wallet payments, commitments, and challenges.
+    case purchaseDecisions(root: RootDestination, spaceID: UUID)
     /// Review subscriptions: decisions, this month's charges, usage, overlaps, and paying accounts.
     case subscriptionReview(root: RootDestination, spaceID: UUID)
     case debt(root: RootDestination, spaceID: UUID, debtID: UUID)
@@ -45,6 +47,7 @@ public enum ShellRoute: Hashable, Codable, Sendable {
         case let .goal(root, _, _): root
         case let .subscription(root, _, _): root
         case let .subscriptionCosts(root, _): root
+        case let .purchaseDecisions(root, _): root
         case let .subscriptionReview(root, _): root
         case let .debt(root, _, _): root
         case let .investment(root, _, _): root

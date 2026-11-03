@@ -1,0 +1,44 @@
+import Foundation
+import Testing
+import VeyrandiApplication
+import VeyrandiCore
+import VeyrandiPersistence
+
+struct SwiftDataAIPreferencesStoreTests {
+    private func store() throws -> (SwiftDataAIPreferencesStore, URL) {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "veyrandi-ai-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return (try SwiftDataAIPreferencesStore(storeURL: folder.appending(path: "ai.sqlite")), folder)
+    }
+
+    @Test func preferencesRoundTripAndKeepNoKey() async throws {
+        let (store, folder) = try store()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        #expect(try await store.read() == NativeAIPreferences())
+        let credential = NativeAICredentialStatus(
+            suffix: "abcd", origin: .signIn, validatedAt: Date(timeIntervalSince1970: 1_790_000_000))
+        let value = NativeAIPreferences(
+            route: .cloud(.openRouter), models: [.openRouter: "anthropic/claude-haiku-5-5"],
+            reviewsBeforeSending: false, credentials: [.openRouter: credential])
+        let saved = try await store.save(value, expectedRevision: .initial)
+        #expect(saved.revision == (try Revision.initial.advanced()))
+        let read = try await store.read()
+        #expect(read == saved)
+        #expect(read.cloud?.recipients == ["openrouter", "upstream:anthropic"])
+        await #expect(throws: DomainValidationError.conflict) {
+            try await store.save(value, expectedRevision: .initial)
+        }
+    }
+
+    @Test func catalogsAreStoredPerProvider() async throws {
+        let (store, folder) = try store()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let catalog = NativeAIModelCatalog(
+            provider: .anthropic, models: [.init(id: "claude-haiku-5-5", displayName: "Claude Haiku 5.5")],
+            fetchedAt: Date(timeIntervalSince1970: 0))
+        try await store.saveCatalog(catalog)
+        #expect(try await store.catalog(for: .anthropic) == catalog)
+        #expect(try await store.catalog(for: .openAI) == nil)
+        #expect(catalog.isStale(at: Date(timeIntervalSince1970: 8 * 24 * 3600)))
+    }
+}

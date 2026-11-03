@@ -9,9 +9,16 @@
 
         var body: some View {
             Section {
-                Text.shell("Apple on-device model")
-                Text.shell("This device only").foregroundStyle(Color.primary)
-                    .accessibilityIdentifier("native.analysis.deviceOnly")
+                if case .available(let info) = session.readiness, let provider = info.provider {
+                    Text(verbatim: provider.name + " · " + info.modelID)
+                        .accessibilityIdentifier("native.analysis.cloudRoute")
+                    Text.shell("Selected account facts go to \(provider.name). You pay with your own account.")
+                        .foregroundStyle(Color.primary)
+                } else {
+                    Text.shell("Apple on-device model")
+                    Text.shell("This device only").foregroundStyle(Color.primary)
+                        .accessibilityIdentifier("native.analysis.deviceOnly")
+                }
                 Picker(selection: $language) {
                     Text.shell("English").tag(NativeAnalysisLanguage.english)
                     Text.shell("Russian").tag(NativeAnalysisLanguage.russian)
@@ -22,10 +29,12 @@
                 .disabled(session.isLoading || session.isRunning)
                 if let readiness = session.readiness {
                     switch readiness {
-                    case .available:
+                    case .available(let info):
                         // The runtime text is a raw system build string; the person needs only the readiness.
-                        Text.shell("The on-device model is ready.").foregroundStyle(Color.primary)
-                            .accessibilityIdentifier("native.analysis.modelRuntime")
+                        if info.provider == nil {
+                            Text.shell("The on-device model is ready.").foregroundStyle(Color.primary)
+                                .accessibilityIdentifier("native.analysis.modelRuntime")
+                        }
                     case .unavailable(let reason):
                         Text.shell(LocalizedStringKey(reason.readinessKey))
                             .accessibilityIdentifier("native.analysis.readiness")
@@ -37,7 +46,7 @@
                     .disabled(session.isLoading || session.isRunning)
                     .buttonStyle(.actionCapsule)
             } header: {
-                Text.shell("On-device account summary")
+                Text.shell("Account summary")
             } footer: {
                 Text.shell("The account summary cannot change records.")
                     .foregroundStyle(Color.primary)
@@ -53,7 +62,40 @@
             case .disabled: "Apple Intelligence is not enabled."
             case .resourcesNotReady: "The on-device model is not ready."
             case .unsupportedLanguage: "The selected language is not supported by this model."
+            case .analysisOff: "AI analysis is off. Choose a route in Settings > AI analysis."
+            case .cloudNotConfigured:
+                "The chosen provider needs a key and a model. Finish it in Settings > AI analysis."
             default: "The model is unavailable."
+            }
+        }
+    }
+
+    /// A cloud route failure with what the person can do. Veyrandi never moves the request to another route.
+    struct NativeAnalysisCloudFailureText: View {
+        let failure: NativeAnalysisFailure
+
+        var body: some View {
+            if let key = Self.key(failure) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text.shell(key)
+                    Text.shell("Veyrandi did not switch routes.").foregroundStyle(.secondary)
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("native.analysis.cloudFailure")
+            }
+        }
+
+        static func key(_ failure: NativeAnalysisFailure) -> LocalizedStringKey? {
+            switch failure {
+            case .keyRejected: "Key rejected. Replace the key in Settings > AI analysis."
+            case .creditExhausted: "Credit used up. Add credit with the provider."
+            case .rateLimited: "Too many requests. Try again in a minute."
+            case .timedOut, .offline: "The provider did not answer. The request may have been charged."
+            case .modelUnavailable: "This model is not available to your account. Choose another model in Settings."
+            case .providerFailed: "The provider could not finish the request."
+            case .routeChanged: "The AI route changed after the review. Review the request again."
+            case .cloudNotConfigured: "The chosen provider needs a key and a model."
+            default: nil
             }
         }
     }

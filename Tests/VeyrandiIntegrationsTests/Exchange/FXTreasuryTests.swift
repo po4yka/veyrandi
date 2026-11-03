@@ -8,21 +8,21 @@ struct FXTreasuryTests {
     /// A Fiscal Data page. `totalCount` defaults to the number of rows; `withTotal: false` leaves the field out.
     static func json(
         _ rows: [(label: String, date: String)], pages: Int = 1, totalCount: Int? = nil, withTotal: Bool = true
-    ) -> FXHTTPResponse {
+    ) -> SecureHTTPResponse {
         body(rows.map { ($0.label, $0.date, "0.9") }, pages: pages, totalCount: totalCount, withTotal: withTotal)
     }
 
     static func body(
         _ rows: [(label: String, date: String, rate: String?)], pages: Int = 1, totalCount: Int? = nil,
         withTotal: Bool = true
-    ) -> FXHTTPResponse {
+    ) -> SecureHTTPResponse {
         let items = rows.map { row in
             let rate = row.rate.map { #","exchange_rate":"\#($0)""# } ?? ""
             return #"{"country_currency_desc":"\#(row.label)","record_date":"\#(row.date)"\#(rate)}"#
         }.joined(separator: ",")
         let total = withTotal ? #""total-count":\#(totalCount ?? rows.count),"# : ""
         let text = #"{"data":[\#(items)],"meta":{\#(total)"total-pages":\#(pages)}}"#
-        return FXHTTPResponse(status: 200, data: Data(text.utf8))
+        return SecureHTTPResponse(status: 200, data: Data(text.utf8))
     }
 
     @Test func sixtyDayRangeIsOneWindowedRequest() async throws {

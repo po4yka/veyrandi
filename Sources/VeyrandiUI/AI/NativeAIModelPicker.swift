@@ -1,0 +1,95 @@
+#if os(iOS)
+    import SwiftUI
+    import VeyrandiApplication
+
+    /// The models of one provider that support structured output, with the time of the list.
+    struct NativeAIModelPicker: View {
+        let session: NativeAISettingsSession
+        let provider: NativeAIProvider
+        @State private var query = ""
+
+        private var catalog: NativeAIModelCatalog? { session.catalogs[provider] }
+        private var models: [NativeAIModelDescriptor] {
+            let all = catalog?.models ?? []
+            guard !query.isEmpty else { return all }
+            return all.filter {
+                $0.id.localizedCaseInsensitiveContains(query) || $0.displayName.localizedCaseInsensitiveContains(query)
+            }
+        }
+
+        var body: some View {
+            List {
+                Section {
+                    ForEach(models) { model in
+                        Button {
+                            Task { await session.chooseModel(model.id, for: provider) }
+                        } label: {
+                            NativeAIModelRow(model: model, selected: session.preferences.models[provider] == model.id)
+                        }
+                        .accessibilityIdentifier("native.ai.model.\(model.id)")
+                    }
+                } footer: {
+                    VStack(alignment: .leading, spacing: 4) {
+                        if let catalog {
+                            Text.shell("Updated \(catalog.fetchedAt.formatted(date: .abbreviated, time: .shortened))")
+                            if catalog.isStale(at: Date()) { Text.shell("This list is more than a week old.") }
+                        } else {
+                            Text.shell("The model list is not loaded yet.")
+                        }
+                        Text.shell("Only models with structured output are listed.")
+                        Text.shell("A listed model can still be unavailable to your account.")
+                        if let failure = session.failure { NativeAIFailureText(failure: failure) }
+                    }
+                }
+            }
+            .searchable(text: $query)
+            .navigationTitle(Text.shell("Model"))
+            .toolbarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        Task { await session.refreshCatalog(provider) }
+                    } label: {
+                        Label {
+                            Text.shell("Refresh the list")
+                        } icon: {
+                            Image(systemName: "arrow.clockwise")
+                        }
+                    }
+                    .disabled(session.busy != nil)
+                    .accessibilityIdentifier("native.ai.model.refresh")
+                }
+            }
+            .task {
+                if catalog == nil || catalog?.isStale(at: Date()) == true { await session.refreshCatalog(provider) }
+            }
+        }
+    }
+
+    struct NativeAIModelRow: View {
+        let model: NativeAIModelDescriptor
+        let selected: Bool
+
+        var body: some View {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: model.displayName).foregroundStyle(Color.primary)
+                    if model.displayName != model.id {
+                        Text(verbatim: model.id).font(.caption).foregroundStyle(.secondary)
+                    }
+                    if model.requiresRetention {
+                        Text.shell("Keeps data for 30 days").font(.caption).foregroundStyle(.secondary)
+                    }
+                    if let prompt = model.promptPriceUSD, let completion = model.completionPriceUSD {
+                        Text.shell("Price per token: \(prompt) in, \(completion) out, US dollars")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                Spacer()
+                if selected { Image(systemName: "checkmark").foregroundStyle(.tint).accessibilityHidden(true) }
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(selected ? .isSelected : [])
+        }
+    }
+#endif

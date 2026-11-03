@@ -6,12 +6,12 @@ public struct NativeCaptureServices: Sendable {
     public let onDevice: any NativeCaptureExtractor
     public let recognizer: any NativeCaptureTextRecognizer
     public let transcriber: any NativeCaptureTranscriber
-    /// A cloud route exists only when the composition provides one. None is provided now.
-    public let cloud: NativeCaptureCloudRoute?
+    /// Resolves the cloud route that the person chose in Settings > AI analysis, if any.
+    public let cloud: (any NativeCaptureCloudRouting)?
 
     public init(
         onDevice: any NativeCaptureExtractor, recognizer: any NativeCaptureTextRecognizer,
-        transcriber: any NativeCaptureTranscriber, cloud: NativeCaptureCloudRoute? = nil
+        transcriber: any NativeCaptureTranscriber, cloud: (any NativeCaptureCloudRouting)? = nil
     ) {
         self.onDevice = onDevice; self.recognizer = recognizer; self.transcriber = transcriber; self.cloud = cloud
     }

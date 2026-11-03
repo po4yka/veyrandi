@@ -125,7 +125,10 @@
                 }
                 .accessibilityIdentifier("native.capture.saved")
             } description: {
-                Text.shell("Your records are stored in this space.")
+                VStack(spacing: 6) {
+                    Text.shell("Your records are stored in this space.")
+                    NativeCaptureSaveNotes(session: session)
+                }
             } actions: {
                 Button {
                     back()
@@ -212,6 +215,12 @@
                 .speechUnsupported: "Voice entry does not support this language. Use the Text card.",
                 .speechModelMissing: "The speech model is not on this iPhone yet. Download it, or use the Text card.",
                 .audio: "Recording stopped. Your text so far is kept.",
+                .cloudKeyRejected: "The provider did not accept the key. Replace it in Settings > AI analysis.",
+                .cloudCredit: "The credit of your provider account is used up. Veyrandi did not switch routes.",
+                .cloudRateLimited: "The provider is busy. Try again in a minute. Veyrandi did not switch routes.",
+                .cloudTimedOut: "The provider did not answer. The text may have been sent and charged.",
+                .cloudRefused: "The provider did not return a usable answer. Nothing was saved.",
+                .cloudUnavailable: "The model is not available now. Choose another model in Settings > AI analysis.",
             ]
         }
     }
@@ -244,6 +253,22 @@
                 }
             }
             .accessibilityIdentifier("native.capture.parked")
+        }
+    }
+
+    /// A saved record whose image or trip link was not kept. The record itself is saved.
+    struct NativeCaptureSaveNotes: View {
+        let session: NativeCaptureSession
+
+        var body: some View {
+            if session.imageNotKept {
+                Text.shell("A record is saved, but its image could not be kept. Add it from the record.")
+                    .font(.footnote).accessibilityIdentifier("native.capture.imageNotKept")
+            }
+            if session.tripLinkPending {
+                Text.shell("A record is saved, but its trip link is not saved yet. Open it in Drafts to retry.")
+                    .font(.footnote).accessibilityIdentifier("native.capture.tripPending")
+            }
         }
     }
 

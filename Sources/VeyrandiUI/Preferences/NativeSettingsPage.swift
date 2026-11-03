@@ -3,12 +3,13 @@
 
     struct NativeSettingsPage: View {
         enum Kind: String {
-            case appearance, entryMode, currency, privacy, interface, notifications
+            case appearance, entryMode, currency, aiAnalysis, privacy, interface, notifications
             var title: LocalizedStringKey {
                 switch self {
                 case .appearance: "Appearance"
                 case .entryMode: "Entry mode"
                 case .currency: "Currency and rates"
+                case .aiAnalysis: "AI analysis"
                 case .privacy: "Privacy"
                 case .interface: "Language and region"
                 case .notifications: "Notifications"
@@ -28,6 +29,7 @@
                     case .appearance: NativeAppearanceSettings()
                     case .entryMode: NativeEntrySettings(page: .mode)
                     case .currency: NativeCurrencySettings(onEdit: { rateEditor = $0 })
+                    case .aiAnalysis: NativeAISettings()
                     case .privacy: NativePrivacySettings()
                     case .interface: NativeInterfaceSettings()
                     case .notifications:

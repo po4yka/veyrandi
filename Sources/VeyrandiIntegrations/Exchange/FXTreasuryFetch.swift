@@ -39,8 +39,8 @@ extension FXProviderClient {
     /// Reads the pages after the first and merges them. The rows of all pages must add up to `meta.total-count`, so a
     /// page that skipped or repeated a row fails the read instead of publishing a partial table.
     private func treasuryPages(
-        query: FXQuery, first: FXHTTPResponse, remaining: inout Int,
-        fetchPage: (Int, inout Int) async throws -> FXHTTPResponse
+        query: FXQuery, first: SecureHTTPResponse, remaining: inout Int,
+        fetchPage: (Int, inout Int) async throws -> SecureHTTPResponse
     ) async throws -> FXTable {
         let context = FXNormalization(source: source, query: query, retrievedAt: dependencies.now())
         let head = try treasuryPageInfo(first.data)
@@ -71,7 +71,7 @@ extension FXProviderClient {
     private func treasuryPage(
         query: FXQuery, snapshot: FinancialDate, page: Int,
         remaining: inout Int
-    ) async throws -> FXHTTPResponse {
+    ) async throws -> SecureHTTPResponse {
         let original = try await request(query, span: .day(snapshot), page: page)
         var components = URLComponents(url: original.url, resolvingAgainstBaseURL: false)
         var parameters = components?.percentEncodedQueryItems ?? []
@@ -79,9 +79,9 @@ extension FXProviderClient {
         parameters.append(FXQueryEncoding.item("filter", "record_date:eq:\(FXDateText.string(snapshot))"))
         components?.percentEncodedQueryItems = parameters
         guard let url = components?.url else { throw FXError.invalidRequest }
-        return try await limitedResponse(FXHTTPRequest(url: url, headers: original.headers), remaining: &remaining)
+        return try await limitedResponse(SecureHTTPRequest(url: url, headers: original.headers), remaining: &remaining)
     }
-    func limitedResponse(_ request: FXHTTPRequest, remaining: inout Int) async throws -> FXHTTPResponse {
+    func limitedResponse(_ request: SecureHTTPRequest, remaining: inout Int) async throws -> SecureHTTPResponse {
         guard remaining > 0 else { throw FXError.resourceLimit }; remaining -= 1
         try Task.checkCancellation()
         do {
@@ -89,7 +89,14 @@ extension FXProviderClient {
             try Task.checkCancellation()
             try check(response)
             return response
-        } catch is CancellationError { throw CancellationError() } catch let error as FXError { throw error } catch {
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch let error as FXError {
+            throw error
+        } catch let error as SecureHTTPError {
+            try Task.checkCancellation()
+            throw FXError(error)
+        } catch {
             try Task.checkCancellation()
             throw FXError.transport
         }

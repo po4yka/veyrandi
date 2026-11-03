@@ -133,7 +133,13 @@
         private func running(_ session: NativeAnalysisSession) -> some View {
             Section {
                 ProgressView()
-                Text.shell(session.stopRequested ? "Stopping…" : "Generating on this device")
+                if session.stopRequested {
+                    Text.shell("Stopping…")
+                } else if case .available(let info) = session.readiness, let provider = info.provider {
+                    Text.shell("Waiting for \(provider.name)")
+                } else {
+                    Text.shell("Generating on this device")
+                }
                 Button {
                     session.cancel()
                 } label: {
@@ -199,6 +205,9 @@
 
         private var failure: some View {
             Section {
+                if case .request(let reason) = session?.failure, NativeAnalysisCloudFailureText.key(reason) != nil {
+                    NativeAnalysisCloudFailureText(failure: reason)
+                }
                 Text.shell(
                     session?.failure == .historyUnavailable
                         ? "History could not be opened. Try again."
@@ -220,11 +229,11 @@
         private func retryHistory() { Task { await session?.retryHistory() } }
         private func review() {
             guard consent, !selectedNeedsReveal, let disclosure, let read = ledger.financialRead,
-                let cutoff = NativeAnalysisConsent.day(date)
+                let cutoff = NativeAnalysisConsent.day(date), case .available(let model) = session?.readiness
             else { return }
             do {
                 let request = try NativeAnalysisConsent.request(
-                    read: read, units: units, cutoff: cutoff, language: language, question: question)
+                    read: read, units: units, cutoff: cutoff, language: language, question: question, model: model)
                 Task { await session?.review(request, disclosure: disclosure) }
             } catch { invalid = true }
         }

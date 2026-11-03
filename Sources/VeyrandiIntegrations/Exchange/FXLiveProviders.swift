@@ -13,7 +13,7 @@ public enum FXLiveProviders {
         credentials: (any FXCredentialStore)? = nil,
         options: FXProviderOptions
     ) throws -> [FXProviderClient] {
-        var transports: [Int: FXURLSessionTransport] = [:]
+        var transports: [Int: SecureURLSessionTransport] = [:]
         return try FXSource.allCases.map { source in
             let limit = FXResponseLimit.bytes(for: source)
             let shared = try transports[limit] ?? transport(for: source)
@@ -21,11 +21,11 @@ public enum FXLiveProviders {
             return client(source: source, transport: shared, credentials: credentials, options: options)
         }
     }
-    private static func transport(for source: FXSource) throws -> FXURLSessionTransport {
-        FXURLSessionTransport(limits: try FXTransportLimits(maximumBytes: FXResponseLimit.bytes(for: source)))
+    private static func transport(for source: FXSource) throws -> SecureURLSessionTransport {
+        SecureURLSessionTransport(limits: try SecureTransportLimits(maximumBytes: FXResponseLimit.bytes(for: source)))
     }
     private static func client(
-        source: FXSource, transport: FXURLSessionTransport, credentials: (any FXCredentialStore)?,
+        source: FXSource, transport: SecureURLSessionTransport, credentials: (any FXCredentialStore)?,
         options: FXProviderOptions
     ) -> FXProviderClient {
         FXProviderClient(

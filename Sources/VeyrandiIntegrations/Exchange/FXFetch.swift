@@ -89,7 +89,7 @@ extension FXProviderClient {
         default: return try context.json(data)
         }
     }
-    func check(_ response: FXHTTPResponse) throws {
+    func check(_ response: SecureHTTPResponse) throws {
         guard response.data.count <= FXResponseLimit.bytes(for: source) else { throw FXError.responseTooLarge }
         switch response.status {
         case 200..<300: return

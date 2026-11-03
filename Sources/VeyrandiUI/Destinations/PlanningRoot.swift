@@ -54,6 +54,7 @@
                     Text.shell("Budgets")
                 }
                 subscriptionsSection
+                NativePurchaseDecisionsLink()
                 goalsSection
                 NativePlanningDraftList(recovery: draftRecovery) { selectedDraft = PlanningDraftRoute(value: $0) }
             }

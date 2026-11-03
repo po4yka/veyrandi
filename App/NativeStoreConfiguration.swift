@@ -12,6 +12,9 @@ struct NativeLocalServices: Sendable {
     let planningDrafts: SwiftDataPlanningDraftStore
     let executor: any NativeReviewedCommandExecutor
     let overview: SwiftDataOverviewStore
+    let purchases: SwiftDataPurchaseDecisionStore
+    /// Nil when the attachment store cannot open. It holds no financial data, so the book still opens.
+    let attachments: SwiftDataAttachmentStore?
 }
 
 struct NativePersonServices: Sendable {
@@ -20,6 +23,8 @@ struct NativePersonServices: Sendable {
     let interface: SwiftDataInterfaceStore
     let currency: SwiftDataCurrencyStore
     let notifications: SwiftDataNotificationStore
+    /// AI route, model choices, and model lists. AI keys stay in the Keychain.
+    let aiPreferences: SwiftDataAIPreferencesStore
 }
 
 struct NativeStoreConfiguration: Sendable {
@@ -71,7 +76,8 @@ struct NativeStoreConfiguration: Sendable {
                 inputs: .init(
                     entry: services.drafts, planning: services.planningDrafts,
                     analysis: services.history, reviews: services.reviews,
-                    local: .init(cancellations: cancellations, overview: services.overview)))
+                    local: .init(
+                        cancellations: cancellations, overview: services.overview, purchases: services.purchases)))
         }
         let service = NativeDataSnapshotService(
             registry: registry, source: { try await resolver.source(spaceID: $0) },
@@ -134,7 +140,8 @@ struct NativeStoreConfiguration: Sendable {
             appearance: SwiftDataAppearanceStore(storeURL: preferenceURL.appending(path: "appearance.sqlite")),
             interface: SwiftDataInterfaceStore(storeURL: preferenceURL.appending(path: "interface.sqlite")),
             currency: SwiftDataCurrencyStore(storeURL: preferenceURL.appending(path: "currency.sqlite")),
-            notifications: SwiftDataNotificationStore(storeURL: preferenceURL.appending(path: "notifications.sqlite")))
+            notifications: SwiftDataNotificationStore(storeURL: preferenceURL.appending(path: "notifications.sqlite")),
+            aiPreferences: SwiftDataAIPreferencesStore(storeURL: preferenceURL.appending(path: "ai.sqlite")))
     }
 
     @concurrent
@@ -175,7 +182,11 @@ struct NativeStoreConfiguration: Sendable {
                 storeURL: book.storeURL(.planningDrafts, in: rootURL),
                 spaceID: activeSpaceID), executor: executor,
             overview: SwiftDataOverviewStore(
-                storeURL: book.storeURL(.overview, in: rootURL))
+                storeURL: book.storeURL(.overview, in: rootURL)),
+            purchases: SwiftDataPurchaseDecisionStore(
+                storeURL: book.storeURL(.purchases, in: rootURL), spaceID: activeSpaceID),
+            attachments: try? SwiftDataAttachmentStore(
+                storeURL: book.storeURL(.attachments, in: rootURL), spaceID: activeSpaceID)
         )
     }
 
