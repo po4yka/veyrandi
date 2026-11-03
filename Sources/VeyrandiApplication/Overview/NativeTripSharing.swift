@@ -57,6 +57,26 @@ public struct NativeTripSharing: Hashable, Sendable {
         return value
     }
 
+    /// Removes people who paid nothing and settled nothing. Later people move up, and every payer and settlement
+    /// index moves with them. Fewer than two people leave a trip without sharing.
+    public func removingMembers(at offsets: IndexSet) throws -> Self {
+        let used = Set(payers.values).union(settlements.flatMap { $0.transfers.flatMap { [$0.from, $0.recipient] } })
+        guard !offsets.isEmpty, offsets.allSatisfy({ $0 > 0 && $0 < members.count && !used.contains($0) }) else {
+            throw DomainValidationError.invalidValue("trip member removal")
+        }
+        let shift = { (index: Int) in index - offsets.count(in: 0..<index) }
+        let next = members.indices.filter { !offsets.contains($0) }.map { members[$0] }
+        guard next.count >= 2 else { return try .init() }
+        let moved = try settlements.map { settlement in
+            NativeTripSettlement(
+                day: settlement.day,
+                transfers: try settlement.transfers.map {
+                    try .init(from: shift($0.from), recipient: shift($0.recipient), amount: $0.amount)
+                })
+        }
+        return try .init(members: next, payers: payers.mapValues(shift), settlements: moved)
+    }
+
     /// True when the trip has two or more members, so it has a balance.
     public var isShared: Bool { members.count >= 2 }
 }

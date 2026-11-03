@@ -44,6 +44,19 @@ struct NativeCurrencyConverterTests {
         #expect(via == .usd)
     }
 
+    @Test func futureRatesAreIgnoredAndSameDayRatesDoNotDependOnOrder() throws {
+        let future = try rate(.eur, .usd, "9", daysAgo: -1)
+        #expect(
+            try NativeCurrencyConverter.convert(Money("1", currency: .eur), to: .usd, rates: [future], today: today)
+                == nil)
+        let first = try rate(.eur, .usd, "1.1"), second = try rate(.eur, .usd, "1.2")
+        let forward = try NativeCurrencyConverter.convert(
+            Money("10", currency: .eur), to: .usd, rates: [first, second], today: today)
+        let backward = try NativeCurrencyConverter.convert(
+            Money("10", currency: .eur), to: .usd, rates: [second, first], today: today)
+        #expect(forward?.converted == backward?.converted)
+    }
+
     @Test func missingRateIsUnavailableAndEnteredRateIsExplicit() throws {
         #expect(
             try NativeCurrencyConverter.convert(Money("5", currency: .eur), to: .usd, rates: [], today: today) == nil)

@@ -36,6 +36,8 @@ public enum NativeCurrencyConverter {
         _ amount: Money, to target: Currency, rates: [ExchangeRateBasis], today: FinancialDate
     ) throws -> NativeConversion? {
         guard amount.currency != target else { return nil }
+        // A rate dated after today is not known yet on this day.
+        let rates = rates.filter { $0.provenance.date <= today }
         if let route = route(from: amount.currency, to: target, rates: rates) {
             return try finish(amount, target: target, route: route, today: today)
         }
@@ -83,7 +85,11 @@ public enum NativeCurrencyConverter {
         _ source: Currency, _ target: Currency, _ rates: [ExchangeRateBasis]
     ) -> ExchangeRateBasis? {
         rates.filter { $0.pair.source == source && $0.pair.destination == target }
-            .max { $0.provenance.date < $1.provenance.date }
+            .max { lhs, rhs in
+                // Same day: the later observation wins, then the identity, so the input order never decides.
+                (lhs.provenance.date, lhs.provenance.observedAt ?? .distantPast, lhs.id.rawValue.uuidString)
+                    < (rhs.provenance.date, rhs.provenance.observedAt ?? .distantPast, rhs.id.rawValue.uuidString)
+            }
     }
 
     private static func factor(_ rate: ExchangeRateBasis, inverse: Bool) throws -> ExactRational {

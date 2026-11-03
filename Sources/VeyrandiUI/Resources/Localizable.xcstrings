@@ -31592,6 +31592,23 @@
         }
       }
     },
+    "This record changed in a way that this form cannot edit." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This record changed in a way that this form cannot edit."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запись изменилась так, что эта форма не может её изменить."
+          }
+        }
+      }
+    },
     "Converted to %@ at the exchange rates of the review." : {
       "extractionState" : "manual",
       "localizations" : {
