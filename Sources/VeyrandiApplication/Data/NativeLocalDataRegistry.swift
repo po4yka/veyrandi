@@ -55,6 +55,7 @@ public enum NativeLocalBookStore: String, CaseIterable, Sendable {
     case analysisHistory = "analysis-history.sqlite"
     case connections = "connections.sqlite"
     case overview = "overview.sqlite"
+    case purchases = "purchase-decisions.sqlite"
 
     /// Restore writes only these stores. The other stores of a restored book start empty.
     public static let restored: [Self] = [.ledger, .overview]

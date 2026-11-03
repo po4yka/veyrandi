@@ -33,6 +33,7 @@ struct NativeAppView: View {
     @State private var dataRestore: NativeDataRestoreSession?
     @State private var dataDeletion: NativeDataDeletionSession?
     @State private var overview: NativeOverviewContentSession?
+    @State private var purchases: NativePurchaseSession?
     @State private var overviewSnapshots = NativeOverviewSnapshotSession()
     @State private var emptyLocalRegistry = false
     @Environment(\.locale) private var systemLocale
@@ -106,6 +107,7 @@ struct NativeAppView: View {
         .nativeDataRestore(dataRestore)
         .nativeDataDeletion(dataDeletion)
         .nativeOverviewContent(overview)
+        .nativePurchases(purchases)
         .nativeOverviewSnapshots(overviewSnapshots)
         .systemSurfaces(
             .init(
@@ -139,7 +141,13 @@ struct NativeAppView: View {
             Task { await followDeviceTimeZone() }
         }
         // A change that arrived while notification settings were busy is retried on the next activation.
-        .onChange(of: scenePhase) { if scenePhase == .active { Task { await followDeviceTimeZone() } } }
+        .onChange(of: scenePhase) {
+            guard scenePhase == .active else { return }
+            Task {
+                await followDeviceTimeZone()
+                await purchases?.receiveWalletPayments()
+            }
+        }
         .onReceive(protectionAvailable) { _ in
             protectedDataAvailable = UIApplication.shared.isProtectedDataAvailable
         }
@@ -222,6 +230,7 @@ extension NativeAppView {
             ))
         await configureOverview(
             store: repository.overview, read: acceptedSpaceRead, namespace: selected.isolatedNamespace)
+        await configurePurchases(store: repository.purchases, namespace: selected.isolatedNamespace)
         ledger = NativeLedgerSession(
             repository: repository.ledger,
             draftStore: NativeEntryDraftReadComposition.store(repository.drafts, configuration: selected),
@@ -236,6 +245,14 @@ extension NativeAppView {
             await select($0, registry: registry, configuration: configuration)
         }
         await localBooks?.load()
+    }
+
+    private func configurePurchases(store: SwiftDataPurchaseDecisionStore, namespace: UUID?) async {
+        let purchaseSession = NativePurchaseSession(
+            store: store, inbox: NativeWalletInboxLocation.inbox(namespace: namespace))
+        await purchaseSession.load()
+        await purchaseSession.receiveWalletPayments()
+        purchases = purchaseSession
     }
 
     private func configureData(
@@ -275,6 +292,7 @@ extension NativeAppView {
         opening = true
         defer { opening = false }
         ledger = nil; analysis = nil; localBooks = nil; dataExport = nil; dataRestore = nil; overview = nil
+        purchases = nil
         overviewSnapshots.publish(nil)
         emptyLocalRegistry = false
         failed = false
@@ -304,6 +322,7 @@ extension NativeAppView {
 
     private func invalidateFinancialMount() {
         ledger = nil; analysis = nil; localBooks = nil; dataExport = nil; dataRestore = nil; overview = nil
+        purchases = nil
         overviewSnapshots.publish(nil)
         emptyLocalRegistry = false; shell.sheet = nil
     }
