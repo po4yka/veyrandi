@@ -10,5 +10,5 @@ Rates come only from saved manual rate facts (`NativeCurrencyPreferences.activeR
 - **Screens and effects.** The calendar, What's new, and story screens, and the shader modifiers, follow the mockups. The shader modifiers switch off with `isEnabled:`, so layout and identity stay the same, and Reduce Motion gives a still result.
 
 ## Risks
-- The Metal Toolchain is not installed on the build machine, so the `.metal` source is parked outside the target. Until it is compiled into the VeyrandiUI bundle, the effects do nothing at run time.
+- The shaders compile into the VeyrandiUI resource bundle, so a build machine needs the Metal Toolchain (`xcodebuild -downloadComponent MetalToolchain`).
 - The sync marker has no producer until a sync transport exists.

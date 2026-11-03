@@ -37,7 +37,8 @@ Use macOS with Xcode 27.2 (27B52), its bundled Swift compiler, and the reference
 OpenSpec needs the Node 26.13.0 runtime pinned in `.mise.toml`.
 The initial app setup was checked with Xcode 27.0 and Swift 6.4. Select a compatible
 Xcode with `DEVELOPER_DIR` for the current task or `xcode-select` before using the tools. Install the versions of XcodeGen
-and SwiftLint in `.mise.toml` (`mise install` if you use mise).
+and SwiftLint in `.mise.toml` (`mise install` if you use mise). The shader effects need the Metal Toolchain
+(`xcodebuild -downloadComponent MetalToolchain`); without it, VeyrandiUI does not build.
 
 ```sh
 mise install
