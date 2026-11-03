@@ -19,7 +19,12 @@ public extension NativeAnalysisService {
         try validateFresh(prepared, read: current)
         switch await model.readiness(language: prepared.request.language) {
         case .available(let info):
-            guard info.modelID == prepared.model.modelID else { throw NativeAnalysisFailure.invalidScope }
+            // A changed route after the review never runs the reviewed request elsewhere.
+            guard info.modelID == prepared.model.modelID, info.provider == prepared.model.provider,
+                info.keyHandle == prepared.model.keyHandle
+            else {
+                throw NativeAnalysisFailure.routeChanged
+            }
         case .unavailable(let failure): throw failure
         }
         try Task.checkCancellation()

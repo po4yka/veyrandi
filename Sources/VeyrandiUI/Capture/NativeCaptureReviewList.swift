@@ -75,6 +75,8 @@
                             .font(.footnote).monospacedDigit()
                             .accessibilityIdentifier("native.capture.saved.partial")
                     }
+                    NativeCaptureSaveNotes(session: session)
+                    if let usage = session.usage { NativeAIUsageText(usage: usage) }
                 }
         }
 
@@ -89,6 +91,17 @@
                     }
                     .disabled(!session.reviewed.isEmpty)
                     .accessibilityIdentifier("native.capture.account")
+                    if session.canKeepImage {
+                        Toggle(isOn: $session.keepsImage) {
+                            Text.shell("Keep the image with the record")
+                        }
+                        .disabled(session.busy)
+                        .accessibilityIdentifier("native.capture.keepImage")
+                    }
+                } footer: {
+                    if session.canKeepImage {
+                        Text.shell("The image stays on this device as an attachment of the saved record.")
+                    }
                 }
         }
 

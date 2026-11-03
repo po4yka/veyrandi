@@ -4,10 +4,10 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiIntegrations
 
-actor FXPagedTransport: FXHTTPTransport {
+actor FXPagedTransport: SecureHTTPTransport {
     private var index = 0
-    private var requests: [FXHTTPRequest] = []
-    func send(_ request: FXHTTPRequest) -> FXHTTPResponse {
+    private var requests: [SecureHTTPRequest] = []
+    func send(_ request: SecureHTTPRequest) -> SecureHTTPResponse {
         requests.append(request)
         let label = index == 2 ? "Georgia-Lari" : "Euro Zone-Euro"
         index += 1
@@ -15,9 +15,9 @@ actor FXPagedTransport: FXHTTPTransport {
             {"data":[{"country_currency_desc":"\(label)","exchange_rate":"0.9","record_date":"2026-09-30"}],
              "meta":{"total-count":2,"total-pages":2}}
             """
-        return FXHTTPResponse(status: 200, data: Data(payload.utf8))
+        return SecureHTTPResponse(status: 200, data: Data(payload.utf8))
     }
-    func recorded() -> [FXHTTPRequest] { requests }
+    func recorded() -> [SecureHTTPRequest] { requests }
 }
 
 struct FXTreasuryPaginationTests {

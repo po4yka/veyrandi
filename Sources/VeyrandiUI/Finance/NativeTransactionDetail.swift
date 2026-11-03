@@ -45,6 +45,7 @@
                     NativeTransactionRow(event: event).accessibilityIdentifier("native.transaction.summary")
                 }
                 recordContext(event)
+                NativeTransactionAttachments(event: event.id)
                 Section {
                     ForEach(event.movements, id: \.id) { movement in
                         NativeTransactionMovement(movement: movement)

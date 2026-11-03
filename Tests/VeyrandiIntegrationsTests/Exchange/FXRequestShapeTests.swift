@@ -5,7 +5,7 @@ import VeyrandiCore
 import VeyrandiIntegrations
 
 struct FXRequestShapeTests {
-    private func recordedRequest(_ source: FXSource) async throws -> FXHTTPRequest {
+    private func recordedRequest(_ source: FXSource) async throws -> SecureHTTPRequest {
         let recorder = FXRequestRecorder(fixture: FXProviderTests.payload(source))
         let client = FXProviderClient(
             source: source,
@@ -38,9 +38,9 @@ struct FXRequestShapeTests {
 /// What each source asks for on a dated read. The request is built before the response is decoded, so these tests
 /// read the recorded request and do not depend on the response shape.
 struct FXDatedRequestTests {
-    private func request(_ source: FXSource, on date: FinancialDate) async throws -> FXHTTPRequest {
+    private func request(_ source: FXSource, on date: FinancialDate) async throws -> SecureHTTPRequest {
         let transport = FXScriptedTransport { _ in
-            FXHTTPResponse(status: 200, data: Data(FXProviderTests.payload(source).utf8))
+            SecureHTTPResponse(status: 200, data: Data(FXProviderTests.payload(source).utf8))
         }
         _ = try? await fxClient(source, transport: transport).fetch(FXQuery(source: source, period: .date(date)))
         return try #require(await transport.recorded().first)
@@ -93,9 +93,9 @@ struct FXDatedRequestTests {
 private func firstRequest(
     _ source: FXSource, period: FXPeriod = .latest, variant: FXVariant = .standard,
     currencies: Set<String> = ["USD", "EUR", "RUB", "GEL"], credential: String = "synthetic-token"
-) async throws -> FXHTTPRequest {
+) async throws -> SecureHTTPRequest {
     let transport = FXScriptedTransport { _ in
-        FXHTTPResponse(status: 200, data: Data(FXProviderTests.payload(source).utf8))
+        SecureHTTPResponse(status: 200, data: Data(FXProviderTests.payload(source).utf8))
     }
     let client = FXProviderClient(
         source: source,

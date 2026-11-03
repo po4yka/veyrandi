@@ -23,6 +23,8 @@ struct NativeAppView: View {
     @State private var currencySettings: NativeCurrencySession?
     @State private var analysis: NativeAnalysisSession?
     @State private var capture = NativeCaptureComposition.services()
+    @State private var aiSettings: NativeAISettingsSession?
+    @State private var attachments: SwiftDataAttachmentStore?
     @State private var notifications: NativeNotificationSession?
     @State private var notificationNamespace: UUID?
     @State private var exampleNotifications: [NativeNotificationSession] = []
@@ -33,6 +35,7 @@ struct NativeAppView: View {
     @State private var dataRestore: NativeDataRestoreSession?
     @State private var dataDeletion: NativeDataDeletionSession?
     @State private var overview: NativeOverviewContentSession?
+    @State private var purchases: NativePurchaseSession?
     @State private var overviewSnapshots = NativeOverviewSnapshotSession()
     @State private var emptyLocalRegistry = false
     @Environment(\.locale) private var systemLocale
@@ -100,12 +103,16 @@ struct NativeAppView: View {
         .nativeCurrency(currencySettings)
         .nativeAnalysis(analysis)
         .nativeCapture(capture)
+        .nativeAISettings(aiSettings)
+        .nativeAttachments(attachments)
         .nativeNotifications(notifications)
         .nativeLocalBooks(localBooks)
         .nativeDataExport(dataExport)
         .nativeDataRestore(dataRestore)
         .nativeDataDeletion(dataDeletion)
         .nativeOverviewContent(overview)
+        .nativePurchases(purchases)
+        .nativePurchaseReminders(ledger: ledger, purchases: purchases)
         .nativeOverviewSnapshots(overviewSnapshots)
         .systemSurfaces(
             .init(
@@ -139,7 +146,13 @@ struct NativeAppView: View {
             Task { await followDeviceTimeZone() }
         }
         // A change that arrived while notification settings were busy is retried on the next activation.
-        .onChange(of: scenePhase) { if scenePhase == .active { Task { await followDeviceTimeZone() } } }
+        .onChange(of: scenePhase) {
+            guard scenePhase == .active else { return }
+            Task {
+                await followDeviceTimeZone()
+                await purchases?.receiveWalletPayments()
+            }
+        }
         .onReceive(protectionAvailable) { _ in
             protectedDataAvailable = UIApplication.shared.isProtectedDataAvailable
         }
@@ -210,18 +223,18 @@ extension NativeAppView {
         let acceptedSpaceRead = try await repository.ledger.read(spaceID: book.spaceID)
         try Task.checkCancellation()
         guard try await registry.read() == value else { throw DomainValidationError.conflict }
-        let acceptedSpace = try ShellSpace.accepted(
-            registry: value, source: acceptedSpaceRead,
-            locale: interface?.value?.displayLocale(overriding: systemLocale) ?? systemLocale)
+        let locale = interface?.value?.displayLocale(overriding: systemLocale) ?? systemLocale
+        let acceptedSpace = try ShellSpace.accepted(registry: value, source: acceptedSpaceRead, locale: locale)
         try await configureData(
             value, registry: registry, configuration: configuration, preferences: preferences, deliveries: deliveries)
         try Task.checkCancellation()
-        analysis = NativeAnalysisSession(
-            service: NativeAnalysisService(
-                repository: repository.ledger, model: NativeAnalysisComposition.model(), history: repository.history
-            ))
+        let assistant = try NativeAIComposition.stack(preferences: preferences.aiPreferences, ledger: repository)
+        aiSettings = assistant.settings; attachments = repository.attachments
+        capture = assistant.capture; analysis = assistant.analysis
         await configureOverview(
             store: repository.overview, read: acceptedSpaceRead, namespace: selected.isolatedNamespace)
+        purchases = await NativePurchaseComposition.session(
+            repository.purchases, in: selected, locale: locale, isExample: demoAction != nil)
         ledger = NativeLedgerSession(
             repository: repository.ledger,
             draftStore: NativeEntryDraftReadComposition.store(repository.drafts, configuration: selected),
@@ -274,7 +287,9 @@ extension NativeAppView {
         guard !opening, !leavingExample else { return }
         opening = true
         defer { opening = false }
-        ledger = nil; analysis = nil; localBooks = nil; dataExport = nil; dataRestore = nil; overview = nil
+        ledger = nil; analysis = nil; aiSettings = nil; attachments = nil
+        localBooks = nil; dataExport = nil; dataRestore = nil; overview = nil
+        purchases = nil
         overviewSnapshots.publish(nil)
         emptyLocalRegistry = false
         failed = false
@@ -303,7 +318,9 @@ extension NativeAppView {
     }
 
     private func invalidateFinancialMount() {
-        ledger = nil; analysis = nil; localBooks = nil; dataExport = nil; dataRestore = nil; overview = nil
+        ledger = nil; analysis = nil; aiSettings = nil; attachments = nil
+        localBooks = nil; dataExport = nil; dataRestore = nil; overview = nil
+        purchases = nil
         overviewSnapshots.publish(nil)
         emptyLocalRegistry = false; shell.sheet = nil
     }

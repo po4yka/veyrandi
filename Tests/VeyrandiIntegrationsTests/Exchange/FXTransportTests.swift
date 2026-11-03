@@ -5,9 +5,9 @@ import VeyrandiCore
 @testable import VeyrandiIntegrations
 
 struct FXTransportTests {
-    private func transport(limit: Int = 1_000) throws -> FXURLSessionTransport {
-        FXURLSessionTransport(
-            limits: try FXTransportLimits(maximumBytes: limit), configuration: FXStubProtocol.configuration())
+    private func transport(limit: Int = 1_000) throws -> SecureURLSessionTransport {
+        SecureURLSessionTransport(
+            limits: try SecureTransportLimits(maximumBytes: limit), configuration: FXStubProtocol.configuration())
     }
 
     private func okScript(_ body: Data) -> FXStubProtocol.Script {
@@ -22,8 +22,8 @@ struct FXTransportTests {
     func unsafeURLsAreRejectedBeforeAnyRequest(_ template: String) async throws {
         let host = FXStubProtocol.register(okScript(Data("x".utf8)))
         let url = try #require(URL(string: String(format: template, host)))
-        await #expect(throws: FXError.invalidRequest) {
-            try await transport().send(FXHTTPRequest(url: url))
+        await #expect(throws: SecureHTTPError.invalidRequest) {
+            try await transport().send(SecureHTTPRequest(url: url))
         }
         #expect(FXStubProtocol.requestCount(host: host) == 0)
     }
@@ -35,7 +35,7 @@ struct FXTransportTests {
             loader.finish()
         }
         let url = try #require(URL(string: "https://\(host)/rates"))
-        let response = try await transport().send(FXHTTPRequest(url: url, headers: ["apikey": "synthetic-token"]))
+        let response = try await transport().send(SecureHTTPRequest(url: url, headers: ["apikey": "synthetic-token"]))
         #expect(response.status == 200)
         #expect(response.data == Data("ok".utf8))
         #expect(response.headers["x-rate"] == "1")
@@ -52,7 +52,7 @@ struct FXTransportTests {
             loader.finish()
         }
         let url = try #require(URL(string: "https://\(source)/rates"))
-        let response = try await transport().send(FXHTTPRequest(url: url))
+        let response = try await transport().send(SecureHTTPRequest(url: url))
         #expect(response.status == 302)
         #expect(response.data.isEmpty)
         #expect(FXStubProtocol.requestCount(host: target) == 0)
@@ -65,7 +65,9 @@ struct FXTransportTests {
             loader.finish()
         }
         let url = try #require(URL(string: "https://\(host)/rates"))
-        await #expect(throws: FXError.responseTooLarge) { try await transport().send(FXHTTPRequest(url: url)) }
+        await #expect(throws: SecureHTTPError.responseTooLarge) {
+            try await transport().send(SecureHTTPRequest(url: url))
+        }
     }
 
     @Test func undeclaredBodyPastTheLimitFails() async throws {
@@ -75,7 +77,9 @@ struct FXTransportTests {
             loader.finish()
         }
         let url = try #require(URL(string: "https://\(host)/rates"))
-        await #expect(throws: FXError.responseTooLarge) { try await transport().send(FXHTTPRequest(url: url)) }
+        await #expect(throws: SecureHTTPError.responseTooLarge) {
+            try await transport().send(SecureHTTPRequest(url: url))
+        }
     }
 
     @Test func bodyAtExactlyTheLimitSucceeds() async throws {
@@ -85,7 +89,7 @@ struct FXTransportTests {
             loader.finish()
         }
         let url = try #require(URL(string: "https://\(host)/rates"))
-        let response = try await transport().send(FXHTTPRequest(url: url))
+        let response = try await transport().send(SecureHTTPRequest(url: url))
         #expect(response.data.count == 1_000)
     }
 
@@ -97,7 +101,7 @@ struct FXTransportTests {
         }
         let url = try #require(URL(string: "https://\(host)/rates"))
         let transport = try transport()
-        let operation = Task { try await transport.send(FXHTTPRequest(url: url)) }
+        let operation = Task { try await transport.send(SecureHTTPRequest(url: url)) }
         while FXStubProtocol.loaders(host: host).first?.chunksSent != 1 { try await Task.sleep(for: .milliseconds(5)) }
         operation.cancel()
         await #expect(throws: CancellationError.self) { try await operation.value }
@@ -106,7 +110,7 @@ struct FXTransportTests {
     }
 
     @Test func cancellationBeforeStartResumesTheContinuationAtStart() async throws {
-        let collector = FXBodyCollector(maximumBytes: 1_000)
+        let collector = SecureBodyCollector(maximumBytes: 1_000)
         collector.cancel()
         await #expect(throws: CancellationError.self) {
             try await withCheckedThrowingContinuation { collector.start($0) }
@@ -114,7 +118,7 @@ struct FXTransportTests {
     }
 
     @Test func completionBeforeStartIsDeliveredAtStart() async throws {
-        let collector = FXBodyCollector(maximumBytes: 1_000)
+        let collector = SecureBodyCollector(maximumBytes: 1_000)
         let session = URLSession(configuration: .ephemeral)
         defer { session.invalidateAndCancel() }
         let task = session.dataTask(with: try #require(URL(string: "https://example.invalid/rates")))
@@ -125,12 +129,12 @@ struct FXTransportTests {
     }
 
     @Test(.timeLimit(.minutes(1))) func completionWithoutHTTPResponseBeforeStartFailsAsInvalidResponse() async throws {
-        let collector = FXBodyCollector(maximumBytes: 1_000)
+        let collector = SecureBodyCollector(maximumBytes: 1_000)
         let session = URLSession(configuration: .ephemeral)
         defer { session.invalidateAndCancel() }
         let task = session.dataTask(with: try #require(URL(string: "https://example.invalid/rates")))
         collector.urlSession(session, task: task, didCompleteWithError: nil)
-        await #expect(throws: FXError.invalidResponse) {
+        await #expect(throws: SecureHTTPError.invalidResponse) {
             try await withCheckedThrowingContinuation { collector.start($0) }
         }
     }
@@ -143,7 +147,7 @@ struct FXTransportTests {
         let url = try #require(URL(string: "https://\(host)/rates"))
         let transport = try transport()
         for _ in 0..<50 {
-            let operation = Task { try await transport.send(FXHTTPRequest(url: url)) }
+            let operation = Task { try await transport.send(SecureHTTPRequest(url: url)) }
             await Task.yield()
             operation.cancel()
             await #expect(throws: CancellationError.self) { try await operation.value }
@@ -151,8 +155,8 @@ struct FXTransportTests {
     }
 
     @Test func standardLimitHasOneSource() throws {
-        #expect(FXResponseLimit.standard == FXTransportLimits.standardMaximumBytes)
-        #expect(try FXTransportLimits().maximumBytes == FXTransportLimits.standardMaximumBytes)
+        #expect(FXResponseLimit.standard == SecureTransportLimits.standardMaximumBytes)
+        #expect(try SecureTransportLimits().maximumBytes == SecureTransportLimits.standardMaximumBytes)
     }
 
     @Test func largeBodyInChunksIsReturnedWhole() async throws {
@@ -167,7 +171,7 @@ struct FXTransportTests {
         let transport = try transport(limit: 4_000_000)
         let clock = ContinuousClock()
         let started = clock.now
-        let response = try await transport.send(FXHTTPRequest(url: url))
+        let response = try await transport.send(SecureHTTPRequest(url: url))
         let elapsed = clock.now - started
         #expect(response.data.count == chunk.count * chunks)
         #expect(elapsed < .seconds(2))
@@ -185,7 +189,7 @@ struct FXTransportTests {
         let transport = try transport(limit: 32_000_000)
         let clock = ContinuousClock()
         let started = clock.now
-        let response = try await transport.send(FXHTTPRequest(url: url))
+        let response = try await transport.send(SecureHTTPRequest(url: url))
         let elapsed = clock.now - started
         #expect(response.data.count == chunk.count * chunks)
         #expect(elapsed < .seconds(1))
@@ -193,8 +197,8 @@ struct FXTransportTests {
 
     @Test func releasedTransportInvalidatesItsSession() async throws {
         let invalidated = FXFlag()
-        var transport: FXURLSessionTransport? = FXURLSessionTransport(
-            limits: try FXTransportLimits(maximumBytes: 1_000), configuration: FXStubProtocol.configuration(),
+        var transport: SecureURLSessionTransport? = SecureURLSessionTransport(
+            limits: try SecureTransportLimits(maximumBytes: 1_000), configuration: FXStubProtocol.configuration(),
             onInvalidate: { invalidated.raise() })
         #expect(transport != nil)
         transport = nil
@@ -228,8 +232,8 @@ struct FXTransportTests {
             loader.finish()
         }
         let url = try #require(URL(string: "https://\(host)/rates"))
-        await #expect(throws: FXError.responseTooLarge) {
-            try await transport(limit: 200_000).send(FXHTTPRequest(url: url))
+        await #expect(throws: SecureHTTPError.responseTooLarge) {
+            try await transport(limit: 200_000).send(SecureHTTPRequest(url: url))
         }
         let loader = try #require(FXStubProtocol.loaders(host: host).first)
         while !loader.isStopped { try await Task.sleep(for: .milliseconds(5)) }

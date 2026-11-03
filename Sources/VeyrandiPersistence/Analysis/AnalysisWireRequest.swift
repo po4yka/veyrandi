@@ -58,6 +58,12 @@ struct AnalysisWireRequest: Codable {
     let providerID: UUID
     let providerService: String
     let providerLabel: String
+    /// The route, recipients, payer, and key reference of the reviewed request. The key itself is not stored here.
+    let providerRoute: String
+    let recipients: [String]
+    let userFunded: Bool
+    let credentialHandle: UUID?
+    let credentialAuthentication: String?
     let profileID: UUID
     let modelID: String
     let units: [UUID]
@@ -75,6 +81,17 @@ struct AnalysisWireRequest: Codable {
         consentExpires = auth.consent.terms.validity.expiresAt; consentRevoked = auth.consent.revoked
         providerID = auth.provider.id.rawValue; providerService = auth.provider.serviceID
         providerLabel = auth.provider.label
+        switch auth.provider.route {
+        case .local: providerRoute = "local"
+        case .direct: providerRoute = "direct"
+        case .providerHosted: providerRoute = "provider-hosted"
+        }
+        recipients = value.run.request.recipients.sorted()
+        userFunded = value.run.request.funding != .application
+        credentialHandle = auth.provider.credential?.handle
+        credentialAuthentication = auth.provider.credential.map {
+            $0.authentication == .nativeOAuth ? "oauth" : "api-key"
+        }
         profileID = auth.profile.id.rawValue; modelID = auth.profile.modelID
         units = value.selectedUnits.map(\.rawValue).sorted { $0.uuidString < $1.uuidString }
         cutoff = .init(value.cutoff); language = value.language.rawValue; question = value.question.rawValue
@@ -85,14 +102,28 @@ struct AnalysisWireRequest: Codable {
             let question = NativeAnalysisQuestion(rawValue: question),
             Set(units).count == units.count
         else { throw LedgerPersistenceError.invalidArchive }
+        let owner = EntityID<LocalIdentity>(consentOwner)
+        let funding: ServicePayer = userFunded ? .userAccount(owner) : .application
+        let route: ServiceRoute
+        switch providerRoute {
+        case "local": route = .local
+        case "direct": route = .direct
+        case "provider-hosted": route = .providerHosted
+        default: throw LedgerPersistenceError.invalidArchive
+        }
+        let credential = try credentialHandle.map { handle in
+            try CredentialReference(
+                handle: handle, serviceID: providerService, owner: owner,
+                authentication: credentialAuthentication == "oauth" ? .nativeOAuth : .userAPIKey)
+        }
         let provider = try ProviderProfile(
-            id: .init(providerID), serviceID: providerService, label: providerLabel, route: .local)
-        let profile = try AIProfile(
-            id: .init(profileID), provider: provider.id, modelID: modelID, funding: .application)
+            id: .init(providerID), serviceID: providerService, label: providerLabel, route: route,
+            credential: credential)
+        let profile = try AIProfile(id: .init(profileID), provider: provider.id, modelID: modelID, funding: funding)
         let consent = ConsentScope(
-            id: .init(consentID), owner: .init(consentOwner),
+            id: .init(consentID), owner: owner,
             terms: try .init(
-                scope: consentScope.value(), recipients: [], funding: .application,
+                scope: consentScope.value(), recipients: Set(recipients), funding: funding,
                 validity: GrantValidity(issuedAt: consentIssued, expiresAt: consentExpires)), revoked: consentRevoked)
         let conversation = AIConversation(
             id: .init(conversationID), metadata: try conversationMetadata.value(), profile: profile.id,
@@ -101,7 +132,7 @@ struct AnalysisWireRequest: Codable {
         let run = try AnalysisRun(
             id: .init(runID), metadata: metadata,
             conversation: .init(spaceID: metadata.spaceID, id: conversation.id),
-            request: .init(scope: runScope.value(), recipients: [], funding: .application),
+            request: .init(scope: runScope.value(), recipients: Set(recipients), funding: funding),
             runState: AnalysisWireState.value(runState))
         return try .init(
             run: run,

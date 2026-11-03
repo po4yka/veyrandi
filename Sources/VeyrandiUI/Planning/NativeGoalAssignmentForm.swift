@@ -29,8 +29,10 @@
         private var failure: NativeLedgerSession.Failure? { submission?.failure }
         private var currency: Currency? { input.goal.target.definition.target?.currency }
 
-        init(input: NativeGoalAssignmentInput, locale: Locale, draft: NativePlanningDraft?) {
+        /// `amount` fills the amount field, as Move to goal does with the price of a skipped purchase.
+        init(input: NativeGoalAssignmentInput, locale: Locale, draft: NativePlanningDraft?, amount: String? = nil) {
             _input = State(initialValue: input); inputLocale = locale; restoring = draft
+            if let amount { _amountText = State(initialValue: amount) }
             if case .goalAssignment(_, let text) = draft?.content { _amountText = State(initialValue: text) }
             switch input.source {
             case .pool: _sourceKey = State(initialValue: "pool")

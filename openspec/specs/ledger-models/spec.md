@@ -843,3 +843,147 @@ Native transaction rows SHALL expose selection accessibility values only in sele
 - **WHEN** native search is presented in hidden mode
 - **THEN** a localized caption explains that amount matching is disabled
 - **AND** non-amount search and accepted record corrections keep their existing behavior
+
+### Requirement: Native assisted entry methods
+
+The native Add chooser SHALL offer Text card, Voice, Receipt or photo, and File import. Each method SHALL state the data path before analysis, read speech, images, and files on the device, and end in the draft review. No method SHALL save a record before Save selected.
+
+#### Scenario: Text card to the review
+
+- **WHEN** the person types "Coffee 4.50, lunch 12.00" and taps Analyze on the device route
+- **THEN** the draft review shows two checked cards and nothing is saved
+
+#### Scenario: Voice transcript
+
+- **WHEN** the person stops a recording
+- **THEN** a Transcript header with Record again, the editable transcript, and "Analyze · N heard" appear
+
+### Requirement: Exact capture values
+
+Capture amounts and dates SHALL come from the exact parser, never from a model or `Double`. An ambiguous number SHALL give no amount. A model proposal SHALL change only a name in the text, the income kind, or a listed category.
+
+#### Scenario: Localized amounts
+
+- **WHEN** the text is "кофе 4,50, обед 12 вчера"
+- **THEN** the amounts are 4.50 and 12 and the second date is yesterday
+
+#### Scenario: Proposal outside the text
+
+- **WHEN** a model names a shop that is not in the text
+- **THEN** the card keeps the parser name
+
+### Requirement: Draft review decisions and save
+
+A card with no amount, several amounts, another currency, no date, or an invoice SHALL start unchecked and say why. Save selected SHALL commit each checked ready card through the entry path and keep a failed card's draft.
+
+#### Scenario: Another currency
+
+- **WHEN** the card reads "taxi $12" and the account is in EUR
+- **THEN** the card is unchecked and cannot be saved from the review
+
+#### Scenario: Save selected
+
+- **WHEN** two cards are checked and the person taps Save selected
+- **THEN** two expenses are saved and the Saved state says "Saved 2 records"
+
+### Requirement: Review summary sentence
+
+The review SHALL open with one sentence: up to three names with the amounts of checked ready cards, the count and two names for more, one shared category chip except for income, and "N not understood." as a second sentence. Hidden mode SHALL show no amounts.
+
+#### Scenario: Two expenses in one category
+
+- **WHEN** coffee 4.50 and lunch 12.00 share Eating out
+- **THEN** the sentence reads "Two expenses: coffee €4.50 and lunch €12.00, both Eating out."
+
+#### Scenario: Many items in Russian
+
+- **WHEN** five expenses are live and the language is Russian
+- **THEN** the sentence reads "5 расходов: coffee, taxi и ещё 3."
+
+### Requirement: Review of the data to send
+
+On a cloud route that asks for a review, Analyze SHALL first show the recipient, what is sent, what stays on the device, the share of data kinds, and the exact text. Nothing SHALL be sent before Send. Cancel and Analyze on this iPhone SHALL send nothing.
+
+#### Scenario: Data review before Send
+
+- **WHEN** the person analyzes the Text card on the test recipient route
+- **THEN** the sheet reads "Your text, 24 characters, goes to Test recipient. Everything else stays on this iPhone."
+- **AND** the review of drafts appears only after Send
+
+### Requirement: Own provider keys for AI
+
+Settings SHALL offer OpenAI, Anthropic, and OpenRouter routes that use the person's own key. A key SHALL be stored in the Keychain of the device only after a free check passes, SHALL never be shown again in full, and a rejected replacement SHALL keep the previous key. OpenRouter SHALL also accept sign-in with OAuth PKCE and a state check.
+
+#### Scenario: Rejected replacement
+
+- **WHEN** a stored OpenAI key is replaced with a key that OpenAI rejects
+- **THEN** the previous key stays and the page says that the key was not accepted
+
+#### Scenario: Forged sign-in callback
+
+- **WHEN** the callback state differs from the started sign-in
+- **THEN** no code is exchanged and no key is stored
+
+### Requirement: Model choice per provider
+
+The model list SHALL come from the provider and keep only models with structured output. The person SHALL choose one model per provider, and a provider SHALL be usable only with a key and a model.
+
+#### Scenario: Default model
+
+- **WHEN** an Anthropic key is accepted and the list contains claude-haiku-5-5
+- **THEN** claude-haiku-5-5 is chosen and can be changed to another listed model
+
+### Requirement: Cloud route without silent switching
+
+Ask AI and AI-assisted entry SHALL use the chosen provider and model, with the person's own account as payer and every recipient named. A request reviewed for one route SHALL NOT run on another route, and a provider failure SHALL NOT switch routes.
+
+#### Scenario: OpenRouter recipients
+
+- **WHEN** the model is anthropic/claude-haiku-5-5 on OpenRouter
+- **THEN** the recipients are openrouter and upstream:anthropic, and routing denies data collection with no fallback
+
+#### Scenario: Route changed after review
+
+- **WHEN** the route changes after Ask AI prepared a request
+- **THEN** the request fails with route changed and is not sent
+
+### Requirement: Provider failures stay visible
+
+Truncated, refused, or error answers SHALL NOT become a complete result. A rate limit with a short hint SHALL retry once; key, credit, and spend failures SHALL NOT retry.
+
+#### Scenario: Credit used up
+
+- **WHEN** OpenAI answers 429 with insufficient_quota
+- **THEN** the request fails once with credit used up and Veyrandi does not switch routes
+
+### Requirement: Record attachments
+
+The record page SHALL add, show, and remove photos and PDF documents of up to 10 MB on this device. Adding or removing an attachment SHALL NOT change the record. Hidden mode SHALL hide attachments. A changed attachment body SHALL be reported as damaged.
+
+#### Scenario: Remove an attachment
+
+- **WHEN** the person removes the photo of a record
+- **THEN** the photo is gone and the record and its amount do not change
+
+#### Scenario: Keep the receipt image
+
+- **WHEN** "Keep the image with the record" is on and the receipt card is saved
+- **THEN** the saved record has the image as an attachment
+
+### Requirement: AI cost and usage
+
+Before a cloud request, the review SHALL show a dated estimate when the model list has prices, labeled as an estimate. After a request, the app SHALL show the usage and charge that the provider reported, and Ask AI SHALL keep them with the result.
+
+#### Scenario: Estimate from the price list
+
+- **WHEN** prices are 0.000001 and 0.000005 US dollars per token, the text has 300 characters, and the output limit is 1,000 tokens
+- **THEN** the estimate is at most 0.0057 US dollars
+
+### Requirement: Trip link of AI-assisted entry
+
+Save selected SHALL link each saved record to the trip that Add was opened from. A failed link SHALL keep the record in Drafts and say so.
+
+#### Scenario: Link fails
+
+- **WHEN** a card is saved from a trip and the link cannot be saved
+- **THEN** the record is saved, its draft stays in Drafts, and the review says that the link is not saved yet

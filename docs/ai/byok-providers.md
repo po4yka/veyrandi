@@ -1,6 +1,6 @@
 # User-owned API providers
 
-Status: Planned. Sources reviewed on 2026-10-03. These notes describe candidate API contracts and planning decisions. They do not prove a working integration, account entitlement, or tested provider policy. No credential, generation request, purchase, or account change was used for research.
+Status: Implemented without live-key checks (OpenSpec change `add-byok-cloud-ai`). Sources were reviewed again on 2026-11-03 and the native clients follow them: OpenAI Responses with `text.format` json_schema and `store: false`, Anthropic Messages with `output_config.format` and `anthropic-version: 2023-06-01`, and OpenRouter Chat Completions with `response_format` json_schema and fixed `provider` routing (`data_collection: deny`, `zdr: true`, `require_parameters: true`, `allow_fallbacks: false`). Keys stay in the device Keychain. No real key, paid request, or OpenRouter sign-in was used to check them. The notes below remain the contract and its open limits.
 
 ## API and account matrix
 

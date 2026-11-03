@@ -7,11 +7,31 @@ enum NativeAnalysisValidation {
     ) throws {
         let run = request.run, scope = run.request.scope
         guard scope.spaces == [source.spaceID], scope.domains == [.accounts], scope.period == nil,
-            !scope.includesPrivateDocuments, run.request.recipients.isEmpty, run.request.funding == .application,
-            request.authorization.provider.route == .local, !request.selectedUnits.isEmpty
+            !scope.includesPrivateDocuments, !request.selectedUnits.isEmpty,
+            routeIsConsistent(request, principal: source.principal)
         else { throw NativeAnalysisFailure.invalidScope }
         do { try run.validate(request.authorization, principal: source.principal, at: instant) } catch {
             throw NativeAnalysisFailure.invalidConsent
+        }
+    }
+
+    /// The on-device route sends nothing and costs nothing. A cloud route is paid by the person's own account,
+    /// names every recipient of the reviewed model, and uses a stored key or sign-in of the same service.
+    static func routeIsConsistent(_ request: NativeAccountAnalysisRequest, principal: EntityID<LocalIdentity>) -> Bool {
+        let run = request.run.request, auth = request.authorization, provider = auth.provider
+        switch provider.route {
+        case .local:
+            return run.recipients.isEmpty && run.funding == .application && auth.profile.funding == .application
+                && provider.credential == nil && provider.serviceID == NativeAnalysisModelInfo.onDeviceServiceID
+        case .direct, .providerHosted:
+            guard let cloud = NativeAIProvider(rawValue: provider.serviceID), cloud.route == provider.route,
+                let credential = provider.credential, credential.owner == principal,
+                [.userAPIKey, .nativeOAuth].contains(credential.authentication)
+            else { return false }
+            let payer = ServicePayer.userAccount(principal)
+            return run.funding == payer && auth.profile.funding == payer && auth.consent.terms.funding == payer
+                && run.recipients == cloud.recipients(model: auth.profile.modelID)
+                && auth.consent.terms.recipients == run.recipients
         }
     }
 

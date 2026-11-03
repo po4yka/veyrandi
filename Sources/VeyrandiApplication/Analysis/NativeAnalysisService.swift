@@ -27,9 +27,10 @@ public actor NativeAnalysisService {
         case .available(let value): info = value
         case .unavailable(let reason): throw reason
         }
-        guard info.modelID == request.authorization.profile.modelID, info.contextSize > 0 else {
-            throw NativeAnalysisFailure.invalidScope
-        }
+        guard info.modelID == request.authorization.profile.modelID,
+            info.serviceID == request.authorization.provider.serviceID
+        else { throw NativeAnalysisFailure.routeChanged }
+        guard info.contextSize > 0 else { throw NativeAnalysisFailure.invalidScope }
         let facts = try NativeAnalysisValidation.facts(request, read: read)
         let prepared = NativeAnalysisPrepared(
             request: request, source: read.basis, facts: facts, capturedAt: Date(), model: info)

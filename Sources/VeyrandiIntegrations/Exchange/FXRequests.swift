@@ -5,7 +5,7 @@ import VeyrandiCore
 extension FXProviderClient {
     func request(
         _ query: FXQuery, span: FXRequestSpan = .latest, page: Int = 1, pageSize: Int = 1000
-    ) async throws -> FXHTTPRequest {
+    ) async throws -> SecureHTTPRequest {
         let date = span.anchor
         var parameters: [URLQueryItem] = []
         var headers = ["Accept": accept, "User-Agent": "Veyrandi/0.1"]
@@ -20,7 +20,7 @@ extension FXProviderClient {
         var components = URLComponents(string: endpoint)
         if !parameters.isEmpty { components?.percentEncodedQueryItems = parameters }
         guard let url = components?.url else { throw FXError.invalidRequest }
-        return FXHTTPRequest(url: url, headers: headers)
+        return SecureHTTPRequest(url: url, headers: headers)
     }
 
     private var accept: String {

@@ -87,6 +87,7 @@
                 preferenceLink(.appearance)
                 preferenceLink(.entryMode)
                 preferenceLink(.currency)
+                preferenceLink(.aiAnalysis)
                 preferenceLink(.privacy)
                 preferenceLink(.interface)
                 preferenceLink(.notifications)

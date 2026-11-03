@@ -1,0 +1,127 @@
+import Foundation
+import Testing
+import VeyrandiApplication
+import VeyrandiCore
+
+@testable import VeyrandiUI
+
+private actor MemoryPreferences: NativeAIPreferencesStore {
+    private var value = NativeAIPreferences()
+    private var catalogs: [NativeAIProvider: NativeAIModelCatalog] = [:]
+    func read() -> NativeAIPreferences { value }
+    func save(_ next: NativeAIPreferences, expectedRevision: Revision) throws -> NativeAIPreferences {
+        guard value.revision == expectedRevision else { throw DomainValidationError.conflict }
+        value = next.withRevision(try expectedRevision.advanced())
+        return value
+    }
+    func catalog(for provider: NativeAIProvider) -> NativeAIModelCatalog? { catalogs[provider] }
+    func saveCatalog(_ catalog: NativeAIModelCatalog) { catalogs[catalog.provider] = catalog }
+}
+
+private actor ScriptedService: NativeAIService {
+    var accepts: Set<String> = ["sk-good-1234"]
+    private(set) var removed: [NativeAIProvider] = []
+    private(set) var exchanged: [String] = []
+
+    func generate(
+        _ request: NativeAIStructuredRequest, provider: NativeAIProvider
+    ) throws -> NativeAIStructuredResponse {
+        throw NativeAIFailure.serverError
+    }
+    func connect(key: String, provider: NativeAIProvider) throws -> NativeAIAccountFacts {
+        guard accepts.contains(key) else { throw NativeAIFailure.keyRejected }
+        return .init(suffix: String(key.suffix(4)))
+    }
+    func account(_ provider: NativeAIProvider) -> NativeAIAccountFacts { .init(suffix: "1234") }
+    func removeKey(_ provider: NativeAIProvider) { removed.append(provider) }
+    func catalog(_ provider: NativeAIProvider, at instant: Date) -> NativeAIModelCatalog {
+        .init(
+            provider: provider,
+            models: ["gpt-6.1-terra", "gpt-6-astra"].map { .init(id: $0, displayName: $0) },
+            fetchedAt: instant)
+    }
+    func exchangeOpenRouterCode(_ code: String, verifier: String) -> NativeAIAccountFacts {
+        exchanged.append(code)
+        return .init(suffix: "oaut")
+    }
+}
+
+@MainActor
+struct NativeAISettingsSessionTests {
+    private func session() -> (NativeAISettingsSession, ScriptedService) {
+        let service = ScriptedService()
+        return (NativeAISettingsSession(store: MemoryPreferences(), service: service), service)
+    }
+
+    @Test func acceptedKeyIsStoredWithTheDefaultModelAndCanBeUsed() async {
+        let (session, _) = session()
+        await session.load()
+        #expect(session.blocker(.openAI) == .missingKey)
+        #expect(await session.use(.cloud(.openAI)) == false)
+        #expect(await session.connect(key: "sk-good-1234", provider: .openAI))
+        #expect(session.preferences.credentials[.openAI]?.suffix == "1234")
+        #expect(session.preferences.models[.openAI] == "gpt-6.1-terra")
+        #expect(await session.use(.cloud(.openAI)))
+        #expect(session.preferences.cloud?.recipients == ["openai"])
+    }
+
+    @Test func rejectedReplacementKeepsThePreviousKey() async {
+        let (session, _) = session()
+        await session.connect(key: "sk-good-1234", provider: .anthropic)
+        let before = session.preferences.credentials[.anthropic]
+        #expect(await session.connect(key: "sk-bad-9999", provider: .anthropic) == false)
+        #expect(session.failure == .keyRejected)
+        #expect(session.preferences.credentials[.anthropic] == before)
+    }
+
+    @Test func removingTheActiveKeyTurnsTheRouteOff() async {
+        let (session, service) = session()
+        await session.connect(key: "sk-good-1234", provider: .openAI)
+        await session.use(.cloud(.openAI))
+        await session.removeKey(.openAI)
+        #expect(session.preferences.route == .off)
+        #expect(session.preferences.credentials[.openAI] == nil)
+        #expect(await service.removed == [.openAI])
+    }
+
+    @Test func modelOutsideTheCatalogIsNotChosen() async {
+        let (session, _) = session()
+        await session.connect(key: "sk-good-1234", provider: .openAI)
+        await session.chooseModel("gpt-unlisted", for: .openAI)
+        #expect(session.preferences.models[.openAI] == "gpt-6.1-terra")
+        await session.chooseModel("gpt-6-astra", for: .openAI)
+        #expect(session.preferences.models[.openAI] == "gpt-6-astra")
+    }
+
+    @Test func signInAcceptsOnlyItsOwnCallback() async throws {
+        let (session, service) = session()
+        let url = session.beginOpenRouterSignIn()
+        let query = try #require(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems)
+        let state = try #require(query.first { $0.name == "state" }?.value)
+        #expect(query.first { $0.name == "code_challenge_method" }?.value == "S256")
+        #expect(query.first { $0.name == "callback_url" }?.value == "veyrandi://openrouter-auth")
+        let forged = try #require(URL(string: "veyrandi://openrouter-auth?code=abc&state=other"))
+        #expect(await session.finishOpenRouterSignIn(callback: forged) == false)
+        #expect(session.failure == .signInFailed)
+        _ = session.beginOpenRouterSignIn()
+        let stale = try #require(URL(string: "veyrandi://openrouter-auth?code=abc&state=\(state)"))
+        #expect(await session.finishOpenRouterSignIn(callback: stale) == false)
+        let next = session.beginOpenRouterSignIn()
+        let nextState = try #require(
+            URLComponents(url: next, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "state" }?.value)
+        let good = try #require(URL(string: "veyrandi://openrouter-auth?code=abc&state=\(nextState)"))
+        #expect(await session.finishOpenRouterSignIn(callback: good))
+        #expect(session.preferences.credentials[.openRouter]?.origin == .signIn)
+        #expect(await service.exchanged == ["abc"])
+    }
+}
+
+struct NativeOpenRouterSignInTests {
+    @Test func callbackWithoutStateIsRejected() throws {
+        let signIn = NativeOpenRouterSignIn()
+        let missing = try #require(URL(string: "veyrandi://openrouter-auth?code=abc"))
+        #expect(signIn.code(from: missing) == nil)
+        let other = try #require(URL(string: "https://openrouter-auth?code=abc&state=\(signIn.state)"))
+        #expect(signIn.code(from: other) == nil)
+    }
+}

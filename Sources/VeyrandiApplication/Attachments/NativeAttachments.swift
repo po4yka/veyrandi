@@ -1,0 +1,49 @@
+import CryptoKit
+public import Foundation
+public import VeyrandiCore
+
+/// A photo or a document kept with a record. It never changes the amount, the account, or the payment state.
+public struct NativeAttachment: Hashable, Sendable, Identifiable {
+    public let attachment: Attachment
+    public let event: EntityID<LedgerEvent>
+    public var id: EntityID<Attachment> { attachment.id }
+    public var contentType: String { attachment.descriptor.contentType }
+    public var isImage: Bool { contentType.hasPrefix("image/") }
+    public init(attachment: Attachment, event: EntityID<LedgerEvent>) {
+        self.attachment = attachment; self.event = event
+    }
+}
+
+public enum NativeAttachmentFailure: String, Error, Hashable, Sendable {
+    case tooLarge, unsupported, damaged, storeUnavailable
+}
+
+/// The accepted files: photos and PDF documents up to 10 MB.
+public enum NativeAttachmentContent {
+    public static let byteLimit = 10 * 1024 * 1024
+    public static let contentTypes: Set<String> = ["image/jpeg", "image/png", "image/heic", "application/pdf"]
+
+    /// The descriptor of new content: an opaque reference, the type, the size, and its SHA-256 checksum.
+    public static func descriptor(_ data: Data, contentType: String) throws -> AttachmentDescriptor {
+        guard contentTypes.contains(contentType) else { throw NativeAttachmentFailure.unsupported }
+        guard !data.isEmpty, data.count <= byteLimit else { throw NativeAttachmentFailure.tooLarge }
+        return try AttachmentDescriptor(
+            blobReference: UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased(),
+            contentType: contentType, byteCount: UInt64(data.count), checksum: checksum(data))
+    }
+
+    public static func checksum(_ data: Data) -> String {
+        SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+    }
+}
+
+/// Attachments of one space on this device. They are not part of a restored archive.
+public protocol NativeAttachmentStore: Sendable {
+    func attachments(for event: EntityID<LedgerEvent>) async throws -> [NativeAttachment]
+    /// The content of an attachment. A changed or missing body is reported as damaged.
+    func content(of attachment: EntityID<Attachment>) async throws -> Data
+    func add(
+        _ data: Data, contentType: String, to event: EntityID<LedgerEvent>, at instant: Date
+    ) async throws -> NativeAttachment
+    func remove(_ attachment: EntityID<Attachment>) async throws
+}

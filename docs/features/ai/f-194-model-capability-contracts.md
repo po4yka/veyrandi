@@ -1,6 +1,6 @@
 # F-194 — Model discovery and capability contracts
 
-Status: Planned.
+Status: Implemented without live-key checks (OpenSpec change `add-byok-cloud-ai`).
 
 ## Purpose
 

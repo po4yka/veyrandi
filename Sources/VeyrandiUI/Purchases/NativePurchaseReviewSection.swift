@@ -1,0 +1,169 @@
+#if os(iOS)
+    import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    /// "Worth it?" questions 14 days after a purchase, and open return windows (F-263).
+    struct NativePurchaseReviewSection: View {
+        let session: NativePurchaseSession
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @State private var editing: NativeReviewablePurchase?
+
+        var body: some View {
+            Section {
+                if due.isEmpty { Text.shell("No purchase to review now.") }
+                ForEach(due) { purchase in
+                    VStack(alignment: .leading, spacing: 6) {
+                        Button {
+                            editing = purchase
+                        } label: {
+                            LabeledContent {
+                                Text(verbatim: text.money(purchase.amount)).monospacedDigit()
+                            } label: {
+                                Text(verbatim: purchase.title)
+                                Text(verbatim: text.day(purchase.day))
+                            }
+                        }
+                        HStack {
+                            ForEach(NativeWorthAnswer.allCases, id: \.self) { answer in
+                                Button {
+                                    Task { await self.answer(purchase.event, answer) }
+                                } label: {
+                                    Text.shell(answer.label)
+                                }
+                                .buttonStyle(.bordered)
+                            }
+                        }
+                    }
+                    .accessibilityIdentifier("native.purchases.review.\(purchase.event.rawValue.uuidString)")
+                }
+                ForEach(returns) { reminder in
+                    LabeledContent {
+                        Text.shell("Remind on \(text.day(reminder.remindOn))")
+                    } label: {
+                        Text(verbatim: NativePurchaseCatalog.title(of: reminder.event, in: ledger.book))
+                        Text.shell("Return by \(text.day(reminder.returnBy))")
+                    }
+                }
+            } header: {
+                Text.shell("Was it worth it?")
+            } footer: {
+                Text.shell("Purchases from the waiting list, and purchases of 50 or more in the categories you chose.")
+            }
+            .sheet(item: $editing) { NativePurchaseReviewSheet(session: session, purchase: $0) }
+        }
+
+        private var text: NativePurchaseText { .init(locale: locale, hidden: hidden) }
+        private var today: FinancialDate? { NativeFinancialDay.current(referenceDate) }
+
+        private var due: [NativeReviewablePurchase] {
+            guard let book = ledger.book, let today else { return [] }
+            return (try? NativePurchaseReviews.due(ledger: book, book: session.book, today: today)) ?? []
+        }
+
+        private var returns: [NativeReturnReminder] {
+            guard let book = ledger.book, let today else { return [] }
+            return (try? NativePurchaseReviews.returnReminders(ledger: book, book: session.book, today: today)) ?? []
+        }
+
+        private func answer(_ event: EntityID<LedgerEvent>, _ answer: NativeWorthAnswer) async {
+            guard let today else { return }
+            await session.update { book in
+                var review = book.review(for: event)
+                review.answer = answer
+                review.answeredOn = today
+                book.update(review)
+            }
+        }
+    }
+
+    /// The answer, the reason, the return-by date, and the refund mark of one purchase.
+    struct NativePurchaseReviewSheet: View {
+        let session: NativePurchaseSession
+        let purchase: NativeReviewablePurchase
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.dismiss) private var dismiss
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @State private var review: NativePurchaseReview?
+        @State private var hasReturn = false
+        @State private var returnBy = Date()
+        @State private var failed = false
+
+        var body: some View {
+            NavigationStack {
+                Form {
+                    if let binding = Binding($review) {
+                        Picker(selection: binding.answer) {
+                            Text.shell("Not answered").tag(NativeWorthAnswer?.none)
+                            ForEach(NativeWorthAnswer.allCases, id: \.self) { Text.shell($0.label).tag(Optional($0)) }
+                        } label: {
+                            Text.shell("Was it worth it?")
+                        }
+                        TextField(text: binding.reason) { Text.shell("Reason") }
+                        Toggle(isOn: $hasReturn) { Text.shell("Return window") }
+                        if hasReturn {
+                            DatePicker(selection: $returnBy, displayedComponents: .date) { Text.shell("Return by") }
+                        }
+                        Toggle(isOn: binding.refunded) { Text.shell("Refunded") }
+                    }
+                    if failed { Text.shell("A return date cannot be before the purchase.") }
+                    if review?.refunded == false { NativeRefundSection(session: session, event: purchase.event) }
+                }
+                .navigationTitle(Text(verbatim: purchase.title))
+                .toolbarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button {
+                            dismiss()
+                        } label: {
+                            Text.shell("Cancel")
+                        }
+                    }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button {
+                            Task { await save() }
+                        } label: {
+                            Text.shell("Save")
+                        }
+                        .disabled(session.isSaving)
+                    }
+                }
+                .onAppear(perform: load)
+            }
+        }
+
+        private func load() {
+            let stored = session.book.review(for: purchase.event)
+            review = stored
+            hasReturn = stored.returnBy != nil
+            returnBy = stored.returnBy.flatMap(NativeFinancialDay.display) ?? Date()
+        }
+
+        private func save() async {
+            guard var review, let event = ledger.book?.events.first(where: { $0.id == purchase.event }) else { return }
+            let today = NativeFinancialDay.current(referenceDate)
+            if review.answer != nil, review.answeredOn == nil { review.answeredOn = today }
+            // A refund recorded while the sheet is open marks the stored review; keep that mark.
+            review.refunded = review.refunded || session.book.review(for: purchase.event).refunded
+            let day = hasReturn ? NativeFinancialDay.from(returnBy) : nil
+            let saved = await session.update { book in
+                book.update(review)
+                try NativePurchaseReviews.setReturnBy(day, for: event, in: &book)
+            }
+            if saved { dismiss() } else { failed = true }
+        }
+    }
+
+    extension NativeWorthAnswer {
+        var label: LocalizedStringKey {
+            switch self {
+            case .worthIt: "Worth it"
+            case .notSure: "Not sure"
+            case .notWorthIt: "Not worth it"
+            }
+        }
+    }
+#endif
