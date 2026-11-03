@@ -24,6 +24,8 @@ node_modules/
 # Machine-specific SourceKit-LSP build settings and index locations.
 /buildServer.json
 /.compile
+# Index output that a misquoted `-Xcc` build argument writes into the project.
+/Veyrandi.xcodeproj/-Xcc/
 
 # Keep research reports and source media local.
 /docs/research/
