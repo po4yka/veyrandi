@@ -139,7 +139,7 @@ struct AnalysisWireRecord: Codable {
                 modelID: model, contextSize: contextSize, runtime: runtime, provider: cloud,
                 keyHandle: credential?.handle,
                 keyOrigin: credential.map { $0.authentication == .nativeOAuth ? .signIn : .pasted }),
-            spending: spending.map { try $0.value(cutoff: request.cutoff, spaceID: basis.spaceID) })
+            spending: spending.map { try $0.value(request: request, spaceID: basis.spaceID) })
         let record = try NativeAnalysisRecord(
             prepared: prepared, state: AnalysisWireState.value(state),
             selection: blocks.map { try .init(blocks: $0.map { try $0.value() }, usage: usage) },

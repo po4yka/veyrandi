@@ -8,6 +8,8 @@
     struct NativeSpendingExplanation: View {
         let spending: NativeSpendingFacts
         let selection: NativeAnalysisSelection
+        /// The selected accounts have another currency than the totals, so their amounts were converted.
+        var converted = false
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
 
@@ -15,6 +17,10 @@
             Text(verbatim: periods).font(.footnote).foregroundStyle(.secondary)
                 .accessibilityIdentifier("native.analysis.spending.periods")
             Text(verbatim: summary).accessibilityIdentifier("native.analysis.spending.summary")
+            if converted {
+                Text.shell("Converted to \(spending.currency.code) at the exchange rates of the review.")
+                    .font(.footnote).accessibilityIdentifier("native.analysis.spending.converted")
+            }
             if !spending.complete {
                 Text.shell("Some amounts are missing or rounded, so the totals are approximate.")
                     .font(.footnote)
@@ -23,7 +29,7 @@
             block(.offsets, title: "Down the most")
             if selection.blocks.isEmpty { Text.shell("No category changed against the previous period.") }
             DisclosureGroup {
-                ForEach(spending.categories, id: \.id) { NativeSpendingCategoryRow(fact: $0) }
+                ForEach(spending.categories, id: \.id) { NativeSpendingCategoryRecords(fact: $0, place: "all") }
             } label: {
                 Text.shell("All categories (\(spending.categories.count))")
             }
@@ -35,7 +41,7 @@
                 Text.shell(title).font(.subheadline.weight(.semibold))
                 ForEach(block.factIDs, id: \.self) { id in
                     if let fact = spending.categories.first(where: { $0.id == id }) {
-                        NativeSpendingCategoryRow(fact: fact)
+                        NativeSpendingCategoryRecords(fact: fact, place: section.rawValue)
                     }
                 }
             }
@@ -139,5 +145,99 @@
         private static let text =
             "The request also uses spending by category of these accounts. The model gets no names or amounts."
         var body: some View { Text.shell(LocalizedStringKey(Self.text)).font(.footnote) }
+    }
+
+    /// A category that opens its records. Each record opens its record page; a record removed after the review is
+    /// not listed.
+    struct NativeSpendingCategoryRecords: View {
+        let fact: NativeSpendingCategoryFact
+        /// Where the row is, so a category in a section and in All categories has distinct identifiers.
+        let place: String
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(ShellState.self) private var shell
+
+        var body: some View {
+            DisclosureGroup {
+                let book = ledger.book
+                let events = fact.events.compactMap { reference in
+                    book?.events.first { $0.id == reference.id && $0.metadata.state.isActive }
+                }
+                ForEach(events, id: \.id) { event in
+                    Button {
+                        shell.open(
+                            .transactionEvent(
+                                root: shell.selection, spaceID: event.metadata.spaceID.rawValue,
+                                eventID: event.id.rawValue))
+                    } label: {
+                        NativeTransactionRow(event: event).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier(
+                        "native.analysis.spending.record.\(place).\(event.id.rawValue.uuidString)")
+                }
+                if book != nil, events.count < fact.events.count {
+                    Text.shell("Some records changed after this request.").font(.footnote)
+                }
+            } label: {
+                NativeSpendingCategoryRow(fact: fact)
+            }
+            .accessibilityIdentifier("native.analysis.spending.category.\(place).\(fact.id)")
+        }
+    }
+
+    /// The period of the spending question. A chosen start day runs through the cutoff.
+    enum NativeSpendingPeriodChoice: String, CaseIterable, Hashable {
+        case month, week, thirtyDays, since
+
+        var title: LocalizedStringKey {
+            switch self {
+            case .month: "This month"
+            case .week: "Last 7 days"
+            case .thirtyDays: "Last 30 days"
+            case .since: "From a chosen day"
+            }
+        }
+
+        func period(start: Date) -> NativeSpendingRequest.Period? {
+            switch self {
+            case .month: .month
+            case .week: .days(7)
+            case .thirtyDays: .days(30)
+            case .since: NativeAnalysisConsent.day(start).map { .since($0) }
+            }
+        }
+    }
+
+    struct NativeSpendingPeriodPicker: View {
+        /// The start days that give a period of at most `NativeSpendingRequest.longestPeriod` days.
+        static func range(_ cutoff: Date) -> ClosedRange<Date> {
+            let days = NativeSpendingRequest.longestPeriod - 1
+            return (Calendar.current.date(byAdding: .day, value: -days, to: cutoff) ?? cutoff)...cutoff
+        }
+
+        /// A start day inside the allowed range of the cutoff.
+        static func clamped(_ start: Date, cutoff: Date) -> Date {
+            let range = range(cutoff)
+            return min(max(start, range.lowerBound), range.upperBound)
+        }
+
+        @Binding var choice: NativeSpendingPeriodChoice
+        @Binding var start: Date
+        let cutoff: Date
+
+        var body: some View {
+            Picker(selection: $choice) {
+                ForEach(NativeSpendingPeriodChoice.allCases, id: \.self) { Text.shell($0.title).tag($0) }
+            } label: {
+                Text.shell("Period")
+            }
+            .accessibilityIdentifier("native.analysis.spending.period")
+            if choice == .since {
+                DatePicker(selection: $start, in: Self.range(cutoff), displayedComponents: .date) {
+                    Text.shell("Start day")
+                }
+                .accessibilityIdentifier("native.analysis.spending.start")
+            }
+        }
     }
 #endif

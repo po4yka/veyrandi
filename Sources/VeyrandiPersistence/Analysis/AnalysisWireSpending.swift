@@ -2,7 +2,7 @@ import Foundation
 import VeyrandiApplication
 import VeyrandiCore
 
-/// The spending facts of an Ask AI result. The compared periods come again from the reviewed cutoff.
+/// The spending facts of an Ask AI result. The compared periods come again from the reviewed request.
 struct AnalysisWireSpending: Codable {
     struct Category: Codable {
         let id: String
@@ -26,9 +26,10 @@ struct AnalysisWireSpending: Codable {
         }
     }
 
-    func value(cutoff: FinancialDate, spaceID: SpaceID) throws -> NativeSpendingFacts {
+    func value(request: NativeAccountAnalysisRequest, spaceID: SpaceID) throws -> NativeSpendingFacts {
         try .init(
-            window: NativeSpendingWindow(cutoff: cutoff), currency: Currency(code: currency),
+            window: NativeSpendingWindow((request.spending ?? .init()).period, cutoff: request.cutoff),
+            currency: Currency(code: currency),
             categories: categories.map {
                 try .init(
                     id: $0.id, category: $0.category.map { .init(spaceID: spaceID, id: .init($0)) }, name: $0.name,

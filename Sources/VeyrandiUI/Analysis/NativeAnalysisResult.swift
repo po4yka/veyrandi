@@ -75,7 +75,9 @@
         @ViewBuilder
         private func result(_ record: NativeAnalysisRecord, freshness: NativeAnalysisFreshness) -> some View {
             if record.state == .validated, let selection = record.selection, let spending = record.prepared.spending {
-                NativeSpendingExplanation(spending: spending, selection: selection)
+                NativeSpendingExplanation(
+                    spending: spending, selection: selection,
+                    converted: Set(record.prepared.facts.map(\.unit.currency)) != [spending.currency])
                 if case .changedSource = freshness {
                     Text.shell("Records changed after this request. This summary keeps its original facts.")
                 }
