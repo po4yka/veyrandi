@@ -1,0 +1,6 @@
+- [x] 1. Add the converter and the trip extras (travel currency, people, payers, settlements) with the balance rules, the stored format, the restore remap, and tests.
+- [x] 2. Add the converter sheet, the travel section, the shared balance, and Settle up to the trip page and Settings.
+- [x] 3. Add the edit-conflict choice and the waiting-to-sync marker with session tests.
+- [x] 4. Add the calendar day view, What's new, and the month review story with their routes and tests.
+- [x] 5. Add the shader modifiers and their hooks with plan tests.
+- [x] 6. Add the strings in English and Russian, run the checks, and record the evidence.

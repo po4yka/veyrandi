@@ -38,6 +38,7 @@
         @Environment(\.nativePalette) private var palette
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.dynamicTypeSize) private var textSize
+        @GestureState private var lensCenter: CGPoint?
 
         private var colors: OverviewColors { .init(palette: palette) }
 
@@ -116,12 +117,16 @@
         @ViewBuilder private func selectable<Content: View>(_ content: Content) -> some View {
             if let selection {
                 content
+                    .scrubLens(at: hidden ? nil : lensCenter)
                     .chartXSelection(value: selectedDate(selection))
                     .chartGesture { proxy in
                         SpatialTapGesture().onEnded { tapped(atX: $0.location.x, proxy: proxy, selection: selection) }
                             .exclusively(
                                 before: LongPressGesture(minimumDuration: 0.25)
                                     .sequenced(before: DragGesture(minimumDistance: 0))
+                                    .updating($lensCenter) { value, state, _ in
+                                        if case .second(true, let drag?) = value { state = drag.location }
+                                    }
                                     .onChanged { value in
                                         if case .second(true, let drag?) = value {
                                             proxy.selectXValue(at: drag.location.x)

@@ -183,11 +183,12 @@
                 let currency = try Currency(
                     code: currencyCode.trimmingCharacters(in: .whitespacesAndNewlines).uppercased())
                 let amount = try LocalizedMoneyInput.parse(budget, currency: currency, locale: locale)
+                let saved = content.value?.trips.first(where: { $0.id == tripID })
                 let trip = try NativeOverviewTrip(
                     id: tripID,
                     definition: .init(name: name, kind: kind, dates: .init(start: first, end: last), budget: amount),
-                    linkedEventIDs: links,
-                    isClosed: content.value?.trips.first(where: { $0.id == tripID })?.isClosed ?? false)
+                    linkedEventIDs: links, isClosed: saved?.isClosed ?? false
+                ).with(extras: saved?.extras ?? NativeTripExtras.none)
                 if await content.saveTrip(trip, read: read, expectedRevision: editRevision) {
                     dismiss()
                 } else {

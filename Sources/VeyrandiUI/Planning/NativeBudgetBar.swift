@@ -17,13 +17,13 @@
         @Environment(\.colorScheme) private var scheme
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-        private static let height: CGFloat = 8
+        fileprivate static let height: CGFloat = 8
 
         init(shares: NativeBudgetBarShares) {
             self.shares = shares
         }
 
-        private var colors: OverviewColors { .init(palette: palette) }
+        fileprivate var colors: OverviewColors { .init(palette: palette) }
         private var track: Color { colors.ink.opacity(NativeChartStyle.trackOpacity(scheme)) }
         private var fillColor: Color {
             shares.category.map { OverviewColors.category(id: $0.id) } ?? colors.ink
@@ -54,11 +54,21 @@
                 width: Double(width), cap: Double(Self.height), gap: Double(NativeChartStyle.segmentGap))
             return ZStack(alignment: .leading) {
                 if let limit = segments.limit { Capsule().fill(fillColor).frame(width: CGFloat(limit)) }
-                if let overflow = segments.overflow {
-                    Capsule().fill(colors.negative).frame(width: CGFloat(overflow))
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                }
+                overflowPart(width: CGFloat(segments.overflow ?? 0))
             }
+        }
+    }
+
+    extension NativeBudgetBar {
+        /// The over part. Its container stays in the tree, so the ink bleed sees the flip from within to over and
+        /// grows the part once from its crossing point (DESIGN.md section 10). A first view shows the static part.
+        fileprivate func overflowPart(width: CGFloat) -> some View {
+            ZStack {
+                if width > 0 { Capsule().fill(colors.negative) }
+            }
+            .frame(width: width, height: Self.height)
+            .inkBleedOnFlip(status: shares.status, size: CGSize(width: width, height: Self.height))
+            .frame(maxWidth: .infinity, alignment: .trailing)
         }
     }
 

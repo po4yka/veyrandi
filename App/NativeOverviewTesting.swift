@@ -71,9 +71,7 @@
                 ),
                 let first = current.trips.first, !first.linkedEventIDs.contains(eventID)
             else { throw DomainValidationError.invalidState("Overview conflict fixture requires its accepted source") }
-            let changed = try NativeOverviewTrip(
-                id: first.id, definition: first.definition,
-                linkedEventIDs: first.linkedEventIDs.union([eventID]), isClosed: first.isClosed)
+            let changed = try first.with(linkedEventIDs: first.linkedEventIDs.union([eventID]))
             try changed.requireValidLinks(in: read, scope: current.scope)
             return try current.replacing(trips: current.trips.map { $0.id == first.id ? changed : $0 })
         }

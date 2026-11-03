@@ -7,6 +7,11 @@
             List {
                 NativeRootHeader()
                 NativeCashFlowPanel(root: .analytics)
+                Section {
+                    NativeStoryRows()
+                } header: {
+                    Text.shell("Reports")
+                }
             }
             .accessibilityIdentifier("native.analytics.results")
             .rootChrome(for: .analytics)

@@ -13,6 +13,8 @@
             switch route {
             case .analytics(.askAI): AskAIPage()
             case let .analytics(.historyRun(runID)): NativeAnalysisHistoryDetail(runID: .init(runID))
+            case let .analytics(.monthStory(year, month)): NativeMonthStoryPage(year: year, month: month)
+            case .calendar: NativeCalendarPage()
             case let .accountUnit(_, spaceID, unitID):
                 NativeAccountDetail(spaceID: spaceID, unitID: unitID)
             case let .transactionEvent(_, spaceID, eventID):

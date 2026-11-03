@@ -6,6 +6,7 @@
     struct NativeCurrencySettings: View {
         let onEdit: (NativeManualRateEditorSelection) -> Void
         @Environment(\.nativeCurrencySession) private var session
+        @State private var converting = false
         var body: some View {
             if let session {
                 Section {
@@ -27,6 +28,15 @@
                         .buttonStyle(.actionCapsule)
                         .accessibilityIdentifier("native.settings.addManualRate")
                         .disabled(session.isSaving || session.isLoading)
+                        Button {
+                            converting = true
+                        } label: {
+                            Text.shell("Currency converter")
+                        }
+                        .accessibilityIdentifier("native.settings.converter")
+                        .sheet(isPresented: $converting) {
+                            NativeConverterSheet(target: value.reportingCurrency)
+                        }
                         if !value.facts.isEmpty {
                             NavigationLink {
                                 NativeManualRateHistory(value: value)

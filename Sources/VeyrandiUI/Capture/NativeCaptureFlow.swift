@@ -300,8 +300,26 @@
             .atURL(VeyrandiTypography.localizationBundle.bundleURL)
         }
 
+        private var isDocumentRun: Bool { session.source == .receipt || session.source == .document }
+
         var body: some View {
             if session.phase == .reading || session.phase == .analyzing {
+                if isDocumentRun {
+                    NativeDocumentRunStatus(
+                        label: session.phase == .reading
+                            ? LocalizedStringResource("Reading", bundle: bundle)
+                            : LocalizedStringResource("Analyzing", bundle: bundle),
+                        sweeps: session.source == .document
+                    ) { session.cancel() }
+                    .accessibilityIdentifier("native.capture.progress")
+                } else {
+                    orbRow
+                }
+            }
+        }
+
+        private var orbRow: some View {
+            Group {
                 ThinkingOrbStatusRow(
                     state: session.phase == .reading ? .searching : .weaving,
                     label: session.phase == .reading
@@ -312,6 +330,31 @@
                 }
                 .accessibilityIdentifier("native.capture.progress")
             }
+        }
+    }
+
+    /// The status of a document run (receipt, photo, bank file): the readable status and Cancel without the
+    /// Thinking Orb. A bank file has no preview, so the scan sweep crosses this row; a receipt shows the sweep
+    /// over its image.
+    struct NativeDocumentRunStatus: View {
+        let label: LocalizedStringResource
+        let sweeps: Bool
+        let onCancel: () -> Void
+        @Environment(\.locale) private var locale
+
+        var body: some View {
+            var localized = label
+            localized.locale = locale
+            return OrbStatusLayout(accessibilitySize: false) {
+                Text(localized).font(.body).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("orb.status")
+                Button(action: onCancel) {
+                    Text("Cancel", bundle: VeyrandiTypography.localizationBundle)
+                }
+                .buttonStyle(.bordered).controlSize(.large)
+                .accessibilityIdentifier("orb.cancel")
+            }
+            .scanSweep(active: sweeps)
         }
     }
 #endif
