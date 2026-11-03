@@ -72,5 +72,5 @@ or a different personality. Use one central action and sparse objects.
 The character can look curious, thoughtful, or quietly pleased with a shared
 moment. Her expression should not judge spending, saving, debt, or missing data.
 For in-app adaptation, follow the flat-artwork rules in
-[DESIGN.md](../../DESIGN.md#9-visual-system). A story proposal does not change
+[DESIGN.md](../../docs/design/spec/09-visual-system.md). A story proposal does not change
 the separate scope for dimensional app-icon studies.

@@ -44,7 +44,7 @@ costume, or mythology for each financial domain.
 | Brand story | Care, continuity, and personal agency over several moments. | Let motifs appear in sequence instead of placing all of them in one frame. |
 | Financial result | A fact with its period and calculation basis. | Use the actual financial text; a symbol alone cannot explain a number. |
 
-These are composition proposals. [DESIGN.md](../../DESIGN.md#9-visual-system)
+These are composition proposals. [DESIGN.md](../../docs/design/spec/09-visual-system.md)
 continues to require flat, sparse in-app illustrations. Dimensional launcher
 studies have their own preparation and appearance checks.
 

@@ -1,11 +1,12 @@
-"""DESIGN.md section 9 states the same color values as the token source."""
+"""DESIGN.md section 9 (docs/design/spec/09-visual-system.md) states the same color values as the token source."""
 import json
 import pathlib
 import re
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-DESIGN = ROOT / "DESIGN.md"
+DESIGN = ROOT / "docs/design/spec/09-visual-system.md"
+DESIGN_FILES = [ROOT / "DESIGN.md", *sorted((ROOT / "docs/design/spec").glob("*.md"))]
 SOURCE = ROOT / "docs/design/color-tokens.json"
 MODES = ("light", "dark", "icl", "icd")
 MODE_COLUMNS = ["Light", "Dark", "IC light", "IC dark"]
@@ -106,7 +107,8 @@ class DesignColorTableTests(unittest.TestCase):
         self.assertEqual(rows, {"Text": tuple(floors["text"]), "Large": (floors["boldLabel"], floors["boldLabel"]), "Graphics": tuple(floors["graphic"])})
 
     def test_removed_palette_names_and_tokens_are_absent(self):
-        hits = [f"{n}: {line}" for n, line in enumerate(DESIGN.read_text().splitlines(), 1) if REMOVED.search(line)]
+        hits = [f"{path.name}:{n}: {line}" for path in DESIGN_FILES
+                for n, line in enumerate(path.read_text().splitlines(), 1) if REMOVED.search(line)]
         self.assertEqual(hits, [])
 
 

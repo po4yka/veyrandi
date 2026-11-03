@@ -8,7 +8,7 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 INDEX = ROOT / "docs/design/index.html"
 MOCKUP = ROOT / "docs/design/mockups/root-screens.html"
-DESIGN_MD = ROOT / "DESIGN.md"
+DESIGN_MD = ROOT / "docs/design/spec/10-motion-and-feedback.md"
 CARDS = ["amount", "cashflow", "privacy", "selection", "tabs", "sheet", "goal", "trip"]
 TOKENS = ["--mo-dur-fast", "--mo-dur-short", "--mo-dur-medium", "--mo-dur-long", "--mo-dur-reduced", "--mo-stagger", "--mo-ease", "--mo-ease-select"]
 HEAD = """
@@ -55,7 +55,7 @@ def root_tokens(path):
 
 def design_table():
     text = DESIGN_MD.read_text()
-    section = text[text.index("## 10. Motion and feedback"):text.index("### Icon motion")]
+    section = text[text.index("# 10. Motion and feedback"):text.index("### Icon motion")]
     rows = [[c.strip() for c in line.strip().strip("|").split("|")] for line in section.splitlines()
             if line.startswith("|") and not line.startswith("| ---") and not line.startswith("| Interaction")]
     return rows

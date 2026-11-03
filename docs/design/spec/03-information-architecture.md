@@ -1,0 +1,82 @@
+# 3. Information architecture
+
+This file holds section 3 of the [Veyrandi design](../../../DESIGN.md) router.
+
+| Destination | Primary job | Important content |
+| --- | --- | --- |
+| Overview / Обзор | Understand the current position and next action | Configurable dashboard, cash flow, accounts, upcoming commitments, contexts, insights |
+| Transactions / Операции | Inspect and correct recorded activity | History, search, filters, entry, details, source review |
+| Planning / Планирование | Understand future commitments and allocations | Budgets, subscriptions, recurring payments, goals, planned spending |
+| Capital / Капитал | Understand assets and liabilities | Accounts, investments, asset values, debts, net worth |
+| Analytics / Аналитика | Explain financial patterns | Reports, categories, cash flow, contexts, comparisons, personal facts, optional AI dialogue |
+
+The section names above are semantic labels; localize interface strings.
+Actions such as Add, Search, and Ask AI are commands within those destinations.
+
+On iPhone, use five native tabs at compact width. On iOS 27 and later, use the
+native sidebar at regular width, including the inner display of iPhone Duo.
+Preserve each section's navigation state when the available width changes.
+On iPad, use a native sidebar with the same destinations. The current space stays
+visible near the navigation title or sidebar header. Settings, appearance,
+privacy, and membership controls remain accessible from a consistent account or
+space menu.
+
+**Design default:** the iPad sidebar is an inset glass panel with 44 pt capsule rows.
+Only the selected item takes the tint (the tab tint decision of section 9); the other
+items stay monochrome. When the sidebar is an overlay, as in portrait, a scrim dims
+the content behind it, and a tap on the scrim closes the sidebar.
+
+**Owner decision (2026-10-08):** the leading space avatar opens Settings on every
+root. While spaces do not persist, the space menu lists the active space with a
+checkmark and a Settings command. The app shows no space switching, New space,
+Join, or disabled placeholder until a later change makes spaces persist.
+
+**Owner decision (2026-10-16):** place the space-name Menu in a native scroll
+header directly below the system large title. List roots use a native section
+header; Overview keeps its existing scroll composition. Keep a target of at least
+44 by 44 points, the selected current space, and Settings. The collapsed native
+navigation bar shows the plain space name only after the Menu leaves the
+unobscured content viewport completely. A partially visible Menu keeps the inline
+subtitle absent. Returning to the header restores the original Menu without a
+duplicate visible space name. Active Transactions Search hides only the Menu;
+app-provided content, including the example banner and its exit, stays available.
+
+**Design default:** when spaces persist, a space screen uses the Personal
+compositions over the records of that space. It shows only the blocks that its
+records can fill, and it never shows Personal data. A record of a shared space names
+who added it. Customize applies to Personal until a layout persists per space.
+
+**Design default:** Settings uses one native full-screen cover with its own
+navigation stack on iPhone and iPad (owner decision, 2026-10-29). Connection pages stay in that stack; Back
+returns to the previous Settings level. Close returns to the invoking root and
+control.
+
+**Design default:** expose a labeled Add action in the native toolbar. Contextual
+Add actions prefill the current account, event, or space visibly. A shortcut
+gesture can supplement the visible action. Reports keep their selected scope
+when opening and returning from source records.
+
+### System surfaces
+
+**Owner decision (2026-10-05):** Veyrandi plans these system surfaces. Widgets
+appear on the Home Screen and Lock Screen. The app icon offers quick actions and
+alternate icons. App Intents serve Shortcuts and Siri. An app lock keeps the
+requested destination.
+Each surface uses the visual language, privacy rules, and hidden mode of the app.
+Section 16 defines the widget set.
+The [widgets](../../features/experience/f-084-home-lock-widgets.md),
+[system entry and search](../../features/experience/f-085-system-entry-search.md),
+[shortcut actions](../../features/records/f-021-shortcuts-entry-actions.md),
+[appearance](../../features/experience/f-080-appearance-options.md), and
+[private display](../../features/experience/f-077-private-display-lock.md) features
+own the scope. Each surface needs its own specification before implementation.
+
+**Owner decision (2026-10-05):** the first release has one app icon. It is designed
+monochrome-first for the default, dark, clear, and tinted appearances. Alternate
+icons follow in a later release. The icon artwork does not use the color tokens of
+section 9, and a palette change does not change the icon.
+
+**Owner decision (2026-10-17):** Norn 04, expression A, is the primary iPhone and
+iPad app icon. Use the retained layered Icon Composer document with exact source
+parts and native appearance variants. Other retained concepts stay in the artwork
+comparison and are not application alternates.

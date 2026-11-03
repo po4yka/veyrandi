@@ -1,0 +1,277 @@
+# 5. Cash flow and chart language
+
+This file holds section 5 of the [Veyrandi design](../../../DESIGN.md) router.
+
+The main block shows income, expense, and their difference, with period, scope,
+and reporting currency, with a summary sentence (section 4). Its segmented mode
+control selects **Flow** or **Over time**. Keep the summary and calculation scope
+stable while the chart changes. **Owner decision (2026-10-06):** on Overview, the
+block starts with the current month and Over time. Flow stays available in the mode
+control and in the Cash flow report. **Design default:** remember a user's
+subsequent mode choice.
+
+Flow shows how pooled income moves to categories or contexts and to the
+difference. It does not represent an expense twice in one total.
+Over time shows recorded income and expense over a readable time axis. Selecting
+a period, category, or context opens the relevant breakdown and source records.
+
+**Design default:** Flow pools the income sources into one Income node, then shows
+categories and a Difference node. It draws no band from a source to a category,
+because a recorded expense does not identify its source income. Uncategorized is
+its own node, small categories group into Other, and a shortfall is its own labeled
+node. The Income node and the source nodes use the positive color, and category
+nodes use their category colors. The Difference node and a shortfall node are
+neutral and keep their words. The Cash flow report uses the same Flow and Over time
+control and component as the block. It opens in the mode last used on the block.
+In hidden mode, the Difference node and the shortfall node show as one neutral node.
+
+**Design default:** each Flow label sits beside its node. A node owns a row as tall
+as its label or its node, and both are centered in that row. The plot can grow by a
+quarter before the nodes shrink. Flow, its list, the Categories strip, and the Top
+spending ring use one grouping. It is the four largest categories and Other. A
+single leftover category stays its own part. **Exception:** the large Cash flow
+widget shows the three largest categories and Other (section 16).
+
+**Owner decision (2026-10-11):** Over time shows the recorded expense of each day of
+the period as one ink column. The columns share one zero-based scale, in the idiom
+of a Swift Charts bar chart. It replaces the weekly paired Income and Expense
+columns of
+the 2026-10-04 decision, because one salary day flattened every other column. A
+dashed rule marks the average expense per covered day, with an "avg" capsule in the
+label gutter. The columns are capsules. A dot in the positive color
+under the baseline marks each day with recorded income. The days after today show a
+short track stub only and cannot be selected. When the largest day is more than
+twice the next largest day, the scale fits the next largest day. The largest column
+reaches the top of the plot with a break and shows its amount. The readout above the
+plot follows the Health app header: a small label, a large value, the dates, and a
+line of parts. At rest it shows the daily average, with the month spent and the
+income as parts. With a selection it shows the money spent on that day, with its
+categories and any income as parts. The parts carry the colors of the marks, so the
+chart needs no separate legend. The week chips are removed; Show as list stays and
+lists the days with records.
+
+**Owner decision (2026-10-11, interaction and motion):** a selection in Over time
+dims the other columns. It drops a thin guide line from the top of the plot to the
+selected column. It splits that column into its categories in their category
+colors, largest at the bottom, with small surface gaps. An income day rings its
+dot. This replaces the quiet band for this chart. When the person switches to Over
+time or steps the period, the columns rise from the baseline one after another on
+the stagger token. Then the average and the dots fade in. A first view, a screen
+visit, shown amounts, a selection, a scrub, or a hover replays nothing. Reduce Motion
+shows the chart at once.
+
+**Owner decision (2026-10-11, subscription plan):** the 12-month subscription plan
+is a radial plot with a By month and By subscription control. It has a readout like
+Over time and a list equivalent in the rows below. The full recipe is in
+[chart recipes](../chart-recipes.md#subscription-plan-owner-decision-2026-10-11).
+
+**Owner decision (2026-10-11, subscription review and cost views):** a Subscription
+review page and a cost page extend the plan. They add decisions, checks, a renewal
+calendar, a charge stream, and a what-if. Their states are words, never colors, and
+hidden mode
+hides the views and keeps the names. The full recipe is in
+[chart recipes](../chart-recipes.md#subscription-review-and-cost-views-owner-decision-2026-10-11).
+
+**Owner decision (2026-10-14):** the price-change mark in the charge stream is drawn
+in chart ink, not in the tint. It shows an arrow symbol (up for an increase, down
+for a decrease) and the new price as text. This replaces the tint mark of the
+2026-10-11 decision and keeps the chart neutral first.
+
+**Design default (audit 2026-10-11):** the day slider says the day's categories
+with their amounts, the split that a selection shows. The axis labels the first
+day, each week start of the person's setting, and today.
+
+**Design default:** tap a day to select it. Drag along the plot to scrub day by day.
+The native build gates the drag with a touch and hold when it competes with the
+scroll view. A pointer that hovers previews a day without a selection, and leaving
+the plot restores the previous state. The Selected card then shows the record count
+of the day, Show operations, and Clear selection. List rows make the same selection.
+
+**Owner decision (2026-10-05):** charts are neutral first.
+
+- Columns and bars of a neutral measure use the neutral chart ink on a neutral
+  rounded track. Each column
+  has its own track from the baseline to the top of the plot. The column fills the
+  track from the bottom with the same corner shape. A track shows the scale of the
+  plot, not a limit. The daily columns of Over time are the exception (2026-10-11):
+  they draw without tracks. The Week tile keeps its tracks, because it shows
+  seven days and the days after today are tracks only.
+- A share strip of parts that are not categories, such as the asset mix, uses ink
+  strengths by rank. They keep 3:1 against their surface, and the rows name the
+  parts.
+- A category breakdown shows a share strip above its ranked rows. The strip is one
+  row of solid category segments in rank order, with small gaps and rounded ends on
+  the whole strip.
+- A budget bar can show an even-pace marker: a thin tick in the label color at the
+  share of the period that has passed.
+- A trend line of one measure, such as net worth or a balance, draws the earlier
+  periods in the neutral color. It draws the current period in the palette tint, with a
+  heavier stroke and an end dot (section 9). These are two solid lines that meet at
+  the start of the current period.
+
+**Design defaults for these charts:**
+
+- Income uses the positive color, a category uses its category color, and other
+  measures use the ink. In a breakdown of income categories only, each category
+  uses its identity color. Where income and expense show together, as in Flow, Over
+  time, and ledger amounts, income uses the positive color.
+- The period that contains today is the current period. A period after today with
+  no planned or estimated value shows its track only and cannot be selected. Planned
+  or estimated values in such a period use the planned stripes in the series color.
+- A selection shows as a quiet neutral band behind the selected periods. The
+  columns do not change color, size, or opacity. Over time is the exception
+  (2026-10-11). It dims the other days and splits the selected day into its
+  categories, and its readout shows the values. Other charts show them in their
+  selected-value detail. In hidden
+  mode, the tracks stay and the marks hide.
+- The share strip uses the grouping of the rows. The rows are its legend and its
+  accessible equivalent. The strip does not show in hidden mode, with an incomplete
+  total, or when a category has a negative net amount. A caption gives the reason;
+  in hidden mode it says only that amounts are hidden. A selected row keeps its
+  segment at full strength, and the other segments become fainter.
+- The domain model defines the even-pace basis and which budgets are spread over
+  their period. Only a budget spread over its period shows the marker; a budget with
+  dated planned payments does not. On pace shows the tick only. "Ahead of even pace"
+  with a warning symbol shows when the spent share is above the even-pace share and
+  the limit is not reached. An over budget shows "Over" with the negative symbol and
+  no tick. Hidden mode hides the tick and the words about pace.
+- A progress ring uses the ink, or the category color for a category.
+
+Recorded cash movement, planned payments, transfers, investment valuations,
+available spending, and net worth have different meanings. Keep their labels
+and calculation bases distinct. Finance rules own aggregation and conversion;
+a diagram does not define those rules. Reports explain included and excluded
+records and indicate missing or stale valuation/rate inputs.
+
+**Design defaults for charts:**
+
+- Use bars or ranked rows for category comparison, lines for trends, and calendar
+  or timeline views for due events. Use a flow diagram where it explains allocation
+  or movement. Rings support a single clear progress measure.
+- Give each chart a title, period, units, legend where needed, and exact-value
+  detail. Data labels remain readable in the supported layout.
+- A selected mark reveals a value and relevant records. Provide visible actions
+  for filtering, reset, and detail; gestures can accelerate them.
+- Supply a text summary and list/table equivalent. A custom flow chart needs its
+  own accessible node order and relationships.
+- Use empty, insufficient-data, partial, and unavailable states with correct
+  meanings. A valid zero differs from a missing value.
+- A column chart with a negative period draws one zero line across the plot:
+  gains rise from it and losses hang below it. A valid zero draws the track
+  only; a missing value draws a dashed empty track. Shown and spoken percents of
+  one total are the same numbers (percent rules, section 4). A part with a
+  negative value hides the share strip, and a caption gives the reason.
+- Planned and estimated parts of bars and areas use one striped pattern at 135
+  degrees in the series color. A line becomes dashed after a today divider.
+  **Owner decision (2026-11-03):** where recorded and planned values show together,
+  a direct label names the planned part, for example "Planned +€24.99" at the end
+  of the dashed line, or each series has a label with its value, for example "Next
+  12 months, planned: €787.44". The chart has no key sentence (Simplicity standard,
+  section 1). A planned value keeps the word Planned in
+  its text. An estimated value carries "≈" (Number display, section 2).
+- A period comparison shows cumulative expense lines on one day-of-month axis.
+  The complete earlier period is a thin, solid, neutral line. The current period is
+  a heavier solid line in the palette tint up to today, with an end dot at today. A
+  label shows the difference at today. Keep the totals table.
+- Analytics reports use a Week, Month, and Year control and a named period stepper
+  with an In progress line. A custom range stays in Filters. A year in progress
+  shows a partial-year state. Week follows the person's week-start preference. The
+  scope caption shows once.
+- Every period stepper, including the one in Transactions, stops at the data
+  bounds. Previous turns off at the period that contains the earliest record,
+  including imported history and opening balances. Next turns off at the current
+  period, or at the latest period with a future-dated record. The accessible label
+  names the end, and the period menu still reaches any period.
+- A ring or a round-capped bar below its target keeps a visible gap. The arc gap is
+  at least two stroke widths, so at least one stroke width of track shows between
+  the round caps. Only a reached target closes the ring. A part smaller than its cap
+  stays hidden. The text and the accessible value stay exact.
+
+### Planning and Capital screens
+
+**Design defaults:**
+
+- The main budget block keeps Remaining (after overspend) as its main figure. It
+  shows a compact pace chart with cumulative actual spending, an Even pace line, the
+  limit as a rule, and a today marker. The series is a daily step line. The chart
+  labels the amount ahead of or behind the even pace at today, and the block states
+  the even-pace amount once, outside the sentence. With the forecast on,
+  only known planned items after today show, as dashed steps; the chart does not
+  extrapolate. The domain model defines the even-pace basis before implementation.
+- **Owner decision (2026-10-17):** under the figures, the main budget block shows a 14 pt spent-versus-limit bar: the ink for the spent part on the neutral track, the negative color for the part over the limit, and no even-pace marker, because the chart carries the pace. When a save or a Cover flips the budget from within to over its limit, the over part plays the ink bleed of section 10 once; the envelope rows update at once.
+- An envelope bar uses its category color, or the ink for a total budget, on a
+  neutral track. It has the even-pace marker of the chart rules above. An over
+  envelope uses the negative color with its symbol and Over.
+- **Owner decision (2026-10-05):** a custom month start applies only to budget
+  periods. Reports and Cash flow keep calendar months until the domain model defines
+  report months.
+- An over envelope offers Cover overspend. It opens a reallocation preview with a
+  source picker (nothing preselected), an editable amount, and before and after
+  values. The confirm button names the amount. The assignments change only after
+  the save succeeds; a failed save keeps them and offers Retry. A protected reserve
+  is a source only after a reviewed release.
+- Upcoming is one agenda: a week strip above the day-grouped list, with Expand for
+  the month grid. Selecting a day scrolls the list; list scroll does not change the
+  selected day.
+- The month grid is one sheet with two views on the same grid. Planned shows
+  scheduled items, subscriptions, the weekly plan, and repayments. Recorded shows
+  the expenses of the month. The lead sheet holds the title row with the period
+  stepper and the Planned / Recorded control. It also holds the hero (the month
+  total of the current view), one caption, two figures, and the grid. The
+  day-grouped list follows, with the day sum
+  in each group header. Weeks follow the person's week-start preference; Monday
+  is the mockup default. The grid uses square tiles with
+  16 pt corners. A tile with an item takes the tile color of the item and holds
+  one round disc with a glass rim. A busy day adds a "+N" count. The day number sits
+  small in the bottom-right corner. **Owner decision (2026-10-07):** a subscription
+  with a known merchant shows the merchant logo in white on a disc in the brand
+  color. Every other item shows the category glyph in the on-identity color on a
+  disc in the category color (section 9). The ring of a planned occurrence stays in
+  the list rows. Today shows its number in the on-tint color on the tint pill. Days
+  outside the month stay muted and empty. The selected day has a keyline in the
+  label color. The sheet's one action is a
+  glass capsule at the bottom. Each tile is one accessible element with the day,
+  the count, and the sum. The [Upcoming calendar mockup](../mockups/upcoming-calendar.html)
+  of 2026-10-07 shows it.
+- **Owner decision (2026-10-15):** the Add subscription picker shows a tracked
+  service as a tile that reads "Added". A tap opens that subscription. The picker
+  offers no tracked service as a new candidate, so it cannot create a duplicate. The
+  [upcoming calendar mockup](../mockups/upcoming-calendar.html) shows it.
+- Each occurrence has a menu with actions in a fixed order; swipe gives Postpone
+  and Skip. Approve changes the status in place after success, and handled items
+  move to a collapsed group. Undo of an approval waits for a domain-model definition.
+- **Owner decision (2026-10-05):** a planned occurrence shows its category icon in
+  a solid ring of the category color, with no filled tile. This applies in every
+  list, including Overview Upcoming and Transactions. The ring remains visible on
+  its surface at the graphics floor of 3:1 (section 9). It is never dashed, so it
+  does not look like the
+  Uncategorized icon; an uncategorized planned occurrence uses a solid neutral ring.
+  The row keeps full opacity, and the amount stays in the label color. A
+  future-dated actual keeps the filled icon and the label "Dated after today".
+- **Owner decision (2026-10-15):** a list of planned payments shows one caption:
+  "Planned payments are not paid yet" (RU "Запланированные платежи ещё не
+  оплачены"). The caption sits above the list. Each planned row shows the category
+  only, without "Planned, not
+  paid". The accessible label of the row still says that it is planned and not
+  paid. This applies to Planning, the Upcoming list, and the upcoming calendar. It
+  replaces the row line "{Category} · Planned, not paid" of the taste decision of
+  2026-10-12. A list that mixes planned and recorded rows, such as search results,
+  has no caption. There a planned row keeps the words in its secondary line. A
+  renewal row keeps "Renews", and a row before today keeps "Handled".
+- Account detail shows the balance and its records first and puts account
+  management in a More menu.
+- An account unit below zero shows a Deficit status and its signed balance. The
+  Accounts footer keeps the signed total and adds a separate Deficits line. A
+  deficit shows per unit, never after conversion. Account detail offers Cover with a
+  transfer. It also offers Reconcile and Add a record, because a missing record can
+  cause a negative balance.
+- Net worth history keeps the two-point comparison below three snapshots. From
+  three snapshots it shows a line chart with a range control that offers only
+  covered ranges and All. A Snapshots list is the list equivalent. An incomplete
+  snapshot breaks the line. The line follows the trend-line rule above.
+- Debt detail shows a repayment timeline. A planned step never changes the
+  remaining amount. The repayment sheet offers the next planned amount, the remaining
+  amount, and a custom amount. An amount above the remaining debt previews the
+  resulting credit balance and requires explicit confirmation before saving.
+  Invalid input requests correction. A failed save preserves the input and the
+  saved debt balance, and offers Retry.

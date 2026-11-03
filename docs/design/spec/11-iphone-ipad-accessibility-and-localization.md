@@ -1,0 +1,119 @@
+# 11. iPhone, iPad, accessibility, and localization
+
+This file holds section 11 of the [Veyrandi design](../../../DESIGN.md) router.
+
+| Surface | iPhone | iPad |
+| --- | --- | --- |
+| Navigation | Five native tabs at compact width; native sidebar at regular width on iOS 27+ | Sidebar, collapsing with available width |
+| Dashboard | Primary blocks full width; compact tiles two in a row | Adaptive columns based on content and window width |
+| Records | List and native detail navigation | Related list/detail panes when space permits |
+| Entry/review | Native sheet or task destination | Native sheet or contained task surface with keyboard support |
+| Reports | Progressive detail with a summary of the main figure and its caption | More simultaneous chart and source context |
+| Customization | Visible edit controls and optional drag | Same commands, with pointer and keyboard equivalents |
+
+The iPad is an adaptive workspace, not a fixed enlarged phone canvas. Preserve
+selection and drafts on resizing, rotation, keyboard appearance, and sidebar
+collapse. Large text can reduce the number of dashboard columns.
+
+iPhone Duo uses the same task owners and destination identities across its
+displays. Follow the current size class, safe area, and system bar axis; do not
+choose a layout by device name or hinge angle. Native bars can become vertical.
+Keep localized action names available when their visible representation becomes
+a symbol. Preserve unfinished entry, search, review, and hidden amounts while
+opening, closing, rotating, or using another app beside Veyrandi. Standard native
+containers handle reserved camera and fold regions before custom displacement.
+Active Transactions search at regular width uses a native inline title. This
+keeps the title clear of the sidebar control at accessibility text sizes.
+Entry Cancel, Choose method, and saved Done supply localized titles and system
+symbols so the native bar can keep those commands available on either axis.
+
+**Design defaults for iPad:** the thresholds are prototype values until a Simulator
+check confirms them.
+
+- Width classes: a window of about 700 pt or more is regular width, and a narrower
+  window uses the iPhone layout. The sidebar is visible from about 1100 pt, an overlay
+  between 700 and 1100 pt, and absent in compact width.
+- Dashboard columns: no fixed count. The number of columns follows the window width.
+  A column is at least 380 pt wide (456 pt at xxL), so a 13-inch iPad in landscape
+  shows two columns, like an 11-inch iPad. When a column is so narrow that an amount
+  wraps, the layout uses fewer columns.
+- Dashboard order and tiles: the six compact tiles form one 3 × 2 strip across the
+  page. A tile is at least 180 pt wide. The other blocks flow row by row in the
+  Customize order, not down each column. At xxL a tile is at least 440 pt wide.
+  Tiles then show two across on a 13-inch iPad and one column on an 11-inch iPad.
+  xxL is not an accessibility size. This does not change the rule that accessibility
+  text sizes use one column.
+- Records: Transactions shows a list and a detail pane in regular width,
+  and the detail pane opens on the newest record, not empty. Other root screens keep
+  one content column that grows to the readable width. Record panes stay for
+  Transactions only. **Owner decision (2026-10-15):** at a window width of about
+  1100 pt and wider, the account page shows its records on the left. A trailing
+  balance-history column on the right sits under the hero. A narrower window keeps
+  one column and omits the balance history. The history chart takes its width from
+  its column, like every other chart.
+- Readable width: a pushed page is one centred column of 720 pt. The Ask AI page is
+  640 pt and a record form is 600 pt. A lead sentence stops at 720 pt.
+- Sheets: a small sheet is a popover; entry and review use the large or form sheet size.
+- Keyboard: the menu bar offers Actions (Add ⌘N, Search ⌘F, Settings ⌘,, Back ⌘[) and
+  Go to (the five destinations, ⌘1 to ⌘5). Every command also has a visible route.
+  Holding Command shows an overlay of these commands in the same two groups, and a
+  command that cannot run now is dimmed.
+
+Accessibility is part of every screen contract:
+
+- Dynamic Type through accessibility sizes; readable titles, wrapped labels,
+  growing controls, reachable primary actions.
+  **Design default:** a large title or a sheet title wraps between words and never
+  inside a word. One word that does not fit shrinks to 0.7. At accessibility sizes,
+  a figure that cannot wrap shrinks to fit its line, down to the body size. Cash
+  flow facts and ring tile text then take one line each. The root mockup shows the
+  sizes AX3 and AX5 as review states.
+  **Design defaults at accessibility sizes:** a row puts its trailing figure and its
+  action under the text. A sheet navigation bar keeps Cancel and Done on its first
+  row and puts the title on a second row. Toolbar and navigation bar items keep
+  their size and use the Large Content Viewer. A segmented control becomes a
+  vertical list. A docked primary action stays on one line. Chart value callouts
+  are about half the body size; axis ticks and the average capsule are left out.
+  **Owner decision (2026-10-19):** in a compact-height Transactions window, a
+  record may keep its type, exact amount and complete date on one baseline when
+  all intrinsic text fits at the selected Dynamic Type size. Otherwise it uses
+  the vertical layout. Regular-height windows keep the vertical layout. Preserve
+  all components, notes and reading order; do not truncate or scale the text.
+- Logical VoiceOver order: title and scope, result, chart summary, detail, actions.
+  Focus enters tasks predictably and returns to the initiating control.
+- Accessible chart values and relationships, a list/table equivalent, and a map
+  equivalent. Drag, custom gestures, and color have usable alternatives.
+- Contrast that meets the floors of section 9 in the affected themes, colors, and materials.
+  Respect Reduce Motion, Reduce Transparency,
+  Increase Contrast, and differentiation without color.
+- Keyboard and pointer operation on iPad, visible focus, and standard editing
+  behavior. No essential action depends on a touch-only gesture.
+- Touch targets are at least 44 by 44 pt, also when the visible mark is smaller. The
+  rows of a native menu are the exception: iOS sets their height (section 4,
+  Customize).
+- A chart that shows a series offers an Audio Graph and a list or table equivalent.
+- Voice Control: every control has a visible label or a name that matches it, so a
+  person can say what they see.
+- Bold Text and Button Shapes: no text or control loses meaning, size, or contrast
+  when either is on. An interactive text keeps a shape or an underline then.
+- Dynamic Type limit: the 48 pt hero scales with the Large Title style to the largest
+  accessibility size. The shrink floor of Number display (section 2) keeps it on one
+  line. A figure that still does not fit moves to its own line.
+- Localized dates, number separators, currency, plurals, reading direction, and
+  calendar conventions. Preserve ISO currency meaning behind localized display.
+  **Design default:** the app language sets the text. The region of the Language and
+  region setting sets number formats, dates, and the calendar. The currency comes
+  from the amount and never from the locale. Layouts allow Russian text up to 30%
+  longer than the English text.
+
+**Owner decision (2026-10-13):** contrast has numeric floors and a failing gate. This
+replaces the contrast decision of 2026-10-06. Section 9 (Contrast floors and the
+gate) is the one place that lists the floors, the pairs, and the surfaces. An
+Increase Contrast value never has less contrast than its normal value, and each
+custom color has its own Increase Contrast values. `--label3` is only for disabled or
+decorative content and is exempt, as is a chart track against its surface. Both gate
+commands of section 9 fail the check on a finding. Check normal and one larger text
+size for layout changes. Select VoiceOver, contrast settings, input, and motion
+checks when those behaviors change. Use the [accessibility skill](../../../.agents/skills/ios-accessibility/SKILL.md)
+for the available checks, without an exhaustive combination matrix.
+Menu actions have a reachable visible route; custom actions have meaningful labels.

@@ -1,0 +1,107 @@
+# 6. Entry, editing, and review
+
+This file holds section 6 of the [Veyrandi design](../../../DESIGN.md) router.
+
+The default Add flow opens an input-method chooser. Manual, voice, receipt/image,
+and supported file routes lead to a clear entry or review surface. Availability
+and permissions determine which routes can run. A declined permission leaves
+other input routes available.
+
+Settings expose three default entry modes:
+
+| Mode | Opening surface |
+| --- | --- |
+| Choose method | Input-method chooser |
+| Amount first | Focused amount entry with common fields |
+| Full form | Complete transaction form |
+
+A visible Choose method action remains available after selecting a different
+default. Show current space and account before saving. Use localized exact amount
+entry with currency. Category, date, context, and optional details remain editable.
+Income, expense, transfer, and planning records retain distinct semantics.
+
+**Design defaults for entry:**
+
+- Add opens a native medium chooser on iPhone and iPad, with native expansion
+  and the grabber (owner decision, 2026-10-22). Entry forms use the large detent
+  within the same flow; accessibility text sizes open large. This supersedes the
+  full-screen candidate from 2026-10-19. Back and dismiss never discard typed
+  input without a Keep editing or Discard question. Settings uses the full-screen
+  host defined in section 3. Accepted-record Edit keeps its own native sheet
+  presentation.
+- A sheet with a form has Cancel at the leading edge and its confirm action at the
+  trailing edge or in its footer. It has no close button. A read-only sheet has the
+  close button. A step of a flow has Back and the close button.
+- The command that imports a file from a bank is "Import a bank file" (RU
+  "Импортировать файл банка") in every place: the More menu, Settings, the Add
+  chooser, and the sheet title.
+- The chooser keeps its method rows and adds Repeat recent after Drafts: up to three
+  distinct recent operations of the space in Saves to. A tap opens an unsaved draft
+  with today's date. Nothing saves before Save, and Repeat recent creates no recurrence.
+- Expense and Income forms in Amount first and the full form use one optional
+  category chip field. It shows the first six categories of the space and the record
+  type in Settings order, then All, which opens the native picker with search. Chips
+  wrap to at most two lines. A second tap on the selected chip clears the category.
+  A matching payee rule shows its result as selected, with "From rule:" and the
+  payee. At AX3 and larger, the form keeps the category row. The data model does not
+  yet define a category order; define it before implementation.
+- The amount uses a native field with the numbers-and-punctuation keyboard.
+  Parsing and locale validation retain the exact entered amount. Group separators
+  apply when editing ends. The figure stays on one line and steps down to the body
+  size; it never truncates or wraps. Validation shows in the helper line, without a shake.
+
+**Owner decision (2026-10-05):** in Amount first, the Payee field sits directly under
+the amount, in caption style. The space and the account stay visible. The full form
+keeps its order.
+
+**Design default:** for income, the field reads Payer. The field wraps and never
+truncates, and it opens the payee or payer choice.
+
+**Owner decision (2026-10-04):** a confirmed save shows the Saved state in the sheet
+with Done and Add another. After Done, the new row enters the list at its place.
+
+**Design defaults for records:** the Transactions list shows one summary row with
+Income, Expense, and Difference under the result line. It follows period, filters,
+and search, and it uses the labels and inclusion rules of the Cash flow block. A
+converted total shows "≈" (Number display, section 2). A total with a missing rate shows
+Incomplete in place of a value. Select mode shows the selected total next to the
+count with the same rules. The trailing swipe shows Trash outermost and Duplicate
+next; a full swipe moves the record to Trash. Change category is in the row menu.
+Operation detail edits Category, Trip or event, Note, Tags, Payee (Payer for income),
+and Attachment in place; a failure keeps the old value. Amount, Currency, Account,
+Type, and Dates stay behind Edit. A read-only space shows no inline controls. After a category change
+on a record with a payee, offer a payee rule and a reviewed batch for earlier records.
+History changes only after Apply in the batch preview.
+
+**Design default:** a ledger day header names Today or Yesterday before the date,
+for example "Today · Thu 24 Sep". Other days show the date, and the year shows
+outside the current year. The headers update at midnight and when the time zone
+changes. The accessible label keeps the full date.
+
+**Design default:** the record type sets the amount color. An expense uses the label
+color with a minus sign. Income uses the positive color with a plus sign. A
+transfer, refund, correction, or opening balance uses the label color with its sign.
+A difference also uses the label color with its sign. In hidden mode, amounts show
+no sign and no color.
+
+**Owner decision (2026-10-05):** search also matches amounts. When the query is a
+number in the current locale, the results include records with that amount at the
+shown precision. The match covers the original and the reporting currency. A scope
+token shows the
+match, for example "Amount: 12.70". In hidden mode, amount matching is off, and a
+caption says so.
+
+From a report or insight, open related records, edit them, or add a record with
+visible prefilled context. Recompute the derived result from saved inputs. A person
+changes an amount in a derived chart through its source record or stated calculation
+input. Dragging a mark never invents a ledger value.
+
+**Owner decision (2026-10-17):** while Voice listens on the device route, the live
+transcript marks candidate amounts and date words as heard. A mark makes no claim;
+the review decides. A cloud route shows plain text until the review. The Voice disc
+is a stage, and the one Start control is in the dock.
+
+AI or capture output enters a review state. Show extracted fields, source,
+uncertainty, missing values, and possible duplicates. The user can correct or
+remove draft entries. Save feedback follows actual success. On failure, preserve
+the draft and offer a clear retry or correction route.

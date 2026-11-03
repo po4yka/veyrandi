@@ -1,0 +1,133 @@
+# 7. Reports, facts, and AI dialogue
+
+This file holds section 7 of the [Veyrandi design](../../../DESIGN.md) router.
+
+Analysis starts with insight cards and detailed reports. Cards show one useful
+statement, enough context to interpret it, and an action to open its explanation.
+Reports combine summary, varied charts, category/context breakdowns, and source
+records. AI dialogue is reachable from a report or card and from Analytics; it
+inherits an explicit, editable data scope.
+
+Personal facts use the [existing statistical contracts](../../insights/README.md)
+and [calculation rules](../../insights/calculation-rules.md). Distinguish income
+rank from net-wealth rank, earning time from saving time, and covered adults or
+households from the entire world population. Explain period, geography, inputs,
+source date, estimate status, and unavailable results in detail. A short card
+may disclose those details progressively, but must retain the meaning needed to
+read its headline. Describe work or salary equivalents as monetary comparisons.
+
+**Owner decision (2026-10-04):** the work-time fact shows an hours bar against the
+paid hours of the selected pay period. Its label gives the share of that pay with
+its period and basis, for example "0.5 of a monthly net pay". The fact uses no
+clock or hourglass imagery. The qualifier of this decision, "A money comparison, not
+time lost", is replaced by the next decision.
+
+**Owner decision (2026-10-15):** the qualifier of the work-time fact reads "Shown in
+money terms" (RU "Показано в денежном выражении"). It sits on its own caption line.
+The purchase work-hours line uses the same words.
+
+**Owner decision (2026-10-16):** each space has its own entry to the work-time
+comparison, in that space's Planning. Personal also shows it as the Laptop plan card
+in Analytics. The default cost comes from the plans of the same space: a shared
+space defaults to its first purchase plan that has a price, or has no default and
+the page asks the person to choose a cost. Outside Personal, the comparison never
+uses the Laptop plan fixture or any Personal plan. The comparison always uses the
+viewing person's own jobs and pay, and one line on the page and in its inputs says
+so ("Uses your own jobs and pay"). A Viewer sees the read-only state of the inputs.
+
+**Owner decision (2026-10-16):** each space has its own Purchase decisions entry in
+that space's Planning, with Reviews to answer and Purchase patterns in that space's
+Analytics. The entry counts only the plans and records of its own space, and the
+wait tiers are editable for each space, as
+[product decisions](../../product-decisions.md) says. Personal data never fills the
+Purchase decisions of another space.
+
+The person can configure topics and comparison inputs, correct underlying data,
+and control sensitive wording and sharing. Request optional profile fields at
+the relevant feature. Ordinary reports and eligible local calculations remain
+useful when optional AI or statistical data is unavailable.
+
+Follow the [AI analysis contract](../../ai/README.md) for authorized scope,
+processing choice, consent, source access, and provider failure. This document
+selects no production provider. Display evidence-linked results and missing data.
+Keep the conversation's processing and progress states visible and cancellable.
+
+**Owner decision (2026-10-04):** Ask AI is a pushed page in the Analytics stack, and
+the change preview is a large sheet over it.
+
+**Owner decision (2026-10-17):** the Thinking Orb is the AI mark. One static frame of
+the orb at 20 points marks Ask AI in the toolbar and the AI rows in Settings; the
+sparkle symbol is not used for AI. A data-path line carries the glyph of its subject:
+a lock on the device route, an outward arrow on a cloud route. The Norn companion
+stays out of UI surfaces (section 9).
+
+**Owner decision (2026-10-17):** a question can be spoken from the Ask AI composer. A
+microphone before the send arrow opens the Voice sheet in a question mode: the title
+reads "Ask by voice", the stage, the heard marks, and the transcript are those of Voice,
+and the docked action reads "Ask". The sheet saves nothing and shows no draft review.
+The spoken question enters the same request path as a typed one, so a cloud route opens
+the Review request first and the device route runs on this iPhone.
+
+**Design default:** from a card outside Analytics, Ask AI opens Analytics and pushes
+the page there. The preview never opens as a sheet on a sheet.
+
+**Design default:** the answer takes the place of the progress row and appears in
+reading order. A streamed answer shows complete sentences in order and marks them as
+provisional. An amount shows only after financial validation; if validation fails,
+the answer shows the failure state. The AI contract must define amounts as structured
+values, so hidden mode can mask them before they show. Cancel states what changed;
+for a local route with no applied change, it reads "Canceled. Nothing changed."
+
+### Story pages
+
+**Owner decision (2026-10-06):** story pages enter the product scope. A story page
+explains one result as a short story: a month review (F-049), a debt payoff
+plan (F-104), and a trip summary (F-052).
+
+**Design defaults:**
+
+- Route: the related report, plan, or trip page opens the story with native
+  navigation. A story never opens by itself, never plays automatically, and has no
+  timed slides.
+- Layout: a cover, then three to five short paragraphs, then the source rows or a
+  route to the report. A trip summary uses the context cover in solid palette cover
+  colors. A month review or a debt payoff uses a neutral cover with a neutral icon,
+  because the palette colors only context covers (section 9). Cover text is
+  white and sits only on the deep cover color. No gradient.
+- Paragraphs: the summary sentence style of section 4. Data spans use the label
+  color, connective words use the secondary label color, and one paragraph can hold
+  at most three amounts or counts. A chip follows the chip rules of section 4.
+  Every paragraph states a fact from saved inputs. It keeps the word Planned or
+  Incomplete where it applies, and "≈" on an estimated figure. A story does not judge
+  the person.
+- Each value in a story has its exact equivalent in the source rows or the report.
+- Hidden mode: the cover stays, and one sentence states that the story shows amounts
+  and that amounts are hidden. Paragraphs with amounts, signs, direction words, or
+  an entity chosen by rank do not show.
+- Partial data: a partial period or missing input gives a qualified paragraph, not a
+  fabricated result.
+- Motion: native navigation only; no typing, reveal, or stagger. VoiceOver reads the
+  title, then the paragraphs in order; the cover artwork is decorative.
+- Sharing: no image sharing in the first release (owner decision of 2026-10-05).
+
+### AI change preview
+
+An AI request can prepare additions, edits, or other supported changes. It must
+not apply its proposal before confirmation. The preview shows:
+
+1. The affected space and records.
+2. Before/after values and newly proposed entries.
+3. Any missing fields, conflicts, or permission limits.
+4. Controls to edit the proposal and exclude individual changes.
+5. A named Apply action for the selected package and a Cancel action.
+
+Validate the proposal against current records and authority before applying it.
+If inputs changed during review, explain the conflict and refresh the preview.
+Show which entries were actually saved and which remain unresolved. The batch
+atomicity policy belongs to its implementation contract; the interface must never
+report a complete package as saved after partial failure.
+
+**Design default:** the preview has a pinned footer with Cancel and "Apply N changes".
+An excluded change stays visible as excluded by the person. On Apply, the controls
+lock, and each row then shows its real result: Saved, Not saved with the reason, or
+Not changed. Derived rows show recomputed values only. The preview closes with Done.

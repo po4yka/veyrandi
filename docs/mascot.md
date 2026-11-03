@@ -185,11 +185,11 @@ hands, a scene, and multiple mythological objects can be omitted. A logo or
 wordmark treatment must remain readable beside the name Veyrandi; it should
 not depend on explaining every part of the myth.
 
-[DESIGN.md](../DESIGN.md#9-visual-system) requires flat, sparse shapes for in-app
+[DESIGN.md](design/spec/09-visual-system.md) requires flat, sparse shapes for in-app
 illustrations. A dimensional portrait cannot be inserted into those surfaces
 without an appropriate adaptation. The icon has its own artwork palette;
 changing the selected UI palette does not recolor the icon. The first-release
-and later alternate-icon scope remains in [DESIGN.md](../DESIGN.md#system-surfaces).
+and later alternate-icon scope remains in [DESIGN.md](design/spec/03-information-architecture.md#system-surfaces).
 
 ## Development of the direction
 

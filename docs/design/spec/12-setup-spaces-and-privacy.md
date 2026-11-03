@@ -1,0 +1,90 @@
+# 12. Setup, spaces, and privacy
+
+This file holds section 12 of the [Veyrandi design](../../../DESIGN.md) router.
+
+First launch selects the primary currency, creates the first account, and records
+its opening balance before showing the dashboard. Validate input. The balance field
+label names the date that the balance belongs to, for example "Balance on 24 Sep
+2026, EUR"; no help line explains it. **Design default:** start in a personal space.
+Shared-space creation and joining are accessible after setup. Each setup step has
+a docked primary button with the reason when it is off. The create action turns off
+at the first tap, so a second tap cannot create a second account. Completion shows
+only after the durable save; a failure shows that setup was not saved.
+
+**Owner decision (2026-10-05):** setup stays short and has no feature tour. A What's
+New sheet shows after an update with visible changes, starting with the first update
+after the first release. It never shows at first launch, over unsaved entry, or over
+the app lock.
+
+**Owner decision (2026-10-04):** the currency step shows a fixed Common currencies
+group (EUR, GEL, RUB, USD in code order) above the A to Z list. The group is the
+same for everyone, depends on no language, region, or location, and preselects nothing.
+
+**Owner decision (2026-10-04):** Settings groups its rows by scope. The current
+space owns categories and tags, payees, templates, Trash, and export. The person on
+all spaces owns these rows. They are appearance and palette, entry mode, reporting
+currency and rate sources, privacy and lock, language and region, notifications,
+backup, sync, and connections. Since 2026-10-05, the person on all spaces also owns
+haptics. The
+person in one space owns the dashboard layout and the default account.
+Entry mode is a person-wide preference. The default account is one explicit account
+unit for this person in this space; it includes the currency. Selecting it requires
+an active unit and account. If it later becomes unavailable, entry asks for a new
+choice. Saving either preference preserves the other scopes.
+
+Space membership follows [shared-book authority](../../features/experience/f-070-shared-books.md).
+Show members and permitted actions. Invite previews identify the exact space and
+rights. Read-only or revoked access changes the available controls and explains
+unresolved edits. Optional collaboration does not expose unrelated personal data.
+Role matrices, invitation transport, ownership transfer, and synchronization
+mechanisms remain implementation decisions owned by those contracts.
+
+Normal app opening is the default. Settings offers optional protection and
+clearly explains its timing and system-authentication fallback. A visible privacy
+action hides amounts and sensitive derived facts across the relevant surfaces.
+Apply privacy to accessibility values, detail popovers, app previews, widgets,
+notifications, and share previews where implemented. A percentile remains
+sensitive even if exact money is hidden.
+
+**Owner decision (2026-10-04):** hidden mode also hides direction words and the
+sign of a difference, such as "less" or "more". It also hides a chart part that
+shows for only one sign, such as a Difference node that shows only when positive.
+Typed digits stay visible only in the active amount field while the person types;
+the saved result follows hiding.
+
+**Design default:** Hide changes the hidden state in the model, the app snapshot,
+widgets, and previews before the screen changes. The table below is the one list of
+what hidden mode does to each component; other sections name a component and agree
+with it.
+
+| Component | Outcome in hidden mode |
+| --- | --- |
+| Hero figure and amount text | The currency symbol stays in locale order next to the hidden value; no sign and no color |
+| Summary sentence | The hidden variant names the subject and says that amounts are hidden; no amount, sign, direction word, or entity chosen by rank, so no chip (section 4) |
+| Overview tiles | The column and ring tracks stay; no figure, share, direction, or category name (section 4) |
+| Charts | The tracks stay and the marks hide; the share strip, the income dots, the pace tick, and the words about pace hide; a part that shows for only one sign hides; the Difference and shortfall nodes of Flow show as one neutral node (section 5) |
+| Ledger rows and totals | No amount sign and no color (section 6) |
+| Status words that reveal a sign: Deficit, Over, the Deficits line, Cover overspend, Cover with a transfer | Hidden |
+| Search | Amount matching is off, and a caption says so (section 6) |
+| Story page | The cover stays; one sentence says that amounts are hidden; paragraphs with amounts, signs, direction words, or a ranked entity hide (section 7) |
+| Ask AI | Amounts are structured values and are masked before they show (section 7) |
+| Amount field | Typed digits show only in the active field while the person types; the saved result follows hiding |
+| Accessibility values and detail popovers | They say that amounts are hidden and give no value |
+| Widgets, previews, and snapshots | Hidden before the snapshot leaves the app (section 16) |
+| Inactive scene | An opaque cover shows the app name only (decision of 2026-10-08, below) |
+| Motion | Hide replaces values at once; show fades them in (section 10) |
+
+**Owner decision (2026-10-08):** while amounts are hidden and the scene is not
+active, an opaque cover shows the app name only. The hidden flag lives in memory
+and resets at relaunch. The cover uses the timing of the App lock row in
+section 10: it appears at once and fades out over 0.2 s. The first stage
+covers only while amounts are hidden. The lock stage widens the trigger.
+
+Follow [display privacy](../../features/experience/f-077-private-display-lock.md)
+and [fact privacy](../../features/insights/f-149-fact-privacy-controls.md).
+Hidden values do not alter stored inputs. Shares have an explicit preview.
+Country/profile disclosure and optional remote processing remain controlled
+choices; a provider failure does not authorize another recipient.
+
+**Owner decision (2026-10-05):** the first release does not share a day or a trip
+as an image. People share records through export.

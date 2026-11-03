@@ -8,6 +8,7 @@ establish native iOS acceptance.
 | Entry | Use it for |
 | --- | --- |
 | [Design documentation index](index.html) | The one page that unifies the design: the DESIGN.md rules by section with live specimens from the shared tokens, every mockup under one shared review state, the decisions that are open for the owner, the evidence, and the file map. Open it in a browser from the repository checkout. |
+| [Section files](spec/) | Sections 2 to 16 of DESIGN.md, one file per section. The section map in [DESIGN.md](../../DESIGN.md#section-map) lists the file and the trigger of each. |
 | [Mockup catalog](mockups/README.md) | The responsibility, fixture limits, and handoff of each HTML mockup. |
 | [Decision log](decision-log.md) | The dated history of the owner decisions that DESIGN.md records. |
 | [Chart recipes](chart-recipes.md) | Detailed chart recipes moved out of DESIGN.md section 5, with their dates. |

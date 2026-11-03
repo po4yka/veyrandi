@@ -1,0 +1,112 @@
+# 10. Motion and feedback
+
+This file holds section 10 of the [Veyrandi design](../../../DESIGN.md) router.
+
+Motion is soft and spring-like. It explains cause, selection, changed data, and
+navigation continuity. Conventional interactions use native motion. Custom motion
+is local, interruptible, and tied to a state transition. Follow
+[Apple Motion guidance](https://developer.apple.com/design/human-interface-guidelines/motion).
+
+**Owner decision (2026-10-04):** "soft and spring-like" means a soft spring with no
+overshoot for figures, chart marks, layout, and sheets. Only selection indicators
+and the goal-reached moment use a small bounce (SwiftUI bounce 0.1). Inspect new custom
+effects when their behavior or timing changes; routine edits need no device tuning.
+
+**Design defaults:** the table applies the owner decision on motion.
+
+| Interaction | Standard motion | Reduce Motion equivalent |
+| --- | --- | --- |
+| Card to detail | Source-linked expansion or native navigation | Native reduced transition or short fade |
+| Dashboard reorder | Native list reorder; menu moves settle without overshoot | Immediate position update with clear target |
+| Palette change | Local color transition and updated preview | Immediate palette change |
+| Cash flow mode | Summary, scope, and controls stay; the old chart fades out and the new one fades in inside the chart frame; the frame height changes without overshoot; no grow from zero and no stagger, except that the Over time columns rise from the baseline on the stagger token after a switch to Over time or a period step (2026-10-11) | Immediate chart replacement or short fade |
+| Period/filter change | Title, scope, and marks change together; marks reshape from old to new values without passing through zero, except the Over time columns, which rise from the baseline after a period step (section 5); slow data shows a neutral loading state; the latest input wins | Immediate values and selection update |
+| Category selection | Emphasis of the selected part and linked records | Static selection and text explanation |
+| Chart scrub | While the finger is down on the Over time or the net worth chart, a 36 pt lens above the axis magnifies the columns around the selected day by 1.35 with a hairline rim; the marks outside do not move and the readout stays the source of truth; the lens appears and leaves on the fast duration (owner decision 2026-10-17: the one exception to stable chart marks) | No lens; selection emphasis and the readout only |
+| Budget over the limit | When a save or a Cover flips the main budget from within to over its limit, the over part of the Planning lead bar grows once from the crossing point over the medium duration with an irregular leading edge (the ink bleed); a first view, a sync, an import, or a rate change shows the static bar; the envelope rows update at once (owner decision 2026-10-17) | Immediate final bar |
+| Amount update | Only the changed digits of a headline figure roll to the new value; a change from the person's save plays once when the sheet closes; a sync, import, or rate change animates only a visible figure; a sign, currency, unit, or Incomplete change crossfades the whole figure; progress marks move with their figure; no motion on first view, tab return, space change, or show after hidden mode | Immediate final value |
+| Hide or show amounts | Hide replaces values and marks at once; show returns the hero, the sentence values, and the tile figures through the frost reveal (a 6 pt blur under a transient monochrome grain that clears over about 0.2 s) while the chart marks and captions fade in over about 0.2 s (owner decision 2026-10-17); a hide stops a running show | Immediate change in both directions |
+| Card height | When hiding or showing amounts shortens or lengthens a card, the card animates to its new height over the medium duration on the settle curve, with no overshoot, and the content below moves with it (owner decision 2026-10-15); catalogs and renders show the final state | Immediate height change |
+| Space change | The old content leaves at once; the new content appears as one unit | Immediate replacement |
+| App lock | The opaque cover appears at once; after authentication the page returns through the frost reveal over about 0.2 s (owner decision 2026-10-17) | Immediate cover and removal |
+| Context opening | Continuity between cover/summary and detail | Static cover and native reduced transition |
+| Confirmed save | The Saved state draws its checkmark once after success; optional semantic haptic; the new row enters the list after Done | Clear saved state; optional haptic remains |
+| Goal reached | Once, when the person's own confirmed funding reaches the target and the goal is on screen as the save surface closes: the ring fills, a checkmark replaces the percentage, the icon scales once; a rate change, sync, import, or later first view shows the static reached state | Static reached state with its date |
+| AI package preview | Local highlighting of changed fields; per-change results after Apply | Before/after text and static emphasis |
+
+### Icon motion and interactive feedback
+
+Use modest icon feedback for a selection, a relevant touch action, or a changed
+state. Inspect native feedback first; do not add a second press effect to a control
+that already supplies it. Frequent actions need restraint. Provide the same action
+and visible state through keyboard, pointer, and assistive input where applicable.
+
+Animate a whole Lucide icon with native SwiftUI scale, rotation, position, or
+opacity changes. Motion within the icon requires prepared native shapes or
+separate layers, or a custom symbol with the required animation annotations.
+An ordinary SVG does not gain SF Symbols effects automatically. Choose richer
+sequences for a small set of meaningful events, such as a trip, a saved expense,
+or an achieved goal. Do not loop category icons as decoration.
+
+Feedback must follow the actual state: show save success only after the save
+succeeds. Handle interruption, rapid repeated actions, cancellation, and task exit
+without stale or repeated feedback. An animation never blocks a financial action;
+canceling the visual effect does not undo a confirmed operation.
+
+With Reduce Motion, show a static final icon and clear state, or use a small fade
+when it helps explain the change. Remove nonessential spatial, spring, path, and
+3D movement.
+Meaning remains available without movement or haptics. Inspect new custom motion
+on a representative affected screen; expand to iPad when its layout or input differs.
+
+Present final calculated values to accessibility and actions immediately. A visual
+transition does not determine a financial result or delay saving. Errors and
+cancellation have clear states without relying on motion or haptics.
+
+### Haptics
+
+**Design defaults:** a haptic follows the result of an action.
+
+| Result | Haptic |
+| --- | --- |
+| A durable save succeeds | Success |
+| Validation blocks Save; the helper message shows and focus moves to the field | Error |
+| The person scrubs a chart | Selection |
+| Typing, navigation, Add, chips, toggles, day selection, and native controls | Only the native feedback |
+
+A haptic plays once for each result and stays on with Reduce Motion. Meaning never
+depends on a haptic.
+
+**Owner decision (2026-10-05):** Settings has one Haptics switch, on by default. It
+controls all haptics that Veyrandi adds and plays a sample when the person turns it on.
+Native control feedback follows the system setting.
+
+Use no decorative loops; financial text and chart marks remain stable, except under
+a held finger on a chart (the scrub lens above).
+A processing indicator may loop only while its owning workflow is active. **Owner decision (2026-10-17):** the indicator follows the input kind. A text or voice run shows the monochrome particle marks (the Thinking Orb). A document run (a receipt, a photo, a bank file) shows the scan sweep instead: one hard-edged band in the label color at 12 % that crosses the document in about 1.2 s and repeats while the run is active, and that stands still at 40 % with Reduce Motion. Both come with a readable, localized status and an optional native
+Cancel action. Stop scheduled drawing when inactive, offscreen, or backgrounded;
+Reduce Motion uses a static representative frame. The indicator does not measure
+progress, own work, or delay outcomes. Difference card loading retains its static
+placeholders. Development galleries are available only in DEBUG builds. Respect
+Reduce Transparency and Increase Contrast with readable surfaces. Exact spring
+tuning and timing require real-screen inspection; this baseline does not claim
+measured frame rates. The motion tokens below are review values that the
+inspection can tune.
+
+### Motion tokens
+
+**Design defaults:** every custom transition reads these tokens and no other
+duration or curve. The root mockup holds the same values as `--mo-*` properties. A
+native build names them once and tunes them on the device.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| Fast | 0.12 s | A readout or a content crossfade |
+| Short | 0.2 s | A fade, a menu, a show after hidden mode, the app lock cover |
+| Medium | 0.35 s | A travel or a frame change |
+| Long | 0.45 s | A sheet |
+| Reduced | 0.1 s | The one crossfade left when Reduce Motion is on |
+| Stagger | 0.018 s per item | The delay between the Over time columns when they rise (section 5) |
+| Settle curve | cubic-bezier(0.22, 0.61, 0.36, 1) | Every move without overshoot |
+| Select curve | cubic-bezier(0.3, 1.2, 0.5, 1) | A selection indicator only; a peak overshoot of about 1% of the travel (the small bounce above) |
+| Menu start scale | 0.92 | The scale a menu grows from |

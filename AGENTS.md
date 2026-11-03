@@ -77,7 +77,7 @@ Load only the sources relevant to that boundary:
 | Task | Source of truth |
 | --- | --- |
 | Setup and commands | `README.md` |
-| Product screens, interaction, appearance, accessibility | `DESIGN.md` |
+| Product screens, interaction, appearance, accessibility | `DESIGN.md`; its section map names the file for each topic |
 | HTML app screens | `.agents/skills/ios-html-mockup/SKILL.md`; `docs/design/AGENTS.md` for work there |
 | SwiftUI screen with a mockup | `.agents/skills/ios-mockup-implementation/SKILL.md`; design and specs take priority over the mockup |
 | Financial rules, storage, business objects | `docs/product-decisions.md`, `docs/domain-model.md`, `docs/data-model.md` |

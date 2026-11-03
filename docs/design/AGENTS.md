@@ -9,6 +9,7 @@ This directory holds the HTML design prototypes of Veyrandi. It contains offline
 | Path | Role |
 | --- | --- |
 | `index.html` | Design documentation hub: DESIGN.md rules with live specimens, the shared light and dark token table, the Screens wall, open decisions, evidence, and the file map. Its `ARTIFACTS` and `DECISIONS` registries list every mockup. |
+| `spec/*.md` | Sections 2 to 16 of DESIGN.md, one file per section. Read the files that the section map in DESIGN.md names for the change. |
 | `README.md` | Map of this directory, the shared review state keys, and the checklist for a new artifact. |
 | `mockups/*.html` | One self-contained artifact per file. |
 | `mockups/*.handoff.md` | The native handoff of the artifact with the same base name. The two card catalogs keep their handoff in their notes panel. |
