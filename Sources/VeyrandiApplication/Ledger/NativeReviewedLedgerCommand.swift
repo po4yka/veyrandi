@@ -51,6 +51,8 @@ public struct NativeReviewedLedgerCommand: Hashable, Sendable {
             guard value.basis == basis else { throw DomainValidationError.conflict }
         case .reviewedInvestmentTrade(let value):
             guard value.basis == basis else { throw DomainValidationError.conflict }
+        case .reviewedInvestmentReversal(let value):
+            guard value.basis == basis else { throw DomainValidationError.conflict }
         case .reviewedDebtSettlement(let value):
             guard value.basis == basis else { throw DomainValidationError.conflict }
         case .investmentAsset(let value): try value.asset.metadata.require(spaceID: basis.spaceID)

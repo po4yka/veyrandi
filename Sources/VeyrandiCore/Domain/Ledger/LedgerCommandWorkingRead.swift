@@ -59,12 +59,16 @@ struct LedgerCommandWorkingRead {
         }
     }
 
+    // The closed command enum is applied exhaustively.
+    // swiftlint:disable:next cyclomatic_complexity
     mutating func apply(
         _ operation: LedgerCommandOperation, command: ScopedReference<CommandResult>, at instant: Date
     ) throws {
         switch operation {
         case .investmentAsset, .investmentHolding, .reviewedInvestmentTrade, .reviewedInvestmentOpening:
             try updateInvestmentOwner(operation, at: instant)
+        case .reviewedInvestmentReversal(let value):
+            try acceptInvestmentReversal(value, command: command, at: instant)
         case .debt, .reviewedDebtSettlement: try updateCapitalOwner(operation, at: instant)
         case .tag(let value): try updateTag(value, at: instant)
         case .rule(let value): try updateRule(value, at: instant)

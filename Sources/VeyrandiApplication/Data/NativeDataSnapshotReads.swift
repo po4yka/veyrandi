@@ -41,6 +41,7 @@ extension NativeDataSnapshotService {
         let overview = try await stores.local.overview.read(
             scope: .init(ownerID: source.basis.principal, spaceID: space))
         let purchases = try await stores.local.purchases?.read() ?? NativePurchaseBook()
+        let life = try await stores.local.life?.read() ?? .empty
         return .init(
             drafts: drafts.sorted { $0.id.uuidString < $1.id.uuidString },
             analysis: analysis.sorted {
@@ -50,7 +51,7 @@ extension NativeDataSnapshotService {
             planningDrafts: planning.sorted { $0.id.uuidString < $1.id.uuidString },
             local: .init(
                 cancelledCommands: cancellations.sorted { $0.operationID.uuidString < $1.operationID.uuidString },
-                overview: overview, purchases: purchases))
+                overview: overview, purchases: purchases, life: life))
     }
 
     func readPreferences() async throws -> NativeDataPersonalPreferences {

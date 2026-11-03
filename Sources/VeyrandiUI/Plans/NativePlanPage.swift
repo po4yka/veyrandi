@@ -1,0 +1,264 @@
+#if os(iOS)
+    import Foundation
+    import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    /// One plan: its facts, Edit, Archive or Restore, and for a purchase plan the wishlist state. Bought links a
+    /// confirmed expense of the space; nothing here moves money.
+    struct NativePlanPage: View {
+        let planID: UUID
+        @Environment(\.nativeLifeSession) private var life
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @State private var form: NativePlanFormRoute?
+        @State private var choosing = false
+        @State private var retry: NativeLifeRetry?
+        @AccessibilityFocusState private var editFocused: Bool
+        @AccessibilityFocusState private var wishlistFocused: Bool
+
+        private var plan: NativePlan? { life?.book?.plans.first { $0.id == planID } }
+
+        var body: some View {
+            List {
+                if let plan {
+                    facts(plan)
+                    if plan.kind == .purchase { wishlist(plan) }
+                    actions(plan)
+                } else if life?.book != nil {
+                    Text.shell("Unavailable")
+                } else {
+                    ProgressView()
+                }
+            }
+            .navigationTitle(plan.map { Text(verbatim: $0.name) } ?? Text.shell("Plan"))
+            .accessibilityIdentifier("native.plan")
+            .sheet(item: $form, onDismiss: focusEdit) { NativePlanForm(route: $0, locale: locale) }
+            .sheet(isPresented: $choosing, onDismiss: focusWishlist) { NativeWishlistBoughtSheet(planID: planID) }
+            .nativeLifeWriteFailure($retry, session: life)
+        }
+
+        private func facts(_ plan: NativePlan) -> some View {
+            Section {
+                fact("Plan type", value: Text.shell(LocalizedStringKey(NativePlanText.kind(plan.kind))))
+                fact("Plan status", value: Text.shell(LocalizedStringKey(NativePlanText.status(plan.status))))
+                if let target = plan.targetDate {
+                    fact("Target date", value: Text(verbatim: NativePlanText.day(target, locale: locale)))
+                }
+                LabeledContent {
+                    if let estimate = plan.estimate {
+                        NativePlanAmount(value: estimate)
+                    } else {
+                        Text.shell("Unknown")
+                    }
+                } label: {
+                    Text.shell("Estimate")
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("native.plan.estimate")
+                if let name = NativePurchaseCatalog.categoryName(plan.category, in: ledger.book) {
+                    fact("Category", value: Text(verbatim: name))
+                }
+                if let note = plan.note { Text(verbatim: note) }
+                if plan.archived { Text.shell("Archived").accessibilityIdentifier("native.plan.archived") }
+            }
+        }
+
+        private func fact(_ title: LocalizedStringKey, value: Text) -> some View {
+            LabeledContent {
+                value
+            } label: {
+                Text.shell(title)
+            }
+            .accessibilityElement(children: .combine)
+        }
+
+        @ViewBuilder private func wishlist(_ plan: NativePlan) -> some View {
+            let state = plan.wishlist ?? .wanted
+            Section {
+                fact("Wishlist", value: Text.shell(LocalizedStringKey(NativePlanText.wishlist(state))))
+                    .accessibilityFocused($wishlistFocused)
+                    .accessibilityIdentifier("native.plan.wishlist.state")
+                if case .bought(let event) = state { confirmed(event) }
+                if !plan.archived {
+                    if state != .wanted { wishlistButton("Mark as wanted", .wanted, id: "wanted") }
+                    if state != .postponed { wishlistButton("Postpone", .postponed, id: "postponed") }
+                    if state != .removed { wishlistButton("Remove from wishlist", .removed, id: "removed") }
+                    Button {
+                        choosing = true
+                    } label: {
+                        Text.shell("Mark bought")
+                    }
+                    .disabled(life?.isSaving != false || ledger.book == nil)
+                    .accessibilityIdentifier("native.plan.wishlist.bought")
+                }
+            } header: {
+                Text.shell("Wishlist")
+            } footer: {
+                Text.shell("Bought links a confirmed purchase. A later estimate change does not change it.")
+            }
+        }
+
+        /// The linked record of a bought plan, or a notice when it is no longer an effective expense.
+        @ViewBuilder private func confirmed(_ event: EntityID<LedgerEvent>) -> some View {
+            if let record = confirmedRecord(event) {
+                LabeledContent {
+                    NativePlanAmount(value: record.amount)
+                } label: {
+                    Text.shell("Confirmed purchase")
+                    Text(
+                        verbatim: [record.payee, NativePlanText.day(record.day, locale: locale)].compactMap { $0 }
+                            .joined(separator: " · "))
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("native.plan.wishlist.record")
+            } else {
+                Text.shell("The confirmed purchase is no longer recorded.")
+                    .accessibilityIdentifier("native.plan.wishlist.missing")
+            }
+        }
+
+        private func confirmedRecord(_ event: EntityID<LedgerEvent>) -> NativeWaitCandidate? {
+            guard let book = ledger.book, let today = NativeFinancialDay.current(referenceDate) else { return nil }
+            return NativeWishlist.confirmed(event, read: book, today: today)
+        }
+
+        private func wishlistButton(
+            _ title: LocalizedStringKey, _ state: NativeWishlistState, id: String
+        ) -> some View {
+            Button {
+                Task { await setWishlist(state) }
+            } label: {
+                Text.shell(title)
+            }
+            .disabled(life?.isSaving != false || ledger.book == nil)
+            .accessibilityIdentifier("native.plan.wishlist.\(id)")
+        }
+
+        private func actions(_ plan: NativePlan) -> some View {
+            Section {
+                Button {
+                    form = .init(original: plan, purchase: plan.kind == .purchase)
+                } label: {
+                    Text.shell("Edit")
+                }
+                .accessibilityFocused($editFocused)
+                .accessibilityIdentifier("native.plan.edit")
+                Button {
+                    Task { await archive(!plan.archived) }
+                } label: {
+                    Text.shell(plan.archived ? "Restore" : "Archive")
+                }
+                .disabled(life?.isSaving != false)
+                .accessibilityIdentifier(plan.archived ? "native.plan.restore" : "native.plan.archive")
+            }
+        }
+
+        private func focusEdit() { editFocused = true }
+        private func focusWishlist() { wishlistFocused = true }
+
+        private func setWishlist(_ state: NativeWishlistState) async {
+            guard let life, let read = ledger.book, let today = NativeFinancialDay.current(referenceDate) else {
+                return
+            }
+            let id = planID
+            retry = await life.write {
+                try NativeWishlist.set(state, plan: id, in: &$0, read: read, at: (today, Date()))
+            }
+        }
+
+        private func archive(_ archived: Bool) async {
+            guard let life else { return }
+            let id = planID
+            retry = await life.write { book in
+                guard let index = book.plans.firstIndex(where: { $0.id == id }) else {
+                    throw DomainValidationError.missingReference("plan")
+                }
+                book.plans[index].archived = archived
+                book.plans[index].updatedAt = max(Date(), book.plans[index].createdAt)
+            }
+        }
+    }
+
+    /// Mark bought: the recent effective expenses of the space that no other plan links. No new expense is made.
+    struct NativeWishlistBoughtSheet: View {
+        let planID: UUID
+        @Environment(\.nativeLifeSession) private var life
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.dismiss) private var dismiss
+        @Environment(\.locale) private var locale
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @State private var retry: NativeLifeRetry?
+
+        var body: some View {
+            NavigationStack {
+                list
+                    .navigationTitle(Text.shell("Mark bought"))
+                    .toolbarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button {
+                                dismiss()
+                            } label: {
+                                Text.shell("Cancel")
+                            }
+                        }
+                    }
+                    .nativeLifeWriteFailure($retry, session: life)
+                    .onChange(of: life?.book?.plans.first { $0.id == planID }?.wishlist) { _, new in
+                        if case .bought = new { dismiss() }
+                    }
+            }
+        }
+
+        private var list: some View {
+            List {
+                if candidates.isEmpty {
+                    Text.shell("A bought item needs a confirmed purchase.")
+                        .accessibilityIdentifier("native.plan.bought.none")
+                } else {
+                    Section {
+                        ForEach(candidates) { candidate in
+                            Button {
+                                Task { await choose(candidate.event) }
+                            } label: {
+                                LabeledContent {
+                                    NativePlanAmount(value: candidate.amount)
+                                } label: {
+                                    let day = NativePlanText.day(candidate.day, locale: locale)
+                                    Text(verbatim: candidate.payee ?? day)
+                                    Text(verbatim: day)
+                                }
+                                .frame(minHeight: 44)
+                            }
+                            .disabled(life?.isSaving != false)
+                            .accessibilityElement(children: .combine)
+                            .accessibilityIdentifier("native.plan.bought.\(candidate.event.rawValue.uuidString)")
+                        }
+                    } header: {
+                        Text.shell("Choose a confirmed purchase.")
+                    }
+                }
+            }
+        }
+
+        private var candidates: [NativeWaitCandidate] {
+            guard let book = life?.book, let read = ledger.book, let today = NativeFinancialDay.current(referenceDate)
+            else { return [] }
+            return NativeWishlist.candidates(for: planID, in: book, read: read, today: today)
+        }
+
+        private func choose(_ event: EntityID<LedgerEvent>) async {
+            guard let life, let read = ledger.book, let today = NativeFinancialDay.current(referenceDate) else {
+                return
+            }
+            let id = planID
+            retry = await life.write {
+                try NativeWishlist.set(.bought(event: event), plan: id, in: &$0, read: read, at: (today, Date()))
+            }
+            if retry == nil { dismiss() }
+        }
+    }
+#endif

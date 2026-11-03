@@ -36,6 +36,7 @@ struct NativeAppView: View {
     @State private var dataDeletion: NativeDataDeletionSession?
     @State private var overview: NativeOverviewContentSession?
     @State private var purchases: NativePurchaseSession?
+    @State private var life: NativeLifeSession?
     @State private var overviewSnapshots = NativeOverviewSnapshotSession()
     @State private var emptyLocalRegistry = false
     @Environment(\.locale) private var systemLocale
@@ -112,6 +113,7 @@ struct NativeAppView: View {
         .nativeDataDeletion(dataDeletion)
         .nativeOverviewContent(overview)
         .nativePurchases(purchases)
+        .nativeLife(life)
         .nativePurchaseReminders(ledger: ledger, purchases: purchases)
         .nativeOverviewSnapshots(overviewSnapshots)
         .systemSurfaces(
@@ -235,6 +237,7 @@ extension NativeAppView {
             store: repository.overview, read: acceptedSpaceRead, namespace: selected.isolatedNamespace)
         purchases = await NativePurchaseComposition.session(
             repository.purchases, in: selected, locale: locale, isExample: demoAction != nil)
+        life = await NativeLifeComposition.session(repository.life)
         ledger = NativeLedgerSession(
             repository: repository.ledger,
             draftStore: NativeEntryDraftReadComposition.store(repository.drafts, configuration: selected),
@@ -289,7 +292,7 @@ extension NativeAppView {
         defer { opening = false }
         ledger = nil; analysis = nil; aiSettings = nil; attachments = nil
         localBooks = nil; dataExport = nil; dataRestore = nil; overview = nil
-        purchases = nil
+        purchases = nil; life = nil
         overviewSnapshots.publish(nil)
         emptyLocalRegistry = false
         failed = false
@@ -320,7 +323,7 @@ extension NativeAppView {
     private func invalidateFinancialMount() {
         ledger = nil; analysis = nil; aiSettings = nil; attachments = nil
         localBooks = nil; dataExport = nil; dataRestore = nil; overview = nil
-        purchases = nil
+        purchases = nil; life = nil
         overviewSnapshots.publish(nil)
         emptyLocalRegistry = false; shell.sheet = nil
     }

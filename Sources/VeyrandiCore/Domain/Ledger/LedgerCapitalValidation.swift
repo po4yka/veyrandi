@@ -32,6 +32,8 @@ extension LedgerCommandOperation {
         } else if case .reviewedInvestmentTrade(let value) = self {
             try value.source.position.metadata.require(spaceID: spaceID)
             try value.event.metadata.require(spaceID: spaceID)
+        } else if case .reviewedInvestmentReversal(let value) = self {
+            try value.source.position.metadata.require(spaceID: spaceID)
         } else if case .investmentAsset(let value) = self {
             try value.asset.metadata.require(spaceID: spaceID)
         } else if case .investmentHolding(let value) = self {

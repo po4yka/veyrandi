@@ -56,6 +56,8 @@ public struct InvestmentHoldingRecords: Hashable, Sendable {
         self.movementCosts = movementCosts; self.basisTreatments = basisTreatments
         self.adjustmentCosts = adjustmentCosts
     }
+    /// The lot of the opening facts: the first lot that no trade acquired.
+    public var openingLot: CostLot? { lots.first { acquisitionTrades[$0.id] == nil } }
 }
 
 public struct InvestmentHoldingPlan: Hashable, Sendable {

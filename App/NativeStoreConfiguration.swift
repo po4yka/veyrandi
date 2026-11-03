@@ -13,6 +13,7 @@ struct NativeLocalServices: Sendable {
     let executor: any NativeReviewedCommandExecutor
     let overview: SwiftDataOverviewStore
     let purchases: SwiftDataPurchaseDecisionStore
+    let life: SwiftDataLifeBookStore
     /// Nil when the attachment store cannot open. It holds no financial data, so the book still opens.
     let attachments: SwiftDataAttachmentStore?
 }
@@ -77,7 +78,8 @@ struct NativeStoreConfiguration: Sendable {
                     entry: services.drafts, planning: services.planningDrafts,
                     analysis: services.history, reviews: services.reviews,
                     local: .init(
-                        cancellations: cancellations, overview: services.overview, purchases: services.purchases)))
+                        cancellations: cancellations, overview: services.overview, purchases: services.purchases,
+                        life: services.life)))
         }
         let service = NativeDataSnapshotService(
             registry: registry, source: { try await resolver.source(spaceID: $0) },
@@ -185,6 +187,7 @@ struct NativeStoreConfiguration: Sendable {
                 storeURL: book.storeURL(.overview, in: rootURL)),
             purchases: SwiftDataPurchaseDecisionStore(
                 storeURL: book.storeURL(.purchases, in: rootURL), spaceID: activeSpaceID),
+            life: SwiftDataLifeBookStore(storeURL: book.storeURL(.life, in: rootURL), spaceID: activeSpaceID),
             attachments: try? SwiftDataAttachmentStore(
                 storeURL: book.storeURL(.attachments, in: rootURL), spaceID: activeSpaceID)
         )

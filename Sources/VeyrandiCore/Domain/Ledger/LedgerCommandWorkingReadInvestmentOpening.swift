@@ -9,16 +9,24 @@ extension LedgerCommandWorkingRead {
             id: proposed.id,
             metadata: rebasedMetadata(proposed.metadata, previous: review.source.position.metadata, at: instant),
             asset: proposed.asset, account: proposed.account, basis: proposed.basis)
-        let lots = try projection.holding.records.lots.map { lot in
-            try CostLot(
+        let records = projection.holding.records
+        let lots = try records.lots.map { lot in
+            // Reversed trade lots stay as they are; only the opening lot changes.
+            guard records.acquisitionTrades[lot.id] == nil else { return lot }
+            return try CostLot(
                 id: lot.id,
                 metadata: rebasedMetadata(
-                    lot.metadata, previous: review.source.records.lots.first?.metadata, at: instant,
+                    lot.metadata, previous: review.source.records.openingLot?.metadata, at: instant,
                     state: lot.metadata.state),
                 position: lot.position, basis: lot.basis)
         }
         holdings.upsert(
-            try .init(position: position, costCurrency: review.costCurrency, records: .init(lots: lots)),
+            try .init(
+                position: position, costCurrency: review.costCurrency,
+                records: .init(
+                    movements: records.movements, lots: lots, trades: records.trades, disposals: records.disposals,
+                    acquisitionTrades: records.acquisitionTrades, cashSelections: records.cashSelections,
+                    movementCosts: records.movementCosts)),
             id: \.position.id)
     }
 }

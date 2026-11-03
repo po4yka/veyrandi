@@ -1,0 +1,199 @@
+#if os(iOS)
+    import Foundation
+    import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    /// One weekend budget: its dates and category, the recorded spending through today, and the remaining budget.
+    struct NativeWeekendWindowPage: View {
+        let windowID: UUID
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.nativeLifeSession) private var life
+        @Environment(\.nativeCurrencySession) private var currency
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @State private var editing = false
+        @State private var retry: NativeLifeRetry?
+
+        private var window: NativeWeekendWindow? { life?.book?.weekendWindows.first { $0.id == windowID } }
+
+        var body: some View {
+            List {
+                if let window {
+                    Section {
+                        LabeledContent {
+                            Text(verbatim: NativeLifeFormat.range(window.dates))
+                        } label: {
+                            Text.shell("Dates")
+                        }
+                        .accessibilityElement(children: .combine)
+                        LabeledContent {
+                            if let name = NativePurchaseCatalog.categoryName(window.category, in: ledger.book) {
+                                Text(verbatim: name)
+                            } else {
+                                Text.shell("All categories")
+                            }
+                        } label: {
+                            Text.shell("Window category")
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                    spendingSection(window)
+                    actions(window)
+                } else {
+                    Text.shell("This record is no longer available.")
+                }
+            }
+            .navigationTitle(Text(verbatim: window?.name ?? ""))
+            .accessibilityIdentifier("native.life.window")
+            .sheet(isPresented: $editing) {
+                if let life, let window { NativeWeekendWindowForm(session: life, existing: window) }
+            }
+            .nativeLifeWriteFailure($retry, session: life)
+        }
+
+        private func spendingSection(_ window: NativeWeekendWindow) -> some View {
+            let spending = read(window)
+            return Section {
+                if window.budget != nil {
+                    NativeLifeMoneyRow(title: "Budget", value: window.budget, identifier: "native.life.window.budget")
+                }
+                NativeLifeMoneyRow(
+                    title: "Recorded spending", value: spending?.recorded, missing: "Incomplete",
+                    identifier: "native.life.window.spent")
+                if window.budget != nil {
+                    NativeLifeMoneyRow(
+                        title: "Remaining", value: spending?.remaining, missing: "Incomplete",
+                        identifier: "native.life.window.remaining")
+                }
+            } header: {
+                Text.shell("Weekend window")
+            } footer: {
+                Text.shell("Recorded expenses between these dates, through today.")
+            }
+        }
+
+        private func read(_ window: NativeWeekendWindow) -> NativeWeekendSpending? {
+            guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate),
+                let unit = window.budget?.currency ?? currency?.value?.reportingCurrency
+            else { return nil }
+            return try? NativeWeekendSpending.read(
+                window, read: read, today: today, currency: unit, rates: currency?.value?.activeRates ?? [])
+        }
+
+        private func actions(_ window: NativeWeekendWindow) -> some View {
+            Section {
+                Button {
+                    editing = true
+                } label: {
+                    Text.shell("Edit").frame(minHeight: 44)
+                }
+                .accessibilityIdentifier("native.life.window.edit")
+                Button {
+                    Task { retry = await life?.write { book in try book.toggleArchive(windowID: window.id) } }
+                } label: {
+                    Text.shell(window.archived ? "Restore" : "Archive").frame(minHeight: 44)
+                }
+                .disabled(life?.isSaving ?? true)
+                .accessibilityIdentifier("native.life.window.archive")
+            }
+        }
+    }
+
+    extension NativeLifeBook {
+        mutating func toggleArchive(windowID: UUID) throws {
+            guard let index = weekendWindows.firstIndex(where: { $0.id == windowID }) else {
+                throw DomainValidationError.missingReference("weekend window")
+            }
+            weekendWindows[index].archived.toggle()
+        }
+    }
+
+    /// Creates or edits a weekend budget: name, from and through dates, an optional budget, and an optional
+    /// category.
+    struct NativeWeekendWindowForm: View {
+        let session: NativeLifeSession
+        let existing: NativeWeekendWindow?
+        @Environment(\.nativeCurrencySession) private var currencySession
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Environment(\.locale) private var locale
+        @Environment(\.dismiss) private var dismiss
+        @State private var name = ""
+        @State private var from = Date()
+        @State private var through = Date()
+        @State private var budget = ""
+        @State private var currency: Currency?
+        @State private var category: EntityID<VeyrandiCore.Category>?
+        @State private var error: LocalizedStringKey?
+        @State private var loaded = false
+
+        var body: some View {
+            NativeLifeFormFrame(
+                title: existing == nil ? "New weekend budget" : "Edit weekend budget", session: session,
+                error: error, identifier: "native.life.window.save", save: save
+            ) {
+                TextField(text: $name) { Text.shell("Name") }
+                    .accessibilityIdentifier("native.life.window.name")
+                DatePicker(selection: $from, displayedComponents: .date) { Text.shell("Weekend from") }
+                DatePicker(selection: $through, displayedComponents: .date) { Text.shell("Weekend through") }
+                NativeLifeAmountField(
+                    title: "Weekend budget \u{00B7} optional", text: $budget,
+                    identifier: "native.life.window.budget.input")
+                NativeLifeCurrencyPicker(currency: $currency, fallback: currencySession?.value?.reportingCurrency)
+                NativeLifeCategoryPicker(
+                    title: "Window category \u{00B7} optional", none: "All categories", category: $category)
+            }
+            .onAppear(perform: load)
+        }
+
+        private func load() {
+            guard !loaded else { return }
+            loaded = true
+            if let existing {
+                name = existing.name
+                from = NativeFinancialDay.display(existing.dates.start) ?? from
+                through = NativeFinancialDay.display(existing.dates.end) ?? through
+                budget = existing.budget.map { NativeLifeFormat.input($0, locale: locale) } ?? ""
+                currency = existing.budget?.currency
+                category = existing.category
+            } else {
+                let calendar = Calendar.current
+                let today = referenceDate ?? Date()
+                let saturday =
+                    calendar.nextDate(
+                        after: calendar.startOfDay(for: today).addingTimeInterval(-1),
+                        matching: DateComponents(weekday: 7), matchingPolicy: .nextTime) ?? today
+                from = saturday
+                through = calendar.date(byAdding: .day, value: 1, to: saturday) ?? saturday
+            }
+        }
+
+        private func save() async {
+            guard let valid = NativeLifeFormat.name(name) else {
+                error = "Enter a name of up to 80 characters."
+                return
+            }
+            guard let start = NativeFinancialDay.from(from), let end = NativeFinancialDay.from(through),
+                let dates = try? FinancialDateRange(start: start, end: end)
+            else { error = "The date range is inconsistent."; return }
+            var amount: Money?
+            if NativeLifeFormat.optionalText(budget) != nil {
+                guard let currency,
+                    let parsed = try? LocalizedMoneyInput.parse(budget, currency: currency, locale: locale),
+                    !parsed.isNegative
+                else { error = "Enter a valid amount."; return }
+                amount = parsed
+            }
+            let saved = await session.update { book in
+                if let existing, let index = book.weekendWindows.firstIndex(where: { $0.id == existing.id }) {
+                    book.weekendWindows[index].name = valid
+                    book.weekendWindows[index].dates = dates
+                    book.weekendWindows[index].budget = amount
+                    book.weekendWindows[index].category = category
+                } else {
+                    book.weekendWindows.append(.init(name: valid, dates: dates, budget: amount, category: category))
+                }
+            }
+            if saved { dismiss() } else { error = "Could not save" }
+        }
+    }
+#endif

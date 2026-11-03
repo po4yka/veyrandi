@@ -17,6 +17,9 @@
         @State private var openingUnavailable = false
         @State private var metadataRoute: NativeInvestmentMetadataRoute?
         @State private var metadataUnavailable = false
+        @State private var reversalRoute: NativeInvestmentReversalRoute?
+        @AccessibilityFocusState private var focusedTrade: EntityID<Trade>?
+        @State private var lastReversed: EntityID<Trade>?
         private struct TradeRoute: Identifiable {
             let id = UUID()
             let input: NativeInvestmentTradeInput
@@ -67,6 +70,9 @@
                         if metadataUnavailable { Text.shell("Asset details are unavailable.") }
                     }
                     tradeSection(source)
+                    NativeInvestmentTradeHistory(source: source, focused: $focusedTrade) { trade in
+                        reversalRoute = .init(position: source.position.id, trade: trade.id)
+                    }
                     priceSection(asset, needsPrice: evaluated?.valuation?.value == nil)
                 } else {
                     Text.shell("Unavailable").foregroundStyle(Color.primary)
@@ -85,6 +91,10 @@
             .sheet(item: $tradeRoute) { route in
                 NativeInvestmentTradeForm(input: route.input, locale: locale, spaceName: route.spaceName)
             }
+            .sheet(
+                item: $reversalRoute, onDismiss: { focusedTrade = lastReversed },
+                content: { route in NativeInvestmentReversalForm(route: route, locale: locale) })
+            .onChange(of: reversalRoute?.trade) { _, trade in if let trade { lastReversed = trade } }
         }
         private func ownerSection(
             _ source: InvestmentHoldingPlan, asset: InvestmentAsset, evaluation: InvestmentEvaluation?
@@ -170,6 +180,9 @@
                     .foregroundStyle(Color.primary)
             }
         }
+
+    }
+    extension NativeInvestmentDetail {
         private func priceFacts(_ selected: PriceObservation, asset: InvestmentAsset) -> some View {
             Group {
                 LabeledContent {
@@ -201,9 +214,6 @@
                 }
             }
         }
-
-    }
-    extension NativeInvestmentDetail {
         private func priceOriginFacts(_ selected: PriceObservation) -> some View {
             Group {
                 if let date = NativeFinancialDay.display(selected.basis.financialDate) {

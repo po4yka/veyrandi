@@ -49,12 +49,15 @@ public struct NativeDataRetainedInputs: Hashable, Sendable {
         self.planningDrafts = planningDrafts; self.cancelledCommands = local.cancelledCommands
         self.overview = local.overview
         self.purchases = local.purchases
+        self.life = local.life
     }
     public let overview: NativeOverviewState
     public let purchases: NativePurchaseBook
+    public let life: NativeLifeBook
 
     func require(source: FinancialEngineRead) throws {
         try overview.scope.require(source)
+        try life.validate()
         guard Set(drafts.map(\.id)).count == drafts.count,
             Set(analysis.map { $0.prepared.request.run.id }).count == analysis.count,
             Set(commandReviews.map(\.operationID)).count == commandReviews.count,

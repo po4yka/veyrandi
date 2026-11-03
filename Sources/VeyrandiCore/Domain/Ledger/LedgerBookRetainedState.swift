@@ -119,7 +119,8 @@ extension LedgerBook {
             case .opening(let value): try value.metadata.require(spaceID: spaceID)
             case .event(let value): try value.metadata.require(spaceID: spaceID)
             case .category, .tag, .rule, .template, .counterparty: try operation.requireCatalogSpace(spaceID)
-            case .reviewedInvestmentOpening, .reviewedInvestmentTrade, .investmentAsset, .investmentHolding,
+            case .reviewedInvestmentOpening, .reviewedInvestmentTrade, .reviewedInvestmentReversal, .investmentAsset,
+                .investmentHolding,
                 .reviewedDebtSettlement, .debt,
                 .reviewedSubscription, .budget, .fundingTarget, .goal,
                 .receivedCashAssignment,

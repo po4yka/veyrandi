@@ -10,6 +10,7 @@ extension LedgerBook {
         try requireSingleRemoval(command)
         try requireInvestmentOpeningAlone(command)
         try requireInvestmentTradeAlone(command)
+        try requireInvestmentReversalAlone(command)
         try requireDebtRepaymentAlone(command)
         try requireReviewedFundingAlone(command)
         let targets = try commandTargets(command)
@@ -69,6 +70,8 @@ extension LedgerBook {
         return nextRevisions
     }
 
+    // Each multi-target operation names its own targets in this one closed switch.
+    // swiftlint:disable:next cyclomatic_complexity
     func commandTargets(_ command: LedgerCommand) throws -> [LedgerEntityReference] {
         try command.operations.flatMap { operation -> [LedgerEntityReference] in
             switch operation {
@@ -77,6 +80,13 @@ extension LedgerBook {
                     .init(spaceID: spaceID, id: review.source.position.id))
                 let event = LedgerEntityReference.event(.init(spaceID: spaceID, id: review.event.id))
                 return [position, event]
+            case .reviewedInvestmentReversal(let review):
+                let position = LedgerEntityReference.assetPosition(
+                    .init(spaceID: spaceID, id: review.source.position.id))
+                guard let trade = review.source.records.trades.first(where: { $0.id == review.trade }) else {
+                    throw DomainValidationError.investmentTradeUnavailable
+                }
+                return [position, .event(.init(spaceID: spaceID, id: trade.cashEvent.id))]
             case .reviewedDebtSettlement(let review):
                 let debt = LedgerEntityReference.debt(.init(spaceID: spaceID, id: review.source.debt.id))
                 let event = LedgerEntityReference.event(.init(spaceID: spaceID, id: review.event.id))
@@ -114,6 +124,10 @@ extension LedgerBook {
             case .restore(let id):
                 for prior in trash.first(where: { $0.group.id == id })?.priorEvents ?? [] {
                     targets.insert(.event(.init(spaceID: spaceID, id: prior.id)))
+                }
+            case .reviewedInvestmentReversal(let review):
+                for trade in review.source.records.trades where trade.id == review.trade {
+                    targets.insert(.event(.init(spaceID: spaceID, id: trade.cashEvent.id)))
                 }
             default: break
             }

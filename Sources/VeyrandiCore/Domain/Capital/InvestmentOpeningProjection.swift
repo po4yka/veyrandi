@@ -31,10 +31,11 @@ public struct InvestmentOpeningProjection: Hashable, Sendable {
         let position = try AssetPosition(
             id: source.id, metadata: source.metadata, asset: source.asset, account: review.account,
             basis: review.opening)
+        let retained = review.source.records
         let lots: [CostLot]
         if review.opening.quantity.isPositive {
             let metadata =
-                try review.source.records.lots.first?.metadata
+                try retained.openingLot?.metadata
                 ?? RecordMetadata(spaceID: review.basis.spaceID, createdAt: instant)
             let active = try RecordMetadata(
                 spaceID: metadata.spaceID, revision: metadata.revision, createdAt: metadata.createdAt,
@@ -45,7 +46,7 @@ public struct InvestmentOpeningProjection: Hashable, Sendable {
                 basis: .init(
                     acquired: review.opening.asOf, quantity: review.opening.quantity, cost: review.opening.cost))
             lots = [lot]
-        } else if let old = review.source.records.lots.first {
+        } else if let old = retained.openingLot {
             let removed = try RecordMetadata(
                 spaceID: old.metadata.spaceID, revision: old.metadata.revision, createdAt: old.metadata.createdAt,
                 updatedAt: instant, state: .trashed(removedAt: instant))
@@ -53,6 +54,12 @@ public struct InvestmentOpeningProjection: Hashable, Sendable {
         } else {
             lots = []
         }
-        return try .init(position: position, costCurrency: review.costCurrency, records: .init(lots: lots))
+        let tradeLots = retained.lots.filter { retained.acquisitionTrades[$0.id] != nil }
+        return try .init(
+            position: position, costCurrency: review.costCurrency,
+            records: .init(
+                movements: retained.movements, lots: lots + tradeLots, trades: retained.trades,
+                disposals: retained.disposals, acquisitionTrades: retained.acquisitionTrades,
+                cashSelections: retained.cashSelections, movementCosts: retained.movementCosts))
     }
 }

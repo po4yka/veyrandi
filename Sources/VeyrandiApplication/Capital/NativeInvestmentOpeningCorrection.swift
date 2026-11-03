@@ -14,7 +14,7 @@ public struct NativeInvestmentOpeningCorrectionInput: Hashable, Sendable {
     public var costPolicy: CostBasisPolicy
     public init(source: InvestmentHoldingPlan, cutoff: FinancialDate, timeZoneIdentifier: String) {
         self.source = source; self.cutoff = cutoff; self.timeZoneIdentifier = timeZoneIdentifier
-        operationID = UUID(); openingLotID = source.records.lots.first?.id ?? .init()
+        operationID = UUID(); openingLotID = source.records.openingLot?.id ?? .init()
         date = source.position.basis.asOf; currency = source.costCurrency; account = source.position.account
         costPolicy = source.position.basis.costPolicy
     }

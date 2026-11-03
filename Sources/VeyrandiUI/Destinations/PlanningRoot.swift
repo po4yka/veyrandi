@@ -65,6 +65,8 @@
                 }
                 subscriptionsSection
                 NativePurchaseDecisionsLink()
+                NativePlansLink()
+                NativeLifeToolsLink(root: .planning)
                 goalsSection
                 NativePlanningDraftList(recovery: draftRecovery) { selectedDraft = PlanningDraftRoute(value: $0) }
             }

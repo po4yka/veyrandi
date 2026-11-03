@@ -32,6 +32,13 @@ enum ShellRouteFixtures {
             (.debt(root: .capital, spaceID: space, debtID: entity), .capital),
             (.debt(root: .overview, spaceID: space, debtID: entity), .overview),
             (.investment(root: .capital, spaceID: space, positionID: entity), .capital),
+            (.lifeTools(root: .planning, spaceID: space), .planning),
+            (.lifeTools(root: .capital, spaceID: space), .capital),
+            (.shoppingList(root: .planning, spaceID: space, listID: entity), .planning),
+            (.weekendWindow(root: .planning, spaceID: space, windowID: entity), .planning),
+            (.business(root: .capital, spaceID: space, businessID: entity), .capital),
+            (.plans(root: .planning, spaceID: space), .planning),
+            (.plan(root: .planning, spaceID: space, planID: entity), .planning),
         ]
         all += try overviewRoutes().map { (.overview(spaceID: space, $0), .overview) }
         return all.map { (route: $0.0, destination: $0.1) }

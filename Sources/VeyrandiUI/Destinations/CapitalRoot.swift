@@ -41,6 +41,7 @@
                     Text.shell("Personal debts")
                 }
                 investmentSection
+                NativeLifeToolsLink(root: .capital)
             }
             .rootChrome(for: .capital)
             .sheet(item: $investmentRoute) { route in NativeInvestmentForm(input: route.input, locale: locale) }

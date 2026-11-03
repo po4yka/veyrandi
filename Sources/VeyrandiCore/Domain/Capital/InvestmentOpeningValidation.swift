@@ -19,16 +19,20 @@ enum InvestmentOpeningValidation {
         else {
             throw DomainValidationError.invalidState("investment opening has corporate history")
         }
-        if let lot = review.source.records.lots.first {
+        if let lot = review.source.records.openingLot {
             guard lot.id == review.openingLotID else {
                 throw DomainValidationError.invalidValue("investment opening lot identity")
             }
         }
     }
+    /// Reversed trades stay as removed history, so only effective trade records block an opening change.
     private static func requireOpeningOnly(_ history: InvestmentHoldingRecords) throws {
-        guard history.lots.count <= 1, history.movements.isEmpty, history.trades.isEmpty, history.disposals.isEmpty,
-            history.acquisitionTrades.isEmpty, history.cashSelections.isEmpty, history.corporateLots.isEmpty,
-            history.movementCosts.isEmpty, history.basisTreatments.isEmpty, history.adjustmentCosts.isEmpty
+        let removed: (RecordMetadata) -> Bool = { !$0.state.hasFinancialEffect }
+        guard history.lots.filter({ history.acquisitionTrades[$0.id] == nil }).count <= 1,
+            history.lots.allSatisfy({ history.acquisitionTrades[$0.id] == nil || removed($0.metadata) }),
+            history.movements.allSatisfy({ removed($0.metadata) }), history.trades.allSatisfy({ removed($0.metadata) }),
+            history.disposals.allSatisfy({ removed($0.metadata) }), history.corporateLots.isEmpty,
+            history.basisTreatments.isEmpty, history.adjustmentCosts.isEmpty
         else { throw DomainValidationError.invalidState("investment opening has retained history") }
     }
 }

@@ -45,6 +45,7 @@
             case .investmentHolding(let value): investmentHolding(value)
             case .reviewedInvestmentOpening: opening()
             case .reviewedInvestmentTrade: trade()
+            case .reviewedInvestmentReversal: reversal()
             case .reviewedDebtSettlement(let value): repayment(value)
             case .debt(let value): debt(value)
             case .account(let value): name(value.name)
@@ -268,6 +269,17 @@
                     originalAccount: value.review.source.position.account.flatMap { reference in
                         ledger.book?.accounts.first { $0.id == reference.id }
                     }, locale: locale, spaceName: shell.capturedSpace.name)
+            } else {
+                Text.shell("Unavailable")
+            }
+        }
+        private var recoveredReversal: NativeInvestmentReversalPrepared? {
+            guard let read = ledger.financialRead else { return nil }
+            return try? NativeInvestmentReversalPreparation.retained(review, read: read)
+        }
+        @ViewBuilder private func reversal() -> some View {
+            if let value = recoveredReversal {
+                NativeInvestmentReversalFacts(value: value, locale: locale)
             } else {
                 Text.shell("Unavailable")
             }

@@ -1,0 +1,161 @@
+import Foundation
+import Testing
+import VeyrandiApplication
+import VeyrandiCore
+import VeyrandiPersistence
+
+struct SwiftDataLifeBookStoreTests {
+    static let instant = Date(timeIntervalSince1970: 1_792_000_000)
+
+    static func sample(
+        event: EntityID<LedgerEvent> = .init(), unit: EntityID<AccountUnit> = .init()
+    ) throws -> NativeLifeBook {
+        let day = try FinancialDate(year: 2026, month: 10, day: 10)
+        let client = NativeBusinessClient(name: "Synthetic client")
+        let reversed = NativeShoppingCheckout(
+            operationID: UUID(), eventID: event, amount: try Money("19.80", currency: .eur), unit: unit, date: day,
+            estimate: try Money("19.80", currency: .eur), state: .reversed(reason: "Duplicate entry", at: instant),
+            createdAt: instant)
+        let pending = NativeShoppingCheckout(
+            operationID: UUID(), eventID: .init(), amount: try Money("21.00", currency: .eur), unit: unit, date: day,
+            estimate: nil, state: .pending, createdAt: instant)
+        return NativeLifeBook(
+            shoppingLists: [
+                .init(
+                    name: "Weekly shop", note: "Synthetic note", currency: .eur,
+                    items: [
+                        .init(
+                            name: "Apples", quantity: try ExactDecimal("2.5"), unit: "kg",
+                            unitPrice: try Money("3.10", currency: .eur), discount: try Money("0.50", currency: .eur),
+                            taxPercent: try ExactDecimal("10"), inBasket: true, category: .init()),
+                        .init(name: "Bread", quantity: .one, unit: "pieces", unitPrice: nil, removed: true),
+                        .init(name: "Water", quantity: .one, unit: "pieces", unitPrice: try Money("0", currency: .eur)),
+                    ],
+                    pendingCheckout: pending, checkouts: [reversed], archived: true, createdAt: instant),
+            ],
+            weekendWindows: [
+                .init(
+                    name: "First weekend", dates: try .init(start: day, end: day.adding(days: 1)),
+                    budget: try Money("50.00", currency: .eur), category: .init(), archived: false),
+            ],
+            businesses: [
+                .init(
+                    name: "Synthetic studio", currency: .eur, clients: [client],
+                    allocations: [
+                        .init(
+                            event: event, component: .init(), client: client.id, purpose: .assetPurchase,
+                            amount: try Money("120.00", currency: .eur), classification: .excluded, label: "=SUM(A1)"),
+                        .init(event: .init(), purpose: .reimbursement, amount: try Money("1.5", currency: .eur)),
+                    ], archived: true),
+            ],
+            plans: [
+                .init(
+                    name: "Bike", kind: .purchase, status: .active, targetDate: day,
+                    estimate: try Money("400", currency: .eur), category: .init(), note: "Road",
+                    wishlist: .bought(event: event), createdAt: instant, updatedAt: instant.addingTimeInterval(60)),
+                .init(name: "Lamp", kind: .purchase, wishlist: .postponed, createdAt: instant, updatedAt: instant),
+                .init(name: "Chair", kind: .purchase, wishlist: .removed, createdAt: instant, updatedAt: instant),
+                .init(
+                    name: "Move", kind: .relocation, status: .cancelled, archived: true, createdAt: instant,
+                    updatedAt: instant),
+            ])
+    }
+
+    @Test func everyKindOfLifeRecordSurvivesReopenAndAStaleSaveConflicts() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent(NativeLocalBookStore.life.rawValue)
+        let space = SpaceID()
+        let store = try SwiftDataLifeBookStore(storeURL: url, spaceID: space)
+        #expect(try await store.read() == .empty)
+        let book = try Self.sample()
+        let saved = try await store.save(book, expectedRevision: 0)
+        #expect(saved.revision == 1)
+        let reopened = try SwiftDataLifeBookStore(storeURL: url, spaceID: space)
+        #expect(try await reopened.read() == saved)
+        await #expect(throws: DomainValidationError.conflict) {
+            _ = try await reopened.save(book, expectedRevision: 0)
+        }
+        var invalid = saved
+        invalid.plans[0].kind = .event
+        await #expect(throws: DomainValidationError.self) {
+            _ = try await reopened.save(invalid, expectedRevision: 1)
+        }
+        #expect(try await reopened.read() == saved)
+        let readOnly = try SwiftDataLifeBookStore(storeURL: url, spaceID: space, storageAllowsSave: false)
+        #expect(try await readOnly.read() == saved)
+    }
+
+    @Test func anotherSpaceCannotReadTheBook() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent(NativeLocalBookStore.life.rawValue)
+        _ = try await SwiftDataLifeBookStore(storeURL: url, spaceID: SpaceID()).save(.empty, expectedRevision: 0)
+        await #expect(throws: LedgerPersistenceError.self) {
+            _ = try await SwiftDataLifeBookStore(storeURL: url, spaceID: SpaceID()).read()
+        }
+    }
+
+    @Test func lifeStoreIsPartOfTheBookAndOfRestore() {
+        #expect(NativeLocalBookStore.life.rawValue == "life-tools.sqlite")
+        #expect(NativeLocalBookStore.restored.contains(.life))
+    }
+
+    @Test func captureCodecAndRestoreKeepTheLifeBookWithRestoredLinks() async throws {
+        let fixture = try await NativeCaptureFixture.make()
+        defer { fixture.dispose() }
+        let before = try await fixture.disk.repository.read(spaceID: fixture.space)
+        var draft = NativeEntryDraft(spaceID: fixture.space, date: fixture.disk.request.cutoff)
+        draft.source = .init(spaceID: fixture.space, id: try #require(before.ledger.units.first).id)
+        let command = try NativeEntryPreparation.prepare(
+            draft, amounts: .init(amount: Money("19.80", currency: .eur)), read: before, deviceID: UUID(),
+            instant: Date())
+        _ = try await fixture.disk.repository.commit(command.command, expectedBasis: before.basis, at: Date())
+        let source = try await fixture.disk.repository.read(spaceID: fixture.space)
+        let event = try #require(source.ledger.events.first)
+        let unit = try #require(source.ledger.units.first)
+        let accepted = try Self.sample(event: event.id, unit: unit.id).with(revision: 3)
+        let captured = try await fixture.service.capture(spaceIDs: [fixture.space], at: fixture.instant)
+        let book = try #require(captured.books.first)
+        #expect(book.inputs.life == .empty)
+        let inputs = NativeDataRetainedInputs(
+            drafts: book.inputs.drafts, analysis: book.inputs.analysis, commandReviews: book.inputs.commandReviews,
+            planningDrafts: book.inputs.planningDrafts,
+            local: .init(
+                cancelledCommands: book.inputs.cancelledCommands, overview: book.inputs.overview, life: accepted))
+        let snapshot = try NativeDataBookSnapshot(source: source, connectors: book.connectors, inputs: inputs)
+        let archive = try NativeDataArchive(
+            capturedAt: captured.capturedAt, books: [snapshot], preferences: captured.preferences,
+            evidence: .init(protectedRestores: captured.protectedRestores, deliveryHistory: captured.deliveryHistory))
+        let decoded = try NativeDataArchiveCodec.decode(NativeDataArchiveCodec.encode(archive))
+        #expect(decoded.books.first?.inputs.life == accepted)
+        let review = try await NativeReviewedLocalRestore.prepare(
+            archive: decoded, registry: fixture.registry.read(), authority: .selectedBook(source.basis),
+            names: ["Restored synthetic life tools"])
+        let result = try await fixture.registry.restore(review, at: Date())
+        let destination = try #require(result.receipt.destinations.first?.book)
+        let restoredRead = try await fixture.restoredSource(destination).repository.read(
+            spaceID: destination.spaceID)
+        let restored = try await SwiftDataLifeBookStore(
+            storeURL: destination.storeURL(.life, in: fixture.disk.directory), spaceID: destination.spaceID
+        ).read()
+        let restoredEvent = try #require(restoredRead.ledger.events.first).id
+        let restoredUnit = try #require(restoredRead.ledger.units.first).id
+        #expect(restored.revision == 0)
+        #expect(restored.shoppingLists.first?.checkouts.first?.eventID == restoredEvent)
+        #expect(restored.shoppingLists.first?.checkouts.first?.unit == restoredUnit)
+        #expect(restored.shoppingLists.first?.checkouts.first?.state == .reversed(
+            reason: "Duplicate entry", at: Self.instant))
+        // The pending checkout names an event that was never recorded, so it is dropped.
+        #expect(restored.shoppingLists.first?.pendingCheckout == nil)
+        #expect(restored.shoppingLists.first?.items.map(\.category) == [nil, nil, nil])
+        #expect(restored.shoppingLists.first?.items.map(\.name) == ["Apples", "Bread", "Water"])
+        #expect(restored.businesses.first?.allocations.isEmpty == true)
+        #expect(restored.businesses.first?.clients == accepted.businesses.first?.clients)
+        #expect(restored.plans.first?.wishlist == .bought(event: restoredEvent))
+        #expect(restored.plans.map(\.name) == accepted.plans.map(\.name))
+        #expect(restoredEvent != event.id)
+    }
+}

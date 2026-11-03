@@ -55,6 +55,24 @@
         }
       }
     },
+    "%@ will decrease by %@" : {
+      "comment" : "Life tools: Shopping checkout review; the arguments are the account and the amount.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ will decrease by %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Счёт %1$@ уменьшится на %2$@"
+          }
+        }
+      }
+    },
     "%@ · %@ available" : {
       "comment" : "Source envelope option; the arguments are the envelope name and its available limit.",
       "extractionState" : "manual",
@@ -69,6 +87,96 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ · доступно %@"
+          }
+        }
+      }
+    },
+    "%@ · Purchase" : {
+      "comment" : "Trade history row; the argument is the trade date.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · Purchase"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · Покупка"
+          }
+        }
+      }
+    },
+    "%@ · Sale" : {
+      "comment" : "Trade history row; the argument is the trade date.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · Sale"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · Продажа"
+          }
+        }
+      }
+    },
+    "%lld business rows" : {
+      "comment" : "Life tools: Business export row count.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld business row"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld business rows"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld бизнес-строка"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld бизнес-строки"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld бизнес-строк"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld бизнес-строки"
+                }
+              }
+            }
           }
         }
       }
@@ -300,6 +408,132 @@
         }
       }
     },
+    "%lld plans" : {
+      "comment" : "Plans summary caption: the count of active and on-hold plans.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld plan"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld plans"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld план"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld плана"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld планов"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld плана"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld plans · Partial" : {
+      "comment" : "Plans summary caption: the count, and a total that leaves out plans without an estimate or in another currency.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld plan · Partial"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld plans · Partial"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld план · Не полностью"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld плана · Не полностью"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld планов · Не полностью"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld плана · Не полностью"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "A bought item needs a confirmed purchase." : {
+      "comment" : "Plans page and plan wishlist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A bought item needs a confirmed purchase."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для купленной вещи нужна подтверждённая покупка."
+          }
+        }
+      }
+    },
     "A listed model can still be unavailable to your account." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -313,6 +547,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Модель из списка может быть недоступна вашему аккаунту."
+          }
+        }
+      }
+    },
+    "A plan moves no money. Leave the estimate empty when the price is not known." : {
+      "comment" : "Plans page and plan wishlist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A plan moves no money. Leave the estimate empty when the price is not known."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "План не перемещает деньги. Оставьте оценку пустой, если цена неизвестна."
+          }
+        }
+      }
+    },
+    "A receipt cannot be in the future." : {
+      "comment" : "Life tools: Shopping checkout error for a purchase date after today.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A receipt cannot be in the future."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дата получения не может быть будущей."
           }
         }
       }
@@ -351,6 +621,24 @@
         }
       }
     },
+    "Account balances" : {
+      "comment" : "Review section with the account balances after a change.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account balances"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остатки на счетах"
+          }
+        }
+      }
+    },
     "Account summary" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -364,6 +652,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сводка по счетам"
+          }
+        }
+      }
+    },
+    "Actual checkout" : {
+      "comment" : "Life tools: Shopping checkout field and row: the explicit amount that was paid.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actual checkout"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фактическая покупка"
+          }
+        }
+      }
+    },
+    "Add a business record to track income and tax." : {
+      "comment" : "Life tools: Life tools empty text of the business records.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a business record to track income and tax."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавьте запись, чтобы вести доходы и налог."
           }
         }
       }
@@ -398,6 +722,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Добавьте ключ, чтобы использовать этого провайдера."
+          }
+        }
+      }
+    },
+    "Add a list for your next purchase." : {
+      "comment" : "Life tools: Life tools empty text of the shopping lists.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a list for your next purchase."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавьте список для следующей покупки."
+          }
+        }
+      }
+    },
+    "Add a weekend budget to follow its spending." : {
+      "comment" : "Life tools: Life tools empty text of the weekend budgets.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a weekend budget to follow its spending."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавьте бюджет выходных, чтобы следить за его расходами."
           }
         }
       }
@@ -437,6 +797,24 @@
         }
       }
     },
+    "Add client" : {
+      "comment" : "Life tools: Business page action and form title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add client"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить клиента"
+          }
+        }
+      }
+    },
     "Add document" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -450,6 +828,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Добавить документ"
+          }
+        }
+      }
+    },
+    "Add item" : {
+      "comment" : "Life tools: Shopping list action and item form title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add item"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить позицию"
           }
         }
       }
@@ -556,6 +952,24 @@
         }
       }
     },
+    "All categories" : {
+      "comment" : "Life tools: Weekend budget: no category limit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All categories"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все категории"
+          }
+        }
+      }
+    },
     "All categories have an envelope." : {
       "comment" : "Empty state of the category list when every category has an envelope.",
       "extractionState" : "manual",
@@ -570,6 +984,114 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "У всех категорий уже есть конверт."
+          }
+        }
+      }
+    },
+    "All plans" : {
+      "comment" : "Plans view segment: every plan. A separate key, because \"All\" means a time range.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All plans"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все"
+          }
+        }
+      }
+    },
+    "Allocate source record" : {
+      "comment" : "Life tools: Business page action and form title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allocate source record"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Распределить исходную операцию"
+          }
+        }
+      }
+    },
+    "Allocated amount" : {
+      "comment" : "Life tools: Business allocation row amount.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allocated amount"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Распределённая сумма"
+          }
+        }
+      }
+    },
+    "Allocated amount · %@" : {
+      "comment" : "Life tools: Business allocation amount field; the argument is the currency code.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allocated amount · %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Распределённая сумма · %@"
+          }
+        }
+      }
+    },
+    "Allocation exceeds actual coverage" : {
+      "comment" : "Life tools: Business allocation error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allocation exceeds actual coverage"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Распределение превышает доступную сумму операции"
+          }
+        }
+      }
+    },
+    "Allocation type" : {
+      "comment" : "Life tools: Business allocation purpose picker.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allocation type"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тип распределения"
           }
         }
       }
@@ -813,6 +1335,60 @@
         }
       }
     },
+    "Apply filters" : {
+      "comment" : "Plans page and plan wishlist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apply filters"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Применить фильтры"
+          }
+        }
+      }
+    },
+    "Archive visibility" : {
+      "comment" : "Plans page and plan wishlist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archive visibility"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Видимость архива"
+          }
+        }
+      }
+    },
+    "Archived plans" : {
+      "comment" : "Plans page and plan wishlist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archived plans"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Архивные планы"
+          }
+        }
+      }
+    },
     "Ask AI and cloud analysis are off." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -826,6 +1402,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Вопросы ИИ и облачный анализ выключены."
+          }
+        }
+      }
+    },
+    "Asset purchase" : {
+      "comment" : "Life tools: Business allocation type.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asset purchase"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Покупка актива"
           }
         }
       }
@@ -968,6 +1562,42 @@
         }
       }
     },
+    "Basket basis" : {
+      "comment" : "Life tools: Shopping list header when the estimate is incomplete.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basket basis"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Основа корзины"
+          }
+        }
+      }
+    },
+    "Basket estimate" : {
+      "comment" : "Life tools: Shopping list estimate of the items in the basket.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basket estimate"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оценка корзины"
+          }
+        }
+      }
+    },
     "Before each request" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -981,6 +1611,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Перед каждым запросом"
+          }
+        }
+      }
+    },
+    "Bought links a confirmed purchase. A later estimate change does not change it." : {
+      "comment" : "Plans page and plan wishlist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bought links a confirmed purchase. A later estimate change does not change it."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Куплено» связывает план с подтверждённой покупкой. Последующее изменение оценки её не меняет."
           }
         }
       }
@@ -1075,6 +1723,96 @@
         }
       }
     },
+    "Business" : {
+      "comment" : "The title of one business page with its clients and allocations.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Business"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бизнес"
+          }
+        }
+      }
+    },
+    "Business name" : {
+      "comment" : "Life tools: Business form field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Business name"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Название бизнеса"
+          }
+        }
+      }
+    },
+    "Business records" : {
+      "comment" : "Life tools: Life tools section of businesses.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Business records"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бизнес-учёт"
+          }
+        }
+      }
+    },
+    "Business summary" : {
+      "comment" : "Life tools: Business page summary section.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Business summary"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сводка бизнеса"
+          }
+        }
+      }
+    },
+    "Cancelled" : {
+      "comment" : "Plan status of a plan (masculine in Russian).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelled"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменён"
+          }
+        }
+      }
+    },
     "capture.summary.all" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1122,6 +1860,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "в"
+          }
+        }
+      }
+    },
+    "Cash account" : {
+      "comment" : "Life tools: Shopping checkout account picker.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cash account"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Денежный счёт"
+          }
+        }
+      }
+    },
+    "Category · optional" : {
+      "comment" : "Life tools: Shopping checkout category picker.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Category · optional"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Категория · необязательно"
           }
         }
       }
@@ -1195,6 +1969,132 @@
         }
       }
     },
+    "Checkout history" : {
+      "comment" : "Life tools: Shopping list section of recorded and reversed checkouts.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checkout history"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "История покупки"
+          }
+        }
+      }
+    },
+    "Checkout is already recorded. Open the linked actual." : {
+      "comment" : "Life tools: Shopping list notice when a checkout is recorded.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checkout is already recorded. Open the linked actual."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Покупка уже записана. Откройте связанную операцию."
+          }
+        }
+      }
+    },
+    "Checkout is unavailable." : {
+      "comment" : "Life tools: Shopping checkout reversal error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checkout is unavailable."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Покупка недоступна."
+          }
+        }
+      }
+    },
+    "Checkout recorded" : {
+      "comment" : "Life tools: Shopping checkout outcome.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checkout recorded"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Покупка записана"
+          }
+        }
+      }
+    },
+    "Choose a cash account in this currency." : {
+      "comment" : "Life tools: Shopping checkout account error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a cash account in this currency."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите денежный счёт в этой валюте."
+          }
+        }
+      }
+    },
+    "Choose a client in this business." : {
+      "comment" : "Life tools: Business allocation client error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a client in this business."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите клиента этого бизнеса."
+          }
+        }
+      }
+    },
+    "Choose a confirmed purchase." : {
+      "comment" : "Plans page and plan wishlist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a confirmed purchase."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите подтверждённую покупку."
+          }
+        }
+      }
+    },
     "Choose a model to use this provider." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1208,6 +2108,60 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выберите модель, чтобы использовать этого провайдера."
+          }
+        }
+      }
+    },
+    "Choose a valid date." : {
+      "comment" : "Life tools: Date error of a life form.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a valid date."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите корректную дату."
+          }
+        }
+      }
+    },
+    "Choose an eligible actual record." : {
+      "comment" : "Life tools: Business allocation source error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose an eligible actual record."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите подходящую учтённую операцию."
+          }
+        }
+      }
+    },
+    "Choose an expense category." : {
+      "comment" : "Life tools: Shopping checkout category error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose an expense category."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите категорию расходов."
           }
         }
       }
@@ -1263,6 +2217,60 @@
         }
       }
     },
+    "Classification" : {
+      "comment" : "Life tools: Business allocation tax classification picker.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Classification"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Классификация"
+          }
+        }
+      }
+    },
+    "Client name" : {
+      "comment" : "Life tools: Business client form field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Client name"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Имя клиента"
+          }
+        }
+      }
+    },
+    "Clients" : {
+      "comment" : "Life tools: Business page section.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clients"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клиенты"
+          }
+        }
+      }
+    },
     "Coffee 4.50, lunch 12 yesterday" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1293,6 +2301,60 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Кофе 4,50, обед 12,00"
+          }
+        }
+      }
+    },
+    "Completed" : {
+      "comment" : "Plan status of a plan (masculine in Russian).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completed"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершён"
+          }
+        }
+      }
+    },
+    "Confirmed purchase" : {
+      "comment" : "Plans page and plan wishlist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmed purchase"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подтверждённая покупка"
+          }
+        }
+      }
+    },
+    "Correction reason" : {
+      "comment" : "Field for the reason of a trade reversal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correction reason"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Причина исправления"
           }
         }
       }
@@ -1438,6 +2500,96 @@
         }
       }
     },
+    "Current plans" : {
+      "comment" : "Plans page and plan wishlist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current plans"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текущие планы"
+          }
+        }
+      }
+    },
+    "Date from" : {
+      "comment" : "Plans page and plan wishlist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date from"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дата с"
+          }
+        }
+      }
+    },
+    "Date through" : {
+      "comment" : "Plans page and plan wishlist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date through"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дата по"
+          }
+        }
+      }
+    },
+    "Dates" : {
+      "comment" : "Life tools: Weekend budget dates row.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dates"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Даты"
+          }
+        }
+      }
+    },
+    "Dates match the target date of a plan." : {
+      "comment" : "Plans page and plan wishlist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dates match the target date of a plan."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Даты сравниваются с целевой датой плана."
+          }
+        }
+      }
+    },
     "Days, counts, and dates. No amounts and no names." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1506,6 +2658,42 @@
         }
       }
     },
+    "Draft" : {
+      "comment" : "Plan status.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draft"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Черновик"
+          }
+        }
+      }
+    },
+    "Edit business context" : {
+      "comment" : "Life tools: Business page action and form title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit business context"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить бизнес-контекст"
+          }
+        }
+      }
+    },
     "Edit in form" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1519,6 +2707,60 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Изменить в форме"
+          }
+        }
+      }
+    },
+    "Edit item" : {
+      "comment" : "Life tools: Shopping item action and form title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit item"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить позицию"
+          }
+        }
+      }
+    },
+    "Edit plan" : {
+      "comment" : "Plans page and plan wishlist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit plan"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить план"
+          }
+        }
+      }
+    },
+    "Edit shopping list" : {
+      "comment" : "Life tools: Shopping list action and form title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit shopping list"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить список покупок"
           }
         }
       }
@@ -1540,6 +2782,42 @@
         }
       }
     },
+    "Edit weekend budget" : {
+      "comment" : "Life tools: Weekend budget form title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit weekend budget"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить бюджет выходных"
+          }
+        }
+      }
+    },
+    "Enter a correction reason." : {
+      "comment" : "Error when the correction reason is empty.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a correction reason."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите причину исправления."
+          }
+        }
+      }
+    },
     "Enter a limit above zero." : {
       "comment" : "Save reason of a budget envelope whose limit is zero.",
       "extractionState" : "manual",
@@ -1554,6 +2832,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Введите лимит больше нуля."
+          }
+        }
+      }
+    },
+    "Enter a name of up to 80 characters." : {
+      "comment" : "Life tools: Name error of a life form.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a name of up to 80 characters."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите название до 80 символов."
+          }
+        }
+      }
+    },
+    "Enter a valid amount." : {
+      "comment" : "Life tools: Amount error of a life form.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a valid amount."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите корректную сумму."
           }
         }
       }
@@ -1594,6 +2908,24 @@
         }
       }
     },
+    "Estimate incomplete" : {
+      "comment" : "Life tools: Shopping estimate when an item price is unknown.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimate incomplete"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оценка неполная"
+          }
+        }
+      }
+    },
     "Estimate: at most %@, from the price list of %@." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1611,6 +2943,42 @@
         }
       }
     },
+    "Estimated total" : {
+      "comment" : "Plans page and plan wishlist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimated total"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Общая оценка"
+          }
+        }
+      }
+    },
+    "Estimated unit price · optional" : {
+      "comment" : "Life tools: Shopping item price field; empty means unknown.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimated unit price · optional"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оценочная цена единицы · необязательно"
+          }
+        }
+      }
+    },
     "Everything else stays on this iPhone." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1624,6 +2992,60 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Всё остальное остаётся на этом iPhone."
+          }
+        }
+      }
+    },
+    "Excluded" : {
+      "comment" : "Life tools: Business allocation classification.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Excluded"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Исключено"
+          }
+        }
+      }
+    },
+    "Expenses" : {
+      "comment" : "Plans page and plan wishlist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expenses"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расходы"
+          }
+        }
+      }
+    },
+    "Export business records" : {
+      "comment" : "Life tools: Business page action and export sheet title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export business records"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Экспорт бизнес-операций"
           }
         }
       }
@@ -1659,6 +3081,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Из конверта"
+          }
+        }
+      }
+    },
+    "From source allocations only. Nothing is filed or sent." : {
+      "comment" : "Life tools: Business summary footer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From source allocations only. Nothing is filed or sent."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только по распределениям операций. Ничего не подаётся и не отправляется."
           }
         }
       }
@@ -1748,6 +3188,24 @@
         }
       }
     },
+    "In basket" : {
+      "comment" : "Life tools: Shopping item state.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In basket"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В корзине"
+          }
+        }
+      }
+    },
     "In use for AI analysis" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1761,6 +3219,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Используется для анализа с ИИ"
+          }
+        }
+      }
+    },
+    "Include archived" : {
+      "comment" : "Plans page and plan wishlist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Include archived"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С архивом"
+          }
+        }
+      }
+    },
+    "Item name" : {
+      "comment" : "Life tools: Shopping item form field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Item name"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Название позиции"
           }
         }
       }
@@ -1833,6 +3327,78 @@
         }
       }
     },
+    "Known subtotal" : {
+      "comment" : "Life tools: Shopping estimate of the items with a price.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Known subtotal"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Известная сумма"
+          }
+        }
+      }
+    },
+    "Label" : {
+      "comment" : "Life tools: Business allocation label field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Label"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Метка"
+          }
+        }
+      }
+    },
+    "Life tools" : {
+      "comment" : "The title of the Life tools page: shopping lists, weekend windows, and businesses.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Life tools"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Жизненные задачи"
+          }
+        }
+      }
+    },
+    "Life tools could not be loaded." : {
+      "comment" : "Life tools: Life tools load failure.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Life tools could not be loaded."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось загрузить жизненные задачи."
+          }
+        }
+      }
+    },
     "Limits add up to %@. Income recorded this month is %@." : {
       "comment" : "Budget warning; the arguments are the sum of the limits and the income of the period.",
       "extractionState" : "manual",
@@ -1887,6 +3453,42 @@
         }
       }
     },
+    "Line discount" : {
+      "comment" : "Life tools: Shopping item discount field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Line discount"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скидка на строку"
+          }
+        }
+      }
+    },
+    "List name" : {
+      "comment" : "Life tools: Shopping list form field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "List name"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Название списка"
+          }
+        }
+      }
+    },
     "Location" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1917,6 +3519,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Экран блокировки и StandBy"
+          }
+        }
+      }
+    },
+    "Mark as wanted" : {
+      "comment" : "Plans page and plan wishlist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark as wanted"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вернуть в желаемые"
+          }
+        }
+      }
+    },
+    "Mark bought" : {
+      "comment" : "Plans page and plan wishlist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark bought"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отметить покупку"
           }
         }
       }
@@ -2093,6 +3731,96 @@
         }
       }
     },
+    "New business context" : {
+      "comment" : "Life tools: Life tools create button and form title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New business context"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новый бизнес-контекст"
+          }
+        }
+      }
+    },
+    "New expense or event" : {
+      "comment" : "Plans page and plan wishlist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New expense or event"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новый расход или событие"
+          }
+        }
+      }
+    },
+    "New purchase" : {
+      "comment" : "Plans page and plan wishlist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New purchase"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новая покупка"
+          }
+        }
+      }
+    },
+    "New shopping list" : {
+      "comment" : "Life tools: Life tools create button and form title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New shopping list"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новый список покупок"
+          }
+        }
+      }
+    },
+    "New weekend budget" : {
+      "comment" : "Life tools: Life tools create button and form title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New weekend budget"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новый бюджет выходных"
+          }
+        }
+      }
+    },
     "No amount" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2195,6 +3923,24 @@
         }
       }
     },
+    "No expenses yet." : {
+      "comment" : "Plans page and plan wishlist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No expenses yet."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расходов пока нет."
+          }
+        }
+      }
+    },
     "No limit" : {
       "comment" : "An envelope whose limit is empty",
       "extractionState" : "manual",
@@ -2209,6 +3955,78 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Без лимита"
+          }
+        }
+      }
+    },
+    "No matching plans" : {
+      "comment" : "Plans page and plan wishlist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No matching plans"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет подходящих планов"
+          }
+        }
+      }
+    },
+    "No plans yet" : {
+      "comment" : "Plans page and plan wishlist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No plans yet"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Планов пока нет"
+          }
+        }
+      }
+    },
+    "No purchases yet." : {
+      "comment" : "Plans page and plan wishlist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No purchases yet."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Покупок пока нет."
+          }
+        }
+      }
+    },
+    "No records yet." : {
+      "comment" : "Life tools: Life tools empty section text.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No records yet."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записей пока нет."
           }
         }
       }
@@ -2278,6 +4096,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пока недоступно"
+          }
+        }
+      }
+    },
+    "Not in basket" : {
+      "comment" : "Life tools: Shopping item state for VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not in basket"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не в корзине"
           }
         }
       }
@@ -2404,6 +4240,24 @@
         }
       }
     },
+    "On hold" : {
+      "comment" : "Plan status.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On hold"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На паузе"
+          }
+        }
+      }
+    },
     "On this iPhone" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2485,6 +4339,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Разрешены только точки доступа, которые не собирают и не хранят данные, без запасных вариантов."
+          }
+        }
+      }
+    },
+    "Only items in the basket count. The estimate records nothing." : {
+      "comment" : "Life tools: Shopping estimate footer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only items in the basket count. The estimate records nothing."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Учитываются только позиции в корзине. Оценка ничего не записывает."
           }
         }
       }
@@ -2676,6 +4548,186 @@
         }
       }
     },
+    "pieces" : {
+      "comment" : "Life tools: Default unit of a shopping item.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pieces"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "шт."
+          }
+        }
+      }
+    },
+    "Plan" : {
+      "comment" : "The title of one plan page: a purchase or an expense plan.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "План"
+          }
+        }
+      }
+    },
+    "Plan a purchase before you pay for it." : {
+      "comment" : "Plans page and plan wishlist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan a purchase before you pay for it."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запланируйте покупку до оплаты."
+          }
+        }
+      }
+    },
+    "Plan filters" : {
+      "comment" : "Plans page and plan wishlist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan filters"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фильтры планов"
+          }
+        }
+      }
+    },
+    "Plan status" : {
+      "comment" : "Plans page and plan wishlist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan status"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Состояние плана"
+          }
+        }
+      }
+    },
+    "Plan type" : {
+      "comment" : "Plans page and plan wishlist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan type"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тип плана"
+          }
+        }
+      }
+    },
+    "Plans could not be opened." : {
+      "comment" : "Plans page and plan wishlist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plans could not be opened."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось открыть планы."
+          }
+        }
+      }
+    },
+    "Plans summary" : {
+      "comment" : "Plans page and plan wishlist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plans summary"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сводка по планам"
+          }
+        }
+      }
+    },
+    "Postpone" : {
+      "comment" : "Plans page and plan wishlist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Postpone"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отложить"
+          }
+        }
+      }
+    },
+    "Postponed" : {
+      "comment" : "Wishlist state of a purchase plan.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Postponed"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отложено"
+          }
+        }
+      }
+    },
     "Preview a budget limit move to %@. Ledger records and account balances stay the same." : {
       "comment" : "Intro of the Cover sheet; the argument is the envelope name.",
       "extractionState" : "manual",
@@ -2707,6 +4759,132 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Цена за токен: %1$@ на входе, %2$@ на выходе, доллары США"
+          }
+        }
+      }
+    },
+    "Price unknown" : {
+      "comment" : "Life tools: Shopping item without a price.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Price unknown"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цена неизвестна"
+          }
+        }
+      }
+    },
+    "Profit" : {
+      "comment" : "Life tools: Business summary row.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profit"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прибыль"
+          }
+        }
+      }
+    },
+    "Purchase" : {
+      "comment" : "Plan type: a purchase plan.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Purchase"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Покупка"
+          }
+        }
+      }
+    },
+    "Purchase date" : {
+      "comment" : "Life tools: Shopping checkout date field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Purchase date"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дата покупки"
+          }
+        }
+      }
+    },
+    "Purchases" : {
+      "comment" : "Plans page and plan wishlist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Purchases"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Покупки"
+          }
+        }
+      }
+    },
+    "Quantity" : {
+      "comment" : "Life tools: Shopping item quantity field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quantity"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Количество"
+          }
+        }
+      }
+    },
+    "Quantity after" : {
+      "comment" : "Review row with the position quantity after a trade reversal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quantity after"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Количество после"
           }
         }
       }
@@ -2847,6 +5025,60 @@
         }
       }
     },
+    "Record checkout" : {
+      "comment" : "Life tools: Shopping checkout confirm action.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record checkout"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записать покупку"
+          }
+        }
+      }
+    },
+    "Recorded expenses between these dates, through today." : {
+      "comment" : "Life tools: Weekend budget footer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recorded expenses between these dates, through today."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записанные расходы между этими датами, по сегодняшний день."
+          }
+        }
+      }
+    },
+    "Recorded spending" : {
+      "comment" : "Life tools: Weekend budget recorded expense row.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recorded spending"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записанные расходы"
+          }
+        }
+      }
+    },
     "Recording stopped. Your text so far is kept." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2877,6 +5109,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Обновить список"
+          }
+        }
+      }
+    },
+    "Reimbursement" : {
+      "comment" : "Life tools: Business allocation type.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reimbursement"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Возмещение"
           }
         }
       }
@@ -3004,6 +5254,42 @@
         }
       }
     },
+    "Remove from wishlist" : {
+      "comment" : "Plans page and plan wishlist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from wishlist"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Убрать из желаемых"
+          }
+        }
+      }
+    },
+    "Remove item" : {
+      "comment" : "Life tools: Shopping item action.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove item"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Убрать позицию"
+          }
+        }
+      }
+    },
     "Remove the key" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3091,6 +5377,24 @@
         }
       }
     },
+    "Repair" : {
+      "comment" : "Plan type: a repair plan.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repair"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ремонт"
+          }
+        }
+      }
+    },
     "Replace the key" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3142,6 +5446,114 @@
         }
       }
     },
+    "Retained estimate" : {
+      "comment" : "Life tools: Shopping checkout: the estimate kept at checkout.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retained estimate"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранённая оценка"
+          }
+        }
+      }
+    },
+    "Reverse checkout" : {
+      "comment" : "Life tools: Shopping checkout reversal action and sheet title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reverse checkout"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменить покупку"
+          }
+        }
+      }
+    },
+    "Reverse later trades first." : {
+      "comment" : "Error when a later trade depends on the trade to reverse.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reverse later trades first."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сначала отмените более поздние сделки."
+          }
+        }
+      }
+    },
+    "Reverse trade" : {
+      "comment" : "Action and sheet title that reverses one investment trade.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reverse trade"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменить сделку"
+          }
+        }
+      }
+    },
+    "Reversed" : {
+      "comment" : "State of a reversed investment trade.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reversed"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменено"
+          }
+        }
+      }
+    },
+    "Reversed: %@" : {
+      "comment" : "Life tools: Shopping checkout state; the argument is the correction reason.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reversed: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменено: %@"
+          }
+        }
+      }
+    },
     "Review changed" : {
       "comment" : "Notice or failure title when the budget changed after the review.",
       "extractionState" : "manual",
@@ -3156,6 +5568,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Основание проверки изменилось"
+          }
+        }
+      }
+    },
+    "Review checkout" : {
+      "comment" : "Life tools: Shopping list action and checkout sheet title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review checkout"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверить покупку"
           }
         }
       }
@@ -3208,6 +5638,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Проверка отправляемых данных"
+          }
+        }
+      }
+    },
+    "Save CSV" : {
+      "comment" : "Life tools: Business export action.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save CSV"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить CSV"
           }
         }
       }
@@ -3369,6 +5817,24 @@
         }
       }
     },
+    "Search plans" : {
+      "comment" : "Plans page and plan wishlist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search plans"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиск планов"
+          }
+        }
+      }
+    },
     "Select a source envelope" : {
       "comment" : "Empty option of the source envelope picker.",
       "extractionState" : "manual",
@@ -3507,6 +5973,78 @@
         }
       }
     },
+    "Shopping items" : {
+      "comment" : "Life tools: Shopping list items section.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shopping items"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Позиции списка"
+          }
+        }
+      }
+    },
+    "Shopping list" : {
+      "comment" : "The title of one shopping list page.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shopping list"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Список покупок"
+          }
+        }
+      }
+    },
+    "Shopping lists" : {
+      "comment" : "Life tools: Life tools section of shopping lists.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shopping lists"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Списки покупок"
+          }
+        }
+      }
+    },
+    "Show all plans" : {
+      "comment" : "Plans page and plan wishlist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show all plans"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать все планы"
+          }
+        }
+      }
+    },
     "Show amounts in notifications" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3520,6 +6058,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Показывать суммы в уведомлениях"
+          }
+        }
+      }
+    },
+    "Show cancelled plans" : {
+      "comment" : "Plans page and plan wishlist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show cancelled plans"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывать отменённые планы"
+          }
+        }
+      }
+    },
+    "Shows the purchases you still want or postponed." : {
+      "comment" : "Plans page and plan wishlist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows the purchases you still want or postponed."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывает покупки, которые вы ещё хотите или отложили."
           }
         }
       }
@@ -3626,6 +6200,60 @@
         }
       }
     },
+    "Source allocations" : {
+      "comment" : "Life tools: Business page allocations section.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source allocations"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Распределения операций"
+          }
+        }
+      }
+    },
+    "Source record" : {
+      "comment" : "Life tools: Allocation source picker and the link to a checkout record.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source record"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Исходная операция"
+          }
+        }
+      }
+    },
+    "Source record unavailable" : {
+      "comment" : "Life tools: Business allocation whose record is not active.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source record unavailable"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Исходная операция недоступна"
+          }
+        }
+      }
+    },
     "Start" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3673,6 +6301,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сделать фото"
+          }
+        }
+      }
+    },
+    "Target date" : {
+      "comment" : "Plans page and plan wishlist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Target date"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Целевая дата"
+          }
+        }
+      }
+    },
+    "Taxable" : {
+      "comment" : "Life tools: Business allocation classification.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taxable"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для расчёта налога"
           }
         }
       }
@@ -3745,6 +6409,42 @@
         }
       }
     },
+    "The checkout save status is unknown." : {
+      "comment" : "Life tools: Shopping list notice for a pending checkout.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The checkout save status is unknown."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Результат сохранения покупки неизвестен."
+          }
+        }
+      }
+    },
+    "The checkout was not recorded. Retry it, or review it again." : {
+      "comment" : "Life tools: Shopping list notice after a failed retry.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The checkout was not recorded. Retry it, or review it again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Покупка не записана. Повторите её или проверьте снова."
+          }
+        }
+      }
+    },
     "The chosen provider needs a key and a model." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3775,6 +6475,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Для выбранного провайдера нужны ключ и модель. Завершите настройку в Настройках > Анализ с ИИ."
+          }
+        }
+      }
+    },
+    "The confirmed purchase is no longer recorded." : {
+      "comment" : "Plans page and plan wishlist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The confirmed purchase is no longer recorded."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подтверждённой покупки больше нет в записях."
           }
         }
       }
@@ -3813,6 +6531,78 @@
         }
       }
     },
+    "The CSV is readable. It contains record names, clients, and labels." : {
+      "comment" : "Life tools: Business export disclosure.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The CSV is readable. It contains record names, clients, and labels."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CSV доступен для чтения. Он содержит названия операций, клиентов и метки."
+          }
+        }
+      }
+    },
+    "The date range is inconsistent." : {
+      "comment" : "Life tools: Weekend budget dates error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The date range is inconsistent."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Даты периода не согласованы."
+          }
+        }
+      }
+    },
+    "The discount exceeds the line amount." : {
+      "comment" : "Life tools: Shopping item discount error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The discount exceeds the line amount."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скидка превышает сумму строки."
+          }
+        }
+      }
+    },
+    "The end is before the start." : {
+      "comment" : "Plans page and plan wishlist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The end is before the start."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конец раньше начала."
+          }
+        }
+      }
+    },
     "The file" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3843,6 +6633,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Файл больше 10 МБ."
+          }
+        }
+      }
+    },
+    "The file was not saved." : {
+      "comment" : "Life tools: Business export outcome.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file was not saved."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл не сохранён."
           }
         }
       }
@@ -3963,6 +6771,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Лимит удаляется. Операции и категории остаются."
+          }
+        }
+      }
+    },
+    "The linked expense moves to Trash. The list keeps the reason." : {
+      "comment" : "Life tools: Shopping checkout reversal footer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The linked expense moves to Trash. The list keeps the reason."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Связанный расход будет перемещён в корзину. Список сохранит причину."
           }
         }
       }
@@ -4392,6 +7218,24 @@
         }
       }
     },
+    "The trade leaves the holding and its cash record moves to Trash." : {
+      "comment" : "Footnote of the trade reversal review.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The trade leaves the holding and its cash record moves to Trash."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сделка уходит из позиции, а её денежная операция перемещается в корзину."
+          }
+        }
+      }
+    },
     "The transcript (%lld characters)" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4473,6 +7317,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Документ защищён. Снимите защиту или используйте форму."
+          }
+        }
+      }
+    },
+    "This entry is unavailable." : {
+      "comment" : "Error when the trade is missing or already reversed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This entry is unavailable."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта запись недоступна."
           }
         }
       }
@@ -4699,6 +7561,42 @@
         }
       }
     },
+    "Trade history" : {
+      "comment" : "Investment detail section with the accepted trades of a holding.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trade history"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "История сделок"
+          }
+        }
+      }
+    },
+    "Trade reversed" : {
+      "comment" : "Notice after a trade reversal is saved.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trade reversed"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сделка отменена"
+          }
+        }
+      }
+    },
     "Transcript" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4801,6 +7699,24 @@
         }
       }
     },
+    "Unclassified" : {
+      "comment" : "Life tools: Business allocation classification.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unclassified"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не классифицировано"
+          }
+        }
+      }
+    },
     "Undo" : {
       "comment" : "Notice action that restores the budget before the last write.",
       "extractionState" : "manual",
@@ -4815,6 +7731,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Отменить"
+          }
+        }
+      }
+    },
+    "Unit" : {
+      "comment" : "Life tools: Shopping item unit field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unit"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Единица"
+          }
+        }
+      }
+    },
+    "Unlink allocation" : {
+      "comment" : "Life tools: Business allocation action.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlink allocation"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Убрать распределение"
           }
         }
       }
@@ -4917,6 +7869,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Использовать эту область"
+          }
+        }
+      }
+    },
+    "User tax rate" : {
+      "comment" : "Life tools: Shopping item tax percent field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "User tax rate"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ставка указанного налога"
           }
         }
       }
@@ -5040,6 +8010,114 @@
         }
       }
     },
+    "Wanted" : {
+      "comment" : "Wishlist state of a purchase plan.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wanted"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хочу купить"
+          }
+        }
+      }
+    },
+    "Weekend budget · optional" : {
+      "comment" : "Life tools: Weekend budget amount field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekend budget · optional"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бюджет выходных · необязательно"
+          }
+        }
+      }
+    },
+    "Weekend budgets" : {
+      "comment" : "Life tools: Life tools section of weekend windows.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekend budgets"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бюджеты выходных"
+          }
+        }
+      }
+    },
+    "Weekend from" : {
+      "comment" : "Life tools: Weekend budget first day.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekend from"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начало выходных"
+          }
+        }
+      }
+    },
+    "Weekend through" : {
+      "comment" : "Life tools: Weekend budget last day.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekend through"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конец выходных"
+          }
+        }
+      }
+    },
+    "Weekend window" : {
+      "comment" : "The title of one weekend budget window page.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekend window"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Окно выходных"
+          }
+        }
+      }
+    },
     "What did you pay or receive?" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5070,6 +8148,60 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Что хранит провайдер"
+          }
+        }
+      }
+    },
+    "Window category" : {
+      "comment" : "Life tools: Weekend budget category row.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Window category"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Категория окна"
+          }
+        }
+      }
+    },
+    "Window category · optional" : {
+      "comment" : "Life tools: Weekend budget category picker.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Window category · optional"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Категория окна · необязательно"
+          }
+        }
+      }
+    },
+    "Wishlist" : {
+      "comment" : "Plans page and plan wishlist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wishlist"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Желаемые покупки"
           }
         }
       }
@@ -5158,6 +8290,60 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Вы во всех пространствах"
+          }
+        }
+      }
+    },
+    "You have %lld plans." : {
+      "comment" : "Plans summary when amounts are hidden: the count of active and on-hold plans.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You have %lld plan."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You have %lld plans."
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "У вас %lld план."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "У вас %lld плана."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "У вас %lld планов."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "У вас %lld плана."
+                }
+              }
+            }
           }
         }
       }
