@@ -162,7 +162,7 @@
     "ios-mockup-implementation": {
       "files_sha256": {
         "LICENSE": "04f7cebeefa702c91d9b372e11c860fe1beda1ceb1b47987ce4329894c4bee80",
-        "SKILL.md": "3f2a49f616fa7d29b7672433b2909fe42c385d70a19a32e797a5ba1cbbcd057a",
+        "SKILL.md": "92cdfd7387a1db5aed99dac06b69ff406fbd1ecf72077d3f25584f2e08a78a5f",
         "agents/openai.yaml": "dfd354c925972f434d7ffdbd0b249c2588a7b108573eb18398fb05be520ea4e6",
         "references/component-crosswalk.md": "1b84d40bcc1f959b78a53244577a942d8df0f7860b73c1f18b0dcb37dd55583c"
       },
@@ -171,7 +171,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "a3b4e8dfc3b1ea84967393d982710303dddf20efaf0ce48a9c6c663fb025e60e"
+      "tree_sha256": "cc1a426b3cb266da092a09854347c0fc165971c7cf83b195521626b5480366cd"
     },
     "ios-motion-design": {
       "files_sha256": {

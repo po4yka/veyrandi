@@ -63,10 +63,16 @@ Your active OpenSpec change cannot override DESIGN.md. A mockup can contain defe
 1. Read the owner documents and the handoff sections. Create or update the OpenSpec change as [the development workflow](../../../docs/development-workflow.md) requires.
 2. Record material deviations in the change's `design.md`: the mockup element, native choice, and reason. Include mockup defects that affect this change.
 3. Check existing coverage against the requested behavior using [test value](../../../docs/testing.md#test-value). Add or extend tests for an uncovered regression risk; select execution through [local acceptance](../../../docs/testing.md#select-local-checks).
-4. Compare the native result with the mockup in the same state: appearance, text size, language, and width. Use a Simulator render or a snapshot candidate for the native side, and a mockup screenshot from the [render check](../ios-html-mockup/references/render-check.md) at the same address state for the mockup side. Each material difference in content, state, hierarchy, or color role is a recorded deviation or a defect to fix. A mockup render is never a snapshot baseline.
+4. Compare the native result with the mockup in the same state: appearance, text size, language, and width. Loop until no unexplained difference remains:
+   1. Render the mockup side with `python3 tools/mockup_shots.py --artifact NAME --hash STATE` (add `--setup` for a pushed page). It writes L and xxL, light and dark, English and Russian.
+   2. Render the native side. With Xcode running and external agent access on (see [agent workflow](../../../docs/agent-workflow.md#language-and-xcode-tools)), call the Xcode MCP `RenderPreview` tool for the view's `+Previews.swift` preview in the same state and read the returned image. Without it, use a Simulator screenshot or a snapshot candidate.
+   3. Compare the pair. Fix each material difference in content, state, hierarchy, or color role, or record it as a deviation, then render again.
+
+   A mockup render is never a snapshot baseline, and a preview render does not prove behavior.
 5. Inspect a representative native render and affected failure or privacy states. Select appearance, text size, accessibility, locale, and iPad combinations by the changed boundary. Use [independent critique](../ios-html-mockup/references/critique.md) when requested or a material visual question remains; recheck only unresolved findings and relevant edits. Review changed native strings with [taste review](../ios-html-mockup/references/taste-review.md) section C.
 6. If the native result needs a different design decision, stop and ask the owner. After the owner accepts it, update DESIGN.md, the mockup, and the handoff in the same change.
-7. Use [ios-accessibility](../ios-accessibility/SKILL.md) when labels, colors, input, or motion change. Use [ios-ui-prototype](../ios-ui-prototype/SKILL.md) when a question needs native behavior before you select a design.
+7. Use [ios-accessibility](../ios-accessibility/SKILL.md) when labels, colors, input, or motion change. For a new or restructured screen, add `try app.performAccessibilityAudit(for: [.contrast, .dynamicType, .textClipped])` to its UI test at the affected state; admit a known issue only with a closure that names it, as `UITests/NativePlanningContrastTests.swift` does. Use [ios-ui-prototype](../ios-ui-prototype/SKILL.md) when a question needs native behavior before you select a design.
+8. Run [design-review](../design-review/SKILL.md) on the changed screens before you report the work done.
 
 ## Completion
 
