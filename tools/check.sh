@@ -13,8 +13,10 @@ python3 tools/mockup_browser.py verify
 python3 tools/run-python-tests.py
 python3 tools/verify-project.py
 python3 tools/verify-skills.py
-# Screen text: no app copy explains the layout (DESIGN.md section 1, Simplicity standard).
+# Screen text: no app copy explains the layout (EN) or reads as generated copy (EN and RU) (DESIGN.md section 1).
 python3 tools/screen_text_lint.py --check
+# Visual tells: no gradient, glow, endless loop, or new off-scale spacing in the app layer (taste review).
+python3 tools/visual_tell_gate.py --check
 # Color tokens: every generated copy equals docs/design/color-tokens.json, and the values and rendered tokens meet the floors.
 python3 tools/color_tokens.py --check --gate
 # Motion tokens and the DTCG export: every generated copy equals its source.

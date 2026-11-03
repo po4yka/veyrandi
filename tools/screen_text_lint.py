@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
-"""Find screen text that explains the layout instead of carrying content (DESIGN.md section 1, Simplicity standard).
+"""Find screen text that explains the layout (EN) or reads as generated copy (EN and RU).
+
+DESIGN.md section 1 and taste review section C own the rules.
 
 Usage: screen_text_lint.py [--check] [PATH ...]
 Without paths, the lint reads every app mockup in docs/design/mockups and every String Catalog in the
-checkout. It reads the app-layer copy only: the English text of a translated pair, and the argument of a
-copy call such as tr('…'). Review notes have no translation, so the lint does not read them.
-The label-synonym rule reads the intent groups of tools/screen-text-rules.json.
+checkout. It reads the app-layer copy only: both sides of a translated pair or entry, the Russian forms of a
+plural array, the argument of a copy call such as tr('…'), and the English and Russian values of a catalog
+(plural and device variations included). Review notes have no translation, so the
+lint does not read them. The layout rules are English; the copy rules use the EN and RU word lists in
+tools/screen-text-rules.json. Each list is script-specific, so every rule reads both languages.
 --check exits 1 when it finds a problem. tools/screen-text-allow.json lists accepted strings with a reason.
 The script uses only the standard library and runs on Python 3.9, because the edit hook imports it.
 """
@@ -26,8 +30,10 @@ QUOTED = r"""(?P<q{n}>['"])(?P<s{n}>(?:\\.|(?!(?P=q{n})).)*?)(?P=q{n})"""
 COPY_CALL = re.compile(r"\b(?:tr|T|L2|saTr|auT|srT)\(\s*" + QUOTED.format(n=1) + r"\s*\)")
 # A translated pair: ['English', 'Русский'], as in msg tables and catalog fixtures.
 PAIR = re.compile(r"\[\s*" + QUOTED.format(n=1) + r"\s*,\s*" + QUOTED.format(n=2) + r"\s*\]")
-# A dictionary entry: 'English': 'Русский', as in RU_COPY.
-ENTRY = re.compile(QUOTED.format(n=1) + r"\s*:\s*" + QUOTED.format(n=2))
+# A dictionary entry: 'English': 'Русский' or English: 'Русский', as in RU_COPY.
+ENTRY = re.compile(r"(?:(?<![\w$.])(?P<k1>[A-Za-z_]\w*)|" + QUOTED.format(n=1) + r")\s*:\s*" + QUOTED.format(n=2))
+# The Russian forms of a plural: ['списание', 'списания', 'списаний'].
+PLURAL = re.compile(r"\[\s*" + r"\s*,\s*".join(QUOTED.format(n=n) for n in (3, 4, 5)) + r"\s*\]")
 
 RULES = (
     ("layout-pointer", "points at another part of the layout",
@@ -47,8 +53,35 @@ RULES = (
     ("gesture-instruction", "teaches a gesture instead of showing the control",
      re.compile(r"^(?:Tap|Swipe|Drag|Scroll)\s+(?:to|the|a|on|here)\b")),
 )
+# Copy rules (taste review A11, C1, C2, C5; DESIGN.md section 5). A word starts and ends at a non-letter.
+WORDS = json.loads(RULES_PATH.read_text(encoding="utf-8"))
+
+
+def phrase(text: str) -> str:
+    """An English phrase also takes -s, -ed, or -ing, and a final e can drop, as in render-audit.js.
+    A Russian phrase matches as written; a Russian stem(a|b) matches with each ending in its list."""
+    stem = re.fullmatch(r"([^()]+)\(([^()]+)\)", text)
+    if CYRILLIC.search(text):
+        return (re.escape(stem.group(1)) + "(?:" + "|".join(map(re.escape, stem.group(2).split("|"))) + ")"
+                if stem else re.escape(text))
+    return re.escape(text[:-1]) + "(?:e|es|ed|ing)" if text.endswith("e") else re.escape(text) + "(?:s|ed|ing)?"
+
+
+def words(items: Iterable[str], start: str = r"(?<![^\W_])") -> "re.Pattern":
+    return re.compile(start + "(?:" + "|".join(items) + r")(?![^\W_])", re.I)
+
+
+RULES += (
+    ("slop-phrase", "is a marketing, praise, placeholder, or fake-data phrase (taste review C1, C2, C5)",
+     words(phrase(p) for p in WORDS["slop"])),
+    ("greeting", "greets the person; name the screen, the period, or the fact (taste review A11)",
+     words((re.escape(p) for lang in WORDS["greeting"].values() for p in lang), start="^")),
+)
+# A signed percent is a delta: it names its comparison period (DESIGN.md section 5). An amount is not a delta.
+DELTA = re.compile(r"(?<![^\W_])[+\u2212-]\s?\d+(?:[.,]\d+)?\s?%")
+COMPARATOR = words(re.escape(p) for lang in WORDS["comparator"].values() for p in lang)
 # One command uses one label (taste review B2): a later label of an intent group maps to the first one.
-SYNONYM = {label.lower(): labels[0] for group in json.loads(RULES_PATH.read_text(encoding="utf-8"))["intent"].values()
+SYNONYM = {label.lower(): labels[0] for group in WORDS["intent"].values()
            for labels in group.values() for label in labels[1:]}
 
 
@@ -66,6 +99,10 @@ class Finding(NamedTuple):
 def check_text(text: str) -> List[tuple]:
     """Return (rule, message) for each rule that the text breaks."""
     found = [(name, message) for name, message, pattern in RULES if pattern.search(text)]
+    if any(not COMPARATOR.search(" ".join(text[:m.start()].split()[-4:] + text[m.end():].split()[:4]))
+           for m in DELTA.finditer(text)):
+        found.append(("delta-no-comparator", "is a signed percent with no comparison period; write "
+                                             "\"+12% vs August\" (DESIGN.md section 5)"))
     label = SYNONYM.get(text.strip().lower())
     if label:
         found.append(("label-synonym", f"is a second label for one command; use \"{label}\" (taste review B2)"))
@@ -73,26 +110,45 @@ def check_text(text: str) -> List[tuple]:
 
 
 def html_copy(source: str) -> Iterable[tuple]:
-    """Yield (offset, English text) for the app-layer copy of a mockup."""
+    """Yield (offset, text) for the app-layer copy of a mockup: English, then Russian."""
     seen = set()
     for match in COPY_CALL.finditer(source):
         yield match.start("s1"), match.group("s1")
     for pattern in (PAIR, ENTRY):
         for match in pattern.finditer(source):
-            english, russian = match.group("s1"), match.group("s2")
-            if CYRILLIC.search(russian) and not CYRILLIC.search(english) and (match.start("s1"), english) not in seen:
-                seen.add((match.start("s1"), english))
-                yield match.start("s1"), english
+            key = "k1" if "k1" in pattern.groupindex and match.group("k1") else "s1"
+            english, russian = match.group(key), match.group("s2")
+            if CYRILLIC.search(russian) and not CYRILLIC.search(english) and (match.start(key), english) not in seen:
+                seen.add((match.start(key), english))
+                yield match.start(key), english
+                yield match.start("s2"), russian
+    for match in PLURAL.finditer(source):
+        for group in ("s3", "s4", "s5"):
+            if CYRILLIC.search(match.group(group)):
+                yield match.start(group), match.group(group)
+
+
+def units(node) -> Iterable[str]:
+    """Each stringUnit value in a localization, plural and device variations included."""
+    if isinstance(node, dict):
+        if isinstance(node.get("stringUnit"), dict) and node["stringUnit"].get("value"):
+            yield node["stringUnit"]["value"]
+        for key, value in node.items():
+            if key != "stringUnit":
+                yield from units(value)
 
 
 def catalog_copy(source: str) -> Iterable[tuple]:
-    """Yield (offset, English text) for each key of a String Catalog."""
+    """Yield (offset, text) for each key of a String Catalog: each English value (else the key), then each Russian value."""
     data = json.loads(source)
     for key, entry in (data.get("strings") or {}).items():
-        unit = (((entry or {}).get("localizations") or {}).get("en") or {}).get("stringUnit") or {}
-        text = unit.get("value") or key
-        offset = source.find(json.dumps(key, ensure_ascii=False))
-        yield max(offset, 0), text
+        localizations = (entry or {}).get("localizations") or {}
+        offset = max(source.find(json.dumps(key, ensure_ascii=False)), 0)
+        english = list(units(localizations.get("en") or {}))
+        for text in english or [key]:
+            yield offset, text
+        for text in units(localizations.get("ru") or {}):
+            yield offset, text
 
 
 def load_allow(path: Optional[Path] = None) -> set:

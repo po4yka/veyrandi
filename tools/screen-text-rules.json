@@ -1,16 +1,30 @@
 {
-  "about": "Word lists of tools/screen_text_lint.py. intent lists the labels of one command; a whole text that is a later label of a group must use the first label of that language (taste review B2).",
+  "about": "Word lists of tools/screen_text_lint.py. slop is the same list, in the same order, as SLOP in .agents/skills/ios-html-mockup/scripts/render-audit.js; a test fails when they differ. Matching is case-insensitive and whole-word. An English phrase also matches with an -s, -ed, or -ing ending, and a final e can drop; a Russian phrase matches only as written, and a Russian stem with a closed list of endings, such as бесшовн(ый|ая), matches each ending in the list. greeting matches at the start of a text. comparator lists the words that name a comparison within four words before or after a signed percent. intent lists the labels of one command; a whole text that is a later label of a group must use the first label of that language (taste review B2). The greeting, comparator, placeholder, and fake-data ideas adapt heydamir/unslop by Damir Sokolovsky (CC BY 4.0, changed); see docs/skills.md.",
+  "slop": [
+    "effortless", "effortlessly", "seamless", "seamlessly", "elevate your", "supercharge", "empower", "unleash",
+    "next-gen", "next-level", "game-changer", "game changer", "cutting-edge", "state-of-the-art", "revolutionize",
+    "revolutionise", "revolutionary", "reimagine", "smarter", "delve", "oops", "welcome back", "let's get started",
+    "let’s get started", "your journey", "lorem ipsum", "john doe", "jane doe", "ai-powered", "all-in-one",
+    "at your fingertips", "take control", "level up", "like never before", "transform your", "skyrocket",
+    "streamline", "say goodbye to", "look no further", "designed to help", "tailored to you", "made simple",
+    "made easy", "you've got this", "you’ve got this", "great job",
+    "search anything", "type here", "xxx", "[x]", "12345",
+    "бесшовн(ый|ая|ое|ые|ого|ому|ой|ую|ым|ыми|ых|ом|о)", "без усилий",
+    "революционн(ый|ая|ое|ые|ого|ому|ой|ую|ым|ыми|ых|ом|о)", "нового поколения",
+    "всё под контролем", "все под контролем", "на кончиках пальцев", "с возвращением", "давайте начнём",
+    "давайте начнем", "отличная работа", "у вас всё получится", "упс", "иван иванов",
+    "поиск чего угодно"
+  ],
+  "greeting": {
+    "en": ["welcome back", "good morning", "good afternoon", "good evening", "hi", "hello", "hey"],
+    "ru": ["добро пожаловать", "доброе утро", "добрый день", "добрый вечер", "привет", "здравствуйте"]
+  },
   "intent": {
-    "retry": {
-      "en": [
-        "Retry",
-        "Try again"
-      ],
-      "ru": [
-        "Повторить",
-        "Попробовать ещё раз",
-        "Попробовать снова"
-      ]
-    }
+    "retry": {"en": ["Retry", "Try again"], "ru": ["Повторить", "Попробовать ещё раз", "Попробовать снова"]}
+  },
+  "comparator": {
+    "en": ["vs", "versus", "than", "from", "since", "last", "previous", "before", "compared", "over"],
+    "ru": ["чем", "против", "относительно", "с", "со", "к", "по сравнению", "прошлый", "прошлого", "прошлому", "прошлым",
+           "прошлой", "прошлом", "прошлая", "предыдущий", "предыдущего", "предыдущему", "предыдущей"]
   }
 }

@@ -100,9 +100,17 @@ behavior. A decision that helps one reader at the cost of another is incomplete.
 Each word on a screen carries content: a value, a name, a state, a choice, or an
 action. Apply this test to each new screen and to each screen that a change touches:
 
-- Layout captions: a label that only explains the layout is a defect. When a screen
-  needs a caption to make sense, the layout is broken. Change the order, the
-  grouping, the title, or the control, and remove the caption.
+- Layout captions: a label that only explains the layout is a defect, and so is a
+  note that only repeats what the label or the standard behavior of a control already
+  tells. When a screen needs a caption to make sense, the layout is broken. Change the
+  order, the grouping, the title, or the control, and remove the caption. A content
+  caption stays: it explains a consequence, a privacy effect, or a fallback, for
+  example the app-lock timing and fallback of
+  [section 12](docs/design/spec/12-setup-spaces-and-privacy.md).
+- Wayfinding: the title, the structure, and the controls tell where the person is,
+  what is on the screen, where the person can go, and how to go back, with no
+  caption. [Section 3](docs/design/spec/03-information-architecture.md) owns Back
+  and Close.
 - Taglines and helper text: remove them. A field shows its purpose with its label,
   its placeholder, and its keyboard; a block shows it with its title and its result.
 - Secondary labels: keep a secondary line that carries a value, such as a converted

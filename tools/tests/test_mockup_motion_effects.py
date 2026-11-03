@@ -8,6 +8,7 @@ import json
 import pathlib
 import re
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -15,6 +16,9 @@ from chrome_process import run_chrome
 from test_root_mockup_signature import CHROME
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'tools'))
+from visual_tell_gate import lint_paths  # noqa: E402
+
 PAGE = 'motion-effects.html'
 SOURCE = (ROOT / 'docs/design/mockups' / PAGE).read_text()
 EFFECTS = ['frost', 'scan', 'lens', 'ink']
@@ -143,8 +147,10 @@ class CatalogBoardsTests(unittest.TestCase):
         self.assertEqual(SOURCE.count('body.frame{display:block'), 1)
         self.assertIn('html:has(body.frame){background:transparent}', SOURCE)
         self.assertIn('/* color-tokens:begin css scope=".app" */', SOURCE)
+        self.assertIn('.app .hero{font:700 34px/1.1 var(--font-display);font-variant-numeric:tabular-nums;letter-spacing:-.02em;', SOURCE, 'the 34 pt hero tracking of DESIGN.md section 2')
+        self.assertIn('.app .hero .cur{font:500 .58em/1 var(--font-display);color:var(--cap);letter-spacing:0}', SOURCE, 'the currency keeps 0 tracking')
         self.assertNotRegex(SOURCE, r'https?://(?!www\.w3\.org/2000/svg)', 'no network resource')
-        self.assertNotIn('linear-gradient', SOURCE); self.assertNotIn('radial-gradient', SOURCE)
+        self.assertEqual([f for f in lint_paths([ROOT / 'docs/design/mockups' / PAGE]) if f.tell == 'T1'], [], 'no gradient')
         for token in ('--mo-dur-short', '--mo-dur-medium', '--mo-dur-reduced', 'cubic-bezier(.22,.61,.36,1)'):
             self.assertIn(token, SOURCE)
         for fn in ('frostReveal', 'scanSweep', 'scrubLens', 'inkBleed', 'layerEffect', 'distortionEffect', 'colorEffect'):

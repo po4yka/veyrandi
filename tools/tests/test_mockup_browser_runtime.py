@@ -155,7 +155,7 @@ class FocusedEntryIntegrityTests(unittest.TestCase):
         self.addCleanup(self.temporary.cleanup)
         self.repo = pathlib.Path(self.temporary.name)
         source = pathlib.Path(__file__).resolve().parents[2]
-        for relative in ['tools/mockup_browser.py', 'tools/mockup-browser.json',
+        for relative in ['tools/mockup_browser.py', 'tools/mockup-browser.json', 'tools/visual_tell_gate.py',
                          'tools/tests/test_root_mockup_signature.py',
                          'tools/tests/chrome_process.py', 'tools/tests/chrome_capacity.py',
                          'docs/design/color-tokens.json']:

@@ -173,6 +173,8 @@ records and indicate missing or stale valuation/rate inputs.
   The complete earlier period is a thin, solid, neutral line. The current period is
   a heavier solid line in the palette tint up to today, with an end dot at today. A
   label shows the difference at today. Keep the totals table.
+- A signed delta names its comparison period, for example "+12% vs August" or
+  "€40 less than last week". A signed transaction amount is a value, not a delta.
 - Analytics reports use a Week, Month, and Year control and a named period stepper
   with an In progress line. A custom range stays in Filters. A year in progress
   shows a partial-year state. Week follows the person's week-start preference. The

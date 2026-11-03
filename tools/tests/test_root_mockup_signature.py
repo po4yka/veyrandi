@@ -1,5 +1,6 @@
 """Signature moves of the root screens: structure that the template must keep. Move 1 is the track and strip language; move 2 is the context cover card; move 3 is the entity mark family; move 4 is the fact cards, the story page, and the Ask AI conversation; move 5 is the Flow diagram with flat bands; move 6 is the calendar tile language."""
 import decimal
+import functools
 import json
 import os
 import pathlib
@@ -9,6 +10,7 @@ import unittest
 
 from chrome_process import run_chrome
 from tools.mockup_browser import verify_runtime
+from tools.visual_tell_gate import lint_paths
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 MOCKUP = pathlib.Path(os.environ.get('MOCKUP_PATH', ROOT / 'docs/design/mockups/root-screens.html'))
@@ -23,6 +25,12 @@ def browser(script, setup=''):
     if result.returncode:
         raise AssertionError(result.stderr + result.stdout)
     return json.loads(result.stdout.strip().splitlines()[-1])
+
+
+@functools.lru_cache(maxsize=None)
+def painted_gradients():
+    """T1 of tools/visual_tell_gate.py: gradients that its allow file does not accept (only alpha masks are)."""
+    return [f for f in lint_paths([MOCKUP]) if f.tell == 'T1']
 
 
 def css_rule(selector):
@@ -210,10 +218,7 @@ console.log(JSON.stringify({bar: bar ? bar.innerHTML : null, fills: page.documen
             self.assertEqual(data['heads'], ['Assets', 'Liabilities'], setup)
 
     def test_move_adds_no_gradient(self):
-        text = MOCKUP.read_text()
-        gradient_props = re.findall(r'([\w-]+)\s*:\s*(?:repeating-)?(?:linear|radial|conic)-gradient\(', text)
-        self.assertTrue(gradient_props)
-        self.assertTrue(all('mask' in prop for prop in gradient_props), gradient_props)  # only scroll-edge fade masks on chrome; no painted gradient
+        self.assertEqual(painted_gradients(), [])
         for selector in ('.strip', '.strip i', '.strip .sl', '.mini', '.shr .trk', '.bs-head', '.bb', '.bb .nw-seg', '.bb .li-seg'):
             self.assertNotIn('gradient', css_rule(selector), selector)
         source = browser("console.log(JSON.stringify(page.run('BB_HATCH + balanceBar.toString() + categoryBreakdown.toString() + shareTrack.toString() + mini.toString()')));")
@@ -425,9 +430,7 @@ console.log(JSON.stringify({order, moved, reduced: calls.length}));
         source = browser("console.log(JSON.stringify(page.run('tpCover.toString() + tpContextCard.toString() + playCoverZoom.toString() + settleBlocks.toString()')));")
         self.assertNotIn('gradient', source)
         self.assertNotIn('<img', source)
-        gradient_props = re.findall(r'([\w-]+)\s*:\s*(?:repeating-)?(?:linear|radial|conic)-gradient\(', text)
-        self.assertTrue(gradient_props)
-        self.assertTrue(all('mask' in prop for prop in gradient_props), gradient_props)  # only scroll-edge fade masks on chrome; no painted gradient
+        self.assertEqual(painted_gradients(), [])
 
 
 if __name__ == '__main__':
@@ -624,10 +627,7 @@ console.log(JSON.stringify({text: notes.textContent.includes('Entity marks.'), b
             self.assertNotIn('gradient', css_rule(selector), selector)
         source = browser("console.log(JSON.stringify(page.run('glyph.toString() + entityMark.toString() + categoryLeadMark.toString() + plMark.toString()')));")
         self.assertNotIn('gradient', source)
-        text = MOCKUP.read_text()
-        gradient_props = re.findall(r'([\w-]+)\s*:\s*(?:repeating-)?(?:linear|radial|conic)-gradient\(', text)
-        self.assertTrue(gradient_props)
-        self.assertTrue(all('mask' in prop for prop in gradient_props), gradient_props)  # only scroll-edge fade masks on chrome; no painted gradient
+        self.assertEqual(painted_gradients(), [])
 
 
 class FactCardTests(unittest.TestCase):
@@ -914,10 +914,7 @@ console.log(JSON.stringify(out));
             self.assertNotIn('gradient', css_rule(selector), selector)
         source = browser("console.log(JSON.stringify(page.run('anFactCard.toString() + anFactBar.toString() + anStoryPage.toString() + aiPage.toString() + anAiAnswer.toString() + anProofWeeks.toString()')));")
         self.assertNotIn('gradient', source)
-        text = MOCKUP.read_text()
-        gradient_props = re.findall(r'([\w-]+)\s*:\s*(?:repeating-)?(?:linear|radial|conic)-gradient\(', text)
-        self.assertTrue(gradient_props)
-        self.assertTrue(all('mask' in prop for prop in gradient_props), gradient_props)  # only scroll-edge fade masks on chrome; no painted gradient
+        self.assertEqual(painted_gradients(), [])
 
     def test_cards_hold_in_every_appearance_and_text_size_variant(self):
         variants = ['S.dark = true', "S.pal = 'stone'", "S.size = 'xxL'", "S.lead = 'ink'", "S.chips = 'flat'", "S.profile = 'compact'", "S.lang = 'ru'"]
@@ -1676,9 +1673,7 @@ console.log(JSON.stringify({names: calls.map(c => c.cls), digits: page.document.
         text = MOCKUP.read_text()
         block = text[text.index('/* ===== Soft continuity motion (signature move 7'):text.index('</style>', text.index('/* ===== Soft continuity motion (signature move 7'))]
         self.assertNotRegex(block, r'gradient|mask')
-        gradient_props = re.findall(r'([\w-]+)\s*:\s*(?:repeating-)?(?:linear|radial|conic)-gradient\(', text)
-        self.assertTrue(gradient_props)
-        self.assertTrue(all('mask' in prop for prop in gradient_props), gradient_props)  # only scroll-edge fade masks on chrome; no painted gradient
+        self.assertEqual(painted_gradients(), [])
         source = browser("console.log(JSON.stringify(page.run('[moLens, moSegments, moMorph, moSheet, moMenu, moFrame, moRoll, cashScrub].map(String).join(\"\\\\n\")')));")
         self.assertNotRegex(source, r'gradient|mask')
         for selector in ('.tab-lens', '.seg-thumb', '.cash-svg .cash-guide', '.mo-ghost', '.dg-old'):
