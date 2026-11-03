@@ -22,6 +22,27 @@
         }
     }
 
+    /// The frost reveal over a page. A layer effect cannot sample UIKit views (lists, forms, bars) and draws a
+    /// placeholder instead, so the page uses the system blur under the grain mask of the frost.
+    private struct PageFrostModifier: ViewModifier {
+        let progress: Double
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+        func body(content: Content) -> some View {
+            let plays = progress > 0 && !reduceMotion
+            content
+                .blur(radius: plays ? NativeShaderPlan.pageFrostRadius * progress : 0)
+                .overlay {
+                    Color.black
+                        .ignoresSafeArea()
+                        .colorEffect(NativeShaderLibrary.library.veyrandiGrain(.float(progress)), isEnabled: plays)
+                        .opacity(plays ? 1 : 0)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
+        }
+    }
+
     /// The ink bleed: a color effect with a progress argument. It is disabled at progress 1.
     private struct InkBleedModifier: ViewModifier {
         let progress: Double
@@ -179,7 +200,7 @@
                 TimedRunModifier(
                     trigger: locked, duration: NativeShaderPlan.frostDuration,
                     plays: { NativeShaderPlan.playsUnlockFrost(wasLocked: $0, isLocked: $1) },
-                    effect: { AnyView($0.frostReveal(progress: 1 - $1)) }))
+                    effect: { AnyView($0.modifier(PageFrostModifier(progress: 1 - $1))) }))
         }
 
         /// Plays the ink bleed once when a person's save or a Cover flips the status from within to over. A first

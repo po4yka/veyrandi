@@ -11,6 +11,7 @@ struct NativeShaderLibraryTests {
     @Test func everyEffectCompilesWithItsArguments() async throws {
         let size = CGSize(width: 100, height: 20)
         try await library.veyrandiFrost(.float(0.5)).compile(as: .layerEffect)
+        try await library.veyrandiGrain(.float(0.5)).compile(as: .colorEffect)
         try await library.veyrandiInk(.float(0.5), .float2(size)).compile(as: .colorEffect)
         try await library.veyrandiLens(.float2(CGPoint(x: 10, y: 10)), .float(18), .float(1.4))
             .compile(as: .distortionEffect)

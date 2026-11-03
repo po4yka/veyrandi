@@ -5,9 +5,12 @@ import VeyrandiApplication
 /// The rules are pure, so a host test checks them without a render.
 enum NativeShaderPlan {
     /// The frost reveal clears over the short duration.
-    static let frostDuration: Double = 0.2
+    static let frostDuration = Motion.seconds(Motion.short)
+    /// The system blur radius of the page frost at its start. The frost shader averages taps at 3 and 6 pt; a
+    /// Gaussian of about 3.2 pt spreads as far.
+    static let pageFrostRadius: Double = 3.2
     /// The ink bleed grows over the medium duration.
-    static let inkDuration: Double = 0.35
+    static let inkDuration = Motion.seconds(Motion.medium)
     /// The lens diameter is 36 pt.
     static let lensRadius: Double = 18
     /// The lens magnifies by 1.35.
