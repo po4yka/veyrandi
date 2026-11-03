@@ -61,7 +61,7 @@ class SparseSubscriptionTests(unittest.TestCase):
   d=browser(SUB+"""
 addSub('Only subscription');const price=screenText(),paths=qa('.sw-price path').length;subs();click('sc-view:sub');const one=screenText(),radial=qa('.rd').length,total=run('scData().total');click('subscription:Only subscription');click('sub-pause:u1');click('sub-pause-go');subs();const zero=screenText();console.log(JSON.stringify({zero,price,paths,one,radial,total,balance:balance()}));
 """)
-  self.assertIn('No planned charges',d['zero']);self.assertEqual(d['paths'],0);self.assertIn('€10.00',d['price']);self.assertIn('radial plot needs at least three',d['one']);self.assertIn('€120.00',d['one']);self.assertEqual((d['radial'],d['total'],d['balance']),(0,12000,100000))
+  self.assertIn('No planned charges',d['zero']);self.assertEqual(d['paths'],0);self.assertIn('€10.00',d['price']);self.assertNotIn('radial plot',d['one']);self.assertIn('€120.00',d['one']);self.assertEqual((d['radial'],d['total'],d['balance']),(0,12000,100000))
  def test_missing_reporting_rate_preserves_foreign_schedule_and_known_subtotal(self):
   d=browser(SUB+"""
 addSub('Known');addSub('Foreign','20.00','USD');home();click('st-open');click('st-page:currency');click('st-rate:ecb');click('close');subs();console.log(JSON.stringify({text:screenText(),data:run('JSON.parse(JSON.stringify(scData()))'),radial:qa('.rd').length,balance:balance()}));

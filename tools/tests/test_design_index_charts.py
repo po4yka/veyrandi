@@ -217,8 +217,8 @@ class ChartGalleryTests(unittest.TestCase):
             const html = index.document.querySelector('.spec').innerHTML;
             assert.ok(!/gradient/i.test(html), 'no gradient element in any tile');
             assert.ok(!/https?:/.test(html), 'no network resource');
-            assert.equal((html.match(/<pattern /g) || []).length, 2, 'one stripe pattern, once for the chart and once for its key');
-            assert.ok(html.includes('Solid: recorded') && html.includes('Striped or dashed: planned or estimate'));
+            assert.equal((html.match(/<pattern /g) || []).length, 1, 'one stripe pattern for the chart; direct labels replace the key');
+            assert.ok(!html.includes('Solid: recorded') && /class="lbl"[^>]*>Planned/.test(html), 'the planned part has a direct label');
         """
         self.assert_node(script, str(TILES).replace("'", '"'))
 

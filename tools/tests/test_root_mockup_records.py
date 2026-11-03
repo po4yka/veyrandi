@@ -2185,7 +2185,8 @@ console.log(JSON.stringify({settings, same, back}));
 """)
         self.assertIn('AI', data['settings'])
         self.assertEqual(data['back']['title'], 'Text card')
-        self.assertIn('ready', data['back']['text'].lower())
+        self.assertIn('text card', data['back']['text'].lower())
+        self.assertNotIn('choose a route', data['back']['text'].lower(), 'the ready method shows its row, not the route choice')
         self.assertEqual(data['same'], {'title': 'Text card', 'focus': 'rec-fix:route'}, 'Back returns to the control that opened Settings')
 
     def test_type_instead_opens_the_text_card_with_an_empty_field(self):
@@ -3880,7 +3881,7 @@ console.log(JSON.stringify({balBefore, form, dup, dup2, empty, long, failed, aft
         self.assertEqual(data['form']['value'], 'Savings')
         self.assertEqual(data['form']['why'], 'Change the name or type to continue.')
         self.assertEqual(data['form']['disabled'], 'true')
-        self.assertIn('Records keep this account.', data['form']['help'])
+        self.assertNotIn('Records keep this account.', data['form']['help'])
         self.assertEqual(data['dup'], 'This space already uses the name Everyday.')
         self.assertEqual(data['dup2'], 'This space already uses the name cash.')
         self.assertEqual(data['empty'], 'Enter an account name to continue.')
@@ -5470,7 +5471,7 @@ console.log(JSON.stringify({failed, saved, actions, chooser}));
         self.assertEqual(data['actions'], [])
         self.assertFalse(data['chooser'])
 
-    def test_the_entry_page_has_the_defaults_groups_and_the_precedence_note(self):
+    def test_the_entry_page_has_the_defaults_groups_and_no_precedence_note(self):
         data = browser(S6_PRELUDE + """
 entryPage(); const text = dialog(), heads = qa('[role=\\"dialog\\"] .sh2').map((x) => x.textContent), actions = qa('[role=\\"dialog\\"] [data-action]').map((x) => x.dataset.action);
 console.log(JSON.stringify({text, heads, actions}));
@@ -5479,7 +5480,7 @@ console.log(JSON.stringify({text, heads, actions}));
         for a in ('st-entry:chooser', 'rec-def-cat', 'rec-def-date:today', 'rec-def-date:last', 'rec-def-field:note', 'rec-def-field:tags', 'rec-def-keypad:decimal', 'rec-def-keypad:calculator', 'rec-def-arith'):
             self.assertIn(a, data['actions'])
         self.assertIn('Hidden fields keep their defaults', data['text'])
-        self.assertIn('Your choices come first, then template values, then the last entry.', data['text'])
+        self.assertNotIn('Your choices come first', data['text'])
         for a in ('rec-def-field:attachment', 'rec-def-field:location'):
             self.assertIn(a, data['actions'], 'S7 adds the Attachment and Location rows to the optional fields')
 
@@ -7002,7 +7003,7 @@ console.log(JSON.stringify({out, back, failed, pressed, dups, valid}));
     def test_select_valid_and_select_none_and_a_zero_selection_blocks_the_import(self):
         data = browser(S8_PRELUDE + """
 mkAcct('Sample cash', '100'); toReview('bank', 'Sample cash');
-click('rec-imp-select-none'); const none = {sel: q('#rec-selected').textContent, why: why(), disabled: q('#rec-imp-commit').getAttribute('aria-disabled'), bal: q('#rec-imp-bal').textContent};
+click('rec-imp-select-none'); const none = {sel: q('#rec-selected').textContent, why: why(), disabled: q('#rec-imp-commit').getAttribute('aria-disabled'), bal: q('#rec-imp-bal')};
 click('rec-imp-commit'); const stay = q('.rec-steps [aria-current="step"]').textContent;
 click('rec-imp-select-valid'); const valid = q('#rec-selected').textContent;
 console.log(JSON.stringify({none, stay, valid, n: run('REC.ledger.length')}));
@@ -7010,7 +7011,7 @@ console.log(JSON.stringify({none, stay, valid, n: run('REC.ledger.length')}));
         self.assertEqual(data['none']['sel'], 'Selected 0 of 2')
         self.assertEqual(data['none']['why'], 'Select at least one row')
         self.assertEqual(data['none']['disabled'], 'true')
-        self.assertIn('Select rows to see the new balance.', data['none']['bal'])
+        self.assertIsNone(data['none']['bal'], 'no selection, no balance line')
         self.assertEqual(data['stay'], 'Review')
         self.assertEqual(data['valid'], 'Selected 1 of 2')
         self.assertEqual(data['n'], 0)

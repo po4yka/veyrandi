@@ -59,7 +59,7 @@ console.log(JSON.stringify({normal, issues, head}));
         self.assertEqual(data['issues'], [['Internet', 'Planned 2 Sep · Possible match €27.90, €3.00 more than planned'], ['Mobile plan', 'Planned 7 Sep · Matching record found'],
                                           ['Cloud storage', 'Planned 12 Sep · No matching record found'], ['Video streaming', 'Planned 22 Sep · 2 possible records: 22 Sep, 23 Sep']])
         self.assertIn('3 to check', data['head'])
-        self.assertIn('within 3 days of the plan', data['head'])
+        self.assertNotIn('within 3 days of the plan', data['head'])
 
     def test_the_usage_answer_moves_a_subscription_to_could_save_with_undo(self):
         data = sb(SEC + """
@@ -72,7 +72,8 @@ console.log(JSON.stringify({before, save, acts: saveActs, after, focus, undone, 
         self.assertIn('Music streaming', data['before'])
         self.assertIn('Video streaming', data['before'])
         self.assertIn('€188.88 next 12 months', data['save'])
-        self.assertIn('Cancel what you do not use to save €188.88 over the next 12 months.', data['save'])
+        self.assertIn('Could save€188.88 next 12 months', data['save'])
+        self.assertNotIn('Cancel what you do not use', data['save'])
         self.assertIn('sub-pause:video-streaming', data['acts'])
         self.assertIn('sub-cancel:video-streaming', data['acts'])
         self.assertNotIn('Video streaming', data['after'])

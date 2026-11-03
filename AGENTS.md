@@ -12,6 +12,17 @@ Veyrandi is an iOS-first Swift/SwiftUI finance app by `po4yka`, bundle prefix
 `dev.po4yka`. The first release targets iPhone and iPad; Mac and Watch are future
 targets. Implement the current request only.
 
+## Simplicity standard
+
+Aim for the finish of Linear's website and Apple Notes: a simple purpose,
+architecture, design, and implementation. Three readers open every screen and
+file: the user (UX), the developer (DX), and the agent that edits it next (AX).
+Make each decision better for all three at once and break no current behavior;
+a change that helps one reader at the cost of another is incomplete.
+Each word on a screen carries content. A label that only explains the layout is
+a defect: fix the layout and remove the label. Apply the screen text test in
+`DESIGN.md` section 1 to each screen that a change adds or touches.
+
 ## Work and authority
 
 Follow platform instructions, the current request, this guide, then skills.

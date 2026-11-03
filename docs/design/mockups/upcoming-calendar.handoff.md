@@ -471,3 +471,7 @@ Unrun checks: browser rendering of the caption and VoiceOver.
 ## Shared motion tokens — 2026-10-18
 
 The calendar mirrors the complete root motion-token set. It now includes the scan cycle and linear curve tokens added for document processing in the root mockup. The calendar does not use these two values; its transitions, content and commands stay unchanged. The existing token-equality regression verifies the shared values. The token-equality test passed. Normal and xxL before/after PNG files are identical, with no script errors or render-audit findings; both after images were inspected. The isolated correction source passed the full repository check: 3131 Python tests, 2760 Swift tests and 94.05 percent production coverage against the 94.02 floor.
+
+## Simplicity standard caption sweep (2026-11-03)
+
+Source: the simplicity standard of DESIGN.md section 1 and the section 5 direct-label rule (owner decisions, 2026-11-03). The subscription review sheet matches the root mockup: the renewal calendar, the charge stream, the comparison, and the share of the month have no key sentence; the comparison keeps its series labels with their values and its partial-history caption. The Could save, Overlaps, and Paid from footers and the Possible matches rule are removed; the Could save header keeps the yearly amount. The what-if headline is empty until a subscription is left out. The Russian copy goes with them. Unrun: native rendering and VoiceOver output.

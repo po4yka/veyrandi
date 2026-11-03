@@ -94,7 +94,7 @@ class AuditOct14PlanningCapitalTests(unittest.TestCase):
             click('sw-use-no:video-streaming');
             const save = flatText('[aria-label="Could save"]');
             assert.ok(/€188\\.88 next 12 months/.test(save), 'Could save uses the same basis as the list: ' + save);
-            assert.ok(/save €188\\.88 over the next 12 months/.test(save), save);
+            assert.ok(!/Cancel what you do not use/.test(save), 'the header amount needs no advice footer: ' + save);
         """)
 
     # PC-04
@@ -282,7 +282,7 @@ class AuditOct14PlanningCapitalTests(unittest.TestCase):
             type('lf-name', 'Workshop'); type('lf-rateAmount', '10.00'); click('lf-review'); click('lf-apply');
             run("UI.sheet=null; UI.page='lf-detail:job|' + lfRows('job')[0].id; render()");
             const job = flat('#scroll');
-            assert.ok(/No shifts or receipts yet\\. Record a shift to see the estimate\\./.test(job), 'an empty job says what to do: ' + job);
+            assert.ok(/No shifts or receipts yet\\.Record shift/.test(job), 'an empty job states the state and offers the first action: ' + job);
             assert.ok(!/Gross estimate|Recorded receipts|Difference/.test(job), 'no row of zeros: ' + job);
         """)
 
@@ -509,16 +509,16 @@ class AuditOct14PlanningCapitalTests(unittest.TestCase):
         """)
 
     # PC-30
-    def test_an_empty_capital_list_names_the_next_step_and_hides_the_archive_toggle(self):
+    def test_an_empty_capital_list_offers_the_next_step_and_hides_the_archive_toggle(self):
         self.assert_script("""
             run("lfRows('job', 'personal').length = 0; S.screen='capital'; render()"); /* the fixture holds one seeded job (R2F); this test is about the empty list */
             click('more'); click('lf-hub'); click('lf-list:job');
             let body = flat('#scroll');
-            assert.ok(/No records yet\\. Add a job to estimate pay from shifts\\./.test(body), 'the empty state says what to do: ' + body);
+            assert.ok(/No records yet\\./.test(body) && !/Add a job to/.test(body), 'the empty state states the state; the button names the step: ' + body);
             assert.ok(!/Include archived/.test(body), 'a toggle that filters nothing is not shown: ' + body);
             assert.ok(q('[data-action="lf-new:job"]'), 'and the add command is there');
             run("S.lang='ru'; render()");
-            assert.ok(/Записей пока нет\\. Добавьте работу/.test(flat('#scroll')), 'RU: ' + flat('#scroll'));
+            assert.ok(/Записей пока нет\\./.test(flat('#scroll')) && !/Добавьте работу/.test(flat('#scroll')), 'RU: ' + flat('#scroll'));
             run("S.lang='en'; render()");
         """)
 

@@ -1339,7 +1339,7 @@ console.log(JSON.stringify(out));
         self.assertEqual(en['roleHeaders'], [], 'the title names the role page, so no group header repeats it')
         self.assertEqual(en['roleGroup'], 'Role of Anna')
         self.assertEqual(en['setup'][0], 'Reporting currency')
-        self.assertIn('reporting currency', en['setup'][1])
+        self.assertEqual(en['setup'][1], '', 'the step title names the choice; no intro restates it')
         self.assertTrue(any(c.startswith('Notifications') and c.endswith('on') and re.search(r'\d+\son$', c) for c in en['rootRows']), 'a count has a unit')
         self.assertTrue(any(re.search(r'Categories and tags\d+\scategories$', c) for c in en['rootRows']))
         self.assertTrue(any(re.search(r'Templates\d+\stemplates$', c) for c in en['rootRows']))
@@ -1355,7 +1355,7 @@ console.log(JSON.stringify(out));
         self.assertEqual(ru['roleTitle'], 'Роль: Anna')
         self.assertEqual(ru['roleGroup'], 'Роль: Anna')
         self.assertEqual(ru['setup'][0], 'Валюта отчётов')
-        self.assertIn('валюте отчётов', ru['setup'][1])
+        self.assertEqual(ru['setup'][1], '')
         self.assertTrue(any(re.search(r'Уведомления\d+\sвключено$', c) for c in ru['rootRows']))
         self.assertTrue(any(c.startswith('Приватность и блокировка') and c.endswith('Без блокировки') for c in ru['rootRows']))
 

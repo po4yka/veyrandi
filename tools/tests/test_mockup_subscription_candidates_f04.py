@@ -18,7 +18,8 @@ console.log(JSON.stringify({text: sec('Checked against records')}));
         self.assertIn('2 possible records: 22 Sep, 23 Sep', data['text'])
         self.assertNotIn('Paid', data['text'])
         self.assertNotIn('Charged', data['text'])
-        self.assertIn('No payment is confirmed', data['text'])
+        self.assertNotIn('within 3 days', data['text'], 'no rule footer (simplicity standard)')
+        self.assertIn('Possible match', data['text'], 'the row states that the match is not confirmed')
 
     def test_currency_space_kind_and_existing_subscription_links_control_eligibility(self):
         data = sb(SEC + """
@@ -77,7 +78,8 @@ console.log(JSON.stringify(q('.rv-sheet [aria-label="Checked against records"]')
         self.assertIn('2 possible records: 22 Sep, 23 Sep', data)
         self.assertNotIn('Paid', data)
         self.assertNotIn('Charged', data)
-        self.assertIn('No payment is confirmed', data)
+        self.assertNotIn('within 3 days', data, 'no rule footer (simplicity standard)')
+        self.assertIn('possible records', data, 'the row states that the match is not confirmed')
 
     def test_currency_space_and_linked_candidates_are_excluded(self):
         data = self.run_js("""

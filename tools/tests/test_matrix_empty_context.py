@@ -42,7 +42,7 @@ const result=[];for(const kind of ['goal','debt','position','asset','job','busin
         for item in d['result']:
             self.assertIn('No records yet',item['empty'],item['kind'])
             self.assertTrue(item['first'],item['kind'])
-            self.assertIn('Review before saving',item['form'],item['kind'])
+            self.assertNotIn('Review before saving',item['form'],'the scope line holds the space only (simplicity standard)')
         self.assertEqual((d['balance'],d['ledger']),(100000,0))
 
     def test_hidden_russian_empty_sources_keep_recovery_and_role_does_not_grant_writes(self):

@@ -1982,7 +1982,7 @@ const UC_SCREENS_NOTES = [
     ['Screen', 'English sentence'],
     ['Planning · Budget', 'You spent <b>€312.00</b> of your <b>€400.00</b> limit through <b>24 Sep</b>, with <b>6 days</b> left.'],
     ['Budget, an envelope over (root)', 'You spent <b>≈ €507.72</b> of your <b>€400.00</b> limit through <b>24 Sep</b>. <b>Transport</b> is <b>€66.22</b> over.'],
-    ['Budget, none', 'A budget sets a limit for each category and shows what remains.'],
+    ['Budget, none', 'No sentence: the state hero No budget and Set a budget carry the card.'],
     ['Capital · Net worth', 'Your net worth grew by <b>≈ €2,075.78</b> since <b>31 Aug</b>: <b>≈ +€2,031.78</b> from cash flow and <b>+€44.00</b> from valuation. <b>Everyday</b> grew the most.'],
     ['Net worth, no snapshot', 'The current estimate has no comparable previous snapshot.'],
     ['Net worth, Incomplete', 'Your net worth is incomplete: a current GEL rate is unavailable.'],
@@ -2819,7 +2819,6 @@ const UCC_UPCOMING = {
 const UCC_EMPTY_BUDGET = {
   screen: ['Planning', 'Планирование'], block: ['Budget', 'Бюджет'], month: ['Sep 2026', 'сент. 2026 г.'],
   hero: { kind: 'state', text: 'No budget' }, caption: [['September', 'Сентябрь']],
-  sentence: ['Set a monthly limit to see what remains and the daily pace.', 'Задайте месячный лимит, чтобы видеть, сколько осталось, и дневной темп.'],
   action: { label: ['Set a budget', 'Задать бюджет'], icon: 'plus' },
   route: ['Open Planning', 'Открыть «Планирование»'], openIcon: 'chart.bar', list: false, hide: false,
 };
@@ -2967,17 +2966,16 @@ const UC_CASES_GROUPS = [
         why: 'An empty context names the context once, in the title, and gives the period in the caption. Link existing records is the content button, as §8 asks; Add stays in the toolbar, so the card keeps one action.' },
       { id: 'empty-accounts', title: 'No accounts', screen: ['Capital', 'Капитал'], block: ['Accounts', 'Счета'], control: false, asof: ['As of 24 Sep', 'На дату 24 сен'],
         hero: { kind: 'state', text: 'No accounts' }, caption: [['September', 'Сентябрь']],
-        sentence: ['Add an account to see balances and net worth.', 'Добавьте счёт, чтобы видеть балансы и чистые активы.'],
         action: { label: ['Add account', 'Добавить счёт'], icon: 'plus' }, route: ['Open Capital', 'Открыть «Капитал»'], openIcon: 'building.classical.columns', list: false, hide: false,
-        why: 'Capital without accounts. The caption gives the month only: there is no balance, so there is no balance date. The sentence names what the action gives.' },
+        why: 'Capital without accounts. The caption gives the month only: there is no balance, so there is no balance date. No sentence: the state hero and Add account carry the card (simplicity standard, 2026-11-03).' },
       { ...UCC_NET, id: 'empty-assets', title: 'No reviewed assets', figs: undefined, figsAt: undefined, hero: { kind: 'state', text: 'No reviewed assets' }, caption: [['September', 'Сентябрь']],
         sentence: ['Net worth needs one reviewed asset or debt. Review a value to start.', 'Для чистых активов нужна хотя бы одна оценка актива или долга. Начните с одной оценки.'],
         vars: {}, action: { label: ['Review assets', 'Оценить активы'], icon: 'checkmark.seal' }, list: false, hide: false,
         why: 'Accounts exist, but no value is reviewed, so there is no net worth to show. The card names the missing input instead of a zero, and the caption has no review date.' },
       { ...UCC_SUBS, id: 'empty-subs', title: 'No subscriptions', hero: { kind: 'state', text: 'No subscriptions' }, caption: [['September', 'Сентябрь']],
-        sentence: ['Mark a recurring record as a subscription to see renewals here.', 'Отметьте повторяющуюся операцию как подписку, чтобы видеть продления здесь.'],
+        sentence: null,
         vars: {}, action: { label: ['Mark a subscription', 'Отметить подписку'], icon: 'checkmark.circle.fill' }, list: false, hide: false,
-        why: 'No count and no yearly amount. The sentence tells how a subscription comes to exist, and the button names the same step.' },
+        why: 'No count and no yearly amount. No sentence: the button names the step that creates a subscription (simplicity standard, 2026-11-03).' },
       { ...UCC_OVERVIEW, id: 'empty-counter', title: 'Praise and a zero', sub: 'counterexample', counter: true, hero: { kind: 'amount', value: 0 },
         caption: [{ b: ['Difference', 'Разница'] }, '{period}'],
         sentence: ['Kudos! You haven’t spent anything this month.', 'Молодец! Вы ещё ничего не потратили в этом месяце.'], vars: {},
@@ -3200,6 +3198,10 @@ function renderNotes() {
     <ul>
       <li>Standalone text actions (D11.2): none. The actions and the Filters capsule already have a capsule fill, and the context-menu items are menu items. No charge stream (D11.1) and no toolbar Add (D11.3).</li>
       <li>The generated region was rewritten for the new Increase Contrast <code>--fill</code> values. <code>color_tokens.py --check</code> exits 0, <code>token-matrix.py --gate</code> gives 0 failures, and <code>test_mockup_design_audit_p2_catalogs.py</code> passes.</li>
+    </ul>
+    <h2>Simplicity standard 2026-11-03</h2>
+    <ul>
+      <li>The empty budget, accounts, and subscriptions boards have no sentence. The state hero and the action button carry each card (DESIGN.md §1, Simplicity standard).</li>
     </ul>
     <h2>Open for the owner</h2>${li(open)}
     <h2>Native handoff</h2>

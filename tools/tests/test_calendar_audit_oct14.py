@@ -152,7 +152,7 @@ class CalendarAuditOct14(unittest.TestCase):
             assert.equal(check.querySelectorAll('.rv-row').length, 0, 'a matched subscription has no row');
             openCosts();
             assert.ok(!/Turn on a subscription to see the plan without it/.test(q('.rv-sheet').textContent));
-            assert.ok(/Choose subscriptions to leave out and see the plan without them\\./.test(q('.rv-sheet').textContent));
+            assert.ok(!/Choose subscriptions to leave out/.test(q('.rv-sheet').textContent), 'the toggles name the choice (simplicity standard)');
         """)
 
     # Owner decision 3: full views show two decimals (largest remainder at 0.01, sum 100.00); the spoken value equals the shown value.

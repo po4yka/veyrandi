@@ -7765,7 +7765,7 @@ console.log(JSON.stringify(out));
     def test_every_new_copy_key_has_a_russian_value(self):
         data = ibrowser("""
 const missing = [];
-for (const k of ['Hide sidebar', 'Show sidebar', 'Settings', 'Select a record', 'Choose a record from the list to see its details.', 'Record details', 'Records', 'Sections', 'Sidebar', 'Default', 'Open', 'Closed']) if (!run(`Object.hasOwn(RU_COPY, ${JSON.stringify(k)})`)) missing.push(k);
+for (const k of ['Hide sidebar', 'Show sidebar', 'Settings', 'Select a record', 'Record details', 'Records', 'Sections', 'Sidebar', 'Default', 'Open', 'Closed']) if (!run(`Object.hasOwn(RU_COPY, ${JSON.stringify(k)})`)) missing.push(k);
 console.log(JSON.stringify(missing));
 """)
         self.assertEqual(data, [])

@@ -54,3 +54,7 @@ The owner answered the questions of the shader motion research ([shader-motion-r
 - The main budget block gains a 14 pt spent-versus-limit bar under its figures; the ink bleed plays there once when the budget flips over its limit; envelope rows update at once (sections 5 and 10, Budget over the limit).
 - The processing indicator follows the input kind: the Thinking Orb for text and voice, the scan sweep on the document for a receipt, a photo, or a bank file (section 10). The root document run moves to the sweep in a separate change.
 - The native build gets one shared Motion namespace for the section 10 tokens before any effect is ported; the frost reveal is the first native effect, measured on a device.
+
+## 2026-11-03
+
+The owner set the simplicity standard (section 1): a simple purpose, architecture, design, and implementation, with each decision made better for the user, the developer, and the next agent at once. Each word on a screen carries content; a label that only explains the layout is a defect, and the layout changes instead. `AGENTS.md` applies the standard to all agent work, and `docs/design/AGENTS.md` applies it to the app layer of the mockups.

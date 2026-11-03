@@ -55,7 +55,7 @@ class UpcomingMockupTrackingTests(unittest.TestCase):
             const check = sec('Checked against records');
             assert.ok(check.includes('Matching records found'));
             assert.equal(check.split('Matching record found').length - 1, 0, 'no row repeats the match (WC-25)');
-            assert.equal(sec('Checked against records').includes('Possible matches'), true);
+            assert.equal(sec('Checked against records').includes('Possible matches'), false, 'no rule footer (simplicity standard)');
             const ask = sec('Still using these?');
             assert.ok(ask.includes('Netflix') && ask.includes('Duolingo') && !ask.includes('Internet'), ask);
             assert.ok(sec('Overlaps').includes('2 subscriptions of type video'));

@@ -173,10 +173,10 @@ class OptionAndComparisonTests(R3BTestCase):
             assert.equal((body.match(/Estimate/g) || []).length, 1, 'the word Estimate appears once: ' + body);
             assert.ok(/One-time consumption\\s*€1,600\\.00/.test(body) && /Running cost over horizon\\s*€0\\.00/.test(body), body);
             assert.ok(/Expected resale\\s*−€600\\.00/.test(body), 'the resale row is signed: ' + body);
-            assert.ok(/Optional costs are not counted\\./.test(body), 'the optional cost is named as left out: ' + body);
+            assert.ok(/Optional · not counted/.test(body) && !/Optional costs are not counted/.test(body), 'the optional cost row says it is left out: ' + body);
             run("S.lang = 'ru'; render()");
             const ru = flat('#scroll');
-            assert.ok(/Оценка · 12 месяцев · После продажи/.test(ru) && /Ожидаемая цена продажи\\s*−600,00\\s€/.test(ru) && /Необязательные затраты не учитываются\\./.test(ru), ru);
+            assert.ok(/Оценка · 12 месяцев · После продажи/.test(ru) && /Ожидаемая цена продажи\\s*−600,00\\s€/.test(ru) && /Необязательно · не учитывается/.test(ru), ru);
         """)
 
     def test_option_without_optional_cost_has_no_footer(self):
@@ -184,7 +184,7 @@ class OptionAndComparisonTests(R3BTestCase):
             run("UI.page = 'px-option:ps-1|px-option-seed-2'; render()");
             const body = flat('#scroll');
             assert.ok(/Estimate · 12 months · After resale/.test(body) && /Expected resale\\s*−€700\\.00/.test(body), body);
-            assert.ok(!/Optional costs are not counted/.test(body), 'no optional cost, no footer: ' + body);
+            assert.ok(!/not counted/.test(body), 'no optional cost, no left-out row: ' + body);
             assert.ok(!/Refundable exposure/.test(body), 'no deposit, no exposure row: ' + body);
         """)
 

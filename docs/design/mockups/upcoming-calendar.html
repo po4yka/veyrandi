@@ -710,22 +710,16 @@ const RU = {
   'Calendar, stream, types, and what-if': 'Календарь, поток, типы и сценарий «что если»',
   'Not checked yet': 'Ещё не проверено', 'Yes, I use it': 'Да, пользуюсь', 'Not really': 'Нет, не пользуюсь', 'Needs a decision': 'Нужно решение',
   'Nothing needs a decision in the next 60 days.': 'В ближайшие 60 дней решений не требуется.', 'Checked against records': 'Сверка с операциями',
-  'Possible matches are unlinked accepted expenses in the same space and currency, with the same counterparty or payee, within 3 days of the plan. No payment is confirmed. Review and link a record in the app to confirm it.':
-    'Возможные совпадения — непривязанные принятые расходы в том же пространстве и валюте, с тем же контрагентом или получателем, в пределах 3 дней от плана. Оплата не подтверждена. Проверьте и привяжите операцию в приложении, чтобы подтвердить её.',
   'Matching records found': 'Совпадающие операции найдены', 'Matching record found': 'Совпадающая операция найдена', 'Not in your records yet': 'В операциях пока нет',
   'No matching record found': 'Совпадающая операция не найдена', 'Still using these?': 'Ещё пользуетесь?', 'Could save': 'Можно сэкономить', 'Overlaps': 'Пересечения',
-  'Subscriptions of one type can do the same job. Check that you need each one.': 'Подписки одного типа могут делать одно и то же. Проверьте, нужна ли каждая.',
   'Charges in the next 60 days': 'Списания в ближайшие 60 дней', 'Paid from': 'Оплата со счёта',
-  'If a card or an account changes, these subscriptions need the new details.': 'Если карта или счёт изменятся, для этих подписок понадобятся новые данные.',
   'Video': 'Видео', 'Music': 'Музыка', 'Cloud storage': 'Облачное хранилище', 'Mobile': 'Мобильная связь', 'Internet': 'Интернет', 'Software': 'Программы', 'Learning': 'Обучение', 'Other': 'Другое',
   'Recorded subtotal': 'Учтённый промежуточный итог', 'Incomplete': 'Неполные данные',
   'Missing history is not zero. The two totals compare only when all 12 months are recorded.': 'Отсутствующая история не равна нулю. Итоги сравниваются, только когда записаны все 12 месяцев.',
-  'Solid: recorded. Dashed: planned.': 'Сплошная линия — учтено. Пунктир — план.',
   'Renewal calendar': 'Календарь продлений', 'Charge stream': 'Поток списаний', 'Charges of each subscription over the next 12 months': 'Списания каждой подписки за следующие 12 месяцев',
-  'A bar runs from the first to the last planned charge; a dot is a charge; an arrow is a price change, with the new price.': 'Полоса идёт от первого до последнего планового списания; точка — списание; стрелка — изменение цены, рядом новая цена.',
   'By type': 'По типам', 'Planned cost by month and type.': 'Плановая стоимость по месяцам и типам.', 'Compared with the last 12 months': 'По сравнению с прошлыми 12 месяцами',
   'Share of the month': 'Доля месяца', 'Show amounts': 'Показать суммы', 'In 12 months': 'За 12 месяцев', 'A month': 'В месяц', 'What if': 'Что если',
-  'Choose subscriptions to leave out and see the plan without them.': 'Выберите подписки, которые нужно исключить, и посмотрите план без них.', 'Current plan': 'Текущий план', 'Leave out of the plan': 'Исключить из плана',
+  'Current plan': 'Текущий план', 'Leave out of the plan': 'Исключить из плана',
   'A what-if only. Nothing is paused or cancelled, and the plan stays the same.': 'Это только сценарий. Ничего не приостановлено и не отменено, план не меняется.',
   'tomorrow': 'завтра', 'None': 'Нет', '1 day before': 'За 1 день', '2 days before the trial ends': 'За 2 дня до окончания',
   'Enter an amount above zero': 'Введите сумму больше нуля', 'Enter an amount above zero with up to two decimal places': 'Введите сумму больше нуля, не более двух знаков после запятой',
@@ -775,7 +769,6 @@ const MSG = {
   possible: ['{n} possible records: {dates}', 'Возможных операций — {n}: {dates}'],
   possibleMatch: ['Possible match {amount}', 'Возможное совпадение: {amount}'],
   notUsed: ['Marked as not used on {date}', 'Отмечено как неиспользуемое {date}'],
-  couldSave: ['Cancel what you do not use to save {amount} a year. Nothing changes until you pause or cancel.', 'Отмените то, чем не пользуетесь, чтобы экономить {amount} в год. Ничего не изменится, пока вы не приостановите или не отмените подписку.'],
   ofType: ['{count} of type {lower}', 'Тип «{type}»: {count}'],
   rises: ['The price rises from {a} to {b}, {pct} more.', 'Цена вырастет с {a} до {b}, на {pct} больше.'],
   streamChange: ['; price changes to {price} on {date}', '; новая цена {price} с {date}'],
@@ -783,9 +776,7 @@ const MSG = {
   inProgress: ['{month} is in progress; records through {date}', 'Месяц ещё идёт ({month}); операции по {date}'],
   moreThan: ['{amount} more than the last 12 months{pct}', 'На {amount} больше, чем за прошлые 12 месяцев{pct}'],
   lessThan: ['{amount} less than the last 12 months{pct}', 'На {amount} меньше, чем за прошлые 12 месяцев{pct}'],
-  dotKey: ['A dot is a charge; a large dot is a charge above {amount}. A bold month costs more than the average month.', 'Точка — списание; крупная точка — списание больше {amount}. Жирный месяц дороже среднего месяца.'],
   ofSpending: ['Of {month} spending', 'От расходов за {month}'],
-  shareKey: ['The planned average month of subscriptions against the recorded expense of {month}.', 'Плановый средний месяц подписок по сравнению с учтёнными расходами за {month}.'],
   in12: ['{charges} in 12 months', '{charges} за 12 месяцев'],
   saveIn12: ['Save {amount} in 12 months, {month} a month', 'Экономия {amount} за 12 месяцев, {month} в месяц'],
   whatIfAria: ['Current plan {a}; without the chosen subscriptions {b}; saving {c}', 'Текущий план {a}; без выбранных подписок {b}; экономия {c}'],
@@ -1179,12 +1170,12 @@ function reviewBody() {
   const save = unused.reduce((t, x) => t + rvYear(x), 0);
   return `<div class="rv-hero"><span class="hero-sm">${fmtc(total)}</span><p class="sub">${tr('Next 60 days')} · ${msg('span', { a: shortDate(TODAY_ISO), b: shortDate(addDays(TODAY_ISO, RV_DAYS - 1)) })} · ${count(charges.length, ...CHARGES)}</p></div>`
     + sec('Needs a decision', dec.length ? `<div class="grp">${dec.map((d) => r(d.x, esc(d.text), msg('decideBy', { date: shortDate(d.by) }))).join('')}</div>` : `<p class="sub">${tr('Nothing needs a decision in the next 60 days.')}</p>`)
-    + sec('Checked against records', `${check.some((c) => c.state !== 'matched') ? `<div class="grp">${check.filter((c) => c.state !== 'matched').map((c) => r(c.x, `${msg('plannedOn', { date: dDay(MONTH.year, MONTH.m, c.x.d) })} · ${esc(c.text)}`, fmtc(c.x.c100))).join('')}</div>` : ''}<p class="${check.some((c) => c.state !== 'matched') ? 'foot2' : 'sub'}">${tr('Possible matches are unlinked accepted expenses in the same space and currency, with the same counterparty or payee, within 3 days of the plan. No payment is confirmed. Review and link a record in the app to confirm it.')}</p>`, check.every((c) => c.state === 'matched') ? tr('Matching records found') : '')
+    + sec('Checked against records', `${check.some((c) => c.state !== 'matched') ? `<div class="grp">${check.filter((c) => c.state !== 'matched').map((c) => r(c.x, `${msg('plannedOn', { date: dDay(MONTH.year, MONTH.m, c.x.d) })} · ${esc(c.text)}`, fmtc(c.x.c100))).join('')}</div>` : ''}`, check.every((c) => c.state === 'matched') ? tr('Matching records found') : '')
     + (ask.length ? sec('Still using these?', asks) : '')
-    + (unused.length ? sec('Could save', `<div class="grp">${unused.map((x) => r(x, msg('notUsed', { date: shortDate(rvUse(x).at) }), msg('aYear', { amount: fmtc(rvYear(x)) }))).join('')}</div><p class="foot2">${msg('couldSave', { amount: fmtc(save) })}</p>`, msg('aYear', { amount: fmtc(save) })) : '')
-    + (over.length ? sec('Overlaps', over.map(([k, xs]) => `<div class="sh2">${msg('ofType', { count: count(xs.length, ...SUBSC), lower: RV_TYPES[k].toLowerCase(), type: typeName(k) })}</div><div class="grp">${xs.map((x) => r(x, tr(x.yearly ? 'Yearly' : 'Monthly'), msg('aMonth', { amount: fmtc(x.yearly ? halfEven(x.c100, 12) : x.c100) }))).join('')}</div>`).join('') + `<p class="foot2">${tr('Subscriptions of one type can do the same job. Check that you need each one.')}</p>`) : '')
+    + (unused.length ? sec('Could save', `<div class="grp">${unused.map((x) => r(x, msg('notUsed', { date: shortDate(rvUse(x).at) }), msg('aYear', { amount: fmtc(rvYear(x)) }))).join('')}</div>`, msg('aYear', { amount: fmtc(save) })) : '')
+    + (over.length ? sec('Overlaps', over.map(([k, xs]) => `<div class="sh2">${msg('ofType', { count: count(xs.length, ...SUBSC), lower: RV_TYPES[k].toLowerCase(), type: typeName(k) })}</div><div class="grp">${xs.map((x) => r(x, tr(x.yearly ? 'Yearly' : 'Monthly'), msg('aMonth', { amount: fmtc(x.yearly ? halfEven(x.c100, 12) : x.c100) }))).join('')}</div>`).join('')) : '')
     + sec('Charges in the next 60 days', `<div class="grp">${charges.map((c) => r(c.x, longDate(c.iso), fmtc(c.c100))).join('')}</div>`, fmtc(total))
-    + sec('Paid from', `<div class="grp">${accts.map(([a, v]) => `<div class="cell"><span class="k">${esc(a)}<small>${count(v.n, ...SUBSC)}</small></span><span class="v">${msg('aMonth', { amount: fmtc(v.c) })}</span></div>`).join('')}</div><p class="foot2">${tr('If a card or an account changes, these subscriptions need the new details.')}</p>`);
+    + sec('Paid from', `<div class="grp">${accts.map(([a, v]) => `<div class="cell"><span class="k">${esc(a)}<small>${count(v.n, ...SUBSC)}</small></span><span class="v">${msg('aMonth', { amount: fmtc(v.c) })}</span></div>`).join('')}</div>`);
 }
 
 /* Recorded monthly subscription-category spending in this companion fixture, not derived from current terms.
@@ -1213,7 +1204,7 @@ function rvComparison(months) {
     return `<p class="sv-diff">${esc(summary)}</p><div class="sv-two" role="group" aria-label="${esc(label)}">${fig(tr('Planned'), fmtc(planned), range(months))}${fig(tr('Recorded subtotal'), fmtc(known), range(past))}</div><p class="foot2 sv-key">${tr('Missing history is not zero. The two totals compare only when all 12 months are recorded.')}</p>`;
   }
   return `<p class="sv-diff">${esc(summary)}</p><svg class="sv-cmp" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}"><line class="sv-base" x1="${x0}" x2="${x1}" y1="${y1}" y2="${y1}"/><path class="sv-past" d="${line(P)}"/><path class="sv-next" d="${line(N)}"/><circle class="sv-end" cx="${X(11).toFixed(1)}" cy="${Y(planned).toFixed(1)}" r="3.5"/></svg>`
-    + `<p class="sv-legend"><span><i class="next" aria-hidden="true"></i>${esc(nextText)}</span><span><i class="past" aria-hidden="true"></i>${esc(pastText)}</span></p><p class="foot2 sv-key">${tr('Solid: recorded. Dashed: planned.')}</p>`;
+    + `<p class="sv-legend"><span><i class="next" aria-hidden="true"></i>${esc(nextText)}</span><span><i class="past" aria-hidden="true"></i>${esc(pastText)}</span></p>`;
 }
 
 function costsBody() {
@@ -1262,15 +1253,15 @@ function costsBody() {
   const rows = `<div class="grp">${subs.map((x) => `<div class="cell rv-row">${rvMark(x)}<span class="k">${esc(x.n)}<small>${RV.per === 'month' ? tr('Average a month') : msg('in12', { charges: count(x.k, ...CHARGES) })}</small></span><span class="v">${fmtc(RV.per === 'month' ? halfEven(x.c100, 12) : x.c100)}</span></div>`).join('')}</div>`;
   /* 7. what if */
   const off = subs.filter((x) => RV.off.includes(x.n)), save = off.reduce((t, x) => t + x.c100, 0), rest = year - save;
-  const what = card(`<p class="sv-diff" aria-live="polite">${off.length ? msg('saveIn12', { amount: fmtc(save), month: est(fmtc(halfEven(save, 12))) }) : tr('Choose subscriptions to leave out and see the plan without them.')}</p>${S.hidden ? '' : `<div class="sv-bars" role="img" aria-label="${esc(msg('whatIfAria', { a: fmtc(year), b: fmtc(rest), c: fmtc(save) }))}"><div class="sv-bar"><span class="k">${tr('Current plan')}</span><span class="trk"><i style="width:100%"></i></span><span class="v">${fmtc(year)}</span></div><div class="sv-bar what"><span class="k">${tr('What if')}</span><span class="trk"><i style="width:${((rest * 100) / year).toFixed(1)}%"></i></span><span class="v">${fmtc(rest)}</span></div></div>`}`)
+  const what = card(`<p class="sv-diff" aria-live="polite">${off.length ? msg('saveIn12', { amount: fmtc(save), month: est(fmtc(halfEven(save, 12))) }) : ''}</p>${S.hidden ? '' : `<div class="sv-bars" role="img" aria-label="${esc(msg('whatIfAria', { a: fmtc(year), b: fmtc(rest), c: fmtc(save) }))}"><div class="sv-bar"><span class="k">${tr('Current plan')}</span><span class="trk"><i style="width:100%"></i></span><span class="v">${fmtc(year)}</span></div><div class="sv-bar what"><span class="k">${tr('What if')}</span><span class="trk"><i style="width:${((rest * 100) / year).toFixed(1)}%"></i></span><span class="v">${fmtc(rest)}</span></div></div>`}`)
     + `<div class="grp" role="group" aria-label="${tr('Leave out of the plan')}">${subs.map((x) => `<div class="cell"><span class="k" id="wf-${esc(x.n.replace(/\W+/g, ''))}">${esc(x.n)}<small>${fmtc(x.c100)}</small></span><button type="button" class="tog${RV.off.includes(x.n) ? ' on' : ''}" role="switch" aria-checked="${RV.off.includes(x.n)}" aria-labelledby="wf-${esc(x.n.replace(/\W+/g, ''))}" data-rv-off="${esc(x.n)}"><span></span></button></div>`).join('')}</div><p class="foot2">${tr('A what-if only. Nothing is paused or cancelled, and the plan stays the same.')}</p>`;
   return `<div class="rv-hero"><span class="hero-sm">${fmtc(year)}</span><p class="sub">${tr('Next 12 months')} · ${span(months[0], months[11])} · ${tr('planned')}</p></div>`
     + planSec + septSec
-    + sec('Renewal calendar', card(`<div class="sv-cal" role="list" aria-label="${tr('Renewal calendar')}">${tiles}</div><p class="foot2 sv-key">${msg('dotKey', { amount: whole(fmt(20)) })}</p>`))
-    + sec('Charge stream', card(`<div class="sv-stream" role="list" aria-label="${tr('Charges of each subscription over the next 12 months')}">${stream}</div><div class="sv-axis" aria-hidden="true"><span></span><div>${axis}</div></div><p class="foot2 sv-key">${tr('A bar runs from the first to the last planned charge; a dot is a charge; an arrow is a price change, with the new price.')}</p>`))
+    + sec('Renewal calendar', card(`<div class="sv-cal" role="list" aria-label="${tr('Renewal calendar')}">${tiles}</div>`))
+    + sec('Charge stream', card(`<div class="sv-stream" role="list" aria-label="${tr('Charges of each subscription over the next 12 months')}">${stream}</div><div class="sv-axis" aria-hidden="true"><span></span><div>${axis}</div></div>`))
     + sec('By type', card(S.hidden ? `<p class="sub">${tr('Amounts are hidden')}</p>` : `<svg class="sv-stack" viewBox="0 0 100 ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(`${tr('Planned cost by month and type.')} ${types.map(([k, v]) => `${typeName(k)} ${fmtc(v)}`).join(', ')}`)}">${cols}</svg><div class="sv-ml" aria-hidden="true">${months.map((mo) => `<span>${monthInitial(mo.m)}</span>`).join('')}</div>`) + legend)
     + sec('Compared with the last 12 months', card(cmp))
-    + sec('Share of the month', `<div class="grp"><div class="cell"><span class="k">${msg('ofSpending', { month: monthName(MONTH.m) })}<small>${msg('ofDays', { n: fmtc(avg), total: fmtc(spent) })}</small></span><span class="v">${pctText(share)}</span></div></div><p class="foot2">${msg('shareKey', { month: monthName(MONTH.m) })}</p>`)
+    + sec('Share of the month', `<div class="grp"><div class="cell"><span class="k">${msg('ofSpending', { month: monthName(MONTH.m) })}<small>${msg('ofDays', { n: fmtc(avg), total: fmtc(spent) })}</small></span><span class="v">${pctText(share)}</span></div></div>`)
     + sec('By subscription', per + rows)
     + sec('What if', what);
 }

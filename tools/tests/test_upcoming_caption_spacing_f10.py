@@ -25,7 +25,7 @@ return {errors:window.__errors, captions:[...document.querySelectorAll('.rv-shee
         for variant, data in zip(variants, results):
             with self.subTest(variant=variant):
                 self.assertEqual(data['errors'], [])
-                self.assertEqual(len(data['captions']), 3)
+                self.assertEqual(len(data['captions']), 1, 'only the comparison keeps a content caption; the marks carry direct labels')
                 for caption in data['captions']:
                     self.assertGreaterEqual(caption['gap'], 8, caption)
                     self.assertGreaterEqual(caption['insetBottom'], 12, caption)

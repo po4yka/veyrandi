@@ -1352,8 +1352,7 @@ function galPlannedLine() {
   return `<svg class="pace" style="height:120px" viewBox="0 0 ${W} ${H}" role="img" aria-label="Budget spending through 24 Sep ${esc(galFmt(F.budget.spent))}, then Planned ${esc(galFmt(planned))} for ${esc(next.map((u) => u.n).join(', '))} on 26 Sep">${baseline}${todayRule}<path d="${recorded}" fill="none" stroke="var(--lead-ink)" stroke-width="2" stroke-opacity=".85" stroke-linejoin="round" stroke-linecap="round"/><path d="${dashed}" fill="none" stroke="var(--lead-ink)" stroke-width="2" stroke-opacity=".85" stroke-dasharray="5 4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(t)}" cy="${Y(F.budget.spent).toFixed(1)}" r="5" fill="var(--lead-ink)" stroke="var(--lead)" stroke-width="2"/>${label}${axis}</svg>`;
 }
 function galPlanned() {
-  const key = '<div class="chead"><span class="legend"><svg viewBox="0 0 16 8" focusable="false" aria-hidden="true"><rect width="16" height="8" class="ln"/></svg>Solid: recorded</span><span class="legend"><svg viewBox="0 0 16 8" focusable="false" aria-hidden="true"><defs>' + GAL_HATCH.replace('gal-hatch', 'gal-hatch-key') + '</defs><rect width="16" height="8" fill="url(#gal-hatch-key)"/></svg>Striped or dashed: planned or estimate</span></div>';
-  return `${key}${galPlannedColumns()}${galPlannedLine()}`;
+  return `${galPlannedColumns()}${galPlannedLine()}`;
 }
 function galPlannedText() {
   if (GAL.hidden) return 'Amounts are hidden. The tracks stay and the marks and the words Planned and Estimate hide.';

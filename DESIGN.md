@@ -1,7 +1,7 @@
 # Veyrandi design
 
 Status: design baseline from the owner's interview on 2026-10-03, with dated owner
-decisions through 2026-10-14.
+decisions through 2026-11-03.
 First release: iPhone and iPad. Visual direction: current native Apple design,
 with iOS 27 and iPadOS 27 as the design reference.
 
@@ -22,6 +22,7 @@ follows the copy rules of section 2.
 
 | Area | Owner decision |
 | --- | --- |
+| Simplicity | Simple purpose, architecture, design, and implementation; each word on a screen carries content; each decision serves the user, the developer, and the next agent (2026-11-03) |
 | Identity | Veyrandi, consistently throughout the project |
 | Devices | iPhone and iPad in the first release |
 | Languages and markets | EN/RU; EU, US, Russia and Georgia |
@@ -56,7 +57,7 @@ follows the copy rules of section 2.
 
 Each section marks its owner decisions as **Owner decision (date)** and keeps them in
 force. The [decision log](docs/design/decision-log.md) lists by date what each round of
-decisions covered, from 2026-10-03 to 2026-10-14.
+decisions covered, from 2026-10-03 to 2026-11-03.
 
 The [product decisions](docs/product-decisions.md) record full-scope defaults and
 conditional service gates. Account balances can be negative and multi-currency;
@@ -86,6 +87,32 @@ The [design documentation index](docs/design/index.html) collects the rules of t
 document with specimens. It also collects every mockup under one shared review
 state, the open proposals, and the evidence. Its map is
 [docs/design/README.md](docs/design/README.md).
+
+### Simplicity standard
+
+**Owner decision (2026-11-03):** Veyrandi aims for the finish of Linear's website
+and Apple Notes: a simple purpose, a simple architecture, a simple design, and a
+simple implementation. Three readers open every screen: the user (UX), the
+developer who maintains it (DX), and the agent that edits it next (AX). Each
+decision makes the experience better for all three at once and breaks no current
+behavior. A decision that helps one reader at the cost of another is incomplete.
+
+Each word on a screen carries content: a value, a name, a state, a choice, or an
+action. Apply this test to each new screen and to each screen that a change touches:
+
+- Layout captions: a label that only explains the layout is a defect. When a screen
+  needs a caption to make sense, the layout is broken. Change the order, the
+  grouping, the title, or the control, and remove the caption.
+- Taglines and helper text: remove them. A field shows its purpose with its label,
+  its placeholder, and its keyboard; a block shows it with its title and its result.
+- Secondary labels: keep a secondary line that carries a value, such as a converted
+  amount, a date, or an account. Remove a secondary label that repeats or describes
+  the primary one.
+- Content captions stay. The scope phrase, the as-of date, a status word such as
+  Estimate, and the reason that a value is absent or hidden tell what the data is,
+  not how to read the screen.
+- Rule and calculation notes move to the detail ([Block content](#block-content),
+  section 4).
 
 ## 2. Native foundation and identity
 
@@ -728,9 +755,12 @@ records and indicate missing or stale valuation/rate inputs.
   one total are the same numbers (percent rules, section 4). A part with a
   negative value hides the share strip, and a caption gives the reason.
 - Planned and estimated parts of bars and areas use one striped pattern at 135
-  degrees in the series color. A line becomes dashed after a today divider. Where
-  recorded and planned values show together, the legend reads "Solid: recorded.
-  Striped or dashed: planned or estimate." A planned value keeps the word Planned in
+  degrees in the series color. A line becomes dashed after a today divider.
+  **Owner decision (2026-11-03):** where recorded and planned values show together,
+  a direct label names the planned part, for example "Planned +€24.99" at the end
+  of the dashed line, or each series has a label with its value, for example "Next
+  12 months, planned: €787.44". The chart has no key sentence (Simplicity standard,
+  section 1). A planned value keeps the word Planned in
   its text. An estimated value carries "≈" (Number display, section 2).
 - A period comparison shows cumulative expense lines on one day-of-month axis.
   The complete earlier period is a thin, solid, neutral line. The current period is
@@ -1679,8 +1709,9 @@ Menu actions have a reachable visible route; custom actions have meaningful labe
 ## 12. Setup, spaces, and privacy
 
 First launch selects the primary currency, creates the first account, and records
-its opening balance before showing the dashboard. Validate input and explain
-which date the balance belongs to. **Design default:** start in a personal space.
+its opening balance before showing the dashboard. Validate input. The balance field
+label names the date that the balance belongs to, for example "Balance on 24 Sep
+2026, EUR"; no help line explains it. **Design default:** start in a personal space.
 Shared-space creation and joining are accessible after setup. Each setup step has
 a docked primary button with the reason when it is off. The create action turns off
 at the first tap, so a second tap cannot create a second account. Completion shows

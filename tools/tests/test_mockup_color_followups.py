@@ -77,7 +77,7 @@ console.log(JSON.stringify({marks, up, down, row, key: q('.sv-stream')?.parentEl
         self.assertIn('€15.99', mark['text'], 'the new price is text')
         self.assertFalse(mark['tint'])
         self.assertIn('price changes to €15.99 on 22 Nov', data['row'])
-        self.assertIn('an arrow is a price change, with the new price', data['key'])
+        self.assertNotIn('an arrow is a price change', data['key'], 'the arrow and the price label the mark directly')
 
     def test_the_price_change_renders_in_the_ink_in_slate_and_graphite(self):
         measure = """S.screen = 'planning'; UI.page = null; render(); document.querySelector('[data-action="sub-costs"]').click();
@@ -115,7 +115,7 @@ console.log(JSON.stringify({marks, up: app.run("SF['arrow.up'][5]"), row, key: [
         self.assertIn('€13.99', mark['text'], 'the new price is text')
         self.assertFalse(mark['tint'])
         self.assertIn('price changes to €13.99 on 22 Nov', data['row'])
-        self.assertIn('an arrow is a price change, with the new price', data['key'])
+        self.assertNotIn('an arrow is a price change', data['key'], 'the arrow and the price label the mark directly')
 
     def test_the_price_change_renders_in_the_ink_in_slate_and_graphite(self):
         setup = "S.view = 'planned'; render(); document.querySelector('[data-rv-open=\"costs\"]').click();"

@@ -83,7 +83,7 @@ const after = sec('What if'), store = sub('Internet').pause, switches = qa('[ari
 click('sv-what:internet'); const one = sec('What if');
 console.log(JSON.stringify({before, after, store, switches, one}));
 """)
-        self.assertIn('Turn on a subscription to see the plan without it.', data['before'])
+        self.assertNotIn('Turn on a subscription', data['before'])
         self.assertIn('Save €418.68 in 12 months, about €34.89 a month', data['after'])  # 298.80 + 119.88
         self.assertIn('What if€368.76', data['after'])
         self.assertIsNone(data['store'])

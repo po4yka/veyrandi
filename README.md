@@ -87,6 +87,10 @@ Simulator work. For a physical device, set your own team in an ignored
 
 ## Development workflow
 
+Each change meets the [simplicity standard](DESIGN.md#simplicity-standard): a
+simple purpose, architecture, design, and implementation that serves the user, the
+developer, and the next agent at once.
+
 Use [OpenSpec](docs/development-workflow.md) for changed product or workflow
 contracts. Implement the smallest complete slice, select coverage and validation
 through [docs/testing.md](docs/testing.md), and reuse results while their inputs

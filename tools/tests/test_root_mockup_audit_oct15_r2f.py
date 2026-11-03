@@ -198,7 +198,7 @@ class AuditOct15FlowsTests(unittest.TestCase):
             assert.ok(/Review on (Mon|Tue|Wed|Thu|Fri|Sat|Sun) \\d+ Oct/.test(flat('#scroll')), 'review date in the app format: ' + flat('#scroll'));
         """)
 
-    # R2F-27: Buy now and Decide now keep the medium detent; the long purchase form stays large. Buy now explains itself.
+    # R2F-27: Buy now and Decide now keep the medium detent; the long purchase form stays large. The Buy now list header names the choice.
     def test_short_purchase_sheets_are_not_large_and_buy_now_explains_itself(self):
         self.assert_script("""
             const large = (mode) => run("PD.draft = { mode: '" + mode + "' }; recLarge({ key: 'pd:form' })");
@@ -206,7 +206,7 @@ class AuditOct15FlowsTests(unittest.TestCase):
             assert.equal(large('buy'), false, 'Buy now is short');
             assert.equal(large('decide'), false, 'Decide now is short');
             run("PD.draft = null; UI.page='pd-plan:ps-1'; render()"); run("ACTION_HANDLERS['pd-buy-plan']('ps-1')");
-            assert.ok(/Choose the record that paid for this purchase, or add a new one\\./.test(dialog()), dialog());
+            assert.ok(/Paid with/.test(dialog()) && !/Choose the record that paid/.test(dialog()), 'the list header names the choice: ' + dialog());
         """)
 
     # R2F-13 (opening balance): the preview names the account and the direction
