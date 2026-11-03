@@ -358,9 +358,16 @@ svg.cash-svg{display:block;width:100%;height:auto;overflow:visible}
 
 /* ===== Motion board (DESIGN.md §10): replayable specimens at product size. The tokens are those of mockups/root-screens.html (the --mo-* properties on :root). A frame is a 240 by 160 pt crop on the page surface; the card around it is hub chrome on the lead surface. ===== */
 :root{
-  --mo-dur-fast:.12s; --mo-dur-short:.2s; --mo-dur-medium:.35s; --mo-dur-long:.45s; --mo-dur-reduced:.1s; --mo-stagger:.018s;
+  /* motion-tokens:begin css only="dur-fast dur-short dur-medium dur-long dur-reduced stagger ease ease-select" */
+  --mo-dur-fast:.12s;
+  --mo-dur-short:.2s;
+  --mo-dur-medium:.35s;
+  --mo-dur-long:.45s;
+  --mo-dur-reduced:.1s;
+  --mo-stagger:.018s;
   --mo-ease:cubic-bezier(.22,.61,.36,1);
   --mo-ease-select:cubic-bezier(.3,1.2,.5,1);
+  /* motion-tokens:end css */
 }
 .spec[data-spec=motion]{padding:var(--inset)}
 .mo-bar{display:grid;gap:6px;padding:6px 10px 12px;font:400 13px/1.35 var(--font-content);color:var(--cap)}

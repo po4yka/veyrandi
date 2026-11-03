@@ -96,8 +96,10 @@ inspection can tune.
 ### Motion tokens
 
 **Design defaults:** every custom transition reads these tokens and no other
-duration or curve. The root mockup holds the same values as `--mo-*` properties. A
-native build names them once and tunes them on the device.
+duration or curve. The token source is `docs/design/motion-tokens.json`;
+`tools/motion_tokens.py` writes the `--mo-*` properties into each page, and
+`docs/design/tokens.dtcg.json` exports them in the DTCG format. A native build names
+them once and tunes them on the device.
 
 | Token | Value | Use |
 | --- | --- | --- |

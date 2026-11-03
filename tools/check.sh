@@ -17,6 +17,9 @@ python3 tools/verify-skills.py
 python3 tools/screen_text_lint.py --check
 # Color tokens: every generated copy equals docs/design/color-tokens.json, and the values and rendered tokens meet the floors.
 python3 tools/color_tokens.py --check --gate
+# Motion tokens and the DTCG export: every generated copy equals its source.
+python3 tools/motion_tokens.py --check
+python3 tools/design_tokens_export.py --check
 for page in docs/design/index.html docs/design/mockups/{root-screens,upcoming-calendar,widgets,card-use-cases,difference-card}.html; do
   if ! matrix_output="$(python3 .agents/skills/ios-html-mockup/scripts/token-matrix.py "$page" --gate --fail-only)"; then
     printf '%s\n' "$matrix_output" >&2

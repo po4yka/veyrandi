@@ -16,8 +16,14 @@
   --font-display:"Geist",var(--font-content);
   --review:#C2185B;
   /* motion tokens (DESIGN.md §10): the same values as the root mockup */
-  --mo-dur-fast:.12s; --mo-dur-short:.2s; --mo-dur-medium:.35s; --mo-dur-long:.45s; --mo-dur-reduced:.1s;
+  /* motion-tokens:begin css only="dur-fast dur-short dur-medium dur-long dur-reduced ease" */
+  --mo-dur-fast:.12s;
+  --mo-dur-short:.2s;
+  --mo-dur-medium:.35s;
+  --mo-dur-long:.45s;
+  --mo-dur-reduced:.1s;
   --mo-ease:cubic-bezier(.22,.61,.36,1);
+  /* motion-tokens:end css */
 }
 /* --- component tokens: the lead sheet surface (system values, not palette values) --- */
 .app{

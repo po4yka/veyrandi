@@ -16,11 +16,19 @@
   --font-display:"Geist",var(--font-content);
   --review:#C2185B;
   /* Motion tokens (signature move 7, DESIGN.md section 10). Every custom transition reads these and nothing else. Durations: fast is a readout or a content crossfade, short is a fade or a menu, medium is a travel or a frame, long is a sheet. Reduced is the one crossfade left when Motion is Reduced. --mo-ease settles with no overshoot. --mo-ease-select is for selection indicators only: a peak overshoot of about 1 % of the travel, the small bounce of DESIGN.md section 10 (SwiftUI bounce 0.1 is 0.15 %, bounce 0.3 is 4.6 %). Tune on the device. */
-  --mo-dur-fast:.12s; --mo-dur-short:.2s; --mo-dur-medium:.35s; --mo-dur-long:.45s; --mo-dur-reduced:.1s; --mo-stagger:.018s;
-  --mo-scan-cycle:1.2s; --mo-ease-scan:linear;
+  /* motion-tokens:begin css only="dur-fast dur-short dur-medium dur-long dur-reduced stagger scan-cycle ease ease-select ease-scan menu-from" */
+  --mo-dur-fast:.12s;
+  --mo-dur-short:.2s;
+  --mo-dur-medium:.35s;
+  --mo-dur-long:.45s;
+  --mo-dur-reduced:.1s;
+  --mo-stagger:.018s;
+  --mo-scan-cycle:1.2s;
   --mo-ease:cubic-bezier(.22,.61,.36,1);
   --mo-ease-select:cubic-bezier(.3,1.2,.5,1);
+  --mo-ease-scan:linear;
   --mo-menu-from:.92;
+  /* motion-tokens:end css */
 }
 /* --- component tokens: glass emulation, edge lines, and the lead-sheet surfaces. They come before the generated region and share no property with it. The lead aliases read the generated tokens, and the Ink lead resolves them again on its dark sheet. --- */
 .app{
