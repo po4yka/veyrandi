@@ -57,6 +57,7 @@ values, shared data, or capture, use [privacy guidance](../ios-privacy/SKILL.md)
 Select the applicable checks through [build and test](../ios-build-test/SKILL.md).
 Use [SwiftUI expertise](../swiftui-expert-skill/SKILL.md) when an implementation
 cause needs investigation. These sources own the environment and API checks.
+Match each visible failure against the [failure signatures](references/failure-signatures.md).
 
 Check the selected cases and relevant environment combinations. Keep observed
 layout, executed actions, code-based hypotheses, and unverified behavior distinct.
@@ -68,7 +69,15 @@ If rendering is unavailable, report code findings and the exact missing check.
 For each finding, give the case ID, screen/container, environment, observed
 failure, evidence, likely cause, source location, and smallest proposed correction.
 Prioritize wrong or unreadable values, unreachable actions, private-data exposure,
-and lost work. State which cases held up and which checks did not run.
+and lost work. Tag each finding with one severity, which refines this order:
+
+- **Broken:** a wrong or unreadable value, an unreachable action, private-data
+  exposure, or lost work.
+- **Ugly:** readable, but visibly wrong.
+- **Fragile:** correct now, but one realistic value from a break (no limit, no fallback).
+
+Use the headings "Held up" for the cases that passed and "Decisions for the
+owner" for breaks with more than one correct answer. State which checks did not run.
 
 Complete the audit when each selected case has an outcome and each finding has
 evidence or an explicit inference label. Leave design choices visible. Apply

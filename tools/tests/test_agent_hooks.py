@@ -165,6 +165,13 @@ class SwiftEditTests(HookTestCase):
         self.assertIn("Simplicity standard", context)
         self.assertIn("layout-pointer", context)
 
+    def test_mockup_edit_that_adds_a_greeting_gets_the_copy_rule_not_a_layout_fix(self):
+        text = "<h1>${esc(tr('Good morning, Anna'))}</h1>\n"
+        context = self.context(self.checkout.edit("docs/design/mockups/sample.html", text))
+        self.assertIn("greeting", context)
+        self.assertIn("breaks a screen text rule", context)
+        self.assertNotIn("explains the layout (", context)
+
     def test_mockup_edit_with_content_text_has_no_feedback(self):
         text = "<p class=\"cap\">${esc(tr('Amounts are hidden'))}</p>\n"
         self.assertIsNone(self.output(self.checkout.edit("docs/design/mockups/sample.html", text)))

@@ -20,13 +20,16 @@ depends on behavior (open the menu, switch the period, hide amounts).
 Rubric, in this order:
 
 1. **Screen text.** Each word carries content: a value, a name, a state, a choice, or an action. No layout
-   caption, tagline, helper line, or secondary label that repeats the primary one.
+   caption, tagline, helper line, or secondary label that repeats the primary one. Each changed screen
+   passes the section 1 wayfinding bullet and the layout-caption bullet (control notes);
+   name the element that fails.
 2. **Structure.** One question per block; the scope shows once per screen; at most one summary sentence
    card per screen; rule and calculation notes live in the detail.
 3. **Hierarchy.** One hero figure per surface; Geist only for hero figures and summary sentences; the
    currency and period stay visible.
 4. **Color.** Neutral first. The palette tint marks interactive controls, the current period of a trend,
-   and context covers only. Each color cue has a non-color cue.
+   and context covers only. Each color cue has a non-color cue. Use a `tint-spread` advisory of the render
+   audit as measured input, and cite the DESIGN.md section 9 rule that owns the tint.
 5. **States.** Empty, loading, error, partial, and hidden states name the state and offer the next action;
    no zero or invented figure stands in for a missing value.
 6. **Fit.** At xxL and in Russian nothing clips, overlaps, or truncates a value; touch targets keep 44 pt.

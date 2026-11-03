@@ -1,6 +1,6 @@
 ---
 name: ios-motion-review
-description: Review implemented SwiftUI motion in Veyrandi for state correctness, interruption, accessibility, and observed quality. Use for animation audits or motion regressions; report evidence and actionable findings without changing code.
+description: Review implemented SwiftUI motion in Veyrandi for state correctness, interruption, accessibility, and observed quality. Use for animation audits or motion regressions; report evidence and actionable findings without changing code. Not for planning new motion; use ios-motion-design.
 license: PolyForm-Noncommercial-1.0.0
 ---
 
@@ -11,7 +11,8 @@ implementation. Review the requested flow or diff. Preserve unrelated work and
 keep source changes outside a review-only request.
 
 Use [review method](references/review-method.md) for scenario selection and
-evidence classification. Use the shared
+evidence classification. When the request explicitly asks to remove or reduce
+motion, use its subtract section. Use the shared
 [vocabulary](../ios-motion-design/references/vocabulary.md) when a motion term
 needs a precise meaning.
 

@@ -1,4 +1,5 @@
 """Check the mockup map and the render audit of the ios-html-mockup skill; this does not render a browser."""
+import ast
 import json
 import pathlib
 import subprocess
@@ -377,11 +378,35 @@ class RenderAuditTextTests(unittest.TestCase):
                                text(0, 40, 300, 20, "Streamlined budgets"),
                                text(0, 80, 300, 20, "Power of attorney"),
                                text(0, 200, 300, 20, "Supercharger, Oslo"),
-                               text(0, 240, 300, 20, "Elevating your plan"),
+                               text(0, 240, 300, 20, "Elevate your plan"),
+                               text(0, 280, 300, 20, "Elevated risk"),
                                text(0, 120, 300, 20, "You\u2019ve got this"),
                                text(0, 160, 300, 20, "Oops, that failed")))
         self.assertEqual([f["phrase"] for f in checks(report, "slop-phrase")],
-                         ["effortless", "streamlined", "elevating", "you\u2019ve got this", "oops"])
+                         ["effortless", "streamlined", "elevate your", "you\u2019ve got this", "oops"])
+
+    def test_russian_phrases_are_reported_as_whole_words(self):
+        report = run_audit(app(text(0, 0, 300, 20, "\u0411\u0435\u0441\u0448\u043e\u0432\u043d\u044b\u0439 \u0438\u043c\u043f\u043e\u0440\u0442"),
+                               text(0, 40, 300, 20, "\u0423\u043f\u0441\u0430\u043b\u0430"),
+                               text(0, 80, 300, 20, "Search anything\u2026"),
+                               text(0, 120, 300, 20, "\u0421 \u0431\u0435\u0441\u0448\u043e\u0432\u043d\u043e\u0439 \u0441\u0438\u043d\u0445\u0440\u043e\u043d\u0438\u0437\u0430\u0446\u0438\u0435\u0439"),
+                               text(0, 160, 300, 20, "\u0411\u0435\u0441\u0448\u043e\u0432\u043a\u0430")))
+        self.assertEqual([f["phrase"] for f in checks(report, "slop-phrase")],
+                         ["\u0431\u0435\u0441\u0448\u043e\u0432\u043d\u044b\u0439", "search anything", "\u0431\u0435\u0441\u0448\u043e\u0432\u043d\u043e\u0439"])
+
+    def test_the_phrase_list_is_the_list_of_the_screen_text_lint(self):
+        source = (SCRIPTS / "render-audit.js").read_text()
+        start = source.index("const SLOP = [") + len("const SLOP = ")
+        audit_list = ast.literal_eval(source[start:source.index("];", start) + 1])
+        lint_list = json.loads((ROOT / "tools/screen-text-rules.json").read_text())["slop"]
+        self.assertEqual(audit_list, lint_list)
+
+    def test_the_default_spacing_steps_are_the_steps_of_the_visual_tell_gate(self):
+        source = (SCRIPTS / "render-audit.js").read_text()
+        start = source.index("options.steps || [") + len("options.steps || ")
+        audit_steps = ast.literal_eval(source[start:source.index("]", start) + 1])
+        gate_steps = json.loads((ROOT / "tools/visual-tell-allow.json").read_text())["config"]["spacing_steps"]
+        self.assertEqual(audit_steps, gate_steps)
 
     def test_russian_exclamation_mark_is_reported(self):
         report = run_audit(app(text(0, 0, 300, 20, "\u0413\u043e\u0442\u043e\u0432\u043e!")))
@@ -487,6 +512,119 @@ class RenderAuditTextTests(unittest.TestCase):
         report = run_audit(app(text(0, 0, 300, 20, "Seamless!", style={"visibility": "hidden"})))
         self.assertEqual(report["findings"], [])
 
+
+
+def box(left, top, width, height, cls="", **extra):
+    style = extra.pop("style", {})
+    return {"attrs": {"class": cls} if cls else {}, "rect": [left, top, width, height], "style": style, **extra}
+
+
+def card(left, top, width, height, cls="card", radius=22, **extra):
+    style = {"backgroundColor": "rgb(255, 255, 255)", "borderTopLeftRadius": f"{radius}px", **extra.pop("style", {})}
+    return box(left, top, width, height, cls, style=style, **extra)
+
+
+def advisory(report, name):
+    return [f for f in report["advisory"] if f["check"] == name]
+
+
+class RenderAuditAdvisoryTests(unittest.TestCase):
+    def test_an_off_scale_gap_is_reported_once_and_steps_nudges_and_reasons_are_not(self):
+        stack = box(0, 0, 402, 400, "stack", children=[box(0, 0, 402, 40), box(0, 50, 402, 40), box(0, 100, 402, 40),
+                                                        box(0, 152, 402, 40), box(0, 193, 402, 40)])
+        self.assertEqual([f["gap"] for f in advisory(run_audit(app(stack)), "off-scale-gap")], [10])
+        clean = box(0, 0, 402, 400, "stack", children=[box(0, 0, 402, 40), box(0, 48, 402, 40), box(0, 90, 402, 40),
+                                                        box(0, 130, 402, 40, attrs={"data-gap-reason": "native row"}), box(0, 230, 402, 40)])
+        self.assertEqual(advisory(run_audit(app(clean)), "off-scale-gap"), [])
+        row = box(0, 0, 402, 44, "row", children=[box(0, 0, 100, 44, children=[box(0, 0, 32, 32)]),
+                                                   box(106, 0, 100, 44, children=[box(106, 0, 60, 20)])])
+        self.assertEqual([f["gap"] for f in advisory(run_audit(app(row)), "off-scale-gap")], [6])
+        words = box(0, 100, 402, 44, "hero", children=[box(0, 100, 20, 44), box(23, 100, 100, 44)])
+        control = button(0, 200, 120, 44, "Add", attrs={"class": "add"}, children=[box(0, 200, 20, 20), box(0, 225, 60, 19)])
+        self.assertEqual(advisory(run_audit(app(words, control)), "off-scale-gap"), [])
+        unnamed = {"rect": [0, 0, 402, 100], "children": [box(0, 0, 402, 40), box(0, 50, 402, 40)]}
+        self.assertEqual(advisory(run_audit(app(unnamed)), "off-scale-gap"), [])
+
+    def test_inline_boxes_and_svg_marks_are_not_measured(self):
+        words = box(0, 0, 300, 20, "line", children=[box(0, 0, 40, 20, style={"display": "inline"}), box(45, 0, 40, 20, style={"display": "inline"})])
+        chart = box(0, 44, 300, 100, "plot", tag="svg", children=[box(0, 44, 300, 100, "bars", tag="g", children=[box(0, 44, 9, 100), box(16, 44, 9, 100)])])
+        self.assertEqual(advisory(run_audit(app(words, chart)), "off-scale-gap"), [])
+
+    def test_a_heading_closer_to_the_group_above_is_reported(self):
+        tight = box(0, 0, 402, 300, "page", children=[box(0, 0, 402, 40), box(0, 48, 402, 24, tag="h2"), box(0, 96, 402, 40)])
+        self.assertEqual([(f["above"], f["below"]) for f in advisory(run_audit(app(tight)), "group-gap-inversion")], [(8, 24)])
+        grouped = box(0, 0, 402, 300, "page", children=[box(0, 0, 402, 40), box(0, 72, 402, 24, tag="h2"), box(0, 104, 402, 40)])
+        self.assertEqual(advisory(run_audit(app(grouped)), "group-gap-inversion"), [])
+
+    def test_a_nested_corner_that_is_not_outer_minus_inset_is_reported(self):
+        inner = card(8, 8, 386, 100, "inner", radius=22)
+        outer = card(0, 0, 402, 300, "outer", radius=26, children=[inner])
+        self.assertEqual([(f["inset"], f["radius"], f["expected"]) for f in advisory(run_audit(app(outer)), "non-concentric")], [(8, 22, 18)])
+        good = card(0, 0, 402, 300, "outer", radius=26, children=[card(8, 8, 386, 100, "inner", radius=18)])
+        floor = card(0, 400, 402, 100, "outer", radius=10, children=[card(8, 408, 386, 50, "inner", radius=4)])
+        capsule = card(0, 600, 200, 44, "pill", radius=22, children=[card(4, 604, 100, 36, "pill-in", radius=18)])
+        control = card(0, 700, 402, 100, "outer", radius=26, children=[button(8, 708, 100, 44, style={"borderTopLeftRadius": "22px"})])
+        self.assertEqual(advisory(run_audit(app(good, floor, capsule, control)), "non-concentric"), [])
+
+    def test_a_card_inside_a_card_is_reported_and_a_chip_inside_a_card_is_not(self):
+        nested = card(0, 0, 402, 300, "outer", children=[card(16, 16, 370, 120, "inner", radius=14)])
+        self.assertEqual([f["parent"] for f in advisory(run_audit(app(nested)), "card-in-card")], ['div.outer'])
+        chip = card(0, 0, 402, 300, "outer", children=[card(16, 16, 80, 28, "chip", radius=14)])
+        flat = box(0, 400, 402, 300, "section", children=[card(16, 416, 370, 120, "inner", radius=14)])
+        self.assertEqual(advisory(run_audit(app(chip, flat)), "card-in-card"), [])
+
+    def test_a_second_hero_figure_in_the_frame_is_reported(self):
+        hero = {"fontFamily": '"Geist", -apple-system', "fontSize": "48px"}
+        one = run_audit(app(text(0, 0, 300, 50, "\u20ac3,410.00", style=hero), text(0, 60, 300, 30, "\u20ac1,378.22", style={"fontSize": "34px"})))
+        self.assertEqual(advisory(one, "multiple-hero"), [])
+        two = run_audit(app(text(0, 0, 300, 50, "\u20ac3,410.00", style=hero), text(0, 60, 300, 40, "\u20ac1,378.22", style=dict(hero, fontSize="34px"))))
+        self.assertEqual([f["count"] for f in advisory(two, "multiple-hero")], [2])
+        below = run_audit(app(text(0, 0, 300, 50, "\u20ac3,410.00", style=hero), text(0, 2000, 300, 40, "\u20ac1,378.22", style=hero)))
+        self.assertEqual(advisory(below, "multiple-hero"), [])
+
+    def rows(self, chips):
+        return box(0, 0, 402, 400, "list", children=[
+            box(0, i * 52, 402, 44, "row", children=[card(16, i * 52 + 6, 32, 32, "ic", radius=8, text=glyph,
+                                                          style={"backgroundColor": color})])
+            for i, (glyph, color) in enumerate(chips)])
+
+    def test_the_same_chip_on_every_row_is_reported_and_category_chips_are_not(self):
+        same = self.rows([("$", "rgb(61, 94, 122)")] * 4)
+        self.assertEqual([f["rows"] for f in advisory(run_audit(app(same)), "repeated-row-chip")], [4])
+        varied = self.rows([("$", "rgb(61, 94, 122)"), ("$", "rgb(200, 80, 60)"), ("$", "rgb(61, 94, 122)"), ("$", "rgb(61, 94, 122)")])
+        three = self.rows([("$", "rgb(61, 94, 122)")] * 3)
+        self.assertEqual(advisory(run_audit(app(varied, three)), "repeated-row-chip"), [])
+
+    def test_three_equal_cards_with_the_same_fields_are_a_card_wall_and_decided_tiles_are_not(self):
+        def wall(cls, widths=(120, 120, 120), fields=("k", "v")):
+            return box(0, 0, 402, 200, cls, children=[
+                card(i * 130, 0, w, 120, "stat", radius=16, children=[box(i * 130 + 8, 8, 60, 20, f) for f in fields])
+                for i, w in enumerate(widths)])
+        self.assertEqual([f["cards"] for f in advisory(run_audit(app(wall("grid"))), "card-wall")], [3])
+        clean = [wall("tiles"), wall("grid", widths=(120, 200, 60))]
+        mixed = wall("grid")
+        mixed["children"][2]["children"].append(box(268, 40, 60, 20, "chart"))
+        self.assertEqual(advisory(run_audit(app(*clean, mixed)), "card-wall"), [])
+
+    def test_tint_outside_controls_above_the_budget_is_reported(self):
+        tint = "rgb(61, 94, 122)"
+        marks = [text(0, i * 30, 200, 20, f"Label {i}", style={"color": tint}) for i in range(3)]
+        controls = [button(0, 200, 120, 44, "Save", style={"backgroundColor": tint}),
+                    button(0, 260, 120, 44, children=[text(4, 264, 80, 20, "Edit", style={"color": tint})])]
+        root = app(*marks, *controls)
+        root["style"] = {"--tint": "#3D5E7A"}
+        report = run_audit(root)
+        self.assertEqual([(f["count"], f["budget"]) for f in advisory(report, "tint-spread")], [(3, 2)])
+        self.assertEqual(advisory(run_audit(root, {"tintBudget": 3}), "tint-spread"), [])
+        self.assertEqual(advisory(run_audit(root, {"tintAllowed": "span"}), "tint-spread"), [])
+        root["children"] = [marks[0], *controls]
+        self.assertEqual(advisory(run_audit(root), "tint-spread"), [])
+
+    def test_advisory_tells_do_not_enter_the_findings(self):
+        stack = box(0, 0, 402, 400, "stack", children=[box(0, 0, 402, 40), box(0, 50, 402, 40)])
+        report = run_audit(app(stack))
+        self.assertEqual(report["findings"], [])
+        self.assertEqual(len(report["advisory"]), 1)
 
 if __name__ == "__main__":
     unittest.main()

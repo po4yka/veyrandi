@@ -18,11 +18,24 @@ Check the existing screen and use its native patterns first.
 | Primary destinations | `TabView` | Selected destination and state preserved between destinations |
 | Operation list | `List`; a custom scroll layout when the design needs it | Row action, selection, grouping, and the reason for custom layout |
 | Entry form | `Form`, `TextField`, `Picker`, `DatePicker`, `Toggle` | Input meaning, validation, keyboard needs, and draft state |
-| Modal entry or review | `.sheet`, with native presentation options | Initial presentation, dismissal, unsaved input, and confirmation boundary |
-| Context actions | `Menu`, `confirmationDialog`, or `alert` | Visible action route and any destructive confirmation |
+| Deeper content that the person returns from | `NavigationStack` push | Back target and the state kept on return ([spec 03](../../../../docs/design/spec/03-information-architecture.md)) |
+| A task: entry, import, or review | `.sheet` with its own `NavigationStack` | Detents, Cancel and confirm placement, unsaved input, and the confirmation boundary ([spec 06](../../../../docs/design/spec/06-entry-editing-and-review.md)) |
+| A short interruption: a picker, a filter, a period, or item options | `.sheet` with system detents; a popover on iPad ([spec 11](../../../../docs/design/spec/11-iphone-ipad-accessibility-and-localization.md)) | Initial detent and what dismissal keeps |
+| Settings and immersive capture | `.fullScreenCover` with Close; Settings has its own `NavigationStack` ([spec 03](../../../../docs/design/spec/03-information-architecture.md)) | Levels, Back, Close, and what a cancel keeps |
+| Context actions and destructive confirmation | `Menu`, `confirmationDialog`, or `alert` | Visible action route and any destructive confirmation |
 | Financial chart | Swift Charts when suitable | Calculation basis, missing coverage, labels, and an accessible value summary |
 | Navigation and system symbols | `Image(systemName:)` | SF Symbol name and meaning; category/context assets follow the icon policy |
 | System bars and glass controls | Native navigation, toolbar, and presentation components | Which parts are system-owned and which custom appearance remains an estimate |
+
+Check these native defaults in the description and in the native result. Rapid
+repeats and focus after dismissal are in
+[native UI quality](../../ios-build-test/references/native-ui-quality.md#controls-and-materials).
+
+- After a confirmed save, import, or AI apply, the flow leaves the stack. Back
+  does not open the finished review again.
+- Transient state, such as selection mode or an active search, uses the first Back.
+- A tap on the active tab returns its stack to the root. Verify this default in
+  the selected SDK.
 
 Standard SwiftUI components use system Liquid Glass. CSS blur is an approximation
 of the material, not its rendering or interaction model.

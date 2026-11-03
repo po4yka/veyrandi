@@ -15,15 +15,27 @@ Checks A11 to A15 and C5 to C8, the quick tests, and the keep list adapt ideas f
 Pro, a commercial app design skill. No text is copied. Its rules that conflict with DESIGN.md are
 in section D.
 
+The screen swap in C8, the no-findings rule of the Audit and Preserve modes, the measured tells,
+and the copy rules of `tools/screen_text_lint.py` adapt ideas from unslop: heydamir/unslop by
+Damir Sokolovsky, revision `a6f121eee5f29c2f74976b75456feae8b66afb3a`, CC BY 4.0, changed. The
+tell classes and the admission rule adapt `expo-design-system/references/native-slop.md` from
+expo/skills, revision `a9e5bd3fa00b4e61f632e43f85da73aee1942582`, MIT license, Copyright (c)
+650 Industries, Inc. The mechanical count before a render adapts Appllama/appllama-skills,
+revision `dd5caaec3d5d50ad7fc0324da238119c6b7c3707`, MIT license, Copyright (c) 2026 Antmind
+Ventures Private Limited. No text is copied.
+
 ## Before you build
 
 1. **Design read.** Write one line in the handoff or the review notes:
    `Design read: <screen or flow> for <the person's task>; mode <New | Preserve | Overhaul |
-   Audit>; main question <the question the screen answers>.`
+   Audit>; main question <the question the screen answers>; refuses <the category parts from
+   the Category test>.`
 2. **Mode.** New makes a screen that has no mockup. Preserve changes only the requested
    element and keeps all other structure. Overhaul needs an owner request and a list of the
    owner decisions that stay fixed. Audit is a review with no change; it runs sections A to C
-   on every state in scope.
+   on every state in scope. When an Audit or a Preserve review finds no section A to C finding,
+   say so. Offer at most two or three refinements, each with its exact value. Do not change a
+   good screen only to make it different.
    - **Keep list for an Overhaul.** Before the change, list each feature, figure, state, route,
      and useful string of the current screen. Mark each one keep, drop, or owner question. The
      keep list is a contract: the new screen keeps each "keep" item, and each "drop" item needs
@@ -45,23 +57,53 @@ The Over time readout of DESIGN.md section 5 (owner decision 2026-10-11) is a kn
 to A2 and A3; do not report it again. A "capsule" is a small rounded shape with text or a
 symbol that is not a button.
 
-| Check | Finding when |
-| --- | --- |
-| A1 Product reason | A block, tile, chip, badge, or chart does not answer a question from the DESIGN.md section that owns the surface: the section 4 block table for blocks, a dated section 5 to 8 decision for pushed pages, or the screen's owner document. |
-| A2 One focal point | The first viewport has more than one element with hero weight. |
-| A3 Repeated figure | One state of a screen shows the same figure in two content blocks. A header chevron does not exempt a block. Only a navigation row whose sole job is a route is exempt. |
-| A4 Card wall | Three or more equal cards or tiles show values with the same fields, and DESIGN.md does not name them as tiles. A row list shows the same fields with less space. |
-| A5 Ornament | A capsule, badge, tag, status dot, or decorative symbol does not change the meaning, or a row has more than one capsule. Color without a text or symbol equivalent is also a finding. |
-| A6 Dead control | A visible toggle, segmented control, chevron, or button has no result and no stated unavailable state. |
-| A7 Ornamental chart | A chart or sparkline has no fixture data source or no question, or it uses a chart form that DESIGN.md sections 4 and 5 do not name. |
-| A8 Invented precision | A figure has no fixture source, or a percent does not follow the precision decision in DESIGN.md section 4. Report a percent that no rule covers as an owner question. |
-| A9 Empty fill | A card or zone is taller than its content plus its padding, or a block has a fixed height. Content sets block height (DESIGN.md section 4). |
-| A10 Small target | A custom control in the artifact has a hit region smaller than 44 × 44 pt without a stated reason, or adjacent hit regions overlap. A smaller glyph keeps the 44 pt region. The rule and Apple's 28 × 28 pt minimum are in [ios-accessibility](../../ios-accessibility/SKILL.md). |
-| A11 Greeting | A header greets the person ("Good morning", a first name) instead of naming the screen, the period, the space, or the fact. |
-| A12 Dashboard reflex | A screen that DESIGN.md section 4 does not define as the modular dashboard uses the dashboard pattern: a hero figure card, a grid of stat tiles, then a Recent list. Or a row of three equal value-over-label columns sits under a hero only to fill space. The person's main task on that screen does not get the first viewport. |
-| A13 Chip on every row | Each row in a list has a tinted icon chip that adds no meaning: the same chip on every row, or a glyph that repeats the row label. Category and context icons that DESIGN.md section 2 assigns are not findings. |
-| A14 Even rhythm | All gaps inside and between groups are equal, so nothing groups; or the space above a heading is not larger than the space below it. Use the DESIGN.md section 9 spacing steps: small inside a group, larger between groups. |
-| A15 Stranger test | A person who did not read the design notes cannot say what an element is for: a mark, letter, symbol, or shape with no label, no data, and no standard meaning. Remove it or give it data. |
+| Check | Finding when | Tell |
+| --- | --- | --- |
+| A1 Product reason | A block, tile, chip, badge, or chart does not answer a question from the DESIGN.md section that owns the surface: the section 4 block table for blocks, a dated section 5 to 8 decision for pushed pages, or the screen's owner document. | |
+| A2 One focal point | The first viewport has more than one element with hero weight. | `multiple-hero` |
+| A3 Repeated figure | One state of a screen shows the same figure in two content blocks. A header chevron does not exempt a block. Only a navigation row whose sole job is a route is exempt. | |
+| A4 Card wall | Three or more equal cards or tiles show values with the same fields, and DESIGN.md does not name them as tiles. A row list shows the same fields with less space. | `card-wall` |
+| A5 Ornament | A capsule, badge, tag, status dot, or decorative symbol does not change the meaning, or a row has more than one capsule. Color without a text or symbol equivalent is also a finding. | |
+| A6 Dead control | A visible toggle, segmented control, chevron, or button has no result and no stated unavailable state. | |
+| A7 Ornamental chart | A chart or sparkline has no fixture data source or no question, or it uses a chart form that DESIGN.md sections 4 and 5 do not name. | |
+| A8 Invented precision | A figure has no fixture source, or a percent does not follow the precision decision in DESIGN.md section 4. Report a percent that no rule covers as an owner question. | |
+| A9 Empty fill | A card or zone is taller than its content plus its padding, or a block has a fixed height. Content sets block height (DESIGN.md section 4). | |
+| A10 Small target | A custom control in the artifact has a hit region smaller than 44 × 44 pt without a stated reason, or adjacent hit regions overlap. A smaller glyph keeps the 44 pt region. The rule and Apple's 28 × 28 pt minimum are in [ios-accessibility](../../ios-accessibility/SKILL.md). | |
+| A11 Greeting | A header greets the person ("Good morning", a first name) instead of naming the screen, the period, the space, or the fact. | |
+| A12 Dashboard reflex | A screen that DESIGN.md section 4 does not define as the modular dashboard uses the dashboard pattern: a hero figure card, a grid of stat tiles, then a Recent list. Or a row of three equal value-over-label columns sits under a hero only to fill space. The person's main task on that screen does not get the first viewport. | |
+| A13 Chip on every row | Each row in a list has a tinted icon chip that adds no meaning: the same chip on every row, or a glyph that repeats the row label. Category and context icons that DESIGN.md section 2 assigns are not findings. | `repeated-row-chip` |
+| A14 Even rhythm | All gaps inside and between groups are equal, so nothing groups; or the space above a heading is not larger than the space below it. Use the DESIGN.md section 9 spacing steps: small inside a group, larger between groups. | `off-scale-gap`, `group-gap-inversion`, T7 |
+| A15 Stranger test | A person who did not read the design notes cannot say what an element is for: a mark, letter, symbol, or shape with no label, no data, and no standard meaning. Remove it or give it data. | |
+
+## Measured tells
+
+A tell is a symptom that a script measures. The rule stays with its owner in the table; the tell
+only points at it. A clean result is not a pass for a tell that the render did not reach, and a
+mockup pass does not prove native behavior. Add a tell only after the same failure appears in two
+Veyrandi artifacts or review rounds, and keep the list near 20 entries.
+
+- **gate:** run `python3 tools/visual_tell_gate.py --check` after each change to a page; it exits
+  1 on a problem (`tools/check.sh` runs it too). It reads the app layer of
+  `docs/design/index.html` and the mockups, without comments and review regions. Each allowed use
+  has an entry in `tools/visual-tell-allow.json` with the kind `accepted` or `debt` and a reason.
+- **advisory:** the `advisory` list of [render-audit.js](../scripts/render-audit.js). Confirm
+  each one on the screenshot, then report it under its check.
+
+| Tell | Symptom | Owner | Class |
+| --- | --- | --- | --- |
+| T1 gradient | A CSS gradient or an SVG gradient element. The alpha masks that the owner decided are accepted. | DESIGN.md section 9 | gate |
+| T2 glow | A shadow with a blur of 10 pt or more, or a blurred shadow in a chromatic color. The glass and lift tokens and the system surfaces are accepted. | DESIGN.md section 9; section D | gate |
+| T5 infinite-animation | An animation that repeats forever. The T5 entries of `tools/visual-tell-allow.json` are the accepted loops, each with its reason. | DESIGN.md section 10 | gate |
+| T7 off-scale-spacing | A padding, margin, or gap literal that is not a spacing step. The current uses are a debt count per page. | DESIGN.md section 9 | gate |
+| T18 zero-reduced-motion | Reduce Motion sets every duration to 0 s or nearly 0 s, but the Reduced token is a 0.1 s crossfade. | DESIGN.md section 10 | gate, debt until the owner decides |
+| `off-scale-gap` | A measured gap between siblings that is not a spacing step. | A14; DESIGN.md section 9 | advisory |
+| `group-gap-inversion` | The space above a heading is not larger than the space below it. | A14 | advisory |
+| `non-concentric` | A nested corner is not the outer radius minus the inset. | DESIGN.md section 9 | advisory |
+| `card-in-card` | A surface holds a surface at least half as wide. | Section D, nested cards | advisory |
+| `multiple-hero` | Two hero figures in the frame. | A2 | advisory |
+| `repeated-row-chip` | The same chip on four or more rows. | A13 | advisory |
+| `card-wall` | Three or more equal surfaces with the same fields. | A4 | advisory |
+| `tint-spread` | More than two elements in the tint outside controls. | DESIGN.md section 9, tint | advisory |
 
 ## B. Consistency across the set
 
@@ -114,6 +156,8 @@ other artifacts that show the same component.
     of 1 to 4 words.
   - A status banner has a title of two or three words and one action (DESIGN.md section 2).
   - A button names the result with a verb: "Save record", not "Continue", when it changes data.
+  - One commit intent keeps one label across a flow: not "Get started" on one step and "Start
+    now" on the next.
   - On a setup step, an empty state, a banner, or a control surface, a paragraph of more than
     three lines at the default text size means the UI is unclear. AI dialogue, stories, and
     explanation pages are not limited.
@@ -121,7 +165,10 @@ other artifacts that show the same component.
 - **C8 Three sentence tests.** For each new or changed sentence: (1) Friend: would a person
   say it aloud to a friend? (2) Swap: put the name of another finance app in place of
   Veyrandi. If the sentence stays true, it says nothing about this screen. (3) Proof: point at
-  the element that makes the sentence true. A sentence that fails a test is a finding.
+  the element that makes the sentence true. A sentence that fails a test is a finding. Run the
+  Swap on the whole screen too: put another finance app's name and data in place of Veyrandi's.
+  If the screen still fits, strengthen its copy or an existing signature move; never add
+  decoration.
 
 ## Quick tests
 

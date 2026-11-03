@@ -103,6 +103,9 @@ Report a conflict when a lower source would change a higher decision.
      placeholder glyphs, any gradient, glass in content, clipping, and dark-mode contrast.
      Also look for tint on content that is not a control, a current-period line, or a cover;
      corners that are not concentric; and a menu action with no visible path.
+   - Run the visual tell gate of the [taste review](references/taste-review.md#measured-tells),
+     and `python3 tools/screen_text_lint.py --check` for layout captions (EN) and generated copy
+     (EN and RU).
    - For color work, run
      `python3 .agents/skills/ios-html-mockup/scripts/token-matrix.py <mockup.html> --gate`.
      It reads the `.app`, `.spec`, `.stage`, `.dark`, Ink lead, `[data-pal]`, and `.ic` tokens and

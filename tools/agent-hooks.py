@@ -201,7 +201,7 @@ def post_edit(root, data):
 
 
 def screen_text_notes(root, edits):
-    """Report screen text that this edit adds and that explains the layout (DESIGN.md section 1)."""
+    """Report screen text that this edit adds and that breaks a screen text rule (DESIGN.md section 1)."""
     pages = [(relative, added) for relative, added, _ in edits if added and (
         relative.endswith(".xcstrings") or (relative.startswith(SCREEN_TEXT_ROOT) and relative.endswith(".html")))]
     if not pages:
@@ -215,8 +215,9 @@ def screen_text_notes(root, edits):
                 findings.append(shorten(str(finding), LINE_LIMIT))
     if not findings:
         return []
-    return ["Screen text that explains the layout (DESIGN.md section 1, Simplicity standard). Fix the layout and "
-            "remove the text, or add it with a reason to tools/screen-text-allow.json:\n" + "\n".join(findings)]
+    return ["Screen text that breaks a screen text rule (DESIGN.md section 1, Simplicity standard; taste review "
+            "section C). Each line names the rule and what is wrong. Fix the text, or the layout that the text explains, "
+            "or add the text with a reason to tools/screen-text-allow.json:\n" + "\n".join(findings)]
 
 
 def tracked(root, relative):

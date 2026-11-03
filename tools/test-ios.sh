@@ -72,6 +72,8 @@ case "$lane" in
     e2e) selection+=(-only-testing:VeyrandiE2ETests) ;;
     snapshot) selection+=(-only-testing:VeyrandiSnapshotTests) ;;
 esac
+# The parity export is evidence, not a gate; the filter VeyrandiUITests/ParityTreeExportTests runs it.
+case "$lane" in all|ui) selection+=(-skip-testing:VeyrandiUITests/ParityTreeExportTests) ;; esac
 if [ "${#filters[@]}" -gt 0 ]; then
     selection=(-parallel-testing-enabled NO)
     for filter in "${filters[@]}"; do selection+=("-only-testing:$filter"); done

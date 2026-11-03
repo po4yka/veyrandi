@@ -46,6 +46,13 @@ Your active OpenSpec change cannot override DESIGN.md. A mockup can contain defe
 | Padding, gaps, radii | System spacing and native control radii first. Custom nested corners stay concentric (DESIGN.md section 9). Measured values from the handoff are starting points. |
 | SF Symbol outlines | `Image(systemName:)` with the same name. First check that the name is available on the deployment target in `project.yml`. If it needs a newer OS, use a fallback name or `#available`. |
 | Lucide icons | Symbol sets in `Sources/VeyrandiUI/Resources/Symbols.xcassets`, made with `tools/lucide_symbol.py` as `docs/iconography.md` describes. |
+| `position: fixed` bars and docked actions | Native bars first; then `.safeAreaInset(edge:)` or `.overlay`. Do not add padding for the inset again. |
+| `@media` queries | `horizontalSizeClass` or `ViewThatFits` on the available width, not on a device name. |
+| `z-index` | View order in a `ZStack` or an `.overlay`. |
+| `<select>`, an accordion, a tooltip | `Menu` or `Picker`, `DisclosureGroup`, and `.help` or `.contextMenu`. |
+| Focus ring (`:focus-visible`) | `@FocusState` and the system focus effect. |
+| A toast | The status banner of [spec 02](../../../docs/design/spec/02-native-foundation-and-identity.md): no timer. |
+| Scroll padding | `.contentMargins`. Check current API names in [latest APIs](../swiftui-expert-skill/references/latest-apis.md). |
 | Motion tokens `--mo-*` | A motion plan from [ios-motion-design](../ios-motion-design/SKILL.md). CSS easing curves are not SwiftUI springs. Reduce Motion keeps the state change. |
 | `L10N` labels and `tr()` text with `RU_COPY` | Keys in `Sources/VeyrandiUI/Resources/Localizable.xcstrings`. The mockup's Russian text is a draft. Check it against the DESIGN.md text rules. |
 | Fixture values and in-page calculations | Test inputs only after you calculate the expected result independently ([native handoff](../ios-html-mockup/references/native-handoff.md)). The in-memory session ledger is not an architecture. |
@@ -67,6 +74,14 @@ Your active OpenSpec change cannot override DESIGN.md. A mockup can contain defe
    1. Render the mockup side with `python3 tools/mockup_shots.py --artifact NAME --hash STATE` (add `--setup` for a pushed page). It writes L and xxL, light and dark, English and Russian.
    2. Render the native side. With Xcode running and external agent access on (see [agent workflow](../../../docs/agent-workflow.md#language-and-xcode-tools)), call the Xcode MCP `RenderPreview` tool for the view's `+Previews.swift` preview in the same state and read the returned image. Without it, use a Simulator screenshot or a snapshot candidate.
    3. Compare the pair. Fix each material difference in content, state, hierarchy, or color role, or record it as a deviation, then render again.
+   4. Compare the accessibility trees of the same state. Run `tools/test-ios.sh ui VeyrandiUITests/ParityTreeExportTests` (`UITests/ParityTreeExport.swift`, Settings only now; the normal lanes skip it), export its `parity-STATE` attachment with `xcrun xcresulttool export attachments`, then run `python3 tools/parity_check.py --native FILE --lang en --deviations openspec/changes/CHANGE/design.md`. The report lists missing, extra, moved, and changed labels and values. It is evidence, not a gate.
+
+   Loop rules:
+
+   - Look at each render before the next fix. Make few fixes between two renders.
+   - A shot is invalid when it is blank or one color, shows a crash or a permission dialog, shows the launch screen, or has the wrong appearance. Do not compare an invalid shot.
+   - After an invalid native shot with an observed stale artifact, reset once: erase only the dedicated Simulator of `VEYRANDI_SIMULATOR_ID`, never a booted personal device, and build clean ([testing](../../../docs/testing.md)). After a second failure, stop and report the log path.
+   - A still proves layout only. Record motion with `xcrun simctl io <udid> recordVideo <file>` into `.local-output/` as [ios-motion-design](../ios-motion-design/SKILL.md) describes; without a recording, motion stays unverified.
 
    A mockup render is never a snapshot baseline, and a preview render does not prove behavior.
 5. Inspect a representative native render and affected failure or privacy states. Select appearance, text size, accessibility, locale, and iPad combinations by the changed boundary. Use [independent critique](../ios-html-mockup/references/critique.md) when requested or a material visual question remains; recheck only unresolved findings and relevant edits. Review changed native strings with [taste review](../ios-html-mockup/references/taste-review.md) section C.

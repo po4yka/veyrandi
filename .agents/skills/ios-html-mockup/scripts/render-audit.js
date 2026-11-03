@@ -27,7 +27,8 @@
  *                 in the same positioned or clipping container.
  *   word-break    A word, or a run of digits, that wraps mid-word onto two lines (a hyphenated
  *                 word counts too). Only text that spans lines is examined.
- *   slop-phrase   A marketing, filler, or placeholder phrase (taste review C1, C2, C5).
+ *   slop-phrase   A marketing, praise, placeholder, or fake-data phrase in EN or RU (taste review
+ *                 C1, C2, C5). tools/screen_text_lint.py reads the same list in the static copy.
  *   emoji         Emoji in the text (taste review C6). User content can hold emoji: judge it.
  *   bad-value     The literal text "undefined" or "NaN" (a value that leaked from the code).
  *                 It is read in visually hidden text too.
@@ -51,6 +52,33 @@
  * While a modal (aria-modal="true" or an open dialog) is in the frame, only the controls inside it
  * are targets: the page behind it is covered.
  * The findings are evidence for a person to judge, not an acceptance verdict.
+ *
+ * The advisory list holds measured visual tells (taste review, Measured tells). They are weaker
+ * evidence than the findings: confirm each one on the screenshot. They read the direct children
+ * of a named container (an element with a class) outside SVG, controls, and measured chrome, and
+ * skip inline boxes:
+ *
+ *   off-scale-gap        A gap between two siblings that is above 2 pt and at most 32 pt and is
+ *                        not a spacing step (options.steps, else the DESIGN.md section 9 scale; a
+ *                        test keeps it equal to tools/visual-tell-allow.json). Two text runs side by side
+ *                        are type spacing and are skipped. data-gap-reason on a sibling states a
+ *                        reason and skips the gap.
+ *   group-gap-inversion  The space above a heading is not larger than the space below it (A14).
+ *   non-concentric       A child with a uniform inset smaller than the parent radius whose radius
+ *                        is not the parent radius minus the inset, at least 4 pt (DESIGN.md
+ *                        section 9). A capsule in a capsule and a control are skipped.
+ *   card-in-card         A surface (a background and a radius of 8 pt or more) whose child is a
+ *                        surface at least half as wide: the nested cards of taste review section D.
+ *   multiple-hero        More than one Geist figure at the hero size (34 pt or more) in the frame
+ *                        (A2). The spans of one figure count once.
+ *   repeated-row-chip    Four or more rows that each hold the same small painted chip (A13).
+ *   card-wall            Three or more equal-width surfaces with the same children (A4). The
+ *                        decided Overview tiles (.tiles) are skipped.
+ *   tint-spread          More elements painted with the palette tint than the budget (2) outside
+ *                        controls (DESIGN.md section 9: the tint marks controls, the current
+ *                        period, and covers).
+ *
+ * Options: steps, heroSize, tiles, tint (else the --tint of the root), tintAllowed, tintBudget.
  */
 function veyrandiRenderAudit(options = {}) {
   const doc = options.document || document;
@@ -299,19 +327,30 @@ function veyrandiRenderAudit(options = {}) {
     }
   }
   /* Copy: taste review C1, C2, C5, and C6. Whole words; an -s, -ed, or -ing ending also
-     matches, and a final e can drop ("streamlined", "elevating"). */
+     matches, and a final e can drop ("streamlined", "skyrocketing"). A Russian stem(a|b)
+     matches with each ending in its list. */
+  /* The same list as slop in tools/screen-text-rules.json (a test compares them). */
   const SLOP = [
-    'effortless', 'effortlessly', 'seamless', 'seamlessly', 'elevate', 'supercharge', 'empower', 'unleash',
+    'effortless', 'effortlessly', 'seamless', 'seamlessly', 'elevate your', 'supercharge', 'empower', 'unleash',
     'next-gen', 'next-level', 'game-changer', 'game changer', 'cutting-edge', 'state-of-the-art', 'revolutionize',
     'revolutionise', 'revolutionary', 'reimagine', 'smarter', 'delve', 'oops', 'welcome back', "let's get started",
     'let’s get started', 'your journey', 'lorem ipsum', 'john doe', 'jane doe', 'ai-powered', 'all-in-one',
     'at your fingertips', 'take control', 'level up', 'like never before', 'transform your', 'skyrocket',
     'streamline', 'say goodbye to', 'look no further', 'designed to help', 'tailored to you', 'made simple',
     'made easy', "you've got this", 'you’ve got this', 'great job',
+    'search anything', 'type here', 'xxx', '[x]', '12345',
+    'бесшовн(ый|ая|ое|ые|ого|ому|ой|ую|ым|ыми|ых|ом|о)', 'без усилий',
+    'революционн(ый|ая|ое|ые|ого|ому|ой|ую|ым|ыми|ых|ом|о)', 'нового поколения',
+    'всё под контролем', 'все под контролем', 'на кончиках пальцев', 'с возвращением', 'давайте начнём',
+    'давайте начнем', 'отличная работа', 'у вас всё получится', 'упс', 'иван иванов',
+    'поиск чего угодно',
   ];
   const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const words = SLOP.map((s) => (s.endsWith('e')
-    ? `${escape(s.slice(0, -1))}(?:e|es|ed|ing)` : `${escape(s)}(?:s|ed|ing)?`)).join('|');
+  const words = SLOP.map((s) => {
+    const stem = /^([^()]+)\(([^()]+)\)$/.exec(s);
+    if (stem && /\p{Script=Cyrillic}/u.test(s)) return `${escape(stem[1])}(?:${stem[2].split('|').map(escape).join('|')})`;
+    return s.endsWith('e') ? `${escape(s.slice(0, -1))}(?:e|es|ed|ing)` : `${escape(s)}(?:s|ed|ing)?`;
+  }).join('|');
   const slop = new RegExp(`(?<![\\p{L}\\p{N}])((?:${words}))(?![\\p{L}\\p{N}])`, 'giu');
   const emoji = /\p{Emoji_Presentation}|\p{Extended_Pictographic}️/u;
   /* A value that leaked into the text from the code (PC-01: "due 0 undefined"). Case matters: a word
@@ -327,13 +366,106 @@ function veyrandiRenderAudit(options = {}) {
     if (/[!！¡]/.test(value)) findings.push({ check: 'exclamation', element: describe(el) });
     if (value.includes('\u2014') && !/\p{Script=Cyrillic}/u.test(value)) findings.push({ check: 'em-dash', element: describe(el) });
   }
+  /* Advisory tells: measured facts for a person to confirm on the screenshot. */
+  const advisory = [];
+  /* The spacing_steps of tools/visual-tell-allow.json (a test compares them). */
+  const steps = options.steps || [0, 4, 8, 12, 16, 24, 32];
+  const num = (v) => parseFloat(v) || 0;
+  const rgb = (value) => {
+    const c = String(value || '').trim();
+    const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(c);
+    if (hex) {
+      const h = hex[1].length === 3 ? hex[1].replace(/./g, '$&$&') : hex[1];
+      return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)).join(',');
+    }
+    const m = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+)(%?))?\s*\)$/.exec(c);
+    if (!m || (m[4] !== undefined && parseFloat(m[4]) === 0)) return null;
+    return [m[1], m[2], m[3]].map((v) => Math.round(Number(v))).join(',');
+  };
+  const box = (el) => el.getBoundingClientRect();
+  const kids = (el) => [...el.childNodes].filter((n) => n.nodeType === 1 && rendered(n) && !visuallyHidden(n)
+    && !/^(inline|contents)$/.test(win.getComputedStyle(n).display || ''));
+  const radius = (el) => pt(num(win.getComputedStyle(el).borderTopLeftRadius) * scale);
+  const capsule = (el) => radius(el) >= pt(box(el).height) / 2 - 0.5;
+  const surface = (el) => !el.closest(TARGET) && rgb(win.getComputedStyle(el).backgroundColor)
+    && radius(el) >= 8 && !capsule(el);
+  /* Controls and measured chrome keep native metrics; their insides are not measured. */
+  const containers = [root, ...root.querySelectorAll('[class]')].filter((el) => rendered(el) && !el.closest('svg')
+    && !el.closest(TARGET) && !el.closest(chrome) && !/^inline/.test(win.getComputedStyle(el).display || ''));
+  const textRun = (el) => !kids(el).length;
+  const gapsSeen = new Set();
+  for (const parent of containers) {
+    const list = kids(parent);
+    for (let i = 1; i < list.length; i += 1) {
+      const a = box(list[i - 1]), b = box(list[i]);
+      /* Two text runs side by side are type spacing, not layout. */
+      const gap = b.top >= a.bottom - 0.5 ? pt(b.top - a.bottom)
+        : b.left >= a.right - 0.5 && !(textRun(list[i - 1]) && textRun(list[i])) ? pt(b.left - a.right) : null;
+      if (gap === null || gap <= 2 || gap > 32 || steps.some((s) => Math.abs(s - gap) <= 0.5)) continue;
+      if (list[i - 1].getAttribute('data-gap-reason') !== null || list[i].getAttribute('data-gap-reason') !== null) continue;
+      const key = `${describe(parent)} ${gap}`;
+      if (!gapsSeen.has(key)) { gapsSeen.add(key); advisory.push({ check: 'off-scale-gap', element: describe(parent), gap }); }
+    }
+    for (let i = 1; i < list.length - 1; i += 1) {
+      if (!/^h[1-6]$/i.test(list[i].tagName) && list[i].getAttribute('role') !== 'heading') continue;
+      const above = pt(box(list[i]).top - box(list[i - 1]).bottom), below = pt(box(list[i + 1]).top - box(list[i]).bottom);
+      if (above >= 0 && below >= 0 && above <= below) advisory.push({ check: 'group-gap-inversion', element: describe(list[i]), above, below });
+    }
+    const outer = radius(parent);
+    for (const child of list) {
+      const inner = radius(child);
+      if (!outer || !inner || child.closest(TARGET) || (capsule(parent) && capsule(child))) continue;
+      const x = pt(box(child).left - box(parent).left), y = pt(box(child).top - box(parent).top);
+      if (x < 0 || Math.abs(x - y) > 1 || x >= outer) continue;
+      const expected = Math.max(4, Math.round((outer - x) * 10) / 10);
+      if (Math.abs(inner - expected) > 1) advisory.push({ check: 'non-concentric', element: describe(child), outer, inset: x, radius: inner, expected });
+    }
+    if (surface(parent)) {
+      for (const child of list) {
+        if (surface(child) && box(child).width >= box(parent).width / 2) advisory.push({ check: 'card-in-card', element: describe(child), parent: describe(parent) });
+      }
+    }
+    const shape = (el) => kids(el).map((k) => `${k.tagName}.${k.getAttribute('class') || ''}`).join(',');
+    const cards = list.filter(surface);
+    if (cards.length >= 3 && cards.length === list.length && !parent.closest(options.tiles || '.tiles')
+      && cards.every((c) => Math.abs(pt(box(c).width) - pt(box(cards[0]).width)) <= 1 && shape(c) === shape(cards[0]))) {
+      advisory.push({ check: 'card-wall', element: describe(parent), cards: cards.length, width: pt(box(cards[0]).width) });
+    }
+    if (list.length >= 4) {
+      const chipOf = (row) => [...row.querySelectorAll('*')].find((el) => {
+        const r = box(el);
+        return rendered(el) && rgb(win.getComputedStyle(el).backgroundColor) && radius(el) > 0 && pt(r.width) <= 44 && pt(r.height) <= 44;
+      });
+      const chips = list.map(chipOf);
+      const mark = (el) => `${win.getComputedStyle(el).backgroundColor} ${el.innerHTML === undefined ? el.textContent : el.innerHTML}`;
+      if (chips.every(Boolean) && new Set(chips.map(mark)).size === 1) advisory.push({ check: 'repeated-row-chip', element: describe(parent), rows: list.length });
+    }
+  }
+  /* One hero figure can hold several spans (a sign, the digits): the outermost Geist box at the hero
+     size is the figure. */
+  const heroSize = (el) => /geist/i.test(win.getComputedStyle(el).fontFamily || '') && fontSize(el) >= (options.heroSize || 34);
+  const figure = (el) => { let top = el; while (top.parentElement && top !== root && heroSize(top.parentElement)) top = top.parentElement; return top; };
+  const heroes = [...new Set(seen.filter(heroSize).map(figure))];
+  if (heroes.length > 1) advisory.push({ check: 'multiple-hero', count: heroes.length, elements: heroes.map(describe) });
+  const rootStyle = win.getComputedStyle(root);
+  const tint = rgb(options.tint || (rootStyle.getPropertyValue ? rootStyle.getPropertyValue('--tint') : rootStyle['--tint']));
+  if (tint) {
+    const tinted = [...root.querySelectorAll('*')].filter((el) => {
+      if (!rendered(el) || visuallyHidden(el) || el.closest(TARGET) || (options.tintAllowed && el.closest(options.tintAllowed))) return false;
+      const s = win.getComputedStyle(el);
+      return (ownText(el) && rgb(s.color) === tint) || rgb(s.backgroundColor) === tint || rgb(s.fill) === tint
+        || rgb(s.stroke) === tint || (num(s.borderTopWidth) > 0 && rgb(s.borderTopColor) === tint);
+    });
+    const budget = options.tintBudget === undefined ? 2 : options.tintBudget;
+    if (tinted.length > budget) advisory.push({ check: 'tint-spread', count: tinted.length, budget, elements: tinted.slice(0, 8).map(describe) });
+  }
   /* A sheet that still slides in is not in the frame yet, and its controls are not counted: the
      number of finite animations that still run tells that the sizes can be mid-motion. */
   const animating = doc.getAnimations ? doc.getAnimations().filter((a) => {
     const target = a.effect && a.effect.target;
     return a.playState === 'running' && Number.isFinite(a.effect.getComputedTiming().iterations) && (!target || inside(target, root));
   }).length : 0;
-  return { scale: Math.round(scale * 1000) / 1000, targets: targets.length, scrims: scrims.length, animating, findings };
+  return { scale: Math.round(scale * 1000) / 1000, targets: targets.length, scrims: scrims.length, animating, findings, advisory };
 }
 
 if (typeof module !== 'undefined') module.exports = veyrandiRenderAudit;

@@ -74,3 +74,64 @@ Finish when the requested transitions and their relevant failure paths are
 accounted for. State what was inspected, executed, and left unverified. Route a
 new design decision to [ios-motion-design](../../ios-motion-design/SKILL.md);
 code remediation belongs to an authorized implementation task.
+
+## Subtract or reduce request
+
+Use this mode only when the request explicitly asks to remove or reduce motion.
+It does not change an ordinary review, where the rules above apply. The result
+is a removal plan.
+
+In this mode, each custom effect must show its purpose to stay. "It is already
+there" and "it looks good" are not reasons. Native controls, navigation, keyboard,
+and system transitions are out of scope. List each custom effect with its
+`file:line`, then decide it with the first branch that applies. Record that branch.
+
+1. An owner decision in DESIGN.md section 10 or section 5 (for example the Over
+   time rise, the scrub lens, the ink bleed, the frost reveal, the digit roll, the
+   Saved checkmark, goal reached, or the card height): Kept, with the citation. A
+   change to it is an owner question, not a finding.
+2. Functional data animates again on a first view, a tab return, a refresh, or a
+   visit: Remove. Cite the "replays nothing" rule in
+   [section 5](../../../../docs/design/spec/05-cash-flow-and-chart-language.md)
+   and the Amount update and Budget rows of the section 10 motion table.
+3. A spinner, skeleton, or empty state for data that the spec does not call slow:
+   Remove. Only slow data shows the neutral loading state (the Period/filter row
+   of the section 10 motion table). The Difference card static placeholders and
+   the Thinking Orb and scan sweep processing indicators are not in this branch.
+4. No purpose from [ios-motion-design](../../ios-motion-design/SKILL.md) "Select
+   the motion": Remove.
+5. A slide or scale where a fade carries the same meaning: Reduce.
+6. Otherwise: Kept.
+
+Reduce means a smaller version of the same motion, never a different animation:
+a slide or scale becomes an opacity fade on `Motion.fast` or `Motion.short`.
+`Motion.reduced` is only for Reduce Motion. If the smaller version no longer
+carries the purpose, remove the effect.
+
+Before each removal, check what depends on the effect. Use
+[animation-advanced](../../swiftui-expert-skill/references/animation-advanced.md)
+for API details.
+
+- Opacity or offset gated on a state flag set at appearance: remove the start
+  state with the animation, or the view stays hidden.
+- `Task.sleep` sized to a motion token: remove the wait with the effect.
+  `NativeOverviewDailyChart.revealColumns` is the reference pattern: it can be
+  canceled, and its `defer` restores the final state.
+- A completion that sets focus or state: move that work into the action.
+- A layout animation or `matchedGeometryEffect` that hides a layout jump: keep
+  it and report the jump.
+- UI tests or snapshots that wait for a duration.
+
+Report one `Location | Before | After | Why` table, where Why is the deciding
+branch. Order the rows: remove, reduce, then mechanism, origin, interruption, and
+accessibility findings for the effects that stay. A Kept list is required: 2-5
+effects that you considered and kept (all of them when fewer exist), each with
+its purpose or owner decision. For the implementation task, name the
+verification: `rg` finds no reference to each removed symbol, token use, or
+transition name, and the affected snapshot and UI tests pass through
+[ios-build-test](../../ios-build-test/SKILL.md). Confirm the intended frame rate
+of each custom `TimelineView` or `CADisplayLink` driver before you report pacing.
+Get a measurement through the
+[trace recording](../../swiftui-expert-skill/references/trace-recording.md) and
+[trace analysis](../../swiftui-expert-skill/references/trace-analysis.md)
+references.

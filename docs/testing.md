@@ -190,7 +190,7 @@ or module. For one module, run
 
 `test-ios.sh` accepts an optional lane: `all`, `unit`, `ui`, `ipad`, `e2e`, or
 `snapshot`. After `unit`, `ui`, `e2e`, or `snapshot`, optional `Target/Class[/method]`
-filters (Swift Testing names end with `()`) replace the lane selection; each filter must name a target of that lane. The `ipad` lane rejects a phone before building and runs the twelve adaptive, rendered-text/ink, and Portrait-cleanup cases in the existing UI target. With no argument it runs `all`. Unknown lanes fail before a build
+filters (Swift Testing names end with `()`) replace the lane selection; each filter must name a target of that lane. The `ui` and `all` lanes skip the opt-in parity export; `tools/test-ios.sh ui VeyrandiUITests/ParityTreeExportTests` runs it. The `ipad` lane rejects a phone before building and runs the twelve adaptive, rendered-text/ink, and Portrait-cleanup cases in the existing UI target. With no argument it runs `all`. Unknown lanes fail before a build
 or device action. A focused pass proves its tested boundary. Release
 acceptance requires the full Simulator gate; the nightly CI run verifies its complete compiled
 inventory in bounded children. `VEYRANDI_DERIVED_DATA` selects the local build

@@ -46,6 +46,14 @@ client can discover and read the three skills. Ordinary text edits need integrit
 and link checks; they do not require another pair of client sessions. Reading a
 file proves loading; it does not prove
 better task outcomes. Keep such checks read-only and do not change user settings.
+To measure routing after a description change, the owner runs
+`python3 tools/skill_trigger_eval.py run --spend-usage` on a committed revision; an
+agent does not give that flag. Without it, `run` prints the number of `claude -p`
+sessions and starts none; `--dry-run` prints the commands. Each case starts
+`claude -p` three times in a detached worktree in the system temporary folder, with
+only Skill, Read, Glob and Grep. The results stay under `.local-output/skill-evals/`,
+because they depend on the model and account. check.sh and CI do not run it. Do not run the skill-creator `run_eval.py` in this checkout: it
+writes a duplicate skill into `.claude/commands`, which competes with the real one.
 
 ## Shared automation
 
@@ -56,7 +64,7 @@ call. Stop feedback appears once for each distinct finding set.
 | Event | Feedback |
 | --- | --- |
 | Session start | Active change count and on-demand progress command; Simulator, tool, and Swift index warnings |
-| Edit | Record session paths; add a pre-release reminder for new Swift migration APIs; report new mockup or String Catalog text that explains the layout (`tools/screen_text_lint.py`) |
+| Edit | Record session paths; add a pre-release reminder for new Swift migration APIs; report new mockup or String Catalog text that explains the layout (EN) or reads as generated copy (EN and RU) (`tools/screen_text_lint.py`) |
 | Stop | Added snapshot recording, skipped tests, unowned TODO/FIXME in applicable Swift files, whitespace errors in edited files, and a changed mockup whose `.handoff.md` did not change |
 
 Edit hooks do not format files, regenerate the project, or start validators.

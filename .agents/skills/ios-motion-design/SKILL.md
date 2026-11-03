@@ -1,6 +1,6 @@
 ---
 name: ios-motion-design
-description: Plan native SwiftUI motion for Veyrandi on iPhone and iPad. Use when selecting transitions, gesture feedback, chart updates, or animation opportunities; produce a motion plan before implementation.
+description: Plan native SwiftUI motion for Veyrandi on iPhone and iPad. Use when selecting transitions, gesture feedback, chart updates, or animation opportunities; produce a motion plan before implementation. Not for a review of implemented motion; use ios-motion-review.
 license: PolyForm-Noncommercial-1.0.0
 ---
 
@@ -21,9 +21,18 @@ feedback, keyboard transitions, or direct gesture response. Apply the frequency
 gate of [DESIGN.md section 10](../../../docs/design/spec/10-motion-and-feedback.md)
 to new custom motion only: give each candidate its frequency row first.
 
+Before you select, sweep the affected flow for motion seams: a conditional view
+insertion with no `.transition`, a `List` insert or delete outside an animated
+state change, a custom `ButtonStyle` with no pressed state, and the empty,
+success, and loading views. For a changed value, use
+[ios-amount-display](../ios-amount-display/SKILL.md). The sweep is done when each
+seam class has a `file:line` candidate or is cleared.
+
 Prefer native navigation, sheets, controls, and gesture behavior. Add custom
 motion when it serves a purpose that those mechanisms do not cover. Avoid
 stacking a custom press effect on feedback already supplied by a native control.
+Gesture release physics waits for a custom gesture that settles on release; a
+velocity-seeded spring needs a new motion token, which is an owner question.
 Use [vocabulary.md](references/vocabulary.md) when describing custom behavior
 or comparing alternatives. For custom motion, a gesture, or a unique element,
 first study interaction references on the 60fps MCP server (and related screens
@@ -35,6 +44,10 @@ For each selected effect, specify:
 - Trigger, affected state, stable identity, start and final presentation.
 - User purpose and expected frequency; why motion is useful here.
 - Native mechanism and API availability in the selected SDK and deployment target.
+- The token by its identifier in `Sources/VeyrandiUI/Motion/Motion.swift`, for
+  example `Motion.settle()`, `Motion.select`, or `Motion.fade`, not a raw number.
+  Call `withAnimation` in the synchronous action; start a `Task` only for long
+  work after it.
 - Interruption, rapid repeat, gesture reversal, cancellation, and task exit.
 - Reduce Motion behavior and the meaning available without movement or haptics.
 - An observable acceptance scenario and the evidence needed to assess it.
@@ -98,7 +111,11 @@ and dismissed tasks without stale callbacks or repeated success feedback.
   [Swift boundaries](../ios-build-test/references/swift-boundaries.md).
 - Executed validation: use [ios-build-test](../ios-build-test/SKILL.md).
 
-Deliver the selected effects, justified immediate states, acceptance scenarios,
-and unresolved choices. Label code inspection, visual observation, assistive
-technology checks, and device profiling separately. A proposed plan proves none
+Deliver at most 5 selected effects per flow, ordered by leverage, with justified
+immediate states, acceptance scenarios, and unresolved choices. Also deliver a
+required Rejected candidates list of 0-5 items, each with the purpose or gate
+question that removed it, in the format of the rejected rows in
+[shader motion research](../../../docs/design/shader-motion-research.md).
+"Nothing survives" is a valid result. Label code inspection, visual observation,
+assistive technology checks, and device profiling separately. A proposed plan proves none
 of these runtime behaviors.

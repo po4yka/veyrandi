@@ -133,6 +133,11 @@ fi
         path.write_text("#!/bin/bash\nset -euo pipefail\n" + body, encoding="utf-8")
         path.chmod(0o755)
 
+    def assert_only_parity_export_skipped(self, arguments):
+        self.assertEqual([argument for argument in arguments if argument.startswith("-only-testing:")], [])
+        self.assertEqual([argument for argument in arguments if argument.startswith("-skip-testing:")],
+                         ["-skip-testing:VeyrandiUITests/ParityTreeExportTests"])
+
     def run_lane(self, lane, device_type="iPad-Pro-13-inch-M5-12GB", available=True, summary=None, tests=None,
                  environment=None, filters=()):
         environment = dict(self.environment if environment is None else environment)
@@ -226,7 +231,7 @@ done
         result = self.run_lane("all", "iPhone-17")
         self.assertEqual(result.returncode, 0, result.stderr)
         arguments = self.arguments.read_text().splitlines()
-        self.assertFalse(any(argument.startswith(("-only-testing:", "-skip-testing:")) for argument in arguments))
+        self.assert_only_parity_export_skipped(arguments)
         for option, value in (("-jobs", "4"), ("-parallel-testing-enabled", "NO"),
                               ("-destination", "platform=iOS Simulator,id=dedicated-device"),
                               ("-derivedDataPath", ".local-output/DerivedData")):
@@ -251,7 +256,8 @@ done
                 arguments = self.arguments.read_text().splitlines()
                 self.assertEqual([argument for argument in arguments if argument.startswith("-only-testing:")],
                                  ["-only-testing:" + bundle for bundle in bundles])
-                self.assertFalse(any(argument.startswith("-skip-testing:") for argument in arguments))
+                skips = [argument for argument in arguments if argument.startswith("-skip-testing:")]
+                self.assertEqual(skips, ["-skip-testing:VeyrandiUITests/ParityTreeExportTests"] if lane == "ui" else [])
     def test_external_output_root_routes_all_artifacts_with_spaces(self):
         output = self.root / "external artifact volume" / "native results"
         self.environment.pop("VEYRANDI_DERIVED_DATA", None)
@@ -437,6 +443,14 @@ done
         self.assertEqual(selections, ["-only-testing:VeyrandiUITests/NativeTransactionsTests",
                                       "-only-testing:VeyrandiUITests/ShellPrivacyTests/testHidden"])
 
+    def test_parity_export_filter_selects_only_that_class_without_a_skip(self):
+        result = self.run_lane("ui", "iPhone-17", filters=("VeyrandiUITests/ParityTreeExportTests",))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        arguments = self.arguments.read_text().splitlines()
+        self.assertEqual([argument for argument in arguments if argument.startswith("-only-testing:")],
+                         ["-only-testing:VeyrandiUITests/ParityTreeExportTests"])
+        self.assertFalse(any(argument.startswith("-skip-testing:") for argument in arguments))
+
     def test_unit_filters_accept_swift_testing_names_in_nested_suites(self):
         result = self.run_lane("unit", "iPhone-17", filters=(
             "VeyrandiShellTests/ShellRootPanGeometryTests/startTargetAvoidsControls()",
@@ -460,7 +474,7 @@ done
         result = self.run_lane("all", "iPhone-17")
         self.assertEqual(result.returncode, 0, result.stderr)
         arguments = self.arguments.read_text().splitlines()
-        self.assertFalse(any(argument.startswith(("-only-testing:", "-skip-testing:")) for argument in arguments))
+        self.assert_only_parity_export_skipped(arguments)
 
 
 class PackageCheckCommandTests(unittest.TestCase):

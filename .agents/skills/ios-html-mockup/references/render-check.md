@@ -47,7 +47,7 @@ available, report the layout checks as "pending render", as the taste review sta
 ## Read the audit
 
 The result has the review scale, the number of visible targets and scrims, the number of
-animations that still run (`animating`), and the findings. Sizes are in points (1 CSS px = 1 pt
+animations that still run (`animating`), the findings, and the `advisory` list. Sizes are in points (1 CSS px = 1 pt
 in the mockups). A scrim is a dim or backdrop target that covers at least 90 % of the frame. It
 is not a target: the audit measures the controls inside it and finds no overlap with it.
 
@@ -68,7 +68,7 @@ run the audit again.
 | `small-text` | Text under 11 pt. SVG text is measured as drawn (font size in user units times the screen scale of the text), so a chart label in a scaled `viewBox` counts at its drawn size | A finding unless DESIGN.md or the visual system sets the size. The tab bar labels (SF 10) are not checked; pass `{ chrome: '<selector>' }` for other measured chrome. |
 | `text-overlap` | The line boxes of two texts overlap by at least a quarter of the lower box, in one container | Inspect the screenshot. Collided text is a finding. Text in floating chrome is in another container and is not compared. Visually hidden text is not compared. |
 | `word-break` | A word, or a run of digits, wraps mid-word onto two lines ("categorie" and "s"). A word that `hyphens: auto` breaks with a hyphen is reported too | A finding when the break comes from `overflow-wrap: anywhere` or `break-word` on a short value or label: widen the column or let the label wrap between words. Judge a hyphenated long word by DESIGN.md. Only text that spans lines is examined. |
-| `slop-phrase` | A marketing, filler, or placeholder phrase | C1, C2, or C5 finding. The list is English; read RU strings yourself (C4). |
+| `slop-phrase` | A marketing, praise, placeholder, or fake-data phrase in EN or RU | C1, C2, or C5 finding. The list is `slop` in `tools/screen-text-rules.json`; `tools/screen_text_lint.py` reads it in the static copy too. Open the RU state to check the RU text; read its meaning yourself (C4). |
 | `emoji` | Emoji in the text | C6 finding, unless it is synthetic user content such as a payee name. |
 | `bad-value` | The text "undefined" or "NaN" as a whole word (case-sensitive), also in visually hidden text | A finding in any state: a value leaked from the code (PC-01: "due 0 undefined"). Find the source of the value. |
 | `exclamation` | An exclamation mark | C6 finding in system text. |
@@ -76,6 +76,13 @@ run the audit again.
 
 The slop list is a floor: text can pass it and still say nothing. Run taste review section C
 on the strings.
+
+The `advisory` list holds the measured tells of the [taste review](taste-review.md#measured-tells):
+`off-scale-gap`, `group-gap-inversion`, `non-concentric`, `card-in-card`, `multiple-hero`,
+`repeated-row-chip`, `card-wall`, and `tint-spread`. Each one is a measured fact, not a finding.
+Confirm it on the screenshot, then report it under its section A check or DESIGN.md rule. The
+audit options `tint`, `tintAllowed`, `tintBudget`, `tiles`, `heroSize`, and `steps` change what
+it measures; name each option that you pass.
 
 The script measures the element box and an absolutely positioned `::before` or `::after` box,
 the pattern that enlarges a small glyph. It places the box against the padding box of the

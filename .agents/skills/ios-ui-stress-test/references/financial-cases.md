@@ -24,13 +24,18 @@ to change rounding, remove the currency, or replace a missing rate with a number
 
 For labels and imported text, use realistic compound names, diacritics, CJK, RTL
 with numbers, complete emoji sequences, one-character names, and optional blank
-fields. Check identical labels with different identities. Use reserved example
+fields. Add a Russian full name with a patronymic or a double surname, a
+two-letter name, leading, trailing, or double spaces, a newline pasted into a
+one-line field, and a 2,000-character paste at its validation boundary. Check
+identical labels with different identities. For counts, use the plural forms in
+[Russian review](../../ios-localization/references/review-and-testing.md). Use reserved example
 domains for synthetic addresses. Match supported locales; exploratory unsupported
 locales remain probes, not claims of localization support.
 
 ## Collections, time, and recovery
 
-Use empty, one-item, and plausible large histories. Mix different row lengths,
+Use empty, one-item, and plausible large histories. For a paged list, add exactly
+one page and one page plus one item. Mix different row lengths,
 optional fields, statuses, and tag counts. Check stable selection while records
 update. Measure slow scrolling when needed; fixture size alone proves no defect.
 

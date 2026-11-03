@@ -1,0 +1,24 @@
+{
+  "about": "Trigger cases for skills whose descriptions overlap: the taste, motion, review, and mockup families. A should-trigger case passes when its skill loads. A should-not case names the neighbor that must load instead. A load of a skill outside .agents/skills is a false route. Add a case when a description changes or a new collision appears. Run tools/skill_trigger_eval.py.",
+  "cases": [
+    {"skill": "design-review", "should_trigger": true, "query": "The Planning sheet looks AI-generated. Review it against DESIGN.md."},
+    {"skill": "design-review", "should_trigger": true, "query": "I changed the Settings mockup. Review the screen before I hand it off."},
+    {"skill": "design-review", "should_trigger": true, "query": "Проверь экран Обзора: он выглядит шаблонно, как сгенерированный."},
+    {"skill": "design-review", "should_trigger": true, "query": "Review my SwiftUI change to the transaction row for design problems."},
+    {"skill": "design-review", "should_trigger": false, "neighbor": "ios-motion-review", "query": "Audit the motion of the Overview daily chart for interruption bugs."},
+    {"skill": "design-review", "should_trigger": false, "neighbor": "swiftui-pro", "query": "Check NativeOverviewTileChart.swift against the SwiftUI checklist for deprecated APIs."},
+    {"skill": "ios-html-mockup", "should_trigger": true, "query": "Make an HTML mockup of a new Budgets screen for iPhone."},
+    {"skill": "ios-html-mockup", "should_trigger": true, "query": "Сделай HTML-прототип экрана импорта выписки."},
+    {"skill": "ios-html-mockup", "should_trigger": false, "neighbor": "html", "query": "Write a single-file HTML report that explains the sync architecture."},
+    {"skill": "html", "should_trigger": false, "neighbor": "ios-html-mockup", "query": "Draw an HTML wireframe of the Capital tab."},
+    {"skill": "ios-mockup-implementation", "should_trigger": true, "query": "Implement the Subscription costs sheet in SwiftUI from its mockup."},
+    {"skill": "ios-mockup-implementation", "should_trigger": true, "query": "Make the native Settings screen match root-screens.html."},
+    {"skill": "ios-mockup-implementation", "should_trigger": false, "neighbor": "ios-html-mockup", "query": "Change the Settings mockup so that its sections group better."},
+    {"skill": "ios-motion-design", "should_trigger": true, "query": "Plan the transition when a budget card expands into its detail."},
+    {"skill": "ios-motion-design", "should_trigger": true, "query": "Какую анимацию добавить, когда запись сохранена?"},
+    {"skill": "ios-motion-design", "should_trigger": false, "neighbor": "ios-motion-review", "query": "The swipe-to-delete animation stutters after the last change. Find out why."},
+    {"skill": "ios-motion-review", "should_trigger": true, "query": "Review the animations on the Overview tab for Reduce Motion problems."},
+    {"skill": "ios-motion-review", "should_trigger": true, "query": "There is too much animation in the app. Tone it down."},
+    {"skill": "ios-motion-review", "should_trigger": false, "neighbor": "ios-motion-design", "query": "Design a new animation for the hero figure when the period changes."}
+  ]
+}
