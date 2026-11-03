@@ -4,12 +4,12 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiIntegrations
 
-struct FXFixtureTransport: FXHTTPTransport {
+struct FXFixtureTransport: SecureHTTPTransport {
     let payload: String
     let status: Int
     init(_ payload: String, status: Int = 200) { self.payload = payload; self.status = status }
-    func send(_ request: FXHTTPRequest) async throws -> FXHTTPResponse {
-        FXHTTPResponse(status: status, data: Data(payload.utf8))
+    func send(_ request: SecureHTTPRequest) async throws -> SecureHTTPResponse {
+        SecureHTTPResponse(status: status, data: Data(payload.utf8))
     }
 }
 struct FXFixtureCredential: FXCredentialStore {

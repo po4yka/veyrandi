@@ -23,6 +23,7 @@ struct NativeAppView: View {
     @State private var currencySettings: NativeCurrencySession?
     @State private var analysis: NativeAnalysisSession?
     @State private var capture = NativeCaptureComposition.services()
+    @State private var aiSettings: NativeAISettingsSession?
     @State private var notifications: NativeNotificationSession?
     @State private var notificationNamespace: UUID?
     @State private var exampleNotifications: [NativeNotificationSession] = []
@@ -100,6 +101,7 @@ struct NativeAppView: View {
         .nativeCurrency(currencySettings)
         .nativeAnalysis(analysis)
         .nativeCapture(capture)
+        .nativeAISettings(aiSettings)
         .nativeNotifications(notifications)
         .nativeLocalBooks(localBooks)
         .nativeDataExport(dataExport)
@@ -216,10 +218,13 @@ extension NativeAppView {
         try await configureData(
             value, registry: registry, configuration: configuration, preferences: preferences, deliveries: deliveries)
         try Task.checkCancellation()
+        let assistant = try NativeAIComposition.stack(
+            preferences: preferences.aiPreferences, onDevice: NativeAnalysisComposition.model())
+        aiSettings = NativeAISettingsSession(store: preferences.aiPreferences, service: assistant.service)
+        capture = NativeCaptureComposition.services(cloud: assistant.router)
         analysis = NativeAnalysisSession(
             service: NativeAnalysisService(
-                repository: repository.ledger, model: NativeAnalysisComposition.model(), history: repository.history
-            ))
+                repository: repository.ledger, model: assistant.router, history: repository.history))
         await configureOverview(
             store: repository.overview, read: acceptedSpaceRead, namespace: selected.isolatedNamespace)
         ledger = NativeLedgerSession(
@@ -274,7 +279,8 @@ extension NativeAppView {
         guard !opening, !leavingExample else { return }
         opening = true
         defer { opening = false }
-        ledger = nil; analysis = nil; localBooks = nil; dataExport = nil; dataRestore = nil; overview = nil
+        ledger = nil; analysis = nil; aiSettings = nil
+        localBooks = nil; dataExport = nil; dataRestore = nil; overview = nil
         overviewSnapshots.publish(nil)
         emptyLocalRegistry = false
         failed = false
@@ -303,7 +309,8 @@ extension NativeAppView {
     }
 
     private func invalidateFinancialMount() {
-        ledger = nil; analysis = nil; localBooks = nil; dataExport = nil; dataRestore = nil; overview = nil
+        ledger = nil; analysis = nil; aiSettings = nil
+        localBooks = nil; dataExport = nil; dataRestore = nil; overview = nil
         overviewSnapshots.publish(nil)
         emptyLocalRegistry = false; shell.sheet = nil
     }

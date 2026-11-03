@@ -43,6 +43,7 @@
                 case .saved(let record, let freshness):
                     result(record, freshness: freshness)
                     Text.shell(LocalizedStringKey(record.statusKey))
+                    if let failure = record.failure { NativeAnalysisCloudFailureText(failure: failure) }
                 case .historyUnsaved(let record, let freshness):
                     result(record, freshness: freshness)
                     Text.shell(

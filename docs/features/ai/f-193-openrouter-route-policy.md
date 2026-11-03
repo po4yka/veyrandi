@@ -1,6 +1,6 @@
 # F-193 — OpenRouter recipients and route policy
 
-Status: Planned.
+Status: Implemented without live-key checks (OpenSpec change `add-byok-cloud-ai`).
 
 ## Purpose
 

@@ -5,7 +5,7 @@ import VeyrandiCore
 import VeyrandiIntegrations
 
 struct FXRangeTests {
-    private func ok(_ body: String) -> FXHTTPResponse { FXHTTPResponse(status: 200, data: Data(body.utf8)) }
+    private func ok(_ body: String) -> SecureHTTPResponse { SecureHTTPResponse(status: 200, data: Data(body.utf8)) }
 
     @Test func rangeReadsStopAtTheDayAfterTheRetrievalDay() async throws {
         let transport = FXScriptedTransport { _ in ok(FXProviderTests.payload(.nbg)) }
@@ -38,7 +38,7 @@ struct FXRangeTests {
     @Test func oneFailedDayFailsTheWholeRead() async throws {
         let transport = FXScriptedTransport { request in
             request.parameter("date") == "2026-10-02"
-                ? FXHTTPResponse(status: 500, data: Data()) : ok(FXProviderTests.payload(.nbg))
+                ? SecureHTTPResponse(status: 500, data: Data()) : ok(FXProviderTests.payload(.nbg))
         }
         let period = try fxRange(fxDay(2026, 10, 1), fxDay(2026, 10, 3))
         await #expect(throws: FXError.http(500)) {
@@ -48,7 +48,7 @@ struct FXRangeTests {
 
     // MARK: Next-day publication (F199)
 
-    private func nbg(_ date: String) -> FXHTTPResponse {
+    private func nbg(_ date: String) -> SecureHTTPResponse {
         ok(
             """
             [{"date":"\(date)T00:00:00.000Z","currencies":[{"code":"USD","quantity":1,"rate":2.6,\
@@ -56,7 +56,7 @@ struct FXRangeTests {
             """)
     }
 
-    private func cbr(_ date: String) -> FXHTTPResponse {
+    private func cbr(_ date: String) -> SecureHTTPResponse {
         ok(
             """
             <ValCurs Date="\(date)"><Valute><CharCode>USD</CharCode><Nominal>1</Nominal>\
@@ -151,7 +151,7 @@ struct FXRangeMergeTests {
             <Cube time="2026-09-30"><Cube currency="USD" rate="1.10" /></Cube>\
             </Cube></Envelope>
             """
-        let transport = FXScriptedTransport { _ in FXHTTPResponse(status: 200, data: Data(history.utf8)) }
+        let transport = FXScriptedTransport { _ in SecureHTTPResponse(status: 200, data: Data(history.utf8)) }
         let period = try fxRange(fxDay(2026, 10, 1), fxDay(2026, 10, 2))
         let table = try await fxClient(.ecb, transport: transport).fetch(FXQuery(source: .ecb, period: period))
         #expect(
@@ -165,7 +165,7 @@ struct FXRangeMergeTests {
             let body =
                 "[{\"date\":\"\(date)T00:00:00.000Z\",\"currencies\":[{\"code\":\"USD\",\"quantity\":1,\"rate\":2.6,"
                 + "\"validFromDate\":\"\(date)T00:00:00.000Z\"}]}]"
-            return FXHTTPResponse(status: 200, data: Data(body.utf8))
+            return SecureHTTPResponse(status: 200, data: Data(body.utf8))
         }
         let period = try fxRange(fxDay(2026, 10, 1), fxDay(2026, 10, 3))
         let table = try await fxClient(.nbg, transport: transport).fetch(FXQuery(source: .nbg, period: period))

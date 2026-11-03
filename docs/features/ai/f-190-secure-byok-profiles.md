@@ -1,6 +1,6 @@
 # F-190 — Secure user-owned API profiles
 
-Status: Planned.
+Status: Implemented without live-key checks (OpenSpec change `add-byok-cloud-ai`).
 
 ## Purpose
 

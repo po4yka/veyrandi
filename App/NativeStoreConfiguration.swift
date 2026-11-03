@@ -20,6 +20,8 @@ struct NativePersonServices: Sendable {
     let interface: SwiftDataInterfaceStore
     let currency: SwiftDataCurrencyStore
     let notifications: SwiftDataNotificationStore
+    /// AI route, model choices, and model lists. AI keys stay in the Keychain.
+    let aiPreferences: SwiftDataAIPreferencesStore
 }
 
 struct NativeStoreConfiguration: Sendable {
@@ -134,7 +136,8 @@ struct NativeStoreConfiguration: Sendable {
             appearance: SwiftDataAppearanceStore(storeURL: preferenceURL.appending(path: "appearance.sqlite")),
             interface: SwiftDataInterfaceStore(storeURL: preferenceURL.appending(path: "interface.sqlite")),
             currency: SwiftDataCurrencyStore(storeURL: preferenceURL.appending(path: "currency.sqlite")),
-            notifications: SwiftDataNotificationStore(storeURL: preferenceURL.appending(path: "notifications.sqlite")))
+            notifications: SwiftDataNotificationStore(storeURL: preferenceURL.appending(path: "notifications.sqlite")),
+            aiPreferences: SwiftDataAIPreferencesStore(storeURL: preferenceURL.appending(path: "ai.sqlite")))
     }
 
     @concurrent

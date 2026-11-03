@@ -89,6 +89,22 @@ extension NativeCaptureInput {
 public enum NativeCaptureFailure: String, Error, Hashable, Sendable {
     case empty, tooLong, unreadable, locked, unsupported, tooLarge, cancelled, failed
     case microphoneDenied, speechUnsupported, speechModelMissing, audio
+    /// Cloud route failures after the data was sent or refused. None of them switches to another route.
+    case cloudKeyRejected, cloudCredit, cloudRateLimited, cloudTimedOut, cloudRefused, cloudUnavailable
+
+    /// The capture failure of a provider failure.
+    public init(_ failure: NativeAIFailure) {
+        switch failure {
+        case .missingKey, .keyRejected, .permissionDenied, .keyStoreUnavailable, .signInFailed: self = .cloudKeyRejected
+        case .creditExhausted, .spendLimit: self = .cloudCredit
+        case .rateLimited, .overloaded: self = .cloudRateLimited
+        case .timedOut, .offline: self = .cloudTimedOut
+        case .refused, .truncated, .invalidOutput: self = .cloudRefused
+        case .cancelled: self = .cancelled
+        case .modelUnavailable, .noPermittedEndpoint, .requestRejected, .serverError, .routeChanged:
+            self = .cloudUnavailable
+        }
+    }
 }
 
 /// Turns captured text into candidates. The on-device route sends nothing.
@@ -96,11 +112,25 @@ public protocol NativeCaptureExtractor: Sendable {
     func extract(_ input: NativeCaptureInput) async throws -> NativeCaptureResult
 }
 
-/// A named recipient outside this device. No such route is selected unless the composition provides one.
+/// A named recipient outside this device, with the provider and model that the person chose.
 public struct NativeCaptureRecipient: Hashable, Sendable {
     public let name: String
     public let payer: String
-    public init(name: String, payer: String) { self.name = name; self.payer = payer }
+    public let provider: NativeAIProvider?
+    public let model: String?
+    /// The model keeps request data for a period, as its provider reports.
+    public let retainsData: Bool
+    public init(
+        name: String, payer: String, provider: NativeAIProvider? = nil, model: String? = nil, retainsData: Bool = false
+    ) {
+        self.name = name; self.payer = payer; self.provider = provider; self.model = model
+        self.retainsData = retainsData
+    }
+}
+
+/// Resolves the cloud route that the person chose in Settings, each time a capture opens.
+public protocol NativeCaptureCloudRouting: Sendable {
+    func current() async -> NativeCaptureCloudRoute?
 }
 
 public enum NativeCaptureRouteKind: Hashable, Sendable { case onDevice, cloud }
@@ -110,9 +140,22 @@ public struct NativeCaptureCloudRoute: Sendable {
     public let recipient: NativeCaptureRecipient
     public let reviewsBeforeSending: Bool
     public let extractor: any NativeCaptureExtractor
-    public init(recipient: NativeCaptureRecipient, reviewsBeforeSending: Bool, extractor: any NativeCaptureExtractor) {
+    /// The person chose this route as the AI route, so a capture starts on it.
+    public let isDefault: Bool
+    public init(
+        recipient: NativeCaptureRecipient, reviewsBeforeSending: Bool, extractor: any NativeCaptureExtractor,
+        isDefault: Bool = false
+    ) {
         self.recipient = recipient; self.reviewsBeforeSending = reviewsBeforeSending; self.extractor = extractor
+        self.isDefault = isDefault
     }
+}
+
+/// A fixed route, for an isolated UI test.
+public struct NativeCaptureFixedRouting: NativeCaptureCloudRouting {
+    let route: NativeCaptureCloudRoute
+    public init(_ route: NativeCaptureCloudRoute) { self.route = route }
+    public func current() async -> NativeCaptureCloudRoute? { route }
 }
 
 /// Text recognized on this device from an image or a file.

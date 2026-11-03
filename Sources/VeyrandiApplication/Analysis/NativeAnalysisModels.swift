@@ -9,16 +9,33 @@ public enum NativeAnalysisFailure: String, Error, Hashable, Sendable {
     case invalidScope, invalidConsent, staleReview, accessChanged, unsupportedLanguage
     case ineligible, disabled, resourcesNotReady, unknownUnavailable, capacityExceeded
     case invalidOutput, generationFailed, guardrail, refused, cancelled, alreadyInProgress, unknownOutcome
+    /// Cloud route states. None of them switches to another route.
+    case analysisOff, cloudNotConfigured, keyRejected, creditExhausted, rateLimited, timedOut, offline
+    case modelUnavailable, providerFailed, routeChanged
 }
 
 public struct NativeAnalysisModelInfo: Hashable, Sendable {
     public static let onDeviceModelID = "apple.system.on-device"
+    public static let onDeviceServiceID = "apple.on-device"
     public let modelID: String
     public let contextSize: Int
     public let runtime: String
-    public init(modelID: String = NativeAnalysisModelInfo.onDeviceModelID, contextSize: Int, runtime: String) {
-        self.modelID = modelID; self.contextSize = contextSize; self.runtime = runtime
+    /// The cloud provider that runs the model, or nil for the on-device model.
+    public let provider: NativeAIProvider?
+    /// The reference of the stored key of a cloud route, never the key.
+    public let keyHandle: UUID?
+    public let keyOrigin: NativeAIKeyOrigin?
+    public init(
+        modelID: String = NativeAnalysisModelInfo.onDeviceModelID, contextSize: Int, runtime: String,
+        provider: NativeAIProvider? = nil, keyHandle: UUID? = nil, keyOrigin: NativeAIKeyOrigin? = nil
+    ) {
+        self.modelID = modelID; self.contextSize = contextSize; self.runtime = runtime; self.provider = provider
+        self.keyHandle = keyHandle; self.keyOrigin = keyOrigin
     }
+    public var serviceID: String { provider?.serviceID ?? Self.onDeviceServiceID }
+    public var route: ServiceRoute { provider?.route ?? .local }
+    /// Every service that receives the request. The on-device model has none.
+    public var recipients: Set<String> { provider?.recipients(model: modelID) ?? [] }
 }
 
 public enum NativeAnalysisReadiness: Hashable, Sendable {
@@ -75,10 +92,15 @@ public struct NativeAnalysisModelInput: Hashable, Sendable {
     public let facts: [NativeAnalysisFactDescriptor]
     public let language: NativeAnalysisLanguage
     public let question: NativeAnalysisQuestion
+    /// The reviewed route. A model that now runs on another route refuses the input.
+    public let modelID: String
+    public let provider: NativeAIProvider?
     public init(
-        facts: [NativeAnalysisFactDescriptor], language: NativeAnalysisLanguage, question: NativeAnalysisQuestion
+        facts: [NativeAnalysisFactDescriptor], language: NativeAnalysisLanguage, question: NativeAnalysisQuestion,
+        modelID: String = NativeAnalysisModelInfo.onDeviceModelID, provider: NativeAIProvider? = nil
     ) {
         self.facts = facts; self.language = language; self.question = question
+        self.modelID = modelID; self.provider = provider
     }
 }
 
@@ -107,8 +129,8 @@ public struct NativeAnalysisPrepared: Hashable, Sendable {
     public let model: NativeAnalysisModelInfo
     public var modelInput: NativeAnalysisModelInput {
         .init(
-            facts: facts.map { .init(id: $0.id, kind: $0.kind) }, language: request.language, question: request.question
-        )
+            facts: facts.map { .init(id: $0.id, kind: $0.kind) }, language: request.language,
+            question: request.question, modelID: model.modelID, provider: model.provider)
     }
     public init(
         request: NativeAccountAnalysisRequest, source: CalculationReadBasis, facts: [NativeAnalysisFact],

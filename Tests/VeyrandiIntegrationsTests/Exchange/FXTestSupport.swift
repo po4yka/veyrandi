@@ -4,18 +4,18 @@ import VeyrandiCore
 import VeyrandiIntegrations
 
 /// Answers each request from a closure and records every request in order.
-actor FXScriptedTransport: FXHTTPTransport {
-    private let respond: @Sendable (FXHTTPRequest) -> FXHTTPResponse
-    private var requests: [FXHTTPRequest] = []
-    init(_ respond: @escaping @Sendable (FXHTTPRequest) -> FXHTTPResponse) { self.respond = respond }
-    func send(_ request: FXHTTPRequest) -> FXHTTPResponse {
+actor FXScriptedTransport: SecureHTTPTransport {
+    private let respond: @Sendable (SecureHTTPRequest) -> SecureHTTPResponse
+    private var requests: [SecureHTTPRequest] = []
+    init(_ respond: @escaping @Sendable (SecureHTTPRequest) -> SecureHTTPResponse) { self.respond = respond }
+    func send(_ request: SecureHTTPRequest) -> SecureHTTPResponse {
         requests.append(request)
         return respond(request)
     }
-    func recorded() -> [FXHTTPRequest] { requests }
+    func recorded() -> [SecureHTTPRequest] { requests }
 }
 
-extension FXHTTPRequest {
+extension SecureHTTPRequest {
     /// Reads a decoded query item, or nil when the request has none with this name.
     func parameter(_ name: String) -> String? {
         URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == name }?.value
@@ -34,7 +34,7 @@ func fxDay(_ year: Int, _ month: Int, _ day: Int) throws -> FinancialDate {
 }
 
 func fxClient(
-    _ source: FXSource, transport: any FXHTTPTransport, now: Date = FXTestClock.october4,
+    _ source: FXSource, transport: any SecureHTTPTransport, now: Date = FXTestClock.october4,
     maximumRequests: Int = 32
 ) throws -> FXProviderClient {
     FXProviderClient(

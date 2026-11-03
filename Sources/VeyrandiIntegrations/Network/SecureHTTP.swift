@@ -1,17 +1,27 @@
 public import Foundation
-import VeyrandiCore
 
-/// The URL and headers can hold a provider key, so every textual and reflected form shows only the host.
-public struct FXHTTPRequest: Sendable, CustomStringConvertible, CustomDebugStringConvertible, CustomReflectable {
+/// Transport failures. A caller maps them to its own errors; no case carries a URL, a header, or a body.
+public enum SecureHTTPError: Error, Equatable, Sendable {
+    case invalidRequest, transport, timedOut, offline, responseTooLarge, invalidResponse
+}
+
+/// The URL, headers, and body can hold a key or private text, so every textual and reflected form shows only the
+/// method and the host.
+public struct SecureHTTPRequest: Sendable, CustomStringConvertible, CustomDebugStringConvertible, CustomReflectable {
+    public enum Method: String, Sendable { case get = "GET", post = "POST" }
+    public let method: Method
     public let url: URL
     public let headers: [String: String]
-    public init(url: URL, headers: [String: String] = [:]) { self.url = url; self.headers = headers }
-    public var description: String { "FXHTTPRequest(host: \(url.host ?? ""))" }
+    public let body: Data?
+    public init(method: Method = .get, url: URL, headers: [String: String] = [:], body: Data? = nil) {
+        self.method = method; self.url = url; self.headers = headers; self.body = body
+    }
+    public var description: String { "SecureHTTPRequest(\(method.rawValue) host: \(url.host ?? ""))" }
     public var debugDescription: String { description }
     public var customMirror: Mirror { Mirror(self, children: [], displayStyle: .struct) }
 }
 
-public struct FXHTTPResponse: Sendable {
+public struct SecureHTTPResponse: Sendable {
     public let status: Int
     public let data: Data
     public let headers: [String: String]
@@ -20,42 +30,38 @@ public struct FXHTTPResponse: Sendable {
     }
 }
 
-public protocol FXHTTPTransport: Sendable {
-    func send(_ request: FXHTTPRequest) async throws -> FXHTTPResponse
+public protocol SecureHTTPTransport: Sendable {
+    func send(_ request: SecureHTTPRequest) async throws -> SecureHTTPResponse
 }
 
-/// The single source of the response size limits that the transport, the status check and the parsers share.
-enum FXResponseLimit {
-    static let standard = FXTransportLimits.standardMaximumBytes
-    static let ecb = 32_000_000
-    static func bytes(for source: FXSource) -> Int { source == .ecb ? ecb : standard }
-}
-
-public struct FXTransportLimits: Sendable {
-    /// The size limit of every source except ECB. `FXResponseLimit.standard` reads this value.
+public struct SecureTransportLimits: Sendable {
+    /// The usual response size limit. `FXResponseLimit.standard` reads this value.
     public static let standardMaximumBytes = 4_000_000
+    /// The largest limit that any client may set.
+    public static let largestMaximumBytes = 32_000_000
     public let maximumBytes: Int
     public let timeout: TimeInterval
-    public init(maximumBytes: Int = FXTransportLimits.standardMaximumBytes, timeout: TimeInterval = 30) throws {
-        guard (1...FXResponseLimit.ecb).contains(maximumBytes), timeout.isFinite, (1...120).contains(timeout) else {
-            throw FXError.invalidRequest
+    public init(maximumBytes: Int = SecureTransportLimits.standardMaximumBytes, timeout: TimeInterval = 30) throws {
+        guard (1...Self.largestMaximumBytes).contains(maximumBytes), timeout.isFinite, (1...120).contains(timeout)
+        else {
+            throw SecureHTTPError.invalidRequest
         }
         self.maximumBytes = maximumBytes; self.timeout = timeout
     }
 }
 
-public final class FXURLSessionTransport: FXHTTPTransport, Sendable {
+public final class SecureURLSessionTransport: SecureHTTPTransport, Sendable {
     private let session: URLSession
-    private let limits: FXTransportLimits
+    private let limits: SecureTransportLimits
 
-    public convenience init(limits: FXTransportLimits) {
+    public convenience init(limits: SecureTransportLimits) {
         self.init(limits: limits, configuration: .ephemeral)
     }
 
     /// Tests inject a configuration whose `protocolClasses` serve the responses and a callback that reports the
     /// invalidation of the session.
     init(
-        limits: FXTransportLimits, configuration config: URLSessionConfiguration,
+        limits: SecureTransportLimits, configuration config: URLSessionConfiguration,
         onInvalidate: (@Sendable () -> Void)? = nil
     ) {
         self.limits = limits
@@ -65,21 +71,23 @@ public final class FXURLSessionTransport: FXHTTPTransport, Sendable {
         config.httpCookieStorage = nil
         config.urlCache = nil
         session = URLSession(
-            configuration: config, delegate: FXSessionDelegate(onInvalidate: onInvalidate), delegateQueue: nil)
+            configuration: config, delegate: SecureSessionDelegate(onInvalidate: onInvalidate), delegateQueue: nil)
     }
 
     /// A session retains its delegate until it is invalidated, so release both with the transport.
     deinit { session.finishTasksAndInvalidate() }
 
-    public func send(_ request: FXHTTPRequest) async throws -> FXHTTPResponse {
+    public func send(_ request: SecureHTTPRequest) async throws -> SecureHTTPResponse {
         guard request.url.scheme == "https", request.url.user == nil, request.url.password == nil,
             request.url.port == nil
-        else { throw FXError.invalidRequest }
+        else { throw SecureHTTPError.invalidRequest }
         try Task.checkCancellation()
         var native = URLRequest(url: request.url)
+        native.httpMethod = request.method.rawValue
         native.allHTTPHeaderFields = request.headers
+        native.httpBody = request.body
         let task = session.dataTask(with: native)
-        let collector = FXBodyCollector(maximumBytes: limits.maximumBytes)
+        let collector = SecureBodyCollector(maximumBytes: limits.maximumBytes)
         task.delegate = collector
         return try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { continuation in
@@ -98,11 +106,11 @@ public final class FXURLSessionTransport: FXHTTPTransport, Sendable {
 /// one at a time on the session queue. The outcome can arrive before or after `start`, and `cancel` can run on
 /// any thread, so the lock guards a small state machine: the first outcome wins, and `start` delivers an outcome
 /// that arrived earlier.
-final class FXBodyCollector: NSObject, URLSessionDataDelegate, @unchecked Sendable {
+final class SecureBodyCollector: NSObject, URLSessionDataDelegate, @unchecked Sendable {
     private enum State {
         case idle
-        case waiting(CheckedContinuation<FXHTTPResponse, any Error>)
-        case finished(Result<FXHTTPResponse, any Error>)
+        case waiting(CheckedContinuation<SecureHTTPResponse, any Error>)
+        case finished(Result<SecureHTTPResponse, any Error>)
     }
 
     private let maximumBytes: Int
@@ -110,11 +118,11 @@ final class FXBodyCollector: NSObject, URLSessionDataDelegate, @unchecked Sendab
     private var state = State.idle
     private var response: HTTPURLResponse?
     private var body = Data()
-    private var failure: FXError?
+    private var failure: SecureHTTPError?
 
     init(maximumBytes: Int) { self.maximumBytes = maximumBytes }
 
-    func start(_ continuation: CheckedContinuation<FXHTTPResponse, any Error>) {
+    func start(_ continuation: CheckedContinuation<SecureHTTPResponse, any Error>) {
         lock.lock()
         switch state {
         case .idle:
@@ -125,15 +133,15 @@ final class FXBodyCollector: NSObject, URLSessionDataDelegate, @unchecked Sendab
             continuation.resume(with: result)
         case .waiting:
             lock.unlock()
-            preconditionFailure("FXBodyCollector.start ran twice")
+            preconditionFailure("SecureBodyCollector.start ran twice")
         }
     }
 
     func cancel() { finish(.failure(CancellationError())) }
 
-    private func finish(_ result: Result<FXHTTPResponse, any Error>) {
+    private func finish(_ result: Result<SecureHTTPResponse, any Error>) {
         lock.lock()
-        let waiting: CheckedContinuation<FXHTTPResponse, any Error>?
+        let waiting: CheckedContinuation<SecureHTTPResponse, any Error>?
         switch state {
         case .idle:
             state = .finished(result)
@@ -181,21 +189,26 @@ final class FXBodyCollector: NSObject, URLSessionDataDelegate, @unchecked Sendab
         if let failure {
             finish(.failure(failure))
         } else if let error {
-            let cancelled = (error as? URLError)?.code == .cancelled
-            finish(.failure(cancelled ? CancellationError() : FXError.transport))
+            switch (error as? URLError)?.code {
+            case .cancelled: finish(.failure(CancellationError()))
+            case .timedOut: finish(.failure(SecureHTTPError.timedOut))
+            case .notConnectedToInternet, .networkConnectionLost, .dataNotAllowed:
+                finish(.failure(SecureHTTPError.offline))
+            default: finish(.failure(SecureHTTPError.transport))
+            }
         } else if let response {
             let headers = response.allHeaderFields.reduce(into: [String: String]()) { result, item in
                 if let key = item.key as? String, let value = item.value as? String { result[key.lowercased()] = value }
             }
-            finish(.success(FXHTTPResponse(status: response.statusCode, data: body, headers: headers)))
+            finish(.success(SecureHTTPResponse(status: response.statusCode, data: body, headers: headers)))
         } else {
-            finish(.failure(FXError.invalidResponse))
+            finish(.failure(SecureHTTPError.invalidResponse))
         }
     }
 }
 
 /// Reports the invalidation of the session.
-private final class FXSessionDelegate: NSObject, URLSessionDelegate, Sendable {
+private final class SecureSessionDelegate: NSObject, URLSessionDelegate, Sendable {
     private let onInvalidate: (@Sendable () -> Void)?
     init(onInvalidate: (@Sendable () -> Void)?) { self.onInvalidate = onInvalidate }
     func urlSession(_ session: URLSession, didBecomeInvalidWithError error: (any Error)?) { onInvalidate?() }

@@ -1,6 +1,6 @@
 # F-192 — Direct Anthropic API analysis
 
-Status: Planned.
+Status: Implemented without live-key checks (OpenSpec change `add-byok-cloud-ai`).
 
 ## Purpose
 

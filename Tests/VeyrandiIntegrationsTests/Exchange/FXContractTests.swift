@@ -4,19 +4,19 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiIntegrations
 
-actor FXRequestRecorder: FXHTTPTransport {
+actor FXRequestRecorder: SecureHTTPTransport {
     let fixture: String
-    private var requests: [FXHTTPRequest] = []
+    private var requests: [SecureHTTPRequest] = []
     init(fixture: String) { self.fixture = fixture }
-    func send(_ request: FXHTTPRequest) throws -> FXHTTPResponse {
+    func send(_ request: SecureHTTPRequest) throws -> SecureHTTPResponse {
         requests.append(request)
-        return FXHTTPResponse(status: 200, data: Data(fixture.utf8))
+        return SecureHTTPResponse(status: 200, data: Data(fixture.utf8))
     }
-    func recorded() -> [FXHTTPRequest] { requests }
+    func recorded() -> [SecureHTTPRequest] { requests }
 }
 
 struct FXContractTests {
-    private func client(_ source: FXSource, transport: any FXHTTPTransport) throws -> FXProviderClient {
+    private func client(_ source: FXSource, transport: any SecureHTTPTransport) throws -> FXProviderClient {
         FXProviderClient(
             source: source,
             dependencies: FXDependencies(
@@ -301,7 +301,7 @@ struct FXTableOrderTests {
                 #"{"country_currency_desc":"Zimbabwe-Dollar","exchange_rate":"\#($0)","record_date":"2026-09-30"}"#
             }.joined(separator: ",")
             let body = #"{"data":[\#(items)],"meta":{"total-count":\#(values.count),"total-pages":1}}"#
-            let transport = FXScriptedTransport { _ in FXHTTPResponse(status: 200, data: Data(body.utf8)) }
+            let transport = FXScriptedTransport { _ in SecureHTTPResponse(status: 200, data: Data(body.utf8)) }
             let period = try fxRange(fxDay(2026, 8, 2), fxDay(2026, 9, 30))
             return try await fxClient(.treasury, transport: transport)
                 .fetch(FXQuery(source: .treasury, period: period))

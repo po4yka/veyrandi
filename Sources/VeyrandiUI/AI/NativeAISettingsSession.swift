@@ -1,0 +1,165 @@
+public import Foundation
+public import Observation
+public import VeyrandiApplication
+
+/// Settings > AI analysis: the route, the keys, and the model of each provider. A key is stored only after its
+/// check passes, and a change of route applies to the next review, never to a reviewed request.
+@MainActor @Observable
+public final class NativeAISettingsSession {
+    public private(set) var preferences = NativeAIPreferences()
+    public private(set) var catalogs: [NativeAIProvider: NativeAIModelCatalog] = [:]
+    public private(set) var accounts: [NativeAIProvider: NativeAIAccountFacts] = [:]
+    public private(set) var busy: NativeAIProvider?
+    public private(set) var failure: NativeAIFailure?
+    public private(set) var storeUnavailable = false
+    @ObservationIgnored private var pendingSignIn: NativeOpenRouterSignIn?
+    private let store: any NativeAIPreferencesStore
+    private let service: any NativeAIService
+    private let now: @Sendable () -> Date
+
+    public init(
+        store: any NativeAIPreferencesStore, service: any NativeAIService,
+        now: @escaping @Sendable () -> Date = { Date() }
+    ) {
+        self.store = store; self.service = service; self.now = now
+    }
+
+    public func load() async {
+        do {
+            preferences = try await store.read()
+            for provider in NativeAIProvider.allCases {
+                catalogs[provider] = try await store.catalog(for: provider)
+            }
+            storeUnavailable = false
+        } catch { storeUnavailable = true }
+    }
+
+    /// The reason a provider cannot be used yet, or nil when it can.
+    public func blocker(_ provider: NativeAIProvider) -> NativeAIFailure? {
+        if preferences.credentials[provider] == nil { return .missingKey }
+        if preferences.models[provider] == nil { return .modelUnavailable }
+        return nil
+    }
+
+    @discardableResult
+    public func use(_ route: NativeAIRoute) async -> Bool {
+        if let provider = route.provider, blocker(provider) != nil { return false }
+        return await update { $0.route = route }
+    }
+
+    public func setReviewsBeforeSending(_ value: Bool) async {
+        await update { $0.reviewsBeforeSending = value }
+    }
+
+    public func chooseModel(_ id: String, for provider: NativeAIProvider) async {
+        guard catalogs[provider]?.models.contains(where: { $0.id == id }) == true else { return }
+        await update { $0.models[provider] = id }
+    }
+
+    /// Checks the key with a read that costs nothing. A rejected key leaves the previous key in place.
+    @discardableResult
+    public func connect(key: String, provider: NativeAIProvider) async -> Bool {
+        await run(provider) {
+            let facts = try await self.service.connect(key: key, provider: provider)
+            try await self.accept(facts, provider: provider, origin: .pasted)
+        }
+    }
+
+    /// Removes the key from this device. The provider keeps the key until the person revokes it there.
+    public func removeKey(_ provider: NativeAIProvider) async {
+        await run(provider) {
+            try await self.service.removeKey(provider)
+            self.accounts[provider] = nil
+            let saved = await self.update {
+                $0.credentials[provider] = nil
+                if $0.route == .cloud(provider) { $0.route = .off }
+            }
+            if !saved { throw NativeAIFailure.keyStoreUnavailable }
+        }
+    }
+
+    public func refreshCatalog(_ provider: NativeAIProvider) async {
+        await run(provider) { try await self.loadCatalog(provider) }
+    }
+
+    public func refreshAccount(_ provider: NativeAIProvider) async {
+        guard preferences.credentials[provider] != nil else { return }
+        await run(provider) { self.accounts[provider] = try await self.service.account(provider) }
+    }
+
+    /// Starts OpenRouter sign-in. The URL holds a challenge and a callback, never a key.
+    public func beginOpenRouterSignIn() -> URL {
+        let signIn = NativeOpenRouterSignIn()
+        pendingSignIn = signIn
+        return signIn.authorizationURL
+    }
+
+    /// Finishes OpenRouter sign-in with the callback of the system browser session.
+    @discardableResult
+    public func finishOpenRouterSignIn(callback: URL?) async -> Bool {
+        let pending = pendingSignIn
+        pendingSignIn = nil
+        guard let pending, let callback, let code = pending.code(from: callback) else {
+            failure = .signInFailed
+            return false
+        }
+        return await run(.openRouter) {
+            let facts = try await self.service.exchangeOpenRouterCode(code, verifier: pending.verifier)
+            try await self.accept(facts, provider: .openRouter, origin: .signIn)
+        }
+    }
+
+    public func cancelOpenRouterSignIn() { pendingSignIn = nil }
+
+    private func accept(
+        _ facts: NativeAIAccountFacts, provider: NativeAIProvider, origin: NativeAIKeyOrigin
+    ) async throws {
+        accounts[provider] = facts
+        let status = NativeAICredentialStatus(suffix: facts.suffix, origin: origin, validatedAt: now())
+        guard await update({ $0.credentials[provider] = status }) else { throw NativeAIFailure.keyStoreUnavailable }
+        if preferences.models[provider] == nil {
+            try? await loadCatalog(provider)
+            if let model = catalogs[provider]?.defaultModel { await update { $0.models[provider] = model } }
+        }
+    }
+
+    private func loadCatalog(_ provider: NativeAIProvider) async throws {
+        let catalog = try await service.catalog(provider, at: now())
+        try await store.saveCatalog(catalog)
+        catalogs[provider] = catalog
+    }
+
+    @discardableResult
+    private func run(_ provider: NativeAIProvider, _ work: () async throws -> Void) async -> Bool {
+        guard busy == nil else { return false }
+        busy = provider; failure = nil
+        defer { busy = nil }
+        do {
+            try await work()
+            return true
+        } catch {
+            failure = error as? NativeAIFailure ?? .serverError
+            return false
+        }
+    }
+
+    /// Saves a change. After a conflict, the change applies once more to the stored value, so a key in the
+    /// Keychain and its status stay together.
+    @discardableResult
+    private func update(_ change: (inout NativeAIPreferences) -> Void) async -> Bool {
+        for _ in 0..<2 {
+            var value = preferences
+            change(&value)
+            do {
+                preferences = try await store.save(value, expectedRevision: preferences.revision)
+                storeUnavailable = false
+                return true
+            } catch {
+                guard let current = try? await store.read() else { break }
+                preferences = current
+            }
+        }
+        storeUnavailable = true
+        return false
+    }
+}

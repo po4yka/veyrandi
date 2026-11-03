@@ -52,13 +52,20 @@ public final class NativeCaptureSession {
         }
     }
 
-    public var cloud: NativeCaptureCloudRoute? { services.cloud }
+    /// The cloud route of Settings, resolved when the capture opens. A later change applies to the next capture.
+    public private(set) var cloud: NativeCaptureCloudRoute?
+    @ObservationIgnored private var resolvedCloud = false
     public var busy: Bool { phase == .reading || phase == .analyzing || saving || ledger.isSaving }
     public var selectedReadyCount: Int {
         cards.filter { selected.contains($0.id) && NativeCaptureReview.money($0, unit: unit) != nil }.count
     }
 
     public func loadDefaults() async {
+        if !resolvedCloud {
+            resolvedCloud = true
+            cloud = await services.cloud?.current()
+            if cloud?.isDefault == true, phase == .input, envelope == nil { route = .cloud }
+        }
         if ledger.book == nil { await ledger.load() }
         guard unitID == nil else { return }
         let defaults = try? await ledger.entryDefaultsStore.read()
@@ -106,7 +113,7 @@ public final class NativeCaptureSession {
         } catch {
             failure = .capture(error as? NativeCaptureFailure ?? .failed); phase = .input; return
         }
-        if route == .cloud, let cloud = services.cloud {
+        if route == .cloud, let cloud {
             if cloud.reviewsBeforeSending {
                 pendingInput = input
                 envelope = NativeCaptureEnvelope(input: input, recipient: cloud.recipient)
@@ -121,7 +128,7 @@ public final class NativeCaptureSession {
 
     /// Send after the data review. The recipient receives the input that the review lists.
     public func send() {
-        guard let input = envelope?.input, let cloud = services.cloud else { return }
+        guard let input = envelope?.input, let cloud else { return }
         envelope = nil; pendingInput = nil
         run(cloud.extractor, input)
     }

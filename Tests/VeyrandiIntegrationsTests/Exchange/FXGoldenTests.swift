@@ -40,7 +40,7 @@ struct FXGoldenTests {
     @Test func exchangeRateHistoryRangeMergesEveryDay() async throws {
         let transport = FXScriptedTransport { request in
             let parts = request.url.path.split(separator: "/").suffix(3).compactMap { Int($0) }
-            return FXHTTPResponse(status: 200, data: Data(history(parts[0], parts[1], parts[2]).utf8))
+            return SecureHTTPResponse(status: 200, data: Data(history(parts[0], parts[1], parts[2]).utf8))
         }
         let period = try fxRange(fxDay(2026, 10, 1), fxDay(2026, 10, 3))
         let table = try await fxClient(.exchangeRatePaid, transport: transport)

@@ -3,9 +3,7 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-@testable import VeyrandiIntegrations
-
-struct FoundationModelsCaptureMergeTests {
+struct NativeCaptureProposalsTests {
     private func input(_ text: String) throws -> NativeCaptureInput {
         try NativeCaptureInput(
             source: .text, text: text, today: FinancialDate(year: 2026, month: 9, day: 24),
@@ -15,7 +13,7 @@ struct FoundationModelsCaptureMergeTests {
     @Test func proposalNamesAKindAndACategoryButNeverAnAmount() throws {
         let input = try input("flat white at Corner Cafe 4.50, got paid by Acme 900")
         let baseline = NativeCaptureParser.parse(input)
-        let merged = FoundationModelsCaptureExtractor.merge(
+        let merged = NativeCaptureProposals.merge(
             baseline,
             proposals: [
                 .init(
@@ -33,7 +31,7 @@ struct FoundationModelsCaptureMergeTests {
     @Test func proposalOutsideTheTextOrTheListIsIgnored() throws {
         let input = try input("coffee 4.50")
         let baseline = NativeCaptureParser.parse(input)
-        let merged = FoundationModelsCaptureExtractor.merge(
+        let merged = NativeCaptureProposals.merge(
             baseline,
             proposals: [
                 .init(quote: "coffee 4.50", name: "Invented Shop", isIncome: false, category: "Travel"),
@@ -45,7 +43,7 @@ struct FoundationModelsCaptureMergeTests {
     @Test func proposalForTheWholeTextOrWithDigitsChangesNothing() throws {
         let input = try input("coffee 4.50, salary 900")
         let baseline = NativeCaptureParser.parse(input)
-        let merged = FoundationModelsCaptureExtractor.merge(
+        let merged = NativeCaptureProposals.merge(
             baseline,
             proposals: [
                 .init(quote: "coffee 4.50, salary 900", name: "coffee", isIncome: true, category: "Salary"),

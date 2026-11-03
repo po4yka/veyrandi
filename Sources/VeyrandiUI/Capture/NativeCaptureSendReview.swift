@@ -68,10 +68,25 @@
                         } label: {
                             Text.shell("Recipient")
                         }
+                        if let model = envelope.recipient.model {
+                            LabeledContent {
+                                Text(verbatim: model)
+                            } label: {
+                                Text.shell("Model")
+                            }
+                        }
                         LabeledContent {
-                            Text(verbatim: envelope.recipient.payer)
+                            if let provider = envelope.recipient.provider {
+                                Text.shell("Your \(provider.name) account")
+                            } else {
+                                Text(verbatim: envelope.recipient.payer)
+                            }
                         } label: {
                             Text.shell("Paid by")
+                        }
+                        if let note = retention {
+                            Text.shell(note).font(.footnote).foregroundStyle(.secondary)
+                                .accessibilityIdentifier("native.capture.send.retention")
                         }
                         Button {
                             session.keepOnDevice(run: true)
@@ -80,6 +95,20 @@
                         }
                         .accessibilityIdentifier("native.capture.send.device")
                     }
+        }
+
+        /// What the provider keeps, as the provider documents it. No zero-retention promise is made.
+        private var retention: LocalizedStringKey? {
+            switch envelope.recipient.provider {
+            case .openAI: "OpenAI does not store the response. It keeps abuse-monitoring logs for up to 30 days."
+            case .anthropic:
+                envelope.recipient.retainsData
+                    ? "Anthropic keeps data of this model for 30 days."
+                    : "Anthropic does not train on API data without permission."
+            case .openRouter:
+                "OpenRouter receives the text and forwards it to an endpoint that keeps no data."
+            case nil: nil
+            }
         }
 
         private var cancel: some ToolbarContent {

@@ -4,8 +4,8 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiIntegrations
 
-struct FXFailedTransport: FXHTTPTransport {
-    func send(_ request: FXHTTPRequest) throws -> FXHTTPResponse {
+struct FXFailedTransport: SecureHTTPTransport {
+    func send(_ request: SecureHTTPRequest) throws -> SecureHTTPResponse {
         throw NSError(domain: "SyntheticTransportDetails", code: 1)
     }
 }

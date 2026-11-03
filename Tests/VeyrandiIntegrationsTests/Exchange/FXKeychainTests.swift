@@ -187,7 +187,8 @@ private func inspectIdentity<Result: Sendable>(
 
     /// A file Keychain in a new temporary folder, created unlocked with a random password. It is not in the search
     /// list of the host user, and `remove()` deletes the Keychain with its items and then the folder.
-    private struct TemporaryKeychain {
+    /// Shared with the AI key tests.
+    struct TemporaryKeychain {
         private static let functions: any FileKeychainFunctions = DeprecatedFileKeychainFunctions()
         let folder: URL
         private var path: String { folder.appendingPathComponent("test.keychain-db").path }

@@ -1,6 +1,6 @@
 # F-195 — Provider usage, cost, and error recovery
 
-Status: Planned.
+Status: Implemented without live-key checks (OpenSpec change `add-byok-cloud-ai`).
 
 ## Purpose
 

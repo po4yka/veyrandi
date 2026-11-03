@@ -228,6 +228,74 @@
         }
       }
     },
+    "A listed model can still be unavailable to your account." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A listed model can still be unavailable to your account."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель из списка может быть недоступна вашему аккаунту."
+          }
+        }
+      }
+    },
+    "Account summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account summary"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сводка по счетам"
+          }
+        }
+      }
+    },
+    "Add a key first." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a key first."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сначала добавьте ключ."
+          }
+        }
+      }
+    },
+    "Add a key to use this provider." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a key to use this provider."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавьте ключ, чтобы использовать этого провайдера."
+          }
+        }
+      }
+    },
     "Add an account before you save records." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -262,6 +330,74 @@
         }
       }
     },
+    "AI analysis" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI analysis"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Анализ с ИИ"
+          }
+        }
+      }
+    },
+    "AI analysis is off. Choose a route in Settings > AI analysis." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI analysis is off. Choose a route in Settings > AI analysis."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Анализ с ИИ выключен. Выберите маршрут в Настройках > Анализ с ИИ."
+          }
+        }
+      }
+    },
+    "AI settings could not be opened." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI settings could not be opened."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось открыть настройки ИИ."
+          }
+        }
+      }
+    },
+    "AI settings could not be saved. Try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI settings could not be saved. Try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить настройки ИИ. Попробуйте ещё раз."
+          }
+        }
+      }
+    },
     "Amount hidden" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -292,6 +428,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Анализ"
+          }
+        }
+      }
+    },
+    "Analysis route" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analysis route"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Маршрут анализа"
           }
         }
       }
@@ -381,6 +534,74 @@
         }
       }
     },
+    "Anthropic does not train on API data without permission." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anthropic does not train on API data without permission."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anthropic не обучает модели на данных API без разрешения."
+          }
+        }
+      }
+    },
+    "Anthropic keeps data of this model for 30 days." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anthropic keeps data of this model for 30 days."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anthropic хранит данные этой модели 30 дней."
+          }
+        }
+      }
+    },
+    "API key" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API key"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключ API"
+          }
+        }
+      }
+    },
+    "Ask AI and cloud analysis are off." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask AI and cloud analysis are off."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вопросы ИИ и облачный анализ выключены."
+          }
+        }
+      }
+    },
     "Back to review drafts (%lld)" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -451,6 +672,23 @@
         }
       }
     },
+    "Before each request" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Before each request"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перед каждым запросом"
+          }
+        }
+      }
+    },
     "capture.summary.all" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -502,6 +740,23 @@
         }
       }
     },
+    "Check and save the key" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check and save the key"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверить и сохранить ключ"
+          }
+        }
+      }
+    },
     "Checked items are saved. An item that needs a decision starts unchecked." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -515,6 +770,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Отмеченные позиции сохраняются. Позиция, которая требует решения, сначала не отмечена."
+          }
+        }
+      }
+    },
+    "Choose a model to use this provider." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a model to use this provider."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите модель, чтобы использовать этого провайдера."
           }
         }
       }
@@ -617,6 +889,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось сохранить. Несохранённая операция осталась в черновиках. Попробуйте ещё раз."
+          }
+        }
+      }
+    },
+    "Credit left on this key" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Credit left on this key"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остаток кредита по ключу"
+          }
+        }
+      }
+    },
+    "Credit used up. Add credit with the provider." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Credit used up. Add credit with the provider."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кредит исчерпан. Пополните его у провайдера."
           }
         }
       }
@@ -842,6 +1148,74 @@
         }
       }
     },
+    "In use for AI analysis" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In use for AI analysis"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Используется для анализа с ИИ"
+          }
+        }
+      }
+    },
+    "Keep the current key" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep the current key"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оставить текущий ключ"
+          }
+        }
+      }
+    },
+    "Keeps data for 30 days" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keeps data for 30 days"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хранит данные 30 дней"
+          }
+        }
+      }
+    },
+    "Key rejected. Replace the key in Settings > AI analysis." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Key rejected. Replace the key in Settings > AI analysis."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключ отклонён. Замените ключ в Настройках > Анализ с ИИ."
+          }
+        }
+      }
+    },
     "Location" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -889,6 +1263,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Доступ к микрофону выключен. Включите его в Настройках или используйте текстовую карточку."
+          }
+        }
+      }
+    },
+    "Model" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель"
           }
         }
       }
@@ -1029,6 +1420,23 @@
         }
       }
     },
+    "No endpoint that keeps no data can run this model now. Choose another model." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No endpoint that keeps no data can run this model now. Choose another model."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сейчас нет точки доступа без хранения данных для этой модели. Выберите другую модель."
+          }
+        }
+      }
+    },
     "No text was found. Try another image or file, or use the form." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1093,6 +1501,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ничего из этого ввода не сохраняется."
+          }
+        }
+      }
+    },
+    "Nothing leaves this iPhone." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing leaves this iPhone."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ничего не покидает этот iPhone."
           }
         }
       }
@@ -1165,6 +1590,108 @@
         }
       }
     },
+    "Only endpoints that collect and keep no data are allowed, with no fallback." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only endpoints that collect and keep no data are allowed, with no fallback."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешены только точки доступа, которые не собирают и не хранят данные, без запасных вариантов."
+          }
+        }
+      }
+    },
+    "Only models with structured output are listed." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only models with structured output are listed."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показаны только модели со структурированным ответом."
+          }
+        }
+      }
+    },
+    "OpenAI does not store the response. It keeps abuse-monitoring logs for up to 30 days." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenAI does not store the response. It keeps abuse-monitoring logs for up to 30 days."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenAI не сохраняет ответ. Журналы контроля злоупотреблений хранятся до 30 дней."
+          }
+        }
+      }
+    },
+    "OpenAI keeps abuse-monitoring logs for up to 30 days." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenAI keeps abuse-monitoring logs for up to 30 days."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenAI хранит журналы контроля злоупотреблений до 30 дней."
+          }
+        }
+      }
+    },
+    "OpenRouter forwards each request to the provider of the model." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenRouter forwards each request to the provider of the model."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenRouter передаёт каждый запрос провайдеру модели."
+          }
+        }
+      }
+    },
+    "OpenRouter receives the text and forwards it to an endpoint that keeps no data." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenRouter receives the text and forwards it to an endpoint that keeps no data."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenRouter получает текст и передаёт его точке доступа, которая не хранит данные."
+          }
+        }
+      }
+    },
     "Other records" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1195,6 +1722,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Оплачивает"
+          }
+        }
+      }
+    },
+    "Paste your API key" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paste your API key"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вставьте ключ API"
+          }
+        }
+      }
+    },
+    "Price per token: %@ in, %@ out, US dollars" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Price per token: %@ in, %@ out, US dollars"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цена за токен: %1$@ на входе, %2$@ на выходе, доллары США"
           }
         }
       }
@@ -1250,6 +1811,57 @@
         }
       }
     },
+    "Recipient: Anthropic · Paid by: your API account" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recipient: Anthropic · Paid by: your API account"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Получатель: Anthropic · Оплата: ваш API-аккаунт"
+          }
+        }
+      }
+    },
+    "Recipient: OpenAI · Paid by: your API account" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recipient: OpenAI · Paid by: your API account"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Получатель: OpenAI · Оплата: ваш API-аккаунт"
+          }
+        }
+      }
+    },
+    "Recipient: OpenRouter and the model provider · Paid by: your OpenRouter account" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recipient: OpenRouter and the model provider · Paid by: your OpenRouter account"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Получатель: OpenRouter и провайдер модели · Оплата: ваш аккаунт OpenRouter"
+          }
+        }
+      }
+    },
     "Recognized text (%lld characters, %lld pages)" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1301,6 +1913,23 @@
         }
       }
     },
+    "Refresh the list" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refresh the list"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обновить список"
+          }
+        }
+      }
+    },
     "Reminders the day before a planned payment." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1331,6 +1960,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Убрать"
+          }
+        }
+      }
+    },
+    "Remove the key" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove the key"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить ключ"
+          }
+        }
+      }
+    },
+    "Remove the key from this iPhone?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove the key from this iPhone?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить ключ с этого iPhone?"
+          }
+        }
+      }
+    },
+    "Replace the key" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace the key"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заменить ключ"
           }
         }
       }
@@ -1543,6 +2223,23 @@
         }
       }
     },
+    "Selected account facts go to %@. You pay with your own account." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selected account facts go to %@. You pay with your own account."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбранные сведения о счетах отправляются в %@. Оплата с вашего аккаунта."
+          }
+        }
+      }
+    },
     "Selected area: %lld percent" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1624,6 +2321,91 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Показывать суммы в уведомлениях"
+          }
+        }
+      }
+    },
+    "Shows what goes to the provider before a cloud request from AI-assisted entry." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows what goes to the provider before a cloud request from AI-assisted entry."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывает, что отправляется провайдеру, перед облачным запросом при вводе с ИИ."
+          }
+        }
+      }
+    },
+    "Sign in with OpenRouter" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in with OpenRouter"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Войти через OpenRouter"
+          }
+        }
+      }
+    },
+    "Sign-in did not finish. Paste a key instead." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign-in did not finish. Paste a key instead."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вход не завершён. Вставьте ключ."
+          }
+        }
+      }
+    },
+    "Signed in" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signed in"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вход выполнен"
+          }
+        }
+      }
+    },
+    "Some models keep data for 30 days. The model list marks them." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some models keep data for 30 days. The model list marks them."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Некоторые модели хранят данные 30 дней. Они отмечены в списке моделей."
           }
         }
       }
@@ -1730,6 +2512,23 @@
         }
       }
     },
+    "The AI route changed after the review. Review the request again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The AI route changed after the review. Review the request again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Маршрут ИИ изменился после проверки. Проверьте запрос ещё раз."
+          }
+        }
+      }
+    },
     "The amount is in another currency than the account. Edit it in the form." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1743,6 +2542,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сумма в другой валюте, чем счёт. Измените её в форме."
+          }
+        }
+      }
+    },
+    "The chosen provider needs a key and a model." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The chosen provider needs a key and a model."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для выбранного провайдера нужны ключ и модель."
+          }
+        }
+      }
+    },
+    "The chosen provider needs a key and a model. Finish it in Settings > AI analysis." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The chosen provider needs a key and a model. Finish it in Settings > AI analysis."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для выбранного провайдера нужны ключ и модель. Завершите настройку в Настройках > Анализ с ИИ."
+          }
+        }
+      }
+    },
+    "The credit of this account is used up. Add credit with the provider." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The credit of this account is used up. Add credit with the provider."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кредит этого аккаунта исчерпан. Пополните его у провайдера."
+          }
+        }
+      }
+    },
+    "The credit of your provider account is used up. Veyrandi did not switch routes." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The credit of your provider account is used up. Veyrandi did not switch routes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кредит вашего аккаунта у провайдера исчерпан. Veyrandi не менял маршрут."
           }
         }
       }
@@ -1832,6 +2699,244 @@
         }
       }
     },
+    "The key stays in the Keychain of this iPhone and does not sync." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The key stays in the Keychain of this iPhone and does not sync."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключ хранится в связке ключей этого iPhone и не синхронизируется."
+          }
+        }
+      }
+    },
+    "The Keychain could not be opened. Unlock the iPhone and try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Keychain could not be opened. Unlock the iPhone and try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось открыть связку ключей. Разблокируйте iPhone и попробуйте ещё раз."
+          }
+        }
+      }
+    },
+    "The model is not available now. Choose another model in Settings > AI analysis." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model is not available now. Choose another model in Settings > AI analysis."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель сейчас недоступна. Выберите другую модель в Настройках > Анализ с ИИ."
+          }
+        }
+      }
+    },
+    "The model list is not loaded yet." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model list is not loaded yet."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Список моделей ещё не загружен."
+          }
+        }
+      }
+    },
+    "The provider could not finish the request." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The provider could not finish the request."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Провайдер не смог выполнить запрос."
+          }
+        }
+      }
+    },
+    "The provider did not accept the key. Check it and try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The provider did not accept the key. Check it and try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Провайдер не принял ключ. Проверьте его и попробуйте ещё раз."
+          }
+        }
+      }
+    },
+    "The provider did not accept the key. Replace it in Settings > AI analysis." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The provider did not accept the key. Replace it in Settings > AI analysis."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Провайдер не принял ключ. Замените его в Настройках > Анализ с ИИ."
+          }
+        }
+      }
+    },
+    "The provider did not answer. Check the connection and try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The provider did not answer. Check the connection and try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Провайдер не ответил. Проверьте подключение и попробуйте ещё раз."
+          }
+        }
+      }
+    },
+    "The provider did not answer. The request may have been charged." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The provider did not answer. The request may have been charged."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Провайдер не ответил. Запрос мог быть оплачен."
+          }
+        }
+      }
+    },
+    "The provider did not answer. The text may have been sent and charged." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The provider did not answer. The text may have been sent and charged."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Провайдер не ответил. Текст мог быть отправлен и оплачен."
+          }
+        }
+      }
+    },
+    "The provider did not return a usable answer. Nothing was saved." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The provider did not return a usable answer. Nothing was saved."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Провайдер не вернул пригодный ответ. Ничего не сохранено."
+          }
+        }
+      }
+    },
+    "The provider is busy. Try again in a minute." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The provider is busy. Try again in a minute."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Провайдер занят. Попробуйте через минуту."
+          }
+        }
+      }
+    },
+    "The provider is busy. Try again in a minute. Veyrandi did not switch routes." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The provider is busy. Try again in a minute. Veyrandi did not switch routes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Провайдер занят. Попробуйте через минуту. Veyrandi не менял маршрут."
+          }
+        }
+      }
+    },
+    "The provider keeps the key until you revoke it in your account." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The provider keeps the key until you revoke it in your account."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Провайдер сохраняет ключ, пока вы не отзовёте его в своём аккаунте."
+          }
+        }
+      }
+    },
     "The recording" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1845,6 +2950,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Запись"
+          }
+        }
+      }
+    },
+    "The request did not finish. Try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The request did not finish. Try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запрос не завершён. Попробуйте ещё раз."
           }
         }
       }
@@ -1896,6 +3018,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Модели речи пока нет на этом iPhone. Загрузите её или используйте текстовую карточку."
+          }
+        }
+      }
+    },
+    "The spend limit of this account is reached. Change it with the provider." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The spend limit of this account is reached. Change it with the provider."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Достигнут лимит расходов аккаунта. Измените его у провайдера."
           }
         }
       }
@@ -2036,6 +3175,23 @@
         }
       }
     },
+    "This list is more than a week old." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This list is more than a week old."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этому списку больше недели."
+          }
+        }
+      }
+    },
     "This looks like an invoice or a bill. Save records it as paid." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2049,6 +3205,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Похоже на счёт или квитанцию. При сохранении он записывается как оплаченный."
+          }
+        }
+      }
+    },
+    "This model is not available to your account. Choose another model in Settings." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This model is not available to your account. Choose another model in Settings."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта модель недоступна вашему аккаунту. Выберите другую модель в Настройках."
+          }
+        }
+      }
+    },
+    "This model is not available to your account. Choose another model." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This model is not available to your account. Choose another model."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта модель недоступна вашему аккаунту. Выберите другую модель."
           }
         }
       }
@@ -2134,6 +3324,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сегодняшняя дата"
+          }
+        }
+      }
+    },
+    "Too many requests. Try again in a minute." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too many requests. Try again in a minute."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слишком много запросов. Попробуйте через минуту."
           }
         }
       }
@@ -2257,6 +3464,40 @@
         }
       }
     },
+    "Updated %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updated %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обновлено %@"
+          }
+        }
+      }
+    },
+    "Use %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Использовать %@"
+          }
+        }
+      }
+    },
     "Use the whole image" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2287,6 +3528,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Использовать эту область"
+          }
+        }
+      }
+    },
+    "Veyrandi asks OpenAI not to store the response." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi asks OpenAI not to store the response."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi просит OpenAI не сохранять ответ."
+          }
+        }
+      }
+    },
+    "Veyrandi did not switch routes." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi did not switch routes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi не менял маршрут."
+          }
+        }
+      }
+    },
+    "Veyrandi never shows it again, logs it, or puts it in a backup." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi never shows it again, logs it, or puts it in a backup."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi больше не показывает его, не пишет в журналы и не включает в резервные копии."
+          }
+        }
+      }
+    },
+    "Veyrandi never switches routes by itself. A change applies to the next request." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi never switches routes by itself. A change applies to the next request."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi никогда не меняет маршрут сам. Изменение действует со следующего запроса."
           }
         }
       }
@@ -2325,6 +3634,23 @@
         }
       }
     },
+    "Waiting for %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ожидание ответа %@"
+          }
+        }
+      }
+    },
     "What did you pay or receive?" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2338,6 +3664,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Что вы оплатили или получили?"
+          }
+        }
+      }
+    },
+    "What the provider keeps" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What the provider keeps"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Что хранит провайдер"
           }
         }
       }
@@ -3573,6 +4916,23 @@
         }
       }
     },
+    "You pay the provider with your own account." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You pay the provider with your own account."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вы платите провайдеру со своего аккаунта."
+          }
+        }
+      }
+    },
     "You recorded no income and spent %@." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4079,6 +5439,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Этот счёт больше недоступен."
+          }
+        }
+      }
+    },
+    "Your %@ account" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your %@ account"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш аккаунт %@"
+          }
+        }
+      }
+    },
+    "Your key" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your key"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш ключ"
           }
         }
       }
