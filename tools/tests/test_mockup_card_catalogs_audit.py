@@ -833,5 +833,23 @@ return found;"""
                     self.assertTrue(item['below'], item)
 
 
+class HeroTrackingTests(unittest.TestCase):
+    """DESIGN.md section 2 (2026-11-03): the computed Geist tracking, in em, of each hero kind."""
+
+    MEASURE = """return [...document.querySelectorAll('.app .hero')].map((h) => {
+const cs = getComputedStyle(h), ls = cs.letterSpacing === 'normal' ? 0 : parseFloat(cs.letterSpacing);
+const kind = h.classList.contains('hero-state') ? 'state' : h.closest('.card,.ucy-snip,.ucy-la,.ucy-isl-x,.cs-sentence-first') ? 'card' : 'lead';
+return [kind, Math.round(ls / parseFloat(cs.fontSize) * 1000) / 1000]; });"""
+
+    def test_the_card_hero_tracks_like_native_and_the_lead_hero_keeps_its_value(self):
+        expected = {'lead': -0.03, 'card': -0.02, 'state': 0}
+        for name in CATALOGS:
+            with self.subTest(name=name):
+                found = page(name, EN, self.MEASURE)
+                self.assertEqual({kind for kind, _ in found}, set(expected))
+                for kind, em in found:
+                    self.assertEqual(em, expected[kind], kind)
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -6,7 +6,7 @@ import Testing
 private typealias Spec = VeyrandiTypography.Specification
 
 @Test(
-    "Each style keeps its text style, weight, face, and size",
+    "Each style keeps its text style, weight, face, size, and tracking",
     arguments: [
         (VeyrandiTypography.Style.title, Spec(face: nil, textStyle: .title2, weight: .bold)),
         (.headline, Spec(face: nil, textStyle: .headline, weight: .semibold)),
@@ -16,18 +16,30 @@ private typealias Spec = VeyrandiTypography.Specification
         (.cardCaption, Spec(face: nil, textStyle: .subheadline, weight: .regular)),
         (.stateWordLead, Spec(face: nil, textStyle: .title, weight: .semibold)),
         (.stateWord, Spec(face: nil, textStyle: .title2, weight: .semibold)),
-        (.heroLead, Spec(face: "Geist-Bold", size: 48, textStyle: .largeTitle, weight: .bold)),
-        (.hero, Spec(face: "Geist-Bold", size: 34, textStyle: .largeTitle, weight: .bold)),
+        (.heroLead, Spec(face: "Geist-Bold", size: 48, tracking: -0.03, textStyle: .largeTitle, weight: .bold)),
+        (.hero, Spec(face: "Geist-Bold", size: 34, tracking: -0.02, textStyle: .largeTitle, weight: .bold)),
         (.heroLeadSymbol, Spec(face: "Geist-Medium", size: 28, textStyle: .largeTitle, weight: .medium)),
         (.heroSymbol, Spec(face: "Geist-Medium", size: 20, textStyle: .largeTitle, weight: .medium)),
-        (.summary, Spec(face: "Geist-SemiBold", size: 22, textStyle: .title2, weight: .semibold)),
-        (.summaryCard, Spec(face: "Geist-SemiBold", size: 20, textStyle: .title3, weight: .semibold)),
+        (.summary, Spec(face: "Geist-SemiBold", size: 22, tracking: -0.012, textStyle: .title2, weight: .semibold)),
+        (.summaryCard, Spec(face: "Geist-SemiBold", size: 20, tracking: -0.012, textStyle: .title3, weight: .semibold)),
         (.summaryChip, Spec(face: "Geist-Medium", size: 19, textStyle: .title2, weight: .medium)),
         (.summaryCardChip, Spec(face: "Geist-Medium", size: 17, textStyle: .title3, weight: .medium)),
     ]
 )
 func styleSpecification(style: VeyrandiTypography.Style, expected: VeyrandiTypography.Specification) {
     #expect(VeyrandiTypography.specification(of: style) == expected)
+}
+
+@Test("Tracking in points is the em value times the size and grows with Dynamic Type")
+@MainActor
+func trackingScalesWithTheFont() {
+    #expect(abs(VeyrandiTypography.tracking(.heroLead, scale: 1) - -1.44) < 0.0001)
+    #expect(abs(VeyrandiTypography.tracking(.heroLead, scale: 1.5) - -2.16) < 0.0001)
+    #expect(abs(VeyrandiTypography.tracking(.hero, scale: 1) - -0.68) < 0.0001)
+    #expect(abs(VeyrandiTypography.tracking(.summary, scale: 1) - -0.264) < 0.0001)
+    for style in [VeyrandiTypography.Style.heroLeadSymbol, .summaryChip, .body] {
+        #expect(VeyrandiTypography.tracking(style, scale: 2) == 0)
+    }
 }
 
 @Test("Display text registers each bundled Geist face")

@@ -70,8 +70,11 @@
     }
 
     private struct NativeStoryParagraph: ViewModifier {
+        @ScaledMetric(relativeTo: .title2) private var scale: CGFloat = 1
+
         func body(content: Content) -> some View {
-            content.font(VeyrandiTypography.font(.summary)).foregroundStyle(.secondary)
+            content.tracking(VeyrandiTypography.tracking(.summary, scale: scale))
+                .font(VeyrandiTypography.font(.summary)).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }

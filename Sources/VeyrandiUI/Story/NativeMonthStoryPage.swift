@@ -83,8 +83,11 @@
     /// One plain sentence in the summary style.
     struct NativeStoryLine: View {
         let key: LocalizedStringKey
+        @ScaledMetric(relativeTo: .title2) private var scale: CGFloat = 1
+
         var body: some View {
-            Text.shell(key).font(VeyrandiTypography.font(.summary)).foregroundStyle(.secondary)
+            Text.shell(key).tracking(VeyrandiTypography.tracking(.summary, scale: scale))
+                .font(VeyrandiTypography.font(.summary)).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }

@@ -6,6 +6,8 @@ import subprocess
 import sys
 import unittest
 
+from tools.visual_tell_gate import lint_paths
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 INDEX = ROOT / "docs/design/index.html"
 TOKENS = json.loads((ROOT / "docs/design/color-tokens.json").read_text())
@@ -67,9 +69,8 @@ class TokenSourceTests(unittest.TestCase):
             self.assertEqual(pair, [TOKENS["categories"][ident]["light"], TOKENS["categories"][ident]["dark"]])
 
     def test_no_removed_tokens_or_gradients(self):
-        sheet = stylesheet()
         source = INDEX.read_text()
-        self.assertNotRegex(sheet, r"(linear|radial|conic)-gradient")
+        self.assertEqual([f for f in lint_paths([INDEX]) if f.tell == "T1"], [])
         for removed in ("--tint-text", "--tint-lead", "--cv-ink", "--deep:", "TOKEN_HEX", "data-pal=harbor"):
             self.assertNotIn(removed, source, removed)
 

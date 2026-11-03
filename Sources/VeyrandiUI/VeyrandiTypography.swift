@@ -6,7 +6,8 @@ public import SwiftUI
 /// Content styles use the system font. Display styles use the bundled Geist faces for
 /// hero figures and summary sentences (DESIGN.md §2): a hero is 48 pt on a lead sheet and
 /// 34 pt on a card, with its currency at about 0.58 of the digits; a sentence is Title 2 on a
-/// lead sheet and Title 3 on a card, with its chip at about 0.86 of the sentence.
+/// lead sheet and Title 3 on a card, with its chip at about 0.86 of the sentence. Each display style also has a
+/// tracking in em that scales with its size.
 @MainActor
 public enum VeyrandiTypography {
     public enum Style: Sendable {
@@ -15,16 +16,16 @@ public enum VeyrandiTypography {
         case cardCaption, stateWordLead, stateWord
         case heroLead, heroLeadSymbol, heroSymbol, summaryCard, summaryCardChip
 
-        fileprivate var display: (name: String, size: CGFloat)? {
+        fileprivate var display: (name: String, size: CGFloat, tracking: CGFloat)? {
             switch self {
-            case .heroLead: ("Geist-Bold", 48)
-            case .hero: ("Geist-Bold", 34)
-            case .heroLeadSymbol: ("Geist-Medium", 28)
-            case .heroSymbol: ("Geist-Medium", 20)
-            case .summary: ("Geist-SemiBold", 22)
-            case .summaryCard: ("Geist-SemiBold", 20)
-            case .summaryChip: ("Geist-Medium", 19)
-            case .summaryCardChip: ("Geist-Medium", 17)
+            case .heroLead: ("Geist-Bold", 48, -0.03)
+            case .hero: ("Geist-Bold", 34, -0.02)
+            case .heroLeadSymbol: ("Geist-Medium", 28, 0)
+            case .heroSymbol: ("Geist-Medium", 20, 0)
+            case .summary: ("Geist-SemiBold", 22, -0.012)
+            case .summaryCard: ("Geist-SemiBold", 20, -0.012)
+            case .summaryChip: ("Geist-Medium", 19, 0)
+            case .summaryCardChip: ("Geist-Medium", 17, 0)
             case .title, .headline, .body, .callout, .caption, .cardCaption, .stateWordLead, .stateWord: nil
             }
         }
@@ -97,16 +98,20 @@ public enum VeyrandiTypography {
         return available
     }
 
-    /// The selected face and size (nil for the system font), native text style, and weight of a style.
+    /// The selected face and size (nil for the system font), tracking in em, native text style, and weight of a style.
     public struct Specification: Equatable, Sendable {
         public let face: String?
         public let size: CGFloat?
+        public let tracking: CGFloat
         public let textStyle: Font.TextStyle
         public let weight: Font.Weight
 
-        public init(face: String?, size: CGFloat? = nil, textStyle: Font.TextStyle, weight: Font.Weight) {
+        public init(
+            face: String?, size: CGFloat? = nil, tracking: CGFloat = 0, textStyle: Font.TextStyle, weight: Font.Weight
+        ) {
             self.face = face
             self.size = size
+            self.tracking = tracking
             self.textStyle = textStyle
             self.weight = weight
         }
@@ -114,8 +119,17 @@ public enum VeyrandiTypography {
 
     public nonisolated static func specification(of style: Style) -> Specification {
         Specification(
-            face: style.display?.name, size: style.display?.size, textStyle: style.textStyle, weight: style.systemWeight
+            face: style.display?.name, size: style.display?.size, tracking: style.display?.tracking ?? 0,
+            textStyle: style.textStyle, weight: style.systemWeight
         )
+    }
+
+    /// The tracking of a style in points: its em value times its size times `scale`, the Dynamic Type factor of its
+    /// text style (for example `@ScaledMetric(relativeTo: .largeTitle) var scale: CGFloat = 1`), so it grows with
+    /// the font. It is 0 when Geist is missing, because the system font keeps its own tracking.
+    public static func tracking(_ style: Style, scale: CGFloat) -> CGFloat {
+        guard let display = style.display, availableFaces.contains(display.name) else { return 0 }
+        return display.tracking * display.size * scale
     }
 
     public static func font(_ style: Style) -> Font {

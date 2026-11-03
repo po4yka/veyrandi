@@ -18,6 +18,8 @@ public struct SummarySentence: View {
     let sentence: (Text) -> Text
     @Environment(\.colorScheme) private var colorScheme
     @ScaledMetric(relativeTo: .title2) private var padding = 1.4
+    @ScaledMetric(relativeTo: .title2) private var leadScale: CGFloat = 1
+    @ScaledMetric(relativeTo: .title3) private var cardScale: CGFloat = 1
 
     public init(chip: SummaryChip?, trailing: String = "", size: Size = .lead, sentence: @escaping (Text) -> Text) {
         self.chip = chip
@@ -31,7 +33,7 @@ public struct SummarySentence: View {
             ViewThatFits(in: .horizontal) {
                 ChipFitLayout {
                     paragraph(capsule(chip)).textRenderer(ChipRenderer(colorScheme: colorScheme))
-                    Text("\(capsule(chip))\(trailing)").font(font).fixedSize().hidden()
+                    Text("\(capsule(chip))\(trailing)").tracking(tracking).font(font).fixedSize().hidden()
                 }
                 paragraph(plain(chip))
             }
@@ -42,9 +44,14 @@ public struct SummarySentence: View {
 
     private var font: Font { VeyrandiTypography.font(size == .lead ? .summary : .summaryCard) }
     private var chipFont: Font { VeyrandiTypography.font(size == .lead ? .summaryChip : .summaryCardChip) }
+    private var tracking: CGFloat {
+        size == .lead
+            ? VeyrandiTypography.tracking(.summary, scale: leadScale)
+            : VeyrandiTypography.tracking(.summaryCard, scale: cardScale)
+    }
 
     private func paragraph(_ chip: Text) -> some View {
-        sentence(chip).font(font).foregroundStyle(.secondary)
+        sentence(chip).tracking(tracking).font(font).foregroundStyle(.secondary)
             .lineHeight(.multiple(factor: 1.2))
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -58,11 +65,12 @@ public struct SummarySentence: View {
     }
 
     /// The capsule form: one unbreakable run with padding inside the text, because a renderer cannot change layout.
+    /// Its tracking is 0, which also keeps the edge kerning: the sentence tracking would replace it.
     private func capsule(_ chip: SummaryChip) -> Text {
         let glued = SummaryChip.capsuleName(chip.name)
         let edge = Text(verbatim: "\u{00A0}").kerning(padding)
         let name = Text(verbatim: glued).foregroundStyle(.primary)
-        return Text("\(edge)\(glyph(chip))\u{00A0}\(name)\(edge)").font(chipFont)
+        return Text("\(edge)\(glyph(chip))\u{00A0}\(name)\(edge)").tracking(0).font(chipFont)
             .customAttribute(ChipMark(tone: chip.style.tone))
     }
 

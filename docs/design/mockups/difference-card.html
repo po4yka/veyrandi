@@ -176,6 +176,8 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .card .bh{display:flex;align-items:center;justify-content:space-between;font:600 17px var(--font-content);color:var(--lead-ink);margin:0}
 .card .bh .sf{font-size:.7em;color:var(--lead-ink2)}
 .card .hero{margin-top:8px}
+/* the card hero tracks -0.02 em; the 48 pt lead hero keeps -0.03 em (DESIGN.md section 2) */
+.card .hero:not(.hero-state){letter-spacing:-.02em}
 .card .sent{font-size:calc(var(--sent,22px)*.91);margin-top:12px}
 /* ===== chips (stickers fragment). Solid colors only: no gradient and no glass material. ===== */
 /* --- flat (alternative): the original rules, unchanged --- */
@@ -439,7 +441,7 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .lead.cs-sentence-first .sent{font-size:calc(var(--sent,22px)*1.18);margin-top:8px}
 /* at accessibility sizes the sentence-first style keeps the Title 2 size, so a long word still fits the width */
 .app.ax3 .lead.cs-sentence-first .sent{font-size:var(--sent,22px)}
-.lead.cs-sentence-first .hero:not(.hero-state){font-size:calc(var(--hero,48px)*.708);margin-top:16px}
+.lead.cs-sentence-first .hero:not(.hero-state){font-size:calc(var(--hero,48px)*.708);letter-spacing:-.02em;margin-top:16px}
 .lead.cs-sentence-first .ph.hero{height:calc(var(--hero,48px)*.708);margin-top:16px}
 .lead.cs-sentence-first .hero.hero-state{margin-top:16px}
 .lead.cs-sentence-first .ph.l1{margin-top:12px}
@@ -1326,6 +1328,11 @@ function renderNotes() {
     </table>
     <h2>Motion (§10)</h2><p>A value change rolls only the changed digits. A sign, currency, Incomplete, or Estimate change crossfades the whole figure; a state change crossfades the whole sentence; a replaced chip crossfades. Hiding amounts replaces the values at once; showing them fades them in over about 0.2 s with no roll. No motion on first view, tab return, space change, or show after hidden mode. This page shows final values only.</p>
     <h2>Accessibility</h2><p>The card is one element. The VoiceOver line under each board is the proposed label: Difference, the signed exact value, the period and status, then the sentence with exact values and no icon names. The chip destination is a custom action. Text wraps at every size; names and amounts do not truncate.</p>
+    <h2>Hero tracking 2026-11-03</h2>
+    <ul>
+      <li>The Sentence first proposal draws its hero at card size (34 pt), so it also tracks -0.02 em.</li>
+      <li>The card hero tracks -0.02 em at every text size, the same value as the native <code>VeyrandiTypography.hero</code>. The 48 pt lead hero keeps -0.03 em; the sign and the currency keep 0 (DESIGN.md §2). Not run: a browser render of the changed boards at L and xxL. Native evidence for the same value is in DESIGN.md section 2.</li>
+    </ul>
     <h2>Design audit 2026-10-14, applied</h2>
     <ul>
       <li>Estimates (owner decision 4): the figures of the September Overview hold one record converted from GEL, so the Difference and the Expense carry <b>≈</b> on every board that shows them. The word Estimate stands once, in the hero caption; its detail (Conversion basis, a menu item and a custom action) says why. No sentence says "estimated". A hypothetical figure that no root record backs carries no mark.</li>

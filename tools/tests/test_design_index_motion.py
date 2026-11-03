@@ -5,6 +5,8 @@ import re
 import subprocess
 import unittest
 
+from tools.visual_tell_gate import lint_paths
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 INDEX = ROOT / "docs/design/index.html"
 MOCKUP = ROOT / "docs/design/mockups/root-screens.html"
@@ -424,7 +426,8 @@ class MotionBoardTests(unittest.TestCase):
         self.assertRegex(sheet, r"\.mcard\{[^}]*border-radius:var\(--r3\)")
         self.assertRegex(sheet, r"\.mo-replay\{[^}]*min-height:44px[^}]*background:var\(--tint\)")
         self.assertRegex(sheet, r"\.mo-replay:focus-visible\{outline:2px solid var\(--tint\)")
-        self.assertNotRegex(source, r"(linear|radial|conic)-gradient|<(linear|radial)Gradient")
+        self.assertRegex(sheet, r"\.mo-hero\{[^}]*font:700 34px[^}]*letter-spacing:-\.02em", "the 34 pt hero tracking of DESIGN.md section 2")
+        self.assertEqual([f for f in lint_paths([INDEX]) if f.tell == "T1"], [])
         self.assertNotRegex(source, r"https?://")
         block = re.sub(r"/\*.*?\*/", "", sheet[sheet.index("/* ===== Motion board"):sheet.index("/* ===== Foundations")], flags=re.S)
         uses = [rule for rule in re.findall(r"([^{}]+)\{([^}]*)\}", block) if "--font-display" in rule[1]]

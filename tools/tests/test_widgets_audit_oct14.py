@@ -316,6 +316,13 @@ class WidgetsAuditOct14(unittest.TestCase):
             assert.ok(/≈\\s?€243\\.10/.test(sentence.textContent), sentence.textContent);
         """)
 
+    # DESIGN.md section 2 (2026-11-03): the 34 and 36 pt widget heroes track -0.02 em, not the -0.03 em of the 48 pt hero.
+    def test_widget_heroes_track_like_the_card_hero(self):
+        source = MOCKUP.read_text()
+        for selector in (".w .hero{", ".sy-sys .hero{"):
+            rule = source[source.index(selector):].split("}", 1)[0]
+            self.assertIn("letter-spacing:-.02em", rule, selector)
+
 
 if __name__ == "__main__":
     unittest.main()

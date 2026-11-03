@@ -413,3 +413,13 @@ Checks: `test_widgets_audit_oct14.py` (2 tests: the mark on every converted figu
 ## Owner decision 8 of 2026-10-15 (WC-09)
 
 - The decision reads "a widget catalog tile of a service that is already tracked reads Added, and a tap opens that subscription". The artifact checked: `widgets.html` has no service catalog, no picker, and no tile that adds anything, so there is nothing to change here. The finding WC-09 of the audit (prefix WC: the widgets and calendar lane) is the Add subscription picker of `upcoming-calendar.html`, which already shows a tracked service as an "Added" tile that opens the subscription and offers no tracked service as a new candidate (`test_wc09_add_picker_does_not_suggest_tracked_services`). DESIGN.md records the rule in section 5, next to the Upcoming agenda, and not in section 16, because section 16 describes widgets and a widget never adds a subscription.
+
+## Hero tracking (2026-11-03)
+
+- The widget hero (`.w .hero`, 34 pt small and 36 pt medium and large) and the
+  system-surface hero (`.sy-sys .hero`) track -0.02 em at every text size, the value
+  of the 34 pt hero in DESIGN.md section 2 and of the native `VeyrandiTypography.hero`.
+  The currency, the unit, and the sign keep 0. Before, both heroes used the -0.03 em
+  of the 48 pt lead hero.
+- Check: `test_widgets_audit_oct14.py` pins the value. Not run: a browser render of
+  the changed widgets at L and xxL, and a native widget render.

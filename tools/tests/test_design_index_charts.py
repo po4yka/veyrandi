@@ -4,6 +4,8 @@ import re
 import subprocess
 import unittest
 
+from tools.visual_tell_gate import lint_paths
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 INDEX = ROOT / "docs/design/index.html"
 MOCKUP = ROOT / "docs/design/mockups/root-screens.html"
@@ -378,7 +380,7 @@ class ChartGalleryTests(unittest.TestCase):
         self.assertIn(".pair.wide .stage{position:static}", sheet, "a stage taller than the screen must not stick")
         self.assertRegex(sheet, r"\.ctile\{[^}]*border-radius:var\(--r3\)")
         self.assertRegex(sheet, r"\.spec\[data-spec=charts\]\{padding:var\(--inset\)\}")
-        self.assertNotRegex(source, r"(linear|radial|conic)-gradient|<(linear|radial)Gradient")
+        self.assertEqual([f for f in lint_paths([INDEX]) if f.tell == "T1"], [])
         self.assertNotRegex(source, r"https?://")
         self.assertIn(".gseg button::after", sheet, "a 32 pt control keeps a 44 pt target")
 

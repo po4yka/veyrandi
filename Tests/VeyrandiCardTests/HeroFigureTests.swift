@@ -2,7 +2,7 @@ import Foundation
 import SwiftUI
 import Testing
 import VeyrandiCore
-import VeyrandiUI
+@testable import VeyrandiUI
 
 private func text(_ parts: AttributedString, _ role: HeroRole) -> String {
     parts.runs.filter { $0[HeroRoleAttribute.self] == role }.map { String(parts[$0.range].characters) }.joined()
@@ -95,4 +95,19 @@ struct HeroFigureViewTests {
         #expect(ones > 0)
         #expect(ones == eights)
     }
+}
+
+@Test("A hero tracks its digits and keeps the sign and the currency at 0")
+@MainActor
+func heroTracksDigitsOnly() throws {
+    let money = try Money("-234.50", currency: Currency(code: "EUR"))
+    let parts = HeroFigure.parts(for: .amount(money), locale: Fixture.russian)
+    let styled = HeroFigure.styled(parts, size: .lead, scale: 1)
+    var tracked = "", untracked = ""
+    for run in styled.runs {
+        let text = String(styled[run.range].characters)
+        if run.tracking == 0 { untracked += text } else { tracked += text }
+    }
+    #expect(tracked == "234,50")
+    #expect(untracked == "\u{2212}\u{00A0}€")
 }

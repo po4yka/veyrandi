@@ -57,6 +57,7 @@
         @ScaledMetric(relativeTo: .body) private var bodyPointSize: CGFloat = 17
         @ScaledMetric(relativeTo: .largeTitle) private var heroPointSize: CGFloat =
             VeyrandiTypography.specification(of: .hero).size ?? 34
+        @ScaledMetric(relativeTo: .largeTitle) private var heroScale: CGFloat = 1
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeOverviewContentSession) private var content
         @Environment(\.nativeCurrencySession) private var currency
@@ -146,7 +147,7 @@
         }
 
         func hoursNumber(_ shown: QuantizedDecimal) -> some View {
-            Text(verbatim: formatted(shown))
+            Text(verbatim: formatted(shown)).tracking(VeyrandiTypography.tracking(.hero, scale: heroScale))
                 .font(VeyrandiTypography.font(.hero)).monospacedDigit()
                 .lineLimit(1).minimumScaleFactor(min(1, bodyPointSize / heroPointSize))
                 .fixedSize(horizontal: false, vertical: true)

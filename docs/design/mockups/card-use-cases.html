@@ -187,6 +187,8 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .card .bh{display:flex;align-items:center;justify-content:space-between;font:600 17px var(--font-content);color:var(--lead-ink);margin:0}
 .card .bh .sf{font-size:.7em;color:var(--lead-ink2)}
 .card .hero{margin-top:8px}
+/* the card and system-surface heroes track -0.02 em; the 48 pt lead hero keeps -0.03 em (DESIGN.md section 2) */
+.card .hero:not(.hero-state),.ucy-snip .hero:not(.hero-state),.ucy-la .hero:not(.hero-state),.ucy-isl-x .hero:not(.hero-state){letter-spacing:-.02em}
 .card .sent{font-size:calc(var(--sent,22px)*.91);margin-top:12px}
 /* ===== chips (stickers fragment). Solid colors only: no gradient and no glass material. ===== */
 /* --- flat (alternative): the original rules, unchanged --- */
@@ -3202,6 +3204,10 @@ function renderNotes() {
     <h2>Simplicity standard 2026-11-03</h2>
     <ul>
       <li>The empty budget, accounts, and subscriptions boards have no sentence. The state hero and the action button carry each card (DESIGN.md §1, Simplicity standard).</li>
+    </ul>
+    <h2>Hero tracking 2026-11-03</h2>
+    <ul>
+      <li>The card hero and the heroes of the Siri snippet, the Live Activity, and the expanded Dynamic Island track -0.02 em at every text size, the same value as the native <code>VeyrandiTypography.hero</code>. The 48 pt lead hero keeps -0.03 em; the sign and the currency keep 0 (DESIGN.md §2). Not run: a browser render of the changed boards at L and xxL. Native evidence for the same value is in DESIGN.md section 2.</li>
     </ul>
     <h2>Open for the owner</h2>${li(open)}
     <h2>Native handoff</h2>

@@ -5,6 +5,8 @@ import re
 import subprocess
 import unittest
 
+from tools.visual_tell_gate import lint_paths
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 INDEX = ROOT / "docs/design/index.html"
 VOID = {"br", "hr", "img", "input", "link", "meta", "col", "area", "base", "source", "track", "wbr"}
@@ -145,7 +147,7 @@ class FoundationsPairTests(unittest.TestCase):
         self.assertRegex(sheet, r"\.art\{[^}]*border-radius:var\(--r3\)")
         self.assertRegex(sheet, r"main>section\{[^}]*border-radius:var\(--r1\)")
         self.assertRegex(sheet, r"main>section\.plain\{background:none;border:0;")
-        self.assertNotRegex(sheet, r"(linear|radial|conic)-gradient", "no gradient of any kind")
+        self.assertEqual([f for f in lint_paths([INDEX]) if f.tell == "T1"], [], "no gradient of any kind")
         self.assertNotRegex(sheet, r"\.stage\{[^}]*(box-shadow|border:)", "the stage has no border and no shadow")
 
     def test_stage_is_sticky_on_wide_screens_and_stacks_on_narrow_ones(self):

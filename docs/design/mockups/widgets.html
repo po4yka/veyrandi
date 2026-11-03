@@ -108,7 +108,7 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .w .wh small{font-weight:400;color:var(--label2);font-size:12px;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .w .wh small b{font-weight:600;color:var(--label)}
 /* hero: Geist Bold; 34 on small, 36 on medium and large; scaled down as one unit by fitHeroes */
-.w .hero{display:flex;align-items:baseline;font:700 34px/1.05 var(--font-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--label);margin-top:8px;white-space:nowrap;width:max-content;max-width:100%}
+.w .hero{display:flex;align-items:baseline;font:700 34px/1.05 var(--font-display);letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--label);margin-top:8px;white-space:nowrap;width:max-content;max-width:100%}
 .w-m .hero,.w-l .hero{font-size:36px}
 .w .hero .unit{font:500 .58em var(--font-display);color:var(--cap);letter-spacing:0;margin-left:.2em} /* a count or day figure: the unit after the digits, like the currency (section 2) */
 .w .hero .cur{font:500 .58em var(--font-display);color:var(--cap);letter-spacing:0;margin-right:.09em}
@@ -325,7 +325,7 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .sy-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--is,24px);height:var(--is,24px);border-radius:22%;background:var(--sy-ink);color:var(--sy-on)}
 .sy-icon .lc{width:62%;height:62%;stroke-width:2}
 /* the hero on a system surface: Geist Bold, the currency or the unit at 0.58 in the caption color on the baseline */
-.sy-sys .hero{display:flex;align-items:baseline;font:700 var(--sy-hero)/1.05 var(--font-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--sy-ink);margin-top:8px;white-space:nowrap;width:max-content;max-width:100%}
+.sy-sys .hero{display:flex;align-items:baseline;font:700 var(--sy-hero)/1.05 var(--font-display);letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--sy-ink);margin-top:8px;white-space:nowrap;width:max-content;max-width:100%}
 .sy-sys .hero .cur,.sy-sys .hero .unit{font:500 .58em var(--font-display);color:var(--sy-ink2);letter-spacing:0}
 .sy-sys .hero .cur{margin-right:.09em}
 .sy-sys .hero .unit{margin-left:.2em}
@@ -850,6 +850,7 @@ function readHash() {
 }
 function writeHash() { history.replaceState(null, '', `#mode=${S.dark ? 'dark' : 'light'}&look=${S.look}&hidden=${S.hidden ? 1 : 0}&lock=${S.lockAmounts ? 'amounts' : 'generic'}&stale=${S.stale ? 1 : 0}&pal=${S.pal}&size=${S.size}&lang=${S.lang}&stickers=${S.stickers ? 1 : 0}`); }
 function board(title, sub, inner, cls) { return `<section class="board${cls ? ' ' + cls : ''}"><h3>${esc(title)}<small>${esc(sub)}</small></h3>${inner}</section>`; }
+/* ===== render: the app layer and the boards ===== */
 function render() {
   const w = WIDGETS;
   const home = (inner) => `<div class="home">${inner}</div>`;
@@ -868,6 +869,7 @@ function render() {
     <div class="app${S.dark ? ' dark' : ''}${S.size === 'xxL' ? ' xl' : ''}${S.hidden ? ' hid' : ''} look-${S.look}" lang="${S.lang}" data-pal="${S.pal}" style="--htint:#8FA3FF;background:transparent"><div class="boards">${boards.join('')}</div></div>`;
   fitHeroes(); fitRows(); fitCaptions();
 }
+/* ===== review shell: panel and notes ===== */
 function renderPanel() {
   const b = (on, label, act, cls = '') => `<button type="button" class="${cls}" aria-pressed="${on}" data-act="${act}">${label}</button>`;
   document.getElementById('panel').innerHTML = `

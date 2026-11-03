@@ -3,7 +3,8 @@ public import VeyrandiCore
 
 /// The role of a run in a hero figure. The view maps roles to fonts and colors.
 public enum HeroRole: Hashable, Sendable {
-    /// Digits, separators, and the sign: Geist Bold with tabular digits in the label color.
+    /// Digits, separators, and the sign: Geist Bold with tabular digits in the label color. The digits and separators
+    /// take the hero tracking; the sign keeps 0.
     case figure
     /// The currency symbol or code: Geist Medium at 0.58 of the digit size in the caption color.
     case symbol
@@ -31,6 +32,7 @@ public struct HeroFigure: View {
     let value: Value
     let size: Size
     @Environment(\.locale) private var locale
+    @ScaledMetric(relativeTo: .largeTitle) private var scale: CGFloat = 1
 
     public init(_ value: Value, size: Size = .lead) {
         self.value = value
@@ -81,19 +83,26 @@ public struct HeroFigure: View {
     public var body: some View {
         // A 0.3 floor: a higher floor, such as 0.9, truncates the figure instead of shrinking it.
         // The full height keeps the scale a response to width only; a short height proposal must not shrink it.
-        Text(styled(Self.parts(for: value, locale: locale)))
+        Text(Self.styled(Self.parts(for: value, locale: locale), size: size, scale: scale))
             .lineLimit(1)
             .minimumScaleFactor(0.3)
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func styled(_ parts: AttributedString) -> AttributedString {
-        let figure = VeyrandiTypography.font(size == .lead ? .heroLead : .hero).monospacedDigit()
+    /// The parts with their fonts, colors, and tracking; `scale` is the Dynamic Type factor of Large Title.
+    static func styled(_ parts: AttributedString, size: Size, scale: CGFloat) -> AttributedString {
+        let style: VeyrandiTypography.Style = size == .lead ? .heroLead : .hero
+        let figure = VeyrandiTypography.font(style).monospacedDigit()
         let symbol = VeyrandiTypography.font(size == .lead ? .heroLeadSymbol : .heroSymbol)
+        let tracking = VeyrandiTypography.tracking(style, scale: scale)
         var styled = parts
         for (role, range) in parts.runs[HeroRoleAttribute.self] {
             styled[range].font = role == .symbol ? symbol : figure
             styled[range].foregroundColor = role == .symbol ? Color.secondary : Color.primary
+            styled[range].tracking = role == .symbol ? 0 : tracking
+        }
+        if let sign = styled.characters.firstIndex(where: { $0 == "+" || $0 == "\u{2212}" }) {
+            styled[sign..<styled.characters.index(after: sign)].tracking = 0
         }
         return styled
     }
