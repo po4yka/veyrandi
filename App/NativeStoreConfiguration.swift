@@ -74,7 +74,8 @@ struct NativeStoreConfiguration: Sendable {
                 inputs: .init(
                     entry: services.drafts, planning: services.planningDrafts,
                     analysis: services.history, reviews: services.reviews,
-                    local: .init(cancellations: cancellations, overview: services.overview)))
+                    local: .init(
+                        cancellations: cancellations, overview: services.overview, purchases: services.purchases)))
         }
         let service = NativeDataSnapshotService(
             registry: registry, source: { try await resolver.source(spaceID: $0) },

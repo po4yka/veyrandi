@@ -1,6 +1,7 @@
 import AppIntents
 import Foundation
 import VeyrandiApplication
+import VeyrandiCore
 
 /// "Record a Wallet payment" for a Shortcuts transaction automation (F-019). It saves a draft for review and
 /// changes no total. A repeat of the same payment is one draft. The reply is generic, so a locked device shows
@@ -30,13 +31,28 @@ struct RecordWalletPaymentIntent: AppIntent {
         }
         let entry = NativeWalletInboxEntry(
             amount: NSDecimalNumber(decimal: amount.amount).stringValue, currency: amount.currencyCode,
-            merchant: merchant, card: card ?? "", capturedAt: Date(), timeZoneIdentifier: TimeZone.current.identifier)
+            merchant: merchant, card: card ?? "", capturedAt: Date(), timeZoneIdentifier: TimeZone.current.identifier,
+            spaceID: NativeWalletInboxLocation.activeSpace(namespace: nil))
         guard (try? entry.capture()) != nil, (try? inbox.append(entry)) != nil else {
             return .result(
                 dialog: IntentDialog(LocalizedStringResource("The payment could not be saved.", table: "AppIntents")))
         }
-        return .result(
-            dialog: IntentDialog(
-                LocalizedStringResource("Payment saved for review. Not confirmed.", table: "AppIntents")))
+        return .result(dialog: Self.reply(merchant: merchant, amount: entry))
+    }
+
+    /// The amount and the merchant only when the app is unlocked, amounts are shown, and the person chose names and
+    /// amounts for system surfaces; otherwise generic text.
+    static func reply(merchant: String, amount entry: NativeWalletInboxEntry) -> IntentDialog {
+        guard case .open(_, let snapshot) = SystemSurfaceIntentAnswer.gate(SystemSurfaceSnapshotReader.read()),
+            !snapshot.amountsHidden, snapshot.lockScreenOutput == .namesAndAmounts,
+            let money = try? entry.capture().amount
+        else {
+            return IntentDialog(
+                LocalizedStringResource("Payment saved for review. Not confirmed.", table: "AppIntents"))
+        }
+        let text = money.amount.decimalValue.formatted(
+            .currency(code: money.currency.code).locale(Locale(identifier: snapshot.localeIdentifier)))
+        return IntentDialog(
+            LocalizedStringResource("\(text) at \(merchant) · Not confirmed", table: "AppIntents"))
     }
 }

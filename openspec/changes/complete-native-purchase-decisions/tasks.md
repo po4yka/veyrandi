@@ -1,0 +1,5 @@
+- [x] 1. Add the purchase check, pay in parts, refund, reminder plan, Wallet routing, and restore remapping with tests.
+- [x] 2. Carry the purchase book through export and restore.
+- [x] 3. Add the reminder notification center and the app wiring.
+- [x] 4. Add the check form, the parts preview, Move to goal, the refund section, the envelope line, and the pay basis setting.
+- [x] 5. Run the focused checks and record the evidence.

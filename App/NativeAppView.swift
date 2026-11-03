@@ -110,6 +110,7 @@ struct NativeAppView: View {
         .nativeDataDeletion(dataDeletion)
         .nativeOverviewContent(overview)
         .nativePurchases(purchases)
+        .nativePurchaseReminders(ledger: ledger, purchases: purchases)
         .nativeOverviewSnapshots(overviewSnapshots)
         .systemSurfaces(
             .init(
@@ -220,9 +221,8 @@ extension NativeAppView {
         let acceptedSpaceRead = try await repository.ledger.read(spaceID: book.spaceID)
         try Task.checkCancellation()
         guard try await registry.read() == value else { throw DomainValidationError.conflict }
-        let acceptedSpace = try ShellSpace.accepted(
-            registry: value, source: acceptedSpaceRead,
-            locale: interface?.value?.displayLocale(overriding: systemLocale) ?? systemLocale)
+        let locale = interface?.value?.displayLocale(overriding: systemLocale) ?? systemLocale
+        let acceptedSpace = try ShellSpace.accepted(registry: value, source: acceptedSpaceRead, locale: locale)
         try await configureData(
             value, registry: registry, configuration: configuration, preferences: preferences, deliveries: deliveries)
         try Task.checkCancellation()
@@ -235,7 +235,8 @@ extension NativeAppView {
                 repository: repository.ledger, model: assistant.router, history: repository.history))
         await configureOverview(
             store: repository.overview, read: acceptedSpaceRead, namespace: selected.isolatedNamespace)
-        await configurePurchases(store: repository.purchases, namespace: selected.isolatedNamespace)
+        purchases = await NativePurchaseComposition.session(
+            repository.purchases, in: selected, locale: locale, isExample: demoAction != nil)
         ledger = NativeLedgerSession(
             repository: repository.ledger,
             draftStore: NativeEntryDraftReadComposition.store(repository.drafts, configuration: selected),
@@ -250,14 +251,6 @@ extension NativeAppView {
             await select($0, registry: registry, configuration: configuration)
         }
         await localBooks?.load()
-    }
-
-    private func configurePurchases(store: SwiftDataPurchaseDecisionStore, namespace: UUID?) async {
-        let purchaseSession = NativePurchaseSession(
-            store: store, inbox: NativeWalletInboxLocation.inbox(namespace: namespace))
-        await purchaseSession.load()
-        await purchaseSession.receiveWalletPayments()
-        purchases = purchaseSession
     }
 
     private func configureData(

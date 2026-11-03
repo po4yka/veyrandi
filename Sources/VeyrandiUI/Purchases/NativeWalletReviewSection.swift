@@ -22,6 +22,7 @@
                                 Text(verbatim: capture.merchant)
                                 Text.shell("\(text.instant(capture.capturedAt)) · Not confirmed")
                             }
+                            NativeWalletEnvelopeLine(capture: capture)
                             HStack {
                                 Button {
                                     confirming = capture
@@ -106,6 +107,7 @@
         private func suggest() {
             if unit == nil, let book = ledger.book {
                 unit = NativeWalletConfirmation.suggestedUnit(for: capture, book: book)?.id
+                category = NativePurchaseEnvelopes.category(forMerchant: capture.merchant, ledger: book)
             }
         }
 

@@ -59,9 +59,12 @@ public struct NativeWalletInboxEntry: Codable, Hashable, Sendable {
     public let card: String
     public let capturedAt: Date
     public let timeZoneIdentifier: String
+    /// The space of the book that was open last when the payment arrived; nil when no book was open yet.
+    public let spaceID: UUID?
 
     public init(
-        amount: String, currency: String, merchant: String, card: String, capturedAt: Date, timeZoneIdentifier: String
+        amount: String, currency: String, merchant: String, card: String, capturedAt: Date, timeZoneIdentifier: String,
+        spaceID: UUID? = nil
     ) {
         self.amount = amount
         self.currency = currency
@@ -69,6 +72,7 @@ public struct NativeWalletInboxEntry: Codable, Hashable, Sendable {
         self.card = card
         self.capturedAt = capturedAt
         self.timeZoneIdentifier = timeZoneIdentifier
+        self.spaceID = spaceID
     }
 
     public func capture() throws -> NativeWalletCapture {
@@ -102,6 +106,18 @@ public struct NativeWalletInbox: Sendable {
     public func clear() throws {
         guard FileManager.default.fileExists(atPath: url.path) else { return }
         try FileManager.default.removeItem(at: url)
+    }
+
+    /// Keeps only the given entries: the ones that belong to a book that is not open now.
+    public func keep(_ entries: [NativeWalletInboxEntry]) throws {
+        guard !entries.isEmpty else { return try clear() }
+        try JSONEncoder().encode(entries).write(
+            to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+    }
+
+    /// The entries for the open space: tagged with it, or untagged because no book was open when they arrived.
+    public static func belongs(_ entry: NativeWalletInboxEntry, to spaceID: UUID) -> Bool {
+        entry.spaceID == nil || entry.spaceID == spaceID
     }
 
     /// Adds the inbox payments to the book once each; a repeat of a known payment is dropped.

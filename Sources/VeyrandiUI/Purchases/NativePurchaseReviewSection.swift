@@ -110,6 +110,7 @@
                         Toggle(isOn: binding.refunded) { Text.shell("Refunded") }
                     }
                     if failed { Text.shell("A return date cannot be before the purchase.") }
+                    if review?.refunded == false { NativeRefundSection(session: session, event: purchase.event) }
                 }
                 .navigationTitle(Text(verbatim: purchase.title))
                 .toolbarTitleDisplayMode(.inline)
@@ -145,6 +146,8 @@
             guard var review, let event = ledger.book?.events.first(where: { $0.id == purchase.event }) else { return }
             let today = NativeFinancialDay.current(referenceDate)
             if review.answer != nil, review.answeredOn == nil { review.answeredOn = today }
+            // A refund recorded while the sheet is open marks the stored review; keep that mark.
+            review.refunded = review.refunded || session.book.review(for: purchase.event).refunded
             let day = hasReturn ? NativeFinancialDay.from(returnBy) : nil
             let saved = await session.update { book in
                 book.update(review)

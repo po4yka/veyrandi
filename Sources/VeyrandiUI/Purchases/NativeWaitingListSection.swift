@@ -6,6 +6,7 @@
     /// The waiting list (F-261, F-262): waits, ready decisions, and the not-spent estimate of skipped waits.
     struct NativeWaitingListSection: View {
         let session: NativePurchaseSession
+        @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @State private var adding = false
@@ -28,6 +29,13 @@
                         Text.shell("Not spent (estimate)")
                     }
                 }
+                if let moved = movedToGoals {
+                    LabeledContent {
+                        Text(verbatim: moved.map(text.money).formatted(.list(type: .and))).monospacedDigit()
+                    } label: {
+                        Text.shell("Moved to goals")
+                    }
+                }
             } header: {
                 Text.shell("Waiting list")
             } footer: {
@@ -40,6 +48,13 @@
         private var text: NativePurchaseText { .init(locale: locale, hidden: hidden) }
 
         /// Waits that are open or decided in the last 30 days, open ones first.
+        private var movedToGoals: [Money]? {
+            guard !hidden, let book = ledger.book,
+                let moved = try? NativePurchaseReminders.moved(session.book.waits, ledger: book), !moved.isEmpty
+            else { return nil }
+            return moved
+        }
+
         private var open: [NativePurchaseWait] {
             let now = Date()
             return session.book.waits.filter { wait in

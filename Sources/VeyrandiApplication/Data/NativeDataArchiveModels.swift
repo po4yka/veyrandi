@@ -48,8 +48,10 @@ public struct NativeDataRetainedInputs: Hashable, Sendable {
         self.commandReviews = commandReviews
         self.planningDrafts = planningDrafts; self.cancelledCommands = local.cancelledCommands
         self.overview = local.overview
+        self.purchases = local.purchases
     }
     public let overview: NativeOverviewState
+    public let purchases: NativePurchaseBook
 
     func require(source: FinancialEngineRead) throws {
         try overview.scope.require(source)

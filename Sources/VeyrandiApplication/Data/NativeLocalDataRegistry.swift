@@ -58,7 +58,7 @@ public enum NativeLocalBookStore: String, CaseIterable, Sendable {
     case purchases = "purchase-decisions.sqlite"
 
     /// Restore writes only these stores. The other stores of a restored book start empty.
-    public static let restored: [Self] = [.ledger, .overview]
+    public static let restored: [Self] = [.ledger, .overview, .purchases]
     public static let importedSourcesFilename = "imported-sources.json"
 
     /// A SQLite store keeps its write-ahead log and shared memory beside the main file.

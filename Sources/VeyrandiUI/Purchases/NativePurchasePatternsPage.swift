@@ -12,6 +12,7 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @State private var threshold = ""
+        @State private var pay = ""
 
         var body: some View {
             List {
@@ -34,7 +35,10 @@
             }
             .navigationTitle(Text.shell("Spending patterns"))
             .toolbarTitleDisplayMode(.inline)
-            .onAppear { threshold = session.book.settings.smallPurchaseThreshold?.amount.canonicalString ?? "" }
+            .onAppear {
+                threshold = session.book.settings.smallPurchaseThreshold?.amount.canonicalString ?? ""
+                pay = session.book.settings.payPerHour?.amount.canonicalString ?? ""
+            }
         }
 
         private var text: NativePurchaseText { .init(locale: locale, hidden: hidden) }
@@ -102,6 +106,17 @@
                     Toggle(isOn: reviewed(category.id)) { Text(verbatim: category.name) }
                 }
                 HStack {
+                    TextField(text: $pay) { Text.shell("Net pay an hour") }
+                        .keyboardType(.decimalPad)
+                        .accessibilityIdentifier("native.purchases.payBasis")
+                    Button {
+                        Task { await savePay() }
+                    } label: {
+                        Text.shell("Save")
+                    }
+                    .buttonStyle(.borderless)
+                }
+                HStack {
                     TextField(text: $threshold) { Text.shell("Small purchase limit") }
                         .keyboardType(.decimalPad)
                     Button {
@@ -130,6 +145,15 @@
                         }
                     }
                 })
+        }
+
+        /// The pay basis of the work-hours line of a purchase check, in the currency of the first account.
+        private func savePay() async {
+            let currency = ledger.book?.units.first(where: { $0.metadata.state.isActive })?.currency
+            let value = currency.flatMap { try? LocalizedMoneyInput.parse(pay, currency: $0, locale: locale) }
+            await session.update { book in
+                book.settings.payPerHour = value.flatMap { $0.amount > .zero ? $0 : nil }
+            }
         }
 
         private func saveThreshold() async {

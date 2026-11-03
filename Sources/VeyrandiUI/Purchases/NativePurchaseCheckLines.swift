@@ -1,0 +1,175 @@
+#if os(iOS)
+    import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    /// The typed "Pay in parts" terms. An empty fee or interest field is not entered; 0 is a valid value.
+    struct NativePartsFields: Equatable {
+        var count = 4
+        var first = Date()
+        var fees = ""
+        var interest = ""
+
+        func terms(currency: Currency, locale: Locale) -> NativePayInParts? {
+            guard let day = NativeFinancialDay.from(first) else { return nil }
+            func money(_ text: String) -> Money? {
+                text.trimmingCharacters(in: .whitespaces).isEmpty
+                    ? nil : try? LocalizedMoneyInput.parse(text, currency: currency, locale: locale)
+            }
+            return try? NativePayInParts(count: count, firstPayment: day, fees: money(fees), interest: money(interest))
+        }
+    }
+
+    struct NativePartsSection: View {
+        @Binding var enabled: Bool
+        @Binding var fields: NativePartsFields
+
+        var body: some View {
+            Section {
+                Toggle(isOn: $enabled) { Text.shell("Pay in parts") }
+                if enabled {
+                    Stepper(value: $fields.count, in: 2...120) { Text.shell("\(fields.count) monthly payments") }
+                    DatePicker(selection: $fields.first, displayedComponents: .date) { Text.shell("First payment") }
+                    TextField(text: $fields.fees) { Text.shell("Fees in total") }.keyboardType(.decimalPad)
+                    TextField(text: $fields.interest) { Text.shell("Interest in total") }.keyboardType(.decimalPad)
+                }
+            } footer: {
+                if enabled {
+                    Text.shell(
+                        "Enter fees and interest as stated, 0 when there are none. The app does not estimate them.")
+                }
+            }
+        }
+    }
+
+    /// The effects of a checked purchase. A line without a basis says why and how to fix it, never 0.
+    struct NativePurchaseCheckLines: View {
+        let check: NativePurchaseCheck
+        @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
+
+        var body: some View {
+            Section {
+                row("Envelope after") { envelope }
+                row("Daily allowance after") { allowance }
+                row("Work hours") { hours }
+                row("Goal delay") { gap(.noGoal) }
+                row("Similar purchases in 90 days") { similar }
+                if let yearly = check.yearlyCost { row("A year") { Text(verbatim: text.money(yearly)) } }
+            } header: {
+                Text.shell("Before you buy")
+            }
+            if let parts = check.parts { NativePartsPreview(price: check.price, line: parts) }
+        }
+
+        private var text: NativePurchaseText { .init(locale: locale, hidden: hidden) }
+
+        private func row(_ title: LocalizedStringKey, @ViewBuilder value: () -> some View) -> some View {
+            LabeledContent {
+                value().monospacedDigit()
+            } label: {
+                Text.shell(title)
+            }
+        }
+
+        @ViewBuilder private var envelope: some View {
+            switch check.envelope {
+            case .value(let value):
+                if hidden {
+                    Text.shell("Amounts are hidden")
+                } else if value.after.isNegative, let over = try? value.after.negated() {
+                    Text.shell("Over by \(text.money(over))")
+                } else {
+                    Text.shell("\(text.money(value.after)) left in \(value.envelope.name)")
+                }
+            case .unavailable(let reason): gap(reason)
+            }
+        }
+
+        @ViewBuilder private var allowance: some View {
+            switch check.allowance {
+            case .value(let value): Text.shell("\(text.money(value.perDay)) a day for \(value.days) days")
+            case .unavailable(let reason): gap(reason)
+            }
+        }
+
+        @ViewBuilder private var hours: some View {
+            switch check.workHours {
+            case .value(let value):
+                Text.shell("\(value.canonicalString.replacingOccurrences(of: ".0", with: "")) hours")
+            case .unavailable(let reason): gap(reason)
+            }
+        }
+
+        @ViewBuilder private var similar: some View {
+            switch check.similar {
+            case .value(let value):
+                if hidden {
+                    Text.shell("Purchases: \(value.count)")
+                } else {
+                    Text.shell("Purchases: \(value.count), \(text.money(value.total))")
+                }
+            case .unavailable(let reason): gap(reason)
+            }
+        }
+
+        func gap(_ reason: NativeCheckGap) -> Text { NativeCheckGapText.text(reason) }
+    }
+
+    /// Pay now against pay in parts, the extra cost, and each payment.
+    struct NativePartsPreview: View {
+        let price: Money
+        let line: NativeCheckLine<NativePayInPartsPreview>
+        @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
+
+        var body: some View {
+            Section {
+                switch line {
+                case .value(let preview):
+                    if !hidden {
+                        Text.shell("Pay now \(text.money(price)) · In parts \(text.money(preview.totalPaid))")
+                        LabeledContent {
+                            Text(verbatim: text.money(preview.extraCost)).monospacedDigit()
+                        } label: {
+                            Text.shell("Extra cost")
+                        }
+                        ForEach(Array(preview.payments.enumerated()), id: \.offset) { _, payment in
+                            LabeledContent {
+                                Text(verbatim: text.money(payment.total)).monospacedDigit()
+                            } label: {
+                                Text(verbatim: text.day(payment.day))
+                            }
+                        }
+                    }
+                case .unavailable(let reason):
+                    LabeledContent {
+                        NativeCheckGapText.text(reason)
+                    } label: {
+                        Text.shell("Total paid")
+                    }
+                }
+            } header: {
+                Text.shell("Pay in parts")
+            }
+        }
+
+        private var text: NativePurchaseText { .init(locale: locale, hidden: hidden) }
+    }
+
+    /// "Not available" with the fix, for a check line that has no basis.
+    @MainActor enum NativeCheckGapText {
+        static func text(_ reason: NativeCheckGap) -> Text {
+            switch reason {
+            case .chooseCategory: Text.shell("Not available: Choose a category")
+            case .noBudget: Text.shell("Not available: No budget covers this category")
+            case .otherCurrency(let currency): Text.shell("Not available: No rate for \(currency.code)")
+            case .setPayBasis: Text.shell("Not available: Set a pay basis")
+            case .noGoal: Text.shell("Not available: Goals have no monthly saving amount")
+            case .parts(.enterFees): Text.shell("Not available: Enter fees or 0")
+            case .parts(.enterInterest): Text.shell("Not available: Enter interest or 0")
+            case .parts(.otherCurrency): Text.shell("Not available: Use the currency of the price")
+            }
+        }
+    }
+#endif

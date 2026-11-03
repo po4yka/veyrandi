@@ -110,6 +110,9 @@ extension SwiftDataLocalDataRegistry {
             try SwiftDataOverviewStore.install(
                 original.inputs.overview.restoring(using: restored, ownerID: owner.id),
                 storeURL: destination.book.storeURL(.overview, in: root))
+            try SwiftDataPurchaseDecisionStore.install(
+                original.inputs.purchases.restoring(from: original.source.basis.spaceID, using: restored),
+                storeURL: destination.book.storeURL(.purchases, in: root), spaceID: destination.book.spaceID)
             let origin = try NativeDataOriginalSource(
                 context: .init(
                     archiveID: review.archive.id, capturedAt: review.archive.capturedAt,

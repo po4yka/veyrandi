@@ -2,7 +2,7 @@ import Foundation
 public import Observation
 public import SwiftUI
 public import VeyrandiApplication
-import VeyrandiCore
+public import VeyrandiCore
 
 /// The purchase decisions of the mounted book. Each change saves the whole book with its revision; a conflict reads
 /// the stored book again and keeps the person's input in the open form.
@@ -14,10 +14,28 @@ public final class NativePurchaseSession {
     public private(set) var isSaving = false
     private let store: any NativePurchaseDecisionStore
     private let inbox: NativeWalletInbox?
+    private let spaceID: UUID
+    private let reminders: (any NativePurchaseReminderScheduler)?
+    private var scheduled: [NativePurchaseReminderRequest]?
 
-    public init(store: any NativePurchaseDecisionStore, inbox: NativeWalletInbox?) {
+    public init(
+        store: any NativePurchaseDecisionStore, inbox: NativeWalletInbox?, spaceID: UUID,
+        reminders: (any NativePurchaseReminderScheduler)? = nil
+    ) {
         self.store = store
         self.inbox = inbox
+        self.spaceID = spaceID
+        self.reminders = reminders
+    }
+
+    /// Replaces the system reminders when the planned reminders change. It never asks for permission.
+    public func reschedule(ledger: LedgerBook, today: FinancialDate) async {
+        guard loaded, let reminders,
+            let requests = try? NativePurchaseReminders.requests(ledger: ledger, book: book, today: today),
+            requests != scheduled
+        else { return }
+        scheduled = requests
+        await reminders.replace(requests)
     }
 
     public func load() async {
@@ -49,12 +67,17 @@ public final class NativePurchaseSession {
         }
     }
 
-    /// Moves the payments that the Wallet intent saw into the book; the inbox is cleared only after a save.
+    /// Moves the payments of this book from the inbox into the book; they leave the inbox only after a save.
     public func receiveWalletPayments() async {
         guard let inbox, loaded, let entries = try? inbox.read(), !entries.isEmpty else { return }
+        // Payments of another book wait in the inbox until that book is open.
+        let mine = entries.filter { NativeWalletInbox.belongs($0, to: spaceID) }
+        guard !mine.isEmpty else { return }
         var added = 0
-        let saved = await update { book in added = NativeWalletInbox.merge(entries, into: &book) }
-        if saved || added == 0 { try? inbox.clear() }
+        let saved = await update { book in added = NativeWalletInbox.merge(mine, into: &book) }
+        // Read again before writing back, so a payment that arrived meanwhile stays.
+        guard saved || added == 0, let current = try? inbox.read() else { return }
+        try? inbox.keep(current.filter { !mine.contains($0) })
     }
 }
 
