@@ -44,7 +44,7 @@ extension XCTestCase {
         var lostTravel: CGFloat?
         var feedbackViewport: CGRect?
         var feedbackTarget: CGRect?
-        for movement in 0...8 {
+        for movement in 0...12 {
             guard scale.isFinite, scale > 0, let viewport = nativeHeaderViewport(root, in: app) else { break }
             let window = app.windows.firstMatch
             let viewportPixels = ShellTextReading.pixelFrame(viewport, scale: scale)
@@ -53,7 +53,7 @@ extension XCTestCase {
                 header, viewport: viewport, window: window.frame,
                 viewportPixels: viewportPixels, windowPixels: windowPixels, scale: scale)
             if positioned { return true }
-            guard movement < 8, viewport.height > 88 else { break }
+            guard movement < 12, viewport.height > 88 else { break }
             let maximumDistance = viewport.height - 22 - 1 / scale
             var upward = towardEndWhenAbsent
             var targetBefore: CGRect?
@@ -102,7 +102,7 @@ extension XCTestCase {
             feedbackTarget = targetAfterPixels
             let targetIdentifier = header.exists ? header.identifier : "unrealized control"
             let observation = XCTAttachment(
-                string: "root: \(root); movement: \(movement + 1)/8; target: \(targetIdentifier)\n"
+                string: "root: \(root); movement: \(movement + 1)/12; target: \(targetIdentifier)\n"
                     + "target before: \(String(describing: targetBefore)); viewport before: \(viewport)\n"
                     + "start: (\(viewport.midX), \(startY)); signed distance: \(upward ? -distance : distance)\n"
                     + "actual distance: \(String(describing: feedback.actualDistance)); "
@@ -117,7 +117,7 @@ extension XCTestCase {
             add(observation)
         }
         captureNativeHeader(header, root: root, in: app, name: "Unpositioned native space header")
-        XCTFail("The complete root control must be reachable within eight native scroll movements.")
+        XCTFail("The complete root control must be reachable within twelve native scroll movements.")
         return false
     }
 

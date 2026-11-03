@@ -36,7 +36,19 @@ struct SwitcherImageInspection {
     }
 
     var phrases: [String] {
-        text.compactMap { $0.topCandidates(1).first?.string }
+        cardText.compactMap { $0.topCandidates(1).first?.string }
+    }
+
+    /// The crop is rectangular, so a neighbouring card can show through its rounded corners. Text whose centre lies
+    /// outside the card contour belongs to that card, not to this snapshot.
+    private var cardText: [VNRecognizedTextObservation] {
+        let bounds = CGRect(x: 0, y: 0, width: image.width, height: image.height)
+        let radius = min(bounds.width, bounds.height) * Self.normalizedCornerRadius
+        let mask = Path(roundedRect: bounds, cornerRadius: radius, style: .continuous).cgPath
+        return text.filter {
+            let box = $0.boundingBox
+            return mask.contains(CGPoint(x: box.midX * bounds.width, y: (1 - box.midY) * bounds.height))
+        }
     }
 
     /// Inspects the card's flat edges and interior, excluding only its rounded corners, a four-pixel boundary,
@@ -44,7 +56,7 @@ struct SwitcherImageInspection {
     /// The reviewed system decoration is compared exactly; none of its pixels are exempt.
     func assertCover(file: StaticString = #filePath, line: UInt = #line) throws {
         XCTAssertEqual(phrases, ["Veyrandi"], "The app snapshot must show the app name only.", file: file, line: line)
-        let name = try XCTUnwrap(text.first, "The cover must contain its app name.", file: file, line: line)
+        let name = try XCTUnwrap(cardText.first, "The cover must contain its app name.", file: file, line: line)
         let textBounds = CGRect(
             x: name.boundingBox.minX * CGFloat(image.width), y: (1 - name.boundingBox.maxY) * CGFloat(image.height),
             width: name.boundingBox.width * CGFloat(image.width),

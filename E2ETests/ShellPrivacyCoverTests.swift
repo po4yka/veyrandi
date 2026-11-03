@@ -111,7 +111,7 @@ final class ShellPrivacyCoverTests: XCTestCase {
         XCTAssertTrue(chooser.waitForExistence(timeout: shellTimeout))
         let drafts = app.buttons.matching(
             NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.draft."))
-        XCTAssertTrue(drafts.firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(revealDraft(drafts.firstMatch, in: app))
         XCTAssertEqual(drafts.count, 1, "Only this test's real unsaved draft may exist.")
         let draftID = drafts.firstMatch.identifier
         let draft = app.buttons[draftID]
@@ -140,7 +140,7 @@ final class ShellPrivacyCoverTests: XCTestCase {
         amounts.tap()
         XCTAssertTrue(waitForShell(amounts, property: "label", equals: "Hide amounts"))
         openShellSheet(from: "shell.toolbar.add", in: app)
-        XCTAssertTrue(draft.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(revealDraft(draft, in: app))
         XCTAssertEqual(drafts.count, 1)
         draft.tap()
         assertShownAddForm(in: app)
@@ -196,7 +196,7 @@ final class ShellPrivacyCoverTests: XCTestCase {
         XCTAssertTrue(waitForShell(amounts, property: "label", equals: "Hide amounts"))
         openShellSheet(from: "shell.toolbar.add", in: app)
         let drafts = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.draft."))
-        XCTAssertTrue(drafts.firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(revealDraft(drafts.firstMatch, in: app))
         XCTAssertEqual(drafts.count, 1)
         drafts.firstMatch.tap()
         XCTAssertTrue(form.waitForExistence(timeout: shellTimeout))
@@ -211,6 +211,15 @@ final class ShellPrivacyCoverTests: XCTestCase {
 
 @MainActor
 extension ShellPrivacyCoverTests {
+    /// Drafts follow every method row, so on a half-height chooser they start below the fold and are not realized.
+    private func revealDraft(_ draft: XCUIElement, in app: XCUIApplication) -> Bool {
+        let chooser = app.shellElement("native.entry.chooser")
+        for _ in 0..<4 where !draft.exists {
+            chooser.swipeUp()
+        }
+        return draft.waitForExistence(timeout: shellTimeout)
+    }
+
     private func fillUnsavedAddForm(in app: XCUIApplication) async {
         let account = app.shellElement("native.entry.account")
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
