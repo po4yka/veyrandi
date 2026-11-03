@@ -1,6 +1,8 @@
 # F-161 — Whole-data analysis scope and coverage
 
-Status: Planned.
+Status: Partly implemented (OpenSpec change `add-ask-ai-spending-explanation`).
+
+Implemented on 2026-11-03: Ask AI "Spending this month" compares net spending per category of selected accounts in one currency, for the cutoff month through the cutoff and the same days of the previous month. The finance core calculates every amount; the model receives fact identifiers, change kinds, and ranks, and only selects drivers and offsets, which the app validates. All categories shows the full list without the model. Other domains, chosen periods, multi-currency scopes, and record links from the result are not implemented.
 
 ## Purpose
 

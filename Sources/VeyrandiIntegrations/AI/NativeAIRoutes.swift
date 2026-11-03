@@ -64,7 +64,7 @@ public struct CloudAnalysisModel: Sendable {
     public init(service: any NativeAIService) { self.service = service }
 
     static let block = NativeJSONSchema.object([
-        .init("section", .string(oneOf: ["balances", "needsReview", "coverage"])),
+        .init("section", .string(oneOf: ["balances", "needsReview", "coverage", "drivers", "offsets"])),
         .init("factIDs", .array(.string)),
     ])
     static let schema = NativeJSONSchema.object([.init("blocks", .array(block))])
@@ -74,6 +74,8 @@ public struct CloudAnalysisModel: Sendable {
         Do not calculate, invent facts, or write prose. For overview select every fact.
         For deficits select only deficit facts. For missingBalances select only beforeOpening and missingOpening
         facts. Use balances for balance facts, needsReview for deficit facts, coverage for missing facts.
+        For spending select the increase facts that explain the change into drivers and the decrease facts into
+        offsets, at most five each, lower rank first. Never select unchanged facts.
         Each selected identifier appears exactly once. Each section appears at most once. Copy identifiers exactly.
         An empty selection gives an empty blocks list.
         """

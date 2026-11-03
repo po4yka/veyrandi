@@ -2,9 +2,13 @@ public import Foundation
 public import VeyrandiCore
 
 public enum NativeAnalysisLanguage: String, Hashable, Sendable { case english = "en_US", russian = "ru_RU" }
-public enum NativeAnalysisQuestion: String, Hashable, Sendable { case overview, missingBalances, deficits }
-public enum NativeAnalysisFactKind: String, Hashable, Sendable { case balance, deficit, beforeOpening, missingOpening }
-public enum NativeAnalysisSection: String, Hashable, Sendable { case balances, needsReview, coverage }
+public enum NativeAnalysisQuestion: String, Hashable, Sendable { case overview, missingBalances, deficits, spending }
+public enum NativeAnalysisFactKind: String, Hashable, Sendable {
+    case balance, deficit, beforeOpening, missingOpening
+    /// Spending of a category went up, went down, or stayed the same against the previous period.
+    case increase, decrease, unchanged
+}
+public enum NativeAnalysisSection: String, Hashable, Sendable { case balances, needsReview, coverage, drivers, offsets }
 public enum NativeAnalysisFailure: String, Error, Hashable, Sendable {
     case invalidScope, invalidConsent, staleReview, accessChanged, unsupportedLanguage
     case ineligible, disabled, resourcesNotReady, unknownUnavailable, capacityExceeded
@@ -12,6 +16,8 @@ public enum NativeAnalysisFailure: String, Error, Hashable, Sendable {
     /// Cloud route states. None of them switches to another route.
     case analysisOff, cloudNotConfigured, keyRejected, creditExhausted, rateLimited, timedOut, offline
     case modelUnavailable, providerFailed, routeChanged
+    /// The spending question needs accounts in one currency.
+    case mixedCurrencies
 }
 
 public struct NativeAnalysisModelInfo: Hashable, Sendable {
@@ -85,7 +91,11 @@ public struct NativeAnalysisFact: Hashable, Sendable {
 public struct NativeAnalysisFactDescriptor: Hashable, Sendable {
     public let id: String
     public let kind: NativeAnalysisFactKind
-    public init(id: String, kind: NativeAnalysisFactKind) { self.id = id; self.kind = kind }
+    /// The order of a spending fact by the size of its change, 1 for the largest. It is not an amount.
+    public let rank: Int?
+    public init(id: String, kind: NativeAnalysisFactKind, rank: Int? = nil) {
+        self.id = id; self.kind = kind; self.rank = rank
+    }
 }
 
 public struct NativeAnalysisModelInput: Hashable, Sendable {
@@ -131,17 +141,22 @@ public struct NativeAnalysisPrepared: Hashable, Sendable {
     public let capturedAt: Date
     public let manifestID: EntityID<ContextManifest>
     public let model: NativeAnalysisModelInfo
+    /// The exact aggregate of the spending question, and nil for the balance questions.
+    public let spending: NativeSpendingFacts?
+    /// The spending question sends only its category facts; the balance questions send the account facts.
     public var modelInput: NativeAnalysisModelInput {
         .init(
-            facts: facts.map { .init(id: $0.id, kind: $0.kind) }, language: request.language,
-            question: request.question, modelID: model.modelID, provider: model.provider)
+            facts: spending?.descriptors ?? facts.map { .init(id: $0.id, kind: $0.kind) },
+            language: request.language, question: request.question, modelID: model.modelID,
+            provider: model.provider)
     }
     public init(
         request: NativeAccountAnalysisRequest, source: CalculationReadBasis, facts: [NativeAnalysisFact],
-        capturedAt: Date, manifestID: EntityID<ContextManifest> = .init(), model: NativeAnalysisModelInfo
+        capturedAt: Date, manifestID: EntityID<ContextManifest> = .init(), model: NativeAnalysisModelInfo,
+        spending: NativeSpendingFacts? = nil
     ) {
         self.request = request; self.source = source; self.facts = facts
-        self.capturedAt = capturedAt; self.manifestID = manifestID; self.model = model
+        self.capturedAt = capturedAt; self.manifestID = manifestID; self.model = model; self.spending = spending
     }
 }
 

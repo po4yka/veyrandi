@@ -132,6 +132,7 @@ enum NativeAIComposition {
             let messages = body["messages"] as? [[String: Any]] ?? []
             let input = body["input"] as? String ?? messages.last?["content"] as? String ?? "{}"
             let prompt = (try? JSONSerialization.jsonObject(with: Data(input.utf8))) as? [String: Any] ?? [:]
+            if prompt["question"] as? String == "spending" { return spendingAnswer(prompt) }
             guard let facts = prompt["facts"] as? [[String: String]] else { return #"{"passages":[]}"# }
             let allowed: Set<String> =
                 switch prompt["question"] as? String {
@@ -147,6 +148,20 @@ enum NativeAIComposition {
                 let ids = facts.filter { kinds.contains($0["kind"] ?? "") && allowed.contains($0["kind"] ?? "") }
                     .compactMap { $0["id"] }
                 return ids.isEmpty ? nil : ["section": section, "factIDs": ids]
+            }
+            let data = (try? JSONSerialization.data(withJSONObject: ["blocks": blocks])) ?? Data()
+            return String(data: data, encoding: .utf8) ?? "{}"
+        }
+
+        /// The five largest increases are drivers and the five largest decreases are offsets.
+        private static func spendingAnswer(_ prompt: [String: Any]) -> String {
+            let facts = (prompt["facts"] as? [[String: Any]] ?? []).sorted {
+                ($0["rank"] as? Int ?? 0) < ($1["rank"] as? Int ?? 0)
+            }
+            let pairs = [("drivers", "increase"), ("offsets", "decrease")]
+            let blocks = pairs.compactMap { pair -> [String: Any]? in
+                let ids = facts.filter { $0["kind"] as? String == pair.1 }.compactMap { $0["id"] as? String }
+                return ids.isEmpty ? nil : ["section": pair.0, "factIDs": Array(ids.prefix(5))]
             }
             let data = (try? JSONSerialization.data(withJSONObject: ["blocks": blocks])) ?? Data()
             return String(data: data, encoding: .utf8) ?? "{}"

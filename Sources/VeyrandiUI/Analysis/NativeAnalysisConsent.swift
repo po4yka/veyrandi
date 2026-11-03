@@ -12,7 +12,8 @@
         ) throws -> NativeAccountAnalysisRequest {
             let now = Date(), space = read.basis.spaceID, principal = read.basis.principal
             let metadata = try RecordMetadata(spaceID: space, createdAt: now)
-            let scope = try AnalysisScope(spaces: [space], domains: [.accounts])
+            // The spending question also reads activity, so its scope names that domain.
+            let scope = try question.scope(spaceID: space, cutoff: cutoff)
             let funding: ServicePayer = model.provider == nil ? .application : .userAccount(principal)
             let recipients = model.recipients
             let consent = ConsentScope(

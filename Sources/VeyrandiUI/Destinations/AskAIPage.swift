@@ -85,6 +85,7 @@
                                 ForEach(prepared.facts, id: \.id) { fact in
                                     NativeAnalysisFactRow(fact: fact)
                                 }
+                                if prepared.spending != nil { NativeAnalysisSpendingNote() }
                                 Button {
                                     invalidate()
                                 } label: {
@@ -171,7 +172,7 @@
                 if hiddenChoicesNeedReveal { revealAccounts }
                 DatePicker(selection: $date, in: ...Date(), displayedComponents: .date) { Text.shell("Balance date") }
                 NativeAnalysisQuestionMenu(question: $question)
-                Toggle(isOn: $consent) { Text.shell("I approve this account-only context.") }
+                Toggle(isOn: $consent) { NativeAnalysisConsentLabel(question: question) }
                     .accessibilityIdentifier("native.analysis.consent")
                 primary(
                     "Review account context", id: "native.analysis.review",
@@ -183,8 +184,7 @@
             } footer: {
                 VStack(alignment: .leading, spacing: 4) {
                     if units.isEmpty { Text.shell("Choose at least one account.") }
-                    Text.shell(
-                        "Selected accounts and date only. Notes, attachments, locations and other spaces are excluded.")
+                    NativeAnalysisConsentFooter(question: question)
                 }
             }
             .disabled(busy)
@@ -208,10 +208,15 @@
                 if case .request(let reason) = session?.failure, NativeAnalysisCloudFailureText.key(reason) != nil {
                     NativeAnalysisCloudFailureText(failure: reason)
                 }
-                Text.shell(
-                    session?.failure == .historyUnavailable
-                        ? "History could not be opened. Try again."
-                        : "Account context could not be reviewed. Check accounts and access.")
+                if case .request(.mixedCurrencies) = session?.failure {
+                    Text.shell("Choose accounts in one currency for Spending this month.")
+                        .accessibilityIdentifier("native.analysis.mixedCurrencies")
+                } else {
+                    Text.shell(
+                        session?.failure == .historyUnavailable
+                            ? "History could not be opened. Try again."
+                            : "Account context could not be reviewed. Check accounts and access.")
+                }
                 Button(action: reload) { Text.shell("Check again") }.disabled(busy).buttonStyle(.actionCapsule)
             }
         }

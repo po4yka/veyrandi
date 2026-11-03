@@ -90,12 +90,43 @@ struct NativeAnalysisHistoryTests {
     }
 }
 
+struct NativeAnalysisSpendingHistoryTests {
+    @Test func spendingFactsAndTheirSelectionSurviveAReopen() async throws {
+        let fixture = try await NativeAnalysisDiskFixture.make(question: .spending)
+        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        let url = fixture.directory.appending(path: "analysis.sqlite")
+        let space = fixture.request.run.metadata.spaceID
+        let history = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: space)
+        let service = NativeAnalysisService(
+            repository: fixture.repository, model: HistoryReadinessModel(), history: history)
+        let base = try await service.prepare(fixture.request)
+        let window = try #require(base.spending?.window)
+        let groceries = NativeSpendingCategoryFact(
+            category: .init(spaceID: space, id: .init()), name: "Groceries",
+            current: try Money("70.00", currency: .eur),
+            previous: try Money("40.00", currency: .eur), events: [.init(spaceID: space, id: .init())])
+        let prepared = NativeAnalysisPrepared(
+            request: base.request, source: base.source, facts: base.facts, capturedAt: base.capturedAt,
+            manifestID: base.manifestID, model: base.model,
+            spending: .init(window: window, currency: .eur, categories: [groceries], complete: false))
+        let selection = NativeAnalysisSelection(blocks: [.init(section: .drivers, factIDs: [groceries.id])])
+        let started = try await history.save(.init(prepared: prepared, state: .generating), expectedRevision: nil)
+        let completed = try await history.save(
+            .init(prepared: prepared, state: .validated, selection: selection), expectedRevision: started.revision)
+        let reopened = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: space)
+        let rows = try await reopened.records(
+            spaceID: prepared.source.spaceID, principal: prepared.source.principal, storeID: prepared.source.storeID)
+        #expect(rows == [completed])
+        #expect(rows.first?.prepared.spending == prepared.spending)
+    }
+}
+
 struct NativeAnalysisDiskFixture {
     let directory: URL
     let repository: SwiftDataLedgerRepository
     let request: NativeAccountAnalysisRequest
 
-    static func make() async throws -> Self {
+    static func make(question: NativeAnalysisQuestion = .overview) async throws -> Self {
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let space = SpaceID(), owner = try LocalIdentity(displayName: "Synthetic analysis owner")
@@ -112,7 +143,7 @@ struct NativeAnalysisDiskFixture {
             operations: [.account(account), .unit(unit), .opening(opening)], authorDeviceID: UUID())
         let initialBasis = try await repository.read(spaceID: space).basis
         _ = try await repository.commit(command, expectedBasis: initialBasis, at: now)
-        let scope = try AnalysisScope(spaces: [space], domains: [.accounts])
+        let scope = try question.scope(spaceID: space, cutoff: day)
         let consent = ConsentScope(
             owner: owner.id,
             terms: try .init(
@@ -129,7 +160,7 @@ struct NativeAnalysisDiskFixture {
         let request = NativeAccountAnalysisRequest(
             run: run,
             authorization: .init(consent: consent, conversation: conversation, profile: profile, provider: provider),
-            selectedUnits: [unit.id], cutoff: day)
+            selectedUnits: [unit.id], cutoff: day, question: question)
         return .init(directory: directory, repository: repository, request: request)
     }
 }

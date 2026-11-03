@@ -32,8 +32,9 @@ public actor NativeAnalysisService {
         else { throw NativeAnalysisFailure.routeChanged }
         guard info.contextSize > 0 else { throw NativeAnalysisFailure.invalidScope }
         let facts = try NativeAnalysisValidation.facts(request, read: read)
+        let spending = request.question == .spending ? try NativeSpendingCalculation.facts(request, read: read) : nil
         let prepared = NativeAnalysisPrepared(
-            request: request, source: read.basis, facts: facts, capturedAt: Date(), model: info)
+            request: request, source: read.basis, facts: facts, capturedAt: Date(), model: info, spending: spending)
         _ = try prepared.validatedContext()
         return prepared
     }

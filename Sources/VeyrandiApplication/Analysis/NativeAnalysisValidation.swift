@@ -6,13 +6,23 @@ enum NativeAnalysisValidation {
         _ request: NativeAccountAnalysisRequest, source: CalculationReadBasis, at instant: Date
     ) throws {
         let run = request.run, scope = run.request.scope
-        guard scope.spaces == [source.spaceID], scope.domains == [.accounts], scope.period == nil,
+        let expected = try expectedScope(request.question, cutoff: request.cutoff)
+        guard scope.spaces == [source.spaceID], scope.domains == expected.domains, scope.period == expected.period,
             !scope.includesPrivateDocuments, !request.selectedUnits.isEmpty,
             routeIsConsistent(request, principal: source.principal)
         else { throw NativeAnalysisFailure.invalidScope }
         do { try run.validate(request.authorization, principal: source.principal, at: instant) } catch {
             throw NativeAnalysisFailure.invalidConsent
         }
+    }
+
+    /// The balance questions read accounts at the cutoff. The spending question also reads activity.
+    static func expectedScope(
+        _ question: NativeAnalysisQuestion, cutoff: FinancialDate
+    ) throws -> (domains: Set<FinancialDomain>, period: FinancialDateRange?) {
+        // Balances have no period, so the run scope has none; the compared periods come from the cutoff.
+        _ = cutoff
+        return (question == .spending ? [.accounts, .activity] : [.accounts], nil)
     }
 
     /// The on-device route sends nothing and costs nothing. A cloud route is paid by the person's own account,
@@ -56,10 +66,11 @@ public extension NativeAnalysisPrepared {
         try NativeAnalysisValidation.authorize(request, source: source, at: capturedAt)
         guard Set(facts.map { $0.unit.id }) == request.selectedUnits,
             facts.count == request.selectedUnits.count, Set(facts.map(\.snapshotID)).count == facts.count,
-            capturedAt.timeIntervalSinceReferenceDate.isFinite
+            capturedAt.timeIntervalSinceReferenceDate.isFinite, (request.question == .spending) == (spending != nil)
         else { throw NativeAnalysisFailure.invalidOutput }
+        if let spending { try validateSpending(spending) }
         let scope = try AnalysisScope(spaces: [source.spaceID], domains: [.accounts])
-        let resolved = try facts.map { fact in
+        var resolved = try facts.map { fact in
             try fact.unit.metadata.require(spaceID: source.spaceID)
             guard !fact.accountName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
                 throw NativeAnalysisFailure.invalidOutput
@@ -67,15 +78,68 @@ public extension NativeAnalysisPrepared {
             let snapshot = try makeSnapshot(fact)
             return try ResolvedContextInput(snapshot: snapshot, disclosure: scope)
         }
+        if let spending {
+            let activity = try AnalysisScope(spaces: [source.spaceID], domains: [.activity])
+            resolved.append(try ResolvedContextInput(snapshot: makeSpendingSnapshot(spending), disclosure: activity))
+        }
         let manifest = try ContextManifest(
             id: manifestID, run: .init(spaceID: source.spaceID, id: request.run.id), cutoff: capturedAt,
             inputs: resolved.map {
                 try SnapshotReference(
                     snapshot: .init(spaceID: source.spaceID, id: $0.snapshot.id),
-                    revision: $0.snapshot.metadata.revision, domains: [.accounts])
+                    revision: $0.snapshot.metadata.revision, domains: $0.disclosure.domains)
             })
         try manifest.validate(run: request.run, resolvedInputs: resolved)
         return manifest
+    }
+
+    private func validateSpending(_ spending: NativeSpendingFacts) throws {
+        let ids = spending.categories.map(\.id)
+        guard spending.window == (try NativeSpendingWindow(cutoff: request.cutoff)),
+            Set(facts.map(\.unit.currency)) == [spending.currency], Set(ids).count == ids.count,
+            ids.allSatisfy({ UUID(uuidString: $0)?.uuidString == $0 }),
+            spending.categories.allSatisfy({
+                $0.current.currency == spending.currency && $0.previous.currency == spending.currency
+                    && $0.category.map { $0.spaceID == source.spaceID } ?? true
+            })
+        else { throw NativeAnalysisFailure.invalidOutput }
+    }
+
+    /// The evidence of the spending aggregate: both totals and each category value, in rank order. The record is
+    /// the first selected unit, and the query period covers both compared periods.
+    private func makeSpendingSnapshot(_ spending: NativeSpendingFacts) throws -> CalculationSnapshot {
+        guard let unit = facts.map(\.unit).min(by: { $0.id.rawValue.uuidString < $1.id.rawValue.uuidString }) else {
+            throw NativeAnalysisFailure.invalidOutput
+        }
+        var values: [CalculationInputValue] = [
+            .money(name: "current", value: try spending.current),
+            .money(name: "previous", value: try spending.previous),
+        ]
+        for (index, category) in spending.categories.enumerated() {
+            values.append(.money(name: "current \(index + 1)", value: category.current))
+            values.append(.money(name: "previous \(index + 1)", value: category.previous))
+        }
+        let pointer = EntityPointer(ScopedReference<AccountUnit>(spaceID: source.spaceID, id: unit.id))
+        let provenance = try CalculationProvenance(
+            source: "Core ledger report", vintage: String(source.storeGeneration.rawValue), observedAt: capturedAt)
+        let input = try ResolvedCalculationInput(
+            record: .init(reference: pointer, revision: unit.metadata.revision, values: values),
+            metadata: unit.metadata, readBasis: source,
+            details: .init(
+                dates: .init(financialDate: request.cutoff), provenance: [provenance],
+                disclosure: .init(domains: [.activity])))
+        let query = try CalculationQuery(
+            kind: .cashFlow, dates: .init(cutoff: request.cutoff, period: spending.window.scope),
+            reportingCurrency: spending.currency, selection: [pointer])
+        let basis = try CalculationBasis(query: query, readBasis: source, inputs: [input])
+        let program = try CalculationProgram(
+            formula: "native-period-spending", instructions: [],
+            output: .input(.init(reference: pointer, name: "current")))
+        return try CalculationEvaluator.execute(
+            program: program, basis: basis, currentReadBasis: source, calculatedAt: capturedAt
+        ).makeSnapshot(
+            metadata: RecordMetadata(spaceID: source.spaceID, createdAt: capturedAt),
+            id: .init(manifestID.rawValue), currentReadBasis: source)
     }
 
     private func makeSnapshot(_ fact: NativeAnalysisFact) throws -> CalculationSnapshot {
