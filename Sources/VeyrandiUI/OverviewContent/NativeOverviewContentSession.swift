@@ -54,9 +54,7 @@ public final class NativeOverviewContentSession {
         guard expectedRevision == nil || value.revision == expectedRevision else { failed = true; return false }
         do {
             let retained = value.trips.first(where: { $0.id == trip.id })?.linkedEventIDs ?? []
-            let newlyLinked = try NativeOverviewTrip(
-                id: trip.id, definition: trip.definition,
-                linkedEventIDs: trip.linkedEventIDs.subtracting(retained), isClosed: trip.isClosed)
+            let newlyLinked = try trip.with(linkedEventIDs: trip.linkedEventIDs.subtracting(retained))
             try newlyLinked.requireValidLinks(in: read, scope: scope)
             var trips = value.trips
             if let index = trips.firstIndex(where: { $0.id == trip.id }) {
@@ -93,9 +91,7 @@ public final class NativeOverviewContentSession {
         else { return false }
         if trip.linkedEventIDs.contains(draft.eventID.rawValue) { return (try? scope.require(read)) != nil }
         do {
-            let proposed = try NativeOverviewTrip(
-                id: trip.id, definition: trip.definition,
-                linkedEventIDs: trip.linkedEventIDs.union([draft.eventID.rawValue]), isClosed: trip.isClosed)
+            let proposed = try trip.with(linkedEventIDs: trip.linkedEventIDs.union([draft.eventID.rawValue]))
             return await saveTrip(proposed, read: read)
         } catch { failed = true; return false }
     }

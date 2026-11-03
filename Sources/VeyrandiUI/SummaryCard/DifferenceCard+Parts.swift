@@ -51,6 +51,7 @@ struct DifferenceCardHero: View {
     let content: DifferenceCardContent
     let large: Bool
     let reduceMotion: Bool
+    @Environment(\.amountsHidden) private var amountsHidden
 
     var body: some View {
         Group {
@@ -75,6 +76,7 @@ struct DifferenceCardHero: View {
         // A new sign, currency, or state crossfades the whole figure; a value change rolls digits.
         .id(content.motionIdentity)
         .transition(.opacity)
+        .frostOnShow(hidden: amountsHidden)
     }
 }
 
@@ -98,8 +100,13 @@ struct PlaceholderBar: View {
 struct DifferenceCardText: View {
     let content: DifferenceCardContent
     let size: SummarySentence.Size
+    @Environment(\.amountsHidden) private var amountsHidden
 
     var body: some View {
+        text.frostOnShow(hidden: amountsHidden)
+    }
+
+    @ViewBuilder private var text: some View {
         if content.state == .loading {
             VStack(alignment: .leading, spacing: 9) {
                 ForEach([1.0, 0.88, 0.64], id: \.self) { PlaceholderBar(fraction: $0, height: 20) }

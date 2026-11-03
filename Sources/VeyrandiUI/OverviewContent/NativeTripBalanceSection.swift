@@ -1,0 +1,162 @@
+#if os(iOS)
+    import Foundation
+    import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    /// The people of a trip, who paid each record, and what each person owes. Settle up records the payments that
+    /// the people made between them; it writes no transaction.
+    struct NativeTripBalanceSection: View {
+        let trip: NativeOverviewTrip
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.nativeOverviewContentSession) private var content
+        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var locale
+        @State private var settling = false
+        @State private var failed = false
+
+        private var sharing: NativeTripSharing { trip.extras.sharing }
+        private var balances: [NativeTripCurrencyBalance]? {
+            guard let book = ledger.book else { return nil }
+            return try? NativeTripBalance.balances(trip, ledger: book)
+        }
+
+        var body: some View {
+            Section {
+                NavigationLink {
+                    NativeTripMembersEditor(tripID: trip.id)
+                } label: {
+                    LabeledContent {
+                        Text(verbatim: "\(max(sharing.members.count, 1))")
+                    } label: {
+                        Text.shell("People")
+                    }
+                }
+                .accessibilityIdentifier("native.overview.trip.people")
+                if sharing.isShared { shared }
+                if failed { Text.shell("The change could not be saved. Try again.") }
+            } header: {
+                Text.shell("Shared balance")
+            } footer: {
+                Text.shell("Each record is split equally among the people. Settle up changes no account.")
+            }
+            .sheet(isPresented: $settling) {
+                if let balances { NativeTripSettleUpSheet(trip: trip, balances: balances) }
+            }
+        }
+
+        @ViewBuilder private var shared: some View {
+            NavigationLink {
+                NativeTripPayersEditor(tripID: trip.id)
+            } label: {
+                Text.shell("Who paid")
+            }
+            .accessibilityIdentifier("native.overview.trip.payers")
+            if let balances {
+                if hidden {
+                    Text.shell("Amounts are hidden")
+                } else {
+                    ForEach(balances, id: \.currency) { balance in
+                        ForEach(Array(sharing.members.enumerated()), id: \.offset) { index, name in
+                            LabeledContent {
+                                Text(verbatim: Localizer(locale: locale).money(balance.net[index])).monospacedDigit()
+                            } label: {
+                                Text(verbatim: name)
+                            }
+                        }
+                    }
+                }
+                if balances.allSatisfy(\.isSettled) {
+                    Text.shell("Everyone is settled up").accessibilityIdentifier("native.overview.trip.settled")
+                } else {
+                    Button {
+                        settling = true
+                    } label: {
+                        Text.shell("Settle up")
+                    }
+                    .buttonStyle(.actionCapsule)
+                    .accessibilityIdentifier("native.overview.trip.settleUp")
+                }
+            } else {
+                Text.shell("Linked record costs are incomplete.")
+            }
+        }
+    }
+
+    struct NativeTripSettleUpSheet: View {
+        let trip: NativeOverviewTrip
+        let balances: [NativeTripCurrencyBalance]
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.nativeOverviewContentSession) private var content
+        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var locale
+        @Environment(\.dismiss) private var dismiss
+        @State private var failed = false
+
+        private var transfers: [NativeTripTransfer] { balances.flatMap(\.transfers) }
+
+        var body: some View {
+            NavigationStack {
+                List {
+                    Section {
+                        ForEach(Array(transfers.enumerated()), id: \.offset) { _, transfer in
+                            row(transfer)
+                        }
+                    } footer: {
+                        Text.shell("Confirm after the people pay. No transaction is added.")
+                    }
+                    if failed { Text.shell("The change could not be saved. Try again.") }
+                }
+                .navigationTitle(Text.shell("Settle up"))
+                .toolbarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button {
+                            dismiss()
+                        } label: {
+                            Text.shell("Cancel")
+                        }
+                    }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button {
+                            Task { await confirm() }
+                        } label: {
+                            Text.shell("Confirm")
+                        }
+                        .disabled(content?.isSaving != false || transfers.isEmpty)
+                        .accessibilityIdentifier("native.overview.trip.settleUp.confirm")
+                    }
+                }
+            }
+        }
+
+        private func row(_ transfer: NativeTripTransfer) -> some View {
+            let members = trip.extras.sharing.members
+            return HStack {
+                Text(verbatim: "\(members[transfer.from]) → \(members[transfer.recipient])")
+                Spacer()
+                if hidden {
+                    Text.shell("Hidden")
+                } else {
+                    Text(verbatim: Localizer(locale: locale).money(transfer.amount)).monospacedDigit()
+                }
+            }
+            .accessibilityElement(children: .combine)
+        }
+
+        private func confirm() async {
+            let sharing = trip.extras.sharing
+            guard let day = NativeFinancialDay.from(Date()),
+                let next = try? NativeTripSharing(
+                    members: sharing.members, payers: sharing.payers,
+                    settlements: sharing.settlements + [.init(day: day, transfers: transfers)])
+            else { failed = true; return }
+            let extras = NativeTripExtras(travelCurrency: trip.extras.travelCurrency, sharing: next)
+            if await NativeTripExtrasWriter(content: content, read: ledger.financialRead).save(trip, extras: extras) {
+                dismiss()
+            } else {
+                failed = true
+            }
+        }
+    }
+#endif

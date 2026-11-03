@@ -279,6 +279,29 @@ extension NativeEntrySession {
 }
 
 extension NativeEntrySession {
+    /// The newer saved version of the record that this form edits, when another change was saved first.
+    public var editConflict: LedgerEvent? {
+        guard !saved, let original = draft?.original,
+            let current = ledger.book?.events.first(where: { $0.id == original.id }), current != original
+        else { return nil }
+        return current
+    }
+
+    /// Keep mine: base this edit on the newer saved version, then save the same inputs again.
+    public func keepMine(amounts: NativeEntryAmounts?) async {
+        guard !busy, let current = editConflict, current.metadata.state.isActive else { return }
+        if draft?.prepared != nil {
+            // A fresh receipt lookup proves that the stale command was not accepted before it is replaced.
+            await reviewAgain()
+            guard !saved, draft?.prepared == nil else { return }
+        }
+        guard var value = draft else { return }
+        value.original = current
+        draft = value
+        failure = nil
+        await save(amounts: amounts)
+    }
+
     public func beginEdit(_ event: LedgerEvent, locale: Locale) async {
         guard !busy, let book = ledger.book, draft == nil || saved else { return }
         do {

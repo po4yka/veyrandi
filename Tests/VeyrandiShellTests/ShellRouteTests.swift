@@ -14,6 +14,8 @@ enum ShellRouteFixtures {
         var all: [(ShellRoute, RootDestination)] = [
             (.analytics(.askAI), .analytics),
             (.analytics(.historyRun(runID: entity)), .analytics),
+            (.analytics(.monthStory(year: 2026, month: 9)), .analytics),
+            (.calendar(root: .transactions, spaceID: space), .transactions),
             (.accountUnit(root: .capital, spaceID: space, unitID: entity), .capital),
             (.transactionEvent(root: .transactions, spaceID: space, eventID: entity), .transactions),
             (.trash(root: .transactions, spaceID: space), .transactions),

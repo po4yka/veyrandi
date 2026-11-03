@@ -95,6 +95,7 @@
                     HStack(alignment: .firstTextBaseline, spacing: 12) {
                         filtersButton(inline: true).fixedSize(horizontal: true, vertical: false)
                         trashButton(inline: true).fixedSize(horizontal: true, vertical: false)
+                        calendarButton(inline: true).fixedSize(horizontal: true, vertical: false)
                         NativeTransactionsImportButton(inline: true).fixedSize(horizontal: true, vertical: false)
                     }
                     .labelStyle(.titleAndIcon)
@@ -102,12 +103,14 @@
                     VStack(alignment: .leading, spacing: 12) {
                         filtersButton()
                         trashButton()
+                        calendarButton()
                         NativeTransactionsImportButton()
                     }
                 }
             } else {
                 filtersButton()
                 trashButton()
+                calendarButton()
                 NativeTransactionsImportButton()
             }
         }
@@ -210,6 +213,20 @@
     }
 
     extension TransactionsRoot {
+        fileprivate func calendarButton(inline: Bool = false) -> some View {
+            Button {
+                shell.open(.calendar(root: .transactions, spaceID: ledger.spaceID.rawValue))
+            } label: {
+                Label {
+                    Text.shell("Calendar").fixedSize(horizontal: inline, vertical: false)
+                } icon: {
+                    Image(systemName: "calendar")
+                }
+            }
+            .buttonStyle(.actionCapsule)
+            .accessibilityIdentifier("native.transactions.calendar")
+        }
+
         fileprivate func trashButton(inline: Bool = false) -> some View {
             Button {
                 shell.open(.trash(root: .transactions, spaceID: ledger.spaceID.rawValue))

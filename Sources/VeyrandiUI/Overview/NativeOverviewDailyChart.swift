@@ -15,6 +15,7 @@
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @State private var revealed: Set<FinancialDate>?
         @State private var showAnnotations = true
+        @GestureState private var lensCenter: CGPoint?
         @ScaledMetric(relativeTo: .body) private var outlierLabelHeight: CGFloat = 44
         @ScaledMetric(relativeTo: .body) private var accessibleCalloutSize: CGFloat = 8.5
         @Environment(\.amountsHidden) private var hidden
@@ -101,12 +102,16 @@
                 }
             }
             .chartYScale(domain: lower...upper)
+            .scrubLens(at: hidden ? nil : lensCenter)
             .chartXSelection(value: selectedDate)
             .chartGesture { proxy in
                 SpatialTapGesture().onEnded { proxy.selectXValue(at: $0.location.x) }
                     .exclusively(
                         before: LongPressGesture(minimumDuration: 0.25)
                             .sequenced(before: DragGesture(minimumDistance: 0))
+                            .updating($lensCenter) { value, state, _ in
+                                if case .second(true, let drag?) = value { state = drag.location }
+                            }
                             .onChanged { value in
                                 if case .second(true, let drag?) = value {
                                     proxy.selectXValue(at: drag.location.x)

@@ -452,6 +452,50 @@ struct NativeEntrySessionTests {
         #expect(await repository.commands.count == 1)
     }
 
+    /// Two forms edit one record. The second save finds the newer version and offers the choice.
+    private func conflictingEdit() async throws -> (NativeEntrySession, LedgerEvent) {
+        let (entry, _, _) = try await harness()
+        await entry.save(amounts: .init(amount: try Money("12.50", currency: .eur)))
+        let event = try #require(entry.ledger.book?.events.first)
+        await entry.beginEdit(event, locale: .init(identifier: "en_US"))
+        let other = NativeEntrySession(ledger: entry.ledger)
+        await other.beginEdit(event, locale: .init(identifier: "en_US"))
+        await other.save(amounts: .init(amount: try Money("20", currency: .eur)))
+        #expect(other.saved)
+        await entry.save(amounts: .init(amount: try Money("30", currency: .eur)))
+        #expect(!entry.saved)
+        let newer = try #require(entry.editConflict)
+        #expect(newer.id == event.id)
+        return (entry, newer)
+    }
+
+    @Test func waitingToSyncClearsOnlyWhenTheTransportConfirms() async throws {
+        let (entry, _, _) = try await harness()
+        await entry.save(amounts: .init(amount: try Money("12.50", currency: .eur)))
+        let id = try #require(entry.ledger.book?.events.first?.id)
+        #expect(entry.ledger.waitingToSync.isEmpty)
+        entry.ledger.markWaitingToSync([id])
+        #expect(entry.ledger.waitingToSync == [id])
+        entry.ledger.confirmSynced([id])
+        #expect(entry.ledger.waitingToSync.isEmpty)
+    }
+
+    @Test func keepMineSavesTheEditOverTheNewerVersion() async throws {
+        let (entry, _) = try await conflictingEdit()
+        await entry.keepMine(amounts: .init(amount: try Money("30", currency: .eur)))
+        #expect(entry.saved)
+        #expect(entry.editConflict == nil)
+        let amount = entry.ledger.book?.events.first?.components.first?.amount
+        #expect(amount == Money(try ExactDecimal("30"), currency: .eur))
+    }
+
+    @Test func keepTheOtherChangeDiscardsTheEditAndKeepsTheNewerVersion() async throws {
+        let (entry, newer) = try await conflictingEdit()
+        #expect(await entry.discard())
+        #expect(entry.draft == nil)
+        #expect(entry.ledger.book?.events.first == newer)
+    }
+
     @Test func pauseKeepsIncompleteInputAndLocaleScopedToBook() async throws {
         let (entry, _, drafts) = try await harness()
         await entry.change { $0.amountText = "12." }

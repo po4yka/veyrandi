@@ -22,13 +22,29 @@ public struct NativeOverviewTrip: Identifiable, Hashable, Sendable {
     public let definition: NativeOverviewTripDefinition
     public let linkedEventIDs: Set<UUID>
     public let isClosed: Bool
+    public let extras: NativeTripExtras
 
     public init(
         id: UUID = UUID(), definition: NativeOverviewTripDefinition, linkedEventIDs: Set<UUID> = [],
-        isClosed: Bool = false
+        isClosed: Bool = false, extras: NativeTripExtras = .none
     ) throws {
         guard linkedEventIDs.count <= 10000 else { throw DomainValidationError.outOfRange("overview links") }
         self.id = id; self.definition = definition; self.linkedEventIDs = linkedEventIDs; self.isClosed = isClosed
+        self.extras = extras
+    }
+
+    /// The same trip with other links, closed state, or extras. Payers of unlinked records are dropped.
+    public func with(
+        linkedEventIDs links: Set<UUID>? = nil, isClosed closed: Bool? = nil, extras newExtras: NativeTripExtras? = nil
+    ) throws -> Self {
+        let links = links ?? linkedEventIDs
+        let base = newExtras ?? extras
+        let sharing = try NativeTripSharing(
+            members: base.sharing.members, payers: base.sharing.payers.filter { links.contains($0.key) },
+            settlements: base.sharing.settlements)
+        return try .init(
+            id: id, definition: definition, linkedEventIDs: links, isClosed: closed ?? isClosed,
+            extras: .init(travelCurrency: base.travelCurrency, sharing: sharing))
     }
 
     public func requireValidLinks(in read: FinancialEngineRead, scope: NativeOverviewScope) throws {

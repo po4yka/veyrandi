@@ -1,0 +1,123 @@
+#if os(iOS)
+    import Foundation
+    import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    /// The month review as a story: a cover, short paragraphs, each with a proof visual and its source rows.
+    /// The page has no timed slides, no gradient, and no share action.
+    struct NativeMonthStoryPage: View {
+        let year: Int
+        let month: Int
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Environment(\.nativeCurrencySession) private var currencySession
+        @Environment(\.amountsHidden) private var hidden
+        @State private var story: NativeMonthStory?
+        @State private var failed = false
+
+        private var storyMonth: NativeStoryMonth? { try? NativeStoryMonth(year: year, month: month) }
+        private var today: FinancialDate? { NativeFinancialDay.current(referenceDate) }
+
+        private var input: NativeMonthReportInput? {
+            guard let storyMonth else { return nil }
+            return .make(
+                ledger: ledger, currency: currencySession?.value, reference: referenceDate, month: storyMonth,
+                wholeMonth: false)
+        }
+
+        var body: some View {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 24) {
+                    if let storyMonth, let today {
+                        NativeStoryCover(month: storyMonth, today: today)
+                        content(today: today)
+                    }
+                }
+                .padding(16)
+            }
+            .background(Color(uiColor: .systemGroupedBackground))
+            .navigationTitle(title).toolbarTitleDisplayMode(.inline)
+            .accessibilityIdentifier("native.story.page")
+            .task(id: input) { await load() }
+        }
+
+        private var title: Text {
+            guard let date = storyMonth?.displayDate(in: .current) else { return Text.shell("Month story") }
+            return Text(date, format: .dateTime.month(.wide))
+        }
+
+        @ViewBuilder private func content(today: FinancialDate) -> some View {
+            if hidden {
+                NativeStoryLine(key: "This story shows amounts. Amounts are hidden.")
+            } else if let story {
+                if !story.hasRecords {
+                    NativeStoryLine(key: "There are no records in this month.")
+                } else if !story.isComplete {
+                    NativeStoryLine(key: "Incomplete. A rate is missing, so the figures are not final.")
+                } else {
+                    NativeStoryBody(story: story)
+                }
+            } else if failed {
+                NativeStoryLine(key: "The report could not be calculated. Check its source and period.")
+            } else if input == nil {
+                NativeStoryLine(key: "Choose a reporting currency and a valid report period.")
+            } else {
+                ProgressView()
+            }
+        }
+
+        private func load() async {
+            failed = false; story = nil
+            guard let input else { return }
+            let report = await input.report()
+            guard !Task.isCancelled else { return }
+            if let report, let built = try? NativeMonthStoryCalculation.make(report: report, today: input.today) {
+                story = built
+            } else {
+                failed = true
+            }
+        }
+    }
+
+    /// One plain sentence in the summary style.
+    struct NativeStoryLine: View {
+        let key: LocalizedStringKey
+        var body: some View {
+            Text.shell(key).font(VeyrandiTypography.font(.summary)).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// The neutral cover: fill 2, 26 pt corner, a 64 pt calendar glyph, the month, and a caption.
+    private struct NativeStoryCover: View {
+        let month: NativeStoryMonth
+        let today: FinancialDate
+
+        var body: some View {
+            VStack(alignment: .leading, spacing: 8) {
+                Image(systemName: "calendar").font(.system(size: 64)).foregroundStyle(.primary)
+                    .accessibilityHidden(true)
+                if let date = month.displayDate(in: .current) {
+                    Text(date, format: .dateTime.month(.wide).year()).font(.largeTitle.bold())
+                        .accessibilityAddTraits(.isHeader)
+                }
+                caption.font(.system(size: 15)).foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, minHeight: 188, alignment: .leading)
+            .padding(16)
+            .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 26))
+            .accessibilityElement(children: .combine)
+        }
+
+        @ViewBuilder private var caption: some View {
+            if (try? month.isComplete(today: today)) == true {
+                Text.shell("The month is complete.")
+            } else if let date = NativeFinancialDay.display(today) {
+                Text(
+                    "Incomplete month, through \(Text(date, format: .dateTime.day().month(.wide))).",
+                    bundle: VeyrandiTypography.localizationBundle)
+            }
+        }
+    }
+#endif

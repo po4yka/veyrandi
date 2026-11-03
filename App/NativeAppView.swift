@@ -97,6 +97,7 @@ struct NativeAppView: View {
             }
         }
         .privacyCover(state: shell)
+        .nativeWhatsNew(shell: shell, lock: lock, namespace: configurationOverride?.isolatedNamespace)
         .applicationLock(lock)
         .nativeAppearance(appearance)
         .nativeInterface(interface)

@@ -22,6 +22,7 @@
                     if entry.defaultsUnavailable {
                         Section { Text.shell("Entry defaults could not be opened. Your entries remain available.") }
                     }
+                    NativeEntryConflictSection(entry: entry, amounts: parsedAmounts)
                     reviewSection
                     failureSection
                 }

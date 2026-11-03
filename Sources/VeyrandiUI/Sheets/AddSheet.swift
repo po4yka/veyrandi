@@ -338,7 +338,9 @@
         private func finishClose() async {
             if returningToChooser { form = false; await entry?.loadDrafts() } else { close() }
         }
+        /// The day of a new record: the day that a caller asked for, or today.
         private var today: FinancialDate? {
+            if let requested = shell.addDate { return requested }
             let parts = Calendar(identifier: .gregorian).dateComponents(
                 [.year, .month, .day], from: referenceDate ?? Date())
             guard let year = parts.year, let month = parts.month, let day = parts.day else { return nil }
@@ -347,7 +349,11 @@
         private func openForm() {
             let draft = entry?.draft
             if let tripID = overview?.pendingTripID, draft?.original == nil, draft?.overviewTripID == nil {
-                entry?.updateInput { $0.overviewTripID = tripID }
+                let travel = NativeTripTravel.unit(tripID, trips: overview?.value?.trips, book: ledger.book)
+                entry?.updateInput { input in
+                    input.overviewTripID = tripID
+                    if let travel, input.kind != .income { input.source = travel }
+                }
             }
             form = true
         }

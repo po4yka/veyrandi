@@ -48,6 +48,10 @@ struct NativeOverviewArchiveTests {
         #expect(restored.trips.first?.definition == accepted.trips.first?.definition)
         #expect(restored.trips.first?.linkedEventIDs == Set(restoredRead.ledger.events.map { $0.id.rawValue }))
         #expect(restored.trips.first?.linkedEventIDs != accepted.trips.first?.linkedEventIDs)
+        let restoredTrip = try #require(restored.trips.first)
+        #expect(restoredTrip.extras.travelCurrency == .usd)
+        #expect(restoredTrip.extras.sharing.payers == Dictionary(
+            uniqueKeysWithValues: restoredTrip.linkedEventIDs.map { ($0, 1) }))
         #expect(restored.scope.spaceID != source.basis.spaceID)
         #expect(try await fixture.disk.repository.read(spaceID: fixture.space) == source)
     }
@@ -91,7 +95,10 @@ struct NativeOverviewArchiveTests {
         let trip = try NativeOverviewTrip(
             definition: .init(
                 name: "Synthetic capture trip", kind: .trip, dates: period, budget: Money("500", currency: .eur)),
-            linkedEventIDs: [draft.eventID.rawValue])
+            linkedEventIDs: [draft.eventID.rawValue],
+            extras: .init(
+                travelCurrency: .usd,
+                sharing: .init(members: ["You", "Ana"], payers: [draft.eventID.rawValue: 1])))
         try trip.requireValidLinks(in: source, scope: .init(ownerID: source.basis.principal, spaceID: fixture.space))
         let work = try NativeOverviewWorkInsight(
             name: "Synthetic capture laptop", cost: Money("100", currency: .eur), netPay: Money("1000", currency: .eur),

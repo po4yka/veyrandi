@@ -374,7 +374,7 @@
         @Environment(\.nativePalette) private var palette
         @Environment(\.locale) private var locale
         func body(content: Content) -> some View {
-            content.background {
+            content.frostOnUnlock(locked: lockSession?.isLocked == true).background {
                 PrivacyWindowAnchor(
                     state: state, amountsHidden: state.amountsHidden, lockSession: lockSession,
                     lockCovered: lockSession?.shouldCover == true,
