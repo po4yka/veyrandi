@@ -9,3 +9,11 @@ condition = "AND"
 paths = ['''^skills-lock\.json$''']
 regexTarget = "secret"
 regexes = ['''^[0-9a-f]{64}$''']
+
+# NativeAIProviderTests uses a synthetic OpenRouter key literal; it is not a credential.
+[[allowlists]]
+description = "Synthetic OpenRouter key in the AI provider tests"
+condition = "AND"
+paths = ['''^Tests/VeyrandiIntegrationsTests/AI/NativeAIProviderTests\.swift$''']
+regexTarget = "secret"
+regexes = ['''^sk-or-v1-minted$''']
