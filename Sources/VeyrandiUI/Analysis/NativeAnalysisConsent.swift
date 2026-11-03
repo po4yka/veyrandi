@@ -8,7 +8,8 @@
         /// readiness check reported; a cloud route names its recipients and the person's own account as payer.
         static func request(  // swiftlint:disable:this function_parameter_count
             read: FinancialEngineRead, units: Set<EntityID<AccountUnit>>, cutoff: FinancialDate,
-            language: NativeAnalysisLanguage, question: NativeAnalysisQuestion, model: NativeAnalysisModelInfo
+            language: NativeAnalysisLanguage, question: NativeAnalysisQuestion, model: NativeAnalysisModelInfo,
+            spending: NativeSpendingRequest? = nil
         ) throws -> NativeAccountAnalysisRequest {
             let now = Date(), space = read.basis.spaceID, principal = read.basis.principal
             let metadata = try RecordMetadata(spaceID: space, createdAt: now)
@@ -31,7 +32,7 @@
                 run: run,
                 authorization: .init(
                     consent: consent, conversation: conversation, profile: profile, provider: provider),
-                selectedUnits: units, cutoff: cutoff, language: language, question: question)
+                selectedUnits: units, cutoff: cutoff, language: language, question: question, spending: spending)
         }
 
         private static func providerProfile(

@@ -1,12 +1,57 @@
 public import Foundation
 public import VeyrandiCore
 
-/// The cutoff month through the cutoff, and the same day numbers of the previous month. A day that the previous
-/// month does not have is its last day.
+/// What the spending question compares, and how it converts accounts in other currencies.
+public struct NativeSpendingRequest: Hashable, Sendable {
+    public enum Period: Hashable, Sendable {
+        /// The cutoff month through the cutoff, against the same days of the previous month.
+        case month
+        /// The last days through the cutoff, against the same number of days just before them.
+        case days(Int)
+        /// A chosen day through the cutoff, against the same number of days just before it.
+        case since(FinancialDate)
+    }
+
+    /// The longest period, in days. A longer period is refused before anything runs.
+    public static let longestPeriod = 366
+
+    public let period: Period
+    /// The reporting currency for accounts in several currencies; nil uses the one currency of the accounts.
+    public let currency: Currency?
+    /// The exchange rates of the review. A reopen and the freshness check convert with these, never newer ones.
+    public let rates: [ExchangeRateBasis]
+
+    public init(period: Period = .month, currency: Currency? = nil, rates: [ExchangeRateBasis] = []) {
+        self.period = period; self.currency = currency; self.rates = rates
+    }
+}
+
+/// The current and the comparison period of a spending question.
 public struct NativeSpendingWindow: Hashable, Sendable {
     public let current: FinancialDateRange
     public let previous: FinancialDateRange
 
+    public init(_ period: NativeSpendingRequest.Period, cutoff: FinancialDate) throws {
+        switch period {
+        case .month: try self.init(cutoff: cutoff)
+        case .days(let count):
+            try self.init(start: cutoff.adding(days: 1 - count), cutoff: cutoff)
+        case .since(let start): try self.init(start: start, cutoff: cutoff)
+        }
+    }
+
+    /// A day-based period: from the start through the cutoff, against the same number of days just before it.
+    init(start: FinancialDate, cutoff: FinancialDate) throws {
+        let length = start.days(to: cutoff) + 1
+        guard (1...NativeSpendingRequest.longestPeriod).contains(length) else {
+            throw NativeAnalysisFailure.invalidScope
+        }
+        current = try .init(start: start, end: cutoff)
+        previous = try .init(start: start.adding(days: -length), end: start.adding(days: -1))
+    }
+
+    /// The cutoff month through the cutoff, and the same day numbers of the previous month. A day that the
+    /// previous month does not have is its last day.
     public init(cutoff: FinancialDate) throws {
         let first = try FinancialDate(year: cutoff.year, month: cutoff.month, day: 1)
         current = try .init(start: first, end: cutoff)
@@ -104,7 +149,9 @@ public extension NativeAnalysisQuestion {
 }
 
 enum NativeSpendingCalculation {
-    /// The selected accounts must share one currency, so no exchange rate enters the totals.
+    /// Accounts in one currency use it with no rate. Accounts in several currencies convert to the reporting
+    /// currency of the request at its rates; a missing rate leaves a row without a value, so the totals are
+    /// approximate.
     static func facts(
         _ request: NativeAccountAnalysisRequest, read: FinancialEngineRead
     ) throws -> NativeSpendingFacts {
@@ -114,18 +161,20 @@ enum NativeSpendingCalculation {
             }
             return unit
         }
+        let options = request.spending ?? .init()
         let currencies = Set(units.map(\.currency))
-        guard currencies.count == 1, let currency = currencies.first else {
+        guard let currency = currencies.count == 1 ? currencies.first : options.currency else {
             throw NativeAnalysisFailure.mixedCurrencies
         }
+        let rates = currencies == [currency] ? [] : options.rates
         var selection = FinancialReportSelection()
         selection.accounts = Set(units.map(\.account))
-        selection.currencies = [currency]
-        let window = try NativeSpendingWindow(cutoff: request.cutoff)
+        selection.currencies = currencies
+        let window = try NativeSpendingWindow(options.period, cutoff: request.cutoff)
         func report(_ period: FinancialDateRange) throws -> FinancialReport {
             let result = try NativeFinancialReport.calculate(
                 read: read, query: .init(period: period, selection: selection), cutoff: request.cutoff,
-                reportingCurrency: currency)
+                reportingCurrency: currency, rates: rates)
             guard let value = result.value else { throw NativeAnalysisFailure.invalidScope }
             return value
         }

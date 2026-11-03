@@ -306,6 +306,25 @@ pass without a usable login Keychain, as on the CI runner, and never write to
 the Keychain of the host user. The unsigned Simulator test host has no Keychain
 entitlement, so only the credential tests that do not call the Keychain run there.
 
+## Opt-in live AI checks
+
+`Tests/VeyrandiIntegrationsTests/Live/NativeAILiveTests.swift` runs real models.
+Normal runs skip it. The checks use synthetic spending facts and apply the app
+validation to the answer.
+
+- Apple model: set `VEYRANDI_LIVE_ON_DEVICE=1` on a Mac where Apple
+  Intelligence is on and its model is downloaded. A model that is not ready
+  fails the check with its reason.
+- Cloud model: set `VEYRANDI_LIVE_AI_PROVIDER` (`openai`, `anthropic`, or
+  `openrouter`), `VEYRANDI_LIVE_AI_MODEL`, and `VEYRANDI_LIVE_AI_KEY`. The check
+  sends synthetic identifiers to that provider and counts tokens where the
+  provider can, which costs a small amount. Use your own key in your own shell;
+  agents do not enter keys.
+
+The file compiles only with `-DVEYRANDI_LIVE_AI`, because normal lanes reject
+skipped tests. Run either with
+`swift test -Xswiftc -DVEYRANDI_LIVE_AI --filter NativeAILiveTests`.
+
 ## Screenshot profiles
 
 SnapshotTesting 1.19.7 is an exact, test-only dependency. Images use exact pixel

@@ -49,5 +49,22 @@ extension NativeEntryTests {
         XCTAssertEqual(summary.label, "Spending is €16.50, up €16.50 from €0.00.")
         XCTAssertTrue(app.staticTexts["Up the most"].exists)
         capture(app, name: "Native Ask AI spending explanation EN")
+        openFirstSpendingRecord(app)
+    }
+
+    /// A category opens its records, and a record opens its record page.
+    private func openFirstSpendingRecord(_ app: XCUIApplication) {
+        let categories = app.descendants(matching: .any).matching(
+            NSPredicate(format: "identifier BEGINSWITH %@", "native.analysis.spending.category."))
+        let first = categories.firstMatch
+        for _ in 0..<4 { if first.isHittable { break }; app.swipeUp() }
+        first.tap()
+        let record = app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@", "native.analysis.spending.record.")
+        ).firstMatch
+        XCTAssertTrue(record.waitForExistence(timeout: shellTimeout))
+        for _ in 0..<4 { if record.isHittable { break }; app.swipeUp() }
+        record.tap()
+        XCTAssertTrue(app.shellElement("native.transaction.detail").waitForExistence(timeout: shellTimeout))
     }
 }

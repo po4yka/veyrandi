@@ -55,12 +55,17 @@ public struct NativeAccountAnalysisRequest: Hashable, Sendable {
     public let cutoff: FinancialDate
     public let language: NativeAnalysisLanguage
     public let question: NativeAnalysisQuestion
+    /// The period and the conversion of the spending question; nil for the balance questions.
+    public let spending: NativeSpendingRequest?
     public init(
         run: AnalysisRun, authorization: RunAuthorizationRecords, selectedUnits: Set<EntityID<AccountUnit>>,
-        cutoff: FinancialDate, language: NativeAnalysisLanguage = .english, question: NativeAnalysisQuestion = .overview
+        cutoff: FinancialDate, language: NativeAnalysisLanguage = .english,
+        question: NativeAnalysisQuestion = .overview,
+        spending: NativeSpendingRequest? = nil
     ) {
         self.run = run; self.authorization = authorization; self.selectedUnits = selectedUnits
         self.cutoff = cutoff; self.language = language; self.question = question
+        self.spending = question == .spending ? spending ?? .init() : nil
     }
 }
 

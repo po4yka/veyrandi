@@ -95,8 +95,11 @@ public extension NativeAnalysisPrepared {
 
     private func validateSpending(_ spending: NativeSpendingFacts) throws {
         let ids = spending.categories.map(\.id)
-        guard spending.window == (try NativeSpendingWindow(cutoff: request.cutoff)),
-            Set(facts.map(\.unit.currency)) == [spending.currency], Set(ids).count == ids.count,
+        let options = request.spending ?? .init()
+        let currencies = Set(facts.map(\.unit.currency))
+        let expected = currencies.count == 1 ? currencies.first : options.currency
+        guard spending.window == (try NativeSpendingWindow(options.period, cutoff: request.cutoff)),
+            spending.currency == expected, Set(ids).count == ids.count,
             ids.allSatisfy({ UUID(uuidString: $0)?.uuidString == $0 }),
             spending.categories.allSatisfy({
                 $0.current.currency == spending.currency && $0.previous.currency == spending.currency

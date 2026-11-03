@@ -92,7 +92,14 @@ struct NativeAnalysisHistoryTests {
 
 struct NativeAnalysisSpendingHistoryTests {
     @Test func spendingFactsAndTheirSelectionSurviveAReopen() async throws {
-        let fixture = try await NativeAnalysisDiskFixture.make(question: .spending)
+        let rate = try ExchangeRateBasis(
+            pair: .init(source: .usd, destination: .eur), rate: ExactDecimal("0.92"),
+            provenance: .init(
+                source: "Manual", date: FinancialDate(year: 2026, month: 9, day: 20), observedAt: Date(),
+                manualOverride: true))
+        let options = NativeSpendingRequest(
+            period: .since(try FinancialDate(year: 2026, month: 9, day: 6)), currency: .eur, rates: [rate])
+        let fixture = try await NativeAnalysisDiskFixture.make(question: .spending, spending: options)
         defer { try? FileManager.default.removeItem(at: fixture.directory) }
         let url = fixture.directory.appending(path: "analysis.sqlite")
         let space = fixture.request.run.metadata.spaceID
@@ -118,6 +125,7 @@ struct NativeAnalysisSpendingHistoryTests {
             spaceID: prepared.source.spaceID, principal: prepared.source.principal, storeID: prepared.source.storeID)
         #expect(rows == [completed])
         #expect(rows.first?.prepared.spending == prepared.spending)
+        #expect(rows.first?.prepared.request.spending == options)
     }
 }
 
@@ -126,7 +134,9 @@ struct NativeAnalysisDiskFixture {
     let repository: SwiftDataLedgerRepository
     let request: NativeAccountAnalysisRequest
 
-    static func make(question: NativeAnalysisQuestion = .overview) async throws -> Self {
+    static func make(
+        question: NativeAnalysisQuestion = .overview, spending: NativeSpendingRequest? = nil
+    ) async throws -> Self {
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let space = SpaceID(), owner = try LocalIdentity(displayName: "Synthetic analysis owner")
@@ -160,7 +170,7 @@ struct NativeAnalysisDiskFixture {
         let request = NativeAccountAnalysisRequest(
             run: run,
             authorization: .init(consent: consent, conversation: conversation, profile: profile, provider: provider),
-            selectedUnits: [unit.id], cutoff: day, question: question)
+            selectedUnits: [unit.id], cutoff: day, question: question, spending: spending)
         return .init(directory: directory, repository: repository, request: request)
     }
 }
