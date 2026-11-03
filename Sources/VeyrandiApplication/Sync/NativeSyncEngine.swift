@@ -1,0 +1,220 @@
+public import Foundation
+public import VeyrandiCore
+
+/// Personal end-to-end encrypted sync of one book. Each accepted command travels as one envelope that only devices
+/// with the book key can open; iCloud stores ciphertext and the authenticated header. Every device applies all
+/// commands in one fixed order, so every device reaches the same book, and a command that the order rejects becomes
+/// a visible conflict instead of a silent loss.
+public actor NativeSyncEngine {
+    public struct Services: Sendable {
+        let ledger: any NativeSyncLedger
+        let transport: any NativeSyncTransport
+        let crypto: any NativeSyncCrypto
+        let keys: any NativeSyncKeyStore
+        let state: any NativeSyncStateStore
+
+        public init(
+            ledger: any NativeSyncLedger, transport: any NativeSyncTransport, crypto: any NativeSyncCrypto,
+            keys: any NativeSyncKeyStore, state: any NativeSyncStateStore
+        ) {
+            self.ledger = ledger
+            self.transport = transport
+            self.crypto = crypto
+            self.keys = keys
+            self.state = state
+        }
+    }
+
+    public nonisolated let spaceID: SpaceID
+    private let services: Services
+    private static let batchSize = 100
+    private static let batchBytes = 1_000_000
+
+    public init(spaceID: SpaceID, services: Services) {
+        self.spaceID = spaceID
+        self.services = services
+    }
+
+    /// Turns sync on for a book that iCloud does not hold yet, and returns the kit that the person must keep. The
+    /// key and kit are saved on this device before iCloud gets the key record, so an interruption never leaves a
+    /// key record that nobody can open; a second call resumes it.
+    public func enable() async throws -> NativeSyncRecoveryKit {
+        try await requireAccount()
+        try await services.ledger.requireRebuildable(spaceID: spaceID)
+        if let existing = try await services.transport.keyRecord(spaceID: spaceID) {
+            guard let kit = try await services.keys.kit(spaceID: spaceID),
+                let key = try? services.crypto.open(existing, with: kit),
+                try await services.keys.key(spaceID: spaceID) == key
+            else { throw NativeSyncError.alreadyEnabled }
+            try await services.state.save(try await services.state.read(spaceID: spaceID) ?? .init(), spaceID: spaceID)
+            return kit
+        }
+        let key = try services.crypto.newKey()
+        let kit = try services.crypto.newRecoveryKit(spaceID: spaceID)
+        try await services.keys.save(key, kit: kit)
+        do {
+            try await services.transport.createKeyRecord(try services.crypto.seal(key, with: kit), spaceID: spaceID)
+        } catch {
+            try? await services.keys.remove(spaceID: spaceID)
+            throw error
+        }
+        try await services.state.save(.init(), spaceID: spaceID)
+        return kit
+    }
+
+    /// Lets this device read a book that another device put in iCloud. A wrong kit changes nothing. A book that
+    /// joins as a new local book is empty, so it needs no rebuild check.
+    public func join(_ kit: NativeSyncRecoveryKit, newBook: Bool = false) async throws {
+        guard kit.spaceID == spaceID else { throw NativeSyncError.otherBook }
+        try await requireAccount()
+        if !newBook { try await services.ledger.requireRebuildable(spaceID: spaceID) }
+        guard let record = try await services.transport.keyRecord(spaceID: spaceID) else {
+            throw NativeSyncError.notEnabled
+        }
+        let key = try services.crypto.open(record, with: kit)
+        try await services.keys.save(key, kit: kit)
+        try await services.state.save(.init(), spaceID: spaceID)
+    }
+
+    /// Stops sync on this device. iCloud keeps its copy; the book on other devices is not changed.
+    public func disable() async throws {
+        try await services.keys.remove(spaceID: spaceID)
+        try await services.state.remove(spaceID: spaceID)
+    }
+
+    public func recoveryKit() async throws -> NativeSyncRecoveryKit? {
+        try await services.keys.kit(spaceID: spaceID)
+    }
+
+    public func status() async throws -> NativeSyncStatus {
+        guard let state = try await services.state.read(spaceID: spaceID) else { return .off }
+        let local = try await services.ledger.syncCommands(spaceID: spaceID)
+        let waiting = local.filter { !state.uploaded.contains($0.command.operationID) }
+        return .init(
+            enabled: true, waitingEvents: waiting.reduce(into: []) { $0.formUnion($1.events) },
+            waitingCommands: waiting.count,
+            conflicts: state.conflicts.filter { !state.dismissed.contains($0.operationID) }, lastSync: state.lastSync,
+            damaged: state.unreadable.count)
+    }
+
+    /// Uploads waiting commands, then fetches and merges the commands of other devices.
+    public func sync(at instant: Date = Date()) async throws -> NativeSyncStatus {
+        guard var state = try await services.state.read(spaceID: spaceID) else { return .off }
+        guard let key = try await services.keys.key(spaceID: spaceID) else { throw NativeSyncError.missingKey }
+        try await requireAccount()
+        state = try await upload(state, key: key)
+        state = try await download(state, key: key)
+        state.lastSync = instant
+        try await services.state.save(state, spaceID: spaceID)
+        return try await status()
+    }
+
+    public func dismiss(_ conflict: NativeSyncConflict) async throws {
+        guard var state = try await services.state.read(spaceID: spaceID) else { return }
+        state.dismissed.insert(conflict.operationID)
+        try await services.state.save(state, spaceID: spaceID)
+    }
+
+    private func requireAccount() async throws {
+        guard try await services.transport.accountAvailable() else { throw NativeSyncError.accountUnavailable }
+    }
+
+    /// Uploads local commands and held ones that iCloud does not have, in batches of bounded size.
+    private func upload(_ current: NativeSyncState, key: NativeSyncKey) async throws -> NativeSyncState {
+        var state = current
+        let local = try await services.ledger.syncCommands(spaceID: spaceID).map(\.command)
+        let waiting = try (local + state.held).filter { !state.uploaded.contains($0.operationID) }
+            .map { try seal($0, key: key) }
+        var batch: [NativeSyncEnvelope] = []
+        for envelope in waiting {
+            if isFull(batch, adding: envelope) {
+                state = try await send(batch, in: state)
+                batch = []
+            }
+            batch.append(envelope)
+        }
+        if !batch.isEmpty { state = try await send(batch, in: state) }
+        return state
+    }
+
+    private func isFull(_ batch: [NativeSyncEnvelope], adding next: NativeSyncEnvelope) -> Bool {
+        guard !batch.isEmpty else { return false }
+        let bytes = batch.reduce(next.sealed.count) { $0 + $1.sealed.count }
+        return batch.count >= Self.batchSize || bytes > Self.batchBytes
+    }
+
+    /// Each acknowledged batch is durable, so an interrupted sync does not upload it again.
+    private func send(_ batch: [NativeSyncEnvelope], in current: NativeSyncState) async throws -> NativeSyncState {
+        var state = current
+        state.uploaded.formUnion(try await services.transport.upload(batch, spaceID: spaceID))
+        try await services.state.save(state, spaceID: spaceID)
+        return state
+    }
+
+    private func download(_ current: NativeSyncState, key: NativeSyncKey) async throws -> NativeSyncState {
+        var state = current
+        let fetched = try await services.transport.fetch(spaceID: spaceID, after: state.token)
+        var incoming: [NativeSyncCommand] = []
+        for envelope in fetched.envelopes {
+            guard let command = open(envelope, key: key) else {
+                state.unreadable.insert(envelope.header.objectID)
+                continue
+            }
+            state.unreadable.remove(envelope.header.objectID)
+            incoming.append(command)
+        }
+        let local = try await services.ledger.syncCommands(spaceID: spaceID).map(\.command)
+        let known = Set(local.map(\.operationID))
+        let fresh = incoming.filter { !known.contains($0.operationID) }
+        let merge = try await services.ledger.merge(fresh, held: state.held, spaceID: spaceID)
+        // Commands from iCloud are already there; they are never uploaded again.
+        state.uploaded.formUnion(incoming.map(\.operationID))
+        state.received.formUnion(fresh.map(\.operationID))
+        state = record(merge.rejected, in: state, candidates: local + fresh + state.held)
+        state.token = fetched.token
+        return state
+    }
+
+    /// Keeps every rejected command for later rebuilds; an accepted one leaves the list.
+    private func record(
+        _ rejected: [UUID], in current: NativeSyncState, candidates: [NativeSyncCommand]
+    ) -> NativeSyncState {
+        var state = current
+        var commands: [UUID: NativeSyncCommand] = [:]
+        for command in candidates { commands[command.operationID] = command }
+        state.held = Set(rejected).compactMap { commands[$0] }.sorted(by: NativeSyncCommand.precedes)
+        let previous = Dictionary(state.conflicts.map { ($0.operationID, $0) }, uniquingKeysWith: { first, _ in first })
+        state.conflicts = state.held.map { command in
+            previous[command.operationID]
+                ?? .init(
+                    operationID: command.operationID,
+                    origin: state.received.contains(command.operationID) ? .otherDevice : .thisDevice,
+                    committedAt: command.committedAt)
+        }
+        return state
+    }
+
+    private func seal(_ command: NativeSyncCommand, key: NativeSyncKey) throws -> NativeSyncEnvelope {
+        var plaintext = Data()
+        withUnsafeBytes(of: command.committedAt.timeIntervalSince1970.bitPattern.bigEndian) {
+            plaintext.append(contentsOf: $0)
+        }
+        plaintext.append(command.payload)
+        let header = NativeSyncHeader(spaceID: spaceID, objectID: command.operationID)
+        return try services.crypto.seal(plaintext, header: header, key: key)
+    }
+
+    /// Nil for a record of another book, an unknown format, or failed authentication. It never becomes a record.
+    private func open(_ envelope: NativeSyncEnvelope, key: NativeSyncKey) -> NativeSyncCommand? {
+        guard envelope.header.spaceID == spaceID, envelope.header.format == NativeSyncHeader.format,
+            envelope.header.epoch == 1, let plaintext = try? services.crypto.open(envelope, key: key),
+            plaintext.count > 8
+        else { return nil }
+        let bits = plaintext.prefix(8).reduce(UInt64(0)) { $0 << 8 | UInt64($1) }
+        let seconds = Double(bitPattern: bits)
+        guard seconds.isFinite else { return nil }
+        return .init(
+            operationID: envelope.header.objectID, committedAt: Date(timeIntervalSince1970: seconds),
+            payload: Data(plaintext.dropFirst(8)))
+    }
+}

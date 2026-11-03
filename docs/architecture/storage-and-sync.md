@@ -1,7 +1,8 @@
 # Storage and sync
 
-Status: local SwiftData ledger acceptance is implemented and tested.
-Synchronization and shared-write behavior remain proposed and unverified.
+Status: local SwiftData ledger acceptance is implemented and tested. Personal
+iCloud sync of the ledger is implemented and tested with synthetic devices; it is
+not observed on real devices yet. Shared-write behavior remains proposed.
 The [product decisions](../product-decisions.md) and
 [security and recovery contract](security-and-recovery.md) set the accepted scope.
 
@@ -128,6 +129,34 @@ available and checked. Decide conflict detection, event revisions, operation
 deduplication, change checkpoints, deletions, and consistent projection publication
 before selecting automatic sync or a separate transport adapter.
 
+## Implemented personal sync
+
+The sync unit is one accepted ledger command, encrypted as described in
+[security and recovery](security-and-recovery.md). Sync is off by default and
+per book. Saving a record never waits for iCloud; a row shows "Waiting to sync"
+until iCloud acknowledges its command. The app syncs when it becomes active,
+after a save, and every two minutes while it is active.
+
+Every device applies all commands in one fixed order: commit time, then command
+identity. A command that sorts after the local ones is appended. A command that
+sorts before a local one rebuilds the book from all commands in that order; the
+rebuild raises the store access generation, so every older read and prepared
+review becomes stale. A command that the order rejects (for example, two offline
+edits of one record) is skipped on every device, so all devices keep the same
+book, and the device shows it as a sync conflict until the person dismisses it.
+Dismissing only hides the message: every device keeps every rejected command and
+tries it again in each rebuild, so dismissing on one device cannot split books.
+A record that fails authentication stays counted as unreadable until a readable
+version arrives. An expired change token starts the fetch again from the start.
+A book whose records its history cannot rebuild, such as a restored archive,
+cannot turn sync on, and a rebuild is refused before it can drop such records.
+
+A second device joins with the recovery kit. When the kit names another book, the
+device verifies the kit against iCloud first, then adds a new local book with that
+identity next to its books and opens it. Turn on saves the key and kit on the
+device before iCloud gets the key record, so an interrupted Turn on resumes. Turning sync off on a device removes its
+key and progress; iCloud and the other devices keep their copies.
+
 ## Shared books and authority
 
 CloudKit sharing and `CKShare` are candidates for selected shared containers.
@@ -158,8 +187,9 @@ attachments and file import. Prove each bounded vertical slice and then their
 combined commit, restore, batch, replay and relaunch contract with synthetic
 records. Later sync and sharing each need
 separate permissions, device, conflict, deletion, and protection evidence.
-No new persistent schema, CloudKit environment, entitlement, or credential store
-is created by this document. TDD applies when executable behavior enters scope.
+Personal sync uses the CloudKit container `iCloud.dev.po4yka.veyrandi` in the
+private database; the app entitlement names it. This document creates no other
+schema, environment, entitlement, or credential store. TDD applies when executable behavior enters scope.
 
 Until first confirmed App Store publication, change the current design directly
 and use fresh development/test stores. Do not add migrations, legacy decoders,

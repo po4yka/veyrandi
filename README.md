@@ -39,6 +39,9 @@ The initial app setup was checked with Xcode 27.0 and Swift 6.4. Select a compat
 Xcode with `DEVELOPER_DIR` for the current task or `xcode-select` before using the tools. Install the versions of XcodeGen
 and SwiftLint in `.mise.toml` (`mise install` if you use mise). The shader effects need the Metal Toolchain
 (`xcodebuild -downloadComponent MetalToolchain`); without it, VeyrandiUI does not build.
+iCloud sync needs the CloudKit container `iCloud.dev.po4yka.veyrandi` in the signing team, with the iCloud
+capability and CloudKit enabled for the app identifier. Unsigned Simulator builds compile without it, and the
+example book and test stores never sync.
 
 ```sh
 mise install

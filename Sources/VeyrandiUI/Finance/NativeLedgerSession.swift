@@ -23,15 +23,14 @@ public final class NativeLedgerSession {
     public private(set) var failure: Failure?
     public private(set) var pendingReviews: [NativeReviewedLedgerCommand] = []
     public private(set) var reviewStorageUnavailable = false
-    /// Accepted local records that a sync transport has not confirmed yet. Only a sync transport changes this set;
-    /// a book without one never shows the marker.
+    /// Accepted local records that iCloud has not acknowledged yet. Empty while sync is off.
     public private(set) var waitingToSync: Set<EntityID<LedgerEvent>> = []
     private let repository: any LedgerRepository
     private let executor: any NativeReviewedCommandExecutor
     private let reviewStore: any NativeLedgerCommandReviewStore
 
-    public func markWaitingToSync(_ ids: some Sequence<EntityID<LedgerEvent>>) { waitingToSync.formUnion(ids) }
-    public func confirmSynced(_ ids: some Sequence<EntityID<LedgerEvent>>) { waitingToSync.subtract(ids) }
+    /// Set by iCloud sync after each status read; records outside the set show no marker.
+    public func setWaitingToSync(_ ids: Set<EntityID<LedgerEvent>>) { waitingToSync = ids }
 
     public init(
         repository: any LedgerRepository, draftStore: any NativeEntryDraftStore,

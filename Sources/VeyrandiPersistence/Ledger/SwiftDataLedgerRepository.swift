@@ -14,14 +14,14 @@ final class StoredLedgerSnapshot {
 /// Local-only storage of one validated ledger aggregate and its complete replay/recovery state.
 /// Every call uses a new non-autosaving context; model objects never leave this actor.
 public actor SwiftDataLedgerRepository: LedgerRepository {
-    private let spaceID: SpaceID
+    let spaceID: SpaceID
     private let localOwner: LocalIdentity
     private let proposedStoreID = UUID()
-    private let allowsWrites: Bool
-    private let storageAllowsSave: Bool
+    let allowsWrites: Bool
+    let storageAllowsSave: Bool
     private let commitObserver: (@Sendable (LedgerCommitStage) throws -> Void)?
     private let container: ModelContainer
-    private let gate: LedgerStoreGate
+    let gate: LedgerStoreGate
     nonisolated let storeURL: URL
 
     public init(
@@ -137,23 +137,23 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
         }
     }
 
-    private nonisolated func engineRead(
+    nonisolated func engineRead(
         _ book: LedgerBook, identity: StoredLocalLedgerIdentity
     ) throws -> FinancialEngineRead {
         try .init(ledger: book, basis: identity.basis(generation: book.generation))
     }
 
-    private nonisolated func makeIdentity() -> StoredLocalLedgerIdentity {
+    nonisolated func makeIdentity() -> StoredLocalLedgerIdentity {
         .init(spaceID: spaceID, storeID: proposedStoreID, owner: localOwner)
     }
 
-    private nonisolated func makeContext() -> ModelContext {
+    nonisolated func makeContext() -> ModelContext {
         let context = ModelContext(container)
         context.autosaveEnabled = false
         return context
     }
 
-    private nonisolated func load(_ context: ModelContext) throws -> (
+    nonisolated func load(_ context: ModelContext) throws -> (
         book: LedgerBook, record: StoredLedgerSnapshot?, identity: StoredLocalLedgerIdentity?
     ) {
         let identifier = spaceID.rawValue

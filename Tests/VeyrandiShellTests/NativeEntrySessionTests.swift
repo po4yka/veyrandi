@@ -469,14 +469,14 @@ struct NativeEntrySessionTests {
         return (entry, newer)
     }
 
-    @Test func waitingToSyncClearsOnlyWhenTheTransportConfirms() async throws {
+    @Test func waitingToSyncFollowsTheLatestSyncStatus() async throws {
         let (entry, _, _) = try await harness()
         await entry.save(amounts: .init(amount: try Money("12.50", currency: .eur)))
         let id = try #require(entry.ledger.book?.events.first?.id)
         #expect(entry.ledger.waitingToSync.isEmpty)
-        entry.ledger.markWaitingToSync([id])
+        entry.ledger.setWaitingToSync([id])
         #expect(entry.ledger.waitingToSync == [id])
-        entry.ledger.confirmSynced([id])
+        entry.ledger.setWaitingToSync([])
         #expect(entry.ledger.waitingToSync.isEmpty)
     }
 
