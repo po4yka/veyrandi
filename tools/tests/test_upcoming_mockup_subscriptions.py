@@ -233,14 +233,14 @@ class UpcomingMockupSubscriptionTests(unittest.TestCase):
             const readout = () => q('#sub-forecast .fc-read').textContent;
             const ticks = () => qa('#sub-forecast .rd-tick').map((x) => x.textContent).join('|');
             assert.ok(text.includes('€1,059.19'), 'the 12-month total counts the yearly renewals');
-            assert.ok(text.includes('Oct 2026 to Sep 2027 · planned · 86 charges · 9 subscriptions'));
+            assert.ok(text.includes('86 charges · 9 subscriptions') && !text.includes('Sep 2027 · planned ·'), 'the hero holds the scope once');
             assert.equal(spokes().length, 12, 'one spoke per month');
             assert.equal(spokes()[0].getAttribute('aria-label'), 'October 2026, planned 82.85 euros, 7 charges');
             assert.equal(spokes()[1].getAttribute('aria-label'), 'November 2026, planned 123.84 euros, 8 charges');
             assert.equal(spokes()[2].getAttribute('aria-label'), 'December 2026, planned 83.85 euros, 7 charges');
             assert.equal(spokes()[4].getAttribute('aria-label'), 'February 2027, planned 97.85 euros, 8 charges');
             assert.ok(spokes().every((c) => c.tagName === 'BUTTON' && c.getAttribute('aria-pressed') === 'false'));
-            assert.equal(readout(), 'Average a month€88.27Next 12 monthsLargest in November: €123.84');
+            assert.equal(readout(), 'Average a month€88.27Largest in November: €123.84');
             assert.equal(ticks(), '€50|€100|€150', 'three round rings above the largest month');
             assert.ok(q('#sub-forecast .rd svg path.rd-edge').getAttribute('d').includes('C'), 'the months draw a smooth closed curve');
             assert.equal(q('#sub-forecast .rd.has-sel'), null, 'nothing is selected at rest');

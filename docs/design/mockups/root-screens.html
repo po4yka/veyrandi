@@ -1974,12 +1974,12 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .sv-cmp{display:block;width:100%;height:auto}
 .sv-base{stroke:var(--sep);stroke-width:1}
 .sv-past{fill:none;stroke:var(--label2);stroke-width:1.5}
-.sv-next{fill:none;stroke:var(--tint);stroke-width:2.5;stroke-dasharray:6 4;stroke-linecap:round}
-.sv-end{fill:var(--tint)}
+.sv-next{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-dasharray:6 4;stroke-linecap:round}
+.sv-end{fill:var(--ink)}
 .sv-t{font:400 11px var(--font-content);fill:var(--label2)}
 .sv-legend{display:flex;flex-direction:column;gap:2px;margin:6px 0 0;font:400 13px var(--font-content);color:var(--label)}
 .sv-legend span{display:inline-flex;align-items:center;gap:8px}
-.sv-legend i{width:18px;height:0;border-top:2px solid var(--label2)}.sv-legend i.next{border-top:2.5px dashed var(--tint)}
+.sv-legend i{width:18px;height:0;border-top:2px solid var(--label2)}.sv-legend i.next{border-top:2.5px dashed var(--ink)}
 .sv-share{padding:0 16px 10px}
 .sv-bars{display:flex;flex-direction:column;gap:8px}
 .sv-bar{display:grid;grid-template-columns:84px 1fr auto;align-items:center;gap:10px;font:400 13px var(--font-content);color:var(--label2)}
@@ -17544,7 +17544,7 @@ function scChart(data) { /* the 12-month plan as a radial plot, by month or by s
     if (mo) {
       const topc = mo.charges.reduce((a, b) => (!a || b.eur > a.eur ? b : a), null);
       read = scRead(tr('Planned amount'), recFmt(mo.eur, 'EUR'), `${scMonth(mo.ym)} · ${charges(mo.charges.length)}`, topc ? `<span>${scMk(topc.s)}${esc(msg('scTopCharge', { name: topc.s.name, amount: recFmt(topc.eur, 'EUR') }))}</span>` : '');
-    } else read = scRead(tr('Average a month'), recFmt(subDiv(data.total, 12), 'EUR'), tr('Next 12 months'), `<span>${esc(flat ? tr('Same each month') : tied > 1 ? msg('scLargestTied', { count: countText(tied, 'month', 'months', 'месяце', 'месяцах', 'месяцах'), amount: recFmt(big.eur, 'EUR') }) : msg('scLargestIn', { month: scMonth(big.ym, { month: 'long' }), amount: recFmt(big.eur, 'EUR') }))}</span>`); /* equal months have no single largest one (audit PC-14) */
+    } else read = scRead(tr('Average a month'), recFmt(subDiv(data.total, 12), 'EUR'), '', `<span>${esc(flat ? tr('Same each month') : tied > 1 ? msg('scLargestTied', { count: countText(tied, 'month', 'months', 'месяце', 'месяцах', 'месяцах'), amount: recFmt(big.eur, 'EUR') }) : msg('scLargestIn', { month: scMonth(big.ym, { month: 'long' }), amount: recFmt(big.eur, 'EUR') }))}</span>`); /* equal months have no single largest one (audit PC-14) */
     chart = scRadar(data.months.map((x) => ({ eur: x.eur, key: x.ym, action: 'sc-pick:' + x.ym, label: esc(scShort(x.ym)), aria: msg('scColLabel', { month: scMonth(x.ym), amount: recFmt(x.eur, 'EUR'), count: charges(x.charges.length) }) })),
       { sel: SS.sel, smooth: true, name: tr('Planned cost by month') });
   } else {
@@ -17915,14 +17915,16 @@ P1_RESET.push(() => { SV.per = 'year'; SV.off = []; });
 P1_RESET_TRANSIENT.push(() => { SV.off = []; });
 const svCard = (body, cls = '') => `<div class="sv-card${cls ? ' ' + cls : ''}">${body}</div>`;
 const svEur = (v) => recFmt(v, 'EUR');
-const svWhole = (minor) => { const whole = Math.floor(minor / 100), frac = minor % 100; return svEur((frac > 50 || (frac === 50 && whole % 2) ? whole + 1 : whole) * 100).replace(/[.,]00(?=\D*$)/, ''); }; /* a whole-unit figure: the domain rounds once, half-even (DESIGN.md section 4); the spoken label keeps the exact amount */
+const SV_LARGE = 2000; /* a large charge: EUR 20.00 or more (chart recipe: a larger dot for a large charge) */
+const svUnits = (minor) => { const whole = Math.floor(minor / 100), frac = minor % 100; return frac > 50 || (frac === 50 && whole % 2) ? whole + 1 : whole; };
+const svWhole = (minor) => svEur(svUnits(minor) * 100).replace(/[.,]00(?=\D*$)/, ''); /* a whole-unit figure: the domain rounds once, half-even (DESIGN.md section 4); the spoken label keeps the exact amount */
 const svHatch = (id, cls) => `<pattern id="${id}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(135)"><rect class="${cls}" width="1.5" height="5"/></pattern>`; /* the planned stripes (DESIGN.md §5) */
 
 /* ----- 1. the renewal calendar: 12 month tiles with a dot for each charge; a large charge has a larger dot ----- */
 function svCalendar(data) {
   const big = Math.max(1, ...data.months.flatMap((mo) => mo.charges.map((c) => c.eur))), avg = subDiv(data.total, 12);
   const tiles = data.months.map((mo) => {
-    const dots = mo.charges.map((c) => `<i class="${c.eur >= big * 0.6 && c.eur > 2000 ? 'lg' : ''}" aria-hidden="true"></i>`).join(''), high = mo.eur > avg * 1.15;
+    const dots = mo.charges.map((c) => `<i class="${c.eur >= SV_LARGE ? 'lg' : ''}" aria-hidden="true"></i>`).join(''), high = svUnits(mo.eur) > svUnits(avg);
     return `<button type="button" class="sv-tile${high ? ' high' : ''}" data-action="sv-month:${mo.ym}" aria-pressed="${mo.ym === SS.sel}" aria-label="${esc(msg('scColLabel', { month: scMonth(mo.ym), amount: svEur(mo.eur), count: countText(mo.charges.length, 'charge', 'charges', 'списание', 'списания', 'списаний') }))}">`
       + `<span class="m" aria-hidden="true">${esc(scShort(mo.ym))}</span><span class="v" aria-hidden="true">${esc(svWhole(mo.eur))}</span><span class="d">${dots}</span></button>`;
   }).join('');
@@ -17938,7 +17940,7 @@ function svStream(data) {
     const mine = data.months.flatMap((mo) => mo.charges.filter((c) => c.s.id === x.s.id)), first = mine[0], last = mine[mine.length - 1];
     const sx = first ? f(X(first.iso)) : 0, sw = first ? f(Math.max(0.8, X(recAddDays(last.iso, 1)) - X(first.iso))) : 0;
     const span = first ? `<rect class="sv-span" x="${sx}" y="5" width="${sw}" height="6"/><rect fill="url(#sv-hatch-s)" x="${sx}" y="5" width="${sw}" height="6"/>` : ''; /* planned, so striped */
-    const ticks = mine.map((c) => `<i class="sv-tick${c.eur >= 2000 ? ' lg' : ''}" style="left:${f(X(c.iso))}%"></i>`).join(''); /* a dot is an HTML disc: a stretched viewBox draws an ellipse (audit PC-13) */
+    const ticks = mine.map((c) => `<i class="sv-tick${c.eur >= SV_LARGE ? ' lg' : ''}" style="left:${f(X(c.iso))}%"></i>`).join(''); /* a dot is an HTML disc: a stretched viewBox draws an ellipse (audit PC-13) */
     const changes = x.s.terms.map((t, i) => [t, x.s.terms[i - 1]]).slice(1).filter(([t]) => t.from >= `${SC_MONTHS[0]}-01` && t.from <= scLast(SC_MONTHS[11]));
     const change = changes.length ? `<div class="sv-chgs" aria-hidden="true">${changes.map(([t, prev]) => { const at = X(t.from); return `<span class="sv-chg" style="${at > 60 ? `right:${f(100 - at)}%` : `left:${f(at)}%`}">${sf(t.minor < prev.minor ? 'arrow.down' : 'arrow.up')}${esc(recFmt(t.minor, t.cur))}</span>`; }).join('')}</div>` : '';
     const label = msg('svStreamLabel', { name: x.s.name, count: countText(x.n, 'charge', 'charges', 'списание', 'списания', 'списаний'), first: first ? recDay(first.iso) : '', last: last ? recDay(last.iso) : '' }) + changes.map(([t]) => msg('svStreamChange', { price: recFmt(t.minor, t.cur), date: recDay(t.from) })).join('');
@@ -17983,27 +17985,26 @@ function svCompare(data) {
     + `<path class="sv-past" d="${line(P)}"/><path class="sv-next" d="${line(N)}"/><circle class="sv-end" cx="${X(11).toFixed(1)}" cy="${Y(N[11]).toFixed(1)}" r="3.5"/>`
     + `<text class="sv-t" x="${x0}" y="${H - 3}">${esc(msg('svMonthN', { n: 1 }))}</text><text class="sv-t" x="${x1}" y="${H - 3}" text-anchor="end">${esc(msg('svMonthN', { n: 12 }))}</text></svg>`;
   const key = `<p class="sv-legend"><span><i class="next" aria-hidden="true"></i>${esc(msg('svNextKey', { amount: svEur(N[11]) }))}</span><span><i class="past" aria-hidden="true"></i>${esc(msg('svPastKey', { amount: svEur(P[11]) }))}</span></p>`;
-  return plSec('Compared with the last 12 months', svCard(`<p class="sv-diff">${P[11] ? pctPair(esc(msg(diff >= 0 ? 'svMore' : 'svLess', { amount: svEur(Math.abs(diff)), pct: percentText(Math.round((Math.abs(diff) * 100) / P[11])) })), esc(msg(diff >= 0 ? 'svMore' : 'svLess', { amount: svEur(Math.abs(diff)), pct: exactPct(diff / P[11]) }))) : esc(msg(diff >= 0 ? 'svMore' : 'svLess', { amount: svEur(Math.abs(diff)), pct: percentText(0) }))}</p>${svg}${key}`
-    + `<p class="help sv-key">${esc(tr('September 2026 counts the payments recorded so far; some are still to come.'))}</p>`));
+  return plSec('Compared with the last 12 months', svCard(`<p class="sv-diff">${P[11] ? pctPair(esc(msg(diff >= 0 ? 'svMore' : 'svLess', { amount: svEur(Math.abs(diff)), pct: percentText(Math.round((Math.abs(diff) * 100) / P[11])) })), esc(msg(diff >= 0 ? 'svMore' : 'svLess', { amount: svEur(Math.abs(diff)), pct: exactPct(diff / P[11]) }))) : esc(msg(diff >= 0 ? 'svMore' : 'svLess', { amount: svEur(Math.abs(diff)), pct: percentText(0) }))}</p>${svg}${key}`));
 }
 
 /* ----- 5. the share of spending and income ----- */
 function svShare(data) {
   const month = subDiv(data.total, 12), exp = Math.round(D.expense * 100), inc = Math.round(D.income * 100);
   const cell = (k, base) => base > 0 ? stCell(k, { value: pctPair(percentText(Math.round((month * 100) / base)), exactPct(month / base)), sub: esc(msg('svShareOf', { part: svEur(month), base: svEur(base) })) }) + `<div class="sv-share">${shareTrack(month / base)}</div>` : '';
-  return plSec('Share of the month', `${stGroup('', [cell('Of September spending', exp), cell('Of September income', inc)])}`);
+  return plSec('Share of the month', `${stGroup('', [cell(msg('svShareSpend', { month: scMonth(REC_TODAY.slice(0, 7)) }), exp), cell(msg('svShareIncome', { month: scMonth(REC_TODAY.slice(0, 7)) }), inc)])}`);
 }
 
 /* ----- 7. what if: leave subscriptions out and see the plan without them; nothing is saved ----- */
 function svWhatIf(data) {
   if (data.subs.length < 2) return '';
   const off = data.subs.filter((x) => SV.off.includes(x.s.id)), save = off.reduce((s, x) => s + x.eur, 0), rest = data.total - save, w = (v) => `${((v / data.total) * 100).toFixed(1)}%`;
-  const toggles = stGroup('', [...data.subs].sort((p, q) => q.eur - p.eur).map((x) => stCell(esc(x.s.name), { raw: true, sub: m(x.eur / 100), toggle: SV.off.includes(x.s.id), action: 'sv-what:' + x.s.id })), { label: tr('Leave out of the plan') });
+  const toggles = stGroup(esc(tr('Leave out of the plan')), [...data.subs].sort((p, q) => q.eur - p.eur).map((x) => stCell(esc(x.s.name), { raw: true, sub: m(x.eur / 100), toggle: SV.off.includes(x.s.id), action: 'sv-what:' + x.s.id })));
   const bars = `<div class="sv-bars" role="img" aria-label="${esc(msg('svWhatLabel', { now: svEur(data.total), then: svEur(rest), save: svEur(save) }))}">`
     + `<div class="sv-bar"><span class="k">${esc(tr('Current plan'))}</span><span class="trk"><i style="width:100%"></i></span><span class="v">${m(data.total / 100)}</span></div>`
     + `<div class="sv-bar what"><span class="k">${esc(tr('What if'))}</span><span class="trk"><i style="width:${w(rest)}"></i></span><span class="v">${m(rest / 100)}</span></div></div>`;
   const head = off.length ? msg('svSave', { amount: svEur(save), month: svEur(subDiv(save, 12)) }) : '';
-  return plSec('What if', svCard(`<p class="sv-diff" aria-live="polite">${esc(head)}</p>${bars}`, 'what') + toggles + `<p class="help st-foot">${esc(tr('A what-if only. Nothing is paused or cancelled, and the plan stays the same.'))}</p>`);
+  return plSec('What if', svCard(`<p class="sv-diff" aria-live="polite">${esc(head)}</p>${bars}`, 'what') + toggles);
 }
 
 /* the sections between Charges in a month and By subscription; hidden mode keeps the names and drops the views */
@@ -18030,10 +18031,12 @@ Object.assign(MESSAGES, {
   svCmpLabel: ['The last 12 months recorded {past}; the next 12 months plan {next}', 'За последние 12 месяцев записано {past}; на следующие 12 месяцев запланировано {next}'],
   svMonthN: ['Month {n}', 'Месяц {n}'],
   svNextKey: ['Next 12 months, planned: {amount}', 'Следующие 12 месяцев, план: {amount}'],
-  svPastKey: ['Last 12 months, recorded: {amount}', 'Последние 12 месяцев, записано: {amount}'],
+  svPastKey: ['Last 12 months, recorded so far: {amount}', 'Последние 12 месяцев, записано на сегодня: {amount}'],
   svMore: ['{amount} more than the last 12 months, {pct}', 'На {amount} больше, чем за последние 12 месяцев, {pct}'],
   svLess: ['{amount} less than the last 12 months, {pct}', 'На {amount} меньше, чем за последние 12 месяцев, {pct}'],
   svShareOf: ['{part} of {base}', '{part} из {base}'],
+  svShareSpend: ['Of {month} spending', 'От расходов за {month}'],
+  svShareIncome: ['Of {month} income', 'От доходов за {month}'],
   svWhatLabel: ['Current plan {now}; without the chosen subscriptions {then}; saving {save}', 'Текущий план {now}; без выбранных подписок {then}; экономия {save}'],
   svSave: ['Save {amount} in 12 months, about {month} a month', 'Экономия {amount} за 12 месяцев, около {month} в месяц'],
 });
@@ -18041,10 +18044,8 @@ Object.entries({
   'Renewal calendar': 'Календарь продлений',
   'Charge stream': 'Поток списаний', 'Charges of each subscription over the next 12 months': 'Списания каждой подписки за следующие 12 месяцев',
   'By type': 'По типам', 'Compared with the last 12 months': 'В сравнении с последними 12 месяцами',
-  'September 2026 counts the payments recorded so far; some are still to come.': 'Сентябрь 2026 учитывает уже записанные платежи; часть ещё впереди.',
-  'Share of the month': 'Доля в месяце', 'Of September spending': 'От расходов сентября', 'Of September income': 'От доходов сентября',
+  'Share of the month': 'Доля в месяце',
   'What if': 'Что если', 'Leave out of the plan': 'Исключить из плана', 'Current plan': 'Текущий план',
-  'A what-if only. Nothing is paused or cancelled, and the plan stays the same.': 'Это только прикидка. Ничего не приостанавливается и не отменяется, план остаётся прежним.',
   'Show amounts': 'Показывать суммы', 'In 12 months': 'За 12 месяцев', 'A month': 'В месяц',
 }).forEach(([k, v]) => { if (!Object.hasOwn(RU_COPY, k)) RU_COPY[k] = v; });
 /* /LANE:sub-viz JS */

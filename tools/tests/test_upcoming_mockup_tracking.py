@@ -107,7 +107,7 @@ class UpcomingMockupTrackingTests(unittest.TestCase):
             assert.ok(what.includes('Save €465.68 in 12 months, ≈\u00a0€38.81 a month'), what);  // 298.80 + 166.88
             assert.ok(what.includes('What if€593.51'), what);
             assert.equal(qa('.rv-sheet [role="switch"][aria-checked="true"]').length, 2);
-            assert.ok(what.includes('Nothing is paused or cancelled'));
+            assert.ok(!what.includes('Nothing is paused or cancelled') && what.includes('Leave out of the plan'), 'the toggle header names the choice; no reassurance footer');;
         """)
 
     def test_the_detail_sheet_shows_the_stored_type(self):

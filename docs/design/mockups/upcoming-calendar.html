@@ -583,9 +583,9 @@ button.row{width:100%;border:0;background:none;margin:0;padding:11px 0;font:inhe
 .sv-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 0}
 .sv-fig p{margin:0}.sv-fig .k{font:400 13px var(--font-content);color:var(--label2)}.sv-fig .v{font:600 22px/1.2 var(--font-display);font-variant-numeric:tabular-nums;color:var(--label)}.sv-fig .d{font:400 13px var(--font-content);color:var(--label2)}
 .sv-cmp{display:block;width:100%;height:auto}.sv-base{stroke:var(--sep);stroke-width:1}
-.sv-past{fill:none;stroke:var(--label2);stroke-width:1.5}.sv-next{fill:none;stroke:var(--tint);stroke-width:2.5;stroke-dasharray:6 4;stroke-linecap:round}.sv-end{fill:var(--tint)}
+.sv-past{fill:none;stroke:var(--label2);stroke-width:1.5}.sv-next{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-dasharray:6 4;stroke-linecap:round}.sv-end{fill:var(--ink)}
 .sv-legend{display:flex;flex-direction:column;gap:2px;margin:6px 0 0;font:400 13px var(--font-content);color:var(--label)}
-.sv-legend span{display:inline-flex;align-items:center;gap:8px}.sv-legend i{width:18px;height:0;border-top:2px solid var(--label2)}.sv-legend i.next{border-top:2.5px dashed var(--tint)}
+.sv-legend span{display:inline-flex;align-items:center;gap:8px}.sv-legend i{width:18px;height:0;border-top:2px solid var(--label2)}.sv-legend i.next{border-top:2.5px dashed var(--ink)}
 .sv-bars{display:flex;flex-direction:column;gap:8px}
 .sv-bar{display:grid;grid-template-columns:84px 1fr auto;align-items:center;gap:10px;font:400 13px var(--font-content);color:var(--label2)}
 .sv-bar .trk{height:12px;border-radius:6px;background:var(--track);overflow:hidden}.sv-bar .trk i{display:block;height:100%;border-radius:6px;background:var(--ink)}
@@ -728,7 +728,6 @@ const RU = {
   'By type': 'По типам', 'Planned cost by month and type.': 'Плановая стоимость по месяцам и типам.', 'Compared with the last 12 months': 'По сравнению с прошлыми 12 месяцами',
   'Share of the month': 'Доля месяца', 'Show amounts': 'Показать суммы', 'In 12 months': 'За 12 месяцев', 'A month': 'В месяц', 'What if': 'Что если',
   'Current plan': 'Текущий план', 'Leave out of the plan': 'Исключить из плана',
-  'A what-if only. Nothing is paused or cancelled, and the plan stays the same.': 'Это только сценарий. Ничего не приостановлено и не отменено, план не меняется.',
   'tomorrow': 'завтра', 'None': 'Нет', '1 day before': 'За 1 день', '2 days before the trial ends': 'За 2 дня до окончания',
   'Enter an amount above zero': 'Введите сумму больше нуля', 'Enter an amount above zero with up to two decimal places': 'Введите сумму больше нуля, не более двух знаков после запятой',
   'Service or merchant': 'Сервис или продавец', 'No match.': 'Совпадений нет.', 'Custom service': 'Свой сервис', 'Custom': 'Свой', 'Popular': 'Популярные',
@@ -1097,7 +1096,7 @@ function forecast() {
     const big = months.reduce((a, b) => (b.c100 > a.c100 ? b : a)), x = months[sel];
     read = x
       ? read4(tr('Planned amount'), fmtc(x.c100), `${monthName(x.m)} ${x.y} · ${count(x.n, ...CHARGES)}`, `<span>${mk(x.top)}${msg('largestCharge', { name: esc(x.top.n), amount: fmtc(x.top.c100) })}</span>`)
-      : read4(tr('Average a month'), fmtc(Math.round(year / 12)), tr('Next 12 months'), `<span>${msg('largestIn', { month: monthName(big.m), amount: fmtc(big.c100) })}</span>`);
+      : read4(tr('Average a month'), fmtc(Math.round(year / 12)), '', `<span>${msg('largestIn', { month: monthName(big.m), amount: fmtc(big.c100) })}</span>`);
     chart = radar(months.map((y) => ({ c100: y.c100, label: monthShort(y.m), aria: msg('monthAria', { month: `${monthName(y.m)} ${y.y}`, amount: spoken(y.c100), charges: count(y.n, ...CHARGES) }) })),
       { sel, smooth: true, name: msg('byMonthName', { span: spanLong(months[0], months[11]) }) });
   } else {
@@ -1224,10 +1223,10 @@ function costsBody() {
   const strip = xs.map((x) => `<i style="flex:${x.c100};--sc:${tileColor(x)}"></i>`).join('');
   const ranked = xs.map((x) => `<div class="cell rv-row">${rvMark(x)}<span class="k">${esc(x.n)}<small>${tr('Monthly')} · ${onDay(x.d)} · <span class="pc">${pctText(sharesOf[xs.indexOf(x)])}</span></small></span><span class="v">${fmtc(x.c100)}</span></div>`).join('');
   const charges = months.reduce((t, x) => t + x.n, 0);
-  const planSec = sec('Planned cost', card(`<p class="cap3 fc-cap">${span(months[0], months[11])} · ${tr('planned')} · ${count(charges, ...CHARGES)} · ${count(subs.length, ...SUBSC)}</p><div id="sub-forecast">${forecast()}</div>`));
+  const planSec = sec('Planned cost', card(`<p class="cap3 fc-cap">${count(charges, ...CHARGES)} · ${count(subs.length, ...SUBSC)}</p><div id="sub-forecast">${forecast()}</div>`));
   const septSec = sec(msg('subsIn', { month: monthName(MONTH.m) }), card(S.hidden ? `<p class="sub">${tr('Amounts are hidden')}</p>` : `<div class="substrip" role="img" aria-label="${esc(`${tr('Share of each subscription')}: ` + xs.map((x, i) => `${x.n} ${pctText(sharesOf[i])}`).join(', '))}">${strip}</div>`) + `<div class="grp">${ranked}</div>`, fmtc(monthTotal));
   /* 1. renewal calendar */
-  const tiles = months.map((mo, i) => `<div class="sv-tile${!S.hidden && mo.c100 > avg * 1.15 ? ' high' : ''}" role="listitem" aria-label="${esc(msg('monthAria', { month: `${monthName(mo.m)} ${mo.y}`, amount: spoken(mo.c100), charges: count(mo.n, ...CHARGES) }))}"><span class="m" aria-hidden="true">${monthShort(mo.m)}</span><span class="v" aria-hidden="true">${fmtc(mo.c100).replace(/[.,]\d\d(?=\D*$)/, '')}</span><span class="d" aria-hidden="true">${mo.charges.map((c) => `<i${!S.hidden && c.c100 >= big * 0.6 && c.c100 > 2000 ? ' class="lg"' : ''}></i>`).join('')}</span></div>`).join('');
+  const tiles = months.map((mo, i) => `<div class="sv-tile${!S.hidden && halfEven(mo.c100, 100) > halfEven(avg, 100) ? ' high' : ''}" role="listitem" aria-label="${esc(msg('monthAria', { month: `${monthName(mo.m)} ${mo.y}`, amount: spoken(mo.c100), charges: count(mo.n, ...CHARGES) }))}"><span class="m" aria-hidden="true">${monthShort(mo.m)}</span><span class="v" aria-hidden="true">${whole(fmtc(halfEven(mo.c100, 100) * 100))}</span><span class="d" aria-hidden="true">${mo.charges.map((c) => `<i${!S.hidden && c.c100 >= 2000 ? ' class="lg"' : ''}></i>`).join('')}</span></div>`).join('');
   /* 2. charge stream: days from 1 Oct to 30 Sep */
   const a = Date.UTC(months[0].y, months[0].m, 1), b = Date.UTC(months[11].y, months[11].m + 1, 1), X = (y, m, d) => ((Date.UTC(y, m, d) - a) / (b - a)) * 100;
   const stream = subs.map((x) => {
@@ -1262,7 +1261,7 @@ function costsBody() {
   /* 7. what if */
   const off = subs.filter((x) => RV.off.includes(x.n)), save = off.reduce((t, x) => t + x.c100, 0), rest = year - save;
   const what = card(`<p class="sv-diff" aria-live="polite">${off.length ? msg('saveIn12', { amount: fmtc(save), month: est(fmtc(halfEven(save, 12))) }) : ''}</p>${S.hidden ? '' : `<div class="sv-bars" role="img" aria-label="${esc(msg('whatIfAria', { a: fmtc(year), b: fmtc(rest), c: fmtc(save) }))}"><div class="sv-bar"><span class="k">${tr('Current plan')}</span><span class="trk"><i style="width:100%"></i></span><span class="v">${fmtc(year)}</span></div><div class="sv-bar what"><span class="k">${tr('What if')}</span><span class="trk"><i style="width:${((rest * 100) / year).toFixed(1)}%"></i></span><span class="v">${fmtc(rest)}</span></div></div>`}`)
-    + `<div class="grp" role="group" aria-label="${tr('Leave out of the plan')}">${subs.map((x) => `<div class="cell"><span class="k" id="wf-${esc(x.n.replace(/\W+/g, ''))}">${esc(x.n)}<small>${fmtc(x.c100)}</small></span><button type="button" class="tog${RV.off.includes(x.n) ? ' on' : ''}" role="switch" aria-checked="${RV.off.includes(x.n)}" aria-labelledby="wf-${esc(x.n.replace(/\W+/g, ''))}" data-rv-off="${esc(x.n)}"><span></span></button></div>`).join('')}</div><p class="foot2">${tr('A what-if only. Nothing is paused or cancelled, and the plan stays the same.')}</p>`;
+    + `<p class="sh2" id="wf-head" role="heading" aria-level="3">${tr('Leave out of the plan')}</p><div class="grp" role="group" aria-labelledby="wf-head">${subs.map((x) => `<div class="cell"><span class="k" id="wf-${esc(x.n.replace(/\W+/g, ''))}">${esc(x.n)}<small>${fmtc(x.c100)}</small></span><button type="button" class="tog${RV.off.includes(x.n) ? ' on' : ''}" role="switch" aria-checked="${RV.off.includes(x.n)}" aria-labelledby="wf-${esc(x.n.replace(/\W+/g, ''))}" data-rv-off="${esc(x.n)}"><span></span></button></div>`).join('')}</div>`;
   return `<div class="rv-hero"><span class="hero-sm">${fmtc(year)}</span><p class="sub">${tr('Next 12 months')} · ${span(months[0], months[11])} · ${tr('planned')}</p></div>`
     + planSec + septSec
     + sec('Renewal calendar', card(`<div class="sv-cal" role="list" aria-label="${tr('Renewal calendar')}">${tiles}</div>`))

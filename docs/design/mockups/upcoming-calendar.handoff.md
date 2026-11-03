@@ -475,3 +475,7 @@ The calendar mirrors the complete root motion-token set. It now includes the sca
 ## Simplicity standard caption sweep (2026-11-03)
 
 Source: the simplicity standard of DESIGN.md section 1 and the section 5 direct-label rule (owner decisions, 2026-11-03). The subscription review sheet matches the root mockup: the renewal calendar, the charge stream, the comparison, and the share of the month have no key sentence; the comparison keeps its series labels with their values and its partial-history caption. The Could save, Overlaps, and Paid from footers and the Possible matches rule are removed; the Could save header keeps the yearly amount. The what-if headline is empty until a subscription is left out. The Russian copy goes with them. Unrun: native rendering and VoiceOver output.
+
+## Cost sheet after the calibrated design review (2026-11-03)
+
+Source: the `design-reviewer` calibration run of 2026-11-03 and `docs/design/chart-recipes.md`. The cost sheet matches the root mockup: "Leave out of the plan" is the visible toggle header and the reassurance footer is removed; the readout at rest has no second "Next 12 months" line and the Planned cost caption keeps only the counts; the month tiles round to whole euros half-even, the same value that the bold rule reads; the toggle header is a section header with a heading role; the planned comparison series uses chart ink; a large charge is EUR 20.00 or more and a bold month is above the average at whole-euro precision. Unrun: native rendering and VoiceOver output.

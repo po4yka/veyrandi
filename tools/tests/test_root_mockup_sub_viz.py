@@ -55,7 +55,8 @@ console.log(JSON.stringify({text, past, next}));
 """)
         # history 630.62 to August + 43.47 recorded in September = 674.09; plan 787.44
         self.assertIn('€113.35 more than the last 12 months, 17%', data['text'])
-        self.assertIn('Last 12 months, recorded: €674.09', data['text'])
+        self.assertIn('Last 12 months, recorded so far: €674.09', data['text'])
+        self.assertNotIn('September 2026 counts the payments', data['text'], 'the partial month is a state on the legend row')
         self.assertIn('Next 12 months, planned: €787.44', data['text'])
         self.assertTrue(data['past'] and data['next'])
 
@@ -63,8 +64,8 @@ console.log(JSON.stringify({text, past, next}));
         data = sb("""
 costs(); console.log(JSON.stringify({text: sec('Share of the month')}));
 """)
-        self.assertIn('Of September spending€65.62 of €1,378.225%', data['text'])
-        self.assertIn('Of September income€65.62 of €3,410.002%', data['text'])
+        self.assertIn('Of September 2026 spending€65.62 of €1,378.225%', data['text'])
+        self.assertIn('Of September 2026 income€65.62 of €3,410.002%', data['text'])
 
     def test_the_month_or_year_switch_changes_the_rows(self):
         data = sb("""

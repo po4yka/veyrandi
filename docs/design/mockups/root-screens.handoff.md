@@ -3644,3 +3644,15 @@ Source: the simplicity standard of DESIGN.md section 1 (owner decision, 2026-11-
 - Empty states keep the state and the action: each life-tool list says only "No records yet." above its New button, "No shifts or receipts yet.", and "No repayment plan is saved for this debt." The buttons name the next step.
 
 Simulated outcomes are unchanged: no write, calculation, or route changes. Unrun: native rendering, VoiceOver output, and Dynamic Type on device.
+
+## Subscription cost views after the calibrated design review (2026-11-03)
+
+Source: the `design-reviewer` calibration run of 2026-11-03 (`docs/design/review-evals/results.md`), DESIGN.md section 1 (Simplicity standard, neutral-first color), and `docs/design/chart-recipes.md` (subscription review and cost views).
+
+- What if: "Leave out of the plan" is the visible header of the toggle group; the reassurance footer "A what-if only…" is removed. The headline stays empty until a subscription is left out.
+- The readout at rest shows no second "Next 12 months" line; the hero keeps the scope once.
+- The planned series of the 12-month comparison, its legend sample, and its end dot use chart ink (`--ink`); the dash stays the planned cue.
+- One rule each: a large charge is EUR 20.00 or more (`SV_LARGE`) in the renewal calendar and the charge stream; a bold month is above the average at the whole-euro precision that the tile shows (`svUnits`).
+- No month name is fixed in copy: the share rows read "Of {month} spending/income" from the ledger month (`svShareSpend`, `svShareIncome`); the partial month is the state "Last 12 months, recorded so far" on the legend row, and its note is removed.
+
+Evidence: `python3 tools/mockup_shots.py` renders of the cost page top, renewal calendar, comparison, and What if at L and xxL, light and dark, EN and RU. Unrun: native rendering and VoiceOver output.

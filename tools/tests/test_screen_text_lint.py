@@ -26,7 +26,7 @@ LAYOUT = {
 CONTENT = (
     "Amounts are hidden", "Enter an amount above zero.", "Possible match", "Estimate", "No records yet.",
     "Show sidebar", "Balance on 24 Sep 2026, {cur}", "Optional · not counted", "Paid with",
-    "A what-if only. Nothing is paused or cancelled, and the plan stays the same.",
+    "Nothing was changed.",
     "A card debt is a negative number.", "Next 12 months, planned: {amount}",
 )
 
