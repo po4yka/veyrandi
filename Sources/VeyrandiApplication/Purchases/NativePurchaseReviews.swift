@@ -68,7 +68,7 @@ public enum NativePurchaseReviews {
             ledger.events.filter { $0.metadata.state.isActive }.map { ($0.id, $0) },
             uniquingKeysWith: { first, _ in first })
         return try book.reviews.compactMap { review -> NativeReturnReminder? in
-            guard let returnBy = review.returnBy, !review.refunded, returnBy >= today,
+            guard let returnBy = review.returnBy, !review.isRefunded, returnBy >= today,
                 let event = active[review.event]
             else { return nil }
             return .init(

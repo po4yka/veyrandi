@@ -54,7 +54,8 @@ public enum NativeChallenges {
         var spent = Money(.zero, currency: challenge.allowance.currency)
         for expense in expenses { spent = try spent.adding(expense.amount) }
         if spent.amount > challenge.allowance.amount {
-            return .over(spent: spent, records: expenses.map(\.event))
+            // A refund lowers the total but is not a purchase, so it is not listed as one.
+            return .over(spent: spent, records: expenses.filter { $0.amount.isPositive }.map(\.event))
         }
         let left = try challenge.allowance.subtracting(spent)
         let drafts = pendingDrafts(challenge, captures: captures, ledger: ledger).count
@@ -65,7 +66,8 @@ public enum NativeChallenges {
     public static func days(
         _ challenge: NativeSpendingChallenge, ledger: LedgerBook, captures: [NativeWalletCapture], today: FinancialDate
     ) throws -> [(day: FinancialDate, state: NativeChallengeDay)] {
-        let spentDays = Set(try expenses(challenge, ledger: ledger).map(\.day))
+        // A day with only a refund was not a spending day.
+        let spentDays = Set(try expenses(challenge, ledger: ledger).filter { $0.amount.isPositive }.map(\.day))
         let draftDays = Set(pendingDrafts(challenge, captures: captures, ledger: ledger).compactMap(\.day))
         var result: [(day: FinancialDate, state: NativeChallengeDay)] = []
         var day = challenge.period.start

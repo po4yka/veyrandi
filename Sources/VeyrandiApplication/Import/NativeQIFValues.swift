@@ -18,12 +18,17 @@ extension NativeQIFReader {
         return String(format: "%04d-%02d-%02d", year, month, day)
     }
 
-    /// Group commas are removed: `1,234.56` is `1234.56`. A comma with exactly two digits after it and no full stop
-    /// is a decimal comma: `12,50` is `12.50`.
+    /// With both separators, the last one is the decimal mark: `1,234.56` and `1.234,56` are `1234.56`. A lone comma
+    /// is a group mark only before groups of three digits (`1,234`); otherwise it is a decimal comma (`1,5`).
     static func amount(_ value: String) -> String {
         let text = value.replacingOccurrences(of: " ", with: "")
-        let decimalComma = text.range(of: #"^[^.,]*,\d{2}$"#, options: .regularExpression) != nil
-        return decimalComma
-            ? text.replacingOccurrences(of: ",", with: ".") : text.replacingOccurrences(of: ",", with: "")
+        guard let comma = text.lastIndex(of: ",") else { return text }
+        if let stop = text.lastIndex(of: ".") {
+            return comma > stop
+                ? text.replacingOccurrences(of: ".", with: "").replacingOccurrences(of: ",", with: ".")
+                : text.replacingOccurrences(of: ",", with: "")
+        }
+        let grouped = text.range(of: #"^[-+(]?\d{1,3}(,\d{3})+\)?$"#, options: .regularExpression) != nil
+        return grouped ? text.replacingOccurrences(of: ",", with: "") : text.replacingOccurrences(of: ",", with: ".")
     }
 }

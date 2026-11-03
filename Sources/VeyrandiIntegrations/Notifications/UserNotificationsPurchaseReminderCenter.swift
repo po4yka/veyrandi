@@ -18,10 +18,11 @@ public actor UserNotificationsPurchaseReminderCenter: NativePurchaseReminderSche
         self.timeZone = timeZone
     }
 
-    public func replace(_ requests: [NativePurchaseReminderRequest]) async {
+    @discardableResult
+    public func replace(_ requests: [NativePurchaseReminderRequest]) async -> Bool {
         await removeOwned()
         let settings = await center.notificationSettings()
-        guard Self.permits(settings.authorizationStatus) else { return }
+        guard Self.permits(settings.authorizationStatus) else { return false }
         let russian = locale.language.languageCode?.identifier == "ru"
         for request in requests {
             let content = UNMutableNotificationContent()
@@ -38,6 +39,7 @@ public actor UserNotificationsPurchaseReminderCenter: NativePurchaseReminderSche
                 identifier: Self.prefix + request.id, content: content, trigger: trigger)
             try? await center.add(notification)
         }
+        return true
     }
 
     static func permits(_ status: UNAuthorizationStatus) -> Bool {

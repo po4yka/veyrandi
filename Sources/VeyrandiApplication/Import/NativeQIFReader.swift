@@ -71,6 +71,8 @@ public enum NativeQIFReader {
                 parser.record(code, value)
             }
         }
+        // A file may end without the final `^`; its last record still counts.
+        parser.finishRecord()
         return parser.blocks
     }
 
@@ -81,8 +83,17 @@ public enum NativeQIFReader {
         var inAccountList = false
         var current = Record()
         var synthetic = 0
+        /// True inside a list that holds no transactions, such as `!Type:Cat`, `!Type:Class`, or `!Type:Memorized`.
+        var skipping = false
+        private static let transactionTypes: Set<String> = ["bank", "cash", "ccard", "invst", "port", "oth a", "oth l"]
+
+        mutating func finishRecord() {
+            if !skipping, !current.fields.isEmpty, !blocks.isEmpty { blocks[blocks.count - 1].records.append(current) }
+            current = Record()
+        }
 
         mutating func header(_ header: String) {
+            finishRecord()
             if header == "account" {
                 inAccountList = true
                 pendingAccount = ("", "bank")
@@ -90,7 +101,10 @@ public enum NativeQIFReader {
             }
             guard header.hasPrefix("type:") else { return }
             inAccountList = false
-            let type = NativeQIFReader.accountType(String(header.dropFirst(5)), fallback: pendingAccount?.type)
+            let word = String(header.dropFirst(5)).trimmingCharacters(in: .whitespaces)
+            skipping = !Self.transactionTypes.contains(word)
+            guard !skipping else { return }
+            let type = NativeQIFReader.accountType(word, fallback: pendingAccount?.type)
             synthetic += 1
             let given = pendingAccount?.name ?? ""
             blocks.append(Block(account: given.isEmpty ? "\(type.label) \(synthetic)" : given, type: type.value))
@@ -105,12 +119,11 @@ public enum NativeQIFReader {
         }
 
         mutating func record(_ code: Character, _ value: String) {
-            guard !blocks.isEmpty else { return }
+            guard !blocks.isEmpty, !skipping else { return }
             let last = current.splits.count - 1
             switch code {
             case "^":
-                if !current.fields.isEmpty { blocks[blocks.count - 1].records.append(current) }
-                current = Record()
+                finishRecord()
             case "S": current.splits.append((value, "", ""))
             case "E": if last >= 0 { current.splits[last].memo = value }
             case "$": if last >= 0 { current.splits[last].amount = value }

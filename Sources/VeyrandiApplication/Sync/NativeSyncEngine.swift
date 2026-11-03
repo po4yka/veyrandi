@@ -7,14 +7,15 @@ public import VeyrandiCore
 /// a visible conflict instead of a silent loss.
 public actor NativeSyncEngine {
     public struct Services: Sendable {
-        let ledger: any NativeSyncLedger
+        /// Nil only for an engine that joins a book which is not open yet; it cannot sync.
+        let ledger: (any NativeSyncLedger)?
         let transport: any NativeSyncTransport
         let crypto: any NativeSyncCrypto
         let keys: any NativeSyncKeyStore
         let state: any NativeSyncStateStore
 
         public init(
-            ledger: any NativeSyncLedger, transport: any NativeSyncTransport, crypto: any NativeSyncCrypto,
+            ledger: (any NativeSyncLedger)?, transport: any NativeSyncTransport, crypto: any NativeSyncCrypto,
             keys: any NativeSyncKeyStore, state: any NativeSyncStateStore
         ) {
             self.ledger = ledger
@@ -40,7 +41,7 @@ public actor NativeSyncEngine {
     /// key record that nobody can open; a second call resumes it.
     public func enable() async throws -> NativeSyncRecoveryKit {
         try await requireAccount()
-        try await services.ledger.requireRebuildable(spaceID: spaceID)
+        try await ledger().requireRebuildable(spaceID: spaceID)
         if let existing = try await services.transport.keyRecord(spaceID: spaceID) {
             guard let kit = try await services.keys.kit(spaceID: spaceID),
                 let key = try? services.crypto.open(existing, with: kit),
@@ -67,7 +68,7 @@ public actor NativeSyncEngine {
     public func join(_ kit: NativeSyncRecoveryKit, newBook: Bool = false) async throws {
         guard kit.spaceID == spaceID else { throw NativeSyncError.otherBook }
         try await requireAccount()
-        if !newBook { try await services.ledger.requireRebuildable(spaceID: spaceID) }
+        if !newBook { try await ledger().requireRebuildable(spaceID: spaceID) }
         guard let record = try await services.transport.keyRecord(spaceID: spaceID) else {
             throw NativeSyncError.notEnabled
         }
@@ -88,8 +89,8 @@ public actor NativeSyncEngine {
 
     public func status() async throws -> NativeSyncStatus {
         guard let state = try await services.state.read(spaceID: spaceID) else { return .off }
-        let local = try await services.ledger.syncCommands(spaceID: spaceID)
-        let waiting = local.filter { !state.uploaded.contains($0.command.operationID) }
+        let local = try await ledger().journalEvents(spaceID: spaceID)
+        let waiting = local.filter { !state.uploaded.contains($0.operationID) }
         return .init(
             enabled: true, waitingEvents: waiting.reduce(into: []) { $0.formUnion($1.events) },
             waitingCommands: waiting.count,
@@ -115,6 +116,11 @@ public actor NativeSyncEngine {
         try await services.state.save(state, spaceID: spaceID)
     }
 
+    private func ledger() throws -> any NativeSyncLedger {
+        guard let ledger = services.ledger else { throw DomainValidationError.invalidState("sync without a book") }
+        return ledger
+    }
+
     private func requireAccount() async throws {
         guard try await services.transport.accountAvailable() else { throw NativeSyncError.accountUnavailable }
     }
@@ -122,7 +128,7 @@ public actor NativeSyncEngine {
     /// Uploads local commands and held ones that iCloud does not have, in batches of bounded size.
     private func upload(_ current: NativeSyncState, key: NativeSyncKey) async throws -> NativeSyncState {
         var state = current
-        let local = try await services.ledger.syncCommands(spaceID: spaceID).map(\.command)
+        let local = try await ledger().syncCommands(spaceID: spaceID).map(\.command)
         let waiting = try (local + state.held).filter { !state.uploaded.contains($0.operationID) }
             .map { try seal($0, key: key) }
         var batch: [NativeSyncEnvelope] = []
@@ -163,10 +169,10 @@ public actor NativeSyncEngine {
             state.unreadable.remove(envelope.header.objectID)
             incoming.append(command)
         }
-        let local = try await services.ledger.syncCommands(spaceID: spaceID).map(\.command)
+        let local = try await ledger().syncCommands(spaceID: spaceID).map(\.command)
         let known = Set(local.map(\.operationID))
         let fresh = incoming.filter { !known.contains($0.operationID) }
-        let merge = try await services.ledger.merge(fresh, held: state.held, spaceID: spaceID)
+        let merge = try await ledger().merge(fresh, held: state.held, spaceID: spaceID)
         // Commands from iCloud are already there; they are never uploaded again.
         state.uploaded.formUnion(incoming.map(\.operationID))
         state.received.formUnion(fresh.map(\.operationID))

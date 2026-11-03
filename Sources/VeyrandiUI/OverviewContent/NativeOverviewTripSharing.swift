@@ -34,6 +34,42 @@
         }
     }
 
+    /// The spent amount in the travel currency, as an estimate with its rate date; no rate shows a gap, never a
+    /// rate of one (F-052). The records keep their own currency.
+    struct NativeTripTravelTotal: View {
+        let spent: Money
+        let travel: Currency?
+        @Environment(\.nativeCurrencySession) private var currency
+        @Environment(\.locale) private var locale
+
+        var body: some View {
+            if let travel, travel != spent.currency {
+                LabeledContent {
+                    if let value = conversion(to: travel) {
+                        VStack(alignment: .trailing, spacing: 2) {
+                            Text(verbatim: "≈\u{00A0}" + Localizer(locale: locale).money(value.converted))
+                            if let day = value.rateDate.flatMap(NativeFinancialDay.display) {
+                                Text(day, format: .dateTime.day().month().year()).font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    } else {
+                        Text.shell("No rate")
+                    }
+                } label: {
+                    Text.shell("In travel currency")
+                }
+                .accessibilityIdentifier("native.overview.trip.travelTotal")
+            }
+        }
+
+        private func conversion(to target: Currency) -> NativeConversion? {
+            guard let today = NativeFinancialDay.from(Date()) else { return nil }
+            return try? NativeCurrencyConverter.convert(
+                spent, to: target, rates: currency?.value?.activeRates ?? [], today: today)
+        }
+    }
+
     /// Travel currency and the converter for one trip. The travel currency is a default for new records of the trip.
     struct NativeTripTravelSection: View {
         let trip: NativeOverviewTrip

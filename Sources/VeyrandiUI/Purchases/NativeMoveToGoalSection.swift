@@ -50,7 +50,8 @@
             }
             .sheet(item: $route, onDismiss: record) { route in
                 NativeGoalAssignmentForm(
-                    input: route.input, locale: locale, draft: nil, amount: wait.price.amount.canonicalString)
+                    input: route.input, locale: locale, draft: nil,
+                    amount: NativeOverviewInputText.number(wait.price.amount, locale: locale))
             }
         }
 

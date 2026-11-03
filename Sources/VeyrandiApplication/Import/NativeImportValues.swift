@@ -9,7 +9,14 @@ public enum NativeImportValues {
     public static func amount(_ text: String, decimalSeparator: String) throws -> ExactDecimal {
         var value = text.trimmingCharacters(in: .whitespacesAndNewlines)
         var negative = false
-        if value.hasPrefix("("), value.hasSuffix(")") { negative = true; value = String(value.dropFirst().dropLast()) }
+        if value.hasPrefix("("), value.hasSuffix(")") {
+            value = String(value.dropFirst().dropLast()).trimmingCharacters(in: .whitespaces)
+            // Accounting parentheses already mean negative; a sign inside them is ambiguous, so the row fails.
+            guard !value.hasPrefix("-"), !value.hasPrefix("−"), !value.hasPrefix("+"), !value.hasSuffix("-") else {
+                throw DomainValidationError.invalidValue("import amount")
+            }
+            negative = true
+        }
         if value.hasSuffix("-") { negative.toggle(); value.removeLast() }
         if value.hasPrefix("-") || value.hasPrefix("−") { negative.toggle(); value.removeFirst() }
         if value.hasPrefix("+") { value.removeFirst() }

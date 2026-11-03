@@ -15,11 +15,21 @@
         @State private var saving = false
         @State private var failed = false
         @State private var saved = false
+        /// A refund record that the ledger accepted but the review does not list yet; Retry links it.
+        @State private var unlinked: EntityID<LedgerEvent>?
 
         var body: some View {
             Section {
                 if saved {
                     Text.shell("Refund recorded.")
+                } else if unlinked != nil {
+                    Text.shell("The refund is recorded, but the review could not be updated.")
+                    Button {
+                        Task { await link() }
+                    } label: {
+                        Text.shell("Retry")
+                    }
+                    .disabled(session.isSaving)
                 } else {
                     TextField(text: $amount) { Text.shell("Refund amount") }
                         .keyboardType(.decimalPad)
@@ -37,22 +47,28 @@
             } header: {
                 Text.shell("Refund")
             }
-            .onAppear {
-                if amount.isEmpty, let money = expense?.components.first(where: { $0.purpose == .expense })?.amount {
-                    amount = money.amount.canonicalString.replacingOccurrences(
-                        of: ".", with: locale.decimalSeparator ?? ".")
-                }
-            }
+            .onAppear(perform: fillRemaining)
         }
 
         private var expense: LedgerEvent? { ledger.book?.events.first { $0.id == event && $0.metadata.state.isActive } }
+        private var earlier: [EntityID<LedgerEvent>] { session.book.review(for: event).refunds }
+
+        /// Starts with the part of the purchase that is not refunded yet.
+        private func fillRemaining() {
+            guard amount.isEmpty, let expense, let book = ledger.book,
+                let money = try? NativePurchaseRefund.remaining(of: expense, earlier: earlier, in: book)
+            else { return }
+            amount = NativeOverviewInputText.number(money.amount, locale: locale)
+        }
 
         private func record() async {
             guard let expense, let read = ledger.financialRead, let day = NativeFinancialDay.from(date),
                 let currency = expense.components.first(where: { $0.purpose == .expense })?.amount.currency,
                 let money = try? LocalizedMoneyInput.parse(amount, currency: currency, locale: locale),
                 let command = try? NativePurchaseRefund.prepare(
-                    of: expense, amount: money, on: day, read: read, stamp: (ledger.deviceID, Date()))
+                    of: expense, amount: money, on: day, read: read, stamp: (ledger.deviceID, Date()),
+                    earlier: earlier),
+                case .event(let refund)? = command.operations.first
             else {
                 failed = true
                 return
@@ -63,13 +79,23 @@
                 failed = true
                 return
             }
-            await session.update { book in
+            unlinked = refund.id
+            await link()
+        }
+
+        /// Lists the refund record on the review; without it, the next refund could exceed the purchase.
+        private func link() async {
+            guard let refund = unlinked else { return }
+            let linked = await session.update { book in
                 var review = book.review(for: event)
-                review.refunded = true
+                if !review.refunds.contains(refund) { review.refunds.append(refund) }
                 book.update(review)
             }
-            saved = true
-            failed = false
+            if linked {
+                unlinked = nil
+                saved = true
+                failed = false
+            }
         }
     }
 #endif

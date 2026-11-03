@@ -32,7 +32,7 @@ enum NativeSyncComposition {
     }
 
     static func engine(
-        spaceID: SpaceID, repository: SwiftDataLedgerRepository, configuration: NativeStoreConfiguration
+        spaceID: SpaceID, repository: SwiftDataLedgerRepository?, configuration: NativeStoreConfiguration
     ) -> NativeSyncEngine {
         NativeSyncEngine(
             spaceID: spaceID,
@@ -50,8 +50,8 @@ enum NativeSyncComposition {
             guard try await !registry.read().books.contains(where: { $0.spaceID == kit.spaceID }) else {
                 return .failure(.bookOnThisDevice)
             }
-            let current = try await configuration.open()
-            let engine = engine(spaceID: kit.spaceID, repository: current.ledger, configuration: configuration)
+            // The new book is not open yet; joining needs only iCloud, the keys, and the sync state.
+            let engine = engine(spaceID: kit.spaceID, repository: nil, configuration: configuration)
             try await engine.join(kit, newBook: true)
             do {
                 let review = try await registry.prepareSyncedCreation(spaceID: kit.spaceID, name: "iCloud")

@@ -44,9 +44,4 @@ public enum NativeReleaseNotes {
     ]
 
     public static func notes(for version: String) -> [NativeReleaseNote] { catalog[version] ?? [] }
-
-    /// The marketing version of the main bundle.
-    public static var currentVersion: String? {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
-    }
 }

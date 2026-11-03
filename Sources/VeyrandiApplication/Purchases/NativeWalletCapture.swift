@@ -47,6 +47,14 @@ public struct NativeWalletCapture: Hashable, Sendable, Identifiable {
         return parts.joined(separator: "|")
     }
 
+    /// The same amount, merchant, and card less than a minute apart is one payment, also across a minute boundary,
+    /// such as 12:00:59 and 12:01:01.
+    public func isRepeat(of other: Self) -> Bool {
+        amount == other.amount && merchant.lowercased() == other.merchant.lowercased()
+            && card.lowercased() == other.card.lowercased()
+            && abs(capturedAt.timeIntervalSince(other.capturedAt)) < 60
+    }
+
     /// The local day of the payment.
     public var day: FinancialDate? { try? DomainTimeZone.day(of: capturedAt, in: timeZoneIdentifier) }
 }
@@ -90,7 +98,13 @@ public struct NativeWalletInbox: Sendable {
 
     public func append(_ entry: NativeWalletInboxEntry) throws {
         var entries = (try? read()) ?? []
-        guard !entries.contains(entry) else { return }
+        // A repeated trigger is the same payment even with another capture time.
+        let capture = try? entry.capture()
+        let repeated = entries.contains { known in
+            guard let capture, let other = try? known.capture() else { return false }
+            return capture.isRepeat(of: other)
+        }
+        guard !repeated else { return }
         entries.append(entry)
         try FileManager.default.createDirectory(
             at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -124,7 +138,8 @@ public struct NativeWalletInbox: Sendable {
     public static func merge(_ entries: [NativeWalletInboxEntry], into book: inout NativePurchaseBook) -> Int {
         var added = 0
         for entry in entries {
-            guard let capture = try? entry.capture(), !book.captures.contains(where: { $0.id == capture.id })
+            guard let capture = try? entry.capture(),
+                !book.captures.contains(where: { $0.id == capture.id || capture.isRepeat(of: $0) })
             else { continue }
             book.captures.append(capture)
             added += 1

@@ -21,7 +21,11 @@ enum NativeWorkbookCell: Hashable, Sendable {
     static func decimal(_ value: Double) -> String {
         guard value.isFinite else { return "" }
         if value == value.rounded(), abs(value) < 1e15 { return String(Int64(value)) }
-        return String(format: "%.15g", value)
+        // A workbook stores binary doubles; 15 significant digits is their exact decimal reach. `%g` writes small
+        // values in exponent form, which the amount parser refuses, so the text is expanded to plain digits.
+        let text = String(format: "%.15g", value)
+        guard text.contains("e") else { return text }
+        return NSDecimalNumber(string: text, locale: Locale(identifier: "en_US_POSIX")).stringValue
     }
 
     /// Excel serial days count from 1899-12-30 (which absorbs the 1900 leap-year error after February 1900) or from

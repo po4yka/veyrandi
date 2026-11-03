@@ -34,8 +34,8 @@ public final class NativePurchaseSession {
             let requests = try? NativePurchaseReminders.requests(ledger: ledger, book: book, today: today),
             requests != scheduled
         else { return }
-        scheduled = requests
-        await reminders.replace(requests)
+        // Remember the plan only when it was scheduled; without permission, a later call tries again.
+        scheduled = await reminders.replace(requests) ? requests : nil
     }
 
     public func load() async {

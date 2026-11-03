@@ -19,9 +19,12 @@ public struct NativePatternGroup: Hashable, Sendable {
     public let answered: Int
     public let notWorthIt: Int
     public let records: [EntityID<LedgerEvent>]
-    /// The whole percent of Not worth it among the answers, only with five or more answers.
+    /// The whole percent of Not worth it among the answers, rounded half to even, only with five or more answers.
     public var percent: Int? {
-        answered >= NativePurchasePatterns.minimumAnswers ? (notWorthIt * 100 + answered / 2) / answered : nil
+        guard answered >= NativePurchasePatterns.minimumAnswers else { return nil }
+        let (quotient, remainder) = (notWorthIt * 100).quotientAndRemainder(dividingBy: answered)
+        let twice = remainder * 2
+        return twice > answered || (twice == answered && !quotient.isMultiple(of: 2)) ? quotient + 1 : quotient
     }
 }
 
@@ -94,7 +97,8 @@ public enum NativePurchasePatterns {
         }
     }
 
-    /// Expense records below the threshold in the month that contains `today`.
+    /// Expense records whose expense total is below the threshold, in the month that contains `today`. Each record
+    /// counts once, whatever its number of parts.
     public static func small(
         ledger: LedgerBook, threshold: Money, today: FinancialDate
     ) throws -> NativeSmallPurchases {
@@ -102,14 +106,13 @@ public enum NativePurchasePatterns {
         var total = Money(.zero, currency: threshold.currency)
         var records: [EntityID<LedgerEvent>] = []
         for event in ledger.events where event.metadata.state.isActive && period.contains(event.dates.financialDate) {
-            let matches = event.components.filter {
-                $0.purpose == .expense && $0.amount.currency == threshold.currency
-                    && $0.amount.amount < threshold.amount
+            var spent = Money(.zero, currency: threshold.currency)
+            for part in event.components where part.purpose == .expense && part.amount.currency == threshold.currency {
+                spent = try spent.adding(part.amount)
             }
-            for component in matches {
-                total = try total.adding(component.amount)
-                records.append(event.id)
-            }
+            guard spent.isPositive, spent.amount < threshold.amount else { continue }
+            total = try total.adding(spent)
+            records.append(event.id)
         }
         return .init(period: period, count: records.count, total: total, records: records)
     }

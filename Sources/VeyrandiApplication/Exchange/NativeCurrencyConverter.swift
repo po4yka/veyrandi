@@ -24,6 +24,8 @@ public struct NativeConversion: Hashable, Sendable {
     public let ageDays: Int?
     /// Sources of the rates, for the caption.
     public let sources: [String]
+    /// True when every rate of the route is a manual rate of the person.
+    public let isManual: Bool
 }
 
 public enum NativeCurrencyConverter {
@@ -57,28 +59,37 @@ public enum NativeCurrencyConverter {
     static func route(
         from source: Currency, to target: Currency, rates: [ExchangeRateBasis]
     ) -> NativeConversionRoute? {
-        if let rate = newest(source, target, rates) { return .direct(rate) }
-        if let rate = newest(target, source, rates) { return .inverse(rate) }
-        let currencies = Set(rates.flatMap { [$0.pair.source.code, $0.pair.destination.code] })
-        for code in currencies.sorted() where code != source.code && code != target.code {
-            guard let via = try? Currency(code: code) else { continue }
-            let first = leg(source, via, rates)
-            let second = leg(via, target, rates)
-            if let first, let second {
-                return .cross(
-                    via: via, first: first.rate, second: second.rate, firstInverse: first.inverse,
-                    secondInverse: second.inverse)
-            }
+        // A rate of the pair, in either direction, beats a cross rate; the newer of the two directions wins.
+        if let pair = leg(source, target, rates) {
+            return pair.inverse ? .inverse(pair.rate) : .direct(pair.rate)
         }
-        return nil
+        // A cross rate goes through the currency whose older leg is the newest; a tie goes to the first code.
+        let currencies = Set(rates.flatMap { [$0.pair.source.code, $0.pair.destination.code] })
+        var best: (route: NativeConversionRoute, date: FinancialDate)?
+        for code in currencies.sorted() where code != source.code && code != target.code {
+            guard let via = try? Currency(code: code), let first = leg(source, via, rates),
+                let second = leg(via, target, rates)
+            else { continue }
+            let date = min(first.rate.provenance.date, second.rate.provenance.date)
+            guard best.map({ date > $0.date }) ?? true else { continue }
+            best = (
+                .cross(
+                    via: via, first: first.rate, second: second.rate, firstInverse: first.inverse,
+                    secondInverse: second.inverse), date
+            )
+        }
+        return best?.route
     }
 
+    /// The newer of the two directions of a pair; on the same day the direct rate wins.
     private static func leg(
         _ source: Currency, _ target: Currency, _ rates: [ExchangeRateBasis]
     ) -> (rate: ExchangeRateBasis, inverse: Bool)? {
-        if let rate = newest(source, target, rates) { return (rate, false) }
-        if let rate = newest(target, source, rates) { return (rate, true) }
-        return nil
+        let direct = newest(source, target, rates)
+        let inverse = newest(target, source, rates)
+        if let direct, let inverse, inverse.provenance.date > direct.provenance.date { return (inverse, true) }
+        if let direct { return (direct, false) }
+        return inverse.map { ($0, true) }
     }
 
     private static func newest(
@@ -119,6 +130,7 @@ public enum NativeCurrencyConverter {
         if let date, let today { age = date.days(to: today) }
         return .init(
             original: amount, converted: converted, rate: rate, route: route, rateDate: date, ageDays: age,
-            sources: Array(Set(used.map(\.provenance.source))).sorted())
+            sources: Array(Set(used.map(\.provenance.source))).sorted(),
+            isManual: !used.isEmpty && used.allSatisfy(\.provenance.manualOverride))
     }
 }

@@ -29,8 +29,7 @@ struct NativeAppView: View {
     @State private var notifications: NativeNotificationSession?
     @State private var notificationNamespace: UUID?
     @State private var exampleNotifications: [NativeNotificationSession] = []
-    @State private var leavingExample = false
-    @State private var exitFailed = false
+    @State private var leavingExample = false; @State private var exitFailed = false
     @State private var localBooks: NativeLocalBooksSession?
     @State private var dataExport: NativeDataExportSession?
     @State private var dataRestore: NativeDataRestoreSession?

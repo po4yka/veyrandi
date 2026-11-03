@@ -113,6 +113,8 @@
                     NativeConversionResult(value: value, hidden: hidden)
                 } header: {
                     Text.shell("Estimate")
+                } footer: {
+                    Text.shell("A card issuer can use another rate and add fees, so the charge can differ.")
                 }
             }
         }
@@ -153,7 +155,12 @@
 
         @ViewBuilder private var age: some View {
             HStack(spacing: 4) {
-                Text(verbatim: value.sources.joined(separator: ", "))
+                // A source name is data; the person's own rates get a translated label.
+                if value.isManual {
+                    Text.shell("Manual rate")
+                } else {
+                    Text(verbatim: value.sources.joined(separator: ", "))
+                }
                 if let date = value.rateDate.flatMap(NativeFinancialDay.display) {
                     Text(date, format: .dateTime.year().month().day())
                 }

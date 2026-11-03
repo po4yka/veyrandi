@@ -26,7 +26,10 @@ public enum NativeSubscriptionDiscoveryReview {
             ledger: ledger, tracked: [], dismissed: dismissed,
             context: .init(basis: read.basis, cutoff: today, reportingCurrency: currency), current: read.basis)
         let tracked = Set(ledger.planning.subscriptions.compactMap(\.subscription.counterparty?.id))
-        let trackedNames = Set(ledger.planning.subscriptions.map { $0.subscription.name.lowercased() })
+        // A tracked subscription without a payee can only be matched by its name.
+        let trackedNames = Set(
+            ledger.planning.subscriptions.filter { $0.subscription.counterparty == nil }
+                .map { $0.subscription.name.lowercased() })
         let components = Dictionary(
             ledger.events.filter { $0.metadata.state.hasFinancialEffect }.flatMap { event in
                 event.components.map { ($0.id, (event.dates.financialDate, $0.amount)) }
@@ -45,12 +48,13 @@ public enum NativeSubscriptionDiscoveryReview {
     }
 
     /// One subscription for a found candidate: the payee, the latest charge (with the observed range when the
-    /// price varied), and the first charge as the start and the schedule anchor.
+    /// price varied), and the latest charge date as the start and the schedule anchor, so the anchor and the charge
+    /// day of the schedule agree. Like a new manual subscription, it runs for one year.
     public static func plan(
         _ found: NativeSubscriptionFound, spaceID: SpaceID, today: FinancialDate, at instant: Date
     ) throws -> SubscriptionPlan {
         let metadata = try RecordMetadata(spaceID: spaceID, createdAt: instant)
-        let start = found.candidate.first
+        let start = found.dates.last ?? found.candidate.first
         let dates = try FinancialDateRange(start: start, end: today.adding(days: 364))
         let recurrence = try RecurrenceTerms(
             metadata: metadata, effective: dates,
