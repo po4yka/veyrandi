@@ -74,6 +74,7 @@
                     Text.shell("Unfinished changes")
                 }
                 .accessibilityIdentifier("native.settings.reviews")
+                NativeSyncLink()
             } header: {
                 VStack(alignment: .leading) {
                     Text.shell("This space")

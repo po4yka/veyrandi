@@ -1,0 +1,6 @@
+- [x] 1. Add the sync models, the engine, and the fixed-order merge with rebuild.
+- [x] 2. Add the CryptoKit construction, the device-only Keychain store, and the CloudKit transport.
+- [x] 3. Add the payload format, the sync state file, and joined book creation.
+- [x] 4. Test two devices, the order, conflicts, tampering, wrong kits, and the marker.
+- [x] 5. Add the Settings page, the kit confirmation, the join sheet, the triggers, and the marker feed.
+- [x] 6. Add the entitlement, documents, strings, and evidence.

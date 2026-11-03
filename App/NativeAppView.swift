@@ -36,7 +36,7 @@ struct NativeAppView: View {
     @State private var dataRestore: NativeDataRestoreSession?
     @State private var dataDeletion: NativeDataDeletionSession?
     @State private var overview: NativeOverviewContentSession?
-    @State private var purchases: NativePurchaseSession?
+    @State private var purchases: NativePurchaseSession?; @State private var sync: NativeSyncSession?
     @State private var overviewSnapshots = NativeOverviewSnapshotSession()
     @State private var emptyLocalRegistry = false
     @Environment(\.locale) private var systemLocale
@@ -102,7 +102,7 @@ struct NativeAppView: View {
         .applicationLock(lock)
         .nativeAppearance(appearance)
         .nativeInterface(interface)
-        .nativeCurrency(currencySettings)
+        .nativeCurrency(currencySettings).nativeSync(sync, generation: ledger?.book?.generation.rawValue)
         .nativeAnalysis(analysis)
         .nativeCapture(capture)
         .nativeAISettings(aiSettings)
@@ -244,9 +244,11 @@ extension NativeAppView {
             entryDefaultsStore: preferences.entryDefaults, reviewStore: repository.reviews,
             planningDraftStore: repository.planningDrafts, executor: repository.executor,
             spaceID: selected.activeSpaceID, deviceID: selected.deviceID)
+        sync = NativeSyncComposition.session((ledger, repository), registry, (configuration, selected), demoAction) {
+            await select($0, registry: registry, configuration: configuration)
+        }
         let hidden = shell.amountsHidden
-        shell = ShellState(space: acceptedSpace)
-        shell.setAmountsHidden(hidden)
+        shell = ShellState(space: acceptedSpace); shell.setAmountsHidden(hidden)
         emptyLocalRegistry = false
         localBooks = NativeLocalBooksSession(registry: registry, ledger: ledger) {
             await select($0, registry: registry, configuration: configuration)
@@ -292,7 +294,7 @@ extension NativeAppView {
         defer { opening = false }
         ledger = nil; analysis = nil; aiSettings = nil; attachments = nil; attachmentsUnavailable = false
         localBooks = nil; dataExport = nil; dataRestore = nil; overview = nil
-        purchases = nil
+        purchases = nil; sync = nil
         overviewSnapshots.publish(nil)
         emptyLocalRegistry = false
         failed = false

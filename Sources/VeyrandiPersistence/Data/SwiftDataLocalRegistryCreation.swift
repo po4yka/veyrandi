@@ -1,7 +1,7 @@
 public import Foundation
 import SwiftData
 public import VeyrandiApplication
-import VeyrandiCore
+public import VeyrandiCore
 
 extension SwiftDataLocalDataRegistry {
     public func prepareCreation(name: String) async throws -> NativeReviewedLocalBookCreation {
@@ -9,6 +9,13 @@ extension SwiftDataLocalDataRegistry {
         let book = try NativeLocalBook(
             spaceID: SpaceID(), storeID: UUID(), name: name, location: .restored(directoryID: UUID()))
         return try .init(registry: registry, book: book)
+    }
+    /// A new empty book with the identity of a book in iCloud, so that this device can join its sync.
+    public func prepareSyncedCreation(spaceID: SpaceID, name: String) async throws -> NativeReviewedLocalBookCreation {
+        let registry = try await read()
+        let book = try NativeLocalBook(
+            spaceID: spaceID, storeID: UUID(), name: name, location: .restored(directoryID: UUID()))
+        return try .init(registry: registry, book: book, joiningSync: true)
     }
     public func create(
         _ review: NativeReviewedLocalBookCreation, at instant: Date
@@ -53,7 +60,7 @@ extension SwiftDataLocalDataRegistry {
                 basis: .init(
                     storeID: next.read.basis.storeID, principal: owner.id, revision: next.read.basis.revision.advanced()
                 ),
-                books: [review.book], selectedSpaceID: review.book.spaceID)
+                books: next.read.books + [review.book], selectedSpaceID: review.book.spaceID)
             next.creations.append(receipt)
             retained.record.contents = try encode(next)
             try observer?(.beforeSave); try Task.checkCancellation(); try context.save(); saved = true

@@ -1,7 +1,9 @@
 # Security, encryption, and recovery
 
-Status: accepted product requirements. Cloud synchronization, sharing, device
-authorization and shared-key recovery remain proposed and unverified. Native
+Status: accepted product requirements. Personal iCloud sync of one book is
+implemented with the construction below and tested with synthetic devices; it is
+not observed on real devices or iCloud accounts yet. Sharing, device
+authorization, key rotation and shared-key recovery remain proposed and unverified. Native
 local delivery uses authenticated encrypted storage and device-only Keychain
 keys. Portable encrypted backups use a separate user-held recovery code. While a
 backup delivery job is pending, the device keeps that backup's recovery key in the
@@ -41,6 +43,29 @@ must select a reviewed construction, document its threat model, and prove key
 lifecycle and failure behavior before sync is enabled. Do not invent cryptographic
 algorithms or claim protocol verification from a framework import.
 [CryptoKit](https://developer.apple.com/documentation/cryptokit).
+
+## Personal sync construction (implemented)
+
+Scope: one person, one book, several devices on one Apple account. The book key
+is 256 random bits (CryptoKit). Each accepted ledger command is one envelope:
+AES-256-GCM with a random 96-bit nonce, and the header (format, book, command
+identity, key epoch 1) as authenticated data. A changed header, ciphertext, or
+key fails authentication; such a record is counted and never applied.
+
+The recovery kit holds the book identity and 256 random bits. The book key is
+sealed with AES-256-GCM under HKDF-SHA256(kit, random salt, book identity); the
+sealed key and salt are the only key material in iCloud. The kit is shown once
+with a confirmation of its last 6 characters and stays in the device-only
+Keychain so the person can show it again. The book key and kit use
+`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly` and never sync through iCloud
+Keychain. A new device reads the book only with the kit; an Apple account alone
+does not open it. Losing the kit and every enrolled device loses the cloud copy.
+
+CloudKit sees: one zone per book, record counts, sizes and timing, record names
+(command identities), the key record, and the header fields. It does not see
+amounts, dates, names, notes, or any other record content. Not in this
+construction: key rotation, device revocation, shared books, attachments, and
+the per-person side stores (Overview, purchase decisions, preferences).
 
 ## Logical security records
 
