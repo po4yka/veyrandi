@@ -10,6 +10,7 @@
     struct NativeTransactionAttachments: View {
         let event: EntityID<LedgerEvent>
         @Environment(\.nativeAttachmentStore) private var store
+        @Environment(\.nativeAttachmentsUnavailable) private var unavailable
         @Environment(\.amountsHidden) private var hidden
         @State private var items: [NativeAttachment] = []
         @State private var photo: PhotosPickerItem?
@@ -18,10 +19,20 @@
         @State private var removing: NativeAttachment?
         @State private var failure: NativeAttachmentFailure?
         @State private var busy = false
+        /// The running add or remove. It finishes even when its row scrolls away or the page closes, because the
+        /// person chose to add or remove the file; the handle keeps a second run from starting.
+        @State private var work: Task<Void, Never>?
 
         var body: some View {
             if let store {
                 section(store).task(id: event) { await reload(store) }
+            } else if unavailable {
+                Section {
+                    Text.shell("Attachments could not be opened on this device. The record is not affected.")
+                        .accessibilityIdentifier("native.attachments.unavailable")
+                } header: {
+                    Text.shell("Attachments")
+                }
             }
         }
 
@@ -117,7 +128,7 @@
                 guard let data = try await item.loadTransferable(type: Data.self),
                     let content = await NativeAttachmentImage.photo(data)
                 else { throw NativeAttachmentFailure.unsupported }
-                _ = try await store.add(content, contentType: "image/jpeg", to: event, at: Date())
+                _ = try await store.add(content, contentType: NativeAttachmentContent.jpeg, to: event, at: Date())
             }
         }
 
@@ -133,10 +144,18 @@
         }
 
         private func run(_ store: any NativeAttachmentStore, _ work: @escaping () async throws -> Void) {
+            guard self.work == nil else { return }
             busy = true; failure = nil
-            Task {
-                defer { busy = false }
-                do { try await work() } catch { failure = error as? NativeAttachmentFailure ?? .unsupported }
+            self.work = Task {
+                defer { busy = false; self.work = nil }
+                do {
+                    try await work()
+                } catch is CancellationError {
+                    return
+                } catch {
+                    failure = error as? NativeAttachmentFailure ?? .unsupported
+                }
+                guard !Task.isCancelled else { return }
                 await reload(store)
             }
         }

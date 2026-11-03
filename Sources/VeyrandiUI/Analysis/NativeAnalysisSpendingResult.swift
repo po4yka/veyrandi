@@ -211,8 +211,11 @@
     struct NativeSpendingPeriodPicker: View {
         /// The start days that give a period of at most `NativeSpendingRequest.longestPeriod` days.
         static func range(_ cutoff: Date) -> ClosedRange<Date> {
-            let days = NativeSpendingRequest.longestPeriod - 1
-            return (Calendar.current.date(byAdding: .day, value: -days, to: cutoff) ?? cutoff)...cutoff
+            guard let day = NativeAnalysisConsent.day(cutoff),
+                let first = try? NativeSpendingRequest.earliestStart(cutoff: day),
+                let start = NativeFinancialDay.display(first), start <= cutoff
+            else { return cutoff...cutoff }
+            return start...cutoff
         }
 
         /// A start day inside the allowed range of the cutoff.
@@ -237,6 +240,20 @@
                     Text.shell("Start day")
                 }
                 .accessibilityIdentifier("native.analysis.spending.start")
+            }
+        }
+    }
+
+    /// What else the review uses, and on a cloud route the dated estimate of the request.
+    struct NativeAnalysisPreparedNotes: View {
+        let prepared: NativeAnalysisPrepared
+        let pricing: NativeAIPricing?
+
+        var body: some View {
+            if prepared.spending != nil { NativeAnalysisSpendingNote() }
+            if prepared.model.provider != nil {
+                // The prompt bytes bound the input; the estimate adds the instructions and the schema.
+                NativeAIEstimateText(pricing: pricing, inputBytes: (try? prepared.modelInput.prompt().count) ?? 0)
             }
         }
     }

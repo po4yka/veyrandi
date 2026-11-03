@@ -25,6 +25,7 @@ struct NativeAppView: View {
     @State private var capture = NativeCaptureComposition.services()
     @State private var aiSettings: NativeAISettingsSession?
     @State private var attachments: SwiftDataAttachmentStore?
+    @State private var attachmentsUnavailable = false
     @State private var notifications: NativeNotificationSession?
     @State private var notificationNamespace: UUID?
     @State private var exampleNotifications: [NativeNotificationSession] = []
@@ -105,7 +106,7 @@ struct NativeAppView: View {
         .nativeAnalysis(analysis)
         .nativeCapture(capture)
         .nativeAISettings(aiSettings)
-        .nativeAttachments(attachments)
+        .nativeAttachments(attachments, unavailable: attachmentsUnavailable)
         .nativeNotifications(notifications)
         .nativeLocalBooks(localBooks)
         .nativeDataExport(dataExport)
@@ -231,6 +232,7 @@ extension NativeAppView {
         try Task.checkCancellation()
         let assistant = try NativeAIComposition.stack(preferences: preferences.aiPreferences, ledger: repository)
         aiSettings = assistant.settings; attachments = repository.attachments
+        attachmentsUnavailable = repository.attachments == nil
         capture = assistant.capture; analysis = assistant.analysis
         await configureOverview(
             store: repository.overview, read: acceptedSpaceRead, namespace: selected.isolatedNamespace)
@@ -288,7 +290,7 @@ extension NativeAppView {
         guard !opening, !leavingExample else { return }
         opening = true
         defer { opening = false }
-        ledger = nil; analysis = nil; aiSettings = nil; attachments = nil
+        ledger = nil; analysis = nil; aiSettings = nil; attachments = nil; attachmentsUnavailable = false
         localBooks = nil; dataExport = nil; dataRestore = nil; overview = nil
         purchases = nil
         overviewSnapshots.publish(nil)
@@ -319,7 +321,7 @@ extension NativeAppView {
     }
 
     private func invalidateFinancialMount() {
-        ledger = nil; analysis = nil; aiSettings = nil; attachments = nil
+        ledger = nil; analysis = nil; aiSettings = nil; attachments = nil; attachmentsUnavailable = false
         localBooks = nil; dataExport = nil; dataRestore = nil; overview = nil
         purchases = nil
         overviewSnapshots.publish(nil)

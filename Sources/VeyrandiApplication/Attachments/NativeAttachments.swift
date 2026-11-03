@@ -21,7 +21,10 @@ public enum NativeAttachmentFailure: String, Error, Hashable, Sendable {
 /// The accepted files: photos and PDF documents up to 10 MB.
 public enum NativeAttachmentContent {
     public static let byteLimit = 10 * 1024 * 1024
-    public static let contentTypes: Set<String> = ["image/jpeg", "image/png", "image/heic", "application/pdf"]
+    /// Photos are stored as JPEG and documents as PDF; the app converts other images before it stores them.
+    public static let jpeg = "image/jpeg"
+    public static let pdf = "application/pdf"
+    public static let contentTypes: Set<String> = [jpeg, pdf]
 
     /// The descriptor of new content: an opaque reference, the type, the size, and its SHA-256 checksum.
     public static func descriptor(_ data: Data, contentType: String) throws -> AttachmentDescriptor {

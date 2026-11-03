@@ -95,11 +95,11 @@ public enum NativeAIPriceList {
                 let longCompletion = NativeAIPricing.decimal(tier.completion)
             else { return nil }
             long = .init(
-                threshold: tier.threshold, promptUSDPerToken: longPrompt / million,
-                completionUSDPerToken: longCompletion / million)
+                threshold: tier.threshold,
+                rates: .init(prompt: longPrompt / million, completion: longCompletion / million))
         }
         return .init(
-            prompt: prompt / million, completion: completion / million, longContext: long, listedAt: listedAt,
-            source: .priceTable)
+            standard: .init(prompt: prompt / million, completion: completion / million), longContext: long,
+            listedAt: listedAt, source: .priceTable)
     }
 }

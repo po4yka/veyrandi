@@ -4,9 +4,9 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiUI
 
-private enum EntryTestFailure: Error { case storage, acknowledgement, read }
+enum EntryTestFailure: Error { case storage, acknowledgement, read }
 
-private actor EntryTestRepository: LedgerRepository {
+actor EntryTestRepository: LedgerRepository {
     var book: LedgerBook
     private let owner: LocalIdentity
     private let storeID = UUID()
@@ -59,7 +59,7 @@ private actor EntryTestRepository: LedgerRepository {
     }
 }
 
-private actor EntryTestDraftStore: NativeEntryDraftStore {
+actor EntryTestDraftStore: NativeEntryDraftStore {
     var values: [UUID: NativeEntryDraft] = [:]
     var failing = false
     private var blockNext = false
@@ -181,7 +181,7 @@ extension NativeEntrySessionTests {
     }
 }
 
-private actor EntryTestDefaultsStore: NativeEntryDefaultsStore {
+actor EntryTestDefaultsStore: NativeEntryDefaultsStore {
     var value: NativeEntryDefaults
     var failing = false
     func failRead(_ value: Bool) { failing = value }
@@ -719,7 +719,7 @@ extension NativeEntrySessionTests {
 }
 
 /// Entry rules do not claim Planning durability; its real SwiftData boundary has separate tests.
-private actor EntryReadonlyPlanningStore: NativePlanningDraftStore {
+actor EntryReadonlyPlanningStore: NativePlanningDraftStore {
     func read(spaceID: SpaceID) async throws -> [NativePlanningDraft] { [] }
     func save(_ draft: NativePlanningDraft, expectedRevision: Revision) async throws -> NativePlanningDraft {
         throw DomainValidationError.invalidState("planning writes unavailable in this entry fixture")

@@ -1,6 +1,9 @@
 # Numerical contracts
 
-The Core calculation layer keeps accepted financial input exact. `ExactDecimal`
+The Core calculation layer keeps accepted financial input exact. AI provider
+prices and charges are billing facts of the person's provider account, not
+ledger amounts: they use Foundation `Decimal` read from exact decimal text, with
+one explicit rounding, and never `Double` (`NativeAIPricing`). `ExactDecimal`
 remains the finite decimal boundary for stored amounts, rates and entry values.
 Its arithmetic does not round a repeating quotient. `ExactRational` retains such
 quotients until a caller selects a result policy. These types are immutable,

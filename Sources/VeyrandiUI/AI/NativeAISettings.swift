@@ -304,17 +304,8 @@
 
         private var privacySection: some View {
             Section {
-                switch provider {
-                case .openAI:
-                    Text.shell("Veyrandi asks OpenAI not to store the response.")
-                    Text.shell("OpenAI keeps abuse-monitoring logs for up to 30 days.")
-                case .anthropic:
-                    Text.shell("Anthropic does not train on API data without permission.")
-                    Text.shell("Some models keep data for 30 days. The model list marks them.")
-                case .openRouter:
-                    Text.shell("OpenRouter forwards each request to the provider of the model.")
-                    Text.shell("Only endpoints that collect and keep no data are allowed, with no fallback.")
-                }
+                let lines = NativeAIRetention.lines(provider)
+                ForEach(lines.indices, id: \.self) { Text.shell(lines[$0]) }
             } header: {
                 Text.shell("What the provider keeps")
             }

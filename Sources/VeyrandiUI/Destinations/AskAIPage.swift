@@ -93,7 +93,7 @@
                                 ForEach(prepared.facts, id: \.id) { fact in
                                     NativeAnalysisFactRow(fact: fact)
                                 }
-                                if prepared.spending != nil { NativeAnalysisSpendingNote() }
+                                NativeAnalysisPreparedNotes(prepared: prepared, pricing: session.pricing)
                                 Button {
                                     invalidate()
                                 } label: {

@@ -86,7 +86,7 @@ public struct CloudAnalysisModel: Sendable {
         struct Block: Decodable { let section: String; let factIDs: [String] }
         struct Answer: Decodable { let blocks: [Block] }
         do {
-            let text = String(data: try JSONEncoder().encode(OnDeviceAnalysisPrompt(input)), encoding: .utf8) ?? ""
+            let text = String(data: try input.prompt(), encoding: .utf8) ?? ""
             let response = try await service.generate(
                 .init(
                     model: input.modelID, instructions: Self.instructions, input: text, schemaName: "fact_selection",
@@ -161,6 +161,11 @@ public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
             throw NativeAnalysisFailure.routeChanged
         }
         return try await CloudAnalysisModel(service: service).generate(input, provider: provider)
+    }
+
+    public func pricing(model: String, provider: NativeAIProvider) async -> NativeAIPricing? {
+        NativeAIPriceList.pricing(
+            provider: provider, model: model, catalog: try? await preferences.catalog(for: provider))
     }
 
     public func current() async -> NativeCaptureCloudRoute? {

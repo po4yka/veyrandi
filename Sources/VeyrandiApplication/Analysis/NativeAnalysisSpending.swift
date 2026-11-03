@@ -15,6 +15,11 @@ public struct NativeSpendingRequest: Hashable, Sendable {
     /// The longest period, in days. A longer period is refused before anything runs.
     public static let longestPeriod = 366
 
+    /// The first start day that gives a period of at most `longestPeriod` days through the cutoff.
+    public static func earliestStart(cutoff: FinancialDate) throws -> FinancialDate {
+        try cutoff.adding(days: 1 - longestPeriod)
+    }
+
     public let period: Period
     /// The reporting currency for accounts in several currencies; nil uses the one currency of the accounts.
     public let currency: Currency?
@@ -86,9 +91,9 @@ public struct NativeSpendingCategoryFact: Hashable, Sendable {
 
     public var change: Money { get throws { try current.subtracting(previous) } }
 
+    /// Both values share the currency of the facts, so the kind compares their amounts directly.
     public var kind: NativeAnalysisFactKind {
-        guard let change = try? change else { return .unchanged }
-        return change.isPositive ? .increase : (change.isNegative ? .decrease : .unchanged)
+        current.amount > previous.amount ? .increase : (current.amount < previous.amount ? .decrease : .unchanged)
     }
 
     /// The same values without the identity of the run.
@@ -192,9 +197,11 @@ enum NativeSpendingCalculation {
             }
             let name = key.flatMap { key in read.ledger.catalog.categories.first { $0.id == key.id }?.name } ?? ""
             return .init(category: key, name: name, current: currentValue, previous: previousValue, events: events)
-        }.sorted(by: precedes)
+        }
+        // Each change is calculated once, so a failed calculation stops the question instead of ranking as zero.
+        let ranked = try categories.map { (fact: $0, size: try magnitude($0)) }.sorted(by: precedes).map(\.fact)
         return .init(
-            window: window, currency: currency, categories: categories,
+            window: window, currency: currency, categories: ranked,
             complete: current.flowTotalsComplete && previous.flowTotalsComplete && !rounded)
     }
 
@@ -221,16 +228,18 @@ enum NativeSpendingCalculation {
     }
 
     /// The largest absolute change first; equal changes in category order, with no category first.
-    private static func precedes(_ first: NativeSpendingCategoryFact, _ second: NativeSpendingCategoryFact) -> Bool {
-        let left = magnitude(first), right = magnitude(second)
-        if left != right { return left > right }
-        guard let one = first.category?.id.rawValue.uuidString else { return second.category != nil }
-        guard let two = second.category?.id.rawValue.uuidString else { return false }
+    private static func precedes(
+        _ first: (fact: NativeSpendingCategoryFact, size: ExactDecimal),
+        _ second: (fact: NativeSpendingCategoryFact, size: ExactDecimal)
+    ) -> Bool {
+        if first.size != second.size { return first.size > second.size }
+        guard let one = first.fact.category?.id.rawValue.uuidString else { return second.fact.category != nil }
+        guard let two = second.fact.category?.id.rawValue.uuidString else { return false }
         return one < two
     }
 
-    private static func magnitude(_ fact: NativeSpendingCategoryFact) -> ExactDecimal {
-        guard let amount = try? fact.change.amount else { return .zero }
-        return amount.isNegative ? ((try? amount.negated()) ?? .zero) : amount
+    private static func magnitude(_ fact: NativeSpendingCategoryFact) throws -> ExactDecimal {
+        let amount = try fact.change.amount
+        return amount.isNegative ? try amount.negated() : amount
     }
 }

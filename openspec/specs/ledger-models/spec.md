@@ -874,7 +874,7 @@ Capture amounts and dates SHALL come from the exact parser, never from a model o
 
 ### Requirement: Draft review decisions and save
 
-A card with no amount, several amounts, another currency, no date, or an invoice SHALL start unchecked and say why. Save selected SHALL commit each checked ready card through the entry path and keep a failed card's draft.
+A card with no amount, several amounts, another currency, no date, or an invoice SHALL start unchecked and say why. Save selected SHALL commit the checked ready cards in order through the entry path. At the first card that fails, it SHALL stop, keep that card's draft and the cards after it in the review, and try them again on the next Save selected.
 
 #### Scenario: Another currency
 
@@ -885,6 +885,11 @@ A card with no amount, several amounts, another currency, no date, or an invoice
 
 - **WHEN** two cards are checked and the person taps Save selected
 - **THEN** two expenses are saved and the Saved state says "Saved 2 records"
+
+#### Scenario: Failed save
+
+- **WHEN** the first of two checked cards cannot be saved
+- **THEN** nothing is saved, both cards stay in the review, the first card keeps its draft, and the next Save selected saves both
 
 ### Requirement: Review summary sentence
 
@@ -972,7 +977,7 @@ The record page SHALL add, show, and remove photos and PDF documents of up to 10
 
 ### Requirement: AI cost and usage
 
-Before a cloud request, the review SHALL show a dated estimate when the model list or the price table has prices, labeled as an estimate. The data review SHALL count the input tokens with the provider only when the person asks, because the count sends the same data. After a request, the app SHALL show the usage and charge that the provider reported; without a reported charge, it SHALL show the charge of the reported tokens at the dated prices, labeled as calculated. Ask AI SHALL keep the usage with the result. The app SHALL add each answer to the total of its provider and month on this device.
+Before a cloud request, the review SHALL show a dated estimate when the model list or the price table has prices, labeled as an estimate. This applies to the data review of AI-assisted entry and to the Ask AI review. The data review SHALL count the input tokens with the provider only when the person asks, because the count sends the same data. After a request, the app SHALL show the usage and charge that the provider reported; without a reported charge, it SHALL show the charge of the reported tokens at the dated prices, labeled as calculated. Ask AI SHALL keep the usage with the result. The app SHALL add each completed answer to the total of its provider and month on this device.
 
 #### Scenario: Estimate from the price list
 
@@ -993,6 +998,11 @@ Before a cloud request, the review SHALL show a dated estimate when the model li
 
 - **WHEN** the data review opens for OpenAI
 - **THEN** nothing is sent until the person chooses Count the tokens or Send
+
+#### Scenario: Refused answer
+
+- **WHEN** the provider refuses or truncates an answer
+- **THEN** the answer is not added to the monthly total, because the provider reported no usage for it
 
 ### Requirement: Trip link of AI-assisted entry
 
@@ -1029,7 +1039,7 @@ Ask AI SHALL offer a spending question for selected accounts, for this month, th
 
 ### Requirement: Model boundary of the spending explanation
 
-The model SHALL receive only fact identifiers, change kinds, and change ranks, and SHALL only select drivers and offsets. The app SHALL validate the selection before it shows an explanation.
+The model SHALL receive only fact identifiers, change kinds, and change ranks, for at most the 20 largest changes, and SHALL only select drivers and offsets, at most five in each. The app SHALL validate the selection before it shows an explanation.
 
 #### Scenario: Wrong selection
 

@@ -119,6 +119,25 @@ public struct NativeAnalysisModelInput: Hashable, Sendable {
     }
 }
 
+/// One fact of the model prompt. The rank orders spending facts by the size of their change; balance facts have
+/// none.
+private struct NativeAnalysisPromptFact: Encodable { let id: String; let kind: String; let rank: Int? }
+
+extension NativeAnalysisModelInput {
+    private struct Prompt: Encodable {
+        let question: String
+        let facts: [NativeAnalysisPromptFact]
+    }
+
+    /// The JSON text that every model receives: the question and each fact's identifier, kind, and rank.
+    public func prompt() throws -> Data {
+        try JSONEncoder().encode(
+            Prompt(
+                question: question.rawValue,
+                facts: facts.map { .init(id: $0.id, kind: $0.kind.rawValue, rank: $0.rank) }))
+    }
+}
+
 public struct NativeAnalysisBlock: Hashable, Sendable {
     public let section: NativeAnalysisSection
     public let factIDs: [String]
@@ -137,6 +156,13 @@ public struct NativeAnalysisSelection: Hashable, Sendable {
 public protocol NativeAnalysisModel: Sendable {
     func readiness(language: NativeAnalysisLanguage) async -> NativeAnalysisReadiness
     func generate(_ input: NativeAnalysisModelInput) async throws -> NativeAnalysisSelection
+    /// The dated prices of a cloud model, for the estimate before a request; nil when none are known.
+    func pricing(model: String, provider: NativeAIProvider) async -> NativeAIPricing?
+}
+
+extension NativeAnalysisModel {
+    /// The on-device model has no price.
+    public func pricing(model: String, provider: NativeAIProvider) async -> NativeAIPricing? { nil }
 }
 
 public struct NativeAnalysisPrepared: Hashable, Sendable {

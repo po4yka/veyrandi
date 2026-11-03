@@ -12,6 +12,8 @@ public final class NativeAnalysisSession {
     public private(set) var readiness: NativeAnalysisReadiness?
     public private(set) var history: [NativeAnalysisRecord] = []
     public private(set) var prepared: NativeAnalysisPrepared?
+    /// The dated prices of the reviewed cloud model, for the estimate in the review.
+    public private(set) var pricing: NativeAIPricing?
     public private(set) var delivery: NativeAnalysisDelivery?
     public private(set) var failure: NativeAnalysisSessionFailure?
     public private(set) var isLoading = false
@@ -31,7 +33,7 @@ public final class NativeAnalysisSession {
         isLoading = true
         defer { isLoading = false }
         if scope != spaceID || self.language != language {
-            prepared = nil; delivery = nil; failure = nil
+            prepared = nil; pricing = nil; delivery = nil; failure = nil
             if scope != spaceID { history = [] }
             scope = spaceID; self.language = language
         }
@@ -51,13 +53,14 @@ public final class NativeAnalysisSession {
         else { return false }
         isLoading = true
         defer { isLoading = false }
-        prepared = nil; delivery = nil
+        prepared = nil; delivery = nil; pricing = nil
         do {
             let candidate = try await service.prepare(request)
             guard candidate.source == disclosure.basis else {
                 failure = .request(sourceFailure(expected: disclosure.basis, current: candidate.source))
                 return false
             }
+            pricing = await service.pricing(for: candidate.model)
             prepared = candidate; failure = nil; return true
         } catch {
             failure = .request(error as? NativeAnalysisFailure ?? .accessChanged); return false
@@ -78,7 +81,7 @@ public final class NativeAnalysisSession {
         active = task
         do {
             delivery = try await task.value
-            if case .withheld = delivery { self.prepared = nil; history = [] }
+            if case .withheld = delivery { self.prepared = nil; self.pricing = nil; history = [] }
             if case .saved = delivery {
                 await refreshHistory(spaceID: prepared.source.spaceID, runID: prepared.request.run.id)
             }
@@ -119,7 +122,7 @@ public final class NativeAnalysisSession {
 
     public func clearReview() {
         guard !isRunning, !isLoading else { return }
-        prepared = nil; delivery = nil; failure = nil
+        prepared = nil; pricing = nil; delivery = nil; failure = nil
     }
 
     @discardableResult
@@ -149,11 +152,11 @@ public final class NativeAnalysisSession {
             history = try await service.records(spaceID: spaceID)
             if case .saved = delivery {
                 delivery = try await service.openRecord(runID: runID, spaceID: spaceID)
-                if case .withheld = delivery { prepared = nil }
+                if case .withheld = delivery { prepared = nil; pricing = nil }
             }
         } catch {
             history = []
-            if case .saved = delivery { delivery = .withheld(runID, .accessChanged); prepared = nil }
+            if case .saved = delivery { delivery = .withheld(runID, .accessChanged); prepared = nil; pricing = nil }
         }
     }
 }

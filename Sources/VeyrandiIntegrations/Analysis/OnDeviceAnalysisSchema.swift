@@ -36,14 +36,3 @@ struct OnDeviceAnalysisResult {
         .count(0...3))
     var blocks: [OnDeviceAnalysisBlock]
 }
-
-struct OnDeviceAnalysisPrompt: Encodable {
-    /// The rank orders spending facts by the size of their change; balance facts have none.
-    struct Fact: Encodable { let id: String; let kind: String; let rank: Int? }
-    let question: String
-    let facts: [Fact]
-    init(_ input: NativeAnalysisModelInput) {
-        question = input.question.rawValue
-        facts = input.facts.map { .init(id: $0.id, kind: $0.kind.rawValue, rank: $0.rank) }
-    }
-}

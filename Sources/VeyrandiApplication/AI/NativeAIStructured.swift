@@ -91,7 +91,7 @@ public struct NativeAIUsage: Hashable, Sendable {
 
     /// This usage with its charge calculated at the prices, when the provider reported no charge.
     public func priced(_ pricing: NativeAIPricing?) -> Self {
-        guard reportedCostUSD == nil, let pricing, let charge = NativeAICostEstimate.charge(of: self, pricing: pricing)
+        guard reportedCostUSD == nil, let pricing, let charge = pricing.charge(of: self)
         else { return self }
         var value = self
         value.calculatedCostUSD = charge; value.calculatedFrom = pricing

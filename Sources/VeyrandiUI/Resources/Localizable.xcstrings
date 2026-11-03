@@ -2489,23 +2489,6 @@
         }
       }
     },
-    "OpenAI does not store the response. It keeps abuse-monitoring logs for up to 30 days." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "OpenAI does not store the response. It keeps abuse-monitoring logs for up to 30 days."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "OpenAI не сохраняет ответ. Журналы контроля злоупотреблений хранятся до 30 дней."
-          }
-        }
-      }
-    },
     "OpenAI keeps abuse-monitoring logs for up to 30 days." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2536,23 +2519,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OpenRouter передаёт каждый запрос провайдеру модели."
-          }
-        }
-      }
-    },
-    "OpenRouter receives the text and forwards it to an endpoint that keeps no data." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "OpenRouter receives the text and forwards it to an endpoint that keeps no data."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "OpenRouter получает текст и передаёт его точке доступа, которая не хранит данные."
           }
         }
       }
@@ -31741,6 +31707,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выберите счета в одной валюте или укажите валюту отчётов в настройках."
+          }
+        }
+      }
+    },
+    "Attachments could not be opened on this device. The record is not affected." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attachments could not be opened on this device. The record is not affected."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось открыть вложения на этом устройстве. Запись не изменилась."
           }
         }
       }
