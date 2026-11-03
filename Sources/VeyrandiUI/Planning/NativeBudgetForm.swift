@@ -41,7 +41,8 @@
             _limitText = State(initialValue: text(input.original?.schedule.limit))
             _capText = State(initialValue: text(input.original?.schedule.rollover.cap))
             let limits = Dictionary(
-                (input.original?.rules ?? []).map { ($0.id, text($0.limit)) }) { first, _ in first }
+                (input.original?.rules ?? []).map { ($0.id, text($0.limit)) }
+            ) { first, _ in first }
             _envelopeTexts = State(
                 initialValue: limits.filter { id, _ in input.envelopes.contains { $0.ruleID == id } })
             let cycle = BudgetCycleUnit.split(input.cycle)

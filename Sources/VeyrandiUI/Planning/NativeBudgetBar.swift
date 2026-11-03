@@ -70,7 +70,8 @@
             .frame(width: width, height: Self.height)
             .inkBleedOnFlip(
                 status: shares.status, size: CGSize(width: width, height: Self.height),
-                afterSave: ledger?.justSaved == true)
+                afterSave: ledger?.justSaved == true
+            )
             .frame(maxWidth: .infinity, alignment: .trailing)
         }
     }

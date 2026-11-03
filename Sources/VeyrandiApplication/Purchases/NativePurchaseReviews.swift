@@ -29,10 +29,11 @@ public enum NativePurchaseReviews {
 
     /// Every active expense record that a review can cover, newest first.
     public static func eligible(ledger: LedgerBook, book: NativePurchaseBook) throws -> [NativeReviewablePurchase] {
-        let linked = Set(book.waits.compactMap { wait -> EntityID<LedgerEvent>? in
-            if case .bought(let event) = wait.outcome { return event }
-            return nil
-        })
+        let linked = Set(
+            book.waits.compactMap { wait -> EntityID<LedgerEvent>? in
+                if case .bought(let event) = wait.outcome { return event }
+                return nil
+            })
         let payees = Dictionary(
             ledger.catalog.counterparties.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
         var result: [NativeReviewablePurchase] = []

@@ -88,12 +88,14 @@ public struct NativePurchaseWait: Hashable, Sendable, Identifiable {
     }
 
     public mutating func decide(_ outcome: NativeWaitOutcome, desire: Int?, at instant: Date) throws {
-        guard self.outcome == nil || {
-            // A skip can become a purchase, and a purchase without a record can get its record later.
-            if case .skipped = self.outcome, case .bought = outcome { return true }
-            if case .bought(nil) = self.outcome, case .bought(.some) = outcome { return true }
-            return false
-        }(), desire.map({ (1...5).contains($0) }) ?? true
+        guard
+            self.outcome == nil
+                || {
+                    // A skip can become a purchase, and a purchase without a record can get its record later.
+                    if case .skipped = self.outcome, case .bought = outcome { return true }
+                    if case .bought(nil) = self.outcome, case .bought(.some) = outcome { return true }
+                    return false
+                }(), desire.map({ (1...5).contains($0) }) ?? true
         else { throw DomainValidationError.invalidState("wait decision") }
         self.outcome = outcome
         desireAtDecision = desire ?? desireAtDecision

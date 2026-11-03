@@ -93,7 +93,8 @@
             }
             .sheet(
                 item: $reversalRoute, onDismiss: { focusedTrade = lastReversed },
-                content: { route in NativeInvestmentReversalForm(route: route, locale: locale) })
+                content: { route in NativeInvestmentReversalForm(route: route, locale: locale) }
+            )
             .onChange(of: reversalRoute?.trade) { _, trade in if let trade { lastReversed = trade } }
         }
         private func ownerSection(

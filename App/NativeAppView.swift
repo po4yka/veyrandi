@@ -214,10 +214,7 @@ extension NativeAppView {
         guard let book = value.books.first(where: { $0.spaceID == value.selectedSpaceID }) else {
             guard value.books.isEmpty, value.selectedSpaceID == nil else { throw DomainValidationError.conflict }
             emptyLocalRegistry = true
-            localBooks = NativeLocalBooksSession(registry: registry, ledger: nil) {
-                await select($0, registry: registry, configuration: configuration)
-            }
-            await localBooks?.load()
+            await loadLocalBooks(registry: registry, ledger: nil, configuration: configuration)
             return
         }
         var selected = configuration
@@ -252,6 +249,12 @@ extension NativeAppView {
         let hidden = shell.amountsHidden
         shell = ShellState(space: acceptedSpace); shell.setAmountsHidden(hidden)
         emptyLocalRegistry = false
+        await loadLocalBooks(registry: registry, ledger: ledger, configuration: configuration)
+    }
+
+    private func loadLocalBooks(
+        registry: SwiftDataLocalDataRegistry, ledger: NativeLedgerSession?, configuration: NativeStoreConfiguration
+    ) async {
         localBooks = NativeLocalBooksSession(registry: registry, ledger: ledger) {
             await select($0, registry: registry, configuration: configuration)
         }
@@ -398,15 +401,7 @@ private extension NativeAppView {
         let currencySettings = NativeCurrencySession(store: preferences.currency)
         await currencySettings.load()
         self.currencySettings = currencySettings
-        var notificationStore: any NativeNotificationStore = preferences.notifications
-        #if DEBUG
-            notificationStore = NativeNotificationTestComposition.store(notificationStore, namespace: namespace)
-        #endif
-        let notifications = NativeNotificationSession(
-            service: NativeNotificationService(
-                store: notificationStore,
-                center: UserNotificationsDailyLoggingCenter(isolatedTestNamespace: namespace))
-        )
+        let notifications = NativeNotificationComposition.session(preferences.notifications, namespace: namespace)
         self.notifications = notifications
         notificationNamespace = namespace
         // Every mount shares one store and center, so the newest session retires them; a busy one keeps its work.

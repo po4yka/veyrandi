@@ -34,9 +34,10 @@ struct NativeSubscriptionTrackingTests {
         #expect(first.schedule == .monthly(every: 1, day: 10))
         let plan = try NativeSubscriptionDiscoveryReview.plan(
             first, spaceID: fixture.space, today: fixture.today, at: fixture.metadata.createdAt)
-        #expect(try plan.chargeDates(in: .init(start: fixture.today, end: fixture.day(2026, 10, 31))) == [
-            try fixture.day(2026, 10, 10)
-        ])
+        #expect(
+            try plan.chargeDates(in: .init(start: fixture.today, end: fixture.day(2026, 10, 31))) == [
+                try fixture.day(2026, 10, 10)
+            ])
         #expect(plan.subscription.counterparty?.id == first.candidate.pattern.merchant.id)
     }
 

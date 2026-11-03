@@ -32,12 +32,12 @@ struct NativeLifeBookTests {
                 .init(
                     name: "Weekly shop", currency: .eur,
                     items: [try Self.item(discount: "2.00", tax: "10"), try Self.item(price: nil)],
-                    checkouts: [try Self.checkout()], createdAt: Self.instant),
+                    checkouts: [try Self.checkout()], createdAt: Self.instant)
             ],
             weekendWindows: [
                 .init(
                     name: "First weekend", dates: try .init(start: saturday, end: saturday.adding(days: 1)),
-                    budget: try Money("50.00", currency: .eur)),
+                    budget: try Money("50.00", currency: .eur))
             ],
             businesses: [
                 .init(
@@ -45,14 +45,15 @@ struct NativeLifeBookTests {
                     allocations: [
                         .init(
                             event: .init(), client: client.id, purpose: .income,
-                            amount: try Money("120.00", currency: .eur), classification: .taxable, label: "=SUM(A1)"),
-                    ]),
+                            amount: try Money("120.00", currency: .eur), classification: .taxable, label: "=SUM(A1)")
+                    ])
             ],
             plans: [
                 .init(
                     name: "New bike", kind: .purchase, wishlist: .wanted, createdAt: Self.instant,
                     updatedAt: Self.instant),
-                .init(name: "Move flat", kind: .relocation, status: .onHold, createdAt: Self.instant,
+                .init(
+                    name: "Move flat", kind: .relocation, status: .onHold, createdAt: Self.instant,
                     updatedAt: Self.instant),
             ])
         try book.validate()
@@ -86,8 +87,12 @@ struct NativeLifeBookTests {
         try rejects {
             $0.shoppingLists[0].checkouts = [try Self.checkout(state: .reversed(reason: " ", at: Self.instant))]
         }
-        try rejects { $0.plans.append(.init(name: "Trip", kind: .event, wishlist: .postponed, createdAt: Self.instant,
-            updatedAt: Self.instant)) }
+        try rejects {
+            $0.plans.append(
+                .init(
+                    name: "Trip", kind: .event, wishlist: .postponed, createdAt: Self.instant,
+                    updatedAt: Self.instant))
+        }
         try rejects { $0.plans[0].estimate = try Money("-1", currency: .eur) }
         try rejects { $0.plans[0].updatedAt = Self.instant.addingTimeInterval(-1) }
         try rejects {
@@ -113,7 +118,7 @@ struct NativeLifeBookTests {
             .init(
                 name: "List", currency: .eur,
                 items: [try Self.item(price: "0"), try Self.item(price: nil, discount: "5")],
-                createdAt: Self.instant),
+                createdAt: Self.instant)
         ]
         try book.validate()
         #expect(book.shoppingLists[0].items[0].unitPrice?.isZero == true)
@@ -144,7 +149,7 @@ struct NativeLifeBookTests {
             shoppingLists: [
                 .init(
                     name: "List", currency: .eur, items: [item], pendingCheckout: nil, checkouts: [kept, lost],
-                    createdAt: fixture.instant),
+                    createdAt: fixture.instant)
             ],
             weekendWindows: [
                 .init(name: "Weekend", dates: try .init(start: fixture.day, end: fixture.day), category: .init())
@@ -157,7 +162,7 @@ struct NativeLifeBookTests {
                             event: event.id, component: component.id, purpose: .income,
                             amount: try Money("10", currency: .eur)),
                         .init(event: .init(), purpose: .income, amount: try Money("10", currency: .eur)),
-                    ]),
+                    ])
             ],
             plans: [
                 .init(

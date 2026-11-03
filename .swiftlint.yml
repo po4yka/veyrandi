@@ -15,6 +15,9 @@ excluded:
   - .claude
 allow_zero_lintable_files: false
 check_for_updates: false
+# swift-format owns trailing commas (multiElementCollectionTrailingCommas); SwiftLint's rule conflicts with it.
+disabled_rules:
+  - trailing_comma
 opt_in_rules:
   - array_init
   - closure_body_length
@@ -67,8 +70,6 @@ nesting:
 large_tuple:
   warning: 3
   error: 4
-trailing_comma:
-  mandatory_comma: true
 line_length:
   warning: 120
   error: 160
@@ -80,3 +81,52 @@ force_try: error
 force_unwrapping: error
 unused_import:
   severity: error
+# Native design gate (docs/code-quality.md, Native design rules). The rules skip comments and strings.
+custom_rules:
+  # shortcut: a gradient later on the same line as .mask also passes; match the call arguments if that occurs.
+  native_gradient:
+    name: Native gradient
+    regex: '(?<!\.mask\b[^\n]{0,40}\s{0,60})(?:\b(?:Linear|Radial|Angular|Elliptical|Mesh|Any)Gradient\b|\.(?:linear|radial|angular|elliptical|conic)Gradient\(|\bGradient\(|\.gradient\b)'
+    included: '/(App|Sources/VeyrandiUI|Widgets)/'
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    message: 'DESIGN.md section 9, Palette and appearance: no gradients. Use a palette color; an alpha mask goes directly in .mask.'
+  native_color_literal:
+    name: Native color literal
+    regex: '\bColor\((?:\.sRGB|\.displayP3|red:|hue:|white:|hex:)|\bUIColor\((?:red:|hue:|white:|displayP3Red:)|#colorLiteral'
+    included: '/(App|Sources/VeyrandiUI|Widgets)/'
+    excluded: '\+Previews\.swift$'
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    message: 'DESIGN.md section 9, Palette and appearance: read a color from Colors.xcassets (tools/color_tokens.py) or a system color.'
+  native_shadow:
+    name: Native shadow
+    regex: '\.shadow\('
+    included: '/(App|Sources/VeyrandiUI|Widgets)/'
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    message: 'DESIGN.md section 9, Hierarchy, shape, and artwork: only the sticker tile has a shadow.'
+  native_bare_scale_transition:
+    name: Native bare scale transition
+    regex: '(?:\.transition\((?:(?:[^()\n]|\([^()\n]*\))*[?:])?\s*|combined\(with:\s*|(?:insertion|removal):\s*|\bAnyTransition(?:\s*=\s*)?)\.scale\b(?!\s*\(\s*(?:scale:\s*)?Motion\.)|\bScaleTransition\((?!\s*(?:scale:\s*)?Motion\.)'
+    included: '/(App|Sources/VeyrandiUI|Widgets)/'
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    message: 'DESIGN.md section 10, Motion tokens: start from .scale(Motion.menuFrom) combined with .opacity.'
+  native_ease_in:
+    name: Native ease-in curve
+    regex: '\.(?:easeIn|curveEaseIn)\b'
+    included: '/(App|Sources/VeyrandiUI|Widgets)/'
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    message: 'DESIGN.md section 10, Motion tokens: use Motion.settle or Motion.fade.'
+  # Modifier position only: .animation( after ), }, ] or at the start of a modifier line. Transition,
+  # Binding and TimelineView forms are not modifiers. shortcut: a transition chain broken before .animation( still matches.
+  native_animation_without_value:
+    name: Native animation without value
+    regex: '(?:(?<=[)}\]])|^[ \t]*)(?<![(,:=?{]\s{0,40}(?:AnyTransition)?\.\w{1,30}(?:\((?:[^()\n]|\([^()\n]{0,40}\)){0,100}\))?)(?<!\.(?:combined|asymmetric)\((?:[^()\n]|\([^()\n]{0,40}\)){0,100}\))\.animation\((?!(?:[^()]|\((?:[^()]|\([^()]*\))*\))*(?:\b(?:value|body):|\)\s*\{))'
+    included: '/(App|Sources/VeyrandiUI|Widgets)/'
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    message: 'DESIGN.md section 10: tie .animation to the state it animates with value:.'
+  native_motion_literal:
+    name: Native motion literal
+    regex: '(?<!(?:interpolationMethod\(|progressViewStyle\(|\btype:)[^\n()]{0,60})(?<!ScaleType)(?<!ScaleType\s{0,2}=\s{0,2})\.(?:easeOut|easeInOut|linear|curveEaseOut|curveEaseInOut|curveLinear|spring|interactiveSpring|interpolatingSpring|snappy|bouncy|smooth|timingCurve)\b|\bSpring\(|\b(?:withAnimation|animation)\((?:[^()\n]|\([^()\n]*\))*?(?<![\w)\]])\.default\b|\bAnimation\.default\b|\bwithAnimation\s*\{|\b(?:duration|withDuration|springDuration|delay|response|dampingFraction|bounce|blendDuration|extraBounce):\s*[0-9.]|\.(?:delay|speed)\(\s*[0-9.]'
+    included: '/(App|Sources/VeyrandiUI|Widgets)/'
+    excluded: '/Sources/VeyrandiUI/Motion/Motion\.swift$'
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    message: 'DESIGN.md section 10, Motion tokens: read the duration and curve from Motion.'

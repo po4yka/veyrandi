@@ -57,12 +57,18 @@ struct NativeBudgetEnvelopeStringsTests {
     @Test(
         "The categories without an envelope take a plural count",
         arguments: [
-            (1, "Without an envelope: 1 category, •••• spent this month.",
-             "Без конверта: 1 категория, потрачено за месяц ••••."),
-            (3, "Without an envelope: 3 categories, •••• spent this month.",
-             "Без конверта: 3 категории, потрачено за месяц ••••."),
-            (5, "Without an envelope: 5 categories, •••• spent this month.",
-             "Без конверта: 5 категорий, потрачено за месяц ••••."),
+            (
+                1, "Without an envelope: 1 category, •••• spent this month.",
+                "Без конверта: 1 категория, потрачено за месяц ••••."
+            ),
+            (
+                3, "Without an envelope: 3 categories, •••• spent this month.",
+                "Без конверта: 3 категории, потрачено за месяц ••••."
+            ),
+            (
+                5, "Without an envelope: 5 categories, •••• spent this month.",
+                "Без конверта: 5 категорий, потрачено за месяц ••••."
+            ),
         ]
     )
     func unbudgetedPlural(count: Int, englishText: String, russianText: String) throws {

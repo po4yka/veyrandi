@@ -31,12 +31,12 @@ struct SwiftDataLifeBookStoreTests {
                         .init(name: "Bread", quantity: .one, unit: "pieces", unitPrice: nil, removed: true),
                         .init(name: "Water", quantity: .one, unit: "pieces", unitPrice: try Money("0", currency: .eur)),
                     ],
-                    pendingCheckout: pending, checkouts: [reversed], archived: true, createdAt: instant),
+                    pendingCheckout: pending, checkouts: [reversed], archived: true, createdAt: instant)
             ],
             weekendWindows: [
                 .init(
                     name: "First weekend", dates: try .init(start: day, end: day.adding(days: 1)),
-                    budget: try Money("50.00", currency: .eur), category: .init(), archived: false),
+                    budget: try Money("50.00", currency: .eur), category: .init(), archived: false)
             ],
             businesses: [
                 .init(
@@ -46,7 +46,7 @@ struct SwiftDataLifeBookStoreTests {
                             event: event, component: .init(), client: client.id, purpose: .assetPurchase,
                             amount: try Money("120.00", currency: .eur), classification: .excluded, label: "=SUM(A1)"),
                         .init(event: .init(), purpose: .reimbursement, amount: try Money("1.5", currency: .eur)),
-                    ], archived: true),
+                    ], archived: true)
             ],
             plans: [
                 .init(
@@ -146,8 +146,10 @@ struct SwiftDataLifeBookStoreTests {
         #expect(restored.revision == 0)
         #expect(restored.shoppingLists.first?.checkouts.first?.eventID == restoredEvent)
         #expect(restored.shoppingLists.first?.checkouts.first?.unit == restoredUnit)
-        #expect(restored.shoppingLists.first?.checkouts.first?.state == .reversed(
-            reason: "Duplicate entry", at: Self.instant))
+        #expect(
+            restored.shoppingLists.first?.checkouts.first?.state
+                == .reversed(
+                    reason: "Duplicate entry", at: Self.instant))
         // The pending checkout names an event that was never recorded, so it is dropped.
         #expect(restored.shoppingLists.first?.pendingCheckout == nil)
         #expect(restored.shoppingLists.first?.items.map(\.category) == [nil, nil, nil])

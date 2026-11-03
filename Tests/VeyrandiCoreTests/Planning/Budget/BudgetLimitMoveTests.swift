@@ -94,7 +94,7 @@ struct BudgetLimitMoveTests {
                 [
                     try BudgetLimitMove(
                         metadata: fixture.metadata, budget: fixture.reference, period: base.periods[0].id,
-                        source: rules[0].id, destination: rules[1].id, money: fixture.money("5", .usd)),
+                        source: rules[0].id, destination: rules[1].id, money: fixture.money("5", .usd))
                 ]
             }
         }
@@ -104,7 +104,7 @@ struct BudgetLimitMoveTests {
                     try BudgetLimitMove(
                         metadata: fixture.metadata, budget: .init(spaceID: fixture.space, id: .init()),
                         period: base.periods[0].id, source: rules[0].id, destination: rules[1].id,
-                        money: fixture.money("5")),
+                        money: fixture.money("5"))
                 ]
             }
         }

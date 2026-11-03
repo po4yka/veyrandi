@@ -32,7 +32,8 @@ public enum SubscriptionPortfolio {
 
     public static func lines(_ plans: [SubscriptionPlan], today: FinancialDate) throws -> [SubscriptionCostLine] {
         try plans.filter { $0.isLive(on: today) }.sorted { $0.subscription.name < $1.subscription.name }.map { plan in
-            let day = plan.terms.first { $0.metadata.state.hasFinancialEffect && $0.effective.end >= today }
+            let day =
+                plan.terms.first { $0.metadata.state.hasFinancialEffect && $0.effective.end >= today }
                 .map { max($0.effective.start, today) } ?? today
             let charge = plan.terms(on: day)?.charge.target
             let schedule = plan.recurrence(on: day)?.terms.settings.schedule

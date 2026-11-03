@@ -13,6 +13,7 @@ These commands do not record images or execute UI tests.
   Its version remains pinned in `.mise.toml`. Install with `mise install`.
 - **swift-format:** the formatter bundled with the selected Xcode 27 toolchain.
   `.swift-format` owns formatting. Do not add another formatter with a second style.
+  It also owns trailing commas, so SwiftLint disables `trailing_comma`.
 - **Swift compiler:** Swift tools 6.4, Swift 6 language mode, strict concurrency,
   warnings as errors for Xcode first-party targets, and
   `swift test -Xswiftc -warnings-as-errors` for SwiftPM. `Package.swift` and
@@ -38,6 +39,37 @@ source. Format selected owned files explicitly with `xcrun swift-format format
 The Xcode bundle pins the formatter; its `--version` can print `main` and does
 not identify a standalone release. CI verifies the exact Xcode build before use.
 A toolchain upgrade requires rerunning formatting and semantic regression checks.
+
+## Native design rules
+
+The `custom_rules` of `.swiftlint.yml` keep view code on the DESIGN.md decisions
+when no mockup covers a screen. They check `App`, `Sources/VeyrandiUI` and
+`Widgets`, and they skip comments and strings. Each message names the DESIGN.md
+section and the token to use.
+
+| Rule | Finds | Exemption |
+| --- | --- | --- |
+| `native_gradient` | A SwiftUI gradient type, `Gradient(`, `.conicGradient(` or `.gradient` | A gradient directly in `.mask`: the alpha masks of the 2026-10-12 and 2026-10-17 owner decisions |
+| `native_color_literal` | `Color(red:`, `Color(.sRGB`, `Color(hex:`, `UIColor(red:`, `#colorLiteral` | `*+Previews.swift` sample data |
+| `native_shadow` | `.shadow(` | None; the sticker modifier gets an exemption when it exists |
+| `native_bare_scale_transition` | A scale transition that does not start from a `Motion` value, also in a ternary, an `AnyTransition` value or `ScaleTransition(` | None |
+| `native_ease_in` | `.easeIn` or `.curveEaseIn` as a whole token | None |
+| `native_animation_without_value` | A modifier `.animation(` with no `value:` and no `body` closure | `TimelineView(.animation(...))`; a binding (`$flag.animation(`) and a transition (`.opacity.animation(`), which take no `value:` |
+| `native_motion_literal` | A curve name, `.default` in an animation, a bare `withAnimation {`, `Spring(`, or a number after `duration:`, `withDuration:`, `delay:`, `bounce:` and similar labels | `Motion.swift`; `.interpolationMethod(.linear)`; `.progressViewStyle(.linear)`; a chart scale `type: .linear` |
+
+Asset catalogs hold the generated colors, so no Swift file needs a color
+exemption. `SwiftUI.AnyTransition.scale` starts at a scale of 1e-5 in the iOS 27
+SDK interface, so `.scale(Motion.menuFrom)` is the start that DESIGN.md section
+10 allows. For a value that has no token yet, use one named
+`swiftlint:disable:next` with the reason in an adjacent comment.
+`tools/tests/test_code_quality.py` runs each rule on hits, clean code and the
+exempt paths. The rule ideas are adapted, with new patterns and text, from
+[expo/skills](https://github.com/expo/skills/blob/a9e5bd3fa00b4e61f632e43f85da73aee1942582/plugins/expo/skills/expo-design-system/references/native-slop.md)
+`plugins/expo/skills/expo-design-system/references/native-slop.md` (MIT, 650
+Industries) and
+[emilkowalski/skills](https://github.com/emilkowalski/skills/tree/f1090bec277140d02ed202440185ad9d02ac1490/skills)
+`skills/animate/SKILL.md` and `skills/remove-animations/SKILL.md` (MIT, Emil
+Kowalski).
 
 ## Size and complexity budgets
 

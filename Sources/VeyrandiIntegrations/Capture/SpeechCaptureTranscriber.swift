@@ -178,7 +178,8 @@
         }
 
         private static func module(for language: Locale) async -> Module? {
-            let general = SpeechTranscriber.isAvailable
+            let general =
+                SpeechTranscriber.isAvailable
                 ? await SpeechTranscriber.supportedLocale(equivalentTo: language) : nil
             if let locale = general {
                 return .transcriber(SpeechTranscriber(locale: locale, preset: .progressiveTranscription))

@@ -43,7 +43,8 @@ extension LedgerCommandWorkingRead {
             guard old.records == value.records, old.position.asset == value.position.asset else {
                 throw DomainValidationError.invalidState("investment history requires reviewed command")
             }
-            let effective = old.records.movements.contains { $0.metadata.state.hasFinancialEffect }
+            let effective =
+                old.records.movements.contains { $0.metadata.state.hasFinancialEffect }
                 || old.records.trades.contains { $0.metadata.state.hasFinancialEffect }
             if effective {
                 guard old.position.basis == value.position.basis, old.costCurrency == value.costCurrency,

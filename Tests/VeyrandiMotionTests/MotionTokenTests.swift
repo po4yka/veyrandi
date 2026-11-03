@@ -11,6 +11,7 @@ struct MotionTokenTests {
         #expect(Motion.long == .milliseconds(450))
         #expect(Motion.reduced == .milliseconds(100))
         #expect(Motion.stagger == .milliseconds(18))
+        #expect(Motion.menuFrom == 0.92)
     }
 
     @Test("The settle curve has no overshoot and the select spring has the small bounce")

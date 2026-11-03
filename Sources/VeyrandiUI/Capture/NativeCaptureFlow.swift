@@ -323,7 +323,8 @@
                 ThinkingOrbStatusRow(
                     state: session.phase == .reading ? .searching : .weaving,
                     label: session.phase == .reading
-                        ? LocalizedStringResource("Reading", bundle: bundle) : LocalizedStringResource(
+                        ? LocalizedStringResource("Reading", bundle: bundle)
+                        : LocalizedStringResource(
                             "Analyzing", bundle: bundle)
                 ) {
                     session.cancel()

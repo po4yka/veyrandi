@@ -174,9 +174,13 @@ struct AIWirePreferences: Codable {
         }
         let credentials = Dictionary(
             credentials.map {
-                ($0.provider, NativeAICredentialStatus(
-                    handle: $0.handle, suffix: $0.suffix, origin: $0.origin, validatedAt: $0.validatedAt))
-            }) { first, _ in first }
+                (
+                    $0.provider,
+                    NativeAICredentialStatus(
+                        handle: $0.handle, suffix: $0.suffix, origin: $0.origin, validatedAt: $0.validatedAt)
+                )
+            }
+        ) { first, _ in first }
         return .init(
             route: route, models: models, reviewsBeforeSending: reviewsBeforeSending, credentials: credentials,
             revision: .init(revision))

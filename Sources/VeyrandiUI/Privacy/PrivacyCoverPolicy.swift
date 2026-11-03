@@ -11,6 +11,6 @@ public enum PrivacyCoverPolicy {
 
     /// The seconds that the cover takes to fade out. Reduce Motion removes it at once.
     public nonisolated static func removalDuration(reduceMotion: Bool) -> Double {
-        reduceMotion ? 0 : 0.2
+        reduceMotion ? 0 : Motion.seconds(Motion.short)
     }
 }

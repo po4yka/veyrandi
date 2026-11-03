@@ -61,81 +61,81 @@
         }
 
         private var header: some View {
-                Section {
-                    Text(summary)
-                        .font(.title3)
-                        .accessibilityIdentifier("native.capture.summary")
-                    Text.shell("Checked items are saved. An item that needs a decision starts unchecked.")
-                        .font(.footnote).foregroundStyle(.secondary)
-                    Text.shell("Selected \(session.selected.count) of \(session.cards.count)")
-                        .font(.footnote).monospacedDigit().foregroundStyle(.secondary)
-                        .accessibilityIdentifier("native.capture.selected")
-                    if session.savedCount > 0 {
-                        Text.shell("Saved \(session.savedCount) records. The rest need a decision.")
-                            .font(.footnote).monospacedDigit()
-                            .accessibilityIdentifier("native.capture.saved.partial")
-                    }
-                    NativeCaptureSaveNotes(session: session)
-                    if let usage = session.usage { NativeAIUsageText(usage: usage) }
+            Section {
+                Text(summary)
+                    .font(.title3)
+                    .accessibilityIdentifier("native.capture.summary")
+                Text.shell("Checked items are saved. An item that needs a decision starts unchecked.")
+                    .font(.footnote).foregroundStyle(.secondary)
+                Text.shell("Selected \(session.selected.count) of \(session.cards.count)")
+                    .font(.footnote).monospacedDigit().foregroundStyle(.secondary)
+                    .accessibilityIdentifier("native.capture.selected")
+                if session.savedCount > 0 {
+                    Text.shell("Saved \(session.savedCount) records. The rest need a decision.")
+                        .font(.footnote).monospacedDigit()
+                        .accessibilityIdentifier("native.capture.saved.partial")
                 }
+                NativeCaptureSaveNotes(session: session)
+                if let usage = session.usage { NativeAIUsageText(usage: usage) }
+            }
         }
 
         private var account: some View {
-                Section {
-                    Picker(selection: Binding(get: { session.unitID }, set: { session.selectUnit($0) })) {
-                        ForEach(session.units, id: \.id) { unit in
-                            Text(verbatim: accountName(unit)).tag(Optional(unit.id))
-                        }
-                    } label: {
-                        Text.shell("Saves to")
+            Section {
+                Picker(selection: Binding(get: { session.unitID }, set: { session.selectUnit($0) })) {
+                    ForEach(session.units, id: \.id) { unit in
+                        Text(verbatim: accountName(unit)).tag(Optional(unit.id))
                     }
-                    .disabled(!session.reviewed.isEmpty)
-                    .accessibilityIdentifier("native.capture.account")
-                    if session.canKeepImage {
-                        Toggle(isOn: $session.keepsImage) {
-                            Text.shell("Keep the image with the record")
-                        }
-                        .disabled(session.busy)
-                        .accessibilityIdentifier("native.capture.keepImage")
-                    }
-                } footer: {
-                    if session.canKeepImage {
-                        Text.shell("The image stays on this device as an attachment of the saved record.")
-                    }
+                } label: {
+                    Text.shell("Saves to")
                 }
+                .disabled(!session.reviewed.isEmpty)
+                .accessibilityIdentifier("native.capture.account")
+                if session.canKeepImage {
+                    Toggle(isOn: $session.keepsImage) {
+                        Text.shell("Keep the image with the record")
+                    }
+                    .disabled(session.busy)
+                    .accessibilityIdentifier("native.capture.keepImage")
+                }
+            } footer: {
+                if session.canKeepImage {
+                    Text.shell("The image stays on this device as an attachment of the saved record.")
+                }
+            }
         }
 
         private var notUnderstood: some View {
-                    Section {
-                        ForEach(session.notUnderstood, id: \.self) { passage in
-                            VStack(alignment: .leading, spacing: 8) {
-                                Text(verbatim: hidden ? NativeCaptureVoiceInput.masked(passage) : passage)
-                                HStack {
-                                    Button {
-                                        var draft = NativeEntryDraft(
-                                            spaceID: session.ledger.spaceID, date: today,
-                                            inputLocaleIdentifier: locale.identifier)
-                                        draft.source = session.unit.map {
-                                            .init(spaceID: session.ledger.spaceID, id: $0.id)
-                                        }
-                                        draft.note = passage
-                                        openForm(draft) { session.ignore(passage) }
-                                    } label: {
-                                        Text.shell("Add manually")
-                                    }
-                                    .buttonStyle(.actionCapsule)
-                                    Button {
-                                        session.ignore(passage)
-                                    } label: {
-                                        Text.shell("Ignore")
-                                    }
-                                    .buttonStyle(.actionCapsule)
+            Section {
+                ForEach(session.notUnderstood, id: \.self) { passage in
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(verbatim: hidden ? NativeCaptureVoiceInput.masked(passage) : passage)
+                        HStack {
+                            Button {
+                                var draft = NativeEntryDraft(
+                                    spaceID: session.ledger.spaceID, date: today,
+                                    inputLocaleIdentifier: locale.identifier)
+                                draft.source = session.unit.map {
+                                    .init(spaceID: session.ledger.spaceID, id: $0.id)
                                 }
+                                draft.note = passage
+                                openForm(draft) { session.ignore(passage) }
+                            } label: {
+                                Text.shell("Add manually")
                             }
+                            .buttonStyle(.actionCapsule)
+                            Button {
+                                session.ignore(passage)
+                            } label: {
+                                Text.shell("Ignore")
+                            }
+                            .buttonStyle(.actionCapsule)
                         }
-                    } header: {
-                        Text.shell("Not understood")
                     }
+                }
+            } header: {
+                Text.shell("Not understood")
+            }
         }
 
         private var summary: AttributedString {
@@ -191,45 +191,45 @@
         }
 
         private var toggle: some View {
-                Toggle(isOn: checked) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        if card.item.name.isEmpty {
-                            Text.shell("No description").foregroundStyle(.secondary)
-                        } else {
-                            Text(verbatim: hidden ? NativeCaptureVoiceInput.masked(card.item.name) : card.item.name)
-                        }
-                        HStack(spacing: 6) {
-                            amount
-                            Text(verbatim: "·").foregroundStyle(.secondary).accessibilityHidden(true)
-                            Text(verbatim: day).foregroundStyle(.secondary)
-                            if card.item.kind == .income {
-                                Text.shell("Income").foregroundStyle(.secondary)
-                            }
-                        }
-                        .font(.subheadline)
+            Toggle(isOn: checked) {
+                VStack(alignment: .leading, spacing: 2) {
+                    if card.item.name.isEmpty {
+                        Text.shell("No description").foregroundStyle(.secondary)
+                    } else {
+                        Text(verbatim: hidden ? NativeCaptureVoiceInput.masked(card.item.name) : card.item.name)
                     }
+                    HStack(spacing: 6) {
+                        amount
+                        Text(verbatim: "·").foregroundStyle(.secondary).accessibilityHidden(true)
+                        Text(verbatim: day).foregroundStyle(.secondary)
+                        if card.item.kind == .income {
+                            Text.shell("Income").foregroundStyle(.secondary)
+                        }
+                    }
+                    .font(.subheadline)
                 }
-                .disabled(money == nil || session.busy)
-                .accessibilityIdentifier("native.capture.card.\(card.id.uuidString)")
+            }
+            .disabled(money == nil || session.busy)
+            .accessibilityIdentifier("native.capture.card.\(card.id.uuidString)")
         }
 
         private var actions: some View {
-                HStack {
-                    Button {
-                        let draft = session.formDraft(for: card, today: today, locale: locale)
-                        openForm(draft) { session.remove(card) }
-                    } label: {
-                        Text.shell("Edit in form")
-                    }
-                    .buttonStyle(.actionCapsule)
-                    Button(role: .destructive) {
-                        session.remove(card)
-                    } label: {
-                        Text.shell("Remove")
-                    }
-                    .buttonStyle(.actionCapsule)
+            HStack {
+                Button {
+                    let draft = session.formDraft(for: card, today: today, locale: locale)
+                    openForm(draft) { session.remove(card) }
+                } label: {
+                    Text.shell("Edit in form")
                 }
-                .disabled(session.busy || session.reviewed[card.id] != nil)
+                .buttonStyle(.actionCapsule)
+                Button(role: .destructive) {
+                    session.remove(card)
+                } label: {
+                    Text.shell("Remove")
+                }
+                .buttonStyle(.actionCapsule)
+            }
+            .disabled(session.busy || session.reviewed[card.id] != nil)
         }
 
         private var money: Money? { NativeCaptureReview.money(card, unit: session.unit) }

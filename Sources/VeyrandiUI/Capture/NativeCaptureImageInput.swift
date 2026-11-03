@@ -32,73 +32,74 @@
         }
 
         private func cropSection(_ image: UIImage) -> some View {
-                    Section {
-                        NativeCaptureCropView(image: image, crop: $crop)
-                            .disabled(session.busy)
-                            .scanSweep(active: session.phase == .reading || session.phase == .analyzing)
-                        Button {
-                            crop = CGRect(x: 0, y: 0, width: 1, height: 1)
-                        } label: {
-                            Text.shell("Use the whole image")
-                        }
-                        .disabled(session.busy)
-                        Button {
-                            self.imageData = nil; item = nil
-                        } label: {
-                            Text.shell("Choose another image")
-                        }
-                        .disabled(session.busy)
-                        .accessibilityIdentifier("native.capture.image.retake")
-                    } header: {
-                        Text.shell("Move the corners to the receipt")
-                    } footer: {
-                        footer
-                    }
+            Section {
+                NativeCaptureCropView(image: image, crop: $crop)
+                    .disabled(session.busy)
+                    .scanSweep(active: session.phase == .reading || session.phase == .analyzing)
+                Button {
+                    crop = CGRect(x: 0, y: 0, width: 1, height: 1)
+                } label: {
+                    Text.shell("Use the whole image")
+                }
+                .disabled(session.busy)
+                Button {
+                    self.imageData = nil; item = nil
+                } label: {
+                    Text.shell("Choose another image")
+                }
+                .disabled(session.busy)
+                .accessibilityIdentifier("native.capture.image.retake")
+            } header: {
+                Text.shell("Move the corners to the receipt")
+            } footer: {
+                footer
+            }
         }
 
         private var sourceSection: some View {
-                    Section {
-                        if VNDocumentCameraViewController.isSupported {
-                            Button {
-                                camera = true
-                            } label: {
-                                Label {
-                                    Text.shell("Take photo")
-                                } icon: {
-                                    Image(systemName: "doc.viewfinder")
-                                }
-                            }
-                            .accessibilityIdentifier("native.capture.image.camera")
-                        }
-                        // The picker label closure is not main-actor isolated, so it reads a captured bundle.
-                        let bundle = VeyrandiTypography.localizationBundle
-                        PhotosPicker(selection: $item, matching: .images) {
-                            Label {
-                                Text("Choose photo", bundle: bundle)
-                            } icon: {
-                                Image(systemName: "photo")
-                            }
-                        }
-                        .accessibilityIdentifier("native.capture.image.library")
-                    } footer: {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text.shell("The image is read on this iPhone and is not kept with the record.")
-                            footer
+            Section {
+                if VNDocumentCameraViewController.isSupported {
+                    Button {
+                        camera = true
+                    } label: {
+                        Label {
+                            Text.shell("Take photo")
+                        } icon: {
+                            Image(systemName: "doc.viewfinder")
                         }
                     }
+                    .accessibilityIdentifier("native.capture.image.camera")
+                }
+                // The picker label closure is not main-actor isolated, so it reads a captured bundle.
+                let bundle = VeyrandiTypography.localizationBundle
+                PhotosPicker(selection: $item, matching: .images) {
+                    Label {
+                        Text("Choose photo", bundle: bundle)
+                    } icon: {
+                        Image(systemName: "photo")
+                    }
+                }
+                .accessibilityIdentifier("native.capture.image.library")
+            } footer: {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text.shell("The image is read on this iPhone and is not kept with the record.")
+                    footer
+                }
+            }
         }
 
         @ViewBuilder private var dock: some View {
-                if imageData != nil {
-                    NativeCaptureDock(enabled: !session.busy, identifier: "native.capture.image.use") {
-                        guard let imageData, let area = try? NativeCaptureCrop(
+            if imageData != nil {
+                NativeCaptureDock(enabled: !session.busy, identifier: "native.capture.image.use") {
+                    guard let imageData,
+                        let area = try? NativeCaptureCrop(
                             left: crop.minX, top: crop.minY, width: crop.width, height: crop.height)
-                        else { return }
-                        session.readImage(imageData, crop: area, today: today, locale: locale)
-                    } label: {
-                        Text.shell("Use this area")
-                    }
+                    else { return }
+                    session.readImage(imageData, crop: area, today: today, locale: locale)
+                } label: {
+                    Text.shell("Use this area")
                 }
+            }
         }
 
         private func load(_ item: PhotosPickerItem?) {
@@ -111,16 +112,16 @@
         }
 
         private var documentCamera: some View {
-                NativeDocumentCamera { pages in
-                    camera = false
-                    // The document camera crops while it captures, so its page skips the crop step.
-                    if let data = pages.first?.jpegData(compressionQuality: 0.9) {
-                        session.readImage(data, crop: .full, today: today, locale: locale)
-                    }
-                } cancel: {
-                    camera = false
+            NativeDocumentCamera { pages in
+                camera = false
+                // The document camera crops while it captures, so its page skips the crop step.
+                if let data = pages.first?.jpegData(compressionQuality: 0.9) {
+                    session.readImage(data, crop: .full, today: today, locale: locale)
                 }
-                .ignoresSafeArea()
+            } cancel: {
+                camera = false
+            }
+            .ignoresSafeArea()
         }
 
         private var footer: some View {

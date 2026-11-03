@@ -32,7 +32,11 @@
                         Button {
                             swap(&source, &target)
                         } label: {
-                            Label { Text.shell("Swap currencies") } icon: { Image(systemName: "arrow.up.arrow.down") }
+                            Label {
+                                Text.shell("Swap currencies")
+                            } icon: {
+                                Image(systemName: "arrow.up.arrow.down")
+                            }
                         }
                         .accessibilityIdentifier("native.converter.swap")
                     }

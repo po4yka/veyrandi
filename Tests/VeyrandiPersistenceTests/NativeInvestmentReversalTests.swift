@@ -45,7 +45,7 @@ struct NativeInvestmentReversalTests {
                 payloadDigest: "restore",
                 expectedRevisions: [
                     .init(
-                        target: .event(.init(spaceID: fixture.space, id: event.id)), revision: event.metadata.revision),
+                        target: .event(.init(spaceID: fixture.space, id: event.id)), revision: event.metadata.revision)
                 ]))
         #expect(throws: DomainValidationError.invalidState("investment cash requires reviewed command")) {
             try book.applying(restore, at: fixture.instant)
@@ -106,7 +106,7 @@ struct NativeInvestmentReversalTests {
                 payloadDigest: "trash",
                 expectedRevisions: [
                     .init(
-                        target: .event(.init(spaceID: fixture.space, id: event.id)), revision: event.metadata.revision),
+                        target: .event(.init(spaceID: fixture.space, id: event.id)), revision: event.metadata.revision)
                 ]))
         #expect(throws: DomainValidationError.missingReference("movement cash event")) {
             try read.ledger.applying(trash, at: fixture.instant)

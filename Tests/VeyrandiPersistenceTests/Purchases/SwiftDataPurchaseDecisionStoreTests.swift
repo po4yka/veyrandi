@@ -32,12 +32,12 @@ struct SwiftDataPurchaseDecisionStoreTests {
             challenges: [
                 try .init(
                     name: "No eating out", period: .init(start: day, end: day.adding(days: 20)), categories: [.init()],
-                    allowance: Money("0", currency: .eur)),
+                    allowance: Money("0", currency: .eur))
             ],
             captures: [
                 try .init(
                     amount: Money("42.80", currency: .eur), merchant: "Cafe", card: "Card", capturedAt: start,
-                    timeZoneIdentifier: "Europe/Berlin"),
+                    timeZoneIdentifier: "Europe/Berlin")
             ],
             settings: .init(reviewCategories: [.init()], smallPurchaseThreshold: try Money("10", currency: .eur)))
         let saved = try await store.save(book, expectedRevision: .initial)

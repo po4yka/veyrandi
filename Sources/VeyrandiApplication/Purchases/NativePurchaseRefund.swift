@@ -44,9 +44,10 @@ public enum NativePurchaseRefund {
         let reference = ScopedReference<EventComponent>(spaceID: book.spaceID, id: component.id)
         let credit = try AccountMovement(metadata: metadata, component: reference, unit: unit, amount: amount)
         let category = expense.content.classifications.first { $0.component.id == original.id }?.category
-        let splits = try category.map {
-            [try ClassificationSplit(metadata: metadata, component: reference, amount: amount, category: $0)]
-        } ?? []
+        let splits =
+            try category.map {
+                [try ClassificationSplit(metadata: metadata, component: reference, amount: amount, category: $0)]
+            } ?? []
         let event = try LedgerEvent(
             metadata: metadata, dates: .init(financialDate: day, recordedAt: stamp.instant),
             content: .init(

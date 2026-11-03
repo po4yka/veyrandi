@@ -23,6 +23,8 @@ enum Motion {
     static let reduced = Duration.milliseconds(100)
     /// The delay between the Over time columns when they rise.
     static let stagger = Duration.milliseconds(18)
+    /// The scale a menu grows from.
+    static let menuFrom = 0.92
 
     /// Every move without overshoot.
     static let settleCurve = MotionCurve(0.22, 0.61, 0.36, 1)

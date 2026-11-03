@@ -184,6 +184,8 @@
                 } else if animator == nil {
                     generation &+= 1
                     let expectedGeneration = generation
+                    // UIKit animator: Motion has no UIKit curve yet, so the cover keeps the UIKit ease-out.
+                    // swiftlint:disable:next native_motion_literal
                     let removal = UIViewPropertyAnimator(duration: duration, curve: .easeOut) {
                         coverWindow.alpha = 0
                     }

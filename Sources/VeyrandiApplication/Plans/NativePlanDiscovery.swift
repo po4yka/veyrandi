@@ -105,7 +105,8 @@ public enum NativePlanDiscovery {
         let query = fold(search.trimmingCharacters(in: .whitespacesAndNewlines), locale: locale)
         return book.plans.filter { plan in
             view.contains(plan.kind) && filters.matches(plan)
-                && (query.isEmpty || [plan.name, plan.note ?? ""].contains { fold($0, locale: locale).contains(query) })
+                && (query.isEmpty
+                    || [plan.name, plan.note ?? ""].contains { fold($0, locale: locale).contains(query) })
         }
         .sorted { lhs, rhs in
             let cancelled = (lhs.status == .cancelled, rhs.status == .cancelled)

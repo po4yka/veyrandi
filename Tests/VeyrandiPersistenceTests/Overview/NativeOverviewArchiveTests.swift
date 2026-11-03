@@ -50,8 +50,10 @@ struct NativeOverviewArchiveTests {
         #expect(restored.trips.first?.linkedEventIDs != accepted.trips.first?.linkedEventIDs)
         let restoredTrip = try #require(restored.trips.first)
         #expect(restoredTrip.extras.travelCurrency == .usd)
-        #expect(restoredTrip.extras.sharing.payers == Dictionary(
-            uniqueKeysWithValues: restoredTrip.linkedEventIDs.map { ($0, 1) }))
+        #expect(
+            restoredTrip.extras.sharing.payers
+                == Dictionary(
+                    uniqueKeysWithValues: restoredTrip.linkedEventIDs.map { ($0, 1) }))
         #expect(restored.scope.spaceID != source.basis.spaceID)
         #expect(try await fixture.disk.repository.read(spaceID: fixture.space) == source)
     }

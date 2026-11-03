@@ -42,7 +42,8 @@ private struct CloudRouteFixture {
                 scope: scope, recipients: recipients, funding: payer,
                 validity: GrantValidity(
                     issuedAt: now.addingTimeInterval(-60), expiresAt: now.addingTimeInterval(3600))))
-        let reference = try credential
+        let reference =
+            try credential
             ? CredentialReference(serviceID: cloud.serviceID, owner: owner, authentication: .userAPIKey) : nil
         let provider = try ProviderProfile(
             serviceID: cloud.serviceID, label: cloud.name, route: cloud.route, credential: reference)

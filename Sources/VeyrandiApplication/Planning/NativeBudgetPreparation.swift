@@ -135,8 +135,7 @@ public enum NativeBudgetPreparation {
         let envelopes = Set(input.envelopes.map(\.ruleID))
         var need: [EntityID<BudgetRule>: [EntityID<BudgetPeriod>: Money]] = [:]
         for move in original.limitMoves
-        where periods.contains(move.period) && envelopes.contains(move.source)
-            && envelopes.contains(move.destination) {
+        where periods.contains(move.period) && envelopes.isSuperset(of: [move.source, move.destination]) {
             let zero = Money(.zero, currency: currency)
             need[move.source, default: [:]][move.period] =
                 try (need[move.source]?[move.period] ?? zero).adding(move.money)

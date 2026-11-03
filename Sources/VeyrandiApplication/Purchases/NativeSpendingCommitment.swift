@@ -153,7 +153,8 @@ public enum NativeCommitments {
         switch period {
         case .monthly:
             let start = try FinancialDate(year: day.year, month: day.month, day: 1)
-            let next = day.month == 12
+            let next =
+                day.month == 12
                 ? try FinancialDate(year: day.year + 1, month: 1, day: 1)
                 : try FinancialDate(year: day.year, month: day.month + 1, day: 1)
             return try .init(start: start, end: next.adding(days: -1))
