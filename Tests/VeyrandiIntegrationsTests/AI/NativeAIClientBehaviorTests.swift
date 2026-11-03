@@ -1,0 +1,297 @@
+import Foundation
+import Testing
+import VeyrandiApplication
+
+@testable import VeyrandiIntegrations
+
+/// Fails every send with one transport error, and counts the sends.
+private actor FailingTransport: SecureHTTPTransport {
+    private let error: any Error
+    private(set) var sends = 0
+    init(_ error: any Error) { self.error = error }
+    func send(_ request: SecureHTTPRequest) throws -> SecureHTTPResponse {
+        sends += 1
+        throw error
+    }
+}
+
+/// A key store that cannot be read, like a locked Keychain.
+private struct LockedKeys: NativeAIKeyStore {
+    let error: any Error
+    func key(for provider: NativeAIProvider) throws -> String? { throw error }
+    func save(_ key: String, for provider: NativeAIProvider) throws { throw error }
+    func remove(for provider: NativeAIProvider) throws { throw error }
+}
+
+private struct KeychainLocked: Error {}
+
+private let request = NativeAIStructuredRequest(
+    model: "claude-haiku-5-5", instructions: "Select facts.", input: #"{"facts":[]}"#, schemaName: "selection",
+    schema: .object([.init("ok", .boolean)]), maxOutputTokens: 512)
+
+private func json(_ value: Any, status: Int = 200, headers: [String: String] = [:]) -> SecureHTTPResponse {
+    let data = (try? JSONSerialization.data(withJSONObject: value)) ?? Data()
+    return SecureHTTPResponse(status: status, data: data, headers: headers)
+}
+
+private func scripted(
+    _ responses: [SecureHTTPResponse], keys: [NativeAIProvider: String] = [.anthropic: "sk-ant-5678"]
+) -> (NativeAIClient, FXScriptedTransport, NativeAIMemoryKeys) {
+    let queue = ResponseQueue(responses)
+    let transport = FXScriptedTransport { _ in queue.next() }
+    let store = NativeAIMemoryKeys(keys)
+    return (NativeAIClient(transport: transport, keys: store) { _ in }, transport, store)
+}
+
+private func structured(_ id: String) -> [String: Any] { ["id": id, "capabilities": ["structured_outputs": true]] }
+
+struct NativeAIClientTransportTests {
+    @Test(arguments: [
+        (SecureHTTPError.timedOut, NativeAIFailure.timedOut), (.offline, .offline), (.transport, .offline),
+        (.invalidRequest, .requestRejected), (.responseTooLarge, .invalidOutput), (.invalidResponse, .invalidOutput),
+    ])
+    func transportErrorBecomesAProviderFailure(error: SecureHTTPError, expected: NativeAIFailure) async {
+        let transport = FailingTransport(error)
+        let client = NativeAIClient(transport: transport, keys: NativeAIMemoryKeys([.anthropic: "sk-ant-5678"])) { _ in
+        }
+        await #expect(throws: expected) { try await client.generate(request, provider: .anthropic) }
+        #expect(await transport.sends == 1)
+    }
+
+    @Test func cancellationInTheTransportIsReportedAsCancelled() async {
+        let transport = FailingTransport(CancellationError())
+        let client = NativeAIClient(transport: transport, keys: NativeAIMemoryKeys([.openAI: "sk-test-1234"])) { _ in }
+        await #expect(throws: NativeAIFailure.cancelled) { try await client.account(.openAI) }
+    }
+
+    @Test func cancelledTaskSendsNothing() async {
+        let (client, transport, _) = scripted([json([:])])
+        let task = Task {
+            withUnsafeCurrentTask { $0?.cancel() }
+            return try await client.generate(request, provider: .anthropic)
+        }
+        await #expect(throws: NativeAIFailure.cancelled) { try await task.value }
+        #expect(await transport.recorded().isEmpty)
+    }
+
+    @Test func cancellationDuringTheRetryWaitStopsTheRetry() async {
+        // The shipping sleep ends at once for a cancelled task, so this test does not wait.
+        let queue = ResponseQueue([SecureHTTPResponse(status: 529, data: Data(), headers: ["retry-after": "2"])])
+        let transport = FXScriptedTransport { _ in
+            withUnsafeCurrentTask { $0?.cancel() }
+            return queue.next()
+        }
+        let client = NativeAIClient(transport: transport, keys: NativeAIMemoryKeys([.anthropic: "sk-ant-5678"]))
+        let task = Task { try await client.generate(request, provider: .anthropic) }
+        await #expect(throws: NativeAIFailure.cancelled) { try await task.value }
+        #expect(await transport.recorded().count == 1)
+    }
+
+    @Test func overloadedServerWithoutAHintRetriesOnceAfterOneSecond() async throws {
+        let waits = WaitLog()
+        let queue = ResponseQueue([
+            json(["error": ["type": "overloaded_error"]], status: 529),
+            json(["stop_reason": "end_turn", "content": [["type": "text", "text": "{}"]]]),
+        ])
+        let transport = FXScriptedTransport { _ in queue.next() }
+        let client = NativeAIClient(transport: transport, keys: NativeAIMemoryKeys([.anthropic: "sk-ant-5678"])) {
+            await waits.add($0)
+        }
+        _ = try await client.generate(request, provider: .anthropic)
+        #expect(await waits.values == [.seconds(1)])
+        #expect(await transport.recorded().count == 2)
+    }
+
+    @Test func negativeRetryHintIsNotWaited() {
+        #expect(NativeAIClient.retryWait("-1") == nil)
+        #expect(NativeAIClient.retryWait(" 10 ") == .seconds(10))
+        #expect(NativeAIClient.retryWait("11") == nil)
+    }
+}
+
+/// The waits that a client asked for, in order.
+private actor WaitLog {
+    private(set) var values: [Duration] = []
+    func add(_ value: Duration) { values.append(value) }
+}
+
+struct NativeAIClientKeyTests {
+    @Test func unreadableKeyStoreIsUnavailableAndSendsNothing() async {
+        let (_, transport, _) = scripted([json([:])])
+        let client = NativeAIClient(transport: transport, keys: LockedKeys(error: KeychainLocked())) { _ in }
+        await #expect(throws: NativeAIFailure.keyStoreUnavailable) {
+            try await client.generate(request, provider: .openAI)
+        }
+        await #expect(throws: NativeAIFailure.keyStoreUnavailable) { try await client.account(.anthropic) }
+        #expect(await transport.recorded().isEmpty)
+    }
+
+    @Test func keyStoreFailureThatIsAProviderFailureIsKept() async {
+        let (_, transport, _) = scripted([json([:])])
+        let client = NativeAIClient(transport: transport, keys: LockedKeys(error: NativeAIFailure.keyRejected)) { _ in }
+        await #expect(throws: NativeAIFailure.keyRejected) { try await client.catalog(.anthropic, at: Date()) }
+    }
+
+    @Test(arguments: ["short", "sk-with space-1234", String(repeating: "k", count: 513)])
+    func malformedKeyIsRejectedBeforeAnyRequest(key: String) async {
+        let (client, transport, keys) = scripted([json([:])], keys: [:])
+        await #expect(throws: NativeAIFailure.keyRejected) { try await client.connect(key: key, provider: .anthropic) }
+        #expect(await transport.recorded().isEmpty)
+        #expect(await keys.key(for: .anthropic) == nil)
+    }
+
+    @Test func acceptedAnthropicKeyIsCheckedWithAFreeModelRead() async throws {
+        let (client, transport, keys) = scripted([json(["data": [structured("claude-haiku-5-5")]])], keys: [:])
+        let facts = try await client.connect(key: "sk-ant-new-0042", provider: .anthropic)
+        #expect(facts == .init(suffix: "0042"))
+        #expect(await keys.key(for: .anthropic) == "sk-ant-new-0042")
+        let check = try #require(await transport.recorded().first)
+        #expect(check.method == .get && check.url.absoluteString == "https://api.anthropic.com/v1/models?limit=1")
+        #expect(check.headers["x-api-key"] == "sk-ant-new-0042" && check.body == nil)
+    }
+
+    @Test func accountReadsTheStoredKeyAndNeverRetries() async throws {
+        let (client, transport, _) = scripted([json([:], status: 529)])
+        await #expect(throws: NativeAIFailure.overloaded) { try await client.account(.anthropic) }
+        #expect(await transport.recorded().count == 1)
+        let (ready, _, _) = scripted([json(["data": []])])
+        #expect(try await ready.account(.anthropic) == .init(suffix: "5678"))
+    }
+
+    @Test func removedKeyIsNoLongerSent() async throws {
+        let (client, transport, keys) = scripted([json([:])])
+        try await client.removeKey(.anthropic)
+        #expect(await keys.key(for: .anthropic) == nil)
+        await #expect(throws: NativeAIFailure.missingKey) { try await client.account(.anthropic) }
+        #expect(await transport.recorded().isEmpty)
+    }
+}
+
+struct NativeAIClientCatalogPagingTests {
+    @Test func repeatedCursorStopsPagingAndDuplicatesAppearOnce() async throws {
+        let first = json(["data": [structured("claude-haiku-5-5")], "has_more": true, "last_id": "claude-haiku-5-5"])
+        let second = json([
+            "data": [structured("claude-haiku-5-5"), structured("claude-sonnet-5-5")], "has_more": true,
+            "last_id": "claude-haiku-5-5",
+        ])
+        let (client, transport, _) = scripted([first, second])
+        let instant = Date(timeIntervalSince1970: 1_793_664_000)
+        let catalog = try await client.catalog(.anthropic, at: instant)
+        #expect(catalog.models.map(\.id) == ["claude-haiku-5-5", "claude-sonnet-5-5"])
+        #expect(catalog.provider == .anthropic && catalog.fetchedAt == instant)
+        let requests = await transport.recorded()
+        #expect(requests.count == 2)
+        #expect(requests[0].parameter("limit") == "100" && requests[0].parameter("after_id") == nil)
+        #expect(requests[1].parameter("after_id") == "claude-haiku-5-5")
+    }
+
+    @Test func endlessCatalogStopsAtThePageLimit() async throws {
+        let counter = PageCounter()
+        let transport = FXScriptedTransport { _ in
+            let page = counter.next()
+            return json(["data": [structured("model-\(page)")], "has_more": true, "last_id": "model-\(page)"])
+        }
+        let client = NativeAIClient(transport: transport, keys: NativeAIMemoryKeys([.anthropic: "sk-ant-5678"])) { _ in
+        }
+        let catalog = try await client.catalog(.anthropic, at: Date(timeIntervalSince1970: 0))
+        #expect(catalog.models.count == 10)
+        #expect(await transport.recorded().count == 10)
+    }
+}
+
+/// Numbers the catalog pages from 1.
+private final class PageCounter: @unchecked Sendable {
+    private let lock = NSLock()
+    private var page = 0
+    func next() -> Int {
+        lock.lock()
+        defer { lock.unlock() }
+        page += 1
+        return page
+    }
+}
+
+struct AnthropicMessagesAdapterBehaviorTests {
+    private let adapter = AnthropicMessagesAdapter()
+
+    @Test func answerJoinsTheTextBlocksAndReadsUsage() throws {
+        let value: [String: Any] = [
+            "stop_reason": "end_turn", "model": "claude-haiku-5-5-20261001",
+            "content": [
+                ["type": "thinking", "thinking": "ignored"], ["type": "text", "text": #"{"blocks":"#],
+                ["type": "text", "text": "[]}"],
+            ],
+            "usage": ["input_tokens": 321, "output_tokens": 40],
+        ]
+        let answer = try adapter.parseGeneration(json(value, headers: ["request-id": "req_017"]))
+        #expect(String(data: answer.json, encoding: .utf8) == #"{"blocks":[]}"#)
+        #expect(answer.returnedModel == "claude-haiku-5-5-20261001" && answer.requestID == "req_017")
+        #expect(answer.usage == NativeAIUsage(inputTokens: 321, outputTokens: 40))
+    }
+
+    @Test func answerWithoutUsageOrTextIsInvalid() throws {
+        let bare = try adapter.parseGeneration(json(["content": [["type": "text", "text": "{}"]]]))
+        #expect(bare.usage == nil && bare.returnedModel == nil && bare.requestID == nil)
+        #expect(throws: NativeAIFailure.invalidOutput) { try adapter.parseGeneration(json(["content": []])) }
+        #expect(throws: NativeAIFailure.invalidOutput) {
+            try adapter.parseGeneration(json(["stop_reason": "end_turn"]))
+        }
+        #expect(throws: NativeAIFailure.truncated) {
+            try adapter.parseGeneration(json(["stop_reason": "pause_turn", "content": []]))
+        }
+    }
+
+    @Test func failedGenerationStatusIsClassified() {
+        #expect(throws: NativeAIFailure.keyRejected) {
+            try adapter.parseGeneration(
+                json(["type": "error", "error": ["type": "authentication_error"]], status: 401))
+        }
+    }
+
+    @Test func catalogWithoutDataOrMoreHasNoModelsAndNoNextPage() throws {
+        let page = try adapter.parseCatalog(json(["has_more": false, "last_id": "claude-2"]))
+        #expect(page.models.isEmpty && page.next == nil)
+        let retired = try adapter.parseCatalog(
+            json([
+                "data": [
+                    ["id": "claude-3", "lifecycle": "retired", "capabilities": ["structured_outputs": true]],
+                    ["capabilities": ["structured_outputs": true]],
+                ]
+            ]))
+        #expect(retired.models.isEmpty)
+    }
+
+    @Test func listedModelWithoutANameUsesItsIdentifier() throws {
+        let page = try adapter.parseCatalog(json(["data": [structured("claude-mythos-5-1")]]))
+        let model = try #require(page.models.first)
+        #expect(model.displayName == "claude-mythos-5-1" && model.contextTokens == nil && model.requiresRetention)
+    }
+
+    @Test func accountCheckShowsOnlyTheKeyEndAndFailsOnRejection() throws {
+        #expect(try adapter.parseAccount(json([:]), key: "sk-ant-abcdef") == .init(suffix: "cdef"))
+        #expect(throws: NativeAIFailure.permissionDenied) {
+            try adapter.parseAccount(json([:], status: 403), key: "sk-ant-abcdef")
+        }
+        let check = try adapter.accountRequest(key: "sk-ant-abcdef")
+        #expect(!check.url.absoluteString.contains("sk-ant"))
+        #expect(check.headers["anthropic-version"] == "2023-06-01")
+    }
+
+    @Test(arguments: [
+        ("permission_error", 400, NativeAIFailure.permissionDenied), ("not_found_error", 400, .modelUnavailable),
+        ("timeout_error", 500, .timedOut), ("invalid_request_error", 500, .requestRejected),
+        ("request_too_large", 500, .requestRejected), ("api_error", 500, .serverError),
+    ])
+    func errorTypeDecidesTheFailure(type: String, status: Int, expected: NativeAIFailure) {
+        #expect(adapter.failure(status: status, body: ["error": ["type": type]]) == expected)
+    }
+
+    @Test(arguments: [
+        (401, NativeAIFailure.keyRejected), (403, .permissionDenied), (404, .modelUnavailable),
+        (402, .creditExhausted), (429, .rateLimited), (529, .overloaded), (504, .timedOut), (400, .requestRejected),
+        (413, .requestRejected), (499, .requestRejected), (500, .serverError), (503, .serverError),
+    ])
+    func statusWithoutAnErrorTypeDecidesTheFailure(status: Int, expected: NativeAIFailure) {
+        #expect(adapter.failure(status: status, body: [:]) == expected)
+    }
+}

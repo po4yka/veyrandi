@@ -1,0 +1,386 @@
+import Foundation
+import Testing
+import VeyrandiApplication
+import VeyrandiCore
+import VeyrandiUI
+
+@MainActor
+@Suite("Entry form boundaries: adopted drafts, storage failures, edits, and accepted receipts")
+struct NativeEntrySessionBoundaryTests {
+    @Test func anAdoptedDraftOpensOnlyWhenTheFormIsFreeAndInThisBook() async throws {
+        let harness = try await EntryBoundaryHarness.make()
+        let entry = harness.entry
+        let open = try #require(entry.draft)
+        var captured = NativeEntryDraft(spaceID: entry.ledger.spaceID, date: open.date)
+        captured.amountText = "8.40"; captured.note = "Synthetic capture"
+        await entry.adopt(captured)
+        #expect(entry.draft == open)
+        #expect(await entry.discard())
+        await entry.adopt(NativeEntryDraft(spaceID: SpaceID(), date: open.date))
+        #expect(entry.draft == nil)
+        await entry.adopt(captured)
+        #expect(entry.draft == captured && entry.inputMode == .fullForm && entry.defaultSelection == .unassigned)
+        #expect(await harness.drafts.read(spaceID: entry.ledger.spaceID) == [captured])
+    }
+
+    @Test func anOpenUnsavedFormIgnoresAnotherStart() async throws {
+        let harness = try await EntryBoundaryHarness.make()
+        let entry = harness.entry
+        let open = try #require(entry.draft)
+        await entry.start(date: open.date, kind: .income, locale: .init(identifier: "en_US"))
+        #expect(entry.draft == open)
+        let event = try await harness.savedExpense()
+        let reopened = try #require(entry.draft)
+        await entry.start(date: open.date, kind: .income, locale: .init(identifier: "en_US"))
+        #expect(entry.draft?.kind == .income && entry.draft?.id != reopened.id)
+        await entry.beginEdit(event, locale: .init(identifier: "en_US"))
+        #expect(entry.draft?.kind == .income && entry.draft?.original == nil)
+    }
+
+    @Test func aStorageFailureAtStartOrDuringInputIsReported() async throws {
+        let harness = try await EntryBoundaryHarness.make()
+        let entry = harness.entry
+        let date = try #require(entry.draft?.date)
+        #expect(await entry.discard())
+        await harness.drafts.setFailure(true)
+        await entry.start(date: date, locale: .init(identifier: "en_US"))
+        #expect(entry.draft != nil && entry.failure == .draftStorage)
+        await harness.drafts.setFailure(false)
+        await entry.change { $0.amountText = "3" }
+        #expect(entry.failure == nil)
+        await harness.drafts.setFailure(true)
+        await entry.change { $0.amountText = "4" }
+        #expect(entry.draft?.amountText == "4" && entry.failure == .draftStorage)
+    }
+
+    @Test func pauseAndDiscardKeepTheDraftWhenStorageFails() async throws {
+        let harness = try await EntryBoundaryHarness.make()
+        let entry = harness.entry
+        let open = try #require(entry.draft)
+        await harness.drafts.setFailure(true)
+        #expect(await entry.pause() == false)
+        #expect(entry.draft == open && entry.failure == .draftStorage)
+        #expect(await entry.discard() == false)
+        #expect(entry.draft == open && entry.failure == .draftStorage)
+        await harness.drafts.setFailure(false)
+        #expect(await entry.discard())
+        #expect(await entry.pause())
+        #expect(await entry.discard())
+    }
+}
+
+extension NativeEntrySessionBoundaryTests {
+    @Test func saveWithoutAmountsOrInAnotherCurrencyIsInvalidInput() async throws {
+        let harness = try await EntryBoundaryHarness.make()
+        let entry = harness.entry
+        await entry.save(amounts: nil)
+        #expect(entry.failure == .invalidInput && !entry.saved)
+        await entry.save(amounts: .init(amount: try Money("12.50", currency: .usd)))
+        #expect(entry.failure == .invalidInput && !entry.saved && entry.draft?.prepared == nil)
+        #expect(await harness.repository.commands.isEmpty)
+    }
+
+    @Test func anAcceptedSaveIsNotRepeatedAndReportsAFailedCleanup() async throws {
+        let harness = try await EntryBoundaryHarness.make()
+        let entry = harness.entry
+        await harness.drafts.failRemoval(true)
+        await entry.save(amounts: .init(amount: try Money("12.50", currency: .eur)))
+        #expect(entry.saved && entry.failure == .draftStorage)
+        #expect(entry.ledger.book?.events.count == 1)
+        await entry.save(amounts: .init(amount: try Money("12.50", currency: .eur)))
+        #expect(await harness.repository.commands.count == 1)
+    }
+
+    @Test func aStillUnknownOutcomeStaysUnresolvedOnReview() async throws {
+        let harness = try await EntryBoundaryHarness.make()
+        let entry = harness.entry
+        await harness.repository.setFailures(acknowledgement: true, read: true)
+        await entry.save(amounts: .init(amount: try Money("12.50", currency: .eur)))
+        let prepared = try #require(entry.draft?.prepared)
+        await entry.reviewAgain()
+        #expect(entry.failure == .unresolved && entry.draft?.prepared == prepared && !entry.saved)
+    }
+
+    @Test func aFreshReviewThatCannotBeStoredKeepsTheOriginalCommand() async throws {
+        let harness = try await EntryBoundaryHarness.make()
+        let entry = harness.entry
+        await harness.repository.rejectOriginalSave(true)
+        await entry.save(amounts: .init(amount: try Money("12.50", currency: .eur)))
+        let prepared = try #require(entry.draft?.prepared)
+        await harness.drafts.setFailure(true)
+        await entry.reviewAgain()
+        #expect(entry.failure == .draftStorage && entry.draft?.prepared == prepared)
+    }
+}
+
+extension NativeEntrySessionBoundaryTests {
+    @Test func resumingAnAcceptedOriginalShowsItSaved() async throws {
+        let harness = try await EntryBoundaryHarness.make()
+        await harness.repository.setFailures(acknowledgement: true, read: true)
+        await harness.entry.save(amounts: .init(amount: try Money("12.50", currency: .eur)))
+        #expect(await harness.entry.pause())
+        let retained = try #require(await harness.drafts.read(spaceID: harness.entry.ledger.spaceID).first)
+        #expect(retained.prepared != nil)
+        await harness.repository.setFailures(acknowledgement: false, read: false)
+        let reopened = NativeEntrySession(ledger: harness.entry.ledger)
+        await reopened.resume(retained)
+        #expect(reopened.saved && reopened.draft == retained)
+        #expect(await harness.repository.commands.count == 1)
+    }
+
+    @Test func resumingAnUnacceptedOriginalKeepsItOpen() async throws {
+        let harness = try await EntryBoundaryHarness.make()
+        await harness.repository.rejectOriginalSave(true)
+        await harness.entry.save(amounts: .init(amount: try Money("12.50", currency: .eur)))
+        #expect(await harness.entry.pause())
+        let retained = try #require(await harness.drafts.read(spaceID: harness.entry.ledger.spaceID).first)
+        let reopened = NativeEntrySession(ledger: harness.entry.ledger)
+        await reopened.resume(retained)
+        #expect(!reopened.saved && reopened.draft?.prepared == retained.prepared)
+    }
+
+    @Test func discardingAnAcceptedContextDraftRemovesItWithoutAnotherRecord() async throws {
+        let harness = try await EntryBoundaryHarness.make()
+        let entry = harness.entry
+        await entry.change { $0.overviewTripID = UUID() }
+        await entry.save(amounts: .init(amount: try Money("12.50", currency: .eur)))
+        #expect(entry.saved)
+        #expect(await entry.discard())
+        #expect(entry.draft == nil && entry.saved)
+        #expect(await harness.drafts.read(spaceID: entry.ledger.spaceID).isEmpty)
+        #expect(entry.ledger.book?.events.count == 1)
+        #expect(await harness.repository.commands.count == 1)
+    }
+
+    @Test func theOverviewLinkNeedsASavedRecordAndItsLinkedTrip() async throws {
+        let harness = try await EntryBoundaryHarness.make()
+        let entry = harness.entry
+        let read = try #require(entry.ledger.financialRead)
+        let content = NativeOverviewContentSession(
+            store: OverviewContentTestStore(), scope: .init(ownerID: read.basis.principal, spaceID: read.basis.spaceID))
+        await content.load()
+        let state = try #require(content.value)
+        #expect(await entry.finishOverviewLink(accepted: state) == false)
+        #expect(await entry.abandonOverviewLink() == false)
+        await entry.change { $0.overviewTripID = UUID() }
+        await entry.save(amounts: .init(amount: try Money("12.50", currency: .eur)))
+        #expect(await entry.finishOverviewLink(accepted: state) == false)
+        #expect(entry.draft?.overviewTripID != nil)
+        #expect(await entry.abandonOverviewLink())
+        #expect(await entry.finishOverviewLink(accepted: state))
+    }
+}
+
+extension NativeEntrySessionBoundaryTests {
+    @Test func choosingAnotherCurrencyAccountClearsTheTypedAmount() async throws {
+        let harness = try await EntryBoundaryHarness.make()
+        let entry = harness.entry
+        let dollars = try await harness.addAccount(currency: .usd)
+        entry.updateInput { $0.source = dollars }
+        #expect(entry.draft?.source == dollars && entry.draft?.amountText.isEmpty == true)
+        entry.updateInput { $0.source = .init(spaceID: entry.ledger.spaceID, id: .init()) }
+        #expect(entry.failure == .changedSource && entry.draft?.source == dollars)
+    }
+
+    @Test func editingATransferShowsItsReceivedAmountAndFeeInTheFormLocale() async throws {
+        let harness = try await EntryBoundaryHarness.make()
+        let entry = harness.entry
+        let destination = try await harness.addAccount(currency: .eur)
+        await entry.change {
+            $0.kind = .transfer; $0.destination = destination
+        }
+        await entry.save(amounts: .init(amount: try Money("100", currency: .eur), fee: try Money("2", currency: .eur)))
+        let transfer = try #require(entry.ledger.book?.events.first)
+        await entry.beginEdit(transfer, locale: .init(identifier: "de_DE"))
+        #expect(entry.draft?.amountText == "100,00")
+        #expect(entry.draft?.receivedText == "100,00")
+        #expect(entry.draft?.feeText == "2,00")
+        #expect(entry.draft?.original == transfer)
+    }
+
+    @Test func aRecordTheFormCannotRepresentDoesNotOpenForEditOrRepeat() async throws {
+        let harness = try await EntryBoundaryHarness.make()
+        let entry = harness.entry
+        let date = try #require(entry.draft?.date)
+        let expense = try await harness.savedExpense()
+        let book = try #require(entry.ledger.book)
+        let unit = try #require(book.units.first)
+        let metadata = try RecordMetadata(spaceID: book.spaceID, createdAt: Date(timeIntervalSince1970: 1_790_208_000))
+        let first = try EventComponent(metadata: metadata, purpose: .expense, amount: Money("1", currency: .eur))
+        let second = try EventComponent(metadata: metadata, purpose: .expense, amount: Money("2", currency: .eur))
+        let moves = try [first, second].map {
+            try AccountMovement(
+                metadata: metadata, component: .init(spaceID: book.spaceID, id: $0.id), unit: unit,
+                amount: $0.amount.negated())
+        }
+        let split = try LedgerEvent(
+            metadata: metadata, dates: .init(financialDate: date, recordedAt: metadata.createdAt),
+            content: .init(components: [first, second], movements: moves))
+        await entry.beginEdit(split, locale: .init(identifier: "en_US"))
+        #expect(entry.failure == .changedSource && entry.draft?.original == nil)
+        let operation = try #require(try NativeEntryRecentOperation.recent(in: book, asOf: date).first)
+        #expect(operation.event == expense)
+        let other = try await EntryBoundaryHarness.make()
+        await other.entry.save(amounts: .init(amount: try Money("12.50", currency: .eur)))
+        await other.entry.repeatRecent(operation, date: date, locale: .init(identifier: "en_US"))
+        #expect(other.entry.failure == .changedSource && other.entry.draft?.repeatedEvent == nil)
+    }
+
+    @Test func aTemplateOpensInTheAmountFirstModeOfThePreference() async throws {
+        let harness = try await EntryBoundaryHarness.make()
+        let entry = harness.entry
+        let date = try #require(entry.draft?.date)
+        let template = try await harness.addTemplate()
+        #expect(await entry.discard())
+        await entry.startTemplate(template, date: date, locale: .init(identifier: "en_US"))
+        #expect(entry.draft?.namedTemplate == template)
+        #expect(entry.inputMode == .fullForm)
+        #expect(await entry.discard())
+        let store = entry.ledger.entryDefaultsStore
+        let current = try await store.read()
+        _ = try await store.save(
+            .init(mode: .amountFirst, defaultUnits: current.defaultUnits, revision: current.revision),
+            expectedRevision: current.revision)
+        await entry.startTemplate(template, date: date, locale: .init(identifier: "en_US"))
+        #expect(entry.draft?.namedTemplate == template)
+        #expect(entry.inputMode == .amountFirst)
+        #expect(entry.defaultSelection != .unassigned)
+    }
+}
+
+extension NativeEntrySessionBoundaryTests {
+    @Test func aRepeatKeepsItsAccountWithoutAPreferenceAndDropsAMissingPreferredAccount() async throws {
+        let harness = try await EntryBoundaryHarness.make()
+        let entry = harness.entry
+        let date = try #require(entry.draft?.date)
+        let expense = try await harness.savedExpense()
+        let book = try #require(entry.ledger.book)
+        let operation = try #require(try NativeEntryRecentOperation.recent(in: book, asOf: date).first)
+        let store = entry.ledger.entryDefaultsStore
+        let current = try await store.read()
+        _ = try await store.save(
+            .init(mode: current.mode, defaultUnits: [], revision: current.revision), expectedRevision: current.revision)
+        await entry.repeatRecent(operation, date: date, locale: .init(identifier: "en_US"))
+        #expect(entry.defaultSelection == .unassigned)
+        #expect(entry.draft?.source?.id == operation.source.id && entry.draft?.repeatedEvent == expense)
+        #expect(await entry.discard())
+        let cleared = try await store.read()
+        let missing = ScopedReference<AccountUnit>(spaceID: book.spaceID, id: .init())
+        _ = try await store.save(
+            .init(mode: cleared.mode, defaultUnits: [missing], revision: cleared.revision),
+            expectedRevision: cleared.revision)
+        await entry.repeatRecent(operation, date: date, locale: .init(identifier: "en_US"))
+        #expect(entry.defaultSelection == .unavailable(missing))
+        #expect(entry.draft?.source == nil && entry.draft?.repeatedEvent == expense)
+        #expect(entry.ledger.book == book)
+    }
+
+    @Test func keepMineReplacesTheStaleReviewAndSavesOverTheNewerVersion() async throws {
+        let harness = try await EntryBoundaryHarness.make()
+        let entry = harness.entry
+        let event = try await harness.savedExpense()
+        await entry.beginEdit(event, locale: .init(identifier: "en_US"))
+        await entry.keepMine(amounts: .init(amount: try Money("30", currency: .eur)))
+        #expect(!entry.saved && entry.draft?.prepared == nil)
+        await harness.repository.rejectOriginalSave(true)
+        await entry.save(amounts: .init(amount: try Money("30", currency: .eur)))
+        let stale = try #require(entry.draft?.prepared)
+        await harness.repository.rejectOriginalSave(false)
+        let other = NativeEntrySession(ledger: entry.ledger)
+        await other.beginEdit(event, locale: .init(identifier: "en_US"))
+        await other.save(amounts: .init(amount: try Money("20", currency: .eur)))
+        #expect(other.saved)
+        let newer = try #require(entry.editConflict)
+        await entry.keepMine(amounts: .init(amount: try Money("30", currency: .eur)))
+        #expect(entry.saved && entry.editConflict == nil)
+        #expect(entry.draft?.original == newer)
+        #expect(entry.draft?.prepared?.command.identity.operationID != stale.command.identity.operationID)
+        let saved = try #require(entry.ledger.book?.events.first { $0.id == event.id })
+        #expect(saved.components.first?.amount == (try Money("30", currency: .eur)))
+    }
+}
+
+/// The entry fixture of `NativeEntrySessionTests`: one EUR account of 500 and an open expense form.
+@MainActor
+private struct EntryBoundaryHarness {
+    let entry: NativeEntrySession
+    let repository: EntryTestRepository
+    let drafts: EntryBoundaryDraftStore
+
+    static func make() async throws -> Self {
+        let space = SpaceID(), instant = Date(timeIntervalSince1970: 1_790_208_000)
+        let date = try FinancialDate(year: 2026, month: 9, day: 24)
+        let setup = NativeAccountSetup()
+        let command = try setup.command(
+            .init(name: "Source", type: .bank, opening: Money("500", currency: .eur), date: date),
+            spaceID: space, deviceID: UUID(), instant: instant)
+        let book = try LedgerBook(spaceID: space).applying(command, at: instant).book
+        let repository = try EntryTestRepository(book), drafts = EntryBoundaryDraftStore()
+        let defaults = EntryTestDefaultsStore(try .init(defaultUnits: [.init(spaceID: space, id: setup.unitID)]))
+        let reviews = NativeTestReviewStore()
+        let ledger = NativeLedgerSession(
+            repository: repository, draftStore: drafts, entryDefaultsStore: defaults, reviewStore: reviews,
+            planningDraftStore: EntryReadonlyPlanningStore(),
+            executor: NativeTestReviewedExecutor(repository: repository, reviews: reviews),
+            spaceID: space, deviceID: UUID())
+        await ledger.load()
+        let entry = NativeEntrySession(ledger: ledger)
+        await entry.loadDrafts()
+        await entry.start(date: date, locale: .init(identifier: "en_US"))
+        await entry.change {
+            $0.amountText = "12.50"; $0.note = "Retained"
+        }
+        return .init(entry: entry, repository: repository, drafts: drafts)
+    }
+
+    /// Saves the open form as a 12.50 expense and returns the accepted record.
+    func savedExpense() async throws -> LedgerEvent {
+        await entry.save(amounts: .init(amount: try Money("12.50", currency: .eur)))
+        try #require(entry.saved)
+        return try #require(entry.ledger.book?.events.first)
+    }
+
+    func addAccount(currency: Currency) async throws -> ScopedReference<AccountUnit> {
+        let read = try #require(entry.ledger.financialRead)
+        let setup = NativeAccountSetup()
+        let command = try setup.command(
+            .init(
+                name: "Second " + currency.code, type: .cash, opening: Money("0", currency: currency),
+                date: FinancialDate(year: 2026, month: 9, day: 24)),
+            spaceID: read.ledger.spaceID, deviceID: entry.ledger.deviceID, instant: Date())
+        _ = try await repository.commit(command, expectedBasis: read.basis, at: Date())
+        await entry.ledger.load()
+        return .init(spaceID: read.ledger.spaceID, id: setup.unitID)
+    }
+
+    func addTemplate() async throws -> EntryTemplate {
+        let read = try #require(entry.ledger.financialRead)
+        let template = try EntryTemplate(
+            metadata: .init(spaceID: read.ledger.spaceID, createdAt: Date()), name: "Named EUR",
+            currency: .eur, candidate: .init(purpose: .expense, amount: Money("12.30", currency: .eur)))
+        let command = try NativeTemplatePreparation.prepare(
+            template, read: read, deviceID: entry.ledger.deviceID, at: Date(), operationID: UUID())
+        _ = try await repository.commit(command, expectedBasis: read.basis, at: Date())
+        await entry.ledger.load()
+        return try #require(entry.ledger.book?.catalog.templates.first)
+    }
+}
+
+/// The in-memory entry draft store with separate save and removal failures.
+private actor EntryBoundaryDraftStore: NativeEntryDraftStore {
+    private var values: [UUID: NativeEntryDraft] = [:]
+    private var failing = false
+    private var removalFails = false
+    func setFailure(_ value: Bool) { failing = value }
+    func failRemoval(_ value: Bool) { removalFails = value }
+    func read(spaceID: SpaceID) -> [NativeEntryDraft] { values.values.filter { $0.spaceID == spaceID } }
+    func save(_ draft: NativeEntryDraft) throws {
+        guard !failing else { throw EntryTestFailure.storage }
+        values[draft.id] = draft
+    }
+    func remove(id: UUID, spaceID: SpaceID) throws {
+        guard !failing, !removalFails else { throw EntryTestFailure.storage }
+        guard values[id]?.spaceID == spaceID else { throw DomainValidationError.scopeMismatch }
+        values.removeValue(forKey: id)
+    }
+}

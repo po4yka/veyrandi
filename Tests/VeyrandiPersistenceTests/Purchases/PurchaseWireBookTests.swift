@@ -1,0 +1,124 @@
+import Foundation
+import Testing
+import VeyrandiApplication
+import VeyrandiCore
+
+@testable import VeyrandiPersistence
+
+/// Synthetic purchase books in EUR. Each stored form is written and read back as JSON, the format of the store.
+@Suite("Purchase wire book round trip and invalid stored values")
+struct PurchaseWireBookTests {
+    let start = Date(timeIntervalSince1970: 1_792_000_000)
+
+    private func eur(_ amount: String) throws -> Money { try Money(amount, currency: .eur) }
+    private func day(_ month: Int, _ day: Int) throws -> FinancialDate {
+        try FinancialDate(year: 2026, month: month, day: day)
+    }
+
+    private func wait(_ name: String) throws -> NativePurchaseWait {
+        try NativePurchaseWait(
+            name: name, price: eur("240.00"), category: .init(), payee: "Store", startedAt: start, tierDays: 7,
+            timeZoneIdentifier: "Europe/Berlin", desireAtStart: 4, note: "Synthetic")
+    }
+
+    private func roundTrip<Wire: Codable>(_ wire: Wire) throws -> Wire {
+        try JSONDecoder().decode(Wire.self, from: JSONEncoder().encode(wire))
+    }
+
+    /// The stored JSON of `wire` after `change`, read back as the same wire type.
+    private func edited<Wire: Codable>(_ wire: Wire, _ change: (inout [String: Any]) -> Void) throws -> Wire {
+        var object = try #require(try JSONSerialization.jsonObject(with: JSONEncoder().encode(wire)) as? [String: Any])
+        change(&object)
+        return try JSONDecoder().decode(Wire.self, from: JSONSerialization.data(withJSONObject: object))
+    }
+
+    @Test("Every outcome, parts, goal funding, pending change, and draft state reads back the same")
+    func fullBook() throws {
+        var bought = try wait("Headphones")
+        bought.parts = try NativePayInParts(
+            count: 4, firstPayment: day(11, 5), fees: eur("24.00"), interest: eur("0"))
+        try bought.decide(.bought(event: .init()), desire: 2, at: start.addingTimeInterval(86_400))
+        var skipped = try wait("Lamp")
+        skipped.movedToGoal = .init(allocation: .init(), amount: try eur("45.00"))
+        try skipped.decide(.skipped, desire: nil, at: start.addingTimeInterval(3_600))
+        var removed = try wait("Chair")
+        removed.parts = try NativePayInParts(count: 2, firstPayment: day(11, 1), fees: nil, interest: nil)
+        try removed.decide(.removed, desire: nil, at: start.addingTimeInterval(7_200))
+        let waiting = try wait("Desk")
+        let category = EntityID<VeyrandiCore.Category>()
+        var raised = NativeSpendingCommitment(rule: .cap(category: category, period: .monthly, limit: try eur("200")))
+        raised.change(to: .cap(category: category, period: .monthly, limit: try eur("300")), paused: true, at: start)
+        let challenge = try NativeSpendingChallenge(
+            name: "Quiet month", period: .init(start: day(10, 1), end: day(10, 31)), categories: [.init(), .init()],
+            payees: [.init(), .init()], allowance: eur("50.00"))
+        func capture(_ merchant: String, _ state: NativeWalletCaptureState) throws -> NativeWalletCapture {
+            try .init(
+                amount: eur("42.80"), merchant: merchant, card: "Card", capturedAt: start,
+                timeZoneIdentifier: "Europe/Berlin", state: state)
+        }
+        let book = try NativePurchaseBook(
+            waits: [bought, skipped, removed, waiting],
+            reviews: [
+                .init(
+                    event: .init(), answer: .notWorthIt, reason: "Late", answeredOn: day(10, 24),
+                    returnBy: day(10, 30), refunded: true, refunds: [.init(), .init()]),
+                .init(event: .init()),
+            ],
+            commitments: [raised, .init(rule: .waitAtOrAbove(try eur("50")), paused: true)],
+            challenges: [challenge],
+            captures: [
+                try capture("Cafe", .pending), try capture("Store", .confirmed(.init())),
+                try capture("Kiosk", .rejected),
+            ],
+            settings: .init(
+                reviewCategories: [.init(), .init()], smallPurchaseThreshold: try eur("10"),
+                payPerHour: try eur("18.00")),
+            revision: Revision(3))
+
+        let read = try roundTrip(PurchaseWireBook(book)).value()
+        #expect(read == book)
+        #expect(read.waits.map(\.outcome) == [bought.outcome, .skipped, .removed, nil])
+        #expect(read.waits[2].parts?.fees == nil)
+        #expect(read.commitments[0].pending?.paused == true)
+        #expect(read.revision == Revision(3))
+    }
+
+    @Test("An unknown wait outcome or review answer is an invalid archive")
+    func unknownWords() throws {
+        var decided = try wait("Headphones")
+        try decided.decide(.skipped, desire: nil, at: start)
+        let outcome = try edited(PurchaseWireWait(decided)) { $0["outcome"] = "lost" }
+        #expect(throws: LedgerPersistenceError.invalidArchive) { try outcome.value() }
+        let review = NativePurchaseReview(event: .init(), answer: .worthIt)
+        let answer = try edited(PurchaseWireReview(review)) { $0["answer"] = "maybe" }
+        #expect(throws: LedgerPersistenceError.invalidArchive) { try answer.value() }
+    }
+
+    @Test("A rule needs a known kind, and a cap needs its category")
+    func rules() throws {
+        let cap = NativeCommitmentRule.cap(category: .init(), period: .weekly, limit: try eur("100"))
+        #expect(try roundTrip(PurchaseWireRule(cap)).value() == cap)
+        let daily = try edited(PurchaseWireRule(cap)) { $0["kind"] = "daily" }
+        #expect(throws: LedgerPersistenceError.invalidArchive) { try daily.value() }
+        let orphan = try edited(PurchaseWireRule(cap)) { $0.removeValue(forKey: "category") }
+        #expect(throws: LedgerPersistenceError.invalidArchive) { try orphan.value() }
+    }
+
+    @Test("A draft state must match its record: confirmed needs one, pending and rejected have none")
+    func captureStates() throws {
+        let pending = try NativeWalletCapture(
+            amount: eur("9.00"), merchant: "Cafe", card: "", capturedAt: start, timeZoneIdentifier: "Europe/Berlin")
+        let event = UUID().uuidString
+        let pendingWithRecord = try edited(PurchaseWireCapture(pending)) { $0["event"] = event }
+        #expect(throws: LedgerPersistenceError.invalidArchive) { try pendingWithRecord.value() }
+        let confirmedWithout = try edited(PurchaseWireCapture(pending)) { $0["state"] = "confirmed" }
+        #expect(throws: LedgerPersistenceError.invalidArchive) { try confirmedWithout.value() }
+        let rejectedWithRecord = try edited(PurchaseWireCapture(pending)) {
+            $0["state"] = "rejected"
+            $0["event"] = event
+        }
+        #expect(throws: LedgerPersistenceError.invalidArchive) { try rejectedWithRecord.value() }
+        let unknown = try edited(PurchaseWireCapture(pending)) { $0["state"] = "declined" }
+        #expect(throws: LedgerPersistenceError.invalidArchive) { try unknown.value() }
+    }
+}

@@ -1,0 +1,294 @@
+import Foundation
+import Testing
+import VeyrandiApplication
+import VeyrandiCore
+import VeyrandiUI
+
+/// Failure, cancellation, and history paths of Ask AI over the real analysis service with controlled boundaries.
+@MainActor
+struct NativeAnalysisSessionBehaviorTests {
+    @Test("A history read failure empties history and reports it")
+    func loadHistoryFailure() async throws {
+        let parts = try AnalysisBehaviorParts()
+        await parts.history.setFailure(records: true)
+        #expect(!(await parts.session.load(spaceID: parts.space, language: .english)))
+        #expect(parts.session.failure == .historyUnavailable)
+        #expect(parts.session.history.isEmpty)
+        #expect(parts.session.readiness != nil)
+        await parts.history.setFailure(records: false)
+        #expect(await parts.session.load(spaceID: parts.space, language: .english))
+        #expect(parts.session.failure == nil)
+    }
+
+    @Test("A load or a review cannot start while a load runs")
+    func loadWhileLoading() async throws {
+        let parts = try AnalysisBehaviorParts()
+        await parts.model.pauseNextReadiness()
+        let first = Task { await parts.session.load(spaceID: parts.space, language: .english) }
+        while await parts.model.readinessCalls == 0 { await Task.yield() }
+        #expect(parts.session.isLoading)
+        #expect(!(await parts.session.load(spaceID: parts.space, language: .russian)))
+        let disclosure = NativeAnalysisAccountDisclosure(read: parts.fixture.read, hidden: false)
+        #expect(!(await parts.session.review(parts.fixture.request, disclosure: disclosure)))
+        await parts.model.release()
+        #expect(await first.value)
+        #expect(await parts.model.readinessCalls == 1)
+    }
+
+    @Test("A model that is not ready refuses the review with its reason")
+    func reviewFailureReason() async throws {
+        let parts = try AnalysisBehaviorParts()
+        #expect(await parts.session.load(spaceID: parts.space, language: .english))
+        await parts.model.setUnavailable(.resourcesNotReady)
+        let disclosure = NativeAnalysisAccountDisclosure(read: parts.fixture.read, hidden: false)
+        #expect(!(await parts.session.review(parts.fixture.request, disclosure: disclosure)))
+        #expect(parts.session.failure == .request(.resourcesNotReady))
+        #expect(parts.session.prepared == nil && parts.session.pricing == nil)
+        #expect(await parts.model.calls == 0)
+    }
+
+    @Test("Perform without a review does nothing")
+    func performWithoutReview() async throws {
+        let parts = try AnalysisBehaviorParts()
+        #expect(await parts.session.load(spaceID: parts.space, language: .english))
+        let disclosure = NativeAnalysisAccountDisclosure(read: parts.fixture.read, hidden: false)
+        #expect(!(await parts.session.performReviewed(disclosure: disclosure)))
+        #expect(parts.session.failure == nil && parts.session.delivery == nil)
+        #expect(await parts.model.calls == 0)
+    }
+
+    @Test("An unreadable source fails the request and empties history without a model call")
+    func performSourceFailure() async throws {
+        let parts = try AnalysisBehaviorParts()
+        let disclosure = try await parts.reviewed()
+        await parts.repository.setFailure(true)
+        #expect(!(await parts.session.performReviewed(disclosure: disclosure)))
+        #expect(parts.session.failure == .request(.generationFailed))
+        #expect(parts.session.history.isEmpty && parts.session.delivery == nil)
+        #expect(parts.session.prepared != nil && !parts.session.isRunning)
+        #expect(await parts.model.calls == 0)
+    }
+
+    @Test("A model that becomes unavailable fails the request with its reason")
+    func performModelUnavailable() async throws {
+        let parts = try AnalysisBehaviorParts()
+        let disclosure = try await parts.reviewed()
+        await parts.model.setUnavailable(.disabled)
+        #expect(!(await parts.session.performReviewed(disclosure: disclosure)))
+        #expect(parts.session.failure == .request(.disabled))
+        #expect(await parts.model.calls == 0)
+    }
+
+    @Test("An unfinished earlier attempt withholds the result and clears the review")
+    func unfinishedAttemptWithholds() async throws {
+        let parts = try AnalysisBehaviorParts()
+        let disclosure = try await parts.reviewed()
+        let prepared = try #require(parts.session.prepared)
+        _ = try await parts.history.save(.init(prepared: prepared, state: .generating), expectedRevision: nil)
+        #expect(await parts.session.performReviewed(disclosure: disclosure))
+        #expect(parts.session.delivery == .withheld(prepared.request.run.id, .unknownOutcome))
+        #expect(parts.session.prepared == nil && parts.session.pricing == nil)
+        #expect(parts.session.history.isEmpty)
+        #expect(await parts.model.calls == 0)
+    }
+
+    @Test("Stop during generation saves a cancelled attempt, and Stop outside a run does nothing")
+    func cancelDuringGeneration() async throws {
+        let parts = try AnalysisBehaviorParts(pauseGeneration: true)
+        let disclosure = try await parts.reviewed()
+        parts.session.cancel()
+        #expect(!parts.session.stopRequested)
+        let run = Task { await parts.session.performReviewed(disclosure: disclosure) }
+        while await parts.model.calls == 0 { await Task.yield() }
+        let running = parts.session.prepared
+        parts.session.clearReview()
+        #expect(parts.session.prepared == running)
+        parts.session.cancel()
+        #expect(parts.session.stopRequested)
+        await parts.model.release()
+        #expect(await run.value)
+        guard case .saved(let record, .current) = parts.session.delivery else {
+            Issue.record("The cancelled attempt was not saved"); return
+        }
+        #expect(record.state == .cancelled && record.failure == .cancelled)
+        #expect(parts.session.history == [record])
+        #expect(!parts.session.stopRequested && !parts.session.isRunning)
+    }
+
+    @Test("A history record opens only in the loaded space and only while the source is readable")
+    func openHistoryRecord() async throws {
+        let parts = try AnalysisBehaviorParts()
+        let runID = parts.fixture.request.run.id
+        #expect(await parts.session.historyRecord(runID: runID) == .withheld(runID, .accessChanged))
+        let disclosure = try await parts.reviewed()
+        #expect(await parts.session.performReviewed(disclosure: disclosure))
+        let record = try #require(parts.session.history.first)
+        #expect(await parts.session.historyRecord(runID: runID) == .saved(record, .current))
+        await parts.repository.setFailure(true)
+        #expect(await parts.session.historyRecord(runID: runID) == .withheld(runID, .accessChanged))
+    }
+
+    @Test("A retry saves the unsaved result into history; a failed source keeps it unsaved")
+    func retryUnsavedHistory() async throws {
+        let parts = try AnalysisBehaviorParts()
+        #expect(!(await parts.session.retryHistory()))
+        await parts.history.setFailure(validated: true)
+        let disclosure = try await parts.reviewed()
+        #expect(await parts.session.performReviewed(disclosure: disclosure))
+        guard case .historyUnsaved(let unsaved, _) = parts.session.delivery else {
+            Issue.record("The final save did not fail"); return
+        }
+        await parts.repository.setFailure(true)
+        #expect(!(await parts.session.retryHistory()))
+        #expect(parts.session.failure == .historyUnavailable)
+        #expect(parts.session.delivery == .historyUnsaved(unsaved, .current))
+        await parts.repository.setFailure(false)
+        await parts.history.setFailure(validated: false)
+        #expect(await parts.session.retryHistory())
+        guard case .saved(let saved, .current) = parts.session.delivery else {
+            Issue.record("The retry did not save the result"); return
+        }
+        #expect(saved.state == .validated && saved.selection == unsaved.selection)
+        #expect(parts.session.history == [saved])
+        #expect(parts.session.failure == nil)
+        #expect(await parts.model.calls == 1)
+    }
+
+    @Test("A saved result that history no longer holds is withheld")
+    func savedResultLeavesHistory() async throws {
+        let parts = try AnalysisBehaviorParts()
+        await parts.history.setForgetValidated(true)
+        let disclosure = try await parts.reviewed()
+        #expect(await parts.session.performReviewed(disclosure: disclosure))
+        #expect(parts.session.delivery == .withheld(parts.fixture.request.run.id, .accessChanged))
+        #expect(parts.session.prepared == nil && parts.session.pricing == nil)
+        #expect(parts.session.history.isEmpty)
+    }
+
+    @Test("A source that fails right after the save withholds the saved result")
+    func sourceLostAfterSave() async throws {
+        let parts = try AnalysisBehaviorParts()
+        await parts.history.failSourceAfterValidated(parts.repository)
+        let disclosure = try await parts.reviewed()
+        #expect(await parts.session.performReviewed(disclosure: disclosure))
+        #expect(parts.session.delivery == .withheld(parts.fixture.request.run.id, .accessChanged))
+        #expect(parts.session.prepared == nil && parts.session.history.isEmpty)
+    }
+}
+
+@MainActor
+private struct AnalysisBehaviorParts {
+    let fixture: NativeAnalysisSessionFixture
+    let repository: AnalysisBehaviorRepository
+    let model: AnalysisBehaviorModel
+    let history: AnalysisBehaviorHistory
+    let session: NativeAnalysisSession
+    var space: SpaceID { fixture.read.basis.spaceID }
+
+    init(pauseGeneration: Bool = false) throws {
+        fixture = try NativeAnalysisSessionFixture()
+        repository = AnalysisBehaviorRepository(fixture.read)
+        model = AnalysisBehaviorModel(pauseGeneration: pauseGeneration)
+        history = AnalysisBehaviorHistory()
+        session = NativeAnalysisSession(
+            service: NativeAnalysisService(repository: repository, model: model, history: history))
+    }
+
+    /// Loads the space and reviews the fixture request, then returns the disclosure that the review used.
+    func reviewed() async throws -> NativeAnalysisAccountDisclosure {
+        let disclosure = NativeAnalysisAccountDisclosure(read: fixture.read, hidden: false)
+        #expect(await session.load(spaceID: space, language: .english))
+        #expect(await session.review(fixture.request, disclosure: disclosure))
+        _ = try #require(session.prepared)
+        return disclosure
+    }
+}
+
+private actor AnalysisBehaviorRepository: LedgerRepository {
+    private let value: FinancialEngineRead
+    private var failing = false
+    private var readsBeforeFailure: Int?
+    init(_ value: FinancialEngineRead) { self.value = value }
+    func setFailure(_ value: Bool) { failing = value }
+    /// The next `count` reads succeed; every later read fails.
+    func failAfter(reads count: Int) { readsBeforeFailure = count }
+    func read(spaceID: SpaceID) throws -> FinancialEngineRead {
+        if let remaining = readsBeforeFailure {
+            if remaining == 0 { failing = true } else { readsBeforeFailure = remaining - 1 }
+        }
+        if failing { throw DomainValidationError.invalidState("controlled analysis source failure") }
+        return value
+    }
+    func commit(
+        _ command: LedgerCommand, expectedBasis: CalculationReadBasis, at instant: Date
+    ) throws -> LedgerCommitAcceptance {
+        throw DomainValidationError.invalidState("read-only analysis source")
+    }
+}
+
+private actor AnalysisBehaviorModel: NativeAnalysisModel {
+    private(set) var calls = 0
+    private(set) var readinessCalls = 0
+    private let pauseGeneration: Bool
+    private var pauseReadiness = false
+    private var unavailable: NativeAnalysisFailure?
+    private var continuation: CheckedContinuation<Void, Never>?
+    init(pauseGeneration: Bool) { self.pauseGeneration = pauseGeneration }
+    func pauseNextReadiness() { pauseReadiness = true }
+    func setUnavailable(_ reason: NativeAnalysisFailure) { unavailable = reason }
+    func release() {
+        continuation?.resume()
+        continuation = nil
+    }
+    func readiness(language: NativeAnalysisLanguage) async -> NativeAnalysisReadiness {
+        readinessCalls += 1
+        if pauseReadiness {
+            pauseReadiness = false
+            await withCheckedContinuation { continuation = $0 }
+        }
+        if let unavailable { return .unavailable(unavailable) }
+        return .available(.init(contextSize: 4096, runtime: "Controlled behavior model"))
+    }
+    func generate(_ input: NativeAnalysisModelInput) async -> NativeAnalysisSelection {
+        calls += 1
+        if pauseGeneration { await withCheckedContinuation { continuation = $0 } }
+        return .init(blocks: [.init(section: .balances, factIDs: input.facts.map(\.id))])
+    }
+}
+
+private actor AnalysisBehaviorHistory: NativeAnalysisHistoryStore {
+    private var stored: [NativeAnalysisRecord] = []
+    private var failRecords = false
+    private var rejectValidated = false
+    private var forgetValidated = false
+    private var sourceAfterValidated: AnalysisBehaviorRepository?
+    func setFailure(records: Bool) { failRecords = records }
+    func setFailure(validated: Bool) { rejectValidated = validated }
+    func setForgetValidated(_ value: Bool) { forgetValidated = value }
+    /// After a validated record saves, the source allows the one read that confirms the save, then fails.
+    func failSourceAfterValidated(_ repository: AnalysisBehaviorRepository) { sourceAfterValidated = repository }
+    func records(spaceID: SpaceID, principal: EntityID<LocalIdentity>, storeID: UUID) throws -> [NativeAnalysisRecord] {
+        if failRecords { throw DomainValidationError.invalidState("controlled history failure") }
+        return stored
+    }
+    func save(_ record: NativeAnalysisRecord, expectedRevision: Revision?) async throws -> NativeAnalysisRecord {
+        if rejectValidated && record.state == .validated { throw DomainValidationError.conflict }
+        let id = record.prepared.request.run.id
+        let accepted: NativeAnalysisRecord
+        if let index = stored.firstIndex(where: { $0.prepared.request.run.id == id }) {
+            guard stored[index].revision == expectedRevision else { throw DomainValidationError.conflict }
+            accepted = NativeAnalysisRecord(
+                prepared: record.prepared, state: record.state, selection: record.selection,
+                failure: record.failure, revision: try stored[index].revision.advanced())
+            stored[index] = accepted
+        } else {
+            accepted = record
+            stored.append(record)
+        }
+        if record.state == .validated {
+            if forgetValidated { stored.removeAll { $0.prepared.request.run.id == id } }
+            if let source = sourceAfterValidated { await source.failAfter(reads: 1) }
+        }
+        return accepted
+    }
+}

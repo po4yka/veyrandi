@@ -1,0 +1,299 @@
+import Foundation
+import Testing
+import VeyrandiApplication
+import VeyrandiCore
+
+@testable import VeyrandiUI
+
+/// Fails review retention until the test allows it again. The reviews live in the shared test store, so the test
+/// executor finds them.
+private actor SwitchableReviewStore: NativeLedgerCommandReviewStore {
+    let base: NativeTestReviewStore
+    private var fails = false
+    init(base: NativeTestReviewStore) { self.base = base }
+    func failRetention(_ value: Bool) { fails = value }
+    func read(spaceID: SpaceID) async throws -> [NativeReviewedLedgerCommand] {
+        try await base.read(spaceID: spaceID)
+    }
+    func lookup(operationID: UUID, spaceID: SpaceID) async throws -> NativeReviewedLedgerCommand? {
+        try await base.lookup(operationID: operationID, spaceID: spaceID)
+    }
+    func retain(_ review: NativeReviewedLedgerCommand) async throws {
+        if fails { throw DomainValidationError.invalidState("injected retention failure") }
+        try await base.retain(review)
+    }
+    func acknowledge(_ review: NativeReviewedLedgerCommand, accepted: FinancialEngineRead) async throws {
+        try await base.acknowledge(review, accepted: accepted)
+    }
+}
+
+/// Two synthetic statement rows: an expense and an income.
+private let sampleStatement = "Date,Amount,Payee\n2026-10-01,-12.50,Bakery\n2026-10-02,300,Employer\n"
+
+/// The import session on a real ledger session: file reading, the map choices, and the one reviewed commit.
+@MainActor
+@Suite("Native bank import session")
+struct NativeBankImportSessionTests {
+    private struct Harness {
+        let ledger: NativeLedgerSession
+        let repository: EntryTestRepository
+        let reviews: SwitchableReviewStore
+        let units: [String: EntityID<AccountUnit>]
+        let folder: URL
+
+        func file(_ text: String = sampleStatement, named name: String = "Bank.csv") throws -> URL {
+            let url = folder.appending(path: name)
+            try Data(text.utf8).write(to: url)
+            return url
+        }
+
+        func amounts(in name: String) async throws -> Set<Money> {
+            let unit = try #require(units[name])
+            let book = await repository.book
+            return Set(book.events.flatMap(\.content.movements).filter { $0.accountUnit.id == unit }.map(\.amount))
+        }
+    }
+
+    /// One account for each name, opened on 2026-09-24, and a loaded ledger session.
+    private func harness(
+        _ accounts: [(String, String)] = [("Everyday", "EUR")], load: Bool = true
+    ) async throws -> Harness {
+        let space = SpaceID(), instant = Date(timeIntervalSince1970: 1_790_208_000)
+        let day = try FinancialDate(year: 2026, month: 9, day: 24)
+        var book = try LedgerBook(spaceID: space)
+        var units: [String: EntityID<AccountUnit>] = [:]
+        for (name, code) in accounts {
+            let setup = NativeAccountSetup()
+            let command = try setup.command(
+                .init(name: name, type: .bank, opening: Money("100", currency: Currency(code: code)), date: day),
+                spaceID: space, deviceID: UUID(), instant: instant)
+            book = try book.applying(command, at: instant).book
+            units[name] = setup.unitID
+        }
+        let repository = try EntryTestRepository(book)
+        let base = NativeTestReviewStore()
+        let reviews = SwitchableReviewStore(base: base)
+        let ledger = NativeLedgerSession(
+            repository: repository, draftStore: EntryTestDraftStore(),
+            entryDefaultsStore: EntryTestDefaultsStore(try .init(defaultUnits: [])),
+            reviewStore: reviews, planningDraftStore: EntryReadonlyPlanningStore(),
+            executor: NativeTestReviewedExecutor(repository: repository, reviews: base),
+            spaceID: space, deviceID: UUID())
+        if load { await ledger.load() }
+        let folder = FileManager.default.temporaryDirectory.appending(path: "veyrandi-import-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return .init(ledger: ledger, repository: repository, reviews: reviews, units: units, folder: folder)
+    }
+
+    @Test func openedFileProposesTheOnlyAccountAndItsCurrency() async throws {
+        let harness = try await harness()
+        defer { try? FileManager.default.removeItem(at: harness.folder) }
+        let session = NativeBankImportSession(ledger: harness.ledger)
+        await session.open(try harness.file())
+        #expect(session.step == .map)
+        #expect(session.readFailure == nil)
+        #expect(!session.isReading)
+        #expect(session.file?.name == "Bank.csv")
+        #expect(session.settings.columns == [.date: "Date", .amount: "Amount", .payee: "Payee"])
+        #expect(session.settings.target == harness.units["Everyday"])
+        #expect(session.settings.currency == .eur)
+        #expect(session.preview?.readyRows.map(\.id) == ["row 1", "row 2"])
+        // A changed map choice evaluates the rows again.
+        session.settings.excluded = ["row 1"]
+        #expect(session.preview?.rows.map(\.state) == [.excluded, .ready])
+        #expect(session.canClose)
+    }
+
+    @Test func severalAccountsAreSortedByNameAndLeaveTheTargetOpen() async throws {
+        let harness = try await harness([("Travel", "GEL"), ("Everyday", "EUR")])
+        defer { try? FileManager.default.removeItem(at: harness.folder) }
+        let session = NativeBankImportSession(ledger: harness.ledger)
+        #expect(session.units.map(\.name) == ["Everyday", "Travel"])
+        #expect(session.units.map(\.unit.currency.code) == ["EUR", "GEL"])
+        await session.open(try harness.file())
+        #expect(session.settings.target == nil)
+        #expect(session.settings.currency == .eur, "The first account in name order gives the currency")
+        #expect(session.preview?.rows.map(\.state) == [.failed([.account]), .failed([.account])])
+    }
+
+    @Test func unloadedLedgerOffersNoAccountsAndNoPreview() async throws {
+        let harness = try await harness(load: false)
+        defer { try? FileManager.default.removeItem(at: harness.folder) }
+        let session = NativeBankImportSession(ledger: harness.ledger)
+        #expect(session.units.isEmpty)
+        await session.open(try harness.file())
+        #expect(session.file != nil)
+        #expect(session.preview == nil)
+        #expect(session.settings.target == nil)
+        await session.commit()
+        #expect(session.submission == nil)
+        #expect(await harness.repository.commands.isEmpty)
+    }
+
+    @Test func unreadableFilesKeepTheFileStepWithTheirReason() async throws {
+        let harness = try await harness()
+        defer { try? FileManager.default.removeItem(at: harness.folder) }
+        let session = NativeBankImportSession(ledger: harness.ledger)
+        await session.open(try harness.file("x", named: "notes.pdf"))
+        #expect(session.readFailure == .unsupportedFormat)
+        await session.open(harness.folder.appending(path: "missing.csv"))
+        #expect(session.readFailure == .unreadable)
+        // A folder has no file size and no bytes to read.
+        let folder = harness.folder.appending(path: "Statements.csv")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        await session.open(folder)
+        #expect(session.readFailure == .unreadable)
+        // A file one byte over the reader limit is refused from its size, before its bytes are read.
+        let large = try harness.file("", named: "large.csv")
+        let handle = try FileHandle(forWritingTo: large)
+        try handle.truncate(atOffset: UInt64(NativeBankFileReader.maximumBytes + 1))
+        try handle.close()
+        await session.open(large)
+        #expect(session.readFailure == .unreadable)
+        #expect(session.step == .file)
+        #expect(session.file == nil)
+        #expect(session.preview == nil)
+        await session.open(try harness.file())
+        #expect(session.readFailure == nil, "A readable file clears the earlier reason")
+        #expect(session.step == .map)
+    }
+
+    @Test func choosingASheetSuggestsTheMapAgainAndKeepsTheAccountChoices() async throws {
+        let harness = try await harness()
+        defer { try? FileManager.default.removeItem(at: harness.folder) }
+        let session = NativeBankImportSession(ledger: harness.ledger)
+        session.selectSheet(1)
+        #expect(session.settings == NativeImportSettings(), "Without a file there is no sheet to choose")
+        await session.open(try harness.file())
+        let gel = try Currency(code: "GEL")
+        session.settings.columns = [:]
+        session.settings.excluded = ["row 2"]
+        session.settings.currency = gel
+        #expect(session.preview?.readyRows.isEmpty == true)
+        // The file has one sheet, so a later index selects the first one.
+        session.selectSheet(3)
+        #expect(session.settings.sheet == 0)
+        #expect(session.settings.columns == [.date: "Date", .amount: "Amount", .payee: "Payee"])
+        #expect(session.settings.excluded.isEmpty)
+        #expect(session.settings.target == harness.units["Everyday"])
+        #expect(session.settings.currency == gel)
+        #expect(session.preview?.readyRows.count == 2)
+    }
+
+    @Test func commitWritesTheReviewedRowsOnce() async throws {
+        let harness = try await harness()
+        defer { try? FileManager.default.removeItem(at: harness.folder) }
+        let session = NativeBankImportSession(ledger: harness.ledger)
+        await session.commit()
+        await session.retry()
+        #expect(session.submission == nil, "Nothing commits before a file is open")
+        await session.open(try harness.file())
+        let reviewed = session.preview
+        await session.commit()
+        #expect(session.step == .done)
+        #expect(session.imported == reviewed)
+        #expect(session.submission?.saved == true)
+        #expect(!session.prepareFailed)
+        #expect(harness.ledger.lastChange == .importFile)
+        let expected: Set<Money> = [try Money("-12.50", currency: .eur), try Money("300", currency: .eur)]
+        #expect(try await harness.amounts(in: "Everyday") == expected)
+        await session.commit()
+        #expect(await harness.repository.commands.count == 1, "A second commit of the same session writes nothing")
+    }
+
+    @Test func changedBookShowsTheNewRowsInsteadOfCommitting() async throws {
+        let harness = try await harness()
+        defer { try? FileManager.default.removeItem(at: harness.folder) }
+        let url = try harness.file()
+        let first = NativeBankImportSession(ledger: harness.ledger)
+        let second = NativeBankImportSession(ledger: harness.ledger)
+        await first.open(url)
+        await second.open(url)
+        await second.commit()
+        #expect(second.step == .done)
+        await first.commit()
+        #expect(first.prepareFailed)
+        #expect(first.submission == nil)
+        #expect(first.step == .map)
+        #expect(first.preview?.duplicateCount == 2, "The review shows the rows as already imported")
+        #expect(await harness.repository.commands.count == 1)
+    }
+
+    @Test func selectionWithoutReadyRowsFailsToPrepareUntilTheMapChanges() async throws {
+        let harness = try await harness([("Travel", "GEL"), ("Everyday", "EUR")])
+        defer { try? FileManager.default.removeItem(at: harness.folder) }
+        let session = NativeBankImportSession(ledger: harness.ledger)
+        await session.open(try harness.file())
+        await session.commit()
+        #expect(session.prepareFailed)
+        #expect(session.submission == nil)
+        #expect(await session.reviewAgain())
+        #expect(!session.prepareFailed)
+        session.settings.target = harness.units["Everyday"]
+        await session.commit()
+        #expect(session.step == .done)
+        #expect(try await harness.amounts(in: "Everyday").count == 2)
+        #expect(try await harness.amounts(in: "Travel").isEmpty)
+    }
+
+    @Test func failedRetentionWaitsForRetryAndThenCommits() async throws {
+        let harness = try await harness()
+        defer { try? FileManager.default.removeItem(at: harness.folder) }
+        let session = NativeBankImportSession(ledger: harness.ledger)
+        await session.open(try harness.file())
+        await harness.reviews.failRetention(true)
+        await session.commit()
+        #expect(session.step == .map)
+        #expect(session.submission?.isRetained == false)
+        #expect(session.submission?.failure == .save)
+        #expect(session.canClose)
+        await session.retry()
+        #expect(session.step == .map, "Retention still fails")
+        await harness.reviews.failRetention(false)
+        await session.retry()
+        #expect(session.step == .done)
+        #expect(try await harness.amounts(in: "Everyday").count == 2)
+    }
+
+    @Test func failedSaveKeepsTheReviewForRetryOrForAnotherMap() async throws {
+        let harness = try await harness()
+        defer { try? FileManager.default.removeItem(at: harness.folder) }
+        let session = NativeBankImportSession(ledger: harness.ledger)
+        await session.open(try harness.file())
+        await harness.repository.rejectOriginalSave(true)
+        await session.commit()
+        #expect(session.step == .map)
+        #expect(session.submission?.isRetained == true)
+        #expect(session.submission?.failure == .save)
+        // The retained review is dropped, so the map can change before a new commit.
+        #expect(await session.reviewAgain())
+        #expect(session.submission == nil)
+        #expect(harness.ledger.pendingReviews.isEmpty)
+        session.settings.excluded = ["row 2"]
+        await session.commit()
+        #expect(session.submission?.isRetained == true)
+        await harness.repository.rejectOriginalSave(false)
+        await session.retry()
+        #expect(session.step == .done)
+        #expect(try await harness.amounts(in: "Everyday") == [try Money("-12.50", currency: .eur)])
+    }
+
+    @Test func unknownOutcomeBlocksClosingUntilTheSavedReviewIsFound() async throws {
+        let harness = try await harness()
+        defer { try? FileManager.default.removeItem(at: harness.folder) }
+        let session = NativeBankImportSession(ledger: harness.ledger)
+        await session.open(try harness.file())
+        let reviewed = session.preview
+        await harness.repository.setFailures(acknowledgement: true, read: true)
+        await session.commit()
+        #expect(session.submission?.failure == .unknownOutcome)
+        #expect(!session.canClose)
+        #expect(session.step == .map)
+        await harness.repository.setFailures(acknowledgement: false, read: false)
+        #expect(await session.reviewAgain() == false, "A saved review cannot go back to the map")
+        #expect(session.step == .done)
+        #expect(session.imported == reviewed)
+        #expect(session.canClose)
+        #expect(try await harness.amounts(in: "Everyday").count == 2)
+    }
+}

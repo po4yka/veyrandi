@@ -1,0 +1,201 @@
+import Foundation
+import Testing
+import VeyrandiApplication
+import VeyrandiCore
+@testable import VeyrandiPersistence
+
+@Suite("Analysis history archive format")
+struct AnalysisWireRecordArchiveTests {
+    @Test("A failed attempt keeps its failure code across a history reopen")
+    func failureCodeSurvivesReopen() async throws {
+        let fixture = try await NativeAnalysisDiskFixture.make()
+        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        let space = fixture.request.run.metadata.spaceID
+        let url = fixture.directory.appending(path: "analysis.sqlite")
+        let history = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: space)
+        let prepared = try await prepare(fixture, history: history)
+        let started = try await history.save(.init(prepared: prepared, state: .generating), expectedRevision: nil)
+        let failed = try await history.save(
+            .init(prepared: prepared, state: .failed, failure: .generationFailed), expectedRevision: started.revision)
+        let reopened = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: space)
+        let rows = try await reopened.records(
+            spaceID: prepared.source.spaceID, principal: prepared.source.principal, storeID: prepared.source.storeID)
+        #expect(rows == [failed])
+        #expect(rows.first?.failure == .generationFailed)
+        #expect(rows.first?.state == .failed)
+    }
+
+    @Test("Reported token use and charge stay with a validated answer across a history reopen")
+    func reportedUsageSurvivesReopen() async throws {
+        let fixture = try await NativeAnalysisDiskFixture.make()
+        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        let space = fixture.request.run.metadata.spaceID
+        let url = fixture.directory.appending(path: "analysis.sqlite")
+        let history = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: space)
+        let prepared = try await prepare(fixture, history: history)
+        let usage = NativeAIUsage(inputTokens: 120, outputTokens: 40, reportedCostUSD: "0.0042")
+        let selection = NativeAnalysisSelection(
+            blocks: [.init(section: .balances, factIDs: prepared.facts.map(\.id))], usage: usage)
+        let started = try await history.save(.init(prepared: prepared, state: .generating), expectedRevision: nil)
+        let completed = try await history.save(
+            .init(prepared: prepared, state: .validated, selection: selection), expectedRevision: started.revision)
+        let reopened = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: space)
+        let rows = try await reopened.records(
+            spaceID: prepared.source.spaceID, principal: prepared.source.principal, storeID: prepared.source.storeID)
+        #expect(rows == [completed])
+        let retained = try #require(rows.first?.selection?.usage)
+        #expect(retained.inputTokens == 120)
+        #expect(retained.outputTokens == 40)
+        #expect(retained.chargeUSD == Decimal(string: "0.0042"))
+    }
+
+    @Test("A cloud answer keeps its key reference, and its charge is priced again from the dated table after a reopen")
+    func cloudUsageIsPricedAgainAfterReopen() async throws {
+        let fixture = try await NativeAnalysisDiskFixture.make()
+        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        let space = fixture.request.run.metadata.spaceID
+        let owner = try await fixture.repository.read(spaceID: space).basis.principal
+        let model = "gpt-6.1-terra"
+        let credential = try CredentialReference(
+            serviceID: NativeAIProvider.openAI.serviceID, owner: owner, authentication: .userAPIKey)
+        let info = NativeAnalysisModelInfo(
+            modelID: model, contextSize: 200_000, runtime: "Synthetic cloud runtime", provider: .openAI,
+            keyHandle: credential.handle, keyOrigin: .pasted)
+        let url = fixture.directory.appending(path: "analysis.sqlite")
+        let history = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: space)
+        let prepared = try await NativeAnalysisService(
+            repository: fixture.repository, model: ArchiveReadinessModel(info: info), history: history
+        ).prepare(cloudRequest(fixture, owner: owner, model: model, credential: credential))
+        // 2,000 input tokens at 1 USD and 1,000 output tokens at 5 USD per million tokens.
+        let usage = NativeAIUsage(inputTokens: 2000, outputTokens: 1000)
+            .priced(NativeAIPriceList.pricing(provider: .openAI, model: model))
+        #expect(usage.chargeUSD == Decimal(string: "0.007"))
+        let selection = NativeAnalysisSelection(
+            blocks: [.init(section: .balances, factIDs: prepared.facts.map(\.id))], usage: usage)
+        let started = try await history.save(.init(prepared: prepared, state: .generating), expectedRevision: nil)
+        let completed = try await history.save(
+            .init(prepared: prepared, state: .validated, selection: selection), expectedRevision: started.revision)
+        let reopened = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: space)
+        let rows = try await reopened.records(
+            spaceID: prepared.source.spaceID, principal: prepared.source.principal, storeID: prepared.source.storeID)
+        #expect(rows == [completed])
+        #expect(rows.first?.prepared.model.provider == .openAI)
+        #expect(rows.first?.prepared.model.keyHandle == credential.handle)
+        #expect(rows.first?.prepared.model.keyOrigin == .pasted)
+        #expect(rows.first?.selection?.usage?.reportedCostUSD == nil)
+        #expect(rows.first?.selection?.usage?.chargeUSD == Decimal(string: "0.007"))
+    }
+
+    @Test("An archived analysis record with a changed model route or code is refused")
+    func damagedRecordIsRefused() async throws {
+        let fixture = try await NativeAnalysisDiskFixture.make()
+        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        let history = try SwiftDataAnalysisHistoryStore(
+            storeURL: fixture.directory.appending(path: "analysis.sqlite"),
+            spaceID: fixture.request.run.metadata.spaceID)
+        let prepared = try await prepare(fixture, history: history)
+        let failed = NativeAnalysisRecord(prepared: prepared, state: .failed, failure: .timedOut)
+        let wire = AnalysisWireRecord(failed)
+        #expect(try WireArchiveJSON.roundTrip(wire).value() == failed)
+        let edits: [([String], Any)] = [
+            (["format"], 2), (["contextSize"], 0), (["runtime"], "  "), (["model"], "synthetic-unrouted-model"),
+            (["provider"], "examplecloud"), (["failure"], "solarFlare"), (["state"], "paused"),
+        ]
+        for (path, value) in edits {
+            let damaged = try WireArchiveJSON.replacing(path, with: value, in: wire)
+            #expect(throws: LedgerPersistenceError.invalidArchive, "\(path)") { try damaged.value() }
+        }
+        let validated = NativeAnalysisRecord(
+            prepared: prepared, state: .validated,
+            selection: .init(blocks: [.init(section: .balances, factIDs: prepared.facts.map(\.id))]))
+        let section = try WireArchiveJSON.replacing(
+            ["blocks", "0", "section"], with: "summary", in: AnalysisWireRecord(validated))
+        #expect(throws: LedgerPersistenceError.invalidArchive) { try section.value() }
+    }
+
+    @Test("Each balance basis of an analysis fact returns from the archive")
+    func factBalanceBasesReturnExactly() throws {
+        let fixture = try NativeLedgerFixture()
+        let facts: [NativeAnalysisFact] = try [
+            .init(
+                unit: fixture.sourceUnit, accountName: "Source", balance: .anchored(Money("398", currency: .eur)),
+                deficit: nil),
+            .init(
+                unit: fixture.destinationUnit, accountName: "Destination", balance: .unknownBeforeOpening,
+                deficit: nil),
+            .init(
+                unit: fixture.sourceUnit, accountName: "Source", balance: .unavailableOpening,
+                deficit: Money("5.10", currency: .eur)),
+        ]
+        for fact in facts {
+            #expect(try WireArchiveJSON.roundTrip(AnalysisWireFact(fact)).value() == fact)
+        }
+    }
+
+    @Test("An archived analysis fact whose balance kind and money disagree is refused")
+    func inconsistentFactIsRefused() throws {
+        let fixture = try NativeLedgerFixture()
+        let money = try WireArchiveJSON.object(LedgerWireMoney(try Money("1", currency: .eur)))
+        let anchored = AnalysisWireFact(
+            .init(
+                unit: fixture.sourceUnit, accountName: "Source", balance: .anchored(try Money("398", currency: .eur)),
+                deficit: nil))
+        let early = AnalysisWireFact(
+            .init(unit: fixture.sourceUnit, accountName: "Source", balance: .unknownBeforeOpening, deficit: nil))
+        let missing = AnalysisWireFact(
+            .init(unit: fixture.sourceUnit, accountName: "Source", balance: .unavailableOpening, deficit: nil))
+        let damaged = try [
+            WireArchiveJSON.replacing(["money"], with: nil, in: anchored),
+            WireArchiveJSON.replacing(["money"], with: money, in: early),
+            WireArchiveJSON.replacing(["money"], with: money, in: missing),
+            WireArchiveJSON.replacing(["kind"], with: "estimated", in: anchored),
+        ]
+        for fact in damaged {
+            #expect(throws: LedgerPersistenceError.invalidArchive) { try fact.value() }
+        }
+    }
+
+    /// A run paid by the person's own account that names every recipient of the model and a stored key.
+    private func cloudRequest(
+        _ fixture: NativeAnalysisDiskFixture, owner: EntityID<LocalIdentity>, model: String,
+        credential: CredentialReference
+    ) throws -> NativeAccountAnalysisRequest {
+        let base = fixture.request, cloud = NativeAIProvider.openAI
+        let space = base.run.metadata.spaceID, payer = ServicePayer.userAccount(owner), now = Date()
+        let recipients = cloud.recipients(model: model)
+        let scope = try AnalysisScope(spaces: [space], domains: [.accounts])
+        let consent = ConsentScope(
+            owner: owner,
+            terms: try .init(
+                scope: scope, recipients: recipients, funding: payer,
+                validity: GrantValidity(issuedAt: now.addingTimeInterval(-60), expiresAt: now.addingTimeInterval(3600))
+            ))
+        let provider = try ProviderProfile(
+            serviceID: cloud.serviceID, label: cloud.name, route: cloud.route, credential: credential)
+        let profile = try AIProfile(provider: provider.id, modelID: model, funding: payer)
+        let conversation = AIConversation(metadata: base.run.metadata, profile: profile.id, consent: consent.id)
+        let run = try AnalysisRun(
+            metadata: base.run.metadata, conversation: .init(spaceID: space, id: conversation.id),
+            request: .init(scope: scope, recipients: recipients, funding: payer))
+        return .init(
+            run: run,
+            authorization: .init(consent: consent, conversation: conversation, profile: profile, provider: provider),
+            selectedUnits: base.selectedUnits, cutoff: base.cutoff)
+    }
+
+    private func prepare(
+        _ fixture: NativeAnalysisDiskFixture, history: SwiftDataAnalysisHistoryStore
+    ) async throws -> NativeAnalysisPrepared {
+        let service = NativeAnalysisService(
+            repository: fixture.repository, model: ArchiveReadinessModel(), history: history)
+        return try await service.prepare(fixture.request)
+    }
+}
+
+private struct ArchiveReadinessModel: NativeAnalysisModel {
+    var info = NativeAnalysisModelInfo(contextSize: 4096, runtime: "Synthetic archive runtime")
+    func readiness(language: NativeAnalysisLanguage) -> NativeAnalysisReadiness { .available(info) }
+    func generate(_ input: NativeAnalysisModelInput) throws -> NativeAnalysisSelection {
+        throw NativeAnalysisFailure.generationFailed
+    }
+}
