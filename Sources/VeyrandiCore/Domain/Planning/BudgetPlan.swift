@@ -26,10 +26,11 @@ public struct BudgetPlan: Hashable, Sendable {
     public let periods: [BudgetPeriod]
     public let rules: [BudgetRule]
     public let fundingTarget: ScopedReference<FundingTarget>?
+    public let limitMoves: [BudgetLimitMove]
 
     public init(
         budget: Budget, schedule: BudgetSchedule, periods: [BudgetPeriod], rules: [BudgetRule] = [],
-        fundingTarget: ScopedReference<FundingTarget>? = nil
+        fundingTarget: ScopedReference<FundingTarget>? = nil, limitMoves: [BudgetLimitMove] = []
     ) throws {
         let dates = try BudgetPeriodEngine.periods(
             anchor: schedule.anchor, cycle: schedule.cycle, within: schedule.horizon)
@@ -62,14 +63,19 @@ public struct BudgetPlan: Hashable, Sendable {
         if budget.definition.mode == .expenseLimit, fundingTarget != nil {
             throw DomainValidationError.invalidValue("expense limit funding target")
         }
+        try Self.validateEnvelopes(budget: budget, schedule: schedule, rules: rules)
+        try Self.validateMoves(
+            limitMoves, owner: reference, currency: budget.definition.currency, periods: periods, rules: rules)
         self.budget = budget; self.schedule = schedule; self.periods = periods; self.rules = rules
-        self.fundingTarget = fundingTarget
+        self.fundingTarget = fundingTarget; self.limitMoves = limitMoves
+        try requireNonnegativeEnvelopeCapacity()
     }
 
     /// Reuses exact unchanged date ranges. A closed period cannot be silently removed or repriced.
+    /// `rules` replaces the previous rules; nil keeps them.
     public static func make(
         budget: Budget, schedule: BudgetSchedule, retaining previous: BudgetPlan? = nil,
-        fundingTarget: ScopedReference<FundingTarget>? = nil
+        fundingTarget: ScopedReference<FundingTarget>? = nil, rules: [BudgetRule]? = nil
     ) throws -> Self {
         if let previous {
             guard previous.budget.id == budget.id, previous.budget.metadata.spaceID == budget.metadata.spaceID else {
@@ -92,9 +98,10 @@ public struct BudgetPlan: Hashable, Sendable {
                 throw DomainValidationError.invalidState("closed budget period requires review")
             }
         }
+        let rules = rules ?? previous?.rules ?? []
         return try .init(
-            budget: budget, schedule: schedule, periods: periods,
-            rules: previous?.rules ?? [], fundingTarget: fundingTarget)
+            budget: budget, schedule: schedule, periods: periods, rules: rules, fundingTarget: fundingTarget,
+            limitMoves: retainedMoves(previous, periods: periods, rules: rules))
     }
 }
 
@@ -118,9 +125,11 @@ public struct PlanningCatalog: Hashable, Sendable {
         try validateGoals(spaceID: spaceID, units: units)
         let accountIDs = Set(accounts.map(\.id))
         let categoryIDs = Set(categories.map(\.id))
+        let categoryLookup = Dictionary(categories.map { ($0.id, $0) }) { first, _ in first }
         try PlanningValidation.unique(budgets.map { $0.budget.id })
         try PlanningValidation.unique(budgets.flatMap { $0.periods.map(\.id) })
         try PlanningValidation.unique(budgets.flatMap { $0.rules.map(\.id) })
+        try PlanningValidation.unique(budgets.flatMap { $0.limitMoves.map(\.id) })
         for plan in budgets {
             try plan.budget.metadata.require(spaceID: spaceID)
             if let reference = plan.fundingTarget {
@@ -141,6 +150,7 @@ public struct PlanningCatalog: Hashable, Sendable {
                     throw DomainValidationError.missingReference("budget tag or context owner")
                 }
             }
+            try Self.validateEnvelopeLineage(plan, categories: categoryLookup)
         }
     }
 }

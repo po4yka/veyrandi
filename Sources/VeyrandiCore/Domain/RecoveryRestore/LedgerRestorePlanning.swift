@@ -18,11 +18,16 @@ extension LedgerRestoreMapper {
                     tags: Set(rule.selection.tags.map(reference)),
                     accounts: Set(rule.selection.accounts.map(reference)),
                     contexts: Set(rule.selection.contexts.map(reference)),
-                    excluded: rule.selection.excluded))
+                    excluded: rule.selection.excluded), limit: rule.limit)
+        }
+        let moves = try value.limitMoves.map { move in
+            try BudgetLimitMove(
+                id: id(move.id), metadata: metadata(move.metadata), budget: reference(move.budget),
+                period: id(move.period), source: id(move.source), destination: id(move.destination), money: move.money)
         }
         return try .init(
             budget: budget, schedule: value.schedule, periods: periods, rules: rules,
-            fundingTarget: value.fundingTarget.map(reference))
+            fundingTarget: value.fundingTarget.map(reference), limitMoves: moves)
     }
     func target(_ value: FundingTarget) throws -> FundingTarget {
         let policy: ContributionPolicy

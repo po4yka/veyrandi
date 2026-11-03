@@ -49,7 +49,7 @@ struct NativePlanningFreshReviewBoundaryTests {
 
     private func freshContent(_ value: NativePlanningDraftContent) throws -> NativePlanningDraftContent {
         switch value {
-        case .budget(let input, let limit, let cap):
+        case .budget(let input, let limit, let cap, _):
             return .budget(try input.startingFreshReview(), limitText: limit, capText: cap)
         case .cashBudget(let input, let key, let name):
             return .cashBudget(try input.startingFreshReview(), categoryKey: key, categoryName: name)
@@ -65,7 +65,7 @@ struct NativePlanningFreshReviewBoundaryTests {
     ) throws -> LedgerCommand {
         let read = sample.read; let fixture = sample.fixture
         switch value {
-        case .budget(let input, _, _):
+        case .budget(let input, _, _, _):
             return try NativeBudgetPreparation.prepare(
                 input, amounts: .init(limit: Money("150", currency: .eur)),
                 read: read, deviceID: fixture.device, at: fixture.instant

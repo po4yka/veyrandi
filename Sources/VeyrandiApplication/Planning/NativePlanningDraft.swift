@@ -3,7 +3,8 @@ public import VeyrandiCore
 
 /// Raw input provenance never grants financial execution authority.
 public enum NativePlanningDraftContent: Hashable, Sendable {
-    case budget(NativeBudgetInput, limitText: String, capText: String)
+    case budget(
+        NativeBudgetInput, limitText: String, capText: String, envelopeTexts: [EntityID<BudgetRule>: String] = [:])
     case cashBudget(NativeCashBudgetInput, categoryKey: String?, categoryName: String)
     case goal(NativeGoalInput, amountText: String, deadlineEnabled: Bool, deadlineDate: FinancialDate)
     case goalAssignment(NativeGoalAssignmentInput, amountText: String)
@@ -12,7 +13,7 @@ public enum NativePlanningDraftContent: Hashable, Sendable {
 
     public var spaceID: SpaceID {
         switch self {
-        case .budget(let input, _, _): input.spaceID
+        case .budget(let input, _, _, _): input.spaceID
         case .cashBudget(let input, _, _): input.spaceID
         case .goal(let input, _, _, _): input.spaceID
         case .goalAssignment(let input, _): input.goal.goal.metadata.spaceID
@@ -22,7 +23,7 @@ public enum NativePlanningDraftContent: Hashable, Sendable {
     }
     public var operationID: UUID {
         switch self {
-        case .budget(let input, _, _): input.operationID
+        case .budget(let input, _, _, _): input.operationID
         case .cashBudget(let input, _, _): input.operationID
         case .goal(let input, _, _, _): input.operationID
         case .goalAssignment(let input, _): input.operationID
@@ -33,7 +34,11 @@ public enum NativePlanningDraftContent: Hashable, Sendable {
     func requireBoundedInput() throws {
         let text: [String]
         switch self {
-        case .budget(let input, let limit, let cap): text = [input.name, limit, cap]
+        case .budget(let input, let limit, let cap, let envelopes):
+            guard Set(envelopes.keys).isSubset(of: Set(input.envelopes.map(\.ruleID))) else {
+                throw DomainValidationError.conflict
+            }
+            text = [input.name, limit, cap] + envelopes.values
         case .cashBudget(let input, let key, let name): text = [input.name, key ?? "", name]
         case .goal(let input, let amount, let enabled, let date):
             guard !enabled || input.deadline == date else { throw DomainValidationError.conflict }

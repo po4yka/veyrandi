@@ -14,7 +14,7 @@ extension NativePlanningDraft {
 extension NativePlanningDraftContent {
     fileprivate func retainsIntent(of prior: Self) -> Bool {
         switch (self, prior) {
-        case (.budget(let current, _, _), .budget(let old, _, _)):
+        case (.budget(let current, _, _, _), .budget(let old, _, _, _)):
             current.budgetID == old.budgetID && current.original == old.original
         case (.cashBudget(let current, _, _), .cashBudget(let old, _, _)):
             current.budgetID == old.budgetID && current.targetID == old.targetID

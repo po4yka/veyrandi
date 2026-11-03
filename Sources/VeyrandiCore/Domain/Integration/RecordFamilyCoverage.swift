@@ -58,6 +58,7 @@ extension EntityPointer {
     fileprivate var isPlanningTarget: Bool {
         [
             isTarget(Budget.self),
+            isTarget(BudgetLimitMove.self),
             isTarget(BudgetPeriod.self),
             isTarget(BudgetRule.self),
             isTarget(CardReserveBinding.self),

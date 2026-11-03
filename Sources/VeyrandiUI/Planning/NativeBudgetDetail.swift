@@ -14,8 +14,12 @@
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @State private var editor: BudgetEditorRoute?
+        @State private var cover: NativeBudgetCoverRoute?
 
-        private var plan: BudgetPlan? { ledger.book?.planning.budgets.first { $0.budget.id == budgetID } }
+        /// A removed budget is archived; a route or link that still names it shows Unavailable.
+        private var plan: BudgetPlan? {
+            ledger.book?.planning.budgets.first { $0.budget.id == budgetID && $0.budget.metadata.state.isActive }
+        }
 
         var body: some View {
             NativeBudgetContentViewport {
@@ -23,9 +27,11 @@
                     if let plan {
                         terms(plan)
                         if plan.budget.definition.mode == .expenseLimit {
+                            NativeBudgetEnvelopeFiguresSection(plan: plan, cover: $cover)
                             NativeBudgetPaceSection(plan: plan, root: root)
                         }
                         periodRows(plan)
+                        NativeBudgetRemoveSection(budgetID: budgetID)
                     } else {
                         Text.shell("Unavailable").foregroundStyle(Color.primary)
                     }
@@ -41,7 +47,7 @@
             )
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
-                if let plan, plan.budget.metadata.state.isActive {
+                if let plan {
                     ToolbarItem(placement: .primaryAction) {
                         NativeBudgetEditButton(title: Localizer(locale: locale)("Edit")) {
                             if let input = try? NativeBudgetInput(editing: plan) { editor = .init(input: input) }
@@ -50,6 +56,11 @@
                 }
             }
             .sheet(item: $editor) { route in NativeBudgetForm(input: route.input, locale: locale, draft: nil) }
+            .sheet(item: $cover) { route in
+                NativeBudgetCoverForm(
+                    input: route.input, suggested: route.suggested, today: route.today, locale: locale)
+            }
+            .leavesWhenRemoved(plan?.budget.metadata.state.isActive)
         }
 
         private func terms(_ plan: BudgetPlan) -> some View {

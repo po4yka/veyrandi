@@ -6,7 +6,7 @@ import VeyrandiCore
 extension NativePlanningDraftBoundaryFixture {
     static func changedOwner(_ content: NativePlanningDraftContent) throws -> NativePlanningDraftContent {
         switch content {
-        case .budget(let input, let limit, let cap):
+        case .budget(let input, let limit, let cap, _):
             return .budget(
                 try .init(
                     restoringBudgetID: .init(), operationID: input.operationID, spaceID: input.spaceID,
@@ -50,7 +50,7 @@ extension NativePlanningDraftBoundaryFixture {
 
     static func changedRaw(_ content: NativePlanningDraftContent) -> NativePlanningDraftContent {
         switch content {
-        case .budget(var input, _, let cap):
+        case .budget(var input, _, let cap, _):
             input.name = "Corrected fortnight"; return .budget(input, limitText: "12.", capText: cap)
         case .cashBudget(var input, let key, let name):
             input.name = "Corrected food"; return .cashBudget(input, categoryKey: key, categoryName: name)

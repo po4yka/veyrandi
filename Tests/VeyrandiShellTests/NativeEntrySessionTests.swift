@@ -242,6 +242,36 @@ struct NativeEntrySessionTests {
         #expect(entry.ledger.book?.journal.count == 2)
     }
 
+    @Test func undoNoticeKeepsAnUnknownUndoUntilARetrySettlesIt() async throws {
+        let (entry, repository, _) = try await harness()
+        let created = NativeBudgetSubmission(ledger: entry.ledger)
+        let prepared = try budgetReview(entry.ledger)
+        #expect(created.prepare(prepared))
+        await created.submit(at: Date())
+        #expect(created.saved)
+        let read = try #require(entry.ledger.financialRead)
+        let receipt = try NativeBudgetUndo.afterSave(original: nil, budgetID: prepared.plan.budget.id, read: read)
+        let notice = NativeBudgetUndoNotice()
+        notice.post(receipt)
+        let posted = notice.token
+        notice.post(receipt)
+        #expect(notice.token != posted, "An equal message is announced again.")
+        await repository.setFailures(acknowledgement: true, read: true)
+        await notice.runUndo(ledger: entry.ledger)
+        #expect(notice.message == .unknownOutcome)
+        #expect(notice.isUnresolved && !notice.canClose && notice.canRetry)
+        notice.clear()
+        notice.post(.allocationChanged)
+        notice.post(receipt)
+        #expect(notice.message == .unknownOutcome, "Neither a dismiss nor a newer write drops the unknown Undo.")
+        await repository.setFailures(acknowledgement: false, read: false)
+        await entry.ledger.load()
+        await notice.runUndo(ledger: entry.ledger)
+        #expect(notice.message == nil && notice.undo == nil && notice.restoredCount == 1)
+        let budget = try #require(entry.ledger.book?.planning.budgets.first { $0.budget.id == receipt.budgetID })
+        #expect(budget.budget.metadata.state == .archived)
+    }
+
     private func budgetReview(_ ledger: NativeLedgerSession) throws -> NativeBudgetPrepared {
         let read = try #require(ledger.financialRead)
         let day = try FinancialDate(year: 2026, month: 9, day: 24)

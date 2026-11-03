@@ -286,13 +286,13 @@ public struct NativeBudgetBarShares: Hashable, Sendable {
     }
 
     /// The current period of every expense-limit budget of the read. Evaluate off the main actor and once for
-    /// each read basis. A budget without financial effect has no entry.
+    /// each read basis. An archived or removed budget has no entry.
     public static func rows(
         read: FinancialEngineRead, today: FinancialDate
     ) -> [EntityID<Budget>: NativeBudgetBarShares] {
         var result: [EntityID<Budget>: NativeBudgetBarShares] = [:]
         for plan in read.ledger.planning.budgets
-        where plan.budget.definition.mode == .expenseLimit && plan.budget.metadata.state.hasFinancialEffect {
+        where plan.budget.definition.mode == .expenseLimit && plan.budget.metadata.state.isActive {
             let calculations = (try? NativeBudgetAnalysis.evaluate(plan, read: read, cutoff: today))?.calculation.value
             let period = NativeBudgetPace.currentPeriod(in: plan, today: today)
             result[plan.budget.id] = make(plan: plan, calculation: calculations?.first { $0.period == period?.id })

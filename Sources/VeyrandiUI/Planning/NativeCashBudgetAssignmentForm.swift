@@ -9,6 +9,7 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
         @Environment(\.dismiss) private var dismiss
+        @Environment(NativeBudgetUndoNotice.self) private var notice: NativeBudgetUndoNotice?
         @Environment(\.nativePalette) private var palette
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var displayLocale
@@ -80,6 +81,8 @@
                 recovery: $recovery, restoring: restoring, input: rawContent, locale: inputLocale
             )
             .interactiveDismissDisabled(!saved)
+            // A newer budget write ends the Undo of an older one, so the Planning notice never reverses the wrong one.
+            .onChange(of: saved) { _, isSaved in if isSaved { notice?.clear() } }
             .onChange(of: focused) { _, _ in typedAmount = false }
             .onChange(of: hidden) { _, _ in
                 focused = false; typedAmount = false

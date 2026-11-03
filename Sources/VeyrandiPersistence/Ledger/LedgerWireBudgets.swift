@@ -77,9 +77,10 @@ struct LedgerWireBudgetRule: Codable {
     let accounts: [LedgerWireReference]
     let contexts: [LedgerWireReference]
     let excluded: Bool
+    let limit: LedgerWireMoney?
     init(_ value: BudgetRule) {
         id = value.id.rawValue.uuidString; metadata = .init(value.metadata); budget = .init(value.budget)
-        rank = value.rank; excluded = value.selection.excluded
+        rank = value.rank; excluded = value.selection.excluded; limit = value.limit.map(LedgerWireMoney.init)
         categories = value.selection.categories.sorted { $0.id.rawValue.uuidString < $1.id.rawValue.uuidString }.map(
             LedgerWireReference.init)
         tags = value.selection.tags.sorted { $0.id.rawValue.uuidString < $1.id.rawValue.uuidString }.map(
@@ -102,7 +103,30 @@ struct LedgerWireBudgetRule: Codable {
             id: .init(identity), metadata: metadata.value(), budget: budget.value(), rank: rank,
             selection: .init(
                 categories: Set(categories), tags: Set(tags), accounts: Set(accounts), contexts: Set(contexts),
-                excluded: excluded))
+                excluded: excluded), limit: limit?.value())
+    }
+}
+
+struct LedgerWireBudgetLimitMove: Codable {
+    let id: String
+    let metadata: LedgerWireMetadata
+    let budget: LedgerWireReference
+    let period: String
+    let source: String
+    let destination: String
+    let money: LedgerWireMoney
+    init(_ value: BudgetLimitMove) {
+        id = value.id.rawValue.uuidString; metadata = .init(value.metadata); budget = .init(value.budget)
+        period = value.period.rawValue.uuidString; source = value.source.rawValue.uuidString
+        destination = value.destination.rawValue.uuidString; money = .init(value.money)
+    }
+    func value() throws -> BudgetLimitMove {
+        guard let identity = UUID(uuidString: id), let period = UUID(uuidString: period),
+            let source = UUID(uuidString: source), let destination = UUID(uuidString: destination)
+        else { throw LedgerPersistenceError.invalidArchive }
+        return try .init(
+            id: .init(identity), metadata: metadata.value(), budget: budget.value(), period: .init(period),
+            source: .init(source), destination: .init(destination), money: money.value())
     }
 }
 
@@ -130,13 +154,14 @@ struct LedgerWireBudget: Codable {
     let schedule: LedgerWireBudgetSchedule
     let periods: [LedgerWireBudgetPeriod]
     let rules: [LedgerWireBudgetRule]
+    let limitMoves: [LedgerWireBudgetLimitMove]
     let funding: LedgerWireBudgetFunding
     init(_ value: BudgetPlan) {
         id = value.budget.id.rawValue.uuidString; metadata = .init(value.budget.metadata)
         name = value.budget.definition.name; mode = value.budget.definition.mode.rawValue
         currency = value.budget.definition.currency.code; schedule = .init(value.schedule)
         periods = value.periods.map(LedgerWireBudgetPeriod.init); rules = value.rules.map(LedgerWireBudgetRule.init)
-        funding = .init(value)
+        limitMoves = value.limitMoves.map(LedgerWireBudgetLimitMove.init); funding = .init(value)
     }
     func value() throws -> BudgetPlan {
         guard let identity = UUID(uuidString: id), let mode = BudgetMode(rawValue: mode) else {
@@ -148,6 +173,7 @@ struct LedgerWireBudget: Codable {
             definition: .init(name: name, mode: mode, currency: Currency(code: currency)))
         return try .init(
             budget: budget, schedule: schedule, periods: periods.map { try $0.value(schedule: schedule) },
-            rules: rules.map { try $0.value() }, fundingTarget: funding.reference)
+            rules: rules.map { try $0.value() }, fundingTarget: funding.reference,
+            limitMoves: limitMoves.map { try $0.value() })
     }
 }

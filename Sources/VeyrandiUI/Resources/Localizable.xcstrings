@@ -1,6 +1,78 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ is already over: %@ spent, limit %@." : {
+      "comment" : "Budget warning; the arguments are the envelope name, its spending, and its limit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is already over: %@ spent, limit %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: уже перерасход, потрачено %@, лимит %@."
+          }
+        }
+      }
+    },
+    "%@ limit: %@ → %@" : {
+      "comment" : "Cover preview; the arguments are the envelope name and its capacity before and after.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ limit: %@ → %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лимит «%@»: %@ → %@"
+          }
+        }
+      }
+    },
+    "%@ needs at least %@ for confirmed limit moves." : {
+      "comment" : "Save reason of a budget envelope; the arguments are the envelope name and its lowest limit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ needs at least %@ for confirmed limit moves."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для конверта «%@» нужно не меньше %@ из-за подтверждённых переносов лимита."
+          }
+        }
+      }
+    },
+    "%@ · %@ available" : {
+      "comment" : "Source envelope option; the arguments are the envelope name and its available limit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@ available"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · доступно %@"
+          }
+        }
+      }
+    },
     "%lld expenses" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -347,6 +419,24 @@
         }
       }
     },
+    "Add an envelope" : {
+      "comment" : "Button that adds a category envelope to a budget.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add an envelope"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить конверт"
+          }
+        }
+      }
+    },
     "Add document" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -466,6 +556,24 @@
         }
       }
     },
+    "All categories have an envelope." : {
+      "comment" : "Empty state of the category list when every category has an envelope.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All categories have an envelope."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У всех категорий уже есть конверт."
+          }
+        }
+      }
+    },
     "Amount hidden" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -479,6 +587,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сумма скрыта"
+          }
+        }
+      }
+    },
+    "Amount · %@" : {
+      "comment" : "The Cover amount field with the budget currency code",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amount · %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сумма · %@"
           }
         }
       }
@@ -859,6 +985,96 @@
         }
       }
     },
+    "Budget allocation changed" : {
+      "comment" : "Planning notice after a Cover moved limit between envelopes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budget allocation changed"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Распределение бюджета изменено"
+          }
+        }
+      }
+    },
+    "Budget created" : {
+      "comment" : "Planning notice after a new budget is saved; Undo follows.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budget created"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бюджет создан"
+          }
+        }
+      }
+    },
+    "Budget limit" : {
+      "comment" : "Read-only total of the envelope limits of a budget.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budget limit"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лимит бюджета"
+          }
+        }
+      }
+    },
+    "Budget limit preview" : {
+      "comment" : "Title of the Cover preview.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budget limit preview"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверка лимита бюджета"
+          }
+        }
+      }
+    },
+    "Budget removed" : {
+      "comment" : "Planning notice after a budget removal; Undo follows.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budget removed"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бюджет удалён"
+          }
+        }
+      }
+    },
     "capture.summary.all" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -923,6 +1139,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "План ChatGPT"
+          }
+        }
+      }
+    },
+    "Check" : {
+      "comment" : "Header of the budget editor warnings that never block Save.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверка"
           }
         }
       }
@@ -1063,6 +1297,24 @@
         }
       }
     },
+    "Could not save" : {
+      "comment" : "Notice or failure title when a budget write failed; Retry follows.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not save"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить"
+          }
+        }
+      }
+    },
     "Could not save. The record that failed stays in Drafts. Try again." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1076,6 +1328,78 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось сохранить. Несохранённая операция осталась в черновиках. Попробуйте ещё раз."
+          }
+        }
+      }
+    },
+    "Cover" : {
+      "comment" : "Short action on an over envelope row that opens Cover.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cover"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Покрыть"
+          }
+        }
+      }
+    },
+    "Cover %@" : {
+      "comment" : "Title of the Cover sheet; the argument is the envelope name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cover %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Покрыть конверт «%@»"
+          }
+        }
+      }
+    },
+    "Cover %@ overspend" : {
+      "comment" : "Accessibility label of the Cover action; the argument is the envelope name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cover %@ overspend"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Покрыть перерасход: %@"
+          }
+        }
+      }
+    },
+    "Cover overspend" : {
+      "comment" : "Action that opens Cover for the envelope that is most over.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cover overspend"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Покрыть перерасход"
           }
         }
       }
@@ -1216,6 +1540,60 @@
         }
       }
     },
+    "Enter a limit above zero." : {
+      "comment" : "Save reason of a budget envelope whose limit is zero.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a limit above zero."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите лимит больше нуля."
+          }
+        }
+      }
+    },
+    "Envelopes" : {
+      "comment" : "Header of the category envelopes of a budget.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envelopes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конверты"
+          }
+        }
+      }
+    },
+    "Envelopes and limits are removed. Your records and categories stay." : {
+      "comment" : "Message of the confirmation before a budget is removed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envelopes and limits are removed. Your records and categories stay."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конверты и лимиты удаляются. Операции и категории остаются."
+          }
+        }
+      }
+    },
     "Everything else stays on this iPhone." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1246,6 +1624,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Импорт файла"
+          }
+        }
+      }
+    },
+    "From envelope" : {
+      "comment" : "Picker of the source envelope of a Cover.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From envelope"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Из конверта"
           }
         }
       }
@@ -1420,6 +1816,60 @@
         }
       }
     },
+    "Limits add up to %@. Income recorded this month is %@." : {
+      "comment" : "Budget warning; the arguments are the sum of the limits and the income of the period.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limits add up to %@. Income recorded this month is %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лимиты в сумме: %@. Доход за этот месяц: %@."
+          }
+        }
+      }
+    },
+    "Limits add up to %@. No income is recorded this month." : {
+      "comment" : "Budget warning; the argument is the sum of the limits.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limits add up to %@. No income is recorded this month."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лимиты в сумме: %@. В этом месяце нет записанных доходов."
+          }
+        }
+      }
+    },
+    "Limits add up to %@. You hold %@ in cash accounts." : {
+      "comment" : "Budget warning; the arguments are the sum of the limits and the eligible cash.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limits add up to %@. You hold %@ in cash accounts."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лимиты в сумме: %@. На ваших счетах: %@."
+          }
+        }
+      }
+    },
     "Location" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1484,6 +1934,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Модель"
+          }
+        }
+      }
+    },
+    "Move %@" : {
+      "comment" : "Cover confirm button; the argument is the amount.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перенести %@"
+          }
+        }
+      }
+    },
+    "Move %@ from %@ to %@." : {
+      "comment" : "Cover preview; the arguments are the amount, the source envelope, and the destination envelope.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move %@ from %@ to %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перенести %@ из конверта «%@» в «%@»."
           }
         }
       }
@@ -1692,6 +2178,24 @@
         }
       }
     },
+    "No limit" : {
+      "comment" : "An envelope whose limit is empty",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No limit"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без лимита"
+          }
+        }
+      }
+    },
     "No text was found. Try another image or file, or use the form." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1705,6 +2209,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Текст не найден. Попробуйте другое изображение или файл или используйте форму."
+          }
+        }
+      }
+    },
+    "No warnings." : {
+      "comment" : "Check group row when no warning applies.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No warnings."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Предупреждений нет."
           }
         }
       }
@@ -1777,6 +2299,24 @@
         }
       }
     },
+    "Not valid: %@" : {
+      "comment" : "An envelope limit text that is not an amount",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not valid: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Некорректно: %@"
+          }
+        }
+      }
+    },
     "Nothing from this capture is saved." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1807,6 +2347,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ничего не покидает этот iPhone."
+          }
+        }
+      }
+    },
+    "Nothing was changed. Try again." : {
+      "comment" : "Failure of a budget removal; Retry follows.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing was changed. Try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ничего не изменилось. Повторите попытку."
+          }
+        }
+      }
+    },
+    "Nothing was saved. Confirm to change this period only." : {
+      "comment" : "Cover preview note before confirmation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing was saved. Confirm to change this period only."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ничего не сохранено. Подтвердите изменение только этого периода."
           }
         }
       }
@@ -2083,6 +2659,24 @@
         }
       }
     },
+    "Preview a budget limit move to %@. Ledger records and account balances stay the same." : {
+      "comment" : "Intro of the Cover sheet; the argument is the envelope name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview a budget limit move to %@. Ledger records and account balances stay the same."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверьте перенос лимита в конверт «%@». Операции и остатки счетов не изменятся."
+          }
+        }
+      }
+    },
     "Price per token: %@ in, %@ out, US dollars" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2270,6 +2864,24 @@
         }
       }
     },
+    "Release the reserved cash before you remove this budget." : {
+      "comment" : "Refusal of a removal or Undo while a cash budget still holds reserved cash.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Release the reserved cash before you remove this budget."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Освободите зарезервированные деньги, прежде чем удалять бюджет."
+          }
+        }
+      }
+    },
     "Reminders the day before a planned payment." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2304,6 +2916,24 @@
         }
       }
     },
+    "Remove %@ envelope" : {
+      "comment" : "The accessibility label of the remove button of one envelope",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove %@ envelope"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить конверт «%@»"
+          }
+        }
+      }
+    },
     "Remove attachment" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2317,6 +2947,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Удалить вложение"
+          }
+        }
+      }
+    },
+    "Remove budget" : {
+      "comment" : "Destructive action that removes a saved budget.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove budget"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить бюджет"
+          }
+        }
+      }
+    },
+    "Remove envelope" : {
+      "comment" : "Destructive action that removes one envelope from the budget draft.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove envelope"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить конверт"
           }
         }
       }
@@ -2372,6 +3038,42 @@
         }
       }
     },
+    "Remove this budget?" : {
+      "comment" : "Title of the confirmation before a budget is removed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove this budget?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить этот бюджет?"
+          }
+        }
+      }
+    },
+    "Remove this envelope?" : {
+      "comment" : "Title of the confirmation before an envelope is removed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove this envelope?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить этот конверт?"
+          }
+        }
+      }
+    },
     "Replace the key" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2423,6 +3125,24 @@
         }
       }
     },
+    "Review changed" : {
+      "comment" : "Notice or failure title when the budget changed after the review.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review changed"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Основание проверки изменилось"
+          }
+        }
+      }
+    },
     "Review drafts" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2436,6 +3156,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Проверка черновиков"
+          }
+        }
+      }
+    },
+    "Review limits" : {
+      "comment" : "Button that opens the preview of a Cover.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review limits"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверить лимиты"
           }
         }
       }
@@ -2610,6 +3348,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Скажите, что вы оплатили, когда и сколько"
+          }
+        }
+      }
+    },
+    "Select a source envelope" : {
+      "comment" : "Empty option of the source envelope picker.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select a source envelope"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите исходный конверт"
+          }
+        }
+      }
+    },
+    "Select a source envelope and use a positive amount within the source envelope available limit." : {
+      "comment" : "Validation error of the Cover sheet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select a source envelope and use a positive amount within the source envelope available limit."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите исходный конверт и положительную сумму в пределах его доступного лимита."
           }
         }
       }
@@ -3154,6 +3928,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось открыть связку ключей. Разблокируйте iPhone и попробуйте ещё раз."
+          }
+        }
+      }
+    },
+    "The limit is removed. Your records and categories stay." : {
+      "comment" : "Message of the confirmation before an envelope is removed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The limit is removed. Your records and categories stay."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лимит удаляется. Операции и категории остаются."
           }
         }
       }
@@ -3855,6 +4647,24 @@
         }
       }
     },
+    "Total budget limit stays %@. No ledger record or account balance changes." : {
+      "comment" : "Cover preview; the argument is the unchanged budget total.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total budget limit stays %@. No ledger record or account balance changes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Общий лимит бюджета остаётся %@. Операции и остатки счетов не изменятся."
+          }
+        }
+      }
+    },
     "Transcript" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3953,6 +4763,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сначала напишите или скажите, что вы оплатили."
+          }
+        }
+      }
+    },
+    "Undo" : {
+      "comment" : "Notice action that restores the budget before the last write.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменить"
           }
         }
       }
@@ -4225,6 +5053,60 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "С помощью ИИ"
+          }
+        }
+      }
+    },
+    "Without an envelope: %lld categories, %@ spent this month." : {
+      "comment" : "Budget information; the arguments are the count of categories without an envelope and their spending.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Without an envelope: %lld category, %@ spent this month."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Without an envelope: %lld categories, %@ spent this month."
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Без конверта: %lld категория, потрачено за месяц %@."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Без конверта: %lld категории, потрачено за месяц %@."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Без конверта: %lld категорий, потрачено за месяц %@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Без конверта: %lld категории, потрачено за месяц %@."
+                }
+              }
+            }
           }
         }
       }
@@ -5983,6 +6865,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ваш аккаунт %@"
+          }
+        }
+      }
+    },
+    "Your entry is kept. Nothing was changed." : {
+      "comment" : "Failure of a Cover; the input stays and Retry follows.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your entry is kept. Nothing was changed."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ввод сохранён. Ничего не изменилось."
           }
         }
       }
