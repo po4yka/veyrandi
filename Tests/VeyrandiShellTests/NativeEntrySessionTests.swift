@@ -469,6 +469,16 @@ struct NativeEntrySessionTests {
         return (entry, newer)
     }
 
+    @Test func onlyAPersonSaveCountsAsJustSaved() async throws {
+        let (entry, _, _) = try await harness()
+        await entry.save(amounts: .init(amount: try Money("12.50", currency: .eur)))
+        #expect(entry.ledger.lastChange == .save)
+        #expect(entry.ledger.justSaved)
+        await entry.ledger.load()
+        #expect(entry.ledger.lastChange == .reload)
+        #expect(!entry.ledger.justSaved)
+    }
+
     @Test func waitingToSyncFollowsTheLatestSyncStatus() async throws {
         let (entry, _, _) = try await harness()
         await entry.save(amounts: .init(amount: try Money("12.50", currency: .eur)))

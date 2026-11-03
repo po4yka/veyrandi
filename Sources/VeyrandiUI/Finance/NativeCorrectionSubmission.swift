@@ -14,7 +14,11 @@ public final class NativeCorrectionSubmission {
     public private(set) var failure: NativeLedgerSession.Failure?
     public var canClose: Bool { !isSubmitting && failure != .unknownOutcome }
 
-    public init(ledger: NativeLedgerSession) { self.ledger = ledger }
+    private let origin: NativeLedgerSession.ChangeOrigin
+    public init(ledger: NativeLedgerSession, origin: NativeLedgerSession.ChangeOrigin = .save) {
+        self.ledger = ledger
+        self.origin = origin
+    }
     @discardableResult
     public func prepare(_ command: LedgerCommand, source: FinancialEngineRead, at instant: Date) async -> Bool {
         guard !isSubmitting, !saved, pending == nil else { return false }
@@ -38,7 +42,7 @@ public final class NativeCorrectionSubmission {
         guard !isSubmitting, !saved, isRetained, !ledger.isSaving, !ledger.isLoading, let pending else { return }
         isSubmitting = true
         defer { isSubmitting = false }
-        saved = await ledger.commit(pending.command, expectedBasis: pending.basis, at: instant)
+        saved = await ledger.commit(pending.command, expectedBasis: pending.basis, at: instant, origin: origin)
         failure = saved ? nil : ledger.failure
     }
     @discardableResult

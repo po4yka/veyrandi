@@ -72,6 +72,11 @@
                 } label: {
                     Text.shell("Status")
                 }
+                LabeledContent {
+                    Text.shell("Your private iCloud database")
+                } label: {
+                    Text.shell("Stored in")
+                }
                 if let last = session.status.lastSync {
                     LabeledContent {
                         Text(last, format: .relative(presentation: .named))

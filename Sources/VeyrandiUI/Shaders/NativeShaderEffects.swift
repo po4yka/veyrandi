@@ -37,24 +37,48 @@
 
     /// The scrub lens: a distortion effect centered on the touch, with a hairline rim. It exists only while a
     /// finger is down.
+    /// The scrub lens appears and leaves over the fast duration (DESIGN.md section 10); it keeps its last point
+    /// while it leaves. Reduce Motion shows no lens.
     private struct ScrubLensModifier: ViewModifier {
         let center: CGPoint?
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @State private var strength = 0.0
+        @State private var point = CGPoint.zero
 
         func body(content: Content) -> some View {
-            let active: Bool = center != nil && !reduceMotion
-            let point: CGPoint = center ?? .zero
+            let active = center != nil && !reduceMotion
+            content
+                .modifier(ScrubLensLayer(point: point, strength: strength))
+                .onChange(of: center) { _, value in if let value { point = value } }
+                .onChange(of: active, initial: true) { _, isActive in
+                    if let center { point = center }
+                    withAnimation(Motion.settle(Motion.fast)) { strength = isActive ? 1 : 0 }
+                }
+        }
+    }
+
+    /// One frame of the lens: the magnification and the rim grow with `strength`.
+    private struct ScrubLensLayer: ViewModifier, Animatable {
+        let point: CGPoint
+        var strength: Double
+        var animatableData: Double {
+            get { strength }
+            set { strength = newValue }
+        }
+
+        func body(content: Content) -> some View {
             let offset = CGFloat(NativeShaderPlan.lensSampleOffset())
             let diameter = CGFloat(NativeShaderPlan.lensRadius * 2)
+            let scale = 1 + (NativeShaderPlan.lensScale - 1) * strength
             content
                 .distortionEffect(
                     NativeShaderLibrary.library.veyrandiLens(
-                        .float2(point), .float(NativeShaderPlan.lensRadius), .float(NativeShaderPlan.lensScale)),
-                    maxSampleOffset: CGSize(width: offset, height: offset), isEnabled: active
+                        .float2(point), .float(NativeShaderPlan.lensRadius), .float(scale)),
+                    maxSampleOffset: CGSize(width: offset, height: offset), isEnabled: strength > 0
                 )
                 .overlay {
-                    if active {
-                        Circle().strokeBorder(Color.primary.opacity(0.3), lineWidth: 0.5)
+                    if strength > 0 {
+                        Circle().strokeBorder(Color.primary.opacity(0.3 * strength), lineWidth: 0.5)
                             .frame(width: diameter, height: diameter)
                             .position(point)
                             .allowsHitTesting(false)
@@ -158,12 +182,13 @@
                     effect: { AnyView($0.frostReveal(progress: 1 - $1)) }))
         }
 
-        /// Plays the ink bleed once when the status flips from within to over. A first view shows the static bar.
-        func inkBleedOnFlip(status: NativeBudgetBarShares.Status, size: CGSize) -> some View {
+        /// Plays the ink bleed once when a person's save or a Cover flips the status from within to over. A first
+        /// view, a sync, an import, or a rate change shows the static bar (DESIGN.md section 10).
+        func inkBleedOnFlip(status: NativeBudgetBarShares.Status, size: CGSize, afterSave: Bool) -> some View {
             modifier(
                 TimedRunModifier(
                     trigger: status, duration: NativeShaderPlan.inkDuration,
-                    plays: { NativeShaderPlan.playsInkBleed(from: $0, to: $1) },
+                    plays: { afterSave && NativeShaderPlan.playsInkBleed(from: $0, to: $1) },
                     effect: { AnyView($0.inkBleed(progress: $1, size: size)) }))
         }
     }

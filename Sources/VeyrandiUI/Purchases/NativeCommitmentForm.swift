@@ -120,7 +120,7 @@
         }
 
         @ViewBuilder private var timing: some View {
-            if let original, let rule, original.rule.isLooserForDisplay(rule) {
+            if let original, let rule, original.rule.isLooser(rule) {
                 Text.shell("This change is less strict, so it applies after 48 hours.")
             } else if original != nil {
                 Text.shell("This change is stricter, so it applies at once.")
@@ -157,12 +157,4 @@
         }
     }
 
-    extension NativeCommitmentRule {
-        /// True when moving from this rule to `other` waits 48 hours.
-        func isLooserForDisplay(_ other: Self) -> Bool {
-            var probe = NativeSpendingCommitment(rule: self)
-            probe.change(to: other, paused: false, at: Date(timeIntervalSince1970: 0))
-            return probe.pending != nil
-        }
-    }
 #endif

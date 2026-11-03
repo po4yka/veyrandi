@@ -1,5 +1,5 @@
 - [x] 1. Add the delimited, XLSX, XLS, OFX/QFX, and QIF readers with reader tests.
 - [x] 2. Add the pure evaluation: suggestion, rows, planned accounts, categories, and groups.
-- [x] 3. Add the atomic import command and its Core acceptance test.
+- [x] 3. Add the atomic import command and its acceptance test (`NativeImportEvaluationTests.commit` applies it to the Core book once; a second import finds duplicates).
 - [x] 4. Add the native import sheet, the file picker, the Transactions entry, and the EN and RU strings.
 - [x] 5. Run the focused checks and record the evidence.

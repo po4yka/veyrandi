@@ -69,3 +69,40 @@ struct NativeCurrencyConverterTests {
         }
     }
 }
+
+struct NativeCurrencyConverterRouteTests {
+    private let today: FinancialDate
+
+    init() throws { today = try FinancialDate(year: 2026, month: 11, day: 3) }
+
+    private func rate(
+        _ source: Currency, _ destination: Currency, _ value: String, daysAgo: Int
+    ) throws -> ExchangeRateBasis {
+        try ExchangeRateBasis(
+            pair: .init(source: source, destination: destination), rate: ExactDecimal(value),
+            provenance: .init(source: "Manual", date: today.adding(days: -daysAgo), manualOverride: true))
+    }
+
+    @Test func aNewerReverseRateBeatsAnOlderPairRate() throws {
+        let rates = [try rate(.eur, .usd, "1.10", daysAgo: 300), try rate(.usd, .eur, "0.8", daysAgo: 0)]
+        let result = try #require(
+            try NativeCurrencyConverter.convert(Money("8", currency: .eur), to: .usd, rates: rates, today: today))
+        #expect(result.converted == Money(try ExactDecimal("10"), currency: .usd))
+        #expect(result.ageDays == 0)
+        #expect(result.isManual)
+    }
+
+    @Test func crossRateUsesTheFreshestThirdCurrency() throws {
+        let gel = try Currency(code: "GEL")
+        let rub = try Currency(code: "RUB")
+        let rates = [
+            try rate(.eur, .usd, "1.1", daysAgo: 90), try rate(.usd, gel, "2.7", daysAgo: 90),
+            try rate(.eur, rub, "100", daysAgo: 1), try rate(rub, gel, "0.03", daysAgo: 2),
+        ]
+        let result = try #require(
+            try NativeCurrencyConverter.convert(Money("10", currency: .eur), to: gel, rates: rates, today: today))
+        guard case .cross(let via, _, _, _, _) = result.route else { Issue.record("expected cross"); return }
+        #expect(via == rub)
+        #expect(result.converted == Money(try ExactDecimal("30"), currency: gel))
+    }
+}

@@ -143,9 +143,12 @@ struct LedgerWireSubscription: Codable {
 struct LedgerWireSubscriptionProfile: Codable {
     let kind: String
     let paymentAccount: LedgerWireReference?
+    struct Usage: Codable {
+        let inUse: Bool
+        let day: LedgerWireDay
+    }
     let website: String?
-    let usageInUse: Bool?
-    let usageDay: LedgerWireDay?
+    let usage: Usage?
     /// `standard`, `off`, or a whole number of days before a charge.
     let reminder: String
 
@@ -153,8 +156,7 @@ struct LedgerWireSubscriptionProfile: Codable {
         kind = value.kind.rawValue
         paymentAccount = value.paymentAccount.map(LedgerWireReference.init)
         website = value.website?.absoluteString
-        usageInUse = value.usage?.inUse
-        usageDay = value.usage.map { LedgerWireDay($0.day) }
+        usage = value.usage.map { Usage(inUse: $0.inUse, day: LedgerWireDay($0.day)) }
         reminder =
             switch value.reminder {
             case .standard: "standard"
@@ -165,8 +167,11 @@ struct LedgerWireSubscriptionProfile: Codable {
 
     func value() throws -> SubscriptionProfile {
         guard let kind = SubscriptionKind(rawValue: kind) else { throw LedgerPersistenceError.invalidArchive }
-        let usage = try usageInUse.flatMap { inUse in
-            try usageDay.map { SubscriptionUsageAnswer(inUse: inUse, day: try $0.value()) }
+        let usage = try self.usage.map { SubscriptionUsageAnswer(inUse: $0.inUse, day: try $0.day.value()) }
+        // A stored website that no longer reads as a URL is damage, not an empty field.
+        let url = try website.map { text in
+            guard let url = URL(string: text) else { throw LedgerPersistenceError.invalidArchive }
+            return url
         }
         let reminder: SubscriptionReminder
         switch self.reminder {
@@ -177,7 +182,7 @@ struct LedgerWireSubscriptionProfile: Codable {
             reminder = .daysBefore(days)
         }
         return try .init(
-            kind: kind, paymentAccount: paymentAccount?.value(), website: website.flatMap(URL.init(string:)),
+            kind: kind, paymentAccount: paymentAccount?.value(), website: url,
             usage: usage, reminder: reminder)
     }
 }

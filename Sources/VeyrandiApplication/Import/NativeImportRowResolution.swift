@@ -69,7 +69,9 @@ extension NativeImportEvaluation {
         if choice == .target, settings.target == nil { choice = .create }
         let currencies = rows.compactMap { $0.currency ?? settings.currency }
         let counts = Dictionary(currencies.map { ($0.code, 1) }, uniquingKeysWith: +)
-        let currency = currencies.first { $0.code == counts.max { $0.value < $1.value }?.key }
+        // The most frequent currency; a tie goes to the first code in alphabetical order, so every run agrees.
+        let currency = counts.max { ($0.value, $1.key) < ($1.value, $0.key) }
+            .flatMap { best in currencies.first { $0.code == best.key } }
         let earliest = rows.compactMap(\.date).min()
         return .init(
             key: key, sourceName: source,

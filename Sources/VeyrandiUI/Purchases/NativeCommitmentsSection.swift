@@ -96,18 +96,4 @@
         let commitment: NativeSpendingCommitment?
     }
 
-    extension NativePurchaseBook {
-        mutating func cancelPending(_ id: UUID) {
-            guard let index = commitments.firstIndex(where: { $0.id == id }) else { return }
-            commitments[index].cancelPending()
-        }
-
-        /// Applies a change to a commitment and drops commitments whose delete has taken effect.
-        mutating func change(_ id: UUID, to rule: NativeCommitmentRule?, paused: Bool, at now: Date) {
-            if let index = commitments.firstIndex(where: { $0.id == id }) {
-                commitments[index].change(to: rule, paused: paused, at: now)
-            }
-            commitments.removeAll { $0.isDeleted(at: now) }
-        }
-    }
 #endif

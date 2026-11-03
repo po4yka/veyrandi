@@ -1,5 +1,3 @@
-public import Foundation
-
 /// What the app does about the What's new sheet at one moment.
 public enum NativeWhatsNewDecision: Hashable, Sendable {
     /// Nothing to do.
@@ -21,19 +19,4 @@ public enum NativeWhatsNewPolicy {
         guard hasNotes else { return .recordSilently }
         return entryOrSheetOpen || locked ? .deferred : .show
     }
-}
-
-/// The last version whose notes the person saw. The namespace separates isolated test stores.
-public struct NativeWhatsNewStore {
-    private let defaults: UserDefaults
-    private let key: String
-
-    public init(defaults: UserDefaults = .standard, namespace: UUID? = nil) {
-        self.defaults = defaults
-        key = "native.whatsNew.lastSeenVersion" + (namespace.map { "." + $0.uuidString } ?? "")
-    }
-
-    public var lastSeenVersion: String? { defaults.string(forKey: key) }
-
-    public func record(_ version: String) { defaults.set(version, forKey: key) }
 }

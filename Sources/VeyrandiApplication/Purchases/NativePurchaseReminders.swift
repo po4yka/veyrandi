@@ -13,7 +13,10 @@ public struct NativePurchaseReminderRequest: Hashable, Sendable {
 
 /// Delivers purchase reminders: it replaces every reminder it owns. Without permission it schedules nothing.
 public protocol NativePurchaseReminderScheduler: Sendable {
-    func replace(_ requests: [NativePurchaseReminderRequest]) async
+    /// Returns false when nothing was scheduled, for example without notification permission, so a later call
+    /// tries again.
+    @discardableResult
+    func replace(_ requests: [NativePurchaseReminderRequest]) async -> Bool
 }
 
 public enum NativePurchaseReminders {

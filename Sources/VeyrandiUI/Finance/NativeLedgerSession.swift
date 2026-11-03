@@ -10,6 +10,8 @@ public final class NativeLedgerSession {
         case open, save, conflict, unknownOutcome
     }
     public enum ReviewAbandonment: Hashable, Sendable { case discarded, saved, blocked }
+    /// What caused the latest change of the book. DESIGN.md plays some effects only after a person's save.
+    public enum ChangeOrigin: Hashable, Sendable { case save, importFile, reload }
 
     public let spaceID: SpaceID
     public let deviceID: UUID
@@ -21,6 +23,10 @@ public final class NativeLedgerSession {
     public private(set) var isLoading = false
     public private(set) var isSaving = false
     public private(set) var failure: Failure?
+    public private(set) var lastChange: ChangeOrigin = .reload
+    public private(set) var lastChangeAt = Date.distantPast
+    /// True only right after a person's save, so a later rate change or sync does not count as that save.
+    public var justSaved: Bool { lastChange == .save && Date().timeIntervalSince(lastChangeAt) < 5 }
     public private(set) var pendingReviews: [NativeReviewedLedgerCommand] = []
     public private(set) var reviewStorageUnavailable = false
     /// Accepted local records that iCloud has not acknowledged yet. Empty while sync is off.
@@ -50,6 +56,7 @@ public final class NativeLedgerSession {
 
     public func load() async {
         guard !isLoading, !isSaving else { return }
+        lastChange = .reload; lastChangeAt = Date()
         isLoading = true
         defer { isLoading = false }
         do {
@@ -64,8 +71,11 @@ public final class NativeLedgerSession {
     }
 
     /// `command` is retained by the draft owner, including its identity, across any retry.
-    public func commit(_ command: LedgerCommand, expectedBasis: CalculationReadBasis, at instant: Date) async -> Bool {
+    public func commit(
+        _ command: LedgerCommand, expectedBasis: CalculationReadBasis, at instant: Date, origin: ChangeOrigin = .save
+    ) async -> Bool {
         guard !isSaving, !isLoading else { return false }
+        lastChange = origin; lastChangeAt = Date()
         isSaving = true
         defer { isSaving = false }
         guard financialRead != nil else { failure = .open; return false }

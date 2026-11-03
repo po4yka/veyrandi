@@ -107,10 +107,10 @@
                         if hasReturn {
                             DatePicker(selection: $returnBy, displayedComponents: .date) { Text.shell("Return by") }
                         }
-                        Toggle(isOn: binding.refunded) { Text.shell("Refunded") }
+                        refundToggle(binding)
                     }
                     if failed { Text.shell("A return date cannot be before the purchase.") }
-                    if review?.refunded == false { NativeRefundSection(session: session, event: purchase.event) }
+                    refunds
                 }
                 .navigationTitle(Text(verbatim: purchase.title))
                 .toolbarTitleDisplayMode(.inline)
@@ -135,6 +135,25 @@
             }
         }
 
+        /// A recorded refund marks the purchase refunded and locks the toggle; the toggle is for a refund made
+        /// elsewhere.
+        private func refundToggle(_ binding: Binding<NativePurchaseReview>) -> some View {
+            Toggle(
+                isOn: Binding(
+                    get: { binding.wrappedValue.isRefunded }, set: { binding.wrappedValue.refunded = $0 })
+            ) {
+                Text.shell("Refunded")
+            }
+            .disabled(binding.wrappedValue.refunds.isEmpty == false)
+        }
+
+        @ViewBuilder private var refunds: some View {
+            if review?.refunded == false { NativeRefundSection(session: session, event: purchase.event) }
+            if let refunds = review?.refunds, !refunds.isEmpty {
+                Text.shell("Recorded refunds: \(refunds.count)")
+            }
+        }
+
         private func load() {
             let stored = session.book.review(for: purchase.event)
             review = stored
@@ -146,8 +165,8 @@
             guard var review, let event = ledger.book?.events.first(where: { $0.id == purchase.event }) else { return }
             let today = NativeFinancialDay.current(referenceDate)
             if review.answer != nil, review.answeredOn == nil { review.answeredOn = today }
-            // A refund recorded while the sheet is open marks the stored review; keep that mark.
-            review.refunded = review.refunded || session.book.review(for: purchase.event).refunded
+            // Refunds recorded while the sheet is open are listed on the stored review; keep them.
+            review.refunds = session.book.review(for: purchase.event).refunds
             let day = hasReturn ? NativeFinancialDay.from(returnBy) : nil
             let saved = await session.update { book in
                 book.update(review)

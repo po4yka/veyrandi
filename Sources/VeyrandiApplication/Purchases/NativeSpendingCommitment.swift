@@ -11,16 +11,25 @@ public enum NativeCommitmentRule: Hashable, Sendable {
     case cap(category: EntityID<VeyrandiCore.Category>, period: NativeCapPeriod, limit: Money)
 
     /// True when `other` asks for the same or less than this rule: a higher amount or a higher cap.
-    func isLooser(_ other: Self) -> Bool {
+    public func isLooser(_ other: Self) -> Bool {
         switch (self, other) {
         case (.waitAtOrAbove(let old), .waitAtOrAbove(let new)):
             return old.currency != new.currency || new.amount > old.amount
         case (.cap(let oldCategory, let oldPeriod, let old), .cap(let newCategory, let newPeriod, let new)):
-            // A monthly cap of a week's amount allows more; another category narrows nothing for this one.
-            return oldCategory != newCategory || old.currency != new.currency || new.amount > old.amount
-                || (oldPeriod == .weekly && newPeriod == .monthly)
+            // Another category narrows nothing for this one. Otherwise a change is looser when it allows more in
+            // any week or in any month: a month can touch five weeks, so a weekly cap allows five times its amount
+            // in a month, and a monthly cap allows its whole amount in one week.
+            guard oldCategory == newCategory, old.currency == new.currency,
+                let oldMonth = try? Self.monthly(oldPeriod, old.amount),
+                let newMonth = try? Self.monthly(newPeriod, new.amount)
+            else { return true }
+            return new.amount > old.amount || newMonth > oldMonth
         default: return true
         }
+    }
+
+    private static func monthly(_ period: NativeCapPeriod, _ amount: ExactDecimal) throws -> ExactDecimal {
+        period == .weekly ? try amount.multiplied(by: ExactDecimal(integer: 5)) : amount
     }
 }
 
@@ -163,5 +172,20 @@ public enum NativePurchaseDays {
         let reference = (try? FinancialDate(year: 2001, month: 1, day: 1)) ?? day
         let offset = reference.days(to: day) % 7
         return offset < 0 ? offset + 7 : offset
+    }
+}
+
+extension NativePurchaseBook {
+    public mutating func cancelPending(_ id: UUID) {
+        guard let index = commitments.firstIndex(where: { $0.id == id }) else { return }
+        commitments[index].cancelPending()
+    }
+
+    /// Applies a change to a commitment and drops commitments whose delete has taken effect.
+    public mutating func change(_ id: UUID, to rule: NativeCommitmentRule?, paused: Bool, at now: Date) {
+        if let index = commitments.firstIndex(where: { $0.id == id }) {
+            commitments[index].change(to: rule, paused: paused, at: now)
+        }
+        commitments.removeAll { $0.isDeleted(at: now) }
     }
 }

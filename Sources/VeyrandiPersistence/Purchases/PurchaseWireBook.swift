@@ -84,11 +84,12 @@ struct PurchaseWireReview: Codable {
     let answeredOn: LedgerWireDay?
     let returnBy: LedgerWireDay?
     let refunded: Bool
+    let refunds: [UUID]
 
     init(_ value: NativePurchaseReview) {
         event = value.event.rawValue; answer = value.answer?.rawValue; reason = value.reason
         answeredOn = value.answeredOn.map(LedgerWireDay.init); returnBy = value.returnBy.map(LedgerWireDay.init)
-        refunded = value.refunded
+        refunded = value.refunded; refunds = value.refunds.map(\.rawValue)
     }
 
     func value() throws -> NativePurchaseReview {
@@ -98,7 +99,7 @@ struct PurchaseWireReview: Codable {
         }
         return .init(
             event: .init(event), answer: answer, reason: reason, answeredOn: try answeredOn?.value(),
-            returnBy: try returnBy?.value(), refunded: refunded)
+            returnBy: try returnBy?.value(), refunded: refunded, refunds: refunds.map { .init($0) })
     }
 }
 

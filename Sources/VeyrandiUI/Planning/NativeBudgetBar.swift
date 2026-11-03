@@ -16,6 +16,7 @@
         @Environment(\.nativePalette) private var palette
         @Environment(\.colorScheme) private var scheme
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Environment(NativeLedgerSession.self) private var ledger: NativeLedgerSession?
 
         fileprivate static let height: CGFloat = 8
 
@@ -67,7 +68,9 @@
                 if width > 0 { Capsule().fill(colors.negative) }
             }
             .frame(width: width, height: Self.height)
-            .inkBleedOnFlip(status: shares.status, size: CGSize(width: width, height: Self.height))
+            .inkBleedOnFlip(
+                status: shares.status, size: CGSize(width: width, height: Self.height),
+                afterSave: ledger?.justSaved == true)
             .frame(maxWidth: .infinity, alignment: .trailing)
         }
     }

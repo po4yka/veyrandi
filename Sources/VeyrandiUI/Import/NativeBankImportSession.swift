@@ -82,7 +82,7 @@ final class NativeBankImportSession {
         do {
             let command = try NativeImportCommand.prepare(
                 current, file: file, read: read, deviceID: ledger.deviceID, instant: instant)
-            let model = NativeCorrectionSubmission(ledger: ledger)
+            let model = NativeCorrectionSubmission(ledger: ledger, origin: .importFile)
             submission = model
             guard await model.prepare(command, source: read, at: instant) else { return }
             await finish(model)

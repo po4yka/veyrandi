@@ -7,7 +7,8 @@ public struct NativeTripCurrencyBalance: Hashable, Sendable {
     public let share: [Money]
     /// Paid minus share plus settlements made minus settlements received: positive is owed to the member.
     public let net: [Money]
-    /// The fewest payments that bring every net to zero.
+    /// Payments that bring every net to zero: the largest debt pays the largest credit first, so there are at most
+    /// one fewer payments than people. This is not always the smallest possible number.
     public let transfers: [NativeTripTransfer]
 
     public var isSettled: Bool { transfers.isEmpty }
@@ -73,16 +74,16 @@ public enum NativeTripBalance {
     static func spending(_ event: LedgerEvent) throws -> [(Currency, ExactDecimal)] {
         var totals: [String: (Currency, ExactDecimal)] = [:]
         for component in event.components {
-            let sign: ExactDecimal? =
+            let signed: ExactDecimal? =
                 switch component.purpose {
                 case .expense, .fee: component.amount.amount
                 case .refund: try component.amount.amount.negated()
                 default: nil
                 }
-            guard let sign else { continue }
+            guard let signed else { continue }
             let code = component.amount.currency.code
             let current = totals[code]?.1 ?? .zero
-            totals[code] = (component.amount.currency, try current.adding(sign))
+            totals[code] = (component.amount.currency, try current.adding(signed))
         }
         return totals.keys.sorted().compactMap { totals[$0] }
     }

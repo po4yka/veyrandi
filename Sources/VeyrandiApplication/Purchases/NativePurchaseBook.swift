@@ -111,11 +111,15 @@ public struct NativePurchaseReview: Hashable, Sendable {
     public var reason: String
     public var answeredOn: FinancialDate?
     public var returnBy: FinancialDate?
+    /// The person's own mark, for a refund that is not recorded here.
     public var refunded: Bool
+    /// Refund records added for this purchase. Their sum never exceeds the purchase.
+    public var refunds: [EntityID<LedgerEvent>]
 
     public init(
         event: EntityID<LedgerEvent>, answer: NativeWorthAnswer? = nil, reason: String = "",
-        answeredOn: FinancialDate? = nil, returnBy: FinancialDate? = nil, refunded: Bool = false
+        answeredOn: FinancialDate? = nil, returnBy: FinancialDate? = nil, refunded: Bool = false,
+        refunds: [EntityID<LedgerEvent>] = []
     ) {
         self.event = event
         self.answer = answer
@@ -123,7 +127,11 @@ public struct NativePurchaseReview: Hashable, Sendable {
         self.answeredOn = answeredOn
         self.returnBy = returnBy
         self.refunded = refunded
+        self.refunds = refunds
     }
+
+    /// Marked by the person or with at least one recorded refund.
+    public var isRefunded: Bool { refunded || !refunds.isEmpty }
 }
 
 /// Review settings of the space: the categories whose larger expenses are reviewed, and the small purchase line.

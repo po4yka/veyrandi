@@ -12,6 +12,10 @@ extension SwiftDataLedgerRepository: NativeSyncLedger {
         }
     }
 
+    public func journalEvents(spaceID: SpaceID) async throws -> [(operationID: UUID, events: Set<UUID>)] {
+        try await read(spaceID: spaceID).ledger.journal.map { ($0.command.identity.operationID, Self.events(of: $0)) }
+    }
+
     public func merge(
         _ incoming: [NativeSyncCommand], held: [NativeSyncCommand], spaceID: SpaceID
     ) async throws -> NativeSyncMerge {

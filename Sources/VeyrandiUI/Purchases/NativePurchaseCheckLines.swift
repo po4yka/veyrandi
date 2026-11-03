@@ -96,7 +96,7 @@
         @ViewBuilder private var hours: some View {
             switch check.workHours {
             case .value(let value):
-                Text.shell("\(value.canonicalString.replacingOccurrences(of: ".0", with: "")) hours")
+                Text.shell("\(NativeOverviewInputText.number(value, locale: locale)) hours")
             case .unavailable(let reason): gap(reason)
             }
         }

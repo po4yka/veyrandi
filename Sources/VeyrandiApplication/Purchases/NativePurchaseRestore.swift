@@ -12,7 +12,7 @@ extension NativePurchaseBook {
             guard let event = map.id(review.event) else { return nil }
             return .init(
                 event: event, answer: review.answer, reason: review.reason, answeredOn: review.answeredOn,
-                returnBy: review.returnBy, refunded: review.refunded)
+                returnBy: review.returnBy, refunded: review.refunded, refunds: review.refunds.compactMap { map.id($0) })
         }
         let commitments = self.commitments.compactMap { map.commitment($0) }
         let challenges = try self.challenges.compactMap { try map.challenge($0) }

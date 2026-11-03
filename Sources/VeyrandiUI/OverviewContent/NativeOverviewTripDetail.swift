@@ -97,6 +97,7 @@
                             Text.shell("Recorded expense")
                         }
                         if projection?.isEstimated == true { Text.shell("Estimate") }
+                        NativeTripTravelTotal(spent: spent.money, travel: trip.extras.travelCurrency)
                         if projection?.uncountedEventIDs.isEmpty == false {
                             Text.shell("Records dated after today or excluded from reports are not counted.")
                                 .accessibilityIdentifier("native.overview.trip.uncounted")

@@ -180,6 +180,8 @@ public protocol NativeSyncLedger: Sendable {
     /// before a local command. `held` are earlier rejected commands that get another chance in a rebuild.
     func merge(_ incoming: [NativeSyncCommand], held: [NativeSyncCommand], spaceID: SpaceID) async throws
         -> NativeSyncMerge
+    /// The identity of every accepted command and the events it created or changed, without encoding payloads.
+    func journalEvents(spaceID: SpaceID) async throws -> [(operationID: UUID, events: Set<UUID>)]
     /// Throws `notRebuildable` when the command history cannot rebuild every record of the book.
     func requireRebuildable(spaceID: SpaceID) async throws
 }
