@@ -39,7 +39,7 @@ class MatrixTests(unittest.TestCase):
 class RenderTests(unittest.TestCase):
     def test_render_writes_a_png_for_each_case_and_an_index(self):
         with tempfile.TemporaryDirectory() as folder:
-            shots = mockup_shots.render(["difference-card"], [], "", Path(folder))
+            shots = mockup_shots.render(["difference-card"], [], [], Path(folder))
             self.assertEqual(len(shots), 8)
             for _, _, path in shots:
                 self.assertEqual(path.read_bytes()[:8], b"\x89PNG\r\n\x1a\n", path.name)

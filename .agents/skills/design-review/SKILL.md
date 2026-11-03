@@ -34,6 +34,15 @@ Run it on the change, not on the whole app.
 6. **Record.** Put the evidence folder, the findings, and their outcomes in the handoff or the OpenSpec
    evidence.
 
+## Calibration
+
+Trust the judge in a chain only after it passes the known-answer cases in
+[docs/design/review-evals/cases.json](../../../docs/design/review-evals/cases.json): owner-confirmed defects
+at one revision and the fixed state at a later one. `python3 tools/design_review_eval.py prepare CASE`
+renders both into two unlabeled folders; run the judge once per folder in separate contexts, save its JSON
+as `a.json` and `b.json`, then run `python3 tools/design_review_eval.py score FOLDER`. Add a case when the
+owner confirms a new class of defect. Rerun the cases after a change to the judge's rubric or model.
+
 ## Completion
 
 Every changed screen has rendered evidence for each affected state at L and xxL, light and dark, English

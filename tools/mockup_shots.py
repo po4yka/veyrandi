@@ -8,7 +8,7 @@ Usage:
 
 Each state renders at text size L and xxL, in light and dark appearance, in English and Russian, with the
 review layer hidden (frame=1). --setup runs after load, for example "handleAction('sub-costs', {})", to reach
-a pushed page that has no address key. The pinned browser comes from tools/mockup_browser.py; install it with
+a pushed page that has no address key; repeat it for more views, such as a scroll to a lower section. The pinned browser comes from tools/mockup_browser.py; install it with
 `python3 tools/mockup_browser.py install`. Output goes to .local-output/mockup-shots/<time>/ with an index.md.
 """
 import argparse
@@ -19,7 +19,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from typing import Iterable, List, Tuple
+from typing import Dict, Iterable, List, Optional, Tuple
 
 ROOT = Path(__file__).resolve().parents[1]
 MOCKUPS = ROOT / "docs/design/mockups"
@@ -57,7 +57,10 @@ def page_with_setup(source: str, setup: str) -> str:
     return source.replace("</body>", script, 1)
 
 
-def render(artifacts: Iterable[str], fragments: List[str], setup: str, out: Path) -> List[Tuple[str, str, Path]]:
+def render(artifacts: Iterable[str], fragments: List[str], setups: List[str], out: Path,
+           sources: Optional[Dict[str, str]] = None) -> List[Tuple[str, str, Path]]:
+    """Render each artifact state: every fragment under every setup. sources maps an artifact to page text,
+    for example from an earlier revision."""
     sys.path.insert(0, str(ROOT))
     sys.path.insert(0, str(ROOT / "tools/tests"))
     from chrome_process import run_chrome  # noqa: PLC0415 - shared launch lease with the browser tests.
@@ -68,9 +71,11 @@ def render(artifacts: Iterable[str], fragments: List[str], setup: str, out: Path
     shots = []
     with tempfile.TemporaryDirectory() as folder:
         for artifact in artifacts:
-            page = Path(folder) / f"{artifact}.html"
-            page.write_text(page_with_setup((MOCKUPS / f"{artifact}.html").read_text(), setup))
-            for state, fragment in enumerate(fragments or [""]):
+            source = (sources or {}).get(artifact) or (MOCKUPS / f"{artifact}.html").read_text()
+            states = [(setup, fragment) for setup in (setups or [""]) for fragment in (fragments or [""])]
+            for state, (setup, fragment) in enumerate(states):
+                page = Path(folder) / f"{artifact}-{state}.html"
+                page.write_text(page_with_setup(source, setup))
                 for label, address in matrix(fragment):
                     target = out / f"{artifact}-s{state}-{label}.png"
                     run_chrome([str(chrome), "--headless=new", "--disable-gpu", "--hide-scrollbars",
@@ -79,8 +84,9 @@ def render(artifacts: Iterable[str], fragments: List[str], setup: str, out: Path
                                profile=Path(folder) / "profile", timeout=90)
                     shutil.rmtree(Path(folder) / "profile", ignore_errors=True)
                     shots.append((artifact, address, target))
-    index = ["# Mockup shots", "", f"Setup: `{setup}`" if setup else "Setup: none", ""]
-    index += [f"- `{artifact}#{address}`: [{target.name}]({target.name})" for artifact, address, target in shots]
+    index = ["# Mockup shots", ""]
+    index += [f"- s{n}: setup `{setup or 'none'}`" for n, setup in enumerate(setups or [""])]
+    index += [""] + [f"- `{artifact}#{address}`: [{target.name}]({target.name})" for artifact, address, target in shots]
     (out / "index.md").write_text("\n".join(index) + "\n")
     return shots
 
@@ -90,7 +96,7 @@ def main(argv: List[str]) -> int:
     parser.add_argument("--artifact", action="append", default=[], help="mockup base name, such as root-screens")
     parser.add_argument("--changed", action="store_true", help="render each mockup that differs from HEAD")
     parser.add_argument("--hash", action="append", default=[], help="state address fragment, such as screen=planning")
-    parser.add_argument("--setup", default="", help="JavaScript to run after load")
+    parser.add_argument("--setup", action="append", default=[], help="JavaScript to run after load; repeat for more views")
     parser.add_argument("--out", type=Path, help="output folder")
     parser.add_argument("--dry-run", action="store_true", help="print the artifacts and addresses only")
     args = parser.parse_args(argv)
