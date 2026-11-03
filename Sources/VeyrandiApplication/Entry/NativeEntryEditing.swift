@@ -88,3 +88,8 @@ enum NativeEntryReviewSupport {
         }
     }
 }
+
+extension LedgerEvent {
+    /// True when the entry form can edit this record: one simple expense, income, or transfer.
+    public var isEditableInEntryForm: Bool { (try? NativeEntryReviewSupport.requireSimple(self)) != nil }
+}

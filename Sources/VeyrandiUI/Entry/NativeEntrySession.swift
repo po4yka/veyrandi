@@ -289,7 +289,9 @@ extension NativeEntrySession {
 
     /// Keep mine: base this edit on the newer saved version, then save the same inputs again.
     public func keepMine(amounts: NativeEntryAmounts?) async {
-        guard !busy, let current = editConflict, current.metadata.state.isActive else { return }
+        guard !busy, let current = editConflict, current.metadata.state.isActive, current.isEditableInEntryForm else {
+            return
+        }
         if draft?.prepared != nil {
             // A fresh receipt lookup proves that the stale command was not accepted before it is replaced.
             await reviewAgain()

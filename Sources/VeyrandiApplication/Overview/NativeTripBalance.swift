@@ -40,6 +40,13 @@ public enum NativeTripBalance {
                 share[code] = shareRow
             }
         }
+        // A settled currency stays visible after its last linked record is unlinked.
+        for amount in sharing.settlements.flatMap(\.transfers).map(\.amount)
+        where currencies[amount.currency.code] == nil {
+            currencies[amount.currency.code] = amount.currency
+            paid[amount.currency.code] = Array(repeating: .zero, count: count)
+            share[amount.currency.code] = Array(repeating: .zero, count: count)
+        }
         return try currencies.keys.sorted().compactMap { code in
             guard let currency = currencies[code], let paidRow = paid[code], let shareRow = share[code] else {
                 return nil
@@ -80,15 +87,20 @@ public enum NativeTripBalance {
         return totals.keys.sorted().compactMap { totals[$0] }
     }
 
-    /// Equal parts in whole minor units; the first members take the remainder, one minor unit each.
+    /// Equal parts in whole minor units; the first members take the remainder, one minor unit each. A negative
+    /// amount (more refund than expense) splits by its size and keeps its sign, so the parts always add up.
     static func split(_ money: Money, count: Int) throws -> [Money] {
         let scale = money.currency.minorUnits
         let units = try money.amount.scaledByPowerOfTen(scale)
-        guard let total = Int64(units.canonicalString) else { throw DomainValidationError.outOfRange("trip split") }
+        guard let signed = Int64(units.canonicalString), signed != .min else {
+            throw DomainValidationError.outOfRange("trip split")
+        }
+        let total = abs(signed)
+        let sign: Int64 = signed < 0 ? -1 : 1
         let base = total / Int64(count)
         let remainder = Int(total - base * Int64(count))
         return try (0..<count).map { index in
-            let minor = base + (index < remainder ? 1 : 0)
+            let minor = sign * (base + (index < remainder ? 1 : 0))
             return Money(try ExactDecimal(integer: minor).scaledByPowerOfTen(-scale), currency: money.currency)
         }
     }

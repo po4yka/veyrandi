@@ -134,7 +134,7 @@ enum NativeSpendingCalculation {
         let now = try spending(current, rounded: &rounded), before = try spending(previous, rounded: &rounded)
         let zero = Money(.zero, currency: currency)
         let keys = Set(now.keys).union(before.keys)
-        let categories = try keys.compactMap { key -> NativeSpendingCategoryFact? in
+        let categories = keys.compactMap { key -> NativeSpendingCategoryFact? in
             let currentValue = now[key]?.money ?? zero, previousValue = before[key]?.money ?? zero
             guard !currentValue.isZero || !previousValue.isZero else { return nil }
             var events: [ScopedReference<LedgerEvent>] = []

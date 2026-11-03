@@ -55,17 +55,17 @@
         }
 
         private func remove(_ offsets: IndexSet) async {
-            guard offsets.allSatisfy({ $0 > 0 && !isUsed($0) }) else { return }
-            var next = members
-            next.remove(atOffsets: offsets)
-            // Later people move up; their payer indices move with them.
-            let payers = sharing.payers.mapValues { index in index - offsets.filter { $0 < index }.count }
-            _ = await save(members: next.count < 2 ? [] : next, payers: next.count < 2 ? [:] : payers)
+            guard let shared = try? sharing.removingMembers(at: offsets) else { return }
+            _ = await save(shared)
         }
 
         private func save(members next: [String], payers: [UUID: Int]) async -> Bool {
             guard let shared = try? NativeTripSharing(members: next, payers: payers, settlements: sharing.settlements)
             else { failed = true; return false }
+            return await save(shared)
+        }
+
+        private func save(_ shared: NativeTripSharing) async -> Bool {
             guard let trip else { failed = true; return false }
             let extras = NativeTripExtras(travelCurrency: trip.extras.travelCurrency, sharing: shared)
             let writer = NativeTripExtrasWriter(content: content, read: ledger.financialRead)

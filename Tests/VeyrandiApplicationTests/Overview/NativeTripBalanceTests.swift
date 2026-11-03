@@ -79,6 +79,50 @@ struct NativeTripBalanceTests {
         }
     }
 
+    @Test func removingAnUnusedPersonMovesLaterPayersAndSettlements() throws {
+        let event = UUID()
+        let paid = try NativeTripTransfer(from: 2, recipient: 0, amount: Money("20", currency: .eur))
+        let settlement = NativeTripSettlement(day: fixture.day, transfers: [paid])
+        let sharing = try NativeTripSharing(
+            members: ["You", "Ann", "Bob", "Cat"], payers: [event: 3], settlements: [settlement])
+        let next = try sharing.removingMembers(at: [1])
+        #expect(next.members == ["You", "Bob", "Cat"])
+        #expect(next.payers == [event: 2])
+        #expect(next.settlements.first?.transfers.first?.from == 1)
+        #expect(throws: DomainValidationError.self) { try sharing.removingMembers(at: [2]) }
+        #expect(throws: DomainValidationError.self) { try sharing.removingMembers(at: [0]) }
+        #expect(try NativeTripSharing(members: ["You", "Ann"]).removingMembers(at: [1]).members.isEmpty)
+    }
+
+    @Test func refundLargerThanExpenseSplitsExactly() throws {
+        let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)
+        let refund = try EventComponent(metadata: metadata, purpose: .refund, amount: Money("10", currency: .eur))
+        let reference = ScopedReference<EventComponent>(spaceID: fixture.space, id: refund.id)
+        let move = try AccountMovement(
+            metadata: metadata, component: reference, unit: fixture.sourceUnit, amount: Money("10", currency: .eur))
+        let event = try LedgerEvent(
+            metadata: metadata, dates: .init(financialDate: fixture.day, recordedAt: fixture.instant),
+            content: .init(components: [refund], movements: [move]))
+        let eur = try #require(try NativeTripBalance.balances(trip([event], payers: [0]), ledger: book([event])).first)
+        let shares = [try ExactDecimal("-3.34"), try ExactDecimal("-3.33"), try ExactDecimal("-3.33")]
+        #expect(eur.share.map(\.amount) == shares)
+        var total = ExactDecimal.zero
+        for net in eur.net { total = try total.adding(net.amount) }
+        #expect(total.isZero)
+    }
+
+    @Test func settledCurrencyStaysAfterItsRecordsAreUnlinked() throws {
+        let events = [try expense("90")]
+        let ledger = try book(events)
+        let transfers = try #require(try NativeTripBalance.balances(trip(events, payers: [2]), ledger: ledger).first)
+            .transfers
+        let settled = try trip(events, payers: [2], settlements: [.init(day: fixture.day, transfers: transfers)])
+        let unlinked = try settled.with(linkedEventIDs: [])
+        let eur = try #require(try NativeTripBalance.balances(unlinked, ledger: ledger).first)
+        #expect(eur.paid.allSatisfy { $0.isZero })
+        #expect(!eur.isSettled)
+    }
+
     @Test func unlinkingARecordDropsItsPayer() throws {
         let events = [try expense("10"), try expense("20")]
         let shared = try trip(events, payers: [1, 2])

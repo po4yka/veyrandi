@@ -13,7 +13,9 @@
         var body: some View {
             if let current = entry.editConflict, !entry.saved {
                 Section {
-                    if current.metadata.state.isActive {
+                    if current.metadata.state.isActive && !current.isEditableInEntryForm {
+                        Text.shell("This record changed in a way that this form cannot edit.")
+                    } else if current.metadata.state.isActive {
                         Text.shell("This record changed after you opened it.")
                         NativeTransactionRow(event: current).accessibilityLabel(Text.shell("Saved version"))
                         Button {
