@@ -34,6 +34,7 @@ TEST_PATTERNS = (
     (re.compile(r"@(Test|Suite)\b.*\.disabled\(|\bXCTSkip\b"), "skipped test"),
 )
 OWNER_PATTERN = (re.compile(r"\b(TODO|FIXME)\b(?!\()"), "TODO or FIXME without an owner, such as TODO(name)")
+SCREEN_TEXT_ROOT = "docs/design/mockups/"
 STATE_DAYS = 7
 OUTPUT_LIMIT = 3000
 LINE_LIMIT = 200
@@ -194,8 +195,28 @@ def post_edit(root, data):
                 "and compatibility paths until the first App Store publication. Change the schema directly unless "
                 "the user asked for this."
             )
+    notes.extend(screen_text_notes(root, edits))
     if notes:
         context("PostToolUse", "\n\n".join(notes))
+
+
+def screen_text_notes(root, edits):
+    """Report screen text that this edit adds and that explains the layout (DESIGN.md section 1)."""
+    pages = [(relative, added) for relative, added, _ in edits if added and (
+        relative.endswith(".xcstrings") or (relative.startswith(SCREEN_TEXT_ROOT) and relative.endswith(".html")))]
+    if not pages:
+        return []
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import screen_text_lint  # noqa: PLC0415 - load only when an edit touches screen text.
+    findings = []
+    for relative, added in pages:
+        for finding in screen_text_lint.lint_source(relative, (root / relative).read_text(errors="replace")):
+            if finding.text in added:
+                findings.append(shorten(str(finding), LINE_LIMIT))
+    if not findings:
+        return []
+    return ["Screen text that explains the layout (DESIGN.md section 1, Simplicity standard). Fix the layout and "
+            "remove the text, or add it with a reason to tools/screen-text-allow.json:\n" + "\n".join(findings)]
 
 
 def tracked(root, relative):

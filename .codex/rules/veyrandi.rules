@@ -33,6 +33,7 @@ prefix_rule(
         "tools/install-xcode-build-server.py",
         "tools/lucide_symbol.py",
         "tools/run-python-tests.py",
+        "tools/screen_text_lint.py",
         "tools/snapshot_environment.py",
         "tools/verify-analysis.py",
         "tools/verify-coverage.py",

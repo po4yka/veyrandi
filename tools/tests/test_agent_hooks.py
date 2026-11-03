@@ -159,6 +159,16 @@ class SwiftEditTests(HookTestCase):
         context = self.context(self.checkout.edit("Sources/Store/StorePlan.swift", text))
         self.assertIn("pre-release data policy", context)
 
+    def test_mockup_edit_that_adds_a_layout_caption_gets_screen_text_feedback(self):
+        text = "<p class=\"help\">${esc(tr('The rows below show each cost.'))}</p>\n"
+        context = self.context(self.checkout.edit("docs/design/mockups/sample.html", text))
+        self.assertIn("Simplicity standard", context)
+        self.assertIn("layout-pointer", context)
+
+    def test_mockup_edit_with_content_text_has_no_feedback(self):
+        text = "<p class=\"cap\">${esc(tr('Amounts are hidden'))}</p>\n"
+        self.assertIsNone(self.output(self.checkout.edit("docs/design/mockups/sample.html", text)))
+
     def test_edit_that_keeps_existing_migration_api_has_no_reminder(self):
         old = "enum StorePlan {\n    static var schemas: [any VersionedSchema.Type] { [] }\n}\n"
         new = "enum StorePlan {\n    static var schemas: [any VersionedSchema.Type] { [] }\n    static let name = \"plan\"\n}\n"

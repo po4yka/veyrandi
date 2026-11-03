@@ -13,6 +13,8 @@ python3 tools/mockup_browser.py verify
 python3 tools/run-python-tests.py
 python3 tools/verify-project.py
 python3 tools/verify-skills.py
+# Screen text: no app copy explains the layout (DESIGN.md section 1, Simplicity standard).
+python3 tools/screen_text_lint.py --check
 # Color tokens: every generated copy equals docs/design/color-tokens.json, and the values and rendered tokens meet the floors.
 python3 tools/color_tokens.py --check --gate
 for page in docs/design/index.html docs/design/mockups/{root-screens,upcoming-calendar,widgets,card-use-cases,difference-card}.html; do

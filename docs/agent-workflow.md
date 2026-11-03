@@ -56,7 +56,7 @@ call. Stop feedback appears once for each distinct finding set.
 | Event | Feedback |
 | --- | --- |
 | Session start | Active change count and on-demand progress command; Simulator, tool, and Swift index warnings |
-| Edit | Record session paths; add a pre-release reminder for new Swift migration APIs |
+| Edit | Record session paths; add a pre-release reminder for new Swift migration APIs; report new mockup or String Catalog text that explains the layout (`tools/screen_text_lint.py`) |
 | Stop | Added snapshot recording, skipped tests, unowned TODO/FIXME in applicable Swift files, and whitespace errors in edited files |
 
 Edit hooks do not format files, regenerate the project, or start validators.
