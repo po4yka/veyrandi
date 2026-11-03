@@ -67,16 +67,17 @@
                             : "Choose the currency for this account.",
                     )
                 }
-                if purpose == .firstAccount {
-                    // A reinstall restores its backup without a throwaway first account.
-                    Section {
-                        NativeDataRestoreLink()
-                    }
-                }
                 Section {
                     currencyRows(["EUR", "GEL", "RUB", "USD"])
                 } header: {
                     Text.shell("Common currencies")
+                }
+                if purpose == .firstAccount {
+                    // A reinstall restores its backup without a throwaway first account. The row follows the common
+                    // currencies, so they stay on the first screen at the largest text size.
+                    Section {
+                        NativeDataRestoreLink()
+                    }
                 }
                 Section {
                     currencyRows(Currency.supportedCodes)
