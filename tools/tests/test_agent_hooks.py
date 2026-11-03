@@ -169,6 +169,28 @@ class SwiftEditTests(HookTestCase):
         text = "<p class=\"cap\">${esc(tr('Amounts are hidden'))}</p>\n"
         self.assertIsNone(self.output(self.checkout.edit("docs/design/mockups/sample.html", text)))
 
+    def test_mockup_changed_without_its_handoff_is_reported_at_stop(self):
+        self.checkout.write("docs/design/mockups/sample.html", "<p>One</p>\n")
+        self.checkout.write("docs/design/mockups/sample.handoff.md", "# Sample\n")
+        self.checkout.commit()
+        self.checkout.edit("docs/design/mockups/sample.html", "<p>Two</p>\n")
+        reason = json.loads(self.checkout.stop().stdout)["reason"]
+        self.assertIn("changed without docs/design/mockups/sample.handoff.md", reason)
+
+    def test_mockup_changed_with_its_handoff_has_no_handoff_finding(self):
+        self.checkout.write("docs/design/mockups/sample.html", "<p>One</p>\n")
+        self.checkout.write("docs/design/mockups/sample.handoff.md", "# Sample\n")
+        self.checkout.commit()
+        self.checkout.edit("docs/design/mockups/sample.html", "<p>Two</p>\n")
+        self.checkout.edit("docs/design/mockups/sample.handoff.md", "# Sample\n\n## Change (2026-11-03)\n")
+        self.assertEqual(self.checkout.stop().stdout, "")
+
+    def test_mockup_without_a_handoff_file_has_no_handoff_finding(self):
+        self.checkout.write("docs/design/mockups/catalog.html", "<p>One</p>\n")
+        self.checkout.commit()
+        self.checkout.edit("docs/design/mockups/catalog.html", "<p>Two</p>\n")
+        self.assertEqual(self.checkout.stop().stdout, "")
+
     def test_edit_that_keeps_existing_migration_api_has_no_reminder(self):
         old = "enum StorePlan {\n    static var schemas: [any VersionedSchema.Type] { [] }\n}\n"
         new = "enum StorePlan {\n    static var schemas: [any VersionedSchema.Type] { [] }\n    static let name = \"plan\"\n}\n"
