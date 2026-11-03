@@ -31,5 +31,8 @@ node_modules/
 # Machine-specific Claude Code preview servers.
 /.claude/launch.json
 
+# Claude Code session worktrees; each is its own checkout.
+/.claude/worktrees/
+
 # Machine-specific Playwright MCP console and page captures.
 /.playwright-mcp/
