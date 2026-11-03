@@ -31,7 +31,10 @@ Rubric, in this order:
    no zero or invented figure stands in for a missing value.
 6. **Fit.** At xxL and in Russian nothing clips, overlaps, or truncates a value; touch targets keep 44 pt.
 7. **Native fit.** System controls, navigation, and Liquid Glass chrome; content surfaces are not glass.
-8. **Next editor.** The change keeps one source for each value and text (tokens, copy keys, state keys),
+8. **Flow.** Each changed page, sheet, and cover keeps the navigation contract of DESIGN.md section 3:
+   the presentation fits the task, Back undoes navigation and not data, Back is blocked only in its two
+   cases, and the person returns to the control or action that they started from. Operate it.
+9. **Next editor.** The change keeps one source for each value and text (tokens, copy keys, state keys),
    and the handoff names its states. A change that is simpler for the user but harder to edit is a finding.
 
 For each finding give: severity (blocker, major, minor), the screen and state (address fragment or view

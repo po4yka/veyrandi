@@ -28,6 +28,8 @@ in section D.
      and useful string of the current screen. Mark each one keep, drop, or owner question. The
      keep list is a contract: the new screen keeps each "keep" item, and each "drop" item needs
      an owner answer. Put the current and the new screen side by side in the handoff evidence.
+     Start the Overhaul with the three-problem diagnosis of
+     [design reference research](design-research.md#procedure).
 3. **Audit first.** Before you change an existing artifact, run sections A to C on the
    affected screens and record the findings. Fix in this order: broken meaning, composition,
    consistency, copy, polish.
@@ -73,7 +75,10 @@ other artifacts that show the same component.
   it is a finding.
 - **B2 Same symbol, same copy.** One command uses one SF Symbol and one label in all artifacts.
 - **B3 Flow logic.** Each pushed page or sheet has an entry point, a back or close path, and a
-  next step. A dead end is a finding.
+  next step. A dead end is a finding. So is a break of the
+  [navigation contract](../../../../docs/design/spec/03-information-architecture.md#navigation-contract):
+  a wrong presentation, a Back that returns past a one-way step, or a Back that is blocked
+  in a third case.
 - **B4 Varied by task.** Two screens with different tasks use different layouts. For example,
   a detail page that shows the same rows and order as its list is a finding. The component
   family stays the same.

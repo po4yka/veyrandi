@@ -62,7 +62,7 @@
                         Button {
                             Task { await session.retry() }
                         } label: {
-                            Text.shell("Try again")
+                            Text.shell("Retry")
                         }
                         .disabled(submission.isSubmitting)
                     }

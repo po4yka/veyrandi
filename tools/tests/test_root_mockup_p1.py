@@ -5357,12 +5357,12 @@ console.log(JSON.stringify(out));
             self.assertEqual(o['actions'], actions, kind)
             self.assertEqual((o['field'], o['route'], o['recipient'], o['role']), ('Why was March high?', 'openai', 'OpenAI', 'alert'), kind)
             self.assertEqual(o['keys'], '{"openai":"1234","anthropic":"5678","openrouter":"9012"}')
-        self.assertIn('Try again', data['rate']['text'])
+        self.assertIn('Retry', data['rate']['text'])
         self.assertIn('Choose another route', data['credit']['text'])
         self.assertIn('Replace the key', data['key']['text'])
         self.assertIn('Review and try again', data['timeout']['text'])
         for kind in ('credit', 'key'):
-            self.assertNotIn('Try again', data[kind]['text'])
+            self.assertNotIn('Retry', data[kind]['text'])
 
     def test_rate_limit_allows_one_visible_retry_then_offers_another_route(self):
         data = browser(AI_PRE + """

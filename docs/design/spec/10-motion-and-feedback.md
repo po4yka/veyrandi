@@ -7,6 +7,20 @@ navigation continuity. Conventional interactions use native motion. Custom motio
 is local, interruptible, and tied to a state transition. Follow
 [Apple Motion guidance](https://developer.apple.com/design/human-interface-guidelines/motion).
 
+**Frequency gate.** Before you add custom motion, find how often a person does the
+action, then name its purpose: preserve context, show selection, explain changed
+data, confirm a completed action, or mark a rare moment. Motion with no purpose is
+not added. When the frequency is not clear, use the lower motion level. The owner
+decisions in this section are not gated again.
+
+- **Many times a day** (tab switch, back, scroll, keyboard, list return): platform
+  motion only.
+- **Several times a day** (press, row selection, toggle): native control feedback; a
+  custom effect stays under 150 ms.
+- **Sometimes** (sheet, save, hide or show amounts, mode switch): the motion in the
+  table below.
+- **Rarely or once** (goal reached, first account saved): a richer moment is permitted.
+
 **Owner decision (2026-10-04):** "soft and spring-like" means a soft spring with no
 overshoot for figures, chart marks, layout, and sheets. Only selection indicators
 and the goal-reached moment use a small bounce (SwiftUI bounce 0.1). Inspect new custom

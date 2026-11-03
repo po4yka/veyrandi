@@ -73,6 +73,12 @@ Type, and Dates stay behind Edit. A read-only space shows no inline controls. Af
 on a record with a payee, offer a payee rule and a reviewed batch for earlier records.
 History changes only after Apply in the batch preview.
 
+**Design default:** a detail value that a person copies to another app is selectable
+text: the amount and original amount, the payee, the note, the account and reference
+numbers, an import file name, and the values of export evidence. A list row, a chart
+readout, and a control label stay not selectable. In hidden mode, no hidden value is
+selectable.
+
 **Design default:** a ledger day header names Today or Yesterday before the date,
 for example "Today · Thu 24 Sep". Other days show the date, and the year shows
 outside the current year. The headers update at midnight and when the time zone

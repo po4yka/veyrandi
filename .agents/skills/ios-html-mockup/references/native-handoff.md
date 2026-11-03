@@ -58,6 +58,7 @@ names, or an observed result to complete the form.
 | Sources | Owning feature/journey documents, relevant OpenSpec requirements and scenarios, and accepted design decisions |
 | Components | Selected native components from [native-component-map.md](native-component-map.md), custom choices with reasons, minimum OS, and availability questions |
 | States and transitions | Actions, visible outcomes, input/draft ownership, dismissal, failures, and what is simulated |
+| Navigation | For each page, sheet, and cover: what opens it, its presentation, what Back, Close, and the edge swipe do, and each one-way step, under the [navigation contract](../../../../docs/design/spec/03-information-architecture.md#navigation-contract) |
 | Data and expectations | Synthetic inputs, exact results, date/currency/rate basis, missing inputs, and privacy states |
 | Decisions | Accepted structure, remaining questions, measured values, estimates, and assets with licenses |
 | Browser evidence | Actual renders inspected, actions exercised, environments, results, and evidence paths |

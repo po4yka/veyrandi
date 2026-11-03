@@ -42,6 +42,14 @@ class RuleTests(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(lint.check_text(text), [])
 
+    def test_a_second_label_for_one_command_names_the_first_label(self):
+        self.assertEqual(lint.check_text("Try again"),
+                         [("label-synonym", "is a second label for one command; use \"Retry\" (taste review B2)")])
+        self.assertIn("\"Повторить\"", lint.check_text("Попробовать ещё раз")[0][1])
+        for text in ("Retry", "Повторить", "Could not import. Try again."):
+            with self.subTest(text=text):
+                self.assertEqual(lint.check_text(text), [])
+
 
 class ExtractionTests(unittest.TestCase):
     def test_mockup_copy_is_read_and_review_notes_are_not(self):

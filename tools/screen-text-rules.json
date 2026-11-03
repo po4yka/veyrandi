@@ -1,0 +1,16 @@
+{
+  "about": "Word lists of tools/screen_text_lint.py. intent lists the labels of one command; a whole text that is a later label of a group must use the first label of that language (taste review B2).",
+  "intent": {
+    "retry": {
+      "en": [
+        "Retry",
+        "Try again"
+      ],
+      "ru": [
+        "Повторить",
+        "Попробовать ещё раз",
+        "Попробовать снова"
+      ]
+    }
+  }
+}

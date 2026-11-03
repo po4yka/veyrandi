@@ -31,7 +31,10 @@ only for the strongest candidates.
 
 1. **Questions.** Read DESIGN.md and the owner documents of the screen. Write the research
    questions: the user task, the content, the states, and the elements that are open or
-   unusual. Name the owner decisions that stay fixed.
+   unusual. Name the owner decisions that stay fixed. For an existing screen, first render it and
+   name its three largest problems in words that a screenshot can prove, for example "three text
+   rows with the same weight" or "the sheet appears with no transition". Each search answers one
+   of these problems.
 2. **Screens and flows (Mobbin).** Use `search_screens` with platform `ios`, one screen intent
    for each query, and the UI elements in plain words. Use `search_flows` for multi-step tasks
    such as entry, review, onboarding, or export. Use the same `task_intent` and
@@ -42,7 +45,11 @@ only for the strongest candidates.
    (keyframes, mood) for the best candidates. Ask for a SwiftUI sample only when the motion
    detail changes a decision.
 4. **Patterns.** A pattern needs at least two independent products. Record what the pattern
-   does for the user, not how one product styles it.
+   does for the user, not how one product styles it. Search two ways: by the name of the screen
+   and by the look of the goal; each finds references that the other misses. When one reference
+   is nearly right, search for similar screens in other products. Stop when new references no
+   longer change the proposal. Write the pattern as lines that a screenshot can check: the layout
+   order, the hierarchy, the controls, the spacing rhythm, and the color roles.
 5. **Proposals.** For each proposal, record:
    - the Veyrandi screen and element, and its current state in the mockup or design;
    - the observed pattern and the references (local report only);
@@ -52,7 +59,8 @@ only for the strongest candidates.
    - the effort and the risk.
 6. **Hand-off.** Give the owner the proposals ranked by value. Change DESIGN.md, a mockup, or
    code only after the owner accepts a proposal; implementation follows the development
-   workflow.
+   workflow. After the change, put the new render next to the strongest reference in the local
+   report; the change is not done while the reference reads better on one of the three problems.
 
 ## Boundaries
 

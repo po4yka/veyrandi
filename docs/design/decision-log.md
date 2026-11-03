@@ -58,3 +58,5 @@ The owner answered the questions of the shader motion research ([shader-motion-r
 ## 2026-11-03
 
 The owner set the simplicity standard (section 1): a simple purpose, architecture, design, and implementation, with each decision made better for the user, the developer, and the next agent at once. Each word on a screen carries content; a label that only explains the layout is a defect, and the layout changes instead. `AGENTS.md` applies the standard to all agent work, and `docs/design/AGENTS.md` applies it to the app layer of the mockups.
+
+Also on 2026-11-03, the owner accepted five additions from a review of an external mobile anti-slop rule set. Section 3 gains the navigation contract: each screen states what opens it and what Back, Close, and the edge swipe do; Back undoes navigation and not data; Back is blocked in two cases only. Section 10 gains the frequency gate for custom motion. Section 6 makes copyable detail values selectable. Reference research starts from three measurable problems of the current screen. One command uses one label; `tools/screen_text_lint.py` enforces the intent groups in `tools/screen-text-rules.json`, and Try again became Retry.

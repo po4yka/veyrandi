@@ -5,6 +5,7 @@ Usage: screen_text_lint.py [--check] [PATH ...]
 Without paths, the lint reads every app mockup in docs/design/mockups and every String Catalog in the
 checkout. It reads the app-layer copy only: the English text of a translated pair, and the argument of a
 copy call such as tr('…'). Review notes have no translation, so the lint does not read them.
+The label-synonym rule reads the intent groups of tools/screen-text-rules.json.
 --check exits 1 when it finds a problem. tools/screen-text-allow.json lists accepted strings with a reason.
 The script uses only the standard library and runs on Python 3.9, because the edit hook imports it.
 """
@@ -17,6 +18,7 @@ from typing import Iterable, List, NamedTuple, Optional
 
 ROOT = Path(__file__).resolve().parents[1]
 ALLOW_PATH = ROOT / "tools/screen-text-allow.json"
+RULES_PATH = ROOT / "tools/screen-text-rules.json"
 MOCKUPS = "docs/design/mockups"
 CYRILLIC = re.compile(r"[А-Яа-яЁё]")
 QUOTED = r"""(?P<q{n}>['"])(?P<s{n}>(?:\\.|(?!(?P=q{n})).)*?)(?P=q{n})"""
@@ -45,6 +47,9 @@ RULES = (
     ("gesture-instruction", "teaches a gesture instead of showing the control",
      re.compile(r"^(?:Tap|Swipe|Drag|Scroll)\s+(?:to|the|a|on|here)\b")),
 )
+# One command uses one label (taste review B2): a later label of an intent group maps to the first one.
+SYNONYM = {label.lower(): labels[0] for group in json.loads(RULES_PATH.read_text(encoding="utf-8"))["intent"].values()
+           for labels in group.values() for label in labels[1:]}
 
 
 class Finding(NamedTuple):
@@ -60,7 +65,11 @@ class Finding(NamedTuple):
 
 def check_text(text: str) -> List[tuple]:
     """Return (rule, message) for each rule that the text breaks."""
-    return [(name, message) for name, message, pattern in RULES if pattern.search(text)]
+    found = [(name, message) for name, message, pattern in RULES if pattern.search(text)]
+    label = SYNONYM.get(text.strip().lower())
+    if label:
+        found.append(("label-synonym", f"is a second label for one command; use \"{label}\" (taste review B2)"))
+    return found
 
 
 def html_copy(source: str) -> Iterable[tuple]:

@@ -872,7 +872,7 @@ Behaviour fixes:
   id, so a typed name never reaches the route, the hash, or a detail key; the
   prototype still keys it by name, and this is a recommended refactor that was
   not done.
-- Try again after a failed cloud run goes through the same Review the data to
+- Retry after a failed cloud run goes through the same Review the data to
   send level as Analyze, so edited text is never sent without the review that
   Settings asks for.
 - The receipt and file consent says Not sent: account numbers, other spaces, and
@@ -1485,7 +1485,7 @@ This pass closes the findings of the P1 review. Each behaviour change has a test
 
 ### Consent and data path (Ask AI)
 
-- Try again after a rate limit runs the same gate as the first send. A changed scope, a changed key or route, an off review switch, or the Review the data to send switch opens the review again. A retry with the approval unchanged still sends at once.
+- Retry after a rate limit runs the same gate as the first send. A changed scope, a changed key or route, an off review switch, or the Review the data to send switch opens the review again. A retry with the approval unchanged still sends at once.
 - The Ask AI scope belongs to the space it was set in. A space switch gives the new space its default scope, computed after the space changes, and an approval is valid for one space only. Another space never reads Personal records and a cloud route never sends them.
 - The refusal pattern matches an English verb only in a command or request shape ("Pay my rent", "Can you send 20 to Anna"). Read questions such as "How much did I pay?" are answered.
 - With the review switch off the review sheet says that later questions with the same route, scope, and prices are sent without the review.
@@ -3656,3 +3656,10 @@ Source: the `design-reviewer` calibration run of 2026-11-03 (`docs/design/review
 - No month name is fixed in copy: the share rows read "Of {month} spending/income" from the ledger month (`svShareSpend`, `svShareIncome`); the partial month is the state "Last 12 months, recorded so far" on the legend row, and its note is removed.
 
 Evidence: `python3 tools/mockup_shots.py` renders of the cost page top, renewal calendar, comparison, and What if at L and xxL, light and dark, EN and RU. Unrun: native rendering and VoiceOver output.
+
+### One label for Retry (2026-11-03)
+
+- The retry commands of first-account setup, the failed text analysis, the offline receipt, and the Ask AI rate limit read Retry (Повторить), as the other retry commands do. The `label-synonym` rule of `tools/screen_text_lint.py` reports Try again as a whole label.
+- Navigation: the actions and their return paths do not change.
+
+Evidence: `python3 tools/screen_text_lint.py --check` exits 0; the Ask AI failure test reads Retry. Unrun: a render of the four states.

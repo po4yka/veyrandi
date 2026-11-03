@@ -17,7 +17,9 @@ Inspect the current state transition and native control behavior first. For
 each candidate, identify its purpose: preserve context, show selection, explain
 changed data, or confirm a completed action. Also consider leaving it immediate.
 Frequent use calls for restraint. It does not require removing useful native
-feedback, keyboard transitions, or direct gesture response.
+feedback, keyboard transitions, or direct gesture response. Apply the frequency
+gate of [DESIGN.md section 10](../../../docs/design/spec/10-motion-and-feedback.md)
+to new custom motion only: give each candidate its frequency row first.
 
 Prefer native navigation, sheets, controls, and gesture behavior. Add custom
 motion when it serves a purpose that those mechanisms do not cover. Avoid

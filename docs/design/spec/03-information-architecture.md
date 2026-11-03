@@ -56,6 +56,30 @@ Add actions prefill the current account, event, or space visibly. A shortcut
 gesture can supplement the visible action. Reports keep their selected scope
 when opening and returning from source records.
 
+### Navigation contract
+
+**Design default:** each screen, sheet, and cover answers three questions: what opens
+it, can the person come back to it, and what Back, Close, or the edge swipe does.
+The handoff of each mockup gives the answers.
+
+- **Presentation.** A deeper level of the same task is a push. A short task or a
+  choice is a sheet with Cancel and a confirm action. A separate task with its own
+  levels is a full-screen cover with its own stack, as Settings is. A destructive
+  choice is a confirmation dialog. Item commands are a context menu. Share, files,
+  and photos use the system controllers. A sheet that gets a second level becomes a
+  pushed page in that sheet's stack or a cover.
+- **Back undoes navigation, not data.** Back never deletes a saved record, and it
+  never returns to a step that a completed action closed. After a one-way step,
+  such as the first saved account, a completed import, an applied AI package, or a
+  completed key recovery, the stack drops the earlier steps.
+- **Back is blocked in two cases only:** a write that cannot be undone is running,
+  with visible progress; or a sheet holds unsaved input, and the person confirms
+  Discard. A temporary state, such as selection, active search, or an open menu,
+  takes the first Back. The edge swipe works wherever Back works.
+- **Keep the person's place.** An action that needs an unlock or a setup step
+  returns to that action after the step and completes it there. Close of a sheet or
+  cover returns to the control that opened it.
+
 ### System surfaces
 
 **Owner decision (2026-10-05):** Veyrandi plans these system surfaces. Widgets
