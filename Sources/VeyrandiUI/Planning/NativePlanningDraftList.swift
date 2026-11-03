@@ -29,7 +29,7 @@
         private func name(_ draft: NativePlanningDraft) -> String {
             let value: String
             switch draft.content {
-            case .budget(let input, _, _): value = input.name
+            case .budget(let input, _, _, _): value = input.name
             case .cashBudget(let input, _, _): value = input.name
             case .goal(let input, _, _, _): value = input.name
             case .goalAssignment(let input, _): value = input.goal.target.name

@@ -8,6 +8,7 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
         @Environment(\.dismiss) private var dismiss
+        @Environment(NativeBudgetUndoNotice.self) private var notice: NativeBudgetUndoNotice?
         @Environment(\.nativePalette) private var palette
         @Environment(\.amountsHidden) private var hidden
         @State private var input: NativeCashBudgetInput
@@ -76,6 +77,13 @@
                 recovery: $recovery, restoring: restoring, input: rawContent, locale: inputLocale
             )
             .interactiveDismissDisabled(!saved)
+            // A direct save and a save found by a status check both offer Undo on Planning.
+            .onChange(of: saved) { _, isSaved in
+                guard isSaved else { return }
+                notice?.postSave(
+                    original: input.original?.plan, originalTarget: input.original?.target, budgetID: input.budgetID,
+                    read: ledger.financialRead)
+            }
             .onChange(of: focused) { _, _ in nameDisplay.reset() }
             .onChange(of: hidden) { _, _ in
                 focused = nil; nameDisplay.reset()

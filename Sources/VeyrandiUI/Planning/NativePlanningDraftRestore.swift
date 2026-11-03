@@ -111,7 +111,7 @@
         @ViewBuilder private func ownerForm(_ value: NativePlanningDraft) -> some View {
             let locale = Locale(identifier: value.inputLocaleIdentifier)
             switch value.content {
-            case .budget(let input, _, _): NativeBudgetForm(input: input, locale: locale, draft: value)
+            case .budget(let input, _, _, _): NativeBudgetForm(input: input, locale: locale, draft: value)
             case .cashBudget(let input, _, _): NativeCashBudgetForm(input: input, locale: locale, draft: value)
             case .goal(let input, _, _, _): NativeGoalForm(input: input, locale: locale, draft: value)
             case .goalAssignment(let input, _): NativeGoalAssignmentForm(input: input, locale: locale, draft: value)

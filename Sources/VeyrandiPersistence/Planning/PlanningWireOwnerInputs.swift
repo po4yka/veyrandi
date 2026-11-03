@@ -30,18 +30,31 @@ struct PlanningWireBudgetInput: Codable {
     let anchor: LedgerWireDay, horizon: LedgerWireDay
     let cycle: LedgerWireBudgetCycle
     let rollover: String
+    let envelopes: [PlanningWireEnvelope]
     init(_ value: NativeBudgetInput) {
         space = value.spaceID.rawValue; budget = value.budgetID.rawValue; operation = value.operationID
         original = .init(value.original); name = value.name; currency = .init(value.currency)
         anchor = .init(value.anchor); horizon = .init(value.horizonEnd); cycle = .init(value.cycle)
         rollover = value.rollover.rawValue
+        envelopes = value.envelopes.map { .init(rule: $0.ruleID.rawValue, category: $0.categoryID.rawValue) }
     }
     func value() throws -> NativeBudgetInput {
         guard let rollover = RolloverMode(rawValue: rollover) else { throw LedgerPersistenceError.invalidArchive }
         return try .init(
             restoringBudgetID: .init(budget), operationID: operation, spaceID: .init(space),
             original: original.value(), name: name, currency: currency.value(), anchor: anchor.value(),
-            horizonEnd: horizon.value(), cycle: cycle.value(), rollover: rollover)
+            horizonEnd: horizon.value(), cycle: cycle.value(), rollover: rollover,
+            envelopes: envelopes.map { .init(ruleID: .init($0.rule), categoryID: .init($0.category)) })
+    }
+}
+struct PlanningWireEnvelope: Codable {
+    let rule: UUID, category: UUID
+}
+struct PlanningWireEnvelopeText: Codable {
+    let rule: UUID, text: String
+    static func value(_ values: [Self]) throws -> [EntityID<BudgetRule>: String] {
+        guard Set(values.map(\.rule)).count == values.count else { throw LedgerPersistenceError.invalidArchive }
+        return Dictionary(uniqueKeysWithValues: values.map { (EntityID<BudgetRule>($0.rule), $0.text) })
     }
 }
 struct PlanningWireGoalSource: Codable {

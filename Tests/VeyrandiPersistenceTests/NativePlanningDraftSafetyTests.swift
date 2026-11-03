@@ -11,7 +11,7 @@ struct NativePlanningDraftSafetyTests {
         let first = try await fixture.store.save(fixture.raw, expectedRevision: .initial)
         let competing = try SwiftDataPlanningDraftStore(storeURL: fixture.url, spaceID: fixture.base.space)
         var edited = first
-        guard case .budget(var input, _, let cap) = first.content else { return }
+        guard case .budget(var input, _, let cap, _) = first.content else { return }
         input.name = "Corrected name"
         edited.content = .budget(input, limitText: "12,5", capText: cap)
         let second = try await competing.save(edited, expectedRevision: first.revision)
@@ -42,7 +42,7 @@ struct NativePlanningDraftSafetyTests {
         let fixture = try await PlanningDraftFixture()
         defer { try? FileManager.default.removeItem(at: fixture.folder) }
         let first = try await fixture.store.save(fixture.raw, expectedRevision: .initial)
-        guard case .budget(let input, let limit, let cap) = first.content else { return }
+        guard case .budget(let input, let limit, let cap, _) = first.content else { return }
         let differentOwner = try NativeBudgetInput(
             restoringBudgetID: .init(), operationID: input.operationID, spaceID: input.spaceID, original: nil,
             name: input.name, currency: input.currency, anchor: input.anchor, horizonEnd: input.horizonEnd,

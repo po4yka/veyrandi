@@ -14,7 +14,9 @@
         @State private var assignment: CashBudgetAssignmentRoute?
         @State private var use: CashBudgetUseRoute?
         private var source: NativeCashBudgetSource? {
+            // A removed budget is archived; a route or link that still names it shows Unavailable.
             guard let book = ledger.book, let plan = book.planning.budgets.first(where: { $0.budget.id == budgetID }),
+                plan.budget.metadata.state.isActive,
                 let reference = plan.fundingTarget,
                 let target = book.planning.targets.first(where: { $0.id == reference.id }),
                 let categoryReference = plan.rules.first?.selection.categories.first,
@@ -24,9 +26,7 @@
         }
         private var evaluation: NativeBudgetEvaluation? {
             guard let source, let read = ledger.financialRead, let day = NativeFinancialDay.current(referenceDate)
-            else {
-                return nil
-            }
+            else { return nil }
             return try? NativeBudgetAnalysis.evaluate(source.plan, read: read, cutoff: day)
         }
 
@@ -37,6 +37,7 @@
                     terms(source)
                     fundingSummary(captured?.funding)
                     periods(source.plan, results: captured?.calculation.value)
+                    NativeBudgetRemoveSection(budgetID: budgetID)
                 } else {
                     Text.shell("Unavailable")
                 }
@@ -61,6 +62,7 @@
                 NativeCashBudgetAssignmentForm(input: route.input, locale: locale, draft: nil)
             }
             .sheet(item: $use) { route in NativeCashBudgetUseForm(input: route.input, locale: locale, draft: nil) }
+            .leavesWhenRemoved(source?.plan.budget.metadata.state.isActive)
         }
         private func terms(_ source: NativeCashBudgetSource) -> some View {
             Section {

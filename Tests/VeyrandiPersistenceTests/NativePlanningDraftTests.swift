@@ -36,7 +36,8 @@ struct NativePlanningDraftTests {
         let values = try await reopened.read(spaceID: fixture.space)
         #expect(Set(values) == Set([saved, savedGoal]))
         #expect(values.first(where: { $0.id == saved.id })?.inputLocaleIdentifier == "ru_RU")
-        guard case .budget(let restored, let limit, let cap) = try #require(values.first { $0.id == saved.id }).content
+        guard
+            case .budget(let restored, let limit, let cap, _) = try #require(values.first { $0.id == saved.id }).content
         else { Issue.record("Budget draft changed its closed input kind"); return }
         #expect(restored == budget)
         #expect(restored.currency == nil)

@@ -19,12 +19,21 @@
         @State private var goalEditor: GoalEditorRoute?
         @State private var cashEditor: CashBudgetEditorRoute?
         @State private var bars: NativeBudgetBars = [:]
+        @Environment(NativeBudgetUndoNotice.self) private var notice: NativeBudgetUndoNotice?
+        /// After a restore the Undo button leaves with its notice, so VoiceOver lands on New budget.
+        @AccessibilityFocusState private var newBudgetFocused: Bool
+
+        /// Removed budgets are archived; Planning lists only the active ones.
+        private var budgets: [BudgetPlan] {
+            (ledger.book?.planning.budgets ?? []).filter { $0.budget.metadata.state.isActive }
+        }
 
         var body: some View {
             List {
                 NativeRootHeader()
                 Section {
                     Button {
+                        notice?.clear()
                         if let day = NativeFinancialDay.current(referenceDate), let end = try? day.adding(days: 365) {
                             editor = .init(input: .init(spaceID: ledger.spaceID, anchor: day, horizonEnd: end))
                         }
@@ -33,12 +42,13 @@
                     }
                     .buttonStyle(.actionCapsule)
                     .disabled(ledger.financialRead == nil)
+                    .accessibilityFocused($newBudgetFocused)
                     .accessibilityIdentifier("native.budget.new")
                     newCashBudgetButton
-                    if ledger.book?.planning.budgets.isEmpty == true {
+                    if ledger.book != nil, budgets.isEmpty {
                         Text.shell("No budget records yet").accessibilityIdentifier("shell.empty.planning")
                     }
-                    ForEach(ledger.book?.planning.budgets ?? [], id: \.budget.id) { plan in
+                    ForEach(budgets, id: \.budget.id) { plan in
                         NavigationLink(
                             value: ShellRoute.budget(
                                 root: .planning, spaceID: ledger.spaceID.rawValue, budgetID: plan.budget.id.rawValue)
@@ -58,7 +68,12 @@
                 NativePlanningDraftList(recovery: draftRecovery) { selectedDraft = PlanningDraftRoute(value: $0) }
             }
             .accessibilityIdentifier("shell.root.planning")
+            .safeAreaInset(edge: .bottom) {
+                if let notice { NativeBudgetUndoBanner(notice: notice) }
+            }
             .rootChrome(for: .planning)
+            .onChange(of: ledger.spaceID) { _, _ in notice?.clear() }
+            .onChange(of: notice?.restoredCount) { _, _ in newBudgetFocused = true }
             .task(id: ledger.spaceID) { await reloadDrafts() }
             .budgetBars($bars, today: NativeFinancialDay.current(referenceDate))
             .onChange(of: ledger.financialRead?.basis) { _, _ in Task { await reloadDrafts() } }
@@ -110,6 +125,7 @@
 
         private var newCashBudgetButton: some View {
             Button {
+                notice?.clear()
                 if let day = NativeFinancialDay.current(referenceDate), let end = try? day.adding(days: 13) {
                     var input = NativeCashBudgetInput(spaceID: ledger.spaceID, anchor: day, horizonEnd: end)
                     input.cycle = .weeks(1)

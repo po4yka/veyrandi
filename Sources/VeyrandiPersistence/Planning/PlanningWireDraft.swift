@@ -13,7 +13,7 @@ enum PlanningWireStringChoice: Codable {
     }
 }
 enum PlanningWireContent: Codable {
-    case budget(PlanningWireBudgetInput, String, String)
+    case budget(PlanningWireBudgetInput, String, String, [PlanningWireEnvelopeText])
     case cashBudget(PlanningWireCashInput, PlanningWireStringChoice, String)
     case goal(PlanningWireGoalInput, String, Bool, LedgerWireDay)
     case goalAssignment(PlanningWireGoalAssignment, String)
@@ -21,7 +21,12 @@ enum PlanningWireContent: Codable {
     case cashUse(PlanningWireCashUse, String)
     init(_ value: NativePlanningDraftContent) {
         switch value {
-        case .budget(let input, let limit, let cap): self = .budget(.init(input), limit, cap)
+        case .budget(let input, let limit, let cap, let envelopes):
+            self = .budget(
+                .init(input), limit, cap,
+                envelopes.map { .init(rule: $0.key.rawValue, text: $0.value) }.sorted {
+                    $0.rule.uuidString < $1.rule.uuidString
+                })
         case .cashBudget(let input, let key, let name): self = .cashBudget(.init(input), .init(key), name)
         case .goal(let input, let amount, let enabled, let date):
             self = .goal(.init(input), amount, enabled, .init(date))
@@ -32,7 +37,9 @@ enum PlanningWireContent: Codable {
     }
     func value(units: [UUID: AccountUnit]) throws -> NativePlanningDraftContent {
         switch self {
-        case .budget(let input, let limit, let cap): try .budget(input.value(), limitText: limit, capText: cap)
+        case .budget(let input, let limit, let cap, let envelopes):
+            try .budget(
+                input.value(), limitText: limit, capText: cap, envelopeTexts: PlanningWireEnvelopeText.value(envelopes))
         case .cashBudget(let input, let key, let name):
             try .cashBudget(input.value(), categoryKey: key.value, categoryName: name)
         case .goal(let input, let amount, let enabled, let date):

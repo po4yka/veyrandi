@@ -7,7 +7,7 @@ extension NativePlanningDraftContent {
         guard command.identity.operationID == operationID else { throw DomainValidationError.conflict }
         let matches: Bool
         switch self {
-        case .budget(let input, _, _): matches = expenseBudgetMatches(input, command: command)
+        case .budget(let input, _, _, _): matches = expenseBudgetMatches(input, command: command)
         case .cashBudget(let input, _, _): matches = cashBudgetMatches(input, command: command)
         case .goal(let input, _, _, _): matches = goalMatches(input, command: command)
         case .goalAssignment(let input, _):
@@ -51,8 +51,16 @@ extension NativePlanningDraftContent {
 
     private func expenseBudgetMatches(_ input: NativeBudgetInput, command: LedgerCommand) -> Bool {
         guard command.operations.count == 1, case .budget(let plan) = command.operations[0] else { return false }
+        let envelopes = plan.rules.filter { $0.limit != nil }.sorted { $0.rank < $1.rank }
+        let shaped =
+            input.envelopes.isEmpty
+            ? envelopes.isEmpty
+            : envelopes.count == input.envelopes.count && plan.rules.count == envelopes.count
+                && zip(envelopes, input.envelopes).allSatisfy { rule, envelope in
+                    rule.id == envelope.ruleID && rule.selection.categories.map(\.id) == [envelope.categoryID]
+                }
         return plan.budget.id == input.budgetID && plan.budget.definition.mode == .expenseLimit
-            && plan.budget.definition.currency == input.currency
+            && plan.budget.definition.currency == input.currency && shaped
     }
 
     private func cashBudgetMatches(_ input: NativeCashBudgetInput, command: LedgerCommand) -> Bool {

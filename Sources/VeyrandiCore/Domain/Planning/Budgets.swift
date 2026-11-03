@@ -113,18 +113,27 @@ public struct BudgetRule: DomainEntity, Hashable, Sendable {
     /// Lower rank wins, as in classification rules. Funding priority ranks the other way: higher is served first.
     public let rank: Int
     public let selection: BudgetSelection
+    /// A rule with a limit is an envelope: the limit of one category inside an expense-limit budget.
+    public let limit: Money?
 
     public init(
         id: EntityID<Self> = EntityID(), metadata: RecordMetadata, budget: ScopedReference<Budget>,
-        rank: Int, selection: BudgetSelection
+        rank: Int, selection: BudgetSelection, limit: Money? = nil
     ) throws {
         try budget.require(spaceID: metadata.spaceID)
         try selection.require(spaceID: metadata.spaceID)
+        if let limit { try PlanningValidation.nonnegative(limit); try limit.requireEntryPrecision() }
         self.id = id
         self.metadata = metadata
         self.budget = budget
         self.rank = rank
         self.selection = selection
+        self.limit = limit
+    }
+
+    var isEnvelope: Bool {
+        limit != nil && selection.categories.count == 1 && selection.tags.isEmpty && selection.accounts.isEmpty
+            && selection.contexts.isEmpty && !selection.excluded
     }
 }
 

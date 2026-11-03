@@ -13,6 +13,9 @@
         private let ledger: NativeLedgerSession
         @State private var addPresentationActive = false
         @State private var settingsPresentationActive = false
+        /// The last budget write of this space. One store serves every tab, so a removal from any stack reaches the
+        /// Planning notice.
+        @State private var budgetNotice = NativeBudgetUndoNotice()
         @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
         public init(state: ShellState, ledger: NativeLedgerSession) {
@@ -31,6 +34,7 @@
                 }
             }
             .environment(ledger)
+            .environment(budgetNotice)
             .shellEnvironment(state)
             .modifier(NativeWindowWidthReader())
             .task { if ledger.book == nil { await ledger.load() } }

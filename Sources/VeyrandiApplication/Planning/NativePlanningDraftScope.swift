@@ -3,7 +3,7 @@ import VeyrandiCore
 extension NativePlanningDraftContent {
     func requireScopedIntent(units: [AccountUnit]) throws {
         switch self {
-        case .budget(let input, _, _): try input.original?.budget.metadata.require(spaceID: spaceID)
+        case .budget(let input, _, _, _): try input.original?.budget.metadata.require(spaceID: spaceID)
         case .cashBudget(let input, _, _):
             if case .existing(let category) = input.category { try category.metadata.require(spaceID: spaceID) }
         case .goal(let input, _, _, _): try input.original?.goal.metadata.require(spaceID: spaceID)

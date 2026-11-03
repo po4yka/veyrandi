@@ -4,7 +4,8 @@ extension NativeBudgetInput {
     public func startingFreshReview() throws -> Self {
         try .init(
             restoringBudgetID: budgetID, operationID: UUID(), spaceID: spaceID, original: original,
-            name: name, currency: currency, anchor: anchor, horizonEnd: horizonEnd, cycle: cycle, rollover: rollover)
+            name: name, currency: currency, anchor: anchor, horizonEnd: horizonEnd, cycle: cycle, rollover: rollover,
+            envelopes: envelopes)
     }
 }
 extension NativeCashBudgetInput {
