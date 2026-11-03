@@ -35,8 +35,8 @@ enum NativeAttachmentImage {
 
     /// The content and type of a picked file: a photo becomes JPEG, a PDF stays as it is.
     static func prepared(_ data: Data, type: UTType?) -> (Data, String)? {
-        if type?.conforms(to: .pdf) == true { return (data, "application/pdf") }
-        return jpeg(data).map { ($0, "image/jpeg") }
+        if type?.conforms(to: .pdf) == true { return (data, NativeAttachmentContent.pdf) }
+        return jpeg(data).map { ($0, NativeAttachmentContent.jpeg) }
     }
 
     /// Reads and prepares a picked file away from the main actor. A PDF must fit the attachment limit as it is;

@@ -2,20 +2,48 @@
     import SwiftUI
     import VeyrandiApplication
 
-    /// What the provider reported for a request: tokens and, when it reports one, its charge. A local estimate is
-    /// labeled as an estimate and never shown as the charge.
+    /// A US dollar amount of the AI cost views. It keeps up to six decimals, because one request can cost less
+    /// than a cent. Hidden mode masks it.
+    struct NativeAIDollars {
+        let hidden: Bool
+        let locale: Locale
+
+        func callAsFunction(_ value: Decimal) -> String {
+            hidden ? "••••" : "$" + value.formatted(.number.precision(.fractionLength(0...6)).locale(locale))
+        }
+
+        /// The date and the source of dated prices.
+        func source(_ pricing: NativeAIPricing) -> LocalizedStringKey {
+            // The table date is a calendar day in UTC; a model list is dated in the device time zone.
+            var style = Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale)
+            if pricing.source == .priceTable, let utc = TimeZone(identifier: "UTC") { style.timeZone = utc }
+            let date = pricing.listedAt.formatted(style)
+            return switch pricing.source {
+            case .modelList: "Prices from the model list of \(date)."
+            case .priceTable: "Prices from the provider's price page of \(date)."
+            }
+        }
+    }
+
+    /// What the provider reported for a request: tokens and its charge. Without a reported charge, the charge is
+    /// calculated from the reported tokens and labeled as calculated, never as the provider's charge.
     struct NativeAIUsageText: View {
         let usage: NativeAIUsage
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var locale
 
         var body: some View {
+            let dollars = NativeAIDollars(hidden: hidden, locale: locale)
             VStack(alignment: .leading, spacing: 2) {
                 if let input = usage.inputTokens, let output = usage.outputTokens {
                     Text.shell("Reported use: \(input) input and \(output) output tokens")
                 }
-                if let cost = usage.reportedCostUSD {
-                    let charge = hidden ? "••••" : "$" + cost
-                    Text.shell("Reported charge: \(charge)")
+                if let cost = usage.reportedChargeUSD {
+                    Text.shell("Reported charge: \(dollars(cost))")
+                } else if let cost = usage.calculatedCostUSD, let pricing = usage.calculatedFrom {
+                    Text.shell("Calculated charge: about \(dollars(cost))")
+                    Text.shell(dollars.source(pricing))
+                    Text.shell("Your provider account shows the exact charge.")
                 } else {
                     Text.shell("The provider did not report a charge. See your provider account.")
                 }
@@ -26,29 +54,65 @@
         }
     }
 
-    /// The highest likely charge before a request, from the dated prices of the provider's model list.
+    /// The highest likely charge before a request. After the provider counts the input, the input part is exact
+    /// and only the output stays an upper bound.
     struct NativeAIEstimateText: View {
         let pricing: NativeAIPricing?
         let inputBytes: Int
+        var inputTokens: Int?
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
 
         var body: some View {
+            let dollars = NativeAIDollars(hidden: hidden, locale: locale)
+            let output = NativeAIStructuredRequest.outputTokens
+            // Outside the group, so the group identifier does not replace this one.
+            if let inputTokens {
+                Text.shell("Counted input tokens: \(inputTokens)")
+                    .font(.footnote).foregroundStyle(.secondary).monospacedDigit()
+                    .accessibilityIdentifier("native.ai.counted")
+            }
             Group {
                 if let pricing {
-                    let value = NativeAICostEstimate.maximum(
-                        inputBytes: inputBytes, maxOutputTokens: NativeAIStructuredRequest.outputTokens,
-                        pricing: pricing)
-                    let amount = hidden ? "••••" : "$" + value.formatted(.number.locale(locale))
-                    let date = pricing.listedAt.formatted(date: .abbreviated, time: .omitted)
-                    Text.shell("Estimate: at most \(amount), from the price list of \(date).")
+                    Text.shell("Estimate: at most \(dollars(maximum(pricing))), with up to \(output) output tokens.")
+                    Text.shell(dollars.source(pricing))
                     Text.shell("The provider bills the actual use.")
                 } else {
-                    Text.shell("The model list has no prices. Your provider account shows the charge.")
+                    Text.shell("No prices are known for this model. Your provider account shows the charge.")
                 }
             }
-            .font(.footnote).foregroundStyle(.secondary)
+            .font(.footnote).foregroundStyle(.secondary).monospacedDigit()
             .accessibilityIdentifier("native.ai.estimate")
+        }
+
+        private func maximum(_ pricing: NativeAIPricing) -> Decimal {
+            let output = NativeAIStructuredRequest.outputTokens
+            guard let inputTokens else {
+                return NativeAICostEstimate.maximum(inputBytes: inputBytes, maxOutputTokens: output, pricing: pricing)
+            }
+            return NativeAICostEstimate.maximum(inputTokens: inputTokens, maxOutputTokens: output, pricing: pricing)
+        }
+    }
+
+    /// The use of one provider this month, as this device recorded it.
+    struct NativeAIUsageTotalText: View {
+        let total: NativeAIUsageTotal
+        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var locale
+
+        var body: some View {
+            let dollars = NativeAIDollars(hidden: hidden, locale: locale)
+            VStack(alignment: .leading, spacing: 2) {
+                Text.shell("Requests this month: \(total.requests)")
+                Text.shell("Tokens: \(total.inputTokens) input, \(total.outputTokens) output")
+                Text.shell("Charge: about \(dollars(total.chargeUSD))")
+                if total.unpricedRequests > 0 {
+                    Text.shell("Unpriced requests: \(total.unpricedRequests), not in the charge.")
+                }
+            }
+            .monospacedDigit()
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("native.ai.total")
         }
     }
 #endif

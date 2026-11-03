@@ -4,9 +4,9 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiUI
 
-private enum EntryTestFailure: Error { case storage, acknowledgement, read }
+enum EntryTestFailure: Error { case storage, acknowledgement, read }
 
-private actor EntryTestRepository: LedgerRepository {
+actor EntryTestRepository: LedgerRepository {
     var book: LedgerBook
     private let owner: LocalIdentity
     private let storeID = UUID()
@@ -59,7 +59,7 @@ private actor EntryTestRepository: LedgerRepository {
     }
 }
 
-private actor EntryTestDraftStore: NativeEntryDraftStore {
+actor EntryTestDraftStore: NativeEntryDraftStore {
     var values: [UUID: NativeEntryDraft] = [:]
     var failing = false
     private var blockNext = false
@@ -181,7 +181,7 @@ extension NativeEntrySessionTests {
     }
 }
 
-private actor EntryTestDefaultsStore: NativeEntryDefaultsStore {
+actor EntryTestDefaultsStore: NativeEntryDefaultsStore {
     var value: NativeEntryDefaults
     var failing = false
     func failRead(_ value: Bool) { failing = value }
@@ -452,6 +452,50 @@ struct NativeEntrySessionTests {
         #expect(await repository.commands.count == 1)
     }
 
+    /// Two forms edit one record. The second save finds the newer version and offers the choice.
+    private func conflictingEdit() async throws -> (NativeEntrySession, LedgerEvent) {
+        let (entry, _, _) = try await harness()
+        await entry.save(amounts: .init(amount: try Money("12.50", currency: .eur)))
+        let event = try #require(entry.ledger.book?.events.first)
+        await entry.beginEdit(event, locale: .init(identifier: "en_US"))
+        let other = NativeEntrySession(ledger: entry.ledger)
+        await other.beginEdit(event, locale: .init(identifier: "en_US"))
+        await other.save(amounts: .init(amount: try Money("20", currency: .eur)))
+        #expect(other.saved)
+        await entry.save(amounts: .init(amount: try Money("30", currency: .eur)))
+        #expect(!entry.saved)
+        let newer = try #require(entry.editConflict)
+        #expect(newer.id == event.id)
+        return (entry, newer)
+    }
+
+    @Test func waitingToSyncFollowsTheLatestSyncStatus() async throws {
+        let (entry, _, _) = try await harness()
+        await entry.save(amounts: .init(amount: try Money("12.50", currency: .eur)))
+        let id = try #require(entry.ledger.book?.events.first?.id)
+        #expect(entry.ledger.waitingToSync.isEmpty)
+        entry.ledger.setWaitingToSync([id])
+        #expect(entry.ledger.waitingToSync == [id])
+        entry.ledger.setWaitingToSync([])
+        #expect(entry.ledger.waitingToSync.isEmpty)
+    }
+
+    @Test func keepMineSavesTheEditOverTheNewerVersion() async throws {
+        let (entry, _) = try await conflictingEdit()
+        await entry.keepMine(amounts: .init(amount: try Money("30", currency: .eur)))
+        #expect(entry.saved)
+        #expect(entry.editConflict == nil)
+        let amount = entry.ledger.book?.events.first?.components.first?.amount
+        #expect(amount == Money(try ExactDecimal("30"), currency: .eur))
+    }
+
+    @Test func keepTheOtherChangeDiscardsTheEditAndKeepsTheNewerVersion() async throws {
+        let (entry, newer) = try await conflictingEdit()
+        #expect(await entry.discard())
+        #expect(entry.draft == nil)
+        #expect(entry.ledger.book?.events.first == newer)
+    }
+
     @Test func pauseKeepsIncompleteInputAndLocaleScopedToBook() async throws {
         let (entry, _, drafts) = try await harness()
         await entry.change { $0.amountText = "12." }
@@ -675,7 +719,7 @@ extension NativeEntrySessionTests {
 }
 
 /// Entry rules do not claim Planning durability; its real SwiftData boundary has separate tests.
-private actor EntryReadonlyPlanningStore: NativePlanningDraftStore {
+actor EntryReadonlyPlanningStore: NativePlanningDraftStore {
     func read(spaceID: SpaceID) async throws -> [NativePlanningDraft] { [] }
     func save(_ draft: NativePlanningDraft, expectedRevision: Revision) async throws -> NativePlanningDraft {
         throw DomainValidationError.invalidState("planning writes unavailable in this entry fixture")

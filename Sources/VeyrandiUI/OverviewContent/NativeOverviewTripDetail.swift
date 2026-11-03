@@ -30,6 +30,8 @@
                     Section { NativeOverviewContextCover(trip: trip).listRowInsets(EdgeInsets()) }
                     facts(trip, projection: projection, loading: loading)
                     sources(trip, projection: projection)
+                    NativeTripTravelSection(trip: trip)
+                    NativeTripBalanceSection(trip: trip)
                     actions(trip, revision: content?.value?.revision)
                 } else {
                     Text.shell("This trip or event is no longer available.")
@@ -175,9 +177,7 @@
 
         private func toggleClosed(_ trip: NativeOverviewTrip, revision: Revision?) async {
             guard let revision, let read = ledger.financialRead,
-                let proposed = try? NativeOverviewTrip(
-                    id: trip.id, definition: trip.definition, linkedEventIDs: trip.linkedEventIDs,
-                    isClosed: !trip.isClosed)
+                let proposed = try? trip.with(isClosed: !trip.isClosed)
             else { failed = true; return }
             failed = await content?.saveTrip(proposed, read: read, expectedRevision: revision) != true
         }

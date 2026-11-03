@@ -1,5 +1,6 @@
 #if os(iOS)
     import SwiftUI
+    import VeyrandiApplication
     import VeyrandiCore
 
     /// Native privacy preferences. Authentication changes require a fresh device-owner check.
@@ -73,6 +74,7 @@
                     Text.shell("Unfinished changes")
                 }
                 .accessibilityIdentifier("native.settings.reviews")
+                NativeSyncLink()
             } header: {
                 VStack(alignment: .leading) {
                     Text.shell("This space")
@@ -108,6 +110,12 @@
                     .accessibilityIdentifier("native.settings.localBooks")
                 }
                 NativeDataDeletionLink()
+                NavigationLink {
+                    NativeWhatsNewList(version: NativeReleaseNotes.currentVersion ?? "")
+                } label: {
+                    Text.shell("What's new")
+                }
+                .accessibilityIdentifier("native.settings.whatsNew")
             } header: {
                 Text.shell("You across all spaces").foregroundStyle(Color.primary)
                     .accessibilityIdentifier("native.settings.scope.personAll")

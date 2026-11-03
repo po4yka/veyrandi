@@ -109,6 +109,7 @@
                     Text.shell("Account overview").tag(NativeAnalysisQuestion.overview)
                     Text.shell("Account deficits").tag(NativeAnalysisQuestion.deficits)
                     Text.shell("Missing balance inputs").tag(NativeAnalysisQuestion.missingBalances)
+                    Text.shell("Spending this month").tag(NativeAnalysisQuestion.spending)
                 } label: {
                     Text.shell("Question")
                 }
@@ -120,6 +121,7 @@
                         .foregroundStyle(.secondary)
                 }
             }
+            .accessibilityIdentifier("native.analysis.question")
         }
     }
 
@@ -129,6 +131,7 @@
             case .overview: "Account overview"
             case .deficits: "Account deficits"
             case .missingBalances: "Missing balance inputs"
+            case .spending: "Spending this month"
             }
         }
     }

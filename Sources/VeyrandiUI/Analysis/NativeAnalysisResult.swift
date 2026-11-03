@@ -55,8 +55,15 @@
                     }
                 }
             } header: {
-                Text.shell("Account facts").foregroundStyle(Color.primary).accessibilityIdentifier(
-                    headerIdentifier ?? (completed ? "native.analysis.completed" : "native.analysis.outcome"))
+                Text.shell(isSpending ? "Spending" : "Account facts").foregroundStyle(Color.primary)
+                    .accessibilityIdentifier(
+                        headerIdentifier ?? (completed ? "native.analysis.completed" : "native.analysis.outcome"))
+            }
+        }
+        private var isSpending: Bool {
+            switch delivery {
+            case .saved(let record, _), .historyUnsaved(let record, _): record.prepared.spending != nil
+            case .withheld: false
             }
         }
         private var completed: Bool {
@@ -67,7 +74,14 @@
         }
         @ViewBuilder
         private func result(_ record: NativeAnalysisRecord, freshness: NativeAnalysisFreshness) -> some View {
-            if record.state == .validated, let selection = record.selection {
+            if record.state == .validated, let selection = record.selection, let spending = record.prepared.spending {
+                NativeSpendingExplanation(
+                    spending: spending, selection: selection,
+                    converted: Set(record.prepared.facts.map(\.unit.currency)) != [spending.currency])
+                if case .changedSource = freshness {
+                    Text.shell("Records changed after this request. This summary keeps its original facts.")
+                }
+            } else if record.state == .validated, let selection = record.selection {
                 if let date = NativeFinancialDay.display(record.prepared.request.cutoff) {
                     LabeledContent {
                         Text(date, format: .dateTime.year().month().day())

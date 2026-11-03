@@ -25,6 +25,7 @@ struct NativeAppView: View {
     @State private var capture = NativeCaptureComposition.services()
     @State private var aiSettings: NativeAISettingsSession?
     @State private var attachments: SwiftDataAttachmentStore?
+    @State private var attachmentsUnavailable = false
     @State private var notifications: NativeNotificationSession?
     @State private var notificationNamespace: UUID?
     @State private var exampleNotifications: [NativeNotificationSession] = []
@@ -35,7 +36,7 @@ struct NativeAppView: View {
     @State private var dataRestore: NativeDataRestoreSession?
     @State private var dataDeletion: NativeDataDeletionSession?
     @State private var overview: NativeOverviewContentSession?
-    @State private var purchases: NativePurchaseSession?
+    @State private var purchases: NativePurchaseSession?; @State private var sync: NativeSyncSession?
     @State private var life: NativeLifeSession?
     @State private var overviewSnapshots = NativeOverviewSnapshotSession()
     @State private var emptyLocalRegistry = false
@@ -98,14 +99,15 @@ struct NativeAppView: View {
             }
         }
         .privacyCover(state: shell)
+        .nativeWhatsNew(shell: shell, lock: lock, namespace: configurationOverride?.isolatedNamespace)
         .applicationLock(lock)
         .nativeAppearance(appearance)
         .nativeInterface(interface)
-        .nativeCurrency(currencySettings)
+        .nativeCurrency(currencySettings).nativeSync(sync, generation: ledger?.book?.generation.rawValue)
         .nativeAnalysis(analysis)
         .nativeCapture(capture)
         .nativeAISettings(aiSettings)
-        .nativeAttachments(attachments)
+        .nativeAttachments(attachments, unavailable: attachmentsUnavailable)
         .nativeNotifications(notifications)
         .nativeLocalBooks(localBooks)
         .nativeDataExport(dataExport)
@@ -232,6 +234,7 @@ extension NativeAppView {
         try Task.checkCancellation()
         let assistant = try NativeAIComposition.stack(preferences: preferences.aiPreferences, ledger: repository)
         aiSettings = assistant.settings; attachments = repository.attachments
+        attachmentsUnavailable = repository.attachments == nil
         capture = assistant.capture; analysis = assistant.analysis
         await configureOverview(
             store: repository.overview, read: acceptedSpaceRead, namespace: selected.isolatedNamespace)
@@ -244,9 +247,11 @@ extension NativeAppView {
             entryDefaultsStore: preferences.entryDefaults, reviewStore: repository.reviews,
             planningDraftStore: repository.planningDrafts, executor: repository.executor,
             spaceID: selected.activeSpaceID, deviceID: selected.deviceID)
+        sync = NativeSyncComposition.session((ledger, repository), registry, (configuration, selected), demoAction) {
+            await select($0, registry: registry, configuration: configuration)
+        }
         let hidden = shell.amountsHidden
-        shell = ShellState(space: acceptedSpace)
-        shell.setAmountsHidden(hidden)
+        shell = ShellState(space: acceptedSpace); shell.setAmountsHidden(hidden)
         emptyLocalRegistry = false
         localBooks = NativeLocalBooksSession(registry: registry, ledger: ledger) {
             await select($0, registry: registry, configuration: configuration)
@@ -290,9 +295,9 @@ extension NativeAppView {
         guard !opening, !leavingExample else { return }
         opening = true
         defer { opening = false }
-        ledger = nil; analysis = nil; aiSettings = nil; attachments = nil
+        ledger = nil; analysis = nil; aiSettings = nil; attachments = nil; attachmentsUnavailable = false
         localBooks = nil; dataExport = nil; dataRestore = nil; overview = nil
-        purchases = nil; life = nil
+        purchases = nil; sync = nil; life = nil
         overviewSnapshots.publish(nil)
         emptyLocalRegistry = false
         failed = false
@@ -321,7 +326,7 @@ extension NativeAppView {
     }
 
     private func invalidateFinancialMount() {
-        ledger = nil; analysis = nil; aiSettings = nil; attachments = nil
+        ledger = nil; analysis = nil; aiSettings = nil; attachments = nil; attachmentsUnavailable = false
         localBooks = nil; dataExport = nil; dataRestore = nil; overview = nil
         purchases = nil; life = nil
         overviewSnapshots.publish(nil)

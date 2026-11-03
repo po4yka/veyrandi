@@ -70,6 +70,7 @@ struct AnalysisWireRequest: Codable {
     let cutoff: LedgerWireDay
     let language: String
     let question: String
+    let spending: AnalysisWireSpendingRequest?
 
     init(_ value: NativeAccountAnalysisRequest) {
         let auth = value.authorization
@@ -95,6 +96,7 @@ struct AnalysisWireRequest: Codable {
         profileID = auth.profile.id.rawValue; modelID = auth.profile.modelID
         units = value.selectedUnits.map(\.rawValue).sorted { $0.uuidString < $1.uuidString }
         cutoff = .init(value.cutoff); language = value.language.rawValue; question = value.question.rawValue
+        spending = value.spending.map(AnalysisWireSpendingRequest.init)
     }
 
     func value() throws -> NativeAccountAnalysisRequest {
@@ -137,7 +139,39 @@ struct AnalysisWireRequest: Codable {
         return try .init(
             run: run,
             authorization: .init(consent: consent, conversation: conversation, profile: profile, provider: provider),
-            selectedUnits: Set(units.map { .init($0) }), cutoff: cutoff.value(), language: language, question: question)
+            selectedUnits: Set(units.map { .init($0) }), cutoff: cutoff.value(), language: language, question: question,
+            spending: spending?.value())
+    }
+}
+
+/// The period, the reporting currency, and the rates of a reviewed spending question.
+struct AnalysisWireSpendingRequest: Codable {
+    let period: String
+    let days: Int?
+    let start: LedgerWireDay?
+    let currency: String?
+    let rates: [LedgerWireRate]
+
+    init(_ value: NativeSpendingRequest) {
+        switch value.period {
+        case .month: period = "month"; days = nil; start = nil
+        case .days(let count): period = "days"; days = count; start = nil
+        case .since(let day): period = "since"; days = nil; start = .init(day)
+        }
+        currency = value.currency?.code; rates = value.rates.map(LedgerWireRate.init)
+    }
+
+    func value() throws -> NativeSpendingRequest {
+        let period: NativeSpendingRequest.Period
+        switch (self.period, days, start) {
+        case ("month", nil, nil): period = .month
+        case ("days", let count?, nil): period = .days(count)
+        case ("since", nil, let day?): period = .since(try day.value())
+        default: throw LedgerPersistenceError.invalidArchive
+        }
+        return .init(
+            period: period, currency: try currency.map { try Currency(code: $0) },
+            rates: try rates.map { try $0.value() })
     }
 }
 

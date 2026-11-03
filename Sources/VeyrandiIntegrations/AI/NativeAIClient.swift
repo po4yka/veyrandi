@@ -46,6 +46,16 @@ public actor NativeAIClient: NativeAIService {
         return try await adapter.parseGeneration(send(http, adapter: adapter, retry: true))
     }
 
+    public func countInputTokens(
+        _ request: NativeAIStructuredRequest, provider: NativeAIProvider
+    ) async throws -> Int? {
+        guard provider.countsTokens else { return nil }
+        let adapter = Self.adapter(provider, model: request.model)
+        let key = try await storedKey(provider)
+        guard let http = try adapter.countRequest(request, key: key) else { return nil }
+        return try adapter.parseCount(await send(http, adapter: adapter, retry: true))
+    }
+
     public func connect(key: String, provider: NativeAIProvider) async throws -> NativeAIAccountFacts {
         let key = key.trimmingCharacters(in: .whitespacesAndNewlines)
         guard NativeAIKeychain.isWellFormed(key) else { throw NativeAIFailure.keyRejected }

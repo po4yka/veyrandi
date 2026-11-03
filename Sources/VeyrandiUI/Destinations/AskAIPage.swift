@@ -16,6 +16,9 @@
         /// A choice made on this page; without one, the page keeps the session choice or follows the interface.
         @State private var chosenLanguage: NativeAnalysisLanguage?
         @State private var question = NativeAnalysisQuestion.overview
+        @State private var period = NativeSpendingPeriodChoice.month
+        @State private var periodStart = Calendar.current.date(byAdding: .day, value: -13, to: Date()) ?? Date()
+        @Environment(\.nativeCurrencySession) private var currencySession
         @State private var units: Set<EntityID<AccountUnit>> = []
         @State private var date = Date()
         @State private var consent = false
@@ -67,8 +70,13 @@
                 invalidate(); reload()
             }
             .onChange(of: units) { invalidate() }
-            .onChange(of: date) { invalidate() }
+            .onChange(of: date) {
+                periodStart = NativeSpendingPeriodPicker.clamped(periodStart, cutoff: date)
+                invalidate()
+            }
             .onChange(of: question) { invalidate() }
+            .onChange(of: period) { invalidate() }
+            .onChange(of: periodStart) { invalidate() }
             .onChange(of: scenePhase) { _, phase in if phase != .active { session?.cancel() } }
             .onChange(of: shell.path(for: .analytics)) { _, path in
                 if !path.contains(.analytics(.askAI)) { session?.cancel() }
@@ -85,6 +93,7 @@
                                 ForEach(prepared.facts, id: \.id) { fact in
                                     NativeAnalysisFactRow(fact: fact)
                                 }
+                                NativeAnalysisPreparedNotes(prepared: prepared, pricing: session.pricing)
                                 Button {
                                     invalidate()
                                 } label: {
@@ -171,7 +180,10 @@
                 if hiddenChoicesNeedReveal { revealAccounts }
                 DatePicker(selection: $date, in: ...Date(), displayedComponents: .date) { Text.shell("Balance date") }
                 NativeAnalysisQuestionMenu(question: $question)
-                Toggle(isOn: $consent) { Text.shell("I approve this account-only context.") }
+                if question == .spending {
+                    NativeSpendingPeriodPicker(choice: $period, start: $periodStart, cutoff: date)
+                }
+                Toggle(isOn: $consent) { NativeAnalysisConsentLabel(question: question) }
                     .accessibilityIdentifier("native.analysis.consent")
                 primary(
                     "Review account context", id: "native.analysis.review",
@@ -183,8 +195,7 @@
             } footer: {
                 VStack(alignment: .leading, spacing: 4) {
                     if units.isEmpty { Text.shell("Choose at least one account.") }
-                    Text.shell(
-                        "Selected accounts and date only. Notes, attachments, locations and other spaces are excluded.")
+                    NativeAnalysisConsentFooter(question: question)
                 }
             }
             .disabled(busy)
@@ -203,22 +214,37 @@
             }
         }
 
+    }
+
+    extension AskAIPage {
         private var failure: some View {
             Section {
                 if case .request(let reason) = session?.failure, NativeAnalysisCloudFailureText.key(reason) != nil {
                     NativeAnalysisCloudFailureText(failure: reason)
                 }
-                Text.shell(
-                    session?.failure == .historyUnavailable
-                        ? "History could not be opened. Try again."
-                        : "Account context could not be reviewed. Check accounts and access.")
+                if case .request(.mixedCurrencies) = session?.failure {
+                    Text.shell("Choose accounts in one currency, or set a reporting currency in Settings.")
+                        .accessibilityIdentifier("native.analysis.mixedCurrencies")
+                } else {
+                    Text.shell(
+                        session?.failure == .historyUnavailable
+                            ? "History could not be opened. Try again."
+                            : "Account context could not be reviewed. Check accounts and access.")
+                }
                 Button(action: reload) { Text.shell("Check again") }.disabled(busy).buttonStyle(.actionCapsule)
             }
         }
-
-    }
-
-    extension AskAIPage {
+        /// The chosen period, with the reporting currency and the rates of Settings for accounts in several
+        /// currencies. The reviewed request keeps these rates.
+        private var spendingRequest: NativeSpendingRequest? {
+            guard question == .spending else { return nil }
+            let preferences = currencySession?.value
+            // A start day that is not a calendar day gives no request, so the review shows a failure.
+            guard let chosen = period.period(start: periodStart) else { return nil }
+            return .init(
+                period: chosen, currency: preferences?.reportingCurrency,
+                rates: preferences?.activeRates ?? [])
+        }
         private func selection(_ id: EntityID<AccountUnit>) -> Binding<Bool> {
             .init(
                 get: { units.contains(id) },
@@ -231,9 +257,11 @@
             guard consent, !selectedNeedsReveal, let disclosure, let read = ledger.financialRead,
                 let cutoff = NativeAnalysisConsent.day(date), case .available(let model) = session?.readiness
             else { return }
+            if question == .spending, spendingRequest == nil { invalid = true; return }
             do {
                 let request = try NativeAnalysisConsent.request(
-                    read: read, units: units, cutoff: cutoff, language: language, question: question, model: model)
+                    read: read, units: units, cutoff: cutoff, language: language, question: question, model: model,
+                    spending: spendingRequest)
                 Task { await session?.review(request, disclosure: disclosure) }
             } catch { invalid = true }
         }

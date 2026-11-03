@@ -13,8 +13,15 @@ struct NativeOverviewStoreTests {
         let scope = NativeOverviewScope(ownerID: EntityID(), spaceID: SpaceID())
         let day = try FinancialDate(year: 2026, month: 10, day: 15)
         let period = try FinancialDateRange(start: day, end: day.adding(days: 3))
+        let linked = UUID()
+        let settlement = NativeTripSettlement(
+            day: day, transfers: [try .init(from: 1, recipient: 0, amount: Money("12.5", currency: .eur))])
         let trip = try NativeOverviewTrip(
-            definition: .init(name: "Synthetic trip", kind: .trip, dates: period, budget: Money("900", currency: .eur)))
+            definition: .init(name: "Synthetic trip", kind: .trip, dates: period, budget: Money("900", currency: .eur)),
+            linkedEventIDs: [linked],
+            extras: .init(
+                travelCurrency: try Currency(code: "GEL"),
+                sharing: .init(members: ["You", "Ana"], payers: [linked: 1], settlements: [settlement])))
         let work = try NativeOverviewWorkInsight(
             name: "Synthetic laptop", cost: Money("100", currency: .eur), netPay: Money("1000", currency: .eur),
             paidHours: ExactDecimal("160"), period: period)

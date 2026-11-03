@@ -6,10 +6,15 @@ public struct NativeReviewedLocalBookCreation: Hashable, Sendable {
     public let operationID: UUID
     public let registry: NativeLocalRegistryRead
     public let book: NativeLocalBook
-    public init(operationID: UUID = UUID(), registry: NativeLocalRegistryRead, book: NativeLocalBook) throws {
-        guard registry.books.isEmpty, registry.selectedSpaceID == nil, case .restored = book.location else {
-            throw DomainValidationError.scopeMismatch
-        }
+    /// A fresh book needs an empty registry. A book that joins iCloud sync is added next to the existing books,
+    /// because it must take the identity of the book in iCloud.
+    public init(
+        operationID: UUID = UUID(), registry: NativeLocalRegistryRead, book: NativeLocalBook, joiningSync: Bool = false
+    ) throws {
+        guard joiningSync || (registry.books.isEmpty && registry.selectedSpaceID == nil),
+            !registry.books.contains(where: { $0.spaceID == book.spaceID || $0.storeID == book.storeID }),
+            case .restored = book.location
+        else { throw DomainValidationError.scopeMismatch }
         self.operationID = operationID; self.registry = registry; self.book = book
     }
 }

@@ -51,9 +51,18 @@ extension NativeEntryTests {
         let retention = app.shellElement("native.capture.send.retention")
         for _ in 0..<3 where !retention.exists { app.swipeUp() }
         XCTAssertTrue(retention.exists)
+        // The count runs only on request; the provider double counts 321 input tokens.
+        app.buttons["native.capture.send.count"].tap()
+        let counted = app.shellElement("native.ai.counted")
+        XCTAssertTrue(counted.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(counted.label.contains("321"), "Counted: \(counted.label)")
         capture(app, name: "Native AI OpenAI data review EN")
         app.buttons["native.capture.send"].tap()
         XCTAssertTrue(app.shellElement("native.capture.summary").waitForExistence(timeout: shellTimeout))
+        // OpenAI reports no charge, so the charge of the reported tokens is calculated at table prices.
+        let usage = app.shellElement("native.ai.usage")
+        XCTAssertTrue(usage.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(usage.label.contains("Calculated charge"), "Usage: \(usage.label)")
     }
 
     func testRejectedKeyIsNotStored() async {

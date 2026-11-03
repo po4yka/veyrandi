@@ -1,5 +1,6 @@
 public import Foundation
 public import Observation
+public import VeyrandiCore
 
 /// A sheet that the shell can present. At most one is open.
 public enum ShellSheet: String, Identifiable, Hashable, Sendable {
@@ -18,8 +19,13 @@ public final class ShellState {
     }
     public private(set) var paths: [RootDestination: [ShellRoute]]
     public var sheet: ShellSheet? {
-        didSet { if sheet != nil { sheetFocusReturn = nil } }
+        didSet {
+            if sheet != nil { sheetFocusReturn = nil }
+            if sheet != .add { addDate = nil }
+        }
     }
+    /// The day that the open Add sheet starts with. Nil means today. It clears when Add closes.
+    public private(set) var addDate: FinancialDate?
     /// The month that Overview shows. A relaunch returns to the current month.
     public var overviewMonth: Date
     /// The query, filters, search presentation, and selection of Transactions.
@@ -98,6 +104,12 @@ public final class ShellState {
         pendingSheetFocusReturn = ShellSheetFocusReturn(
             destination: selection, sheet: sheet, route: path(for: selection).last, origin: origin)
         self.sheet = sheet
+    }
+
+    /// Presents Add with a record dated `day`.
+    public func presentAdd(on day: FinancialDate, from origin: String) {
+        present(.add, from: origin)
+        addDate = day
     }
 
     /// The one writer of the Hide amounts flag.

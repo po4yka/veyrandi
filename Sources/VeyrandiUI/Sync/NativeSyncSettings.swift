@@ -1,0 +1,281 @@
+#if os(iOS)
+    import SwiftUI
+    import VeyrandiApplication
+
+    /// The iCloud sync page of the open book.
+    struct NativeSyncSettings: View {
+        let session: NativeSyncSession
+        @Environment(\.locale) private var locale
+        @State private var confirmingOff = false
+        @State private var joining = false
+
+        var body: some View {
+            List {
+                if session.status.enabled { enabled } else { disabled }
+                if let failure = session.failure {
+                    Section { Text.shell(Self.message(failure)) }
+                        .accessibilityIdentifier("native.sync.failure")
+                }
+            }
+            .navigationTitle(Text.shell("iCloud sync"))
+            .accessibilityIdentifier("native.sync")
+            .sheet(isPresented: kitShown) {
+                if let kit = session.revealedKit { NativeSyncKitSheet(kit: kit) { session.hideKit() } }
+            }
+            .sheet(isPresented: $joining) { NativeSyncJoinSheet(session: session) }
+            .confirmationDialog(Text.shell("Turn off iCloud sync on this device?"), isPresented: $confirmingOff) {
+                Button(role: .destructive) {
+                    Task { await session.disable() }
+                } label: {
+                    Text.shell("Turn off")
+                }
+            } message: {
+                Text.shell(
+                    "The book stays on this device and in iCloud. To turn sync on again, you need the recovery kit.")
+            }
+        }
+
+        private var kitShown: Binding<Bool> {
+            Binding(get: { session.revealedKit != nil }, set: { if !$0 { session.hideKit() } })
+        }
+
+        @ViewBuilder private var disabled: some View {
+            Section {
+                Button {
+                    Task { await session.enable() }
+                } label: {
+                    Text.shell("Turn on iCloud sync")
+                }
+                .disabled(session.busy)
+                .accessibilityIdentifier("native.sync.enable")
+                Button {
+                    joining = true
+                } label: {
+                    Text.shell("Join with a recovery kit")
+                }
+                .disabled(session.busy)
+                .accessibilityIdentifier("native.sync.join")
+            } footer: {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text.shell("Records are encrypted on this device before they go to iCloud.")
+                    Text.shell(
+                        "Only your devices with the recovery kit can read them. Without it, nobody can, not even Apple."
+                    )
+                }
+            }
+        }
+
+        @ViewBuilder private var enabled: some View {
+            Section {
+                LabeledContent {
+                    status
+                } label: {
+                    Text.shell("Status")
+                }
+                if let last = session.status.lastSync {
+                    LabeledContent {
+                        Text(last, format: .relative(presentation: .named))
+                    } label: {
+                        Text.shell("Last sync")
+                    }
+                }
+                Button {
+                    Task { await session.sync() }
+                } label: {
+                    Text.shell("Sync now")
+                }
+                .disabled(session.busy)
+                .accessibilityIdentifier("native.sync.now")
+                if session.busy { ProgressView() }
+            }
+            if !session.status.conflicts.isEmpty { conflicts }
+            Section {
+                Button {
+                    Task { await session.showKit() }
+                } label: {
+                    Text.shell("Show recovery kit")
+                }
+                .accessibilityIdentifier("native.sync.showKit")
+                Button(role: .destructive) {
+                    confirmingOff = true
+                } label: {
+                    Text.shell("Turn off on this device")
+                }
+                .accessibilityIdentifier("native.sync.disable")
+            }
+        }
+
+        @ViewBuilder private var status: some View {
+            VStack(alignment: .trailing, spacing: 4) {
+                if session.status.waitingCommands > 0 {
+                    Text.shell("Changes waiting to sync: \(session.status.waitingCommands)")
+                }
+                if session.status.damaged > 0 {
+                    Text.shell("Some iCloud records cannot be read")
+                        .accessibilityIdentifier("native.sync.unreadable")
+                }
+                if session.status.waitingCommands == 0 && session.status.damaged == 0 {
+                    Text.shell("Up to date")
+                }
+            }
+        }
+
+        private var conflicts: some View {
+            Section {
+                ForEach(session.status.conflicts) { conflict in
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text.shell(
+                            conflict.origin == .thisDevice
+                                ? "A change from this device was not applied: another device changed the record first."
+                                : "A change from another device was not applied: the record changed here first.")
+                        Text(conflict.committedAt, format: .dateTime.day().month().hour().minute())
+                            .font(.caption).foregroundStyle(.secondary)
+                        Button {
+                            Task { await session.dismiss(conflict) }
+                        } label: {
+                            Text.shell("Dismiss")
+                        }
+                        .buttonStyle(.borderless)
+                    }
+                }
+            } header: {
+                Text.shell("Sync conflicts")
+            } footer: {
+                Text.shell("Every device keeps the same version. Make the change again if you still need it.")
+            }
+        }
+
+        static func message(_ failure: NativeSyncError) -> LocalizedStringKey {
+            switch failure {
+            case .accountUnavailable: "Sign in to iCloud in Settings to sync."
+            case .alreadyEnabled: "This book is already in iCloud. Join it with its recovery kit."
+            case .notEnabled: "iCloud has no copy of this book yet. Turn on sync on the device that has it."
+            case .wrongRecoveryKit: "This recovery kit does not open the book. Check the text and try again."
+            case .otherBook: "This recovery kit is for another book."
+            case .damaged: "Some iCloud records cannot be read. Your records on this device did not change."
+            case .missingKey: "This device has no key for the book. Join again with the recovery kit."
+            case .bookOnThisDevice: "This book is already on this device. Open it in On this device, then join there."
+            case .notRebuildable:
+                "This book has records without their full history, for example from a restore, so it cannot sync."
+            case .transport: "iCloud is not available now. Your records are saved on this device."
+            }
+        }
+    }
+
+    /// Shows the kit once and asks the person to confirm that they saved it.
+    private struct NativeSyncKitSheet: View {
+        let kit: NativeSyncRecoveryKit
+        let done: () -> Void
+        @State private var check = ""
+
+        var body: some View {
+            NavigationStack {
+                Form {
+                    Section {
+                        Text(verbatim: kit.text)
+                            .font(.body.monospaced())
+                            .accessibilityIdentifier("native.sync.kit")
+                        Button {
+                            UIPasteboard.general.setItems(
+                                [[UIPasteboard.typeAutomatic: kit.text]],
+                                options: [.localOnly: true, .expirationDate: Date().addingTimeInterval(120)])
+                        } label: {
+                            Text.shell("Copy")
+                        }
+                    } footer: {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text.shell("Keep this kit in a safe place, such as a password manager.")
+                            Text.shell("You need it to open this book on another device.")
+                        }
+                    }
+                    Section {
+                        TextField(text: $check) { Text.shell("Last 6 characters") }
+                            .textInputAutocapitalization(.never).autocorrectionDisabled()
+                            .accessibilityIdentifier("native.sync.kitCheck")
+                    } header: {
+                        Text.shell("Confirm that you saved it")
+                    }
+                }
+                .navigationTitle(Text.shell("Recovery kit"))
+                .toolbarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button {
+                            done()
+                        } label: {
+                            Text.shell("Done")
+                        }
+                        .disabled(check.trimmingCharacters(in: .whitespaces) != String(kit.text.suffix(6)))
+                        .accessibilityIdentifier("native.sync.kitDone")
+                    }
+                }
+                .interactiveDismissDisabled()
+            }
+        }
+    }
+
+    private struct NativeSyncJoinSheet: View {
+        let session: NativeSyncSession
+        @Environment(\.dismiss) private var dismiss
+        @State private var text = ""
+
+        var body: some View {
+            NavigationStack {
+                Form {
+                    Section {
+                        TextField(text: $text, axis: .vertical) { Text.shell("Recovery kit") }
+                            .font(.body.monospaced())
+                            .textInputAutocapitalization(.never).autocorrectionDisabled()
+                            .accessibilityIdentifier("native.sync.joinText")
+                    } footer: {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text.shell("Paste the kit from the device that turned on sync.")
+                            Text.shell("A kit for another book opens that book here as a new book.")
+                        }
+                    }
+                    if let failure = session.failure { Text.shell(NativeSyncSettings.message(failure)) }
+                }
+                .navigationTitle(Text.shell("Join with a recovery kit"))
+                .toolbarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button {
+                            dismiss()
+                        } label: {
+                            Text.shell("Cancel")
+                        }
+                    }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button {
+                            Task { if await session.join(text: text) { dismiss() } }
+                        } label: {
+                            Text.shell("Join")
+                        }
+                        .disabled(text.isEmpty || session.busy)
+                        .accessibilityIdentifier("native.sync.joinConfirm")
+                    }
+                }
+            }
+        }
+    }
+
+    /// The Settings row of the open book.
+    struct NativeSyncLink: View {
+        @Environment(\.nativeSyncSession) private var session
+
+        var body: some View {
+            if let session {
+                NavigationLink {
+                    NativeSyncSettings(session: session)
+                } label: {
+                    LabeledContent {
+                        Text.shell(session.status.enabled ? "Turned on" : "Turned off")
+                    } label: {
+                        Text.shell("iCloud sync")
+                    }
+                }
+                .accessibilityIdentifier("native.settings.sync")
+            }
+        }
+    }
+#endif

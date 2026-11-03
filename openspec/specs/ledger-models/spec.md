@@ -874,7 +874,7 @@ Capture amounts and dates SHALL come from the exact parser, never from a model o
 
 ### Requirement: Draft review decisions and save
 
-A card with no amount, several amounts, another currency, no date, or an invoice SHALL start unchecked and say why. Save selected SHALL commit each checked ready card through the entry path and keep a failed card's draft.
+A card with no amount, several amounts, another currency, no date, or an invoice SHALL start unchecked and say why. Save selected SHALL commit the checked ready cards in order through the entry path. At the first card that fails, it SHALL stop, keep that card's draft and the cards after it in the review, and try them again on the next Save selected.
 
 #### Scenario: Another currency
 
@@ -885,6 +885,11 @@ A card with no amount, several amounts, another currency, no date, or an invoice
 
 - **WHEN** two cards are checked and the person taps Save selected
 - **THEN** two expenses are saved and the Saved state says "Saved 2 records"
+
+#### Scenario: Failed save
+
+- **WHEN** the first of two checked cards cannot be saved
+- **THEN** nothing is saved, both cards stay in the review, the first card keeps its draft, and the next Save selected saves both
 
 ### Requirement: Review summary sentence
 
@@ -972,12 +977,32 @@ The record page SHALL add, show, and remove photos and PDF documents of up to 10
 
 ### Requirement: AI cost and usage
 
-Before a cloud request, the review SHALL show a dated estimate when the model list has prices, labeled as an estimate. After a request, the app SHALL show the usage and charge that the provider reported, and Ask AI SHALL keep them with the result.
+Before a cloud request, the review SHALL show a dated estimate when the model list or the price table has prices, labeled as an estimate. This applies to the data review of AI-assisted entry and to the Ask AI review. The data review SHALL count the input tokens with the provider only when the person asks, because the count sends the same data. After a request, the app SHALL show the usage and charge that the provider reported; without a reported charge, it SHALL show the charge of the reported tokens at the dated prices, labeled as calculated. Ask AI SHALL keep the usage with the result. The app SHALL add each completed answer to the total of its provider and month on this device.
 
 #### Scenario: Estimate from the price list
 
-- **WHEN** prices are 0.000001 and 0.000005 US dollars per token, the text has 300 characters, and the output limit is 1,000 tokens
-- **THEN** the estimate is at most 0.0057 US dollars
+- **WHEN** prices are 0.000001 and 0.000005 US dollars per token, the text has 300 bytes, and the output limit is 1,000 tokens
+- **THEN** the estimate is at most 0.0063 US dollars, with 1,000 tokens for the instructions and the schema
+
+#### Scenario: Estimate after a count
+
+- **WHEN** OpenAI counts 321 input tokens for gpt-6.1-terra and the output limit is 8,192 tokens
+- **THEN** the estimate is at most 0.0413 US dollars
+
+#### Scenario: Calculated charge
+
+- **WHEN** OpenAI reports 321 input and 40 output tokens for gpt-6.1-terra and no charge
+- **THEN** the result shows a calculated charge of about 0.000521 US dollars with the date of the prices
+
+#### Scenario: Count only on request
+
+- **WHEN** the data review opens for OpenAI
+- **THEN** nothing is sent until the person chooses Count the tokens or Send
+
+#### Scenario: Refused answer
+
+- **WHEN** the provider refuses or truncates an answer
+- **THEN** the answer is not added to the monthly total, because the provider reported no usage for it
 
 ### Requirement: Trip link of AI-assisted entry
 
@@ -987,3 +1012,71 @@ Save selected SHALL link each saved record to the trip that Add was opened from.
 
 - **WHEN** a card is saved from a trip and the link cannot be saved
 - **THEN** the record is saved, its draft stays in Drafts, and the review says that the link is not saved yet
+
+### Requirement: Spending explanation in Ask AI
+
+Ask AI SHALL offer a spending question for selected accounts, for this month, the last 7 or 30 days, or from a chosen day through the cutoff. The finance core SHALL calculate net spending per category for that period and for the comparison period. Accounts in several currencies SHALL convert at the rates kept with the reviewed request. The app SHALL write the explanation from these exact values, with the records of each category and a full category list that does not use the model.
+
+#### Scenario: Explanation from exact values
+
+- **WHEN** Groceries were 40.00 EUR on 1 to 24 August and 70.00 EUR on 1 to 24 September, and Taxi were 30.00 EUR and 10.00 EUR
+- **THEN** the total is 80.00 EUR, up 10.00 EUR, Groceries is a driver up 30.00 EUR, and Taxi is an offset down 20.00 EUR
+
+#### Scenario: Day-based period
+
+- **WHEN** the period is the last 7 days through 24 September
+- **THEN** the current period is 18 to 24 September and the comparison period is 11 to 17 September
+
+#### Scenario: Converted accounts
+
+- **WHEN** the selected accounts have EUR and USD units, the reporting currency is EUR, and a USD to EUR rate is saved
+- **THEN** USD spending is converted at that rate and the request keeps the rate
+
+#### Scenario: Records of a category
+
+- **WHEN** the person opens a category of the result
+- **THEN** its records are listed and each one opens its record page
+
+### Requirement: Model boundary of the spending explanation
+
+The model SHALL receive only fact identifiers, change kinds, and change ranks, for at most the 20 largest changes, and SHALL only select drivers and offsets, at most five in each. The app SHALL validate the selection before it shows an explanation.
+
+#### Scenario: Wrong selection
+
+- **WHEN** the model puts a category whose spending went down into drivers
+- **THEN** the run fails as invalid output and no explanation is shown
+
+#### Scenario: Accounts in several currencies
+
+- **WHEN** the selected accounts have EUR and USD units and Settings has no reporting currency
+- **THEN** the question gives "Choose accounts in one currency" and nothing is sent
+
+#### Scenario: Nothing leaves the device but identifiers
+
+- **WHEN** the question runs on a cloud route
+- **THEN** the request has fact identifiers, kinds, and ranks, and no category name or amount
+
+### Requirement: Native shared trip balance
+A trip with two or more people SHALL split each linked expense, less refunds, equally in minor units, with the remainder to the first people, and SHALL keep balances per currency. Settle up SHALL propose the fewest transfers and, on confirmation, store them as a settlement of the trip. It SHALL write no ledger transaction.
+
+#### Scenario: Uneven payments
+- **WHEN** three people share a trip, you pay 100.00 EUR and the second person pays 20.01 EUR
+- **THEN** the shares are 40.01, 40.00, and 40.00 EUR and the balances are 59.99, -19.99, and -40.00 EUR
+
+#### Scenario: Confirmed settlement
+- **WHEN** the proposed transfers are confirmed
+- **THEN** every balance is zero and the book has no new record
+
+### Requirement: Native edit conflict
+When another change to a record was saved after the editor opened it, the editor SHALL offer "Keep mine" and "Keep the other change". "Keep mine" SHALL save the edit over the newer version; "Keep the other change" SHALL discard the edit.
+
+#### Scenario: Two edits
+- **WHEN** one form saves 20.00 EUR and a second form of the same record then saves 30.00 EUR
+- **THEN** the second form shows the choice, and "Keep mine" leaves the record at 30.00 EUR
+
+### Requirement: Native waiting-to-sync marker
+A record row SHALL show "Waiting to sync" only while a sync transport has marked the record and not confirmed it.
+
+#### Scenario: Confirmation
+- **WHEN** the transport confirms a marked record
+- **THEN** its row shows no marker

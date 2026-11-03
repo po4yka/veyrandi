@@ -3,11 +3,26 @@
     import SwiftUI
     import VeyrandiCore
 
+    /// A record that is saved on this device and waits for the shared book to confirm it.
+    struct NativeSyncMarker: View {
+        var body: some View {
+            Label {
+                Text.shell("Waiting to sync")
+            } icon: {
+                Image(systemName: "icloud.and.arrow.up")
+            }
+            .font(.caption)
+            .foregroundStyle(Color("ShellSecondaryLabel", bundle: VeyrandiTypography.localizationBundle))
+            .accessibilityIdentifier("native.transaction.waitingToSync")
+        }
+    }
+
     struct NativeTransactionRow: View {
         let event: LedgerEvent
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.verticalSizeClass) private var verticalSizeClass
+        @Environment(NativeLedgerSession.self) private var ledger: NativeLedgerSession?
 
         var body: some View {
             Group {
@@ -33,6 +48,7 @@
         }
 
         @ViewBuilder private var rowContent: some View {
+            if ledger?.waitingToSync.contains(event.id) == true { NativeSyncMarker() }
             if !hidden, let note = event.content.note, !note.isEmpty { Text(verbatim: note) }
             ForEach(event.components, id: \.id) { component in
                 LabeledContent {

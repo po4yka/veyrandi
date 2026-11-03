@@ -25,12 +25,7 @@ public struct CloudCaptureExtractor: NativeCaptureExtractor {
         guard !baseline.items.isEmpty else { return baseline }
         struct Answer: Decodable { let passages: [NativeCaptureProposal] }
         do {
-            let response = try await service.generate(
-                .init(
-                    model: model, instructions: NativeCaptureProposals.instructions,
-                    input: NativeCaptureProposals.prompt(input), schemaName: "capture_passages",
-                    schema: Self.schema),
-                provider: provider)
+            let response = try await service.generate(try request(input), provider: provider)
             guard let answer = try? JSONDecoder().decode(Answer.self, from: response.json) else {
                 throw NativeCaptureFailure.cloudRefused
             }
@@ -42,6 +37,23 @@ public struct CloudCaptureExtractor: NativeCaptureExtractor {
             throw NativeCaptureFailure(failure)
         }
     }
+
+    /// The input tokens of the request that `extract` sends, as the provider counts them.
+    /// Without parser items, `extract` sends nothing, so the count sends nothing and is zero.
+    public func countInputTokens(_ input: NativeCaptureInput) async throws -> Int? {
+        guard !NativeCaptureParser.parse(input).items.isEmpty else { return 0 }
+        do {
+            return try await service.countInputTokens(try request(input), provider: provider)
+        } catch let failure as NativeAIFailure {
+            throw NativeCaptureFailure(failure)
+        }
+    }
+
+    func request(_ input: NativeCaptureInput) throws -> NativeAIStructuredRequest {
+        .init(
+            model: model, instructions: NativeCaptureProposals.instructions,
+            input: try NativeCaptureProposals.prompt(input), schemaName: "capture_passages", schema: Self.schema)
+    }
 }
 
 /// Ask AI on the person's cloud provider. It sends only fact identifiers and kinds, never names or amounts, and
@@ -52,7 +64,7 @@ public struct CloudAnalysisModel: Sendable {
     public init(service: any NativeAIService) { self.service = service }
 
     static let block = NativeJSONSchema.object([
-        .init("section", .string(oneOf: ["balances", "needsReview", "coverage"])),
+        .init("section", .string(oneOf: ["balances", "needsReview", "coverage", "drivers", "offsets"])),
         .init("factIDs", .array(.string)),
     ])
     static let schema = NativeJSONSchema.object([.init("blocks", .array(block))])
@@ -62,6 +74,8 @@ public struct CloudAnalysisModel: Sendable {
         Do not calculate, invent facts, or write prose. For overview select every fact.
         For deficits select only deficit facts. For missingBalances select only beforeOpening and missingOpening
         facts. Use balances for balance facts, needsReview for deficit facts, coverage for missing facts.
+        For spending select the increase facts that explain the change into drivers and the decrease facts into
+        offsets, at most five each, lower rank first. Never select unchanged facts.
         Each selected identifier appears exactly once. Each section appears at most once. Copy identifiers exactly.
         An empty selection gives an empty blocks list.
         """
@@ -72,7 +86,7 @@ public struct CloudAnalysisModel: Sendable {
         struct Block: Decodable { let section: String; let factIDs: [String] }
         struct Answer: Decodable { let blocks: [Block] }
         do {
-            let text = String(data: try JSONEncoder().encode(OnDeviceAnalysisPrompt(input)), encoding: .utf8) ?? ""
+            let text = String(data: try input.prompt(), encoding: .utf8) ?? ""
             let response = try await service.generate(
                 .init(
                     model: input.modelID, instructions: Self.instructions, input: text, schemaName: "fact_selection",
@@ -149,6 +163,11 @@ public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
         return try await CloudAnalysisModel(service: service).generate(input, provider: provider)
     }
 
+    public func pricing(model: String, provider: NativeAIProvider) async -> NativeAIPricing? {
+        NativeAIPriceList.pricing(
+            provider: provider, model: model, catalog: try? await preferences.catalog(for: provider))
+    }
+
     public func current() async -> NativeCaptureCloudRoute? {
         let value = await read()
         // Off means no AI route at all, so capture keeps only its device parser.
@@ -160,16 +179,16 @@ public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
         else { return nil }
         let catalog = try? await preferences.catalog(for: provider)
         let listed = catalog?.models.first { $0.id == model }
-        let pricing = catalog.flatMap { catalog in
-            NativeAIPricing(
-                prompt: listed?.promptPriceUSD, completion: listed?.completionPriceUSD, listedAt: catalog.fetchedAt)
-        }
         let recipient = NativeCaptureRecipient(
             name: provider.name, payer: provider.name, provider: provider, model: model,
-            retainsData: listed?.requiresRetention ?? false, pricing: pricing)
+            retainsData: listed?.requiresRetention ?? false,
+            pricing: NativeAIPriceList.pricing(provider: provider, model: model, catalog: catalog))
+        let extractor = CloudCaptureExtractor(service: service, provider: provider, model: model)
+        let count: (@Sendable (NativeCaptureInput) async throws -> Int?)? =
+            provider.countsTokens ? { @Sendable input in try await extractor.countInputTokens(input) } : nil
         return .init(
-            recipient: recipient, reviewsBeforeSending: value.reviewsBeforeSending,
-            extractor: CloudCaptureExtractor(service: service, provider: provider, model: model),
-            isDefault: value.route == .cloud(provider))
+            recipient: recipient, reviewsBeforeSending: value.reviewsBeforeSending, extractor: extractor,
+            isDefault: value.route == .cloud(provider),
+            countTokens: count)
     }
 }

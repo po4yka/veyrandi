@@ -127,6 +127,10 @@ extension NativeAnalysisService {
                 current.balance == retained.balance, current.deficit == retained.deficit
             else { throw NativeAnalysisFailure.staleReview }
         }
+        if let retained = prepared.spending {
+            let current = try NativeSpendingCalculation.facts(prepared.request, read: read)
+            guard current.sameValues(as: retained) else { throw NativeAnalysisFailure.staleReview }
+        }
     }
 
     func retain(_ outcome: NativeAnalysisRecord, started: NativeAnalysisRecord) async -> NativeAnalysisDelivery {

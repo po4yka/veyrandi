@@ -46,6 +46,9 @@ public final class NativeCaptureSession {
     public private(set) var tripLinkPending = false
     /// The usage that a cloud provider reported for the last analysis.
     public private(set) var usage: NativeAIUsage?
+    /// The provider's count of the input tokens of the reviewed send, after the person asks for it.
+    public private(set) var tokenCount: NativeCaptureTokenCount?
+    @ObservationIgnored private var countTask: Task<Void, Never>?
     let attachments: (any NativeAttachmentStore)?
     let tripID: UUID?
     let linkTrip: ((NativeEntryDraft, FinancialEngineRead) async -> Bool)?
@@ -137,6 +140,7 @@ public final class NativeCaptureSession {
         if route == .cloud, let cloud {
             if cloud.reviewsBeforeSending {
                 pendingInput = input
+                resetTokenCount()
                 envelope = NativeCaptureEnvelope(input: input, recipient: cloud.recipient)
                 phase = .input
                 return
@@ -150,14 +154,14 @@ public final class NativeCaptureSession {
     /// Send after the data review. The recipient receives the input that the review lists.
     public func send() {
         guard let input = envelope?.input, let cloud else { return }
-        envelope = nil; pendingInput = nil
+        envelope = nil; pendingInput = nil; resetTokenCount()
         run(cloud.extractor, input)
     }
 
     /// Close the data review without sending anything.
     public func keepOnDevice(run now: Bool) {
         let input = pendingInput
-        envelope = nil; pendingInput = nil; route = .onDevice
+        envelope = nil; pendingInput = nil; route = .onDevice; resetTokenCount()
         if now, let input { run(services.onDevice, input) }
     }
 
@@ -285,7 +289,8 @@ extension NativeCaptureSession {
     private func keepImage(for draft: NativeEntryDraft) async {
         guard keepsImage, let image, let attachments else { return }
         guard let jpeg = await NativeAttachmentImage.photo(image, crop: imageCrop),
-            (try? await attachments.add(jpeg, contentType: "image/jpeg", to: draft.eventID, at: Date())) != nil
+            (try? await attachments.add(jpeg, contentType: NativeAttachmentContent.jpeg, to: draft.eventID, at: Date()))
+                != nil
         else {
             imageNotKept = true
             return
@@ -299,5 +304,29 @@ extension NativeCaptureSession {
             return false
         }
         return true
+    }
+}
+
+public enum NativeCaptureTokenCount: Hashable, Sendable { case counting, counted(Int), failed }
+
+extension NativeCaptureSession {
+    /// The reviewed send can be counted: the recipient has a count endpoint.
+    public var canCountTokens: Bool { envelope != nil && cloud?.countTokens != nil }
+
+    /// Counts the input tokens of the reviewed send with its recipient. The person asks for it, because the count
+    /// sends the same data to the same recipient. A failed count does not block Send.
+    public func countTokens() {
+        guard let input = envelope?.input, let count = cloud?.countTokens else { return }
+        countTask?.cancel()
+        tokenCount = .counting
+        countTask = Task {
+            let value = try? await count(input)
+            guard !Task.isCancelled else { return }
+            self.tokenCount = value.map { .counted($0) } ?? .failed
+        }
+    }
+
+    private func resetTokenCount() {
+        countTask?.cancel(); countTask = nil; tokenCount = nil
     }
 }

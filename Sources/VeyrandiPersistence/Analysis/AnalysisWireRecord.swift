@@ -80,6 +80,7 @@ struct AnalysisWireRecord: Codable {
     let runtime: String
     let state: String
     let blocks: [AnalysisWireBlock]?
+    let spending: AnalysisWireSpending?
     /// The usage that a cloud provider reported, kept with the result.
     let inputTokens: Int?
     let outputTokens: Int?
@@ -94,13 +95,20 @@ struct AnalysisWireRecord: Codable {
         provider = prepared.model.provider?.rawValue
         contextSize = prepared.model.contextSize; runtime = prepared.model.runtime
         state = AnalysisWireState.name(value.state); blocks = value.selection?.blocks.map(AnalysisWireBlock.init)
+        spending = prepared.spending.map(AnalysisWireSpending.init)
         inputTokens = value.selection?.usage?.inputTokens; outputTokens = value.selection?.usage?.outputTokens
         reportedCostUSD = value.selection?.usage?.reportedCostUSD
         failure = value.failure?.rawValue; revision = value.revision.rawValue
     }
     private var usage: NativeAIUsage? {
         guard inputTokens != nil || outputTokens != nil || reportedCostUSD != nil else { return nil }
-        return .init(inputTokens: inputTokens, outputTokens: outputTokens, reportedCostUSD: reportedCostUSD)
+        let usage = NativeAIUsage(
+            inputTokens: inputTokens, outputTokens: outputTokens, reportedCostUSD: reportedCostUSD)
+        // A calculated charge is not stored: it comes again from the dated price table of the same model.
+        return usage.priced(
+            provider.flatMap(NativeAIProvider.init(rawValue:)).flatMap {
+                NativeAIPriceList.pricing(provider: $0, model: model)
+            })
     }
 
     func value() throws -> NativeAnalysisRecord {
@@ -123,13 +131,15 @@ struct AnalysisWireRecord: Codable {
         let request = try request.value()
         // The key reference of a cloud route is stored once, in the reviewed request.
         let credential = request.authorization.provider.credential
+        let basis = try source.value()
         let prepared = try NativeAnalysisPrepared(
-            request: request, source: source.value(), facts: facts.map { try $0.value() },
+            request: request, source: basis, facts: facts.map { try $0.value() },
             capturedAt: captured, manifestID: .init(manifest),
             model: .init(
                 modelID: model, contextSize: contextSize, runtime: runtime, provider: cloud,
                 keyHandle: credential?.handle,
-                keyOrigin: credential.map { $0.authentication == .nativeOAuth ? .signIn : .pasted }))
+                keyOrigin: credential.map { $0.authentication == .nativeOAuth ? .signIn : .pasted }),
+            spending: spending.map { try $0.value(request: request, spaceID: basis.spaceID) })
         let record = try NativeAnalysisRecord(
             prepared: prepared, state: AnalysisWireState.value(state),
             selection: blocks.map { try .init(blocks: $0.map { try $0.value() }, usage: usage) },

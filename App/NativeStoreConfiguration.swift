@@ -188,6 +188,7 @@ struct NativeStoreConfiguration: Sendable {
             purchases: SwiftDataPurchaseDecisionStore(
                 storeURL: book.storeURL(.purchases, in: rootURL), spaceID: activeSpaceID),
             life: SwiftDataLifeBookStore(storeURL: book.storeURL(.life, in: rootURL), spaceID: activeSpaceID),
+            // A store that cannot open leaves records usable; the record page says that attachments are unavailable.
             attachments: try? SwiftDataAttachmentStore(
                 storeURL: book.storeURL(.attachments, in: rootURL), spaceID: activeSpaceID)
         )

@@ -30,7 +30,7 @@ public actor FoundationModelsAnalysisModel: NativeAnalysisModel {
         else { throw NativeAnalysisFailure.invalidOutput }
         let model = SystemLanguageModel.default
         let instructions = Instructions(Self.instructions)
-        let bytes = try JSONEncoder().encode(OnDeviceAnalysisPrompt(input))
+        let bytes = try input.prompt()
         guard let text = String(data: bytes, encoding: .utf8) else { throw NativeAnalysisFailure.invalidOutput }
         let prompt = Prompt(text)
         do {
@@ -51,6 +51,8 @@ public actor FoundationModelsAnalysisModel: NativeAnalysisModel {
         For overview select every fact. For deficits select only deficit facts.
         For missingBalances select only beforeOpening and missingOpening facts.
         Use balances for balance facts, needsReview for deficit facts, coverage for missing facts.
+        For spending select increase facts that explain the change into drivers and decrease facts into offsets,
+        at most five each, lower rank first. Never select unchanged facts.
         Each selected identifier must appear exactly once. Each section must appear at most once.
         Copy identifiers exactly. Do not output any other identifier. Empty selection means empty blocks.
         """

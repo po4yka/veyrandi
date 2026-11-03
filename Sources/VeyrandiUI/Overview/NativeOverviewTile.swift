@@ -30,6 +30,7 @@
                 .buttonStyle(.plain).accessibilityIdentifier("native.overview.tile." + kind.overviewID)
                 scopeCaption
                 OverviewAmount(money: amount, prominent: true, signed: kind == .netWorth, estimated: estimated)
+                    .frostOnShow(hidden: hidden)
                 if kind == .goals, let goalTarget {
                     targetReadout(goalTarget)
                 }

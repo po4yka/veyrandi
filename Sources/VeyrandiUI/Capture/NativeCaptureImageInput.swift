@@ -35,6 +35,7 @@
                     Section {
                         NativeCaptureCropView(image: image, crop: $crop)
                             .disabled(session.busy)
+                            .scanSweep(active: session.phase == .reading || session.phase == .analyzing)
                         Button {
                             crop = CGRect(x: 0, y: 0, width: 1, height: 1)
                         } label: {

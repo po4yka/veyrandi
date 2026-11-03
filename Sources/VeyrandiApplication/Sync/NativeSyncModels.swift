@@ -1,0 +1,282 @@
+public import Foundation
+public import VeyrandiCore
+
+public enum NativeSyncError: Error, Equatable, Sendable {
+    /// No iCloud account, or iCloud is restricted on this device.
+    case accountUnavailable
+    /// iCloud already holds a key for this book; this device must join with the recovery kit.
+    case alreadyEnabled
+    /// iCloud has no key for this book, so there is nothing to join.
+    case notEnabled
+    case wrongRecoveryKit
+    /// The recovery kit names another book than the one that is open.
+    case otherBook
+    /// A record failed authentication, has an unknown format, or is too large.
+    case damaged
+    /// Sync is on, but this device has no key for the book.
+    case missingKey
+    /// The book of the kit is already on this device as another local book.
+    case bookOnThisDevice
+    /// The book holds records that its command history cannot rebuild, for example a restored archive.
+    case notRebuildable
+    case transport
+}
+
+/// The 256-bit secret of one book. It never leaves the device in plaintext.
+public struct NativeSyncKey: Hashable, Sendable {
+    public let bytes: Data
+    public init(bytes: Data) throws {
+        guard bytes.count == 32 else { throw NativeSyncError.damaged }
+        self.bytes = bytes
+    }
+}
+
+extension NativeSyncKey: CustomStringConvertible, CustomDebugStringConvertible, CustomReflectable {
+    public var description: String { "<redacted sync key>" }
+    public var debugDescription: String { description }
+    public var customMirror: Mirror { Mirror(self, children: ["key": "<redacted>"]) }
+}
+
+/// The user-held secret that lets another device of the same person read the book. It names the book and holds
+/// 256 random bits, so it needs no password stretching. The cloud never stores it.
+public struct NativeSyncRecoveryKit: Hashable, Sendable {
+    public static let prefix = "VEYRANDI-SYNC-1"
+    public let spaceID: SpaceID
+    public let code: Data
+
+    public init(spaceID: SpaceID, code: Data) throws {
+        guard code.count == 32 else { throw NativeSyncError.wrongRecoveryKit }
+        self.spaceID = spaceID
+        self.code = code
+    }
+
+    /// Accepts the text with any white space, as typed or pasted.
+    public init(text: String) throws {
+        let parts = text.filter { !$0.isWhitespace }.split(separator: ":", omittingEmptySubsequences: false)
+        guard parts.count == 3, parts[0] == Self.prefix, let space = UUID(uuidString: String(parts[1])),
+            let code = Data(base64Encoded: String(parts[2])), code.count == 32
+        else { throw NativeSyncError.wrongRecoveryKit }
+        self.spaceID = SpaceID(space)
+        self.code = code
+    }
+
+    /// Read only to show or copy the kit after an explicit request.
+    public var text: String { "\(Self.prefix):\(spaceID.rawValue.uuidString):\(code.base64EncodedString())" }
+}
+
+extension NativeSyncRecoveryKit: CustomStringConvertible, CustomDebugStringConvertible, CustomReflectable {
+    public var description: String { "<redacted recovery kit>" }
+    public var debugDescription: String { description }
+    public var customMirror: Mirror { Mirror(self, children: ["kit": "<redacted>"]) }
+}
+
+/// The book key, sealed under a key derived from the recovery kit. This is the only key material in iCloud.
+public struct NativeSyncKeyRecord: Hashable, Sendable {
+    public let salt: Data
+    public let sealed: Data
+    public init(salt: Data, sealed: Data) {
+        self.salt = salt
+        self.sealed = sealed
+    }
+}
+
+/// Authenticated, unencrypted header of one record. It binds the ciphertext to its book, object, and key epoch.
+public struct NativeSyncHeader: Hashable, Sendable {
+    public static let format = "veyrandi-sync-command-1"
+    public let spaceID: SpaceID
+    public let objectID: UUID
+    public let epoch: Int
+    public let format: String
+
+    public init(spaceID: SpaceID, objectID: UUID, epoch: Int = 1, format: String = Self.format) {
+        self.spaceID = spaceID
+        self.objectID = objectID
+        self.epoch = epoch
+        self.format = format
+    }
+
+    /// The additional authenticated data. A change to any header field fails authentication.
+    public var authenticatedData: Data {
+        Data("veyrandi-sync|\(spaceID.rawValue.uuidString)|\(objectID.uuidString)|\(epoch)|\(format)".utf8)
+    }
+}
+
+/// One encrypted record as the transport stores it. The record name is the operation identity.
+public struct NativeSyncEnvelope: Hashable, Sendable {
+    public static let maximumSize = 700_000
+    public let header: NativeSyncHeader
+    public let sealed: Data
+
+    public init(header: NativeSyncHeader, sealed: Data) throws {
+        guard sealed.count <= Self.maximumSize else { throw NativeSyncError.damaged }
+        self.header = header
+        self.sealed = sealed
+    }
+
+    private init(unchecked header: NativeSyncHeader) {
+        self.header = header
+        sealed = Data()
+    }
+
+    /// A record that the transport could not read. It has no body, so it never opens and is counted.
+    public static func unreadable(header: NativeSyncHeader) -> Self { .init(unchecked: header) }
+}
+
+/// One accepted command in the transport form of the ledger adapter. The order key is the same on every device.
+public struct NativeSyncCommand: Hashable, Sendable {
+    public let operationID: UUID
+    public let committedAt: Date
+    public let payload: Data
+
+    public init(operationID: UUID, committedAt: Date, payload: Data) {
+        self.operationID = operationID
+        self.committedAt = committedAt
+        self.payload = payload
+    }
+
+    /// Every device applies commands in this order, so every device reaches the same book.
+    public static func precedes(_ lhs: Self, _ rhs: Self) -> Bool {
+        (lhs.committedAt, lhs.operationID.uuidString) < (rhs.committedAt, rhs.operationID.uuidString)
+    }
+}
+
+extension NativeSyncCommand: CustomDebugStringConvertible, CustomReflectable {
+    public var debugDescription: String { "<sync command \(operationID.uuidString)>" }
+    public var customMirror: Mirror { Mirror(self, children: ["operation": operationID]) }
+}
+
+/// A command that the fixed order could not apply. It stays visible until the person dismisses it.
+public struct NativeSyncConflict: Hashable, Sendable, Identifiable {
+    public enum Origin: String, Hashable, Sendable { case thisDevice, otherDevice }
+    public let operationID: UUID
+    public let origin: Origin
+    public let committedAt: Date
+    public var id: UUID { operationID }
+
+    public init(operationID: UUID, origin: Origin, committedAt: Date) {
+        self.operationID = operationID
+        self.origin = origin
+        self.committedAt = committedAt
+    }
+}
+
+/// The result of merging commands into the local book.
+public struct NativeSyncMerge: Hashable, Sendable {
+    /// Commands that the fixed order rejected, from this device and from others.
+    public let rejected: [UUID]
+    /// True when the book was rebuilt because a command arrived before local ones in the fixed order.
+    public let replayed: Bool
+    public init(rejected: [UUID], replayed: Bool) {
+        self.rejected = rejected
+        self.replayed = replayed
+    }
+}
+
+/// The ledger side of sync. The adapter owns the command format; this boundary sees only opaque payloads.
+public protocol NativeSyncLedger: Sendable {
+    /// Every accepted command of the book, in journal order, with the events that it created or changed.
+    func syncCommands(spaceID: SpaceID) async throws -> [(command: NativeSyncCommand, events: Set<UUID>)]
+    /// Applies the commands that the book does not have yet in the fixed order, rebuilding the book when one sorts
+    /// before a local command. `held` are earlier rejected commands that get another chance in a rebuild.
+    func merge(_ incoming: [NativeSyncCommand], held: [NativeSyncCommand], spaceID: SpaceID) async throws
+        -> NativeSyncMerge
+    /// Throws `notRebuildable` when the command history cannot rebuild every record of the book.
+    func requireRebuildable(spaceID: SpaceID) async throws
+}
+
+/// Encryption of envelopes and of the book key. Implementations use authenticated encryption only.
+public protocol NativeSyncCrypto: Sendable {
+    func newKey() throws -> NativeSyncKey
+    func newRecoveryKit(spaceID: SpaceID) throws -> NativeSyncRecoveryKit
+    func seal(_ key: NativeSyncKey, with kit: NativeSyncRecoveryKit) throws -> NativeSyncKeyRecord
+    func open(_ record: NativeSyncKeyRecord, with kit: NativeSyncRecoveryKit) throws -> NativeSyncKey
+    func seal(_ plaintext: Data, header: NativeSyncHeader, key: NativeSyncKey) throws -> NativeSyncEnvelope
+    func open(_ envelope: NativeSyncEnvelope, key: NativeSyncKey) throws -> Data
+}
+
+/// The book key and its recovery kit on this device only. Neither syncs through iCloud Keychain.
+public protocol NativeSyncKeyStore: Sendable {
+    func key(spaceID: SpaceID) async throws -> NativeSyncKey?
+    func kit(spaceID: SpaceID) async throws -> NativeSyncRecoveryKit?
+    func save(_ key: NativeSyncKey, kit: NativeSyncRecoveryKit) async throws
+    func remove(spaceID: SpaceID) async throws
+}
+
+/// Local progress of one book: acknowledged uploads, the change token, and commands that the order rejected.
+public struct NativeSyncState: Hashable, Sendable {
+    public var uploaded: Set<UUID>
+    /// Commands that came from iCloud; every other command of the book came from this device.
+    public var received: Set<UUID>
+    /// iCloud records that failed authentication or had an unknown format. They stay listed until a readable
+    /// version of the same record arrives.
+    public var unreadable: Set<UUID>
+    public var token: Data?
+    /// Every rejected command. Each device keeps them all, so every rebuild tries the same commands in the same
+    /// order and every device keeps the same book. Dismissing a conflict only hides its message.
+    public var held: [NativeSyncCommand]
+    public var conflicts: [NativeSyncConflict]
+    /// Conflicts that the person dismissed; their commands stay in `held`.
+    public var dismissed: Set<UUID>
+    public var lastSync: Date?
+
+    public init(
+        uploaded: Set<UUID> = [], received: Set<UUID> = [], unreadable: Set<UUID> = [], token: Data? = nil,
+        held: [NativeSyncCommand] = [], conflicts: [NativeSyncConflict] = [], dismissed: Set<UUID> = [],
+        lastSync: Date? = nil
+    ) {
+        self.uploaded = uploaded
+        self.received = received
+        self.unreadable = unreadable
+        self.token = token
+        self.held = held
+        self.conflicts = conflicts
+        self.dismissed = dismissed
+        self.lastSync = lastSync
+    }
+}
+
+/// Nil means sync is off for the book on this device.
+public protocol NativeSyncStateStore: Sendable {
+    func read(spaceID: SpaceID) async throws -> NativeSyncState?
+    func save(_ state: NativeSyncState, spaceID: SpaceID) async throws
+    func remove(spaceID: SpaceID) async throws
+}
+
+public struct NativeSyncStatus: Hashable, Sendable {
+    public let enabled: Bool
+    /// Events of local commands that iCloud has not acknowledged yet.
+    public let waitingEvents: Set<UUID>
+    public let waitingCommands: Int
+    public let conflicts: [NativeSyncConflict]
+    public let lastSync: Date?
+    /// Records from iCloud that failed authentication or had an unknown format in the last sync.
+    public let damaged: Int
+
+    public static let off = Self(
+        enabled: false, waitingEvents: [], waitingCommands: 0, conflicts: [], lastSync: nil, damaged: 0)
+
+    public init(
+        enabled: Bool, waitingEvents: Set<UUID>, waitingCommands: Int, conflicts: [NativeSyncConflict],
+        lastSync: Date?, damaged: Int
+    ) {
+        self.enabled = enabled
+        self.waitingEvents = waitingEvents
+        self.waitingCommands = waitingCommands
+        self.conflicts = conflicts
+        self.lastSync = lastSync
+        self.damaged = damaged
+    }
+}
+
+/// The cloud store: one private zone per book that holds the key record and one envelope per command.
+public protocol NativeSyncTransport: Sendable {
+    func accountAvailable() async throws -> Bool
+    /// Nil when the book has no key record yet.
+    func keyRecord(spaceID: SpaceID) async throws -> NativeSyncKeyRecord?
+    /// Creates the zone and the key record. Throws `alreadyEnabled` when a key record exists.
+    func createKeyRecord(_ record: NativeSyncKeyRecord, spaceID: SpaceID) async throws
+    /// Saves envelopes and returns the object identities that the cloud acknowledged.
+    func upload(_ envelopes: [NativeSyncEnvelope], spaceID: SpaceID) async throws -> Set<UUID>
+    /// Changed envelopes after `token`, and the token to use next time.
+    func fetch(spaceID: SpaceID, after token: Data?) async throws -> (envelopes: [NativeSyncEnvelope], token: Data?)
+}

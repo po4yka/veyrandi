@@ -157,12 +157,16 @@
             Form {
                 keySection
                 if credential != nil { modelSection }
+                usageSection
                 privacySection
                 useSection
             }
             .navigationTitle(Text(verbatim: provider.name))
             .toolbarTitleDisplayMode(.inline)
-            .task { await session.refreshAccount(provider) }
+            .task {
+                await session.refreshUsage(provider)
+                await session.refreshAccount(provider)
+            }
             .confirmationDialog(
                 Text.shell("Remove the key from this iPhone?"), isPresented: $askRemove, titleVisibility: .visible
             ) {
@@ -284,19 +288,24 @@
             }
         }
 
+        private var usageSection: some View {
+            Section {
+                if let total = session.totals[provider] {
+                    NativeAIUsageTotalText(total: total)
+                } else {
+                    Text.shell("No requests this month.").foregroundStyle(.secondary)
+                }
+            } header: {
+                Text.shell("This month on this iPhone")
+            } footer: {
+                Text.shell("Charges use reported tokens and dated prices. Your provider account has the exact charge.")
+            }
+        }
+
         private var privacySection: some View {
             Section {
-                switch provider {
-                case .openAI:
-                    Text.shell("Veyrandi asks OpenAI not to store the response.")
-                    Text.shell("OpenAI keeps abuse-monitoring logs for up to 30 days.")
-                case .anthropic:
-                    Text.shell("Anthropic does not train on API data without permission.")
-                    Text.shell("Some models keep data for 30 days. The model list marks them.")
-                case .openRouter:
-                    Text.shell("OpenRouter forwards each request to the provider of the model.")
-                    Text.shell("Only endpoints that collect and keep no data are allowed, with no fallback.")
-                }
+                let lines = NativeAIRetention.lines(provider)
+                ForEach(lines.indices, id: \.self) { Text.shell(lines[$0]) }
             } header: {
                 Text.shell("What the provider keeps")
             }

@@ -81,9 +81,28 @@ public struct NativeAIUsage: Hashable, Sendable {
     public let outputTokens: Int?
     /// The charge that the provider reported, as its exact decimal text in US dollars, when it reports one.
     public let reportedCostUSD: String?
+    /// The charge of the reported tokens at dated prices, when the provider reports no charge.
+    public private(set) var calculatedCostUSD: Decimal?
+    /// The prices of `calculatedCostUSD`.
+    public private(set) var calculatedFrom: NativeAIPricing?
     public init(inputTokens: Int?, outputTokens: Int?, reportedCostUSD: String? = nil) {
         self.inputTokens = inputTokens; self.outputTokens = outputTokens; self.reportedCostUSD = reportedCostUSD
     }
+
+    /// This usage with its charge calculated at the prices, when the provider reported no charge.
+    public func priced(_ pricing: NativeAIPricing?) -> Self {
+        guard reportedCostUSD == nil, let pricing, let charge = pricing.charge(of: self)
+        else { return self }
+        var value = self
+        value.calculatedCostUSD = charge; value.calculatedFrom = pricing
+        return value
+    }
+
+    /// The reported charge as an exact decimal, when the provider reports one.
+    public var reportedChargeUSD: Decimal? { NativeAIPricing.decimal(reportedCostUSD) }
+
+    /// The reported charge, else the calculated charge.
+    public var chargeUSD: Decimal? { reportedChargeUSD ?? calculatedCostUSD }
 }
 
 public struct NativeAIStructuredResponse: Hashable, Sendable {
@@ -92,7 +111,7 @@ public struct NativeAIStructuredResponse: Hashable, Sendable {
     public let returnedModel: String?
     /// The endpoint that served a routed request, when the router reports it.
     public let upstream: String?
-    public let usage: NativeAIUsage?
+    public var usage: NativeAIUsage?
     public let requestID: String?
     public init(
         json: Data, returnedModel: String?, upstream: String? = nil, usage: NativeAIUsage? = nil,
@@ -138,4 +157,13 @@ public protocol NativeAIService: Sendable {
     func catalog(_ provider: NativeAIProvider, at instant: Date) async throws -> NativeAIModelCatalog
     /// Exchanges an OpenRouter sign-in code for a key and stores it like a pasted key.
     func exchangeOpenRouterCode(_ code: String, verifier: String) async throws -> NativeAIAccountFacts
+    /// The input tokens of a request as the provider counts them, without a model run, or nil when the provider
+    /// has no count. The count request sends the same data to the same provider.
+    func countInputTokens(_ request: NativeAIStructuredRequest, provider: NativeAIProvider) async throws -> Int?
+}
+
+extension NativeAIService {
+    public func countInputTokens(
+        _ request: NativeAIStructuredRequest, provider: NativeAIProvider
+    ) async throws -> Int? { nil }
 }

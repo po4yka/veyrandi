@@ -55,21 +55,35 @@ enum NativeAnalysisComposition {
                 case .overview: true
                 case .deficits: $0.kind == .deficit
                 case .missingBalances: $0.kind == .beforeOpening || $0.kind == .missingOpening
+                case .spending: $0.kind == .increase || $0.kind == .decrease
                 }
             }
-            let groups = Dictionary(grouping: facts) { fact -> NativeAnalysisSection in
-                switch fact.kind {
-                case .balance: NativeAnalysisSection.balances
-                case .deficit: .needsReview
-                case .beforeOpening, .missingOpening: .coverage
-                }
-            }
-            let sections: [NativeAnalysisSection] = [.balances, .needsReview, .coverage]
+            let groups = Dictionary(grouping: facts) { Self.section($0.kind) }
+            let sections: [NativeAnalysisSection] = [.balances, .needsReview, .coverage, .drivers, .offsets]
             return .init(
                 blocks: sections.compactMap { section in
                     guard let group = groups[section] else { return nil }
-                    return .init(section: section, factIDs: group.map(\.id))
+                    return .init(section: section, factIDs: Self.selected(group, question: input.question))
                 })
+        }
+
+        private static func section(_ kind: NativeAnalysisFactKind) -> NativeAnalysisSection {
+            switch kind {
+            case .balance: .balances
+            case .deficit: .needsReview
+            case .beforeOpening, .missingOpening: .coverage
+            case .increase: .drivers
+            case .decrease, .unchanged: .offsets
+            }
+        }
+
+        /// A spending section names at most the five largest changes, in rank order.
+        private static func selected(
+            _ group: [NativeAnalysisFactDescriptor], question: NativeAnalysisQuestion
+        ) -> [String] {
+            guard question == .spending else { return group.map(\.id) }
+            let ordered = group.sorted { ($0.rank ?? 0) < ($1.rank ?? 0) }
+            return ordered.prefix(NativeAnalysisSelection.spendingLimit).map(\.id)
         }
     }
 #endif

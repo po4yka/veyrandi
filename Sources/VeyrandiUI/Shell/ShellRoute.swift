@@ -4,6 +4,8 @@ public import Foundation
 public enum AnalyticsRoute: Hashable, Codable, Sendable {
     case askAI
     case historyRun(runID: UUID)
+    /// The story page of one calendar month.
+    case monthStory(year: Int, month: Int)
 }
 
 /// A page that a destination stack can show. A route holds stable identifiers only, never a copied record. A page
@@ -13,6 +15,8 @@ public enum ShellRoute: Hashable, Codable, Sendable {
     case accountUnit(root: RootDestination, spaceID: UUID, unitID: UUID)
     case transactionEvent(root: RootDestination, spaceID: UUID, eventID: UUID)
 
+    /// The month calendar with the records of each day.
+    case calendar(root: RootDestination, spaceID: UUID)
     case trash(root: RootDestination, spaceID: UUID)
     case trashedRecord(root: RootDestination, spaceID: UUID, groupID: UUID)
 
@@ -47,6 +51,7 @@ public enum ShellRoute: Hashable, Codable, Sendable {
         case .overview: .overview
         case let .accountUnit(root, _, _): root
         case let .transactionEvent(root, _, _): root
+        case let .calendar(root, _): root
         case let .trash(root, _): root
         case let .trashedRecord(root, _, _): root
         case let .accounts(root, _): root

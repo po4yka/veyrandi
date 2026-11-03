@@ -17,21 +17,34 @@ struct OpenAIResponsesAdapter: NativeAIAdapter {
     }
 
     func generation(_ request: NativeAIStructuredRequest, key: String) throws -> SecureHTTPRequest {
+        var body = try content(request)
+        body["store"] = false; body["max_output_tokens"] = request.maxOutputTokens
+        return .init(
+            method: .post, url: try Self.url("https://api.openai.com/v1/responses"), headers: headers(key),
+            body: try Self.body(body))
+    }
+
+    /// The same input, instructions, and schema as the generation, so the count includes their tokens.
+    func countRequest(_ request: NativeAIStructuredRequest, key: String) throws -> SecureHTTPRequest? {
+        .init(
+            method: .post, url: try Self.url("https://api.openai.com/v1/responses/input_tokens"),
+            headers: headers(key), body: try Self.body(content(request)))
+    }
+
+    private func content(_ request: NativeAIStructuredRequest) throws -> [String: Any] {
         let format: [String: Any] = [
             "type": "json_schema", "name": request.schemaName, "strict": true,
             "schema": try Self.schemaObject(request.schema),
         ]
         var body: [String: Any] = [
-            "model": request.model, "instructions": request.instructions, "input": request.input, "store": false,
-            "max_output_tokens": request.maxOutputTokens, "text": ["format": format],
+            "model": request.model, "instructions": request.instructions, "input": request.input,
+            "text": ["format": format],
         ]
         // The task selects and copies values, so reasoning models use a low effort; older models take no effort.
         if Self.reasoningPrefixes.contains(where: { request.model.hasPrefix($0) }) {
             body["reasoning"] = ["effort": "low"]
         }
-        return .init(
-            method: .post, url: try Self.url("https://api.openai.com/v1/responses"), headers: headers(key),
-            body: try Self.body(body))
+        return body
     }
 
     func parseGeneration(_ response: SecureHTTPResponse) throws -> NativeAIStructuredResponse {
