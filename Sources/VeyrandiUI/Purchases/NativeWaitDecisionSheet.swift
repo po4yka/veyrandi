@@ -37,7 +37,10 @@
                         }
                         outcome
                     }
-                    if current.outcome == nil || current.outcome == .skipped { decisions }
+                    if current.outcome == nil || current.outcome == .skipped || current.outcome == .bought(event: nil) {
+                        decisions
+                    }
+                    if current.outcome == .skipped { NativeMoveToGoalSection(session: session, wait: current) }
                 }
                 .navigationTitle(Text.shell("Decide"))
                 .toolbarTitleDisplayMode(.inline)
@@ -111,10 +114,12 @@
                         }
                     }
                 }
-                Button {
-                    decide(.bought(event: nil))
-                } label: {
-                    Text.shell("Bought, no record yet")
+                if current.outcome != .bought(event: nil) {
+                    Button {
+                        decide(.bought(event: nil))
+                    } label: {
+                        Text.shell("Bought, no record yet")
+                    }
                 }
             } header: {
                 Text.shell("Bought")

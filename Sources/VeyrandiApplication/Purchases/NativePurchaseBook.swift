@@ -27,6 +27,10 @@ public struct NativePurchaseWait: Hashable, Sendable, Identifiable {
     public var desireAtStart: Int?
     public var desireAtDecision: Int?
     public var note: String
+    /// Stated terms when the purchase is paid in parts; nil for a single payment.
+    public var parts: NativePayInParts?
+    /// The goal funding that a skipped purchase moved, with its amount. It is funding, not an estimate.
+    public var movedToGoal: NativeMovedToGoal?
     public private(set) var outcome: NativeWaitOutcome?
     public private(set) var decidedAt: Date?
 
@@ -35,7 +39,7 @@ public struct NativePurchaseWait: Hashable, Sendable, Identifiable {
         payee: String = "", startedAt: Date, tierDays: Int, timeZoneIdentifier: String, desireAtStart: Int? = nil,
         note: String = ""
     ) throws {
-        guard DomainText.label(name, maximumLength: 120) != nil, (1...365).contains(tierDays),
+        guard DomainText.label(name, maximumLength: 120) != nil, (0...365).contains(tierDays),
             desireAtStart.map({ (1...5).contains($0) }) ?? true
         else { throw DomainValidationError.invalidValue("purchase wait") }
         try price.requirePositive()
@@ -85,7 +89,9 @@ public struct NativePurchaseWait: Hashable, Sendable, Identifiable {
 
     public mutating func decide(_ outcome: NativeWaitOutcome, desire: Int?, at instant: Date) throws {
         guard self.outcome == nil || {
+            // A skip can become a purchase, and a purchase without a record can get its record later.
             if case .skipped = self.outcome, case .bought = outcome { return true }
+            if case .bought(nil) = self.outcome, case .bought(.some) = outcome { return true }
             return false
         }(), desire.map({ (1...5).contains($0) }) ?? true
         else { throw DomainValidationError.invalidState("wait decision") }
@@ -125,12 +131,16 @@ public struct NativePurchaseSettings: Hashable, Sendable {
     public var reviewCategories: Set<EntityID<VeyrandiCore.Category>>
     /// The amount below which a purchase counts as small, per currency; nil hides the line.
     public var smallPurchaseThreshold: Money?
+    /// Net pay for one hour of work, the basis of the work-hours line of a purchase check.
+    public var payPerHour: Money?
 
     public init(
-        reviewCategories: Set<EntityID<VeyrandiCore.Category>> = [], smallPurchaseThreshold: Money? = nil
+        reviewCategories: Set<EntityID<VeyrandiCore.Category>> = [], smallPurchaseThreshold: Money? = nil,
+        payPerHour: Money? = nil
     ) {
         self.reviewCategories = reviewCategories
         self.smallPurchaseThreshold = smallPurchaseThreshold
+        self.payPerHour = payPerHour
     }
 }
 

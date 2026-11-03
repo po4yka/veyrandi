@@ -9,10 +9,20 @@
     struct NativePurchaseDecisionsPage: View {
         @Environment(\.nativePurchases) private var purchases
         @Environment(NativeLedgerSession.self) private var ledger
+        @State private var checking = false
 
         var body: some View {
             List {
                 if let purchases, purchases.loaded {
+                    Section {
+                        Button {
+                            checking = true
+                        } label: {
+                            Text.shell("Check a purchase")
+                        }
+                        .buttonStyle(.actionCapsule)
+                        .accessibilityIdentifier("native.purchases.check")
+                    }
                     NativeWalletReviewSection(session: purchases)
                     NativeWaitingListSection(session: purchases)
                     NativePurchaseReviewSection(session: purchases)
@@ -40,6 +50,9 @@
             .navigationTitle(Text.shell("Purchase decisions"))
             .toolbarTitleDisplayMode(.inline)
             .task { await purchases?.receiveWalletPayments() }
+            .sheet(isPresented: $checking) {
+                if let purchases { NativePurchaseCheckForm(session: purchases) }
+            }
         }
     }
 #endif

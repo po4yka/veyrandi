@@ -51,7 +51,21 @@ public actor SwiftDataPurchaseDecisionStore: NativePurchaseDecisionStore {
         }
     }
 
-    private func makeContext() -> ModelContext {
+    /// Writes the book of a restored space into a fresh store. A store that already holds a book is a conflict.
+    static func install(_ book: NativePurchaseBook, storeURL: URL, spaceID: SpaceID) throws {
+        let store = try SwiftDataPurchaseDecisionStore(storeURL: storeURL, spaceID: spaceID)
+        try store.gate.criticalSection.withLock { _ in
+            let context = store.makeContext()
+            guard try context.fetch(FetchDescriptor<StoredPurchaseBook>()).isEmpty else {
+                throw DomainValidationError.conflict
+            }
+            let bytes = try JSONEncoder().encode(PurchaseWireBook(book.with(revision: .initial)))
+            context.insert(StoredPurchaseBook(id: store.key, contents: bytes))
+            try context.save()
+        }
+    }
+
+    nonisolated private func makeContext() -> ModelContext {
         let context = ModelContext(container)
         context.autosaveEnabled = false
         return context
