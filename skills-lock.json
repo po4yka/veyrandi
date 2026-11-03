@@ -135,7 +135,7 @@
     "ios-html-mockup": {
       "files_sha256": {
         "LICENSE": "04f7cebeefa702c91d9b372e11c860fe1beda1ceb1b47987ce4329894c4bee80",
-        "SKILL.md": "e1ce3513794d6529ee7576319dac13c45910d8002b2dcef112d3d768bdd9da8c",
+        "SKILL.md": "3723422b1cee78f482f504aa88b268e4beddb65a67b099f79afab84e262d06b9",
         "agents/openai.yaml": "1621ec276cc227931b17d359e5f6e1a38f44442080f222fbad3be24a514ca664",
         "references/critique.md": "4f1fdf1192f0d4133fde5b008351b5d6924355fbb835bdad047cf46826d1025d",
         "references/design-research.md": "b07722aa8ec98c05e6bd09ee35e916962bc311c822c2c688801fd690a2e6e556",
@@ -157,7 +157,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "86e01bcf99932f232c9b6f6b53f6081f54cbb1ae22c310188c178d92f4354040"
+      "tree_sha256": "35da5b7bc4878fc1e053c39189bdbf2aad236caafb662d19a993fa7d278943cb"
     },
     "ios-mockup-implementation": {
       "files_sha256": {
@@ -847,6 +847,17 @@
         "type": "github"
       },
       "tree_sha256": "a533cd49c1c9a51e31e11702677efdc575a046ac4ca6927e2978bf18afcdcc21"
+    },
+    "design-review": {
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "source": {
+        "author": "po4yka",
+        "type": "local"
+      },
+      "files_sha256": {
+        "SKILL.md": "508e2dac4cd9ed32d3c8b0833f210c8d5c055dee4eb2bf5854501b5a625c9f0d"
+      },
+      "tree_sha256": "6535cb103899674dba32423a9904301e7e54027da8452586b6e73a5b66abbae0"
     }
   }
 }

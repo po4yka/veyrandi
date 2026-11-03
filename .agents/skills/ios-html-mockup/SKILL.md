@@ -131,6 +131,7 @@ Report a conflict when a lower source would change a higher decision.
    and the open decisions of that index and to `docs/design/mockups/README.md`. The checklist
    is in `docs/design/README.md`; `test_design_index.py` fails until the registration is
    complete.
+9. Run [design-review](../design-review/SKILL.md) on the changed states before you report the work done.
 
 ## Assets and licenses
 

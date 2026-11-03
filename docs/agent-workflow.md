@@ -76,7 +76,7 @@ review and trust project hooks through `/hooks`. Each worktree is a separate
 trusted path. This integration does not bypass trust.
 
 The plugin's `agents/` directory owns `simulator-runner`, `ci-triager`,
-`money-reviewer`, `spec-verifier`, and `privacy-reviewer` instructions. Codex's
+`money-reviewer`, `spec-verifier`, `privacy-reviewer`, and `design-reviewer` instructions. Codex's
 `.codex/agents/*.toml` files refer to those same files. Assign a subagent only
 when authorized; the parent owns combined verification.
 

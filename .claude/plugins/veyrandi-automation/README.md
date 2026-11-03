@@ -8,7 +8,7 @@ context and check results; no hook denies a tool call. See
   session start, file edits, and stop. Codex uses the same script from
   `.codex/hooks.json`.
 - `agents/` has `simulator-runner`, `ci-triager`, `money-reviewer`,
-  `spec-verifier`, and `privacy-reviewer`. Call them as
+  `spec-verifier`, `privacy-reviewer`, and `design-reviewer`. Call them as
   `veyrandi-automation:<name>`.
 
 Install it for the project:

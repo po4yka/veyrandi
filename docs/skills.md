@@ -48,6 +48,7 @@ reference file. A vendored reference is guidance, not proof of platform support.
 | `ios-ui-prototype` | Compare isolated native variants with the same data and product meaning | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `ios-html-mockup` | Design Veyrandi screens as HTML wireframes, mockups, or prototypes in the iOS 27 design language | Project-authored, PolyForm-Noncommercial-1.0.0; the taste review adapts ideas from [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill/tree/d237dd399d57524945c0c81327da5da19f7a468d/skills) (MIT); the taste review checks A11 to A15 and C5 to C8, the critique, and the selling screens reference adapt ideas from App Designer Pro (commercial, no text copied) |
 | `ios-mockup-implementation` | Implement a screen in SwiftUI from its HTML mockup and handoff, with a recorded deviation list | Project-authored, PolyForm-Noncommercial-1.0.0 |
+| `design-review` | Review a changed screen against DESIGN.md with the screen text lint, a render matrix, and the `design-reviewer` agent | Project-authored, PolyForm-Noncommercial-1.0.0 |
 
 The three AvdLee Swift specialist folders were installed with the `skill-installer`
 GitHub helper at full commit revisions. Each upstream folder includes the upstream
@@ -158,6 +159,9 @@ Use these procedures for distinct design and investigation tasks:
   [ios-html-mockup](../.agents/skills/ios-html-mockup/SKILL.md). It requires the real
   devices, iOS 27 Liquid Glass chrome, Veyrandi palettes, Geist, SF Symbols, and Lucide.
   The folder rules for the web stack are in [docs/design/AGENTS.md](design/AGENTS.md).
+- After a change to a mockup, a SwiftUI view, or screen text, use
+  [design-review](../.agents/skills/design-review/SKILL.md). It runs the screen text
+  lint and the render matrix, then a separate `design-reviewer` pass.
 - To implement a mockup screen in SwiftUI, use
   [ios-mockup-implementation](../.agents/skills/ios-mockup-implementation/SKILL.md).
   It maps mockup tokens, chrome, symbols, and copy to native equivalents and records
