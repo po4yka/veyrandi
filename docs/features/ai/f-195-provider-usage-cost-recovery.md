@@ -1,6 +1,14 @@
 # F-195 — Provider usage, cost, and error recovery
 
-Status: Implemented without live-key checks (OpenSpec change `add-byok-cloud-ai`).
+Status: Implemented without live-key checks (OpenSpec changes `add-byok-cloud-ai` and `add-ai-token-counts-and-costs`).
+
+Implemented on 2026-11-03:
+
+- The data review counts input tokens with OpenAI (`POST /v1/responses/input_tokens`) or Anthropic (`POST /v1/messages/count_tokens`) only when the person asks, because the count sends the same request. OpenRouter has no count endpoint, so its estimate stays the UTF-8 byte bound.
+- `NativeAIPriceList` keeps the standard prices of OpenAI and Anthropic text models, read from the provider price pages on 2026-11-03, with long-context prices (OpenAI above 272,000 input tokens, Claude Haiku 5.5 above 100,000). Model-list prices come first. Batch, flex, fast mode, cache, and regional prices do not apply to these requests.
+- Without a reported charge, the charge of the reported tokens is calculated at the dated prices and labeled as calculated. Reasoning tokens are in the reported output tokens.
+- Each answer is added to a monthly total per provider on this device, shown on the provider page. The provider account stays the record of the charge.
+- Not verified: the live count responses, and the price table against a real invoice.
 
 ## Purpose
 

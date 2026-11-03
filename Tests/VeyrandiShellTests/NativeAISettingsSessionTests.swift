@@ -16,6 +16,13 @@ private actor MemoryPreferences: NativeAIPreferencesStore {
     }
     func catalog(for provider: NativeAIProvider) -> NativeAIModelCatalog? { catalogs[provider] }
     func saveCatalog(_ catalog: NativeAIModelCatalog) { catalogs[catalog.provider] = catalog }
+    private var totals: [String: NativeAIUsageTotal] = [:]
+    func usageTotal(for provider: NativeAIProvider, month: NativeAIUsageMonth) -> NativeAIUsageTotal? {
+        totals[provider.rawValue + month.key]
+    }
+    func recordUsage(_ usage: NativeAIUsage, provider: NativeAIProvider, month: NativeAIUsageMonth) {
+        totals[provider.rawValue + month.key, default: .init()].add(usage)
+    }
 }
 
 private actor ScriptedService: NativeAIService {

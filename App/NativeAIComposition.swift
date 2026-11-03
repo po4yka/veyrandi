@@ -31,9 +31,11 @@ enum NativeAIComposition {
         #else
             service = try NativeAIClient.live()
         #endif
-        let router = NativeAIRouter(preferences: preferences, service: service, onDevice: onDevice)
+        // Each answer is priced and added to the total of its month before it reaches Ask AI or capture.
+        let metered = NativeAIMeteredService(service, store: preferences)
+        let router = NativeAIRouter(preferences: preferences, service: metered, onDevice: onDevice)
         return Stack(
-            service: service, router: router, settings: NativeAISettingsSession(store: preferences, service: service),
+            service: metered, router: router, settings: NativeAISettingsSession(store: preferences, service: service),
             capture: NativeCaptureComposition.services(cloud: router),
             analysis: NativeAnalysisSession(
                 service: NativeAnalysisService(
@@ -80,6 +82,9 @@ enum NativeAIComposition {
             }
             let body = (try? JSONSerialization.jsonObject(with: request.body ?? Data())) as? [String: Any] ?? [:]
             let model = body["model"] as? String ?? ""
+            if request.url.path.hasSuffix("input_tokens") || request.url.path.hasSuffix("count_tokens") {
+                return reply(200, ["input_tokens": 321])
+            }
             return reply(200, Self.generation(host: host, model: model, answer: Self.answer(body)))
         }
 
@@ -106,12 +111,19 @@ enum NativeAIComposition {
             switch host {
             case "api.openai.com":
                 let content = [["type": "output_text", "text": answer]]
-                return ["status": "completed", "model": model, "output": [["type": "message", "content": content]]]
+                return [
+                    "status": "completed", "model": model, "output": [["type": "message", "content": content]],
+                    "usage": ["input_tokens": 321, "output_tokens": 40],
+                ]
             case "api.anthropic.com":
-                return ["stop_reason": "end_turn", "model": model, "content": [["type": "text", "text": answer]]]
+                return [
+                    "stop_reason": "end_turn", "model": model, "content": [["type": "text", "text": answer]],
+                    "usage": ["input_tokens": 321, "output_tokens": 40],
+                ]
             default:
                 let choice: [String: Any] = ["finish_reason": "stop", "message": ["content": answer]]
-                return ["model": model, "provider": "Test", "choices": [choice]]
+                let usage: [String: Any] = ["prompt_tokens": 321, "completion_tokens": 40, "cost": 0.0002]
+                return ["model": model, "provider": "Test", "choices": [choice], "usage": usage]
             }
         }
 

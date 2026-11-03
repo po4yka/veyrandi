@@ -9,6 +9,8 @@ public final class NativeAISettingsSession {
     public private(set) var preferences = NativeAIPreferences()
     public private(set) var catalogs: [NativeAIProvider: NativeAIModelCatalog] = [:]
     public private(set) var accounts: [NativeAIProvider: NativeAIAccountFacts] = [:]
+    /// The use of each provider in the current month, as this device recorded it.
+    public private(set) var totals: [NativeAIProvider: NativeAIUsageTotal] = [:]
     public private(set) var busy: NativeAIProvider?
     public private(set) var failure: NativeAIFailure?
     public private(set) var storeUnavailable = false
@@ -80,6 +82,11 @@ public final class NativeAISettingsSession {
 
     public func refreshCatalog(_ provider: NativeAIProvider) async {
         await run(provider) { try await self.loadCatalog(provider) }
+    }
+
+    /// Reads the total of the current month. A total that cannot be read shows as no total.
+    public func refreshUsage(_ provider: NativeAIProvider) async {
+        totals[provider] = try? await store.usageTotal(for: provider, month: NativeAIUsageMonth(now()))
     }
 
     public func refreshAccount(_ provider: NativeAIProvider) async {

@@ -41,4 +41,24 @@ struct SwiftDataAIPreferencesStoreTests {
         #expect(try await store.catalog(for: .openAI) == nil)
         #expect(catalog.isStale(at: Date(timeIntervalSince1970: 8 * 24 * 3600)))
     }
+
+    @Test func usageTotalsAddUpPerProviderAndMonthWithExactCharges() async throws {
+        let (store, folder) = try store()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "UTC"))
+        let november = NativeAIUsageMonth(Date(timeIntervalSince1970: 1_793_664_000), calendar: calendar)
+        let december = NativeAIUsageMonth(Date(timeIntervalSince1970: 1_796_342_400), calendar: calendar)
+        #expect(try await store.usageTotal(for: .openRouter, month: november) == nil)
+        let usage = NativeAIUsage(inputTokens: 321, outputTokens: 40, reportedCostUSD: "0.000521")
+        try await store.recordUsage(usage, provider: .openRouter, month: november)
+        try await store.recordUsage(usage, provider: .openRouter, month: november)
+        try await store.recordUsage(usage, provider: .openRouter, month: december)
+        let total = try #require(try await store.usageTotal(for: .openRouter, month: november))
+        #expect(total.requests == 2)
+        #expect(total.inputTokens == 642)
+        #expect(total.chargeUSD == Decimal(string: "0.001042", locale: Locale(identifier: "en_US_POSIX")))
+        #expect(try await store.usageTotal(for: .openRouter, month: december)?.requests == 1)
+        #expect(try await store.usageTotal(for: .openAI, month: november) == nil)
+    }
 }

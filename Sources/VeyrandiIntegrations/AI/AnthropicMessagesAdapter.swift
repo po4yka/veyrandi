@@ -14,14 +14,26 @@ struct AnthropicMessagesAdapter: NativeAIAdapter {
     }
 
     func generation(_ request: NativeAIStructuredRequest, key: String) throws -> SecureHTTPRequest {
-        let body: [String: Any] = [
-            "model": request.model, "max_tokens": request.maxOutputTokens, "system": request.instructions,
-            "messages": [["role": "user", "content": request.input]],
-            "output_config": ["format": ["type": "json_schema", "schema": try Self.schemaObject(request.schema)]],
-        ]
+        var body = try content(request)
+        body["max_tokens"] = request.maxOutputTokens
         return .init(
             method: .post, url: try Self.url("https://api.anthropic.com/v1/messages"), headers: headers(key),
             body: try Self.body(body))
+    }
+
+    /// Counting is free and has its own rate limit. It takes the same system prompt, message, and schema.
+    func countRequest(_ request: NativeAIStructuredRequest, key: String) throws -> SecureHTTPRequest? {
+        .init(
+            method: .post, url: try Self.url("https://api.anthropic.com/v1/messages/count_tokens"),
+            headers: headers(key), body: try Self.body(content(request)))
+    }
+
+    private func content(_ request: NativeAIStructuredRequest) throws -> [String: Any] {
+        [
+            "model": request.model, "system": request.instructions,
+            "messages": [["role": "user", "content": request.input]],
+            "output_config": ["format": ["type": "json_schema", "schema": try Self.schemaObject(request.schema)]],
+        ]
     }
 
     func parseGeneration(_ response: SecureHTTPResponse) throws -> NativeAIStructuredResponse {

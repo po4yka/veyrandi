@@ -76,7 +76,37 @@ public actor SwiftDataAIPreferencesStore: NativeAIPreferencesStore {
         }
     }
 
+    public func usageTotal(
+        for provider: NativeAIProvider, month: NativeAIUsageMonth
+    ) async throws -> NativeAIUsageTotal? {
+        try gate.criticalSection.withLock { _ in
+            try row(Self.usageID(provider, month), in: makeContext()).map {
+                try JSONDecoder().decode(AIWireUsageTotal.self, from: $0.contents).value()
+            }
+        }
+    }
+
+    /// Adds the usage to its month in one critical section, so concurrent requests do not lose a count.
+    public func recordUsage(
+        _ usage: NativeAIUsage, provider: NativeAIProvider, month: NativeAIUsageMonth
+    ) async throws {
+        try gate.criticalSection.withLock { _ in
+            let context = makeContext()
+            let id = Self.usageID(provider, month)
+            let row = try row(id, in: context)
+            let stored = try row.map { try JSONDecoder().decode(AIWireUsageTotal.self, from: $0.contents) }
+            var total = try stored?.value() ?? NativeAIUsageTotal()
+            total.add(usage)
+            let bytes = try JSONEncoder().encode(AIWireUsageTotal(total))
+            if let row { row.contents = bytes } else { context.insert(StoredAIPreferences(id: id, contents: bytes)) }
+            do { try context.save() } catch { context.rollback(); throw error }
+        }
+    }
+
     private static func catalogID(_ provider: NativeAIProvider) -> String { "ai-catalog." + provider.rawValue }
+    private static func usageID(_ provider: NativeAIProvider, _ month: NativeAIUsageMonth) -> String {
+        "ai-usage." + provider.rawValue + "." + month.key
+    }
 
     private func makeContext() -> ModelContext {
         let context = ModelContext(container)
@@ -150,5 +180,30 @@ struct AIWirePreferences: Codable {
         return .init(
             route: route, models: models, reviewsBeforeSending: reviewsBeforeSending, credentials: credentials,
             revision: .init(revision))
+    }
+}
+
+/// The stored total of one month. The charge is exact decimal text, never a binary number.
+struct AIWireUsageTotal: Codable {
+    let requests: Int
+    let inputTokens: Int
+    let outputTokens: Int
+    let chargeUSD: String
+    let unpricedRequests: Int
+
+    init(_ value: NativeAIUsageTotal) {
+        requests = value.requests; inputTokens = value.inputTokens; outputTokens = value.outputTokens
+        chargeUSD = NSDecimalNumber(decimal: value.chargeUSD).description(withLocale: Locale(identifier: "en_US_POSIX"))
+        unpricedRequests = value.unpricedRequests
+    }
+
+    func value() throws -> NativeAIUsageTotal {
+        guard let charge = Decimal(string: chargeUSD, locale: Locale(identifier: "en_US_POSIX")), !charge.isNaN,
+            requests >= 0, inputTokens >= 0, outputTokens >= 0, unpricedRequests >= 0
+        else { throw LedgerPersistenceError.invalidArchive }
+        var total = NativeAIUsageTotal()
+        total.requests = requests; total.inputTokens = inputTokens; total.outputTokens = outputTokens
+        total.chargeUSD = charge; total.unpricedRequests = unpricedRequests
+        return total
     }
 }
