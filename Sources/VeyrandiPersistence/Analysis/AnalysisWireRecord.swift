@@ -100,7 +100,13 @@ struct AnalysisWireRecord: Codable {
     }
     private var usage: NativeAIUsage? {
         guard inputTokens != nil || outputTokens != nil || reportedCostUSD != nil else { return nil }
-        return .init(inputTokens: inputTokens, outputTokens: outputTokens, reportedCostUSD: reportedCostUSD)
+        let usage = NativeAIUsage(
+            inputTokens: inputTokens, outputTokens: outputTokens, reportedCostUSD: reportedCostUSD)
+        // A calculated charge is not stored: it comes again from the dated price table of the same model.
+        return usage.priced(
+            provider.flatMap(NativeAIProvider.init(rawValue:)).flatMap {
+                NativeAIPriceList.pricing(provider: $0, model: model)
+            })
     }
 
     func value() throws -> NativeAnalysisRecord {

@@ -25,12 +25,7 @@ public struct CloudCaptureExtractor: NativeCaptureExtractor {
         guard !baseline.items.isEmpty else { return baseline }
         struct Answer: Decodable { let passages: [NativeCaptureProposal] }
         do {
-            let response = try await service.generate(
-                .init(
-                    model: model, instructions: NativeCaptureProposals.instructions,
-                    input: NativeCaptureProposals.prompt(input), schemaName: "capture_passages",
-                    schema: Self.schema),
-                provider: provider)
+            let response = try await service.generate(try request(input), provider: provider)
             guard let answer = try? JSONDecoder().decode(Answer.self, from: response.json) else {
                 throw NativeCaptureFailure.cloudRefused
             }
@@ -41,6 +36,23 @@ public struct CloudCaptureExtractor: NativeCaptureExtractor {
         } catch let failure as NativeAIFailure {
             throw NativeCaptureFailure(failure)
         }
+    }
+
+    /// The input tokens of the request that `extract` sends, as the provider counts them.
+    /// Without parser items, `extract` sends nothing, so the count sends nothing and is zero.
+    public func countInputTokens(_ input: NativeCaptureInput) async throws -> Int? {
+        guard !NativeCaptureParser.parse(input).items.isEmpty else { return 0 }
+        do {
+            return try await service.countInputTokens(try request(input), provider: provider)
+        } catch let failure as NativeAIFailure {
+            throw NativeCaptureFailure(failure)
+        }
+    }
+
+    func request(_ input: NativeCaptureInput) throws -> NativeAIStructuredRequest {
+        .init(
+            model: model, instructions: NativeCaptureProposals.instructions,
+            input: try NativeCaptureProposals.prompt(input), schemaName: "capture_passages", schema: Self.schema)
     }
 }
 
@@ -160,16 +172,16 @@ public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
         else { return nil }
         let catalog = try? await preferences.catalog(for: provider)
         let listed = catalog?.models.first { $0.id == model }
-        let pricing = catalog.flatMap { catalog in
-            NativeAIPricing(
-                prompt: listed?.promptPriceUSD, completion: listed?.completionPriceUSD, listedAt: catalog.fetchedAt)
-        }
         let recipient = NativeCaptureRecipient(
             name: provider.name, payer: provider.name, provider: provider, model: model,
-            retainsData: listed?.requiresRetention ?? false, pricing: pricing)
+            retainsData: listed?.requiresRetention ?? false,
+            pricing: NativeAIPriceList.pricing(provider: provider, model: model, catalog: catalog))
+        let extractor = CloudCaptureExtractor(service: service, provider: provider, model: model)
+        let count: (@Sendable (NativeCaptureInput) async throws -> Int?)? =
+            provider.countsTokens ? { @Sendable input in try await extractor.countInputTokens(input) } : nil
         return .init(
-            recipient: recipient, reviewsBeforeSending: value.reviewsBeforeSending,
-            extractor: CloudCaptureExtractor(service: service, provider: provider, model: model),
-            isDefault: value.route == .cloud(provider))
+            recipient: recipient, reviewsBeforeSending: value.reviewsBeforeSending, extractor: extractor,
+            isDefault: value.route == .cloud(provider),
+            countTokens: count)
     }
 }

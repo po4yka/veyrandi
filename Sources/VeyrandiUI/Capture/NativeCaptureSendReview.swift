@@ -86,7 +86,9 @@
                         }
                         if envelope.recipient.provider != nil {
                             NativeAIEstimateText(
-                                pricing: envelope.recipient.pricing, inputBytes: envelope.payload.utf8.count)
+                                pricing: envelope.recipient.pricing, inputBytes: envelope.payload.utf8.count,
+                                inputTokens: counted)
+                            if session.canCountTokens, counted == nil { countButton }
                         }
                         if let note = retention {
                             Text.shell(note).font(.footnote).foregroundStyle(.secondary)
@@ -99,6 +101,30 @@
                         }
                         .accessibilityIdentifier("native.capture.send.device")
                     }
+        }
+
+        private var counted: Int? {
+            if case .counted(let value) = session.tokenCount { return value }
+            return nil
+        }
+
+        /// The count sends the text to the recipient, so it runs only when the person asks.
+        @ViewBuilder private var countButton: some View {
+            Button {
+                session.countTokens()
+            } label: {
+                Text.shell("Count the tokens with \(envelope.recipient.name)")
+            }
+            .disabled(session.tokenCount == .counting)
+            .accessibilityIdentifier("native.capture.send.count")
+            Group {
+                if session.tokenCount == .failed {
+                    Text.shell("The tokens could not be counted. You can still send.")
+                } else {
+                    Text.shell("Counting sends this text to \(envelope.recipient.name) without a model run.")
+                }
+            }
+            .font(.footnote).foregroundStyle(.secondary)
         }
 
         /// What the provider keeps, as the provider documents it. No zero-retention promise is made.

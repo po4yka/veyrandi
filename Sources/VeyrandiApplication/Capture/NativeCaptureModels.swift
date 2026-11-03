@@ -122,7 +122,7 @@ public struct NativeCaptureRecipient: Hashable, Sendable {
     public let model: String?
     /// The model keeps request data for a period, as its provider reports.
     public let retainsData: Bool
-    /// Prices from the provider's model list, when it lists them.
+    /// Dated prices of the model, from the provider's model list or from the price table of this app.
     public let pricing: NativeAIPricing?
     public init(
         name: String, payer: String, provider: NativeAIProvider? = nil, model: String? = nil, retainsData: Bool = false,
@@ -147,12 +147,14 @@ public struct NativeCaptureCloudRoute: Sendable {
     public let extractor: any NativeCaptureExtractor
     /// The person chose this route as the AI route, so a capture starts on it.
     public let isDefault: Bool
+    /// Counts the input tokens of a send with the recipient, without a model run, when the recipient can count.
+    public let countTokens: (@Sendable (NativeCaptureInput) async throws -> Int?)?
     public init(
         recipient: NativeCaptureRecipient, reviewsBeforeSending: Bool, extractor: any NativeCaptureExtractor,
-        isDefault: Bool = false
+        isDefault: Bool = false, countTokens: (@Sendable (NativeCaptureInput) async throws -> Int?)? = nil
     ) {
         self.recipient = recipient; self.reviewsBeforeSending = reviewsBeforeSending; self.extractor = extractor
-        self.isDefault = isDefault
+        self.isDefault = isDefault; self.countTokens = countTokens
     }
 }
 

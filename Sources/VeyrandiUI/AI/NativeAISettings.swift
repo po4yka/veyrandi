@@ -157,12 +157,16 @@
             Form {
                 keySection
                 if credential != nil { modelSection }
+                usageSection
                 privacySection
                 useSection
             }
             .navigationTitle(Text(verbatim: provider.name))
             .toolbarTitleDisplayMode(.inline)
-            .task { await session.refreshAccount(provider) }
+            .task {
+                await session.refreshUsage(provider)
+                await session.refreshAccount(provider)
+            }
             .confirmationDialog(
                 Text.shell("Remove the key from this iPhone?"), isPresented: $askRemove, titleVisibility: .visible
             ) {
@@ -281,6 +285,20 @@
                 .accessibilityIdentifier("native.ai.model")
             } footer: {
                 if session.preferences.models[provider] == nil { Text.shell("Choose a model to use this provider.") }
+            }
+        }
+
+        private var usageSection: some View {
+            Section {
+                if let total = session.totals[provider] {
+                    NativeAIUsageTotalText(total: total)
+                } else {
+                    Text.shell("No requests this month.").foregroundStyle(.secondary)
+                }
+            } header: {
+                Text.shell("This month on this iPhone")
+            } footer: {
+                Text.shell("Charges use reported tokens and dated prices. Your provider account has the exact charge.")
             }
         }
 

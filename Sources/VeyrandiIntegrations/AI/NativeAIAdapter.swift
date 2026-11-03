@@ -7,6 +7,8 @@ protocol NativeAIAdapter: Sendable {
     var provider: NativeAIProvider { get }
     func generation(_ request: NativeAIStructuredRequest, key: String) throws -> SecureHTTPRequest
     func parseGeneration(_ response: SecureHTTPResponse) throws -> NativeAIStructuredResponse
+    /// The input-token count of a generation request, or nil when the provider has no count endpoint.
+    func countRequest(_ request: NativeAIStructuredRequest, key: String) throws -> SecureHTTPRequest?
     func catalogRequest(key: String, after cursor: String?) throws -> SecureHTTPRequest
     func parseCatalog(_ response: SecureHTTPResponse) throws -> (models: [NativeAIModelDescriptor], next: String?)
     func accountRequest(key: String) throws -> SecureHTTPRequest
@@ -16,6 +18,16 @@ protocol NativeAIAdapter: Sendable {
 }
 
 extension NativeAIAdapter {
+    func countRequest(_ request: NativeAIStructuredRequest, key: String) throws -> SecureHTTPRequest? { nil }
+
+    /// Both count endpoints answer with `input_tokens`.
+    func parseCount(_ response: SecureHTTPResponse) throws -> Int {
+        guard let count = try requireSuccess(response)["input_tokens"] as? Int, count >= 0 else {
+            throw NativeAIFailure.invalidOutput
+        }
+        return count
+    }
+
     static func url(_ text: String) throws -> URL {
         guard let url = URL(string: text) else { throw NativeAIFailure.requestRejected }
         return url

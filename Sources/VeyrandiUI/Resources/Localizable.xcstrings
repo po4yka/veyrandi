@@ -1216,23 +1216,6 @@
         }
       }
     },
-    "Estimate: at most %@, from the price list of %@." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estimate: at most %@, from the price list of %@."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Оценка: не больше %1$@ по прайс-листу от %2$@."
-          }
-        }
-      }
-    },
     "Everything else stays on this iPhone." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3188,23 +3171,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Модель сейчас недоступна. Выберите другую модель в Настройках > Анализ с ИИ."
-          }
-        }
-      }
-    },
-    "The model list has no prices. Your provider account shows the charge." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The model list has no prices. Your provider account shows the charge."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "В списке моделей нет цен. Списание видно в аккаунте провайдера."
           }
         }
       }
@@ -29090,6 +29056,295 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Покупок: %lld, %@"
+          }
+        }
+      }
+    },
+    "Prices from the model list of %@." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prices from the model list of %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цены из списка моделей от %@."
+          }
+        }
+      }
+    },
+    "Prices from the provider's price page of %@." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prices from the provider's price page of %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цены со страницы цен провайдера от %@."
+          }
+        }
+      }
+    },
+    "Calculated charge: about %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calculated charge: about %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расчётное списание: около %@"
+          }
+        }
+      }
+    },
+    "Your provider account shows the exact charge." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your provider account shows the exact charge."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Точное списание видно в аккаунте провайдера."
+          }
+        }
+      }
+    },
+    "Counted input tokens: %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Counted input tokens: %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Токенов на входе по подсчёту: %lld"
+          }
+        }
+      }
+    },
+    "Estimate: at most %@, with up to %lld output tokens." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimate: at most %@, with up to %lld output tokens."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оценка: не больше %1$@ при ответе до %2$lld токенов."
+          }
+        }
+      }
+    },
+    "No prices are known for this model. Your provider account shows the charge." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No prices are known for this model. Your provider account shows the charge."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цены этой модели неизвестны. Списание видно в аккаунте провайдера."
+          }
+        }
+      }
+    },
+    "Requests this month: %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requests this month: %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запросов в этом месяце: %lld"
+          }
+        }
+      }
+    },
+    "Tokens: %lld input, %lld output" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tokens: %lld input, %lld output"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Токенов: на входе %1$lld, на выходе %2$lld"
+          }
+        }
+      }
+    },
+    "Charge: about %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge: about %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Списание: около %@"
+          }
+        }
+      }
+    },
+    "No requests this month." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No requests this month."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этом месяце запросов не было."
+          }
+        }
+      }
+    },
+    "This month on this iPhone" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This month on this iPhone"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этом месяце на этом iPhone"
+          }
+        }
+      }
+    },
+    "Charges use reported tokens and dated prices. Your provider account has the exact charge." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charges use reported tokens and dated prices. Your provider account has the exact charge."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Списания рассчитаны по токенам от провайдера и ценам на указанную дату. Точное списание видно в аккаунте провайдера."
+          }
+        }
+      }
+    },
+    "Count the tokens with %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Count the tokens with %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подсчитать токены в %@"
+          }
+        }
+      }
+    },
+    "The tokens could not be counted. You can still send." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The tokens could not be counted. You can still send."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось подсчитать токены. Отправить всё равно можно."
+          }
+        }
+      }
+    },
+    "Counting sends this text to %@ without a model run." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Counting sends this text to %@ without a model run."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для подсчёта этот текст отправляется в %@, модель не запускается."
+          }
+        }
+      }
+    },
+    "Unpriced requests: %lld, not in the charge." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unpriced requests: %lld, not in the charge."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запросов без цены: %lld, в списание не вошли."
           }
         }
       }

@@ -12,6 +12,9 @@ public enum NativeAIProvider: String, CaseIterable, Hashable, Sendable, Codable 
     /// OpenAI and Anthropic receive the request themselves. OpenRouter forwards it to another endpoint.
     public var route: ServiceRoute { self == .openRouter ? .providerHosted : .direct }
 
+    /// OpenAI and Anthropic count input tokens without a model run. OpenRouter has no count endpoint.
+    public var countsTokens: Bool { self != .openRouter }
+
     /// The brand name. It is the same in every language.
     public var name: String {
         switch self {
@@ -111,4 +114,7 @@ public protocol NativeAIPreferencesStore: Sendable {
     func save(_ value: NativeAIPreferences, expectedRevision: Revision) async throws -> NativeAIPreferences
     func catalog(for provider: NativeAIProvider) async throws -> NativeAIModelCatalog?
     func saveCatalog(_ catalog: NativeAIModelCatalog) async throws
+    /// The use of one provider in one month of this device, or nil when nothing was recorded.
+    func usageTotal(for provider: NativeAIProvider, month: NativeAIUsageMonth) async throws -> NativeAIUsageTotal?
+    func recordUsage(_ usage: NativeAIUsage, provider: NativeAIProvider, month: NativeAIUsageMonth) async throws
 }
