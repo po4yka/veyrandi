@@ -17,6 +17,7 @@
         @State private var removalRevision: Revision?
         @State private var failed = false
         @State private var costAttempt: UInt = 0
+        @State private var sheet: NativeTripSheet?
         private var trip: NativeOverviewTrip? { content?.value?.trips.first { $0.id == tripID } }
         var body: some View {
             NativeOverviewTripCostView(trip: trip, attempt: costAttempt) { current, loading in
@@ -30,8 +31,8 @@
                     Section { NativeOverviewContextCover(trip: trip).listRowInsets(EdgeInsets()) }
                     facts(trip, projection: projection, loading: loading)
                     sources(trip, projection: projection)
-                    NativeTripTravelSection(trip: trip)
-                    NativeTripBalanceSection(trip: trip)
+                    NativeTripTravelSection(trip: trip) { sheet = $0 }
+                    NativeTripBalanceSection(trip: trip) { sheet = $0 }
                     actions(trip, revision: content?.value?.revision)
                 } else {
                     Text.shell("This trip or event is no longer available.")
@@ -53,6 +54,7 @@
                 }
             }
             .sheet(isPresented: $editing) { NativeOverviewTripEditor(original: trip) }
+            .sheet(item: $sheet) { $0 }
             .confirmationDialog(Text.shell("Remove this trip or event?"), isPresented: $removing) {
                 Button(role: .destructive) {
                     Task {

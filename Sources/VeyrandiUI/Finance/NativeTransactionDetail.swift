@@ -11,6 +11,7 @@
         @State private var editing = false
         @State private var removing = false
         @State private var metadataEditing = false
+        @State private var removal: NativeAttachmentRemoval?
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Environment(\.dismiss) private var dismiss
@@ -45,7 +46,7 @@
                     NativeTransactionRow(event: event).accessibilityIdentifier("native.transaction.summary")
                 }
                 recordContext(event)
-                NativeTransactionAttachments(event: event.id)
+                NativeTransactionAttachments(event: event.id) { removal = $0 }
                 Section {
                     ForEach(event.movements, id: \.id) { movement in
                         NativeTransactionMovement(movement: movement)
@@ -81,6 +82,7 @@
             }
             .nativeAddSheet(isPresented: $editing, initial: .edit(event))
             .sheet(isPresented: $metadataEditing) { metadataSheet(event) }
+            .nativeAttachmentRemovalQuestion($removal)
         }
 
         /// The metadata form, or a closable notice when the record has no component or read to edit.

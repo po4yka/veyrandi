@@ -8,11 +8,11 @@
     /// the people made between them; it writes no transaction.
     struct NativeTripBalanceSection: View {
         let trip: NativeOverviewTrip
+        let present: (NativeTripSheet) -> Void
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeOverviewContentSession) private var content
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
-        @State private var settling = false
         @State private var failed = false
 
         private var sharing: NativeTripSharing { trip.extras.sharing }
@@ -39,9 +39,6 @@
                 Text.shell("Shared balance")
             } footer: {
                 Text.shell("Each record is split equally among the people. Settle up changes no account.")
-            }
-            .sheet(isPresented: $settling) {
-                if let balances { NativeTripSettleUpSheet(trip: trip, balances: balances) }
             }
         }
 
@@ -70,7 +67,7 @@
                     Text.shell("Everyone is settled up").accessibilityIdentifier("native.overview.trip.settled")
                 } else {
                     Button {
-                        settling = true
+                        present(.settleUp(trip, balances))
                     } label: {
                         Text.shell("Settle up")
                     }
@@ -79,6 +76,27 @@
                 }
             } else {
                 Text.shell("Linked record costs are incomplete.")
+            }
+        }
+    }
+
+    /// A sheet of the trip page. The List of the page hosts them: on a Section a modifier applies to its header, rows,
+    /// and footer, and the sheet closes itself.
+    enum NativeTripSheet: Identifiable, View {
+        case converter(source: Currency, target: Currency?)
+        case settleUp(NativeOverviewTrip, [NativeTripCurrencyBalance])
+
+        var id: String {
+            switch self {
+            case .converter: "converter"
+            case .settleUp: "settleUp"
+            }
+        }
+
+        var body: some View {
+            switch self {
+            case .converter(let source, let target): NativeConverterSheet(source: source, target: target)
+            case .settleUp(let trip, let balances): NativeTripSettleUpSheet(trip: trip, balances: balances)
             }
         }
     }

@@ -9,14 +9,14 @@
     /// The photos and documents of one record. Adding or removing one never changes the record itself.
     struct NativeTransactionAttachments: View {
         let event: EntityID<LedgerEvent>
+        /// Asks before a removal. The page hosts the question, because a dialog on a row does not appear after a swipe.
+        let confirmRemoval: (NativeAttachmentRemoval) -> Void
         @Environment(\.nativeAttachmentStore) private var store
         @Environment(\.nativeAttachmentsUnavailable) private var unavailable
         @Environment(\.amountsHidden) private var hidden
         @State private var items: [NativeAttachment] = []
         @State private var photo: PhotosPickerItem?
         @State private var importing = false
-        @State private var opened: NativeAttachment?
-        @State private var removing: NativeAttachment?
         @State private var failure: NativeAttachmentFailure?
         @State private var busy = false
         /// The running add or remove. It finishes even when its row scrolls away or the page closes, because the
@@ -52,21 +52,6 @@
             .fileImporter(isPresented: $importing, allowedContentTypes: [.pdf, .image]) { result in
                 if case .success(let url) = result { add(url, to: store) }
             }
-            .sheet(item: $opened) { item in NativeAttachmentViewer(store: store, item: item) }
-            .onChange(of: hidden) { _, hidden in if hidden { opened = nil } }
-            .confirmationDialog(
-                Text.shell("Remove this attachment?"),
-                isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
-                titleVisibility: .visible
-            ) {
-                Button(role: .destructive) {
-                    if let item = removing { remove(item, from: store) }
-                } label: {
-                    Text.shell("Remove attachment")
-                }
-            } message: {
-                Text.shell("The record and its amount do not change.")
-            }
         }
 
         @ViewBuilder private func list(_ store: any NativeAttachmentStore) -> some View {
@@ -75,19 +60,9 @@
                 Text.shell("Attachments are hidden while amounts are hidden.").foregroundStyle(.secondary)
             } else {
                 ForEach(items) { item in
-                    Button {
-                        opened = item
-                    } label: {
-                        NativeAttachmentRow(store: store, item: item)
+                    NativeAttachmentEntry(store: store, item: item) {
+                        confirmRemoval(.init { remove(item, from: store) })
                     }
-                    .swipeActions {
-                        Button(role: .destructive) {
-                            removing = item
-                        } label: {
-                            Text.shell("Remove")
-                        }
-                    }
-                    .accessibilityIdentifier("native.attachment.row")
                 }
             }
         }
@@ -167,6 +142,52 @@
             case .damaged: "This attachment could not be read."
             case .storeUnavailable: "Attachments could not be saved. Try again."
             }
+        }
+    }
+
+    /// A removal that waits for the answer to the question of the page.
+    struct NativeAttachmentRemoval {
+        let remove: () -> Void
+    }
+
+    extension View {
+        func nativeAttachmentRemovalQuestion(_ removal: Binding<NativeAttachmentRemoval?>) -> some View {
+            confirmationDialog(
+                Text.shell("Remove this attachment?"),
+                isPresented: Binding(
+                    get: { removal.wrappedValue != nil }, set: { if !$0 { removal.wrappedValue = nil } }),
+                titleVisibility: .visible, presenting: removal.wrappedValue
+            ) { removal in
+                Button(role: .destructive, action: removal.remove) {
+                    Text.shell("Remove attachment")
+                }
+            } message: { _ in
+                Text.shell("The record and its amount do not change.")
+            }
+        }
+    }
+
+    /// The row of one attachment with its viewer. The viewer belongs to the row: on a Section a modifier applies to its
+    /// header, rows, and footer, and the sheet closes itself. Hidden amounts remove the row and close the viewer.
+    private struct NativeAttachmentEntry: View {
+        let store: any NativeAttachmentStore
+        let item: NativeAttachment
+        let confirmRemoval: () -> Void
+        @State private var opened = false
+
+        var body: some View {
+            Button {
+                opened = true
+            } label: {
+                NativeAttachmentRow(store: store, item: item)
+            }
+            .swipeActions {
+                Button(role: .destructive, action: confirmRemoval) {
+                    Text.shell("Remove")
+                }
+            }
+            .accessibilityIdentifier("native.attachment.row")
+            .sheet(isPresented: $opened) { NativeAttachmentViewer(store: store, item: item) }
         }
     }
 

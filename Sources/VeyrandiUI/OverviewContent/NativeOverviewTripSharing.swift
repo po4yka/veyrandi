@@ -73,10 +73,10 @@
     /// Travel currency and the converter for one trip. The travel currency is a default for new records of the trip.
     struct NativeTripTravelSection: View {
         let trip: NativeOverviewTrip
+        let present: (NativeTripSheet) -> Void
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeOverviewContentSession) private var content
         @Environment(\.nativeCurrencySession) private var currency
-        @State private var converting = false
         @State private var failed = false
 
         var body: some View {
@@ -91,7 +91,10 @@
                 .disabled(content?.isSaving != false)
                 .accessibilityIdentifier("native.overview.trip.travelCurrency")
                 Button {
-                    converting = true
+                    present(
+                        .converter(
+                            source: trip.extras.travelCurrency ?? trip.definition.budget.currency,
+                            target: currency?.value?.reportingCurrency))
                 } label: {
                     Text.shell("Currency converter")
                 }
@@ -101,11 +104,6 @@
                 Text.shell("Travel")
             } footer: {
                 Text.shell("New records of this trip use an account in the travel currency when one exists.")
-            }
-            .sheet(isPresented: $converting) {
-                NativeConverterSheet(
-                    source: trip.extras.travelCurrency ?? trip.definition.budget.currency,
-                    target: currency?.value?.reportingCurrency)
             }
         }
 
