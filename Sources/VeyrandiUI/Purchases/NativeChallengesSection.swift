@@ -7,16 +7,16 @@
     /// celebration.
     struct NativeChallengesSection: View {
         let session: NativePurchaseSession
+        let present: (NativePurchaseSheet) -> Void
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
-        @State private var adding = false
 
         var body: some View {
             Section {
                 Button {
-                    adding = true
+                    present(.addChallenge)
                 } label: {
                     Text.shell("Add challenge")
                 }
@@ -26,7 +26,6 @@
             } header: {
                 Text.shell("Challenges")
             }
-            .sheet(isPresented: $adding) { NativeChallengeForm(session: session) }
         }
 
         private var text: NativePurchaseText { .init(locale: locale, hidden: hidden) }

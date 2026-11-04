@@ -6,11 +6,11 @@
     /// "Worth it?" questions 14 days after a purchase, and open return windows (F-263).
     struct NativePurchaseReviewSection: View {
         let session: NativePurchaseSession
+        let present: (NativePurchaseSheet) -> Void
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
-        @State private var editing: NativeReviewablePurchase?
 
         var body: some View {
             Section {
@@ -18,7 +18,7 @@
                 ForEach(due) { purchase in
                     VStack(alignment: .leading, spacing: 6) {
                         Button {
-                            editing = purchase
+                            present(.review(purchase))
                         } label: {
                             LabeledContent {
                                 Text(verbatim: text.money(purchase.amount)).monospacedDigit()
@@ -53,7 +53,6 @@
             } footer: {
                 Text.shell("Purchases from the waiting list, and purchases of 50 or more in the categories you chose.")
             }
-            .sheet(item: $editing) { NativePurchaseReviewSheet(session: session, purchase: $0) }
         }
 
         private var text: NativePurchaseText { .init(locale: locale, hidden: hidden) }

@@ -40,8 +40,16 @@ enum NativePurchaseComposition {
         let namespace = selected.isolatedNamespace
         let spaceID = selected.activeSpaceID.rawValue
         NativeWalletInboxLocation.setActiveSpace(spaceID, namespace: namespace)
+        let inbox = NativeWalletInboxLocation.inbox(namespace: namespace)
+        // The Wallet intent has no test route, so an isolated test store can start with one synthetic payment.
+        if namespace != nil, ProcessInfo.processInfo.arguments.contains("-native-test-wallet-payment") {
+            try? inbox?.append(
+                .init(
+                    amount: "12.50", currency: "EUR", merchant: "Test shop", card: "", capturedAt: Date(),
+                    timeZoneIdentifier: TimeZone.current.identifier))
+        }
         let session = NativePurchaseSession(
-            store: store, inbox: NativeWalletInboxLocation.inbox(namespace: namespace), spaceID: spaceID,
+            store: store, inbox: inbox, spaceID: spaceID,
             reminders: isExample ? nil : UserNotificationsPurchaseReminderCenter(locale: locale))
         await session.load()
         await session.receiveWalletPayments()

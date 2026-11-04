@@ -7,17 +7,17 @@
     /// cancelled. A commitment never blocks an entry.
     struct NativeCommitmentsSection: View {
         let session: NativePurchaseSession
+        let present: (NativePurchaseSheet) -> Void
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.nativeCurrencySession) private var currency
-        @State private var editing: NativeCommitmentRoute?
 
         var body: some View {
             Section {
                 Button {
-                    editing = .init(commitment: nil)
+                    present(.commitment(nil))
                 } label: {
                     Text.shell("Add commitment")
                 }
@@ -29,7 +29,6 @@
             } footer: {
                 Text.shell("Stricter changes apply at once. A raise, a pause, or a delete applies after 48 hours.")
             }
-            .sheet(item: $editing) { NativeCommitmentForm(session: session, original: $0.commitment) }
         }
 
         private var text: NativePurchaseText { .init(locale: locale, hidden: hidden) }
@@ -41,7 +40,7 @@
         private func row(_ commitment: NativeSpendingCommitment) -> some View {
             VStack(alignment: .leading, spacing: 4) {
                 Button {
-                    editing = .init(commitment: commitment)
+                    present(.commitment(commitment))
                 } label: {
                     describe(commitment.effectiveRule(at: Date()) ?? commitment.rule)
                 }
@@ -96,11 +95,6 @@
                 }
             }
         }
-    }
-
-    struct NativeCommitmentRoute: Identifiable {
-        let id = UUID()
-        let commitment: NativeSpendingCommitment?
     }
 
 #endif
