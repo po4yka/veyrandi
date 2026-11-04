@@ -11,6 +11,7 @@
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Environment(\.nativeCurrencySession) private var currency
         @State private var editing: NativeCommitmentRoute?
 
         var body: some View {
@@ -75,9 +76,11 @@
 
         private func capProgress(_ commitment: NativeSpendingCommitment) -> NativeCapStatus? {
             guard case .cap(let category, let period, let limit)? = commitment.effectiveRule(at: Date()),
-                let book = ledger.book, let today = NativeFinancialDay.current(referenceDate), !hidden
+                let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate), !hidden
             else { return nil }
-            return try? NativeCommitments.status(category, period: period, limit: limit, ledger: book, today: today)
+            return try? NativeCommitments.status(
+                category, period: period, limit: limit, read: read, rates: currency?.value?.activeRates,
+                today: today)
         }
 
         @ViewBuilder private func capStatus(_ commitment: NativeSpendingCommitment) -> some View {
@@ -86,6 +89,10 @@
                     Text.shell("Over by \(text.money(over)) (actual)").font(.footnote)
                 } else if let left = status.left {
                     Text.shell("\(text.money(left)) left").font(.footnote)
+                } else if case .missingRate(let rate) = status.spent {
+                    NativeCheckGapText.spent(rate, text).font(.footnote)
+                } else if case .currencySettingsUnavailable = status.spent {
+                    NativeCheckGapText.text(.currencySettingsUnavailable, text).font(.footnote)
                 }
             }
         }

@@ -17,8 +17,8 @@ public enum NativeCommitmentRule: Hashable, Sendable {
             return old.currency != new.currency || new.amount > old.amount
         case (.cap(let oldCategory, let oldPeriod, let old), .cap(let newCategory, let newPeriod, let new)):
             // Another category narrows nothing for this one. Otherwise a change is looser when it allows more in
-            // any week or in any month: a month can touch five weeks, so a weekly cap allows five times its amount
-            // in a month, and a monthly cap allows its whole amount in one week.
+            // any week or in any month: with Monday weeks a month can touch six weeks (November 2026), so a weekly
+            // cap allows six times its amount in a month, and a monthly cap allows its whole amount in one week.
             guard oldCategory == newCategory, old.currency == new.currency,
                 let oldMonth = try? Self.monthly(oldPeriod, old.amount),
                 let newMonth = try? Self.monthly(newPeriod, new.amount)
@@ -29,7 +29,7 @@ public enum NativeCommitmentRule: Hashable, Sendable {
     }
 
     private static func monthly(_ period: NativeCapPeriod, _ amount: ExactDecimal) throws -> ExactDecimal {
-        period == .weekly ? try amount.multiplied(by: ExactDecimal(integer: 5)) : amount
+        period == .weekly ? try amount.multiplied(by: ExactDecimal(integer: 6)) : amount
     }
 }
 
@@ -106,47 +106,84 @@ public struct NativeSpendingCommitment: Hashable, Sendable, Identifiable {
 /// Spending against a cap in the current week or month (F-035 actual logic).
 public struct NativeCapStatus: Hashable, Sendable {
     public let period: FinancialDateRange
-    public let spent: Money
+    /// Net spending in the limit currency up to today, floored at zero so that `left` never exceeds the limit, or the
+    /// reason that it is unknown.
+    public let spent: NativeNetTotal
     public let limit: Money
-    /// Positive when the spent amount is above the cap.
+    /// Positive when the spent amount is above the cap; nil when the spent amount is unavailable.
     public var over: Money? {
-        guard let difference = try? spent.subtracting(limit), difference.amount > .zero else { return nil }
+        guard case .value(let spent) = spent, let difference = try? spent.subtracting(limit),
+            difference.amount > .zero
+        else { return nil }
         return difference
     }
+    /// Nil when the spent amount is over the cap or unavailable.
     public var left: Money? {
-        guard over == nil else { return nil }
+        guard case .value(let spent) = spent, over == nil else { return nil }
         return try? limit.subtracting(spent)
     }
 }
 
 public enum NativeCommitments {
-    /// The wait days that commitments require for a price: a wait-at-or-above rule asks for at least one day.
-    public static func requiredWait(for price: Money, commitments: [NativeSpendingCommitment], at now: Date) -> Bool {
-        commitments.contains { commitment in
-            guard case .waitAtOrAbove(let threshold) = commitment.effectiveRule(at: now),
-                threshold.currency == price.currency
-            else { return false }
-            return price.amount >= threshold.amount
+    /// The days of the wait for a price: the tier of its exact value in the reporting currency, and at least one day
+    /// when it is at or above an active wait rule, compared in the currency of that rule. A person's own rule is never
+    /// skipped: when the tier has no wait, no rule is met, and an active wait rule lacks a rate, the line is
+    /// unavailable and names that rate, the tier first and then the rules by currency code. Rules hold no days yet, so
+    /// a tier with a wait needs no rule. After a failed read of the currency settings the line is unavailable.
+    public static func waitDays(
+        for price: Money, commitments: [NativeSpendingCommitment], rates: NativeRatesToday, at now: Date
+    ) throws -> NativeCheckLine<Int> {
+        guard rates.isAvailable else { return .unavailable(.currencySettingsUnavailable) }
+        let reporting = rates.reportingCurrency
+        guard let tierValue = try rates.exact(price, in: reporting) else {
+            return .unavailable(.missingRate(rates.missing([price.currency], to: reporting)))
         }
+        let tier = try NativeWaitTiers.days(for: tierValue.value)
+        guard tier == 0 else { return .value(tier) }
+        let thresholds = commitments.compactMap { commitment -> Money? in
+            guard case .waitAtOrAbove(let threshold) = commitment.effectiveRule(at: now) else { return nil }
+            return threshold
+        }.sorted { $0.currency.code < $1.currency.code }
+        var lacking: Currency?
+        for threshold in thresholds {
+            guard let value = try rates.exact(price, in: threshold.currency) else {
+                lacking = lacking ?? threshold.currency
+                continue
+            }
+            if try value.value.compared(to: ExactRational(threshold.amount)) != .orderedAscending { return .value(1) }
+        }
+        if let lacking { return .unavailable(.missingRate(rates.missing([price.currency], to: lacking))) }
+        return .value(0)
     }
 
-    /// The status of a cap: the expenses of the category in the period that contains `today`. Weeks start on
-    /// Monday.
-    public static func status(
-        _ category: EntityID<VeyrandiCore.Category>, period: NativeCapPeriod, limit: Money, ledger: LedgerBook,
-        today: FinancialDate
+    /// The status of a cap with F-035 budget logic: the spending of the category and its subcategories from the start
+    /// of the period that contains `today` up to today. Expenses, fees, retained deposits, and paid interest add,
+    /// refunds subtract, each on its own date and converted to the limit currency with the rate of today. An actual
+    /// after today does not count yet. Only the final sum floors at zero, so `left` never exceeds the limit. Weeks
+    /// start on Monday.
+    public static func status(  // swiftlint:disable:this function_parameter_count
+        _ category: EntityID<VeyrandiCore.Category>, period: NativeCapPeriod, limit: Money, read: FinancialEngineRead,
+        rates: [ExchangeRateBasis]?, today: FinancialDate
     ) throws -> NativeCapStatus {
         let range = try self.period(period, containing: today)
-        var spent = Money(.zero, currency: limit.currency)
-        for event in ledger.events where event.metadata.state.isActive && range.contains(event.dates.financialDate) {
-            for split in event.content.classifications where split.category?.id == category {
-                guard split.amount.currency == limit.currency,
-                    event.components.first(where: { $0.id == split.component.id })?.purpose == .expense
-                else { continue }
-                spent = try spent.adding(split.amount)
+        let counted = try FinancialDateRange(start: range.start, end: today)
+        let records = Dictionary(uniqueKeysWithValues: read.ledger.catalog.categories.map { ($0.id, $0) })
+        var net = NativeNetSpending(
+            rates: try NativeRatesToday(read: read, rates: rates, today: today, reportingCurrency: limit.currency))
+        for event in read.ledger.events
+        where event.metadata.state.hasFinancialEffect && counted.contains(event.dates.financialDate) {
+            for part in event.components {
+                guard try BudgetEngine.consumption(part, event: event) else { continue }
+                for split in event.content.classifications
+                where split.component.id == part.id && split.metadata.state.hasFinancialEffect {
+                    guard let reference = split.category,
+                        BudgetEngine.lineage(of: reference, records: records).contains(where: { $0.id == category })
+                    else { continue }
+                    try net.add(split.amount, refund: part.purpose == .refund)
+                }
             }
         }
-        return .init(period: range, spent: spent, limit: limit)
+        return .init(period: range, spent: try net.total(), limit: limit)
     }
 
     static func period(_ period: NativeCapPeriod, containing day: FinancialDate) throws -> FinancialDateRange {

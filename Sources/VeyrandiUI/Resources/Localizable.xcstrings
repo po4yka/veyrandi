@@ -6203,6 +6203,24 @@
         }
       }
     },
+    "Spent not available: No %@ to %@ rate for %@" : {
+      "comment" : "Cap spending without a rate; the arguments are the source currency, the target currency, and the day.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spent not available: No %@ to %@ rate for %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расходы недоступны: нет курса %@ к %@ на %@"
+          }
+        }
+      }
+    },
     "Start" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7493,6 +7511,24 @@
         }
       }
     },
+    "Total not available: No %@ to %@ rate for %@" : {
+      "comment" : "Similar purchases total without a rate; the arguments are the source currency, the target currency, and the day.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total not available: No %@ to %@ rate for %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сумма недоступна: нет курса %@ к %@ на %@"
+          }
+        }
+      }
+    },
     "Trade history" : {
       "comment" : "Investment detail section with the accepted trades of a holding.",
       "extractionState" : "manual",
@@ -7921,6 +7957,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Голосовой ввод не поддерживает этот язык. Используйте текстовую карточку."
+          }
+        }
+      }
+    },
+    "Wait not available: No %@ to %@ rate for %@" : {
+      "comment" : "The Wait button is not offered without a rate; the arguments are the source currencies, the target currency, and the day.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wait not available: No %@ to %@ rate for %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ожидание недоступно: нет курса %@ к %@ на %@"
           }
         }
       }
@@ -32579,19 +32633,37 @@
         }
       }
     },
-    "Not available: No rate for %@" : {
+    "Not available: No budget period covers today" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not available: No rate for %@"
+            "value" : "Not available: No budget period covers today"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Недоступно: нет курса для %@"
+            "value" : "Недоступно: нет периода бюджета на сегодня"
+          }
+        }
+      }
+    },
+    "Not available: No %@ to %@ rate for %@" : {
+      "comment" : "A check line without a rate; the arguments are the source currencies, the target currency, and the day.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not available: No %@ to %@ rate for %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Недоступно: нет курса %@ к %@ на %@"
           }
         }
       }

@@ -42,7 +42,7 @@ struct BudgetCalculationState {
         let closed = input.retained.closedBases[period.id]
         if closed == nil, period.definition.closedSnapshot != nil { found.append("budget closed basis missing") }
         var periodGaps = BudgetEngine.tagged(found, period: period)
-        if effective == nil { periodGaps.append("budget capacity \(period.id.rawValue)") }
+        if effective == nil { periodGaps.append("\(BudgetPeriodCalculation.capacityGap)\(period.id.rawValue)") }
         gaps.append(contentsOf: periodGaps.filter { !gaps.contains($0) })
         let ratio =
             try spendingKnown

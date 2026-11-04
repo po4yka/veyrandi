@@ -10,13 +10,13 @@ struct NativePurchaseCheckGapTests {
 
     init() throws { fixture = try NativePurchaseFixture() }
 
-    @Test("Without a budget the envelope and the allowance name the fix; similar purchases count recent expenses")
+    @Test("Without a budget the envelope and the allowance name the fix; similar purchases count 90 days to today")
     func noBudget() throws {
         let (book, _) = try fixture.book([
             .init(amount: "40.00", day: fixture.day(10, 10), category: fixture.shopping),
-            // One expense clearly inside the 90-day window (60 days back), one clearly outside (120 days back).
-            .init(amount: "25.50", day: fixture.day(9, 1), category: fixture.shopping),
-            .init(amount: "99.00", day: fixture.day(7, 3), category: fixture.shopping),
+            // The 90 financial days that end on 31 Oct start on 3 Aug (today - 89); 2 Aug is the day before.
+            .init(amount: "25.50", day: fixture.day(8, 3), category: fixture.shopping),
+            .init(amount: "99.00", day: fixture.day(8, 2), category: fixture.shopping),
             .init(amount: "15.00", day: fixture.day(11, 1), category: fixture.shopping),
             .init(amount: "30.00", day: fixture.day(10, 10), category: fixture.eatingOut),
         ])
@@ -24,18 +24,46 @@ struct NativePurchaseCheckGapTests {
         let input = NativePurchaseCheckInput(
             price: try fixture.money("100.00"), category: fixture.shopping.id, repeats: .weekly)
         let check = try NativePurchaseChecks.evaluate(
-            input, read: read, book: NativePurchaseBook(), today: fixture.day(10, 31), commitments: Date())
+            input, read: read, rates: [], book: NativePurchaseBook(), today: fixture.day(10, 31), commitments: Date())
         #expect(check.envelope == .unavailable(.noBudget))
         #expect(check.allowance == .unavailable(.noBudget))
-        #expect(check.similar == .value(.init(count: 2, total: try fixture.money("65.50"))))
+        #expect(check.similar == .value(.init(count: 2, total: .value(try fixture.money("65.50")))))
         #expect(check.yearlyCost == (try fixture.money("5200.00")))
         #expect(check.parts == nil)
 
         let none = NativePurchaseCheckInput(price: try fixture.money("100.00"), repeats: .yearly)
         let uncategorized = try NativePurchaseChecks.evaluate(
-            none, read: read, book: NativePurchaseBook(), today: fixture.day(10, 31), commitments: Date())
+            none, read: read, rates: [], book: NativePurchaseBook(), today: fixture.day(10, 31), commitments: Date())
         #expect(uncategorized.allowance == .unavailable(.chooseCategory))
         #expect(uncategorized.yearlyCost == (try fixture.money("100.00")))
+    }
+
+    @Test("Similar purchases: a refund in the category reduces the net total and does not add to the count")
+    func similarRefunds() throws {
+        // The worked example of the calculation rules: 30.00 + 45.00 + 25.00 - 25.00 = 75.00, count 3.
+        let (book, _) = try fixture.book([
+            .init(amount: "30.00", day: fixture.day(9, 2), category: fixture.shopping),
+            .init(amount: "45.00", day: fixture.day(9, 20), category: fixture.shopping),
+            .init(amount: "25.00", day: fixture.day(10, 5), category: fixture.shopping),
+            .init(amount: "25.00", day: fixture.day(10, 9), category: fixture.shopping, purpose: .refund),
+            // A refund in another category changes nothing.
+            .init(amount: "10.00", day: fixture.day(10, 9), category: fixture.eatingOut, purpose: .refund),
+        ])
+        let input = NativePurchaseCheckInput(price: try fixture.money("20.00"), category: fixture.shopping.id)
+        let check = try NativePurchaseChecks.evaluate(
+            input, read: try fixture.entry.read(book), rates: [], book: NativePurchaseBook(),
+            today: fixture.day(10, 22), commitments: Date())
+        #expect(check.similar == .value(.init(count: 3, total: .value(try fixture.money("75.00")))))
+
+        // A refund larger than the expenses in the window floors the net total at 0.00.
+        let (larger, _) = try fixture.book([
+            .init(amount: "40.00", day: fixture.day(10, 10), category: fixture.shopping),
+            .init(amount: "50.00", day: fixture.day(10, 12), category: fixture.shopping, purpose: .refund),
+        ])
+        let negative = try NativePurchaseChecks.evaluate(
+            input, read: try fixture.entry.read(larger), rates: [], book: NativePurchaseBook(),
+            today: fixture.day(10, 22), commitments: Date())
+        #expect(negative.similar == .value(.init(count: 1, total: .value(try fixture.money("0.00")))))
     }
 
     @Test("Parts in the check: a schedule with stated terms; missing fees or fees in another currency are gaps")
@@ -46,8 +74,8 @@ struct NativePurchaseCheckGapTests {
         let stated = try NativePayInParts(
             count: 2, firstPayment: fixture.day(11, 5), fees: fixture.money("4.00"), interest: fixture.money("0"))
         let check = try NativePurchaseChecks.evaluate(
-            .init(price: price, parts: stated), read: read, book: NativePurchaseBook(), today: fixture.day(10, 31),
-            commitments: Date())
+            .init(price: price, parts: stated), read: read, rates: [], book: NativePurchaseBook(),
+            today: fixture.day(10, 31), commitments: Date())
         guard case .value(let preview) = try #require(check.parts) else {
             Issue.record("No schedule")
             return
@@ -59,20 +87,20 @@ struct NativePurchaseCheckGapTests {
 
         let open = try NativePayInParts(count: 2, firstPayment: fixture.day(11, 5), fees: nil, interest: nil)
         let missing = try NativePurchaseChecks.evaluate(
-            .init(price: price, parts: open), read: read, book: NativePurchaseBook(), today: fixture.day(10, 31),
-            commitments: Date())
+            .init(price: price, parts: open), read: read, rates: [], book: NativePurchaseBook(),
+            today: fixture.day(10, 31), commitments: Date())
         #expect(missing.parts == .unavailable(.parts(.enterFees)))
 
         let dollars = try NativePayInParts(
             count: 2, firstPayment: fixture.day(11, 5), fees: Money("4.00", currency: .usd),
             interest: fixture.money("0"))
         let other = try NativePurchaseChecks.evaluate(
-            .init(price: price, parts: dollars), read: read, book: NativePurchaseBook(), today: fixture.day(10, 31),
-            commitments: Date())
+            .init(price: price, parts: dollars), read: read, rates: [], book: NativePurchaseBook(),
+            today: fixture.day(10, 31), commitments: Date())
         #expect(other.parts == .unavailable(.parts(.otherCurrency)))
     }
 
-    @Test("A budget without a limit is no envelope; after the last period the envelope stays, the allowance does not")
+    @Test("A budget without a limit is no envelope; after the last period the envelope stays, no days are left")
     func budgetBoundaries() throws {
         let budget = try NativeBudgetPaceFixture()
         let shopping = try budget.category("Shopping")
@@ -85,22 +113,20 @@ struct NativePurchaseCheckGapTests {
             try NativePurchaseEnvelopes.envelope(for: shopping.record.id, read: unlimited, today: budget.day(9, 20))
                 == nil)
         let open = try NativePurchaseChecks.evaluate(
-            input, read: unlimited, book: NativePurchaseBook(), today: budget.day(9, 20), commitments: Date())
+            input, read: unlimited, rates: [], book: NativePurchaseBook(),
+            today: budget.day(9, 20), commitments: Date())
         #expect(open.envelope == .unavailable(.noBudget))
 
         let limited = try budget.read(budget.plan(limit: "50", rules: rules), [], categories: [shopping.record])
         let late = try NativePurchaseChecks.evaluate(
-            input, read: limited, book: NativePurchaseBook(), today: budget.day(11, 15), commitments: Date())
+            input, read: limited, rates: [], book: NativePurchaseBook(), today: budget.day(11, 15), commitments: Date())
         guard case .value(let envelope) = late.envelope else {
             Issue.record("No envelope")
             return
         }
         #expect(envelope.envelope.period.end == (try budget.day(10, 31)))
         #expect(envelope.after == (try budget.eur("-40.00")))
-        guard case .unavailable = late.allowance else {
-            Issue.record("The allowance is available after the last period")
-            return
-        }
+        #expect(late.allowance == .unavailable(.noCurrentPeriod))
     }
 
     @Test("The merchant guess is the category of the latest categorized expense of a payee with that name")

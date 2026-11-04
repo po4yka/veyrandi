@@ -6,12 +6,15 @@ public import VeyrandiCore
 public struct NativeBudgetFigure: Hashable, Sendable {
     public let money: Money
     public let isEstimated: Bool
+    /// The value before display rounding, for a calculation that continues from it.
+    public let exact: ExactQuantity
 
     /// `nil` when the quantity is missing, is not money, or cannot be quantized.
     public init?(_ quantity: ExactQuantity?) {
         guard let quantity, let shown = try? NativeBudgetAnalysis.displayAmount(quantity) else { return nil }
         money = shown.money
         isEstimated = shown.quantization.wasRounded
+        exact = quantity
     }
 
     /// The amount as a plot coordinate. It is geometry only and never becomes a shown or spoken amount.
@@ -85,7 +88,8 @@ public struct NativeBudgetPace: Hashable, Sendable {
     /// The pace of one period of an expense-limit budget, read at `today`. The exact values come from
     /// `NativeBudgetAnalysis` and `BudgetEngine.dailySpending`, so the series ends on the spending of the readout.
     public static func make(
-        plan: BudgetPlan, period: BudgetPeriod, read: FinancialEngineRead, today: FinancialDate
+        plan: BudgetPlan, period: BudgetPeriod, read: FinancialEngineRead, today: FinancialDate,
+        rates: [ExchangeRateBasis] = []
     ) throws -> NativeBudgetPace {
         guard plan.budget.definition.mode == .expenseLimit else {
             throw DomainValidationError.invalidValue("budget pace mode")
@@ -93,14 +97,14 @@ public struct NativeBudgetPace: Hashable, Sendable {
         guard plan.periods.contains(where: { $0.id == period.id }) else {
             throw DomainValidationError.missingReference("budget period")
         }
-        let evaluation = try NativeBudgetAnalysis.evaluate(plan, read: read, cutoff: today)
+        let evaluation = try NativeBudgetAnalysis.evaluate(plan, read: read, cutoff: today, rates: rates)
         guard let calculation = evaluation.calculation.value?.first(where: { $0.period == period.id }) else {
             return .withoutChart(period, plan: plan, state: .unavailable)
         }
         guard calculation.isComplete, let capacity = calculation.capacity, let remaining = calculation.remaining else {
             return .withoutChart(period, plan: plan, state: .incomplete)
         }
-        let daily = try dailySpending(plan: plan, period: period, read: read, today: today)
+        let daily = try dailySpending(plan: plan, period: period, read: read, today: today, rates: rates)
         guard daily.gaps.isEmpty, let spending = daily.value else {
             return .withoutChart(period, plan: plan, state: .incomplete)
         }
@@ -115,10 +119,11 @@ public struct NativeBudgetPace: Hashable, Sendable {
     }
 
     private static func dailySpending(
-        plan: BudgetPlan, period: BudgetPeriod, read: FinancialEngineRead, today: FinancialDate
+        plan: BudgetPlan, period: BudgetPeriod, read: FinancialEngineRead, today: FinancialDate,
+        rates: [ExchangeRateBasis]
     ) throws -> FinancialCalculationResult<[FinancialDate: ExactQuantity]> {
         let context = try FinancialCalculationContext(
-            basis: read.basis, cutoff: today, reportingCurrency: plan.budget.definition.currency)
+            basis: read.basis, cutoff: today, reportingCurrency: plan.budget.definition.currency, rates: rates)
         var selection = BudgetCalculationSelection()
         selection.rules = plan.rules
         return try BudgetEngine.dailySpending(

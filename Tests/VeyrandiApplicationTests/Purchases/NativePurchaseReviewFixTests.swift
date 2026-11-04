@@ -16,11 +16,11 @@ struct NativePurchaseReviewFixTests {
 
     @Test("A cap change waits when it allows more in any week or any month")
     func capStrictness() throws {
-        // Monthly 1000 to weekly 300 allows up to 1500 in a month.
+        // Monthly 1000 to weekly 300 allows up to 1800 in a month.
         #expect(try cap(.monthly, "1000").isLooser(cap(.weekly, "300")))
         // Weekly 100 to monthly 400 allows 400 in one week.
         #expect(try cap(.weekly, "100").isLooser(cap(.monthly, "400")))
-        // Monthly 1000 to weekly 150 allows at most 750 in a month and 150 in a week.
+        // Monthly 1000 to weekly 150 allows at most 900 in a month and 150 in a week.
         #expect(try !cap(.monthly, "1000").isLooser(cap(.weekly, "150")))
         #expect(try !cap(.weekly, "100").isLooser(cap(.weekly, "80")))
     }

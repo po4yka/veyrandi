@@ -5,7 +5,8 @@ Status: Planned. These are planned rules. No code implements them. F-260–F-269
 ## Common rules
 
 - Use exact decimal amounts. Keep exact fractions until the display boundary, as the [exact numerical contracts](../numerical-contracts.md) require. Money displays with two decimal places.
-- Use one reporting currency. An unknown conversion blocks each combined line and names the missing rate, such as "No USD to EUR rate for 22 Oct". It never shows 0.
+- Use one reporting currency. An unknown conversion blocks each combined line and names the missing rate, such as "No USD to EUR rate for 22 Oct". When several rates are missing, the text names each source currency, such as "No GBP or USD to EUR rate for 22 Oct". It never shows 0.
+- When the currency settings cannot be read, a line that needs a conversion says so instead of naming a missing rate, and the wait is not offered, because the reporting currency is unknown.
 - A missing input makes a line "Not available" with one reason and a fix action. A partial result never looks complete.
 - A not-spent amount is an estimate. It is not income, savings, or funding. Only a confirmed transfer or `FundingAllocation` changes goal progress.
 - A match candidate is never proof. The user confirms each link.
@@ -39,13 +40,14 @@ The check is a derived result and is not stored. Closing the sheet writes nothin
 **Work hours.** Work hours = price ÷ selected net hourly basis, as in [F-144](../features/insights/f-144-purchase-wage-equivalents.md). The qualifier says "Shown in money terms."
 
 - 90.00 ÷ 18.00 = 5 hours.
-- 100.00 ÷ 18.00 = 5.555…; the display rounds half up to one decimal place, 5.6 hours. The exact fraction stays in the result.
+- 100.00 ÷ 18.00 = 5.555…; the display rounds half to even to one decimal place, 5.6 hours.
 - Unavailable: a missing, zero, or negative pay basis shows "Not available: Set a pay basis", not 0 hours.
 
-**Similar purchases.** Count and net total of expense actuals in the same category or with the same payee, in the 90 financial days that end today (25 Jul–22 Oct). A record that matches both counts once. Refunds reduce the net total. Transfers and drafts are excluded.
+**Similar purchases.** Count and net total of expense actuals in the same category or its subcategories, or with the same payee, in the 90 financial days that end today (25 Jul–22 Oct). A record that matches both counts once. Refunds reduce the net total. A net total below zero shows 0.00, because a refund can belong to a purchase outside the window. Transfers and drafts are excluded.
 
 - Shopping expenses of 30.00 on 2 Sep, 45.00 on 20 Sep, and 25.00 on 5 Oct, with a 25.00 refund on 9 Oct for the last one: count 3, net total 30.00 + 45.00 + 25.00 − 25.00 = 75.00. The line shows "3 in Shopping in 90 days · 75.00".
 - A 40.00 draft and a 100.00 transfer in the same window are not counted.
+- A 40.00 expense and a 50.00 refund: count 1, 40.00 − 50.00 is below zero, so the line shows "1 in Shopping in 90 days · 0.00".
 - Unavailable: one of the records is in USD with no rate. The count stays; the net total is unavailable and names the rate.
 
 **Annual cost.** Shown only when "Repeats" is set. Annual cost = the [F-146](../features/insights/f-146-cumulative-cost-scenarios.md) total over 12 months with constant prices.
@@ -57,7 +59,7 @@ The check is a derived result and is not stored. Closing the sheet writes nothin
 
 - 90.00 USD at 0.92 EUR per USD on 22 Oct is 82.80 EUR. Envelope after: 50.00 − 82.80 = −32.80, "Over by 32.80".
 - Unavailable: with no USD to EUR rate, the envelope, allowance, goal, and work-hours lines are unavailable, and each names the rate. The wait tier is also not offered.
-- Similar purchases do not use the price, so a missing rate for the price does not make that line unavailable. The line keeps its own rate rule for its records.
+- Similar purchases do not use the price, so a missing rate for the price does not make that line unavailable. The line keeps its own rate rule for its records. Exception: with no reporting currency set, the total uses the price currency, so only then the total depends on the price.
 
 ## 2. Wait tiers (F-261)
 
@@ -140,7 +142,9 @@ Kinds: a wait required at or above an amount, and a weekly or monthly cap for a 
 - On Tue 13 Oct at 14:00 the user raises a weekly Shopping cap from 100.00 to 150.00. It changes on Thu 15 Oct at 14:00. A cancel on 14 Oct keeps 100.00.
 - Lowering the cap from 100.00 to 80.00 takes effect at once.
 - Cap crossing uses [F-035](../features/planning/f-035-budget-threshold-alerts.md) logic. In the week of Mon 12 Oct to Sun 18 Oct, 92.00 is spent. A 15.00 expense saves normally: 92.00 + 15.00 − 100.00 = 7.00, "Over by 7.00 (actual)". With 80.00 spent and a planned 30.00 Shopping occurrence that week: 80.00 + 30.00 − 100.00 = 10.00, "Forecast over by 10.00".
+- Cap spent floors at 0.00, so the amount left never exceeds the cap. Refunds net through the period, and only the final sum floors: a 50.00 refund and a later 80.00 expense in the same period give 80.00 − 50.00 = 30.00 spent. A 50.00 refund alone gives 0.00 spent, and a 100.00 cap shows "100.00 left".
 - A wait commitment changes the check and the tier. "Wait 14 days at or above 200.00" shows "Your rule: wait 14 days at or above 200.00" for a 240.00 check and offers "Wait 14 days".
+- A wait rule in another currency compares the price at the rate of today. When a rule that could change the wait has no rate, the wait is not offered and the line names the rate, so a rule is never skipped silently.
 - Commitments change checks, wait tiers, and alerts. They do not block a payment or an entry. They are different from classification rules in [F-011](../features/records/f-011-classification-rules.md) and from protected reserves.
 
 ## 7. Challenges (F-266)

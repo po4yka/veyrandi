@@ -18,12 +18,12 @@ public enum NativeBudgetAnalysis {
     }
 
     public static func evaluate(
-        _ plan: BudgetPlan, read: FinancialEngineRead, cutoff: FinancialDate
+        _ plan: BudgetPlan, read: FinancialEngineRead, cutoff: FinancialDate, rates: [ExchangeRateBasis] = []
     ) throws -> NativeBudgetEvaluation {
         guard read.ledger.planning.budgets.contains(plan) else { throw DomainValidationError.conflict }
         let context = try FinancialCalculationContext(
             basis: read.basis, cutoff: cutoff,
-            reportingCurrency: plan.budget.definition.currency)
+            reportingCurrency: plan.budget.definition.currency, rates: rates)
         var retained = BudgetRetainedBasis()
         let funding: FundingRun?
         if let target = plan.fundingTarget {

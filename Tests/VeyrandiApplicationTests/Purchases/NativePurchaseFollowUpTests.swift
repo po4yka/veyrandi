@@ -52,10 +52,12 @@ struct NativePurchaseFollowUpTests {
         let today = try budget.day(9, 20)
         let price = try Money("90.00", currency: .eur)
         let input = NativePurchaseCheckInput(price: price, category: shopping.record.id, repeats: .monthly)
-        let gaps = try NativePurchaseChecks.evaluate(input, read: read, book: book, today: today, commitments: Date())
+        let gaps = try NativePurchaseChecks.evaluate(
+            input, read: read, rates: [], book: book, today: today, commitments: Date())
         #expect(gaps.workHours == .unavailable(.setPayBasis))
         book.settings.payPerHour = try Money("18.00", currency: .eur)
-        let check = try NativePurchaseChecks.evaluate(input, read: read, book: book, today: today, commitments: Date())
+        let check = try NativePurchaseChecks.evaluate(
+            input, read: read, rates: [], book: book, today: today, commitments: Date())
         guard case .value(let envelope) = check.envelope else {
             Issue.record("No envelope")
             return
@@ -64,19 +66,20 @@ struct NativePurchaseFollowUpTests {
         #expect(envelope.after == (try Money("-40.00", currency: .eur)))
         #expect(check.allowance == .value(.init(days: 11, perDay: try Money("0.00", currency: .eur))))
         #expect(check.workHours == .value(try ExactDecimal("5")))
-        #expect(check.similar == .value(.init(count: 0, total: try Money("0", currency: .eur))))
+        #expect(check.similar == .value(.init(count: 0, total: .value(try Money("0", currency: .eur)))))
         #expect(check.yearlyCost == (try Money("1080.00", currency: .eur)))
-        #expect(check.waitDays == 1)
+        #expect(check.waitDays == .value(1))
         #expect(check.goalDelay == .unavailable(.noGoal))
         let none = NativePurchaseCheckInput(price: price)
         let uncategorized = try NativePurchaseChecks.evaluate(
-            none, read: read, book: book, today: today, commitments: Date())
+            none, read: read, rates: [], book: book, today: today, commitments: Date())
         #expect(uncategorized.envelope == .unavailable(.chooseCategory))
         #expect(uncategorized.similar == .unavailable(.chooseCategory))
         let dollars = NativePurchaseCheckInput(price: try Money("90.00", currency: .usd), category: shopping.record.id)
         let other = try NativePurchaseChecks.evaluate(
-            dollars, read: read, book: book, today: today, commitments: Date())
-        #expect(other.envelope == .unavailable(.otherCurrency(.usd)))
+            dollars, read: read, rates: [], book: book, today: today, commitments: Date())
+        let rate = NativeMissingRate(sources: [.usd], target: .eur, asOf: today)
+        #expect(other.envelope == .unavailable(.missingRate(rate)))
     }
 
     @Test("A refund is its own record up to the purchase amount, on or after its date")

@@ -12,16 +12,19 @@ struct NativePurchaseDecisionTests {
 
     @Test("Wait tiers by price, and a commitment that asks for a wait at a lower price")
     func tiers() throws {
-        #expect(NativeWaitTiers.days(for: try fixture.money("24.99")) == 0)
-        #expect(NativeWaitTiers.days(for: try fixture.money("25.00")) == 1)
-        #expect(NativeWaitTiers.days(for: try fixture.money("99.99")) == 1)
-        #expect(NativeWaitTiers.days(for: try fixture.money("240.00")) == 7)
-        #expect(NativeWaitTiers.days(for: try fixture.money("500.00")) == 30)
+        #expect(try NativeWaitTiers.days(for: ExactRational(ExactDecimal("24.99"))) == 0)
+        #expect(try NativeWaitTiers.days(for: ExactRational(ExactDecimal("25.00"))) == 1)
+        #expect(try NativeWaitTiers.days(for: ExactRational(ExactDecimal("99.99"))) == 1)
+        #expect(try NativeWaitTiers.days(for: ExactRational(ExactDecimal("240.00"))) == 7)
+        #expect(try NativeWaitTiers.days(for: ExactRational(ExactDecimal("500.00"))) == 30)
         let now = try fixture.berlin(10, 13, 14, 0)
         let rule = NativeSpendingCommitment(rule: .waitAtOrAbove(try fixture.money("20.00")))
-        let required = NativeCommitments.requiredWait(for: try fixture.money("22.00"), commitments: [rule], at: now)
-        #expect(required)
-        #expect(NativeWaitTiers.days(for: try fixture.money("22.00"), required: required) == 1)
+        let (book, _) = try fixture.book([])
+        let rates = try NativeRatesToday(
+            read: fixture.entry.read(book), rates: [], today: fixture.day(10, 13), reportingCurrency: .eur)
+        let days = try NativeCommitments.waitDays(
+            for: fixture.money("22.00"), commitments: [rule], rates: rates, at: now)
+        #expect(days == .value(1))
     }
 
     @Test("A 7-day wait keeps its local end across the clock change; an early decision is recorded")
@@ -29,8 +32,8 @@ struct NativePurchaseDecisionTests {
         let start = try fixture.berlin(10, 22, 19, 30)
         var wait = try NativePurchaseWait(
             name: "Headphones", price: fixture.money("240.00"), startedAt: start,
-            tierDays: NativeWaitTiers.days(for: fixture.money("240.00")), timeZoneIdentifier: "Europe/Berlin",
-            desireAtStart: 4)
+            tierDays: NativeWaitTiers.days(for: ExactRational(ExactDecimal("240.00"))),
+            timeZoneIdentifier: "Europe/Berlin", desireAtStart: 4)
         #expect(wait.endsAt == (try fixture.berlin(10, 29, 19, 30)))
         #expect(wait.endsAt.timeIntervalSince(start) == 7 * 86_400 + 3_600)
         wait.price = try fixture.money("80.00")
@@ -151,8 +154,8 @@ struct NativePurchaseDecisionTests {
             .init(amount: "40.00", day: fixture.day(10, 11), category: fixture.shopping),
         ])
         let status = try NativeCommitments.status(
-            fixture.shopping.id, period: .weekly, limit: fixture.money("100.00"), ledger: book,
-            today: fixture.day(10, 14))
+            fixture.shopping.id, period: .weekly, limit: fixture.money("100.00"), read: fixture.entry.read(book),
+            rates: [], today: fixture.day(10, 14))
         #expect(status.period.start == (try fixture.day(10, 12)))
         #expect(status.over == (try fixture.money("7.00")))
     }

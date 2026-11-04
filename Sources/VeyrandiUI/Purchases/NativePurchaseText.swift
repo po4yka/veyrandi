@@ -18,7 +18,16 @@
         }
 
         func day(_ value: FinancialDate) -> String {
-            NativeFinancialDay.display(value)?.formatted(.dateTime.day().month().year()) ?? ""
+            NativeFinancialDay.display(value)?.formatted(.dateTime.locale(locale).day().month().year()) ?? ""
+        }
+
+        func dayAndMonth(_ value: FinancialDate) -> String {
+            NativeFinancialDay.display(value)?.formatted(.dateTime.locale(locale).day().month()) ?? ""
+        }
+
+        /// The currencies that lack a rate, as a list with "or".
+        func sources(_ rate: NativeMissingRate) -> String {
+            rate.sources.map(\.code).formatted(.list(type: .or).locale(locale))
         }
 
         func instant(_ value: Date) -> String {

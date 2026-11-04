@@ -104,6 +104,22 @@ struct PurchaseWireBookTests {
         #expect(throws: LedgerPersistenceError.invalidArchive) { try orphan.value() }
     }
 
+    @Test("A pending change needs its pause flag and its instant together")
+    func pendingChange() throws {
+        var commitment = NativeSpendingCommitment(rule: .waitAtOrAbove(try eur("50")))
+        commitment.change(to: commitment.rule, paused: true, at: start)
+        let pause = try #require(commitment.pending)
+        #expect(pause.rule == commitment.rule)
+        #expect(pause.paused)
+        let read = try roundTrip(PurchaseWireCommitment(commitment)).value()
+        #expect(read == commitment)
+        #expect(read.pending == pause)
+        let noFlag = try edited(PurchaseWireCommitment(commitment)) { $0.removeValue(forKey: "pendingPaused") }
+        #expect(throws: LedgerPersistenceError.invalidArchive) { try noFlag.value() }
+        let noInstant = try edited(PurchaseWireCommitment(commitment)) { $0.removeValue(forKey: "pendingAt") }
+        #expect(throws: LedgerPersistenceError.invalidArchive) { try noInstant.value() }
+    }
+
     @Test("A draft state must match its record: confirmed needs one, pending and rejected have none")
     func captureStates() throws {
         let pending = try NativeWalletCapture(

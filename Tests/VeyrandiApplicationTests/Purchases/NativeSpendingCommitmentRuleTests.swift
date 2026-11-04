@@ -25,9 +25,11 @@ struct NativeSpendingCommitmentRuleTests {
         #expect(try cap(.weekly, "100.00").isLooser(wait))
     }
 
-    @Test("A cap compares weekly and monthly limits")
+    @Test("A weekly cap allows six times its amount in a month, because a month can touch six Monday weeks")
     func capRule() throws {
         #expect(try cap(.monthly, "450.00").isLooser(cap(.weekly, "100.00")))
+        // November 2026 touches the weeks from 26 October to 30 November, so weekly 100.00 allows 600.00 in it.
+        #expect(try cap(.monthly, "550.00").isLooser(cap(.weekly, "100.00")))
         #expect(try !cap(.monthly, "600.00").isLooser(cap(.weekly, "100.00")))
         #expect(try cap(.weekly, "100.00").isLooser(cap(.monthly, "450.00")))
         #expect(try !cap(.weekly, "100.00").isLooser(cap(.monthly, "100.00")))
@@ -57,52 +59,20 @@ struct NativeSpendingCommitmentRuleTests {
         #expect(commitment.effectiveRule(at: effective) == rule)
     }
 
-    @Test("A wait rule asks for a wait from its exact amount, only in its currency and only while active")
-    func requiredWait() throws {
+    @Test("A wait rule below the first tier asks for a wait from its exact amount, and only while active")
+    func waitRuleAmount() throws {
         let now = try fixture.berlin(10, 13, 14, 0)
-        let rule = NativeSpendingCommitment(rule: .waitAtOrAbove(try fixture.money("50.00")))
-        #expect(NativeCommitments.requiredWait(for: try fixture.money("50.00"), commitments: [rule], at: now))
-        #expect(!NativeCommitments.requiredWait(for: try fixture.money("49.99"), commitments: [rule], at: now))
-        let dollars = try Money("80.00", currency: .usd)
-        #expect(!NativeCommitments.requiredWait(for: dollars, commitments: [rule], at: now))
-        let paused = NativeSpendingCommitment(rule: .waitAtOrAbove(try fixture.money("50.00")), paused: true)
-        #expect(!NativeCommitments.requiredWait(for: try fixture.money("80.00"), commitments: [paused], at: now))
-    }
-
-    @Test("A monthly cap counts the expenses of its category in the month; spending equal to the cap is not over")
-    func monthlyStatus() throws {
-        let (book, _) = try fixture.book([
-            .init(amount: "30.00", day: fixture.day(10, 1), category: fixture.shopping),
-            .init(amount: "25.00", day: fixture.day(10, 31), category: fixture.shopping),
-            .init(amount: "99.00", day: fixture.day(9, 30), category: fixture.shopping),
-            .init(amount: "40.00", day: fixture.day(10, 2), category: fixture.eatingOut),
-        ])
-        let status = try NativeCommitments.status(
-            fixture.shopping.id, period: .monthly, limit: fixture.money("100.00"), ledger: book,
-            today: fixture.day(10, 14))
-        #expect(status.period == (try FinancialDateRange(start: fixture.day(10, 1), end: fixture.day(10, 31))))
-        #expect(status.spent == (try fixture.money("55.00")))
-        #expect(status.over == nil)
-        #expect(status.left == (try fixture.money("45.00")))
-        let exact = try NativeCommitments.status(
-            fixture.shopping.id, period: .monthly, limit: fixture.money("55.00"), ledger: book,
-            today: fixture.day(10, 14))
-        #expect(exact.over == nil)
-        #expect(exact.left == (try fixture.money("0.00")))
-    }
-
-    @Test("December ends on the 31st and the next year is outside it; over the cap leaves nothing left")
-    func decemberStatus() throws {
-        let (book, _) = try fixture.book([
-            .init(amount: "60.00", day: fixture.day(12, 31), category: fixture.shopping),
-            .init(amount: "5.00", day: FinancialDate(year: 2027, month: 1, day: 1), category: fixture.shopping),
-        ])
-        let status = try NativeCommitments.status(
-            fixture.shopping.id, period: .monthly, limit: fixture.money("50.00"), ledger: book,
-            today: fixture.day(12, 15))
-        #expect(status.period == (try FinancialDateRange(start: fixture.day(12, 1), end: fixture.day(12, 31))))
-        #expect(status.over == (try fixture.money("10.00")))
-        #expect(status.left == nil)
+        let (book, _) = try fixture.book([])
+        let rates = try NativeRatesToday(
+            read: fixture.entry.read(book), rates: [], today: fixture.day(10, 13), reportingCurrency: .eur)
+        func days(_ price: String, _ commitment: NativeSpendingCommitment) throws -> NativeCheckLine<Int> {
+            try NativeCommitments.waitDays(for: fixture.money(price), commitments: [commitment], rates: rates, at: now)
+        }
+        let rule = NativeSpendingCommitment(rule: .waitAtOrAbove(try fixture.money("20.00")))
+        #expect(try days("20.00", rule) == .value(1))
+        #expect(try days("19.99", rule) == .value(0))
+        let paused = NativeSpendingCommitment(rule: .waitAtOrAbove(try fixture.money("20.00")), paused: true)
+        #expect(try days("22.00", paused) == .value(0))
     }
 
     @Test("Weeks start on Monday, also before the reference Monday of 1 January 2001")

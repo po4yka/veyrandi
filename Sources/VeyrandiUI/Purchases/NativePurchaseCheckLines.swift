@@ -55,7 +55,11 @@
                 row("Work hours") { hours }
                 row("Goal delay") { gap(.noGoal) }
                 row("Similar purchases in 90 days") { similar }
-                if let yearly = check.yearlyCost { row("A year") { Text(verbatim: text.money(yearly)) } }
+                if let yearly = check.yearlyCost {
+                    row("A year") {
+                        if hidden { Text.shell("Amounts are hidden") } else { Text(verbatim: text.money(yearly)) }
+                    }
+                }
             } header: {
                 Text.shell("Before you buy")
             }
@@ -88,7 +92,12 @@
 
         @ViewBuilder private var allowance: some View {
             switch check.allowance {
-            case .value(let value): Text.shell("\(text.money(value.perDay)) a day for \(value.days) days")
+            case .value(let value):
+                if hidden {
+                    Text.shell("Amounts are hidden")
+                } else {
+                    Text.shell("\(text.money(value.perDay)) a day for \(value.days) days")
+                }
             case .unavailable(let reason): gap(reason)
             }
         }
@@ -96,7 +105,11 @@
         @ViewBuilder private var hours: some View {
             switch check.workHours {
             case .value(let value):
-                Text.shell("\(NativeOverviewInputText.number(value, locale: locale)) hours")
+                if hidden {
+                    Text.shell("Amounts are hidden")
+                } else {
+                    Text.shell("\(NativeOverviewInputText.number(value, locale: locale)) hours")
+                }
             case .unavailable(let reason): gap(reason)
             }
         }
@@ -104,16 +117,27 @@
         @ViewBuilder private var similar: some View {
             switch check.similar {
             case .value(let value):
-                if hidden {
-                    Text.shell("Purchases: \(value.count)")
-                } else {
-                    Text.shell("Purchases: \(value.count), \(text.money(value.total))")
+                switch value.total {
+                case .value(let total) where !hidden:
+                    Text.shell("Purchases: \(value.count), \(text.money(total))")
+                case .missingRate(let rate) where !hidden:
+                    // The count stays; only the total is missing, and the caption names its rate.
+                    VStack(alignment: .trailing) {
+                        Text.shell("Purchases: \(value.count)")
+                        NativeCheckGapText.total(rate, text)
+                    }
+                case .currencySettingsUnavailable where !hidden:
+                    VStack(alignment: .trailing) {
+                        Text.shell("Purchases: \(value.count)")
+                        gap(.currencySettingsUnavailable)
+                    }
+                default: Text.shell("Purchases: \(value.count)")
                 }
             case .unavailable(let reason): gap(reason)
             }
         }
 
-        func gap(_ reason: NativeCheckGap) -> Text { NativeCheckGapText.text(reason) }
+        func gap(_ reason: NativeCheckGap) -> Text { NativeCheckGapText.text(reason, text) }
     }
 
     /// Pay now against pay in parts, the extra cost, and each payment.
@@ -144,7 +168,7 @@
                     }
                 case .unavailable(let reason):
                     LabeledContent {
-                        NativeCheckGapText.text(reason)
+                        NativeCheckGapText.text(reason, text)
                     } label: {
                         Text.shell("Total paid")
                     }
@@ -159,17 +183,47 @@
 
     /// "Not available" with the fix, for a check line that has no basis.
     @MainActor enum NativeCheckGapText {
-        static func text(_ reason: NativeCheckGap) -> Text {
+        static func text(_ reason: NativeCheckGap, _ text: NativePurchaseText) -> Text {
             switch reason {
             case .chooseCategory: Text.shell("Not available: Choose a category")
             case .noBudget: Text.shell("Not available: No budget covers this category")
-            case .otherCurrency(let currency): Text.shell("Not available: No rate for \(currency.code)")
+            case .noCurrentPeriod: Text.shell("Not available: No budget period covers today")
+            case .missingRate(let rate): notAvailable(rate, text)
+            case .currencySettingsUnavailable: Text.shell("Currency settings could not be opened.")
             case .setPayBasis: Text.shell("Not available: Set a pay basis")
             case .noGoal: Text.shell("Not available: Goals have no monthly saving amount")
             case .parts(.enterFees): Text.shell("Not available: Enter fees or 0")
             case .parts(.enterInterest): Text.shell("Not available: Enter interest or 0")
             case .parts(.otherCurrency): Text.shell("Not available: Use the currency of the price")
             }
+        }
+
+        private static func notAvailable(_ rate: NativeMissingRate, _ text: NativePurchaseText) -> Text {
+            let sources = text.sources(rate)
+            let day = text.dayAndMonth(rate.asOf)
+            return Text.shell("Not available: No \(sources) to \(rate.target.code) rate for \(day)")
+        }
+
+        /// The reason in a footer with no row label: a missing rate names the wait as the thing that is not available.
+        static func wait(_ reason: NativeCheckGap, _ text: NativePurchaseText) -> Text {
+            guard case .missingRate(let rate) = reason else { return self.text(reason, text) }
+            let sources = text.sources(rate)
+            let day = text.dayAndMonth(rate.asOf)
+            return Text.shell("Wait not available: No \(sources) to \(rate.target.code) rate for \(day)")
+        }
+
+        /// The similar purchases total that lacks a rate; the count of the line stays.
+        static func total(_ rate: NativeMissingRate, _ text: NativePurchaseText) -> Text {
+            let sources = text.sources(rate)
+            let day = text.dayAndMonth(rate.asOf)
+            return Text.shell("Total not available: No \(sources) to \(rate.target.code) rate for \(day)")
+        }
+
+        /// The spent amount of a cap that lacks a rate.
+        static func spent(_ rate: NativeMissingRate, _ text: NativePurchaseText) -> Text {
+            let sources = text.sources(rate)
+            let day = text.dayAndMonth(rate.asOf)
+            return Text.shell("Spent not available: No \(sources) to \(rate.target.code) rate for \(day)")
         }
     }
 #endif

@@ -45,11 +45,39 @@ public struct BudgetPeriodCalculation: Hashable, Sendable {
     public let gaps: [String]
     /// True when no gap affects this period, so spending, capacity and divergence are exact.
     public var isComplete: Bool { gaps.isEmpty }
+    /// What the gaps of this period name, for a caller that must tell one cause from another.
+    public var gapCauses: BudgetPeriodGapCauses {
+        var causes = BudgetPeriodGapCauses()
+        for gap in gaps {
+            if gap.hasPrefix(Self.capacityGap) {
+                causes.capacityUnknown = true
+                continue
+            }
+            let code = gap.hasPrefix(Self.missingRateGap) ? gap.dropFirst(Self.missingRateGap.count) : ""
+            if let currency = try? Currency(code: String(code.prefix { $0 != " " })) {
+                causes.missingRates.insert(currency)
+            } else {
+                causes.hasOther = true
+            }
+        }
+        return causes
+    }
+    static let missingRateGap = "budget FX "
+    static let capacityGap = "budget capacity "
     public func reaches(_ threshold: ExactRational) throws -> Bool? {
         guard !threshold.isNegative else { throw DomainValidationError.outOfRange("budget threshold") }
         guard let ratio else { return capacityExhausted ? true : nil }
         return try ratio.compared(to: threshold) != .orderedAscending
     }
+}
+/// The causes in the gaps of one budget period.
+public struct BudgetPeriodGapCauses: Hashable, Sendable {
+    /// The currencies of the records of this period that lack a rate.
+    public var missingRates: Set<Currency> = []
+    /// The period has no known capacity: it has no limit, or the carry into it is unknown.
+    public var capacityUnknown = false
+    /// A gap of another kind.
+    public var hasOther = false
 }
 public enum BudgetEngine {
     public static func evaluate(

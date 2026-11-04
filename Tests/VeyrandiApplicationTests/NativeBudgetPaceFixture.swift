@@ -41,10 +41,12 @@ struct NativeBudgetPaceFixture {
     }
 
     /// The budget with its periods; `rules` are selections that get the ranks 0, 1, and so on.
-    func plan(limit: String?, rules: [BudgetSelection] = []) throws -> BudgetPlan {
+    func plan(
+        limit: String?, rules: [BudgetSelection] = [], rollover: BudgetRollover? = nil
+    ) throws -> BudgetPlan {
         let budget = Budget(
             metadata: metadata, definition: try .init(name: "Food", mode: .expenseLimit, currency: .eur))
-        let schedule = try schedule(limit: limit)
+        let schedule = try schedule(limit: limit, rollover: rollover)
         let made = try BudgetPlan.make(budget: budget, schedule: schedule)
         let reference = ScopedReference<Budget>(spaceID: space, id: budget.id)
         let ranked = try rules.enumerated().map {
@@ -67,10 +69,10 @@ struct NativeBudgetPaceFixture {
         return try BudgetPlan.make(budget: budget, schedule: schedule(limit: limit))
     }
 
-    private func schedule(limit: String?) throws -> BudgetSchedule {
+    private func schedule(limit: String?, rollover: BudgetRollover? = nil) throws -> BudgetSchedule {
         try BudgetSchedule(
             anchor: day(9, 1), cycle: .months(1), horizon: .init(start: day(9, 1), end: day(10, 31)),
-            limit: limit.map { try Money($0, currency: .eur) }, rollover: BudgetRollover())
+            limit: limit.map { try Money($0, currency: .eur) }, rollover: rollover ?? BudgetRollover())
     }
 
     /// A cash-assignment budget with the same two periods. It has no limit and names a funding target.
@@ -97,6 +99,22 @@ struct NativeBudgetPaceFixture {
         try event(amount, month, day, unit: unit, purpose: purpose)
     }
 
+    /// An outgoing expense in `unit`, classified in `category`, on `month` and `day` of 2026.
+    func record(
+        _ amount: String, unit: AccountUnit, category: Named, _ month: Int, _ day: Int
+    ) throws -> LedgerEvent {
+        let money = try Money(amount, currency: unit.currency)
+        let component = try EventComponent(metadata: metadata, purpose: .expense, amount: money)
+        let reference = ScopedReference<EventComponent>(spaceID: space, id: component.id)
+        let movement = try AccountMovement(
+            metadata: metadata, component: reference, unit: unit, amount: money.negated())
+        let split = try ClassificationSplit(
+            metadata: metadata, component: reference, amount: money, category: category.reference)
+        return try LedgerEvent(
+            metadata: metadata, dates: .init(financialDate: self.day(month, day), recordedAt: instant),
+            content: .init(components: [component], movements: [movement], classifications: [split]))
+    }
+
     /// An outgoing expense of USD `amount` on the account "Dollars". A EUR budget has no rate for it.
     func dollarExpense(_ amount: String, _ month: Int, _ day: Int) throws -> LedgerEvent {
         try event(amount, month, day, unit: dollarUnit, purpose: .expense)
@@ -119,7 +137,7 @@ struct NativeBudgetPaceFixture {
     /// A read of the book with `plan`. The accounts open on `opening`, which is 1 August 2026 by default.
     func read(
         _ plan: BudgetPlan, _ events: [LedgerEvent], categories: [VeyrandiCore.Category] = [],
-        opening date: FinancialDate? = nil
+        opening date: FinancialDate? = nil, others: [BudgetPlan] = []
     ) throws -> FinancialEngineRead {
         let opened = try date ?? day(8, 1)
         let openings = [
@@ -129,7 +147,7 @@ struct NativeBudgetPaceFixture {
         ]
         let book = try LedgerBook(
             spaceID: space, accounts: [account, dollarAccount], units: [unit, dollarUnit], openings: openings,
-            events: events, catalog: .init(categories: categories), planning: .init(budgets: [plan]))
+            events: events, catalog: .init(categories: categories), planning: .init(budgets: [plan] + others))
         return try .init(
             ledger: book,
             basis: .init(

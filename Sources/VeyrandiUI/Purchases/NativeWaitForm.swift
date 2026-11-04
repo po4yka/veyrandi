@@ -9,6 +9,8 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
         @Environment(\.locale) private var locale
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Environment(\.nativeCurrencySession) private var currencySession
         @State private var name = ""
         @State private var amount = ""
         @State private var currency: Currency?
@@ -41,7 +43,8 @@
                         } label: {
                             Text.shell("Start wait")
                         }
-                        .disabled((tier ?? 0) == 0 || session.isSaving)
+                        .disabled(days == 0 || session.isSaving)
+                        .accessibilityHint(days == 0 ? tierText : Text(verbatim: ""))
                         .accessibilityIdentifier("native.purchases.wait.save")
                     }
                 }
@@ -98,27 +101,40 @@
             return try? LocalizedMoneyInput.parse(amount, currency: currency, locale: locale)
         }
 
-        private var tier: Int? {
-            guard let price, !price.isNegative, !price.isZero else { return nil }
-            let required = NativeCommitments.requiredWait(for: price, commitments: session.book.commitments, at: Date())
-            return NativeWaitTiers.days(for: price, required: required)
+        private var tier: NativeCheckLine<Int>? {
+            guard let price, !price.isNegative, !price.isZero, let read = ledger.financialRead,
+                let today = NativeFinancialDay.current(referenceDate),
+                let rates = try? NativeRatesToday.forPurchase(
+                    price: price, read: read, rates: currencySession?.value?.activeRates,
+                    reportingCurrency: currencySession?.value?.reportingCurrency, today: today)
+            else { return nil }
+            return try? NativeCommitments.waitDays(
+                for: price, commitments: session.book.commitments, rates: rates, at: Date())
+        }
+
+        /// The days of the wait; zero offers no wait.
+        private var days: Int {
+            guard case .value(let days) = tier else { return 0 }
+            return days
         }
 
         private var tierText: Text {
             switch tier {
             case nil: Text.shell("Enter the price to see the wait.")
-            case 0: Text.shell("No wait is needed at this price.")
-            case let days?: Text.shell("Wait \(days) days. The end stays fixed if the price changes later.")
+            case .unavailable(let reason)?: NativeCheckGapText.wait(reason, .init(locale: locale, hidden: false))
+            case .value(0)?: Text.shell("No wait is needed at this price.")
+            case .value(let days)?: Text.shell("Wait \(days) days. The end stays fixed if the price changes later.")
             }
         }
 
         private func save() async {
-            guard let price, let tier, tier > 0 else { failed = true; return }
+            let days = days
+            guard let price, days > 0 else { failed = true; return }
             let saved = await session.update { book in
                 book.waits.append(
                     try NativePurchaseWait(
                         name: name, price: price, category: category, payee: payee, startedAt: Date(),
-                        tierDays: tier, timeZoneIdentifier: TimeZone.current.identifier,
+                        tierDays: days, timeZoneIdentifier: TimeZone.current.identifier,
                         desireAtStart: desire == 0 ? nil : desire, note: note))
             }
             if saved { dismiss() } else { failed = true }

@@ -10,6 +10,7 @@
         @Environment(\.dismiss) private var dismiss
         @Environment(\.locale) private var locale
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Environment(\.nativeCurrencySession) private var currencySession
         @State private var name = ""
         @State private var amount = ""
         @State private var currency: Currency?
@@ -20,12 +21,13 @@
         @State private var failed = false
 
         var body: some View {
+            let check = self.check
             NavigationStack {
                 Form {
                     inputSection
                     NativePartsSection(enabled: $inParts, fields: $parts)
                     if let check { NativePurchaseCheckLines(check: check) }
-                    decisions
+                    decisions(check)
                     if failed { Text.shell("Check the item and the price.") }
                 }
                 .navigationTitle(Text.shell("Check a purchase"))
@@ -74,20 +76,23 @@
             }
         }
 
-        @ViewBuilder private var decisions: some View {
+        @ViewBuilder private func decisions(_ check: NativePurchaseCheck?) -> some View {
             if let check {
                 Section {
                     HStack(spacing: 12) {
                         decision("Buy now") { await decide(check, outcome: .bought(event: nil), days: 0) }
-                        if check.waitDays > 0 {
-                            decision("Wait \(check.waitDays) days") {
-                                await decide(check, outcome: nil, days: check.waitDays)
-                            }
+                        if case .value(let days) = check.waitDays, days > 0 {
+                            decision("Wait \(days) days") { await decide(check, outcome: nil, days: days) }
                         }
                         decision("Skip") { await decide(check, outcome: .skipped, days: 0) }
                     }
                 } footer: {
-                    if check.waitDays == 0 { Text.shell("No wait is needed at this price.") }
+                    switch check.waitDays {
+                    case .value(0): Text.shell("No wait is needed at this price.")
+                    case .value: EmptyView()
+                    case .unavailable(let reason):
+                        NativeCheckGapText.wait(reason, .init(locale: locale, hidden: false))
+                    }
                 }
             }
         }
@@ -123,9 +128,14 @@
         private var check: NativePurchaseCheck? {
             guard let price, let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate)
             else { return nil }
-            let input = NativePurchaseCheckInput(price: price, category: category, repeats: repeats, parts: terms)
+            let payees = NativePurchaseEnvelopes.payees(
+                named: name.trimmingCharacters(in: .whitespaces), in: read.ledger)
+            let input = NativePurchaseCheckInput(
+                price: price, category: category, payees: payees,
+                reportingCurrency: currencySession?.value?.reportingCurrency, repeats: repeats, parts: terms)
             return try? NativePurchaseChecks.evaluate(
-                input, read: read, book: session.book, today: today, commitments: Date())
+                input, read: read, rates: currencySession?.value?.activeRates, book: session.book, today: today,
+                commitments: Date())
         }
 
         private func decide(_ check: NativePurchaseCheck, outcome: NativeWaitOutcome?, days: Int) async {

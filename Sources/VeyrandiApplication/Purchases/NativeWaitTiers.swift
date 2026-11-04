@@ -8,9 +8,9 @@ public enum NativeWaitTiers {
         (ExactDecimal(integer: 500), 30), (ExactDecimal(integer: 100), 7), (ExactDecimal(integer: 25), 1),
     ]
 
-    public static func days(for price: Money, required: Bool = false) -> Int {
-        let tier = tiers.first { price.amount >= $0.from }?.days ?? 0
-        return required ? max(tier, 1) : tier
+    /// The days for an exact price in the currency of the tiers.
+    public static func days(for price: ExactRational) throws -> Int {
+        try tiers.first { try price.compared(to: ExactRational($0.from)) != .orderedAscending }?.days ?? 0
     }
 
     /// The same local time `days` later in the zone of the wait, across clock changes.

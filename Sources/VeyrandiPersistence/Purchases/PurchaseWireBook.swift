@@ -129,6 +129,8 @@ struct PurchaseWireCommitment: Codable {
     let id: UUID
     let rule: PurchaseWireRule
     let paused: Bool
+    /// Nil for a pending delete. A pending change always stores `pendingPaused` and `pendingAt` together; a record
+    /// with only one of them, or a rule without them, is damaged.
     let pendingRule: PurchaseWireRule?
     let pendingPaused: Bool?
     let pendingAt: Date?
@@ -140,8 +142,12 @@ struct PurchaseWireCommitment: Codable {
     }
 
     func value() throws -> NativeSpendingCommitment {
-        let pending = try pendingAt.map { instant in
-            NativeCommitmentChange(rule: try pendingRule?.value(), paused: pendingPaused ?? false, effectiveAt: instant)
+        let pending: NativeCommitmentChange?
+        switch (pendingAt, pendingPaused) {
+        case (let instant?, let paused?):
+            pending = .init(rule: try pendingRule?.value(), paused: paused, effectiveAt: instant)
+        case (nil, nil) where pendingRule == nil: pending = nil
+        default: throw LedgerPersistenceError.invalidArchive
         }
         return .init(id: id, rule: try rule.value(), paused: paused, pending: pending)
     }

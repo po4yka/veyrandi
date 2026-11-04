@@ -97,7 +97,9 @@ extension BudgetEngine {
         }
         return total
     }
-    static func consumption(_ part: EventComponent, event: LedgerEvent) throws -> Bool {
+    /// True when a part of an event counts as budget spending (F-035): an expense, a fee, a retained deposit, a
+    /// refund, which reduces spending, or interest that is paid. Interest that is both paid and received throws.
+    public static func consumption(_ part: EventComponent, event: LedgerEvent) throws -> Bool {
         if [.expense, .fee, .retainedDeposit, .refund].contains(part.purpose) { return true }
         guard part.purpose == .interest else { return false }
         let movements = event.movements.filter { $0.component.id == part.id }
@@ -111,7 +113,7 @@ extension BudgetEngine {
         total: inout ExactQuantity, gaps: inout [String]
     ) throws {
         guard let converted = try context.converted(money, to: moneyCurrency(total)) else {
-            gaps.append("budget FX \(money.currency.code)")
+            gaps.append("\(BudgetPeriodCalculation.missingRateGap)\(money.currency.code)")
             return
         }
         total = try refund ? total.subtracting(converted) : total.adding(converted)

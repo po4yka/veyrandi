@@ -67,11 +67,21 @@ struct BudgetSpendingIndex {
     /// Returns the category and, when descendants count, its ancestors, which are the categories a rule can name.
     func categories(_ category: ScopedReference<Category>?) -> Set<ScopedReference<Category>> {
         guard let category else { return [] }
+        guard includeDescendants else { return [category] }
+        return BudgetEngine.lineage(of: category, records: categoryRecords)
+    }
+}
+
+extension BudgetEngine {
+    /// The category and its ancestors in `records`: the categories whose selection includes the category when
+    /// descendants count (F-035). A parent cycle stops at the first category seen again.
+    public static func lineage(
+        of category: ScopedReference<Category>, records: [EntityID<Category>: Category]
+    ) -> Set<ScopedReference<Category>> {
         var selected: Set<ScopedReference<Category>> = [category]
-        guard includeDescendants else { return selected }
-        var current = categoryRecords[category.id]
+        var current = records[category.id]
         while let parent = current?.parent, selected.insert(parent).inserted {
-            current = categoryRecords[parent.id]
+            current = records[parent.id]
         }
         return selected
     }
