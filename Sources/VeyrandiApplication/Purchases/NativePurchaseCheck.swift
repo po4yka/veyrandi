@@ -23,6 +23,14 @@ public enum NativeCheckLine<Value: Hashable & Sendable>: Hashable, Sendable {
     case unavailable(NativeCheckGap)
 }
 
+extension NativeCheckLine {
+    /// The rate that this line lacks, when a missing rate is why it has no value.
+    public var missingRate: NativeMissingRate? {
+        if case .unavailable(.missingRate(let rate)) = self { return rate }
+        return nil
+    }
+}
+
 public enum NativeRepeat: String, Hashable, Sendable, CaseIterable { case weekly, monthly, yearly }
 
 /// The budget that covers a category, read in its current period.
@@ -90,6 +98,15 @@ public struct NativePurchaseCheck: Hashable, Sendable {
     public let parts: NativeCheckLine<NativePayInPartsPreview>?
     /// Days of the wait that the price and the commitments ask for; zero or unavailable offers no Wait.
     public let waitDays: NativeCheckLine<Int>
+
+    /// The first rate that the check lacks, in the order of the sheet, for its one "Add a rate" action. When that rate
+    /// is saved, the check names the next one. `includingTotal` is false when hidden amounts hide the similar total and
+    /// its caption.
+    public func missingRate(includingTotal: Bool) -> NativeMissingRate? {
+        var total: NativeMissingRate?
+        if includingTotal, case .value(let value) = similar, case .missingRate(let rate) = value.total { total = rate }
+        return envelope.missingRate ?? workHours.missingRate ?? total ?? waitDays.missingRate
+    }
 }
 
 public struct NativePurchaseCheckInput: Hashable, Sendable {
@@ -145,7 +162,7 @@ public enum NativePurchaseChecks {
                 for: price, commitments: book.commitments, rates: todayRates, at: now))
     }
 
-    static func envelopeLine(
+    public static func envelopeLine(
         _ input: NativePurchaseCheckInput, read: FinancialEngineRead, rates: NativeRatesToday, today: FinancialDate
     ) throws -> NativeCheckLine<NativeEnvelopeAfter> {
         guard let category = input.category else { return .unavailable(.chooseCategory) }
@@ -237,20 +254,6 @@ public enum NativePurchaseChecks {
 }
 
 public enum NativePurchaseEnvelopes {
-    /// The first active expense-limit budget whose rules select the category, read in the period of today. A budget
-    /// without a value is skipped.
-    public static func envelope(
-        for category: EntityID<VeyrandiCore.Category>, read: FinancialEngineRead, today: FinancialDate,
-        rates: [ExchangeRateBasis] = []
-    ) throws -> NativeEnvelope? {
-        for plan in plans(covering: category, read: read) {
-            if case .value(let envelope)? = try reading(plan, read: read, rates: rates, today: today) {
-                return envelope
-            }
-        }
-        return nil
-    }
-
     /// The budget of a check. A budget that is incomplete only because of missing rates stops the search and names
     /// them, so the line neither says that no budget covers the category nor uses another budget in silence.
     static func line(
@@ -292,9 +295,10 @@ public enum NativePurchaseEnvelopes {
         return .unavailable(todayRates.gap(missing, to: currency))
     }
 
-    /// The currencies that make `period` incomplete, or nil when another cause does too. A period with a limit and an
-    /// unknown capacity has an unknown carry, so the walk continues into the period before it, whose rollover is the
-    /// cause. The walk ends at a period with a known capacity. A period without a limit is another cause.
+    /// The currencies that make `period` incomplete, or nil when another cause does too. A plan holds a limit only in
+    /// the budget currency, so a period with a limit and an unknown capacity has an unknown carry, and the walk
+    /// continues into the period before it, whose rollover is the cause. The walk ends at a period with a known
+    /// capacity. A period without a limit is another cause.
     private static func missingRates(
         _ plan: BudgetPlan, period: BudgetPeriod, calculations: [BudgetPeriodCalculation]
     ) -> [Currency]? {
@@ -307,8 +311,7 @@ public enum NativePurchaseEnvelopes {
             guard !causes.hasOther else { return nil }
             missing.formUnion(causes.missingRates)
             guard causes.capacityUnknown else { break }
-            let limit = limits[calculation.period] ?? nil
-            guard index > 0, limit?.currency == plan.budget.definition.currency else { return nil }
+            guard index > 0, limits[calculation.period] ?? nil != nil else { return nil }
             index -= 1
         }
         return missing.isEmpty ? nil : Array(missing)

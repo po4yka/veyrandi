@@ -21,6 +21,9 @@
                 }
                 .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.purchases.wait.add")
+                // On the row, not the Section: a Section applies a modifier to its header, rows, and footer, and the
+                // sheet then closes itself.
+                .sheet(isPresented: $adding) { NativeWaitForm(session: session) }
                 ForEach(open) { wait in row(wait) }
                 if !hidden, let totals = try? NativeWaitDecisions.notSpent(session.book.waits), !totals.isEmpty {
                     LabeledContent {
@@ -41,7 +44,6 @@
             } footer: {
                 Text.shell("A wait asks you to decide later. Skipped prices are estimates, not savings.")
             }
-            .sheet(isPresented: $adding) { NativeWaitForm(session: session) }
             .sheet(item: $deciding) { NativeWaitDecisionSheet(session: session, wait: $0) }
         }
 

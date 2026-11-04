@@ -25,6 +25,11 @@
             NativeFinancialDay.display(value)?.formatted(.dateTime.locale(locale).day().month()) ?? ""
         }
 
+        /// The day in full for VoiceOver, which reads an abbreviated month as written.
+        func spokenDayAndMonth(_ value: FinancialDate) -> String {
+            NativeFinancialDay.display(value)?.formatted(.dateTime.locale(locale).day().month(.wide)) ?? ""
+        }
+
         /// The currencies that lack a rate, as a list with "or".
         func sources(_ rate: NativeMissingRate) -> String {
             rate.sources.map(\.code).formatted(.list(type: .or).locale(locale))

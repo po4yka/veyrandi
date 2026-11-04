@@ -45,6 +45,7 @@
     /// The effects of a checked purchase. A line without a basis says why and how to fix it, never 0.
     struct NativePurchaseCheckLines: View {
         let check: NativePurchaseCheck
+        let addRate: (NativeMissingRate) -> Void
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
 
@@ -59,6 +60,9 @@
                     row("A year") {
                         if hidden { Text.shell("Amounts are hidden") } else { Text(verbatim: text.money(yearly)) }
                     }
+                }
+                if let rate = check.missingRate(includingTotal: !hidden) {
+                    NativeAddRateButton(rate: rate, action: addRate)
                 }
             } header: {
                 Text.shell("Before you buy")
@@ -140,6 +144,25 @@
         func gap(_ reason: NativeCheckGap) -> Text { NativeCheckGapText.text(reason, text) }
     }
 
+    /// The one fix for the lines that name a missing rate. VoiceOver also reads the pair that the editor starts with.
+    struct NativeAddRateButton: View {
+        let rate: NativeMissingRate
+        let action: (NativeMissingRate) -> Void
+        @Environment(\.nativeCurrencySession) private var session
+
+        var body: some View {
+            Button {
+                action(rate)
+            } label: {
+                Text.shell("Add a rate")
+            }
+            .buttonStyle(.actionCapsule)
+            .disabled(session?.isSaving != false || session?.isLoading != false)
+            .accessibilityValue(Text.shell("\(rate.sources.first?.code ?? "") to \(rate.target.code)"))
+            .accessibilityIdentifier("native.purchases.addRate")
+        }
+    }
+
     /// Pay now against pay in parts, the extra cost, and each payment.
     struct NativePartsPreview: View {
         let price: Money
@@ -199,31 +222,37 @@
         }
 
         private static func notAvailable(_ rate: NativeMissingRate, _ text: NativePurchaseText) -> Text {
-            let sources = text.sources(rate)
-            let day = text.dayAndMonth(rate.asOf)
-            return Text.shell("Not available: No \(sources) to \(rate.target.code) rate for \(day)")
+            caption(rate, text) { Text.shell("Not available: No \($0) to \($1) rate for \($2)") }
         }
 
         /// The reason in a footer with no row label: a missing rate names the wait as the thing that is not available.
         static func wait(_ reason: NativeCheckGap, _ text: NativePurchaseText) -> Text {
             guard case .missingRate(let rate) = reason else { return self.text(reason, text) }
-            let sources = text.sources(rate)
-            let day = text.dayAndMonth(rate.asOf)
-            return Text.shell("Wait not available: No \(sources) to \(rate.target.code) rate for \(day)")
+            return caption(rate, text) { Text.shell("Wait not available: No \($0) to \($1) rate for \($2)") }
+        }
+
+        /// The budget preview of a Wallet draft, a caption with no row label.
+        static func budget(_ rate: NativeMissingRate, _ text: NativePurchaseText) -> Text {
+            caption(rate, text) { Text.shell("Budget not available: No \($0) to \($1) rate for \($2)") }
         }
 
         /// The similar purchases total that lacks a rate; the count of the line stays.
         static func total(_ rate: NativeMissingRate, _ text: NativePurchaseText) -> Text {
-            let sources = text.sources(rate)
-            let day = text.dayAndMonth(rate.asOf)
-            return Text.shell("Total not available: No \(sources) to \(rate.target.code) rate for \(day)")
+            caption(rate, text) { Text.shell("Total not available: No \($0) to \($1) rate for \($2)") }
         }
 
         /// The spent amount of a cap that lacks a rate.
         static func spent(_ rate: NativeMissingRate, _ text: NativePurchaseText) -> Text {
+            caption(rate, text) { Text.shell("Spent not available: No \($0) to \($1) rate for \($2)") }
+        }
+
+        /// A caption from the sources, the target, and the day. VoiceOver reads the day in full.
+        private static func caption(
+            _ rate: NativeMissingRate, _ text: NativePurchaseText, _ phrase: (String, String, String) -> Text
+        ) -> Text {
             let sources = text.sources(rate)
-            let day = text.dayAndMonth(rate.asOf)
-            return Text.shell("Spent not available: No \(sources) to \(rate.target.code) rate for \(day)")
+            return phrase(sources, rate.target.code, text.dayAndMonth(rate.asOf))
+                .accessibilityLabel(phrase(sources, rate.target.code, text.spokenDayAndMonth(rate.asOf)))
         }
     }
 #endif

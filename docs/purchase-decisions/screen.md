@@ -22,7 +22,7 @@ Status: Planned. F-260–F-269 own these surfaces. This contract states content,
   - Annual cost: only when "Repeats" is set.
   - Commitment: "Your rule: wait {n} days at or above {amount}" when a commitment applies.
   - Pay in parts: Total paid, Extra cost, "{amount} a month for {n} months" with the split of each payment (principal + fee or interest), and "Pay now {price} · In parts {total}". A note says the app does not estimate fees or interest.
-- **Unavailable line:** "Not available", the reason, and a fix action: "Set a budget", "Set a pay basis", or "Add a rate". A line whose owner feature is not delivered shows "Not available". A missing value never shows as 0.
+- **Unavailable line:** "Not available", the reason, and a fix action: "Set a budget", "Set a pay basis", or "Add a rate". A line whose owner feature is not delivered shows "Not available". A missing value never shows as 0. The sheet has one "Add a rate" action, also when several lines lack a rate. It opens the manual rate editor with the first missing pair and date filled. After Save the check calculates again and names the next missing rate.
 - **Actions:** Buy now, "Wait {tier}", and Skip, with equal visual weight. No action is the default and none uses the one prominent style. Below the lowest tier, Wait is not offered. Buy now first shows the existing match candidates; it opens the filled Expense form only on "Add new", so it creates no duplicate actual. Skip or Buy now from a check that has no wait creates a purchase plan with a `PurchaseDecision` (origin: check).
 - **States:** complete, partial (no budget, no pay basis, missing rate), over budget, hidden amounts, long name, Russian copy, and the largest text size.
 

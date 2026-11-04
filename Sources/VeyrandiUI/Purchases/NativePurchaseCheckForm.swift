@@ -19,6 +19,7 @@
         @State private var inParts = false
         @State private var parts = NativePartsFields()
         @State private var failed = false
+        @State private var rateEditor: NativeManualRateEditorSelection?
 
         var body: some View {
             let check = self.check
@@ -26,7 +27,9 @@
                 Form {
                     inputSection
                     NativePartsSection(enabled: $inParts, fields: $parts)
-                    if let check { NativePurchaseCheckLines(check: check) }
+                    if let check {
+                        NativePurchaseCheckLines(check: check) { rateEditor = .init(previous: nil, missing: $0) }
+                    }
                     decisions(check)
                     if failed { Text.shell("Check the item and the price.") }
                 }
@@ -43,6 +46,11 @@
                 }
                 .onAppear { currency = currency ?? currencies.first }
             }
+            .sheet(item: $rateEditor) { selection in
+                if let currencySession {
+                    NativeCurrencyRateEditor(session: currencySession, selection: selection, inputLocale: locale)
+                }
+            }
         }
 
         private var inputSection: some View {
@@ -57,6 +65,7 @@
                 } label: {
                     Text.shell("Currency")
                 }
+                .accessibilityIdentifier("native.purchases.check.currency")
                 Picker(selection: $category) {
                     Text.shell("None").tag(EntityID<VeyrandiCore.Category>?.none)
                     ForEach(NativePurchaseCatalog.categories(ledger.book), id: \.id) {
@@ -65,6 +74,7 @@
                 } label: {
                     Text.shell("Category")
                 }
+                .accessibilityIdentifier("native.purchases.check.category")
                 Picker(selection: $repeats) {
                     Text.shell("Does not repeat").tag(NativeRepeat?.none)
                     Text.shell("Every week").tag(Optional(NativeRepeat.weekly))

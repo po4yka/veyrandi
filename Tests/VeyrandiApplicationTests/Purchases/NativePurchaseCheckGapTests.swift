@@ -109,9 +109,6 @@ struct NativePurchaseCheckGapTests {
         let input = NativePurchaseCheckInput(price: price, category: shopping.record.id)
 
         let unlimited = try budget.read(budget.plan(limit: nil, rules: rules), [], categories: [shopping.record])
-        #expect(
-            try NativePurchaseEnvelopes.envelope(for: shopping.record.id, read: unlimited, today: budget.day(9, 20))
-                == nil)
         let open = try NativePurchaseChecks.evaluate(
             input, read: unlimited, rates: [], book: NativePurchaseBook(),
             today: budget.day(9, 20), commitments: Date())

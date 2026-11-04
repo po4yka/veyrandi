@@ -59,6 +59,7 @@ The check is a derived result and is not stored. Closing the sheet writes nothin
 
 - 90.00 USD at 0.92 EUR per USD on 22 Oct is 82.80 EUR. Envelope after: 50.00 − 82.80 = −32.80, "Over by 32.80".
 - Unavailable: with no USD to EUR rate, the envelope, allowance, goal, and work-hours lines are unavailable, and each names the rate. The wait tier is also not offered.
+- A budget limit is always in the budget currency, because a budget plan rejects another currency. So the limit never lacks a rate. Only records and carry can.
 - Similar purchases do not use the price, so a missing rate for the price does not make that line unavailable. The line keeps its own rate rule for its records. Exception: with no reporting currency set, the total uses the price currency, so only then the total depends on the price.
 
 ## 2. Wait tiers (F-261)
@@ -169,7 +170,7 @@ A challenge has a period, a scope (categories, payees, tags), and an allowance (
 - Amount hiding or a locked device: the snippet shows generic text, such as "Your check is ready. Open Veyrandi to see it."
 - An "App is opened" run is not evidence of spending. If the user dismisses it, no record or draft exists.
 
-**Wallet tap.** The trigger can time out, repeat, or fire for a declined payment. Feedback uses the draft and says "Not confirmed". Totals use confirmed actuals only.
+**Wallet tap.** The trigger can time out, repeat, or fire for a declined payment. Feedback uses the draft and says "Not confirmed". Totals use confirmed actuals only. The budget preview of a draft converts as the check does. Without a rate it names the rate, such as "Budget not available: No USD to EUR rate for 22 Oct".
 
 - A 42.80 tap at Cafe Lumen with 100.00 left in Eating out: 100.00 − 42.80 = 57.20, "42.80 at Cafe Lumen · 57.20 left in Eating out · Not confirmed". The allowance preview is (620.00 − 42.80) ÷ 10 = 57.72 a day. The envelope stays 100.00 and the allowance stays 62.00 until the user confirms the draft.
 - Declined: the draft stays in capture review with no effect on totals. Rejecting it changes nothing.

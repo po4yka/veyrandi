@@ -25,9 +25,9 @@
             self.session = session
             self.selection = selection
             self.inputLocale = inputLocale
-            _sourceCode = State(initialValue: selection.previous?.pair.source.code)
-            _destinationCode = State(initialValue: selection.previous?.pair.destination.code)
-            let initialDate = selection.previous.flatMap { NativeFinancialDay.display($0.provenance.date) } ?? Date()
+            _sourceCode = State(initialValue: selection.source)
+            _destinationCode = State(initialValue: selection.destination)
+            let initialDate = selection.day.flatMap { NativeFinancialDay.display($0) } ?? Date()
             _date = State(initialValue: initialDate)
             _originalDate = State(initialValue: initialDate)
         }
@@ -114,8 +114,7 @@
         }
 
         private var dirty: Bool {
-            !rate.isEmpty || sourceCode != selection.previous?.pair.source.code
-                || destinationCode != selection.previous?.pair.destination.code
+            !rate.isEmpty || sourceCode != selection.source || destinationCode != selection.destination
                 || !Calendar(identifier: .gregorian).isDate(date, inSameDayAs: originalDate)
         }
 

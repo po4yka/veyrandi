@@ -4,37 +4,45 @@
     import VeyrandiCore
 
     /// "{left} left in {envelope}" after a Wallet draft (F-268). The envelope comes from the category of the
-    /// latest expense at the merchant. It is a preview: the budget changes only when the draft is confirmed.
+    /// latest expense at the merchant. It is a preview: the budget changes only when the draft is confirmed. A draft
+    /// converts as the purchase check does; without a rate the line names it.
     struct NativeWalletEnvelopeLine: View {
         let capture: NativeWalletCapture
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Environment(\.nativeCurrencySession) private var currencySession
 
         var body: some View {
-            if !hidden, let line {
-                Group {
-                    if line.after.isNegative, let over = try? line.after.negated() {
-                        Text.shell("Over \(line.envelope.name) by \(text.money(over)) if confirmed")
+            Group {
+                switch line {
+                case .value(let value)? where !hidden:
+                    if value.after.isNegative, let over = try? value.after.negated() {
+                        Text.shell("Over \(value.envelope.name) by \(text.money(over)) if confirmed")
                     } else {
-                        Text.shell("\(text.money(line.after)) left in \(line.envelope.name) if confirmed")
+                        Text.shell("\(text.money(value.after)) left in \(value.envelope.name) if confirmed")
                     }
+                case .unavailable(.missingRate(let rate))?: NativeCheckGapText.budget(rate, text)
+                case .unavailable(.currencySettingsUnavailable)?:
+                    NativeCheckGapText.text(.currencySettingsUnavailable, text)
+                default: EmptyView()
                 }
-                .font(.footnote).foregroundStyle(.secondary)
             }
+            .font(.footnote).foregroundStyle(.secondary)
         }
 
         private var text: NativePurchaseText { .init(locale: locale, hidden: hidden) }
 
-        private var line: (envelope: NativeEnvelope, after: Money)? {
+        private var line: NativeCheckLine<NativeEnvelopeAfter>? {
             guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate),
                 let category = NativePurchaseEnvelopes.category(forMerchant: capture.merchant, ledger: read.ledger),
-                let envelope = try? NativePurchaseEnvelopes.envelope(for: category, read: read, today: today),
-                envelope.remaining.currency == capture.amount.currency,
-                let after = try? envelope.remaining.subtracting(capture.amount)
+                let rates = try? NativeRatesToday.forPurchase(
+                    price: capture.amount, read: read, rates: currencySession?.value?.activeRates,
+                    reportingCurrency: currencySession?.value?.reportingCurrency, today: today)
             else { return nil }
-            return (envelope, after)
+            return try? NativePurchaseChecks.envelopeLine(
+                .init(price: capture.amount, category: category), read: read, rates: rates, today: today)
         }
     }
 #endif

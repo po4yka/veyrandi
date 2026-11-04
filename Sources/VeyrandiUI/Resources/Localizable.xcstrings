@@ -32650,6 +32650,60 @@
         }
       }
     },
+    "Add a rate" : {
+      "comment" : "The fix for a purchase check line without a rate; it opens the manual rate editor.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a rate"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить курс"
+          }
+        }
+      }
+    },
+    "%@ to %@" : {
+      "comment" : "The accessibility value of Add a rate; the arguments are the source and the target currency.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ to %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ к %@"
+          }
+        }
+      }
+    },
+    "Budget not available: No %@ to %@ rate for %@" : {
+      "comment" : "The budget preview of a Wallet draft without a rate; the arguments are the source currencies, the target currency, and the day.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budget not available: No %@ to %@ rate for %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бюджет недоступен: нет курса %@ к %@ на %@"
+          }
+        }
+      }
+    },
     "Not available: No %@ to %@ rate for %@" : {
       "comment" : "A check line without a rate; the arguments are the source currencies, the target currency, and the day.",
       "extractionState" : "manual",

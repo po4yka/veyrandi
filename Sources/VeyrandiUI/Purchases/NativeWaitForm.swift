@@ -19,12 +19,18 @@
         @State private var desire = 0
         @State private var note = ""
         @State private var failed = false
+        @State private var rateEditor: NativeManualRateEditorSelection?
 
         var body: some View {
             NavigationStack {
                 Form {
                     itemSection
                     noteSection
+                    if let rate = tier?.missingRate {
+                        Section {
+                            NativeAddRateButton(rate: rate) { rateEditor = .init(previous: nil, missing: $0) }
+                        }
+                    }
                     if failed { Text.shell("Check the item and the price.") }
                 }
                 .navigationTitle(Text.shell("Add to waiting list"))
@@ -50,6 +56,11 @@
                 }
                 .onAppear { currency = currency ?? currencies.first }
             }
+            .sheet(item: $rateEditor) { selection in
+                if let currencySession {
+                    NativeCurrencyRateEditor(session: currencySession, selection: selection, inputLocale: locale)
+                }
+            }
         }
 
         @ViewBuilder private var itemSection: some View {
@@ -64,6 +75,7 @@
                 } label: {
                     Text.shell("Currency")
                 }
+                .accessibilityIdentifier("native.purchases.wait.currency")
                 Picker(selection: $category) {
                     Text.shell("None").tag(EntityID<VeyrandiCore.Category>?.none)
                     ForEach(NativePurchaseCatalog.categories(ledger.book), id: \.id) {
