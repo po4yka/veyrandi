@@ -1,0 +1,5 @@
+- [x] 1. Add days to the wait rule, its strictness, and the stored format, with tests.
+- [x] 2. Return the larger of the tier and the rule days, and evaluate a rule whose days exceed the tier, with tests.
+- [x] 3. Add the days to the commitment form and the list row, and the rule line to the check.
+- [x] 4. Update the calculation rules and the purchase decision documents.
+- [x] 5. Run the checks and record the evidence.

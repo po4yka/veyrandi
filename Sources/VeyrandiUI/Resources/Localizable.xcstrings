@@ -6255,6 +6255,23 @@
         }
       }
     },
+    "Stricter changes apply at once. A raise, a shorter wait, a pause, or a delete waits 48 hours." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stricter changes apply at once. A raise, a shorter wait, a pause, or a delete waits 48 hours."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Более строгие изменения действуют сразу. Повышение, более короткое ожидание, пауза или удаление — через 48 часов."
+          }
+        }
+      }
+    },
     "Take photo" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7957,6 +7974,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Голосовой ввод не поддерживает этот язык. Используйте текстовую карточку."
+          }
+        }
+      }
+    },
+    "Wait %lld days at or above %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Wait %lld day at or above %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Wait %lld days at or above %@"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ждать %lld день перед покупками от %@"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ждать %lld дня перед покупками от %@"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ждать %lld дней перед покупками от %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ждать %lld дня перед покупками от %@"
+                }
+              }
+            }
           }
         }
       }
@@ -28318,6 +28388,59 @@
         }
       }
     },
+    "Your rule: wait %lld days at or above %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your rule: wait %lld day at or above %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your rule: wait %lld days at or above %@"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ваше правило: ждать %lld день перед покупками от %@"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ваше правило: ждать %lld дня перед покупками от %@"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ваше правило: ждать %lld дней перед покупками от %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ваше правило: ждать %lld дня перед покупками от %@"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Your text (%lld characters)" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -31764,23 +31887,6 @@
         }
       }
     },
-    "Stricter changes apply at once. A raise, a pause, or a delete applies after 48 hours." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stricter changes apply at once. A raise, a pause, or a delete applies after 48 hours."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Более строгие изменения действуют сразу. Повышение, пауза или удаление — через 48 часов."
-          }
-        }
-      }
-    },
     "This change is less strict, so it applies after 48 hours." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -31862,23 +31968,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ожидание перед покупкой"
-          }
-        }
-      }
-    },
-    "Wait before purchases from %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wait before purchases from %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ждать перед покупками от %@"
           }
         }
       }

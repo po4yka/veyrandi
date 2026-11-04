@@ -1,0 +1,7 @@
+## Decisions
+- **Days on the rule.** `waitAtOrAbove(Money, days:)` keeps the amount and the days together, so a pending change carries both. The range 1 to 365 is the limit of a wait extension. The store rejects other values and a wait without days as damaged.
+- **Which rules need a rate.** Only a rule with more days than the tier can change the wait, so the others need no rate. A rule without a rate blocks the wait only when its days are also more than the longest rule that is met. The rate named is the first by currency code, as before.
+- **Stricter or less strict.** The rule text says that a longer wait is stricter, a shorter wait is less strict, and any less strict part makes the whole edit less strict. So a lower threshold with fewer days waits 48 hours.
+- **The rule line.** The check names a rule only when it raises the wait above the tier. A rule with the days of the tier or fewer changes nothing, and its rate can be unknown. The line is not shown while amounts are hidden, because its amount has no value to show.
+- **Form default.** A new wait rule starts at 14 days, the example of the rules, and a stepper sets the days.
+- **The sheet of the form moves to the page.** A `.sheet` on a section of a list reaches more than one child. The Simulator log showed "Attempt to present" twice, and the form closed by itself. The page now presents the commitment form, as it does the check.

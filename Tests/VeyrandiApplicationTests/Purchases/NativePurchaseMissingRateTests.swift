@@ -17,18 +17,19 @@ struct NativePurchaseMissingRateTests {
 
     func check(
         envelope: NativeCheckGap = .noBudget, hours: NativeCheckGap = .setPayBasis,
-        total: NativeNetTotal = .currencySettingsUnavailable, wait: NativeCheckLine<Int> = .value(0)
+        total: NativeNetTotal = .currencySettingsUnavailable,
+        wait: NativeCheckLine<NativeRequiredWait> = .value(.init(days: 0, threshold: nil))
     ) throws -> NativePurchaseCheck {
         .init(
             price: try fixture.money("10.00"), envelope: .unavailable(envelope), allowance: .unavailable(envelope),
             workHours: .unavailable(hours), goalDelay: .unavailable(.noGoal),
-            similar: .value(.init(count: 1, total: total)), yearlyCost: nil, parts: nil, waitDays: wait)
+            similar: .value(.init(count: 1, total: total)), yearlyCost: nil, parts: nil, wait: wait)
     }
 
     @Test("The rate to add follows the sheet: budget, work hours, similar total, wait")
     func order() throws {
         func rate(_ target: Currency) -> NativeMissingRate { .init(sources: [.usd], target: target, asOf: today) }
-        let wait = NativeCheckLine<Int>.unavailable(.missingRate(rate(fixture.pound)))
+        let wait = NativeCheckLine<NativeRequiredWait>.unavailable(.missingRate(rate(fixture.pound)))
         let total = NativeNetTotal.missingRate(rate(.eur))
 
         #expect(try check().missingRate(includingTotal: true) == nil)

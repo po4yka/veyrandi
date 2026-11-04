@@ -18,7 +18,7 @@ struct NativePurchaseDecisionTests {
         #expect(try NativeWaitTiers.days(for: ExactRational(ExactDecimal("240.00"))) == 7)
         #expect(try NativeWaitTiers.days(for: ExactRational(ExactDecimal("500.00"))) == 30)
         let now = try fixture.berlin(10, 13, 14, 0)
-        let rule = NativeSpendingCommitment(rule: .waitAtOrAbove(try fixture.money("20.00")))
+        let rule = NativeSpendingCommitment(rule: .waitAtOrAbove(try fixture.money("20.00"), days: 1))
         let (book, _) = try fixture.book([])
         let rates = try NativeRatesToday(
             read: fixture.entry.read(book), rates: [], today: fixture.day(10, 13), reportingCurrency: .eur)

@@ -84,7 +84,7 @@ struct NativePurchaseRestoreReferenceTests {
         let now = try fixture.berlin(10, 13, 14, 0)
         let effective = now.addingTimeInterval(NativeSpendingCommitment.looseningDelay)
         let shopping = fixture.shopping.id
-        let wait = NativeSpendingCommitment(rule: .waitAtOrAbove(try fixture.money("50.00")))
+        let wait = NativeSpendingCommitment(rule: .waitAtOrAbove(try fixture.money("50.00"), days: 1))
         let lost = NativeSpendingCommitment(
             rule: .cap(category: EntityID(), period: .weekly, limit: try fixture.money("100.00")))
         let cap = NativeCommitmentRule.cap(category: shopping, period: .weekly, limit: try fixture.money("100.00"))

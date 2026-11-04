@@ -61,6 +61,9 @@
                         if hidden { Text.shell("Amounts are hidden") } else { Text(verbatim: text.money(yearly)) }
                     }
                 }
+                if !hidden, case .value(let wait) = check.wait, let threshold = wait.threshold {
+                    Text.shell("Your rule: wait \(wait.days) days at or above \(text.money(threshold))")
+                }
                 if let rate = check.missingRate(includingTotal: !hidden) {
                     NativeAddRateButton(rate: rate, action: addRate)
                 }

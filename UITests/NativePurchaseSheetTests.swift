@@ -132,6 +132,42 @@ final class NativePurchaseSheetTests: XCTestCase {
         app.buttons["native.goal.done"].tap()
     }
 
+    func testHiddenCommitmentRowsMaskTheirAmounts() async {
+        let app = await purchases()
+        let add = app.buttons["native.purchases.commitment.add"]
+        tap(add, in: app)
+        lifeChoose(
+            app.shellElement("native.purchases.commitment.kind"),
+            option: NSPredicate(format: "label == %@", "Wait before buying"), in: app)
+        lifeType("200", into: app.textFields["native.purchases.commitment.amount"], in: app)
+        app.buttons["native.purchases.commitment.save"].tap()
+        let wait = NSPredicate(format: "label BEGINSWITH %@", "Wait 14 days at")
+        let cap = NSPredicate(format: "label BEGINSWITH %@", "Housing: at most")
+        let shown = app.buttons.matching(wait).firstMatch
+        reveal(shown, in: app)
+        XCTAssertTrue(shown.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(shown.label.contains("200"), shown.label)
+        tap(add, in: app)
+        lifeType("100", into: app.textFields["native.purchases.commitment.amount"], in: app)
+        lifeChoose(
+            app.shellElement("native.purchases.commitment.category"),
+            option: NSPredicate(format: "label == %@", "Housing"), in: app)
+        app.buttons["native.purchases.commitment.save"].tap()
+        XCTAssertTrue(app.buttons.matching(cap).firstMatch.waitForExistence(timeout: shellTimeout))
+
+        app.navigationBars.buttons["BackButton"].tap()
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        setShellSwitch(app.shellElement("shell.settings.amounts"), to: "1")
+        app.shellElement("shell.sheet.close").tap()
+        tap(app.buttons["native.purchases.open"], in: app)
+        for predicate in [wait, cap] {
+            let masked = app.buttons.matching(predicate).firstMatch
+            reveal(masked, in: app)
+            XCTAssertTrue(masked.waitForExistence(timeout: shellTimeout))
+            XCTAssertTrue(masked.label.contains("••••"), masked.label)
+        }
+    }
+
     /// The purchase decisions page of a new example book.
     private func purchases(extra: [String] = []) async -> XCUIApplication {
         let app = launchShell(

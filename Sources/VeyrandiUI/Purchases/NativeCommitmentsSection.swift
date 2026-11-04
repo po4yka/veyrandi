@@ -3,8 +3,8 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Commitments (F-265). A stricter change applies at once; a raise, a pause, or a delete waits 48 hours and can be
-    /// cancelled. A commitment never blocks an entry.
+    /// Commitments (F-265). A stricter change applies at once; a raise, a shorter wait, a pause, or a delete waits 48
+    /// hours and can be cancelled. A commitment never blocks an entry.
     struct NativeCommitmentsSection: View {
         let session: NativePurchaseSession
         let present: (NativePurchaseSheet) -> Void
@@ -27,7 +27,9 @@
             } header: {
                 Text.shell("Commitments")
             } footer: {
-                Text.shell("Stricter changes apply at once. A raise, a pause, or a delete applies after 48 hours.")
+                Text.shell(
+                    "Stricter changes apply at once. A raise, a shorter wait, a pause, or a delete waits 48 hours."
+                )
             }
         }
 
@@ -63,14 +65,18 @@
 
         func describe(_ rule: NativeCommitmentRule) -> Text {
             switch rule {
-            case .waitAtOrAbove(let amount):
-                return Text.shell("Wait before purchases from \(text.money(amount))")
+            case .waitAtOrAbove(let amount, let days):
+                return Text.shell("Wait \(days) days at or above \(shown(amount))")
             case .cap(let category, let period, let limit):
                 let name = NativePurchaseCatalog.categoryName(category, in: ledger.book) ?? ""
                 return period == .weekly
-                    ? Text.shell("\(name): at most \(text.money(limit)) a week")
-                    : Text.shell("\(name): at most \(text.money(limit)) a month")
+                    ? Text.shell("\(name): at most \(shown(limit)) a week")
+                    : Text.shell("\(name): at most \(shown(limit)) a month")
             }
+        }
+
+        private func shown(_ amount: Money) -> String {
+            hidden ? NativeBudgetWarningText.hiddenAmount : text.money(amount)
         }
 
         private func capProgress(_ commitment: NativeSpendingCommitment) -> NativeCapStatus? {
