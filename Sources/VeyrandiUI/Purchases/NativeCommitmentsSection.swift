@@ -3,16 +3,17 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Commitments (F-265). A stricter change applies at once; a raise, a pause, or a delete waits 48 hours and can be
-    /// cancelled. A commitment never blocks an entry.
+    /// Commitments (F-265). A stricter change applies at once; a raise, a shorter wait, a pause, or a delete waits 48
+    /// hours and can be cancelled. A commitment never blocks an entry.
     struct NativeCommitmentsSection: View {
         let session: NativePurchaseSession
+        /// The page presents the form: a sheet on a section of a list reaches each of its rows, and they compete.
+        @Binding var editing: NativeCommitmentRoute?
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.nativeCurrencySession) private var currency
-        @State private var editing: NativeCommitmentRoute?
 
         var body: some View {
             Section {
@@ -27,9 +28,10 @@
             } header: {
                 Text.shell("Commitments")
             } footer: {
-                Text.shell("Stricter changes apply at once. A raise, a pause, or a delete applies after 48 hours.")
+                Text.shell(
+                    "Stricter changes apply at once. A raise, a shorter wait, a pause, or a delete waits 48 hours."
+                )
             }
-            .sheet(item: $editing) { NativeCommitmentForm(session: session, original: $0.commitment) }
         }
 
         private var text: NativePurchaseText { .init(locale: locale, hidden: hidden) }
@@ -64,8 +66,10 @@
 
         func describe(_ rule: NativeCommitmentRule) -> Text {
             switch rule {
-            case .waitAtOrAbove(let amount):
-                return Text.shell("Wait before purchases from \(text.money(amount))")
+            case .waitAtOrAbove(let amount, let days):
+                return hidden
+                    ? Text.shell("Wait \(days) days")
+                    : Text.shell("Wait \(days) days at or above \(text.money(amount))")
             case .cap(let category, let period, let limit):
                 let name = NativePurchaseCatalog.categoryName(category, in: ledger.book) ?? ""
                 return period == .weekly

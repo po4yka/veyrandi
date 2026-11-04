@@ -20,7 +20,7 @@ Status: Planned. F-260–F-269 own these surfaces. This contract states content,
   - Work hours: the hours bar and the qualifier "Shown in money terms".
   - Similar purchases: "{n} in {category} in 90 days · {total}". It opens Transactions with that filter.
   - Annual cost: only when "Repeats" is set.
-  - Commitment: "Your rule: wait {n} days at or above {amount}" when a commitment applies.
+  - Commitment: "Your rule: wait {n} days at or above {amount}" when a commitment makes the wait longer than the tier.
   - Pay in parts: Total paid, Extra cost, "{amount} a month for {n} months" with the split of each payment (principal + fee or interest), and "Pay now {price} · In parts {total}". A note says the app does not estimate fees or interest.
 - **Unavailable line:** "Not available", the reason, and a fix action: "Set a budget", "Set a pay basis", or "Add a rate". A line whose owner feature is not delivered shows "Not available". A missing value never shows as 0.
 - **Actions:** Buy now, "Wait {tier}", and Skip, with equal visual weight. No action is the default and none uses the one prominent style. Below the lowest tier, Wait is not offered. Buy now first shows the existing match candidates; it opens the filled Expense form only on "Add new", so it creates no duplicate actual. Skip or Buy now from a check that has no wait creates a purchase plan with a `PurchaseDecision` (origin: check).
@@ -62,7 +62,7 @@ Status: Planned. F-260–F-269 own these surfaces. This contract states content,
 
 - **Location:** Settings → This space → "Spending commitments", next to Payees and rules.
 - **List rows:** kind, scope, value, and a pending change line, such as "Changes to 150.00 on Thu 14:00 · Cancel change".
-- **Form:** kind (Wait at or above an amount, Cap per week or month), scope, and value. The form shows the delay of 48 hours; it is the same for every commitment and offers no choice. A no-spend period is a challenge with allowance 0, not a commitment.
+- **Form:** kind (Wait at or above an amount, Cap per week or month), scope, value, and for a wait its days (1 to 365). The form shows the delay of 48 hours; it is the same for every commitment and offers no choice. A no-spend period is a challenge with allowance 0, not a commitment.
 - **Save:** a stricter edit saves at once. A less strict edit shows "Schedule change", and the result shows the effective time.
 - **Wait by price:** the editor of the wait thresholds, on the same page.
 

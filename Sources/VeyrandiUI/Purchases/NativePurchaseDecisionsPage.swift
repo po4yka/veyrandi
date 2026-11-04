@@ -10,6 +10,7 @@
         @Environment(\.nativePurchases) private var purchases
         @Environment(NativeLedgerSession.self) private var ledger
         @State private var checking = false
+        @State private var commitment: NativeCommitmentRoute?
 
         var body: some View {
             List {
@@ -26,7 +27,7 @@
                     NativeWalletReviewSection(session: purchases)
                     NativeWaitingListSection(session: purchases)
                     NativePurchaseReviewSection(session: purchases)
-                    NativeCommitmentsSection(session: purchases)
+                    NativeCommitmentsSection(session: purchases, editing: $commitment)
                     NativeChallengesSection(session: purchases)
                     Section {
                         NavigationLink {
@@ -52,6 +53,9 @@
             .task { await purchases?.receiveWalletPayments() }
             .sheet(isPresented: $checking) {
                 if let purchases { NativePurchaseCheckForm(session: purchases) }
+            }
+            .sheet(item: $commitment) { route in
+                if let purchases { NativeCommitmentForm(session: purchases, original: route.commitment) }
             }
         }
     }

@@ -64,7 +64,7 @@ struct PurchaseWireBookTests {
                     returnBy: day(10, 30), refunded: true, refunds: [.init(), .init()]),
                 .init(event: .init()),
             ],
-            commitments: [raised, .init(rule: .waitAtOrAbove(try eur("50")), paused: true)],
+            commitments: [raised, .init(rule: .waitAtOrAbove(try eur("50"), days: 1), paused: true)],
             challenges: [challenge],
             captures: [
                 try capture("Cafe", .pending), try capture("Store", .confirmed(.init())),
@@ -94,6 +94,21 @@ struct PurchaseWireBookTests {
         #expect(throws: LedgerPersistenceError.invalidArchive) { try answer.value() }
     }
 
+    @Test("A wait rule keeps its days and needs them in the range")
+    func waitRuleDays() throws {
+        let wait = NativeCommitmentRule.waitAtOrAbove(try eur("200"), days: 14)
+        for days in [1, 14, 365] {
+            let rule = NativeCommitmentRule.waitAtOrAbove(try eur("200"), days: days)
+            #expect(try roundTrip(PurchaseWireRule(rule)).value() == rule)
+        }
+        let noDays = try edited(PurchaseWireRule(wait)) { $0.removeValue(forKey: "days") }
+        #expect(throws: LedgerPersistenceError.invalidArchive) { try noDays.value() }
+        for days in [0, 366] {
+            let outside = try edited(PurchaseWireRule(wait)) { $0["days"] = days }
+            #expect(throws: LedgerPersistenceError.invalidArchive) { try outside.value() }
+        }
+    }
+
     @Test("A rule needs a known kind, and a cap needs its category")
     func rules() throws {
         let cap = NativeCommitmentRule.cap(category: .init(), period: .weekly, limit: try eur("100"))
@@ -106,7 +121,7 @@ struct PurchaseWireBookTests {
 
     @Test("A pending change needs its pause flag and its instant together")
     func pendingChange() throws {
-        var commitment = NativeSpendingCommitment(rule: .waitAtOrAbove(try eur("50")))
+        var commitment = NativeSpendingCommitment(rule: .waitAtOrAbove(try eur("50"), days: 1))
         commitment.change(to: commitment.rule, paused: true, at: start)
         let pause = try #require(commitment.pending)
         #expect(pause.rule == commitment.rule)

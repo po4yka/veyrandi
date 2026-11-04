@@ -88,8 +88,14 @@ public struct NativePurchaseCheck: Hashable, Sendable {
     /// The cost of a year when the purchase repeats.
     public let yearlyCost: Money?
     public let parts: NativeCheckLine<NativePayInPartsPreview>?
-    /// Days of the wait that the price and the commitments ask for; zero or unavailable offers no Wait.
-    public let waitDays: NativeCheckLine<Int>
+    /// The wait that the price and the commitments ask for; zero days or unavailable offers no Wait.
+    public let wait: NativeCheckLine<NativeRequiredWait>
+    public var waitDays: NativeCheckLine<Int> {
+        switch wait {
+        case .value(let wait): .value(wait.days)
+        case .unavailable(let gap): .unavailable(gap)
+        }
+    }
 }
 
 public struct NativePurchaseCheckInput: Hashable, Sendable {
@@ -141,7 +147,7 @@ public enum NativePurchaseChecks {
                 case .failure(let gap): .unavailable(.parts(gap))
                 }
             },
-            waitDays: try NativeCommitments.waitDays(
+            wait: try NativeCommitments.wait(
                 for: price, commitments: book.commitments, rates: todayRates, at: now))
     }
 

@@ -8,7 +8,7 @@ Let the user set rules that become stricter at once and less strict only after a
 
 ## Scope
 
-- Create a wait required at or above an amount, or a weekly or monthly cap for a category. A no-spend period is a [F-266](f-266-no-spend-challenges.md) challenge with allowance 0, not a commitment.
+- Create a wait of a number of days required at or above an amount, or a weekly or monthly cap for a category. A no-spend period is a [F-266](f-266-no-spend-challenges.md) challenge with allowance 0, not a commitment.
 - Commitments change checks and alerts; challenges track progress.
 - Apply a stricter change (lower, longer, wider scope) at once. Apply a less strict change (raise, shorten, narrower scope, pause, delete) after a delay of 48 hours. The delay is a selected default, the same for every commitment; the user cannot choose another delay.
 - Show a pending change with its effective time. The user can cancel it before then.

@@ -2,7 +2,7 @@ public import Foundation
 public import VeyrandiCore
 
 /// Wait tiers by price (F-261): below 25 no wait, from 25 one day, from 100 seven days, from 500 thirty days. A
-/// commitment can require a wait for a lower price; then the wait is at least one day.
+/// commitment can require more days; then the larger value applies.
 public enum NativeWaitTiers {
     public static let tiers: [(from: ExactDecimal, days: Int)] = [
         (ExactDecimal(integer: 500), 30), (ExactDecimal(integer: 100), 7), (ExactDecimal(integer: 25), 1),

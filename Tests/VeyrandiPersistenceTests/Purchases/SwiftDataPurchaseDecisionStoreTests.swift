@@ -28,7 +28,7 @@ struct SwiftDataPurchaseDecisionStoreTests {
         let book = NativePurchaseBook(
             waits: [wait],
             reviews: [.init(event: .init(), answer: .notWorthIt, reason: "Late", answeredOn: day, returnBy: day)],
-            commitments: [commitment, .init(rule: .waitAtOrAbove(try Money("50", currency: .eur)))],
+            commitments: [commitment, .init(rule: .waitAtOrAbove(try Money("50", currency: .eur), days: 1))],
             challenges: [
                 try .init(
                     name: "No eating out", period: .init(start: day, end: day.adding(days: 20)), categories: [.init()],

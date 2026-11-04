@@ -28,6 +28,10 @@ struct NativePurchaseConversionTests {
 
     func dollars(_ amount: String) throws -> Money { try Money(amount, currency: .usd) }
 
+    func waitRule(_ amount: String, _ currency: Currency = .eur, days: Int) throws -> NativeSpendingCommitment {
+        .init(rule: .waitAtOrAbove(try Money(amount, currency: currency), days: days))
+    }
+
     func check(
         _ price: Money, category: Bool = true, reporting: Currency? = .eur, rates: [ExchangeRateBasis]? = nil,
         book: NativePurchaseBook = NativePurchaseBook()
@@ -109,16 +113,16 @@ struct NativePurchaseConversionTests {
 
     @Test("A wait rule in EUR applies to a USD price with a rate")
     func waitRuleWithRate() throws {
-        let rule = NativeSpendingCommitment(rule: .waitAtOrAbove(try fixture.money("20.00")))
+        let rule = NativeSpendingCommitment(rule: .waitAtOrAbove(try fixture.money("20.00"), days: 1))
         let book = NativePurchaseBook(commitments: [rule])
         // 21.74 × 0.92 = 20.0008 and 21.73 × 0.92 = 19.9916.
         #expect(try check(dollars("21.74"), book: book).waitDays == .value(1))
         #expect(try check(dollars("21.73"), book: book).waitDays == .value(0))
     }
 
-    @Test("With no tier wait, a rule without a rate makes the wait unavailable; a tier with a wait needs no rule")
+    @Test("With no tier wait, a rule without a rate makes the wait unavailable; a longer tier needs no rate")
     func waitRuleWithoutRate() throws {
-        let rule = NativeSpendingCommitment(rule: .waitAtOrAbove(try Money("10.00", currency: fixture.pound)))
+        let rule = try waitRule("10.00", fixture.pound, days: 1)
         let book = NativePurchaseBook(commitments: [rule])
         // 20.00 is below the first tier, so only the rule can ask for a wait, and it has no rate.
         let line = try check(try fixture.money("20.00"), rates: [], book: book)
@@ -128,24 +132,80 @@ struct NativePurchaseConversionTests {
         #expect(try check(try fixture.money("50.00"), rates: [], book: book).waitDays == .value(1))
         // A paused rule asks for nothing, so it needs no rate.
         let paused = NativeSpendingCommitment(
-            rule: .waitAtOrAbove(try Money("10.00", currency: fixture.pound)), paused: true)
+            rule: .waitAtOrAbove(try Money("10.00", currency: fixture.pound), days: 1), paused: true)
         let open = try check(try fixture.money("20.00"), rates: [], book: NativePurchaseBook(commitments: [paused]))
         #expect(open.waitDays == .value(0))
     }
 
     @Test("A met rule gives the wait even when another rule lacks a rate; no met rule with a lacking rule is a gap")
     func twoWaitRules() throws {
-        let euros = NativeSpendingCommitment(rule: .waitAtOrAbove(try fixture.money("10.00")))
-        let pounds = NativeSpendingCommitment(rule: .waitAtOrAbove(try Money("10.00", currency: fixture.pound)))
+        let euros = NativeSpendingCommitment(rule: .waitAtOrAbove(try fixture.money("10.00"), days: 1))
+        let pounds = try waitRule("10.00", fixture.pound, days: 1)
         let book = NativePurchaseBook(commitments: [euros, pounds])
         // 20.00 EUR is below the first tier and at or above the EUR rule. The GBP rule cannot change that.
         #expect(try check(fixture.money("20.00"), rates: [], book: book).waitDays == .value(1))
         // The order of the rules does not matter: a rule in CHF sorts first and lacks a rate.
-        let francs = NativeSpendingCommitment(rule: .waitAtOrAbove(try Money("10.00", currency: Currency(code: "CHF"))))
+        let francs = try waitRule("10.00", Currency(code: "CHF"), days: 1)
         let first = NativePurchaseBook(commitments: [francs, euros])
         #expect(try check(fixture.money("20.00"), rates: [], book: first).waitDays == .value(1))
         // 5.00 EUR is below the EUR rule, so the GBP rule could still ask for a wait.
         let missing = NativeMissingRate(sources: [.eur], target: fixture.pound, asOf: today)
         #expect(try check(fixture.money("5.00"), rates: [], book: book).waitDays == .unavailable(.missingRate(missing)))
+    }
+
+    @Test("The larger of the tier and the rule applies; the rule is named only when it raises the wait")
+    func ruleDays() throws {
+        let threshold = try fixture.money("200.00")
+        let book = NativePurchaseBook(commitments: [try waitRule("200.00", days: 14)])
+        func wait(_ price: String) throws -> NativeCheckLine<NativeRequiredWait> {
+            try check(fixture.money(price), book: book).wait
+        }
+        #expect(try wait("240.00") == .value(.init(days: 14, threshold: threshold)))
+        #expect(try wait("200.00") == .value(.init(days: 14, threshold: threshold)))
+        #expect(try wait("199.99") == .value(.init(days: 7, threshold: nil)))
+        #expect(try wait("600.00") == .value(.init(days: 30, threshold: nil)))
+        // 240.00 USD at 0.92 is 220.80 EUR, so the tier is 7 days and the EUR rule asks for more.
+        #expect(try check(dollars("240.00"), book: book).waitDays == .value(14))
+    }
+
+    @Test("A rule with more days than the tier needs its rate, also when the tier has a wait")
+    func ruleDaysWithoutRate() throws {
+        let missing = NativeMissingRate(sources: [.eur], target: fixture.pound, asOf: today)
+        func days(_ price: String, rule days: Int) throws -> NativeCheckLine<Int> {
+            let book = NativePurchaseBook(commitments: [try waitRule("200.00", fixture.pound, days: days)])
+            return try check(fixture.money(price), rates: [], book: book).waitDays
+        }
+        #expect(try days("240.00", rule: 14) == .unavailable(.missingRate(missing)))
+        // A rule with the days of the tier or fewer cannot change the wait, so it needs no rate.
+        #expect(try days("240.00", rule: 7) == .value(7))
+        #expect(try days("240.00", rule: 3) == .value(7))
+        #expect(try days("600.00", rule: 30) == .value(30))
+        #expect(try days("600.00", rule: 31) == .unavailable(.missingRate(missing)))
+    }
+
+    @Test("A rule without a rate blocks only when it asks for more than the rules met; the longest met applies")
+    func ruleDaysWithOtherRules() throws {
+        let price = try fixture.money("240.00")
+        let met = try waitRule("200.00", days: 14)
+        let missing = NativeMissingRate(sources: [.eur], target: fixture.pound, asOf: today)
+        func wait(
+            _ rules: [NativeSpendingCommitment], rates: [ExchangeRateBasis] = []
+        ) throws -> NativeCheckLine<NativeRequiredWait> {
+            let line: NativePurchaseCheck = try check(price, rates: rates, book: .init(commitments: rules))
+            return line.wait
+        }
+        let shorter = try wait([try waitRule("10.00", fixture.pound, days: 10), met])
+        #expect(shorter == .value(.init(days: 14, threshold: try fixture.money("200.00"))))
+        #expect(try wait([met, try waitRule("10.00", fixture.pound, days: 21)]) == .unavailable(.missingRate(missing)))
+        let longer = try waitRule("100.00", days: 21)
+        #expect(try wait([met, longer]) == .value(.init(days: 21, threshold: try fixture.money("100.00"))))
+        // With a rate, a rule that is not met changes nothing: 240.00 EUR at 0.80 is 192.00 GBP.
+        let pounds = try fixture.rate(.eur, fixture.pound, "0.80", on: today)
+        let high = try waitRule("192.01", fixture.pound, days: 21)
+        let shorterMet = NativeRequiredWait(days: 14, threshold: try fixture.money("200.00"))
+        #expect(try wait([met, high], rates: [pounds]) == .value(shorterMet))
+        let exact = try waitRule("192.00", fixture.pound, days: 21)
+        let threshold = try Money("192.00", currency: fixture.pound)
+        #expect(try wait([met, exact], rates: [pounds]) == .value(.init(days: 21, threshold: threshold)))
     }
 }

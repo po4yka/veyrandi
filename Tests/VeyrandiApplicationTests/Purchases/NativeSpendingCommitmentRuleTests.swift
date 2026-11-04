@@ -16,13 +16,34 @@ struct NativeSpendingCommitmentRuleTests {
 
     @Test("A higher wait amount is looser and a lower one is not; another currency or kind is looser")
     func waitRule() throws {
-        let wait = NativeCommitmentRule.waitAtOrAbove(try fixture.money("50.00"))
-        #expect(wait.isLooser(.waitAtOrAbove(try fixture.money("60.00"))))
-        #expect(!wait.isLooser(.waitAtOrAbove(try fixture.money("40.00"))))
+        let wait = NativeCommitmentRule.waitAtOrAbove(try fixture.money("50.00"), days: 1)
+        #expect(wait.isLooser(.waitAtOrAbove(try fixture.money("60.00"), days: 1)))
+        #expect(!wait.isLooser(.waitAtOrAbove(try fixture.money("40.00"), days: 1)))
         #expect(!wait.isLooser(wait))
-        #expect(wait.isLooser(.waitAtOrAbove(try Money("40.00", currency: .usd))))
+        #expect(wait.isLooser(.waitAtOrAbove(try Money("40.00", currency: .usd), days: 1)))
         #expect(wait.isLooser(try cap(.weekly, "100.00")))
         #expect(try cap(.weekly, "100.00").isLooser(wait))
+    }
+
+    @Test("A longer wait is stricter and applies at once; if any part is less strict, the whole edit waits 48 hours")
+    func waitRuleDays() throws {
+        func rule(_ amount: String, _ days: Int) throws -> NativeCommitmentRule {
+            .waitAtOrAbove(try fixture.money(amount), days: days)
+        }
+        let wait = try rule("200.00", 14)
+        #expect(!wait.isLooser(try rule("200.00", 21)))
+        #expect(!wait.isLooser(try rule("150.00", 21)))
+        #expect(wait.isLooser(try rule("200.00", 7)))
+        #expect(wait.isLooser(try rule("150.00", 7)))
+        #expect(wait.isLooser(try rule("250.00", 21)))
+        let now = try fixture.berlin(10, 13, 14, 0)
+        let effective = now.addingTimeInterval(NativeSpendingCommitment.looseningDelay)
+        var commitment = NativeSpendingCommitment(rule: wait)
+        commitment.change(to: try rule("200.00", 21), paused: false, at: now)
+        #expect(commitment.rule == (try rule("200.00", 21)) && commitment.pending == nil)
+        commitment.change(to: try rule("150.00", 7), paused: false, at: now)
+        #expect(commitment.rule == (try rule("200.00", 21)))
+        #expect(commitment.pending == .init(rule: try rule("150.00", 7), paused: false, effectiveAt: effective))
     }
 
     @Test("A weekly cap allows six times its amount in a month, because a month can touch six Monday weeks")
@@ -45,7 +66,7 @@ struct NativeSpendingCommitmentRuleTests {
     func pause() throws {
         let now = try fixture.berlin(10, 13, 14, 0)
         let effective = now.addingTimeInterval(NativeSpendingCommitment.looseningDelay)
-        let rule = NativeCommitmentRule.waitAtOrAbove(try fixture.money("50.00"))
+        let rule = NativeCommitmentRule.waitAtOrAbove(try fixture.money("50.00"), days: 1)
         var commitment = NativeSpendingCommitment(rule: rule)
         commitment.change(to: rule, paused: true, at: now)
         #expect(!commitment.paused)
@@ -68,10 +89,10 @@ struct NativeSpendingCommitmentRuleTests {
         func days(_ price: String, _ commitment: NativeSpendingCommitment) throws -> NativeCheckLine<Int> {
             try NativeCommitments.waitDays(for: fixture.money(price), commitments: [commitment], rates: rates, at: now)
         }
-        let rule = NativeSpendingCommitment(rule: .waitAtOrAbove(try fixture.money("20.00")))
+        let rule = NativeSpendingCommitment(rule: .waitAtOrAbove(try fixture.money("20.00"), days: 1))
         #expect(try days("20.00", rule) == .value(1))
         #expect(try days("19.99", rule) == .value(0))
-        let paused = NativeSpendingCommitment(rule: .waitAtOrAbove(try fixture.money("20.00")), paused: true)
+        let paused = NativeSpendingCommitment(rule: .waitAtOrAbove(try fixture.money("20.00"), days: 1), paused: true)
         #expect(try days("22.00", paused) == .value(0))
     }
 
@@ -92,7 +113,7 @@ struct NativeSpendingCommitmentRuleTests {
     func bookChanges() throws {
         let now = try fixture.berlin(10, 13, 14, 0)
         let effective = now.addingTimeInterval(NativeSpendingCommitment.looseningDelay)
-        let wait = NativeSpendingCommitment(rule: .waitAtOrAbove(try fixture.money("50.00")))
+        let wait = NativeSpendingCommitment(rule: .waitAtOrAbove(try fixture.money("50.00"), days: 1))
         let weekly = NativeSpendingCommitment(rule: try cap(.weekly, "100.00"))
         var book = NativePurchaseBook(commitments: [wait, weekly])
         book.change(wait.id, to: nil, paused: false, at: now)

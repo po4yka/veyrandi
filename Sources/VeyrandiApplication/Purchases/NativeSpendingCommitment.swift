@@ -5,16 +5,19 @@ public enum NativeCapPeriod: String, Hashable, Sendable, CaseIterable { case wee
 
 /// What a commitment asks for (F-265). It changes checks, wait tiers, and alerts; it never blocks an entry.
 public enum NativeCommitmentRule: Hashable, Sendable {
-    /// A purchase at or above the amount needs a wait.
-    case waitAtOrAbove(Money)
+    /// A purchase at or above the amount needs a wait of at least these days.
+    case waitAtOrAbove(Money, days: Int)
     /// Spending in a category has a cap for each week or month.
     case cap(category: EntityID<VeyrandiCore.Category>, period: NativeCapPeriod, limit: Money)
 
-    /// True when `other` asks for the same or less than this rule: a higher amount or a higher cap.
+    /// The days a wait rule can ask for: the limit of a wait extension, from one day.
+    public static let waitDaysRange = 1...365
+
+    /// True when any part of `other` asks for less than this rule: a higher amount, a shorter wait, or a higher cap.
     public func isLooser(_ other: Self) -> Bool {
         switch (self, other) {
-        case (.waitAtOrAbove(let old), .waitAtOrAbove(let new)):
-            return old.currency != new.currency || new.amount > old.amount
+        case (.waitAtOrAbove(let old, let oldDays), .waitAtOrAbove(let new, let newDays)):
+            return old.currency != new.currency || new.amount > old.amount || newDays < oldDays
         case (.cap(let oldCategory, let oldPeriod, let old), .cap(let newCategory, let newPeriod, let new)):
             // Another category narrows nothing for this one. Otherwise a change is looser when it allows more in
             // any week or in any month: with Monday weeks a month can touch six weeks (November 2026), so a weekly
@@ -64,8 +67,8 @@ public struct NativeSpendingCommitment: Hashable, Sendable, Identifiable {
         self.pending = pending
     }
 
-    /// Applies a stricter change at once and holds a less strict one (a raise, a wider period, a pause, or a delete)
-    /// for 48 hours. A new change replaces a pending one.
+    /// Applies a stricter change at once and holds a less strict one (a raise, a shorter wait, a wider period, a pause,
+    /// or a delete) for 48 hours. A new change replaces a pending one.
     public mutating func change(to rule: NativeCommitmentRule?, paused: Bool, at now: Date) {
         settle(at: now)
         let looser: Bool =
@@ -124,36 +127,57 @@ public struct NativeCapStatus: Hashable, Sendable {
     }
 }
 
+/// The wait that a price asks for.
+public struct NativeRequiredWait: Hashable, Sendable {
+    public let days: Int
+    /// The threshold of the rule that raised the wait above the tier; nil when the tier sets the wait.
+    public let threshold: Money?
+}
+
 public enum NativeCommitments {
-    /// The days of the wait for a price: the tier of its exact value in the reporting currency, and at least one day
-    /// when it is at or above an active wait rule, compared in the currency of that rule. A person's own rule is never
-    /// skipped: when the tier has no wait, no rule is met, and an active wait rule lacks a rate, the line is
-    /// unavailable and names that rate, the tier first and then the rules by currency code. Rules hold no days yet, so
-    /// a tier with a wait needs no rule. After a failed read of the currency settings the line is unavailable.
+    /// The days of the wait for a price. See `wait(for:commitments:rates:at:)`.
     public static func waitDays(
         for price: Money, commitments: [NativeSpendingCommitment], rates: NativeRatesToday, at now: Date
     ) throws -> NativeCheckLine<Int> {
+        switch try wait(for: price, commitments: commitments, rates: rates, at: now) {
+        case .value(let wait): .value(wait.days)
+        case .unavailable(let gap): .unavailable(gap)
+        }
+    }
+
+    /// The wait for a price: the larger of the tier of its exact value in the reporting currency and the days of each
+    /// active wait rule that it meets, compared in the currency of that rule. A person's own rule is never skipped:
+    /// when a rule asks for more days than the tier and the rules that are met, and it lacks a rate, the line is
+    /// unavailable and names that rate, the tier first and then the rules by currency code. Other rules need no rate.
+    /// After a failed read of the currency settings the line is unavailable.
+    public static func wait(
+        for price: Money, commitments: [NativeSpendingCommitment], rates: NativeRatesToday, at now: Date
+    ) throws -> NativeCheckLine<NativeRequiredWait> {
         guard rates.isAvailable else { return .unavailable(.currencySettingsUnavailable) }
         let reporting = rates.reportingCurrency
         guard let tierValue = try rates.exact(price, in: reporting) else {
             return .unavailable(.missingRate(rates.missing([price.currency], to: reporting)))
         }
         let tier = try NativeWaitTiers.days(for: tierValue.value)
-        guard tier == 0 else { return .value(tier) }
-        let thresholds = commitments.compactMap { commitment -> Money? in
-            guard case .waitAtOrAbove(let threshold) = commitment.effectiveRule(at: now) else { return nil }
-            return threshold
-        }.sorted { $0.currency.code < $1.currency.code }
-        var lacking: Currency?
-        for threshold in thresholds {
-            guard let value = try rates.exact(price, in: threshold.currency) else {
-                lacking = lacking ?? threshold.currency
+        let rules = commitments.compactMap { commitment -> (threshold: Money, days: Int)? in
+            guard case .waitAtOrAbove(let threshold, let days) = commitment.effectiveRule(at: now), days > tier
+            else { return nil }
+            return (threshold, days)
+        }.sorted { $0.threshold.currency.code < $1.threshold.currency.code }
+        var wait = NativeRequiredWait(days: tier, threshold: nil)
+        var lacking: [(threshold: Money, days: Int)] = []
+        for rule in rules {
+            guard let value = try rates.exact(price, in: rule.threshold.currency) else {
+                lacking.append(rule)
                 continue
             }
-            if try value.value.compared(to: ExactRational(threshold.amount)) != .orderedAscending { return .value(1) }
+            let met = try value.value.compared(to: ExactRational(rule.threshold.amount)) != .orderedAscending
+            if met, rule.days > wait.days { wait = .init(days: rule.days, threshold: rule.threshold) }
         }
-        if let lacking { return .unavailable(.missingRate(rates.missing([price.currency], to: lacking))) }
-        return .value(0)
+        if let rule = lacking.first(where: { $0.days > wait.days }) {
+            return .unavailable(.missingRate(rates.missing([price.currency], to: rule.threshold.currency)))
+        }
+        return .value(wait)
     }
 
     /// The status of a cap with F-035 budget logic: the spending of the category and its subcategories from the start

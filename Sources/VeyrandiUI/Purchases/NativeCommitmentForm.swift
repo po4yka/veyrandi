@@ -15,6 +15,7 @@
         @State private var currency: Currency?
         @State private var category: EntityID<VeyrandiCore.Category>?
         @State private var period = NativeCapPeriod.weekly
+        @State private var days = 14
         @State private var failed = false
 
         var body: some View {
@@ -57,8 +58,10 @@
                     Text.shell("Commitment")
                 }
                 .disabled(original != nil)
+                .accessibilityIdentifier("native.purchases.commitment.kind")
                 TextField(text: $amount) { Text.shell(isCap ? "Cap" : "From amount") }
                     .keyboardType(.decimalPad)
+                    .accessibilityIdentifier("native.purchases.commitment.amount")
                 Picker(selection: $currency) {
                     ForEach(currencies, id: \.code) { Text(verbatim: $0.code).tag(Optional($0)) }
                 } label: {
@@ -79,6 +82,11 @@
                     } label: {
                         Text.shell("Period")
                     }
+                } else {
+                    Stepper(value: $days, in: NativeCommitmentRule.waitDaysRange) {
+                        Text.shell("Wait \(days) days")
+                    }
+                    .accessibilityIdentifier("native.purchases.commitment.days")
                 }
             } footer: {
                 timing
@@ -114,7 +122,7 @@
             guard let currency, let money = try? LocalizedMoneyInput.parse(amount, currency: currency, locale: locale),
                 money.amount > .zero
             else { return nil }
-            if !isCap { return .waitAtOrAbove(money) }
+            if !isCap { return .waitAtOrAbove(money, days: days) }
             guard let category else { return nil }
             return .cap(category: category, period: period, limit: money)
         }
@@ -131,8 +139,8 @@
             currency = currency ?? currencies.first
             guard let original else { return }
             switch original.rule {
-            case .waitAtOrAbove(let money):
-                isCap = false; currency = money.currency; amount = money.amount.canonicalString
+            case .waitAtOrAbove(let money, let waitDays):
+                isCap = false; currency = money.currency; amount = money.amount.canonicalString; days = waitDays
             case .cap(let id, let value, let limit):
                 isCap = true; category = id; period = value; currency = limit.currency
                 amount = limit.amount.canonicalString

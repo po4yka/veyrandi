@@ -108,16 +108,25 @@ struct PurchaseWireRule: Codable {
     let kind: String
     let amount: PurchaseWireMoney
     let category: UUID?
+    /// The days of a wait; a cap has none.
+    let days: Int?
 
     init(_ value: NativeCommitmentRule) {
         switch value {
-        case .waitAtOrAbove(let money): kind = "wait"; amount = .init(money); category = nil
-        case .cap(let id, let period, let limit): kind = period.rawValue; amount = .init(limit); category = id.rawValue
+        case .waitAtOrAbove(let money, let days):
+            kind = "wait"; amount = .init(money); category = nil; self.days = days
+        case .cap(let id, let period, let limit):
+            kind = period.rawValue; amount = .init(limit); category = id.rawValue; days = nil
         }
     }
 
     func value() throws -> NativeCommitmentRule {
-        if kind == "wait" { return .waitAtOrAbove(try amount.value()) }
+        if kind == "wait" {
+            guard let days, NativeCommitmentRule.waitDaysRange.contains(days) else {
+                throw LedgerPersistenceError.invalidArchive
+            }
+            return .waitAtOrAbove(try amount.value(), days: days)
+        }
         guard let period = NativeCapPeriod(rawValue: kind), let category else {
             throw LedgerPersistenceError.invalidArchive
         }
