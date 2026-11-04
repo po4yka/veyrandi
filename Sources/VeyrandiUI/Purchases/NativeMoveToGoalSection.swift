@@ -35,6 +35,7 @@
                     } label: {
                         Text.shell("Goal")
                     }
+                    .accessibilityIdentifier("native.purchases.wait.goal")
                     Button {
                         open()
                     } label: {
@@ -42,16 +43,18 @@
                     }
                     .disabled(goal == nil)
                     .accessibilityIdentifier("native.purchases.wait.moveToGoal")
+                    // On the row, not the Section: a Section applies a modifier to its header, rows, and footer, and
+                    // the sheet then closes itself.
+                    .sheet(item: $route, onDismiss: record) { route in
+                        NativeGoalAssignmentForm(
+                            input: route.input, locale: locale, draft: nil,
+                            amount: NativeOverviewInputText.number(wait.price.amount, locale: locale))
+                    }
                 }
             } header: {
                 Text.shell("Move to goal")
             } footer: {
                 Text.shell("The skipped price is an estimate. Only a confirmed goal funding counts as moved.")
-            }
-            .sheet(item: $route, onDismiss: record) { route in
-                NativeGoalAssignmentForm(
-                    input: route.input, locale: locale, draft: nil,
-                    amount: NativeOverviewInputText.number(wait.price.amount, locale: locale))
             }
         }
 

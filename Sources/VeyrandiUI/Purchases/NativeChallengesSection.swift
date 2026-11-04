@@ -22,11 +22,13 @@
                 }
                 .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.purchases.challenge.add")
+                // On the row, not the Section: a Section applies a modifier to its header, rows, and footer, and the
+                // sheet then closes itself.
+                .sheet(isPresented: $adding) { NativeChallengeForm(session: session) }
                 ForEach(session.book.challenges) { challenge in row(challenge) }
             } header: {
                 Text.shell("Challenges")
             }
-            .sheet(isPresented: $adding) { NativeChallengeForm(session: session) }
         }
 
         private var text: NativePurchaseText { .init(locale: locale, hidden: hidden) }

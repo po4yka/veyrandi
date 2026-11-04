@@ -24,7 +24,5 @@ After the unit lane, only the UI test file and this change's documents changed, 
 
 ## Gaps
 
-- The hidden-amount forms of the rule line and the list row were not run on a Simulator. The code leaves out the rule line and the amount of the row while amounts are hidden.
+- The hidden form of the rule line was not run on a Simulator. The code leaves out the rule line while amounts are hidden.
 - The Russian copy was not run on a Simulator.
-- The waiting list and challenge sections still attach their sheets to a section. They were not changed or run here.
-- The cap rows still show an empty amount while amounts are hidden, as before this change.

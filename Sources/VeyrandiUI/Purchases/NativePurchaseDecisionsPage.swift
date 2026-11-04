@@ -11,6 +11,9 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @State private var checking = false
         @State private var commitment: NativeCommitmentRoute?
+        @State private var deciding: NativePurchaseWait?
+        @State private var reviewing: NativeReviewablePurchase?
+        @State private var confirming: NativeWalletCapture?
 
         var body: some View {
             List {
@@ -24,9 +27,9 @@
                         .buttonStyle(.actionCapsule)
                         .accessibilityIdentifier("native.purchases.check")
                     }
-                    NativeWalletReviewSection(session: purchases)
-                    NativeWaitingListSection(session: purchases)
-                    NativePurchaseReviewSection(session: purchases)
+                    NativeWalletReviewSection(session: purchases, confirming: $confirming)
+                    NativeWaitingListSection(session: purchases, deciding: $deciding)
+                    NativePurchaseReviewSection(session: purchases, editing: $reviewing)
                     NativeCommitmentsSection(session: purchases, editing: $commitment)
                     NativeChallengesSection(session: purchases)
                     Section {
@@ -56,6 +59,15 @@
             }
             .sheet(item: $commitment) { route in
                 if let purchases { NativeCommitmentForm(session: purchases, original: route.commitment) }
+            }
+            .sheet(item: $deciding) { wait in
+                if let purchases { NativeWaitDecisionSheet(session: purchases, wait: wait) }
+            }
+            .sheet(item: $reviewing) { purchase in
+                if let purchases { NativePurchaseReviewSheet(session: purchases, purchase: purchase) }
+            }
+            .sheet(item: $confirming) { capture in
+                if let purchases { NativeWalletConfirmSheet(session: purchases, capture: capture) }
             }
         }
     }

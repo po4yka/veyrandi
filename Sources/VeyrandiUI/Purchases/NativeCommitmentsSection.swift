@@ -7,7 +7,8 @@
     /// hours and can be cancelled. A commitment never blocks an entry.
     struct NativeCommitmentsSection: View {
         let session: NativePurchaseSession
-        /// The page presents the form: a sheet on a section of a list reaches each of its rows, and they compete.
+        /// The page presents the sheet: a sheet on a section of a list reaches its header, rows, and footer, and they
+        /// compete.
         @Binding var editing: NativeCommitmentRoute?
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
@@ -67,15 +68,17 @@
         func describe(_ rule: NativeCommitmentRule) -> Text {
             switch rule {
             case .waitAtOrAbove(let amount, let days):
-                return hidden
-                    ? Text.shell("Wait \(days) days")
-                    : Text.shell("Wait \(days) days at or above \(text.money(amount))")
+                return Text.shell("Wait \(days) days at or above \(shown(amount))")
             case .cap(let category, let period, let limit):
                 let name = NativePurchaseCatalog.categoryName(category, in: ledger.book) ?? ""
                 return period == .weekly
-                    ? Text.shell("\(name): at most \(text.money(limit)) a week")
-                    : Text.shell("\(name): at most \(text.money(limit)) a month")
+                    ? Text.shell("\(name): at most \(shown(limit)) a week")
+                    : Text.shell("\(name): at most \(shown(limit)) a month")
             }
+        }
+
+        private func shown(_ amount: Money) -> String {
+            hidden ? NativeBudgetWarningText.hiddenAmount : text.money(amount)
         }
 
         private func capProgress(_ commitment: NativeSpendingCommitment) -> NativeCapStatus? {

@@ -6,11 +6,13 @@
     /// The waiting list (F-261, F-262): waits, ready decisions, and the not-spent estimate of skipped waits.
     struct NativeWaitingListSection: View {
         let session: NativePurchaseSession
+        /// The page presents the sheet: a sheet on a section of a list reaches its header, rows, and footer, and they
+        /// compete.
+        @Binding var deciding: NativePurchaseWait?
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @State private var adding = false
-        @State private var deciding: NativePurchaseWait?
 
         var body: some View {
             Section {
@@ -21,6 +23,9 @@
                 }
                 .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.purchases.wait.add")
+                // On the row, not the Section: a Section applies a modifier to its header, rows, and footer, and the
+                // sheet then closes itself.
+                .sheet(isPresented: $adding) { NativeWaitForm(session: session) }
                 ForEach(open) { wait in row(wait) }
                 if !hidden, let totals = try? NativeWaitDecisions.notSpent(session.book.waits), !totals.isEmpty {
                     LabeledContent {
@@ -41,8 +46,6 @@
             } footer: {
                 Text.shell("A wait asks you to decide later. Skipped prices are estimates, not savings.")
             }
-            .sheet(isPresented: $adding) { NativeWaitForm(session: session) }
-            .sheet(item: $deciding) { NativeWaitDecisionSheet(session: session, wait: $0) }
         }
 
         private var text: NativePurchaseText { .init(locale: locale, hidden: hidden) }

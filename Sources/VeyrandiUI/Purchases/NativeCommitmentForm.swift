@@ -76,6 +76,7 @@
                     } label: {
                         Text.shell("Category")
                     }
+                    .accessibilityIdentifier("native.purchases.commitment.category")
                     Picker(selection: $period) {
                         Text.shell("Every week").tag(NativeCapPeriod.weekly)
                         Text.shell("Every month").tag(NativeCapPeriod.monthly)

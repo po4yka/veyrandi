@@ -7,9 +7,11 @@
     /// confirmation adds one ordinary expense, and a rejection removes the draft.
     struct NativeWalletReviewSection: View {
         let session: NativePurchaseSession
+        /// The page presents the sheet: a sheet on a section of a list reaches its header, rows, and footer, and they
+        /// compete.
+        @Binding var confirming: NativeWalletCapture?
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
-        @State private var confirming: NativeWalletCapture?
 
         var body: some View {
             if !pending.isEmpty {
@@ -45,7 +47,6 @@
                 } footer: {
                     Text.shell("Reject a declined or repeated payment. Only a confirmed payment counts in totals.")
                 }
-                .sheet(item: $confirming) { NativeWalletConfirmSheet(session: session, capture: $0) }
             }
         }
 
