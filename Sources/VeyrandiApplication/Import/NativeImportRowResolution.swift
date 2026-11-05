@@ -82,7 +82,8 @@ extension NativeImportEvaluation {
     }
 
     func finish(
-        _ draft: NativeImportRowDraft, plans: [NativeImportAccountPlan], catalog: NativeImportCatalogPlanner
+        _ draft: NativeImportRowDraft, plans: [NativeImportAccountPlan], catalog: NativeImportCatalogPlanner,
+        generation: Int
     ) -> NativeImportRow {
         var issues = draft.issues
         let income = isIncome(draft)
@@ -99,19 +100,32 @@ extension NativeImportEvaluation {
         let counterparty = payee.isEmpty ? nil : counterparties[NativeImportValues.key(payee)]
         let note = [counterparty == nil ? payee : "", NativeImportValues.plain(cell(.note, draft.index))]
             .filter { !$0.isEmpty }.joined(separator: "; ")
+        let match = amount.flatMap { amount in
+            draft.date.flatMap { date in
+                NativeRecordMatchIndex.Key(
+                    date: date, amount: amount, isIncome: income,
+                    name: payee.isEmpty ? NativeImportValues.plain(cell(.note, draft.index)) : payee)
+            }
+        }.flatMap(matches.match)
         return NativeImportRow(
-            id: draft.id, state: state(draft, issues: issues, skipped: resolved.skipped), date: draft.date,
+            id: draft.id,
+            state: state(draft, issues: issues, skipped: resolved.skipped, generation: generation, match: match),
+            date: draft.date,
             amount: amount, isIncome: income, account: resolved.ref, category: category.ref,
             counterparty: counterparty.map { .init(spaceID: book.spaceID, id: $0.id) }, note: note)
     }
 
     private func state(
-        _ draft: NativeImportRowDraft, issues: [NativeImportIssue], skipped: Bool
+        _ draft: NativeImportRowDraft, issues: [NativeImportIssue], skipped: Bool, generation: Int,
+        match: NativeRecordMatch?
     ) -> NativeImportRowState {
         if settings.excluded.contains(draft.id) { return .excluded }
         if skipped { return .skipped }
         if !issues.isEmpty { return .failed(Array(Set(issues)).sorted { $0.rawValue < $1.rawValue }) }
-        let event = NativeImportIdentity.event(space: book.spaceID, digest: file.digest, row: draft.id)
-        return eventIDs.contains(event) ? .duplicate : .ready
+        let event = NativeImportIdentity.event(
+            space: book.spaceID, digest: file.digest, row: draft.id, generation: generation)
+        if events[event] != nil { return .duplicate }
+        if let match, !settings.keptDuplicates.contains(draft.id) { return .possibleDuplicate(match) }
+        return .ready
     }
 }
