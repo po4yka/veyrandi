@@ -154,6 +154,10 @@ For EUR 1 divided by 3, retain the exact `1/3 EUR` quantity. Apply a declared
 EUR quantity first would produce a different result. Calculation nodes retain
 the exact operands and disclose any explicit intermediate quantization.
 
+An entry that accepts a saved inverse or cross rate quantizes that rate to 12
+decimal places, because it has no exact decimal. The record retains the quantized
+rate as its accepted rate, and the movement uses that rate.
+
 ## Verification boundary
 
 Public tests cover fraction equality, signed identities, zero division,

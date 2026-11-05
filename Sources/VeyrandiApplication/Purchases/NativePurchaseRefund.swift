@@ -42,7 +42,16 @@ public enum NativePurchaseRefund {
         let component = try EventComponent(
             metadata: metadata, purpose: .refund, amount: amount, counterparty: original.counterparty)
         let reference = ScopedReference<EventComponent>(spaceID: book.spaceID, id: component.id)
-        let credit = try AccountMovement(metadata: metadata, component: reference, unit: unit, amount: amount)
+        // A foreign purchase returns at its own accepted rate; a refund has no other rate to accept.
+        let rate = expense.content.conversionRates.first {
+            $0.pair == CurrencyPair(source: amount.currency, destination: unit.currency)
+        }
+        guard rate != nil || amount.currency == unit.currency else {
+            throw DomainValidationError.missingReference("accepted conversion basis")
+        }
+        let credit = try AccountMovement(
+            metadata: metadata, component: reference, unit: unit,
+            amount: try rate.map { try MoneyCalculations.converted(amount, using: $0).money } ?? amount)
         let category = expense.content.classifications.first { $0.component.id == original.id }?.category
         let splits =
             try category.map {
@@ -52,7 +61,7 @@ public enum NativePurchaseRefund {
             metadata: metadata, dates: .init(financialDate: day, recordedAt: stamp.instant),
             content: .init(
                 components: [component], movements: [credit], classifications: splits,
-                annotations: .init(note: expense.content.annotations.note)))
+                annotations: .init(note: expense.content.annotations.note, conversionRates: rate.map { [$0] } ?? [])))
         let payload = [
             book.spaceID.rawValue.uuidString, expense.id.rawValue.uuidString, event.id.rawValue.uuidString,
             amount.amount.canonicalString, amount.currency.code, "\(day.year)-\(day.month)-\(day.day)",

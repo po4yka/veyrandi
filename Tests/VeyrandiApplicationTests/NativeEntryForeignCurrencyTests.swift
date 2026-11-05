@@ -155,7 +155,7 @@ struct NativeEntryForeignCurrencyTests {
         #expect(typed.provenance.date == setup.fixture.day)
     }
 
-    @Test func aRateFromTheOtherDirectionIsRoundedToSixPlacesAndKeepsItsSource() throws {
+    @Test func aRateFromTheOtherDirectionKeepsItsSourceAndTheExactAccountAmount() throws {
         let setup = try Setup()
         let stored = try ExchangeRateBasis(
             pair: .init(source: setup.gel, destination: .eur), rate: ExactDecimal("0.36"),
@@ -163,7 +163,7 @@ struct NativeEntryForeignCurrencyTests {
         let value = try setup.draft()
         let basis = try NativeEntryRate.basis(
             for: value, source: .eur, destination: setup.gel, rates: [stored], locale: .init(identifier: "en_US"))
-        #expect(basis.rate == (try ExactDecimal("2.777778")))
+        #expect(basis.rate == (try ExactDecimal("2.777777777778")))
         #expect(basis.provenance.source == "ECB")
         #expect(!basis.provenance.manualOverride)
     }
@@ -178,5 +178,88 @@ struct NativeEntryForeignCurrencyTests {
                 for: setup.draft(), source: .eur, destination: setup.gel, rates: [later],
                 locale: .init(identifier: "en_US"))
         }
+    }
+
+    /// 10,000,000 IDR at 17,000 IDR per USD is USD 588.24. A rate of 0.000059 would move USD 590.00.
+    @Test func aSmallInverseRateMovesTheExactAmount() throws {
+        let setup = try Setup()
+        let idr = try Currency(code: "IDR")
+        let stored = try ExchangeRateBasis(
+            pair: .init(source: setup.gel, destination: idr), rate: ExactDecimal("17000"),
+            provenance: .init(source: "ECB", date: setup.fixture.day))
+        let basis = try #require(
+            try NativeEntryRate.savedRate(
+                pair: .init(source: idr, destination: setup.gel), on: setup.fixture.day, rates: [stored]))
+        let moved = try MoneyCalculations.converted(Money("10000000", currency: idr), using: basis).money
+        #expect(moved == (try Money("588.24", currency: setup.gel)))
+    }
+
+    @Test func aTypedRateWinsOverASavedRateWithAnUnusableInverse() throws {
+        let setup = try Setup()
+        let stored = try ExchangeRateBasis(
+            pair: .init(source: setup.gel, destination: .eur), rate: ExactDecimal("9000000000000"),
+            provenance: .init(source: "ECB", date: setup.fixture.day))
+        var value = try setup.draft()
+        value.rateText = "2.75"
+        let locale = Locale(identifier: "en_US")
+        let typed = try NativeEntryRate.basis(
+            for: value, source: .eur, destination: setup.gel, rates: [stored], locale: locale)
+        #expect(typed.rate == (try ExactDecimal("2.75")))
+    }
+
+    @Test func movingARecordBeforeItsRateDateMakesTheSameValueManual() throws {
+        let setup = try Setup()
+        let prepared = try setup.prepare(setup.draft(), rate: setup.basis())
+        let accepted = try setup.book.applying(prepared.command, at: setup.fixture.instant).book
+        let saved = try #require(accepted.events.first { $0.id == (try? event(prepared).id) })
+        var edit = try NativeEntryDraft.editing(saved, book: accepted)
+        edit.date = try FinancialDate(year: 2020, month: 1, day: 1)
+        let basis = try NativeEntryRate.basis(
+            for: edit, source: .eur, destination: setup.gel, rates: [], locale: .init(identifier: "en_US"))
+        #expect(basis.provenance.date == edit.date)
+        #expect(basis.provenance.manualOverride)
+    }
+
+    @Test func aForeignTemplateKeepsItsAmountOnTheDefaultAccount() throws {
+        let setup = try Setup()
+        let seed = try #require(
+            try NativeTemplateSeed.template(
+                from: setup.draft(), amount: Money("12.34", currency: .eur), in: setup.book,
+                at: setup.fixture.instant))
+        let named = try EntryTemplate(
+            metadata: seed.metadata, name: "Coffee", currency: seed.currency, candidate: seed.candidate,
+            details: seed.details)
+        let book = try setup.book.applying(
+            setup.fixture.command("template", [.template(named)]), at: setup.fixture.instant
+        ).book
+        var draft = try NativeTemplateUse.draft(
+            named, in: book, date: setup.fixture.day, locale: .init(identifier: "en_US"))
+        draft = try draft.selectingSource(setup.gelReference, in: book)
+        #expect(draft.foreignCurrency == .eur)
+        #expect(draft.amountText == "12.34")
+    }
+
+    @Test func aFeeIsNotReadInTheNewCurrency() throws {
+        let setup = try Setup()
+        var value = try setup.draft()
+        value.feeText = "5"
+        #expect(try value.selectingCurrency(.usd, in: setup.book).feeText.isEmpty)
+        #expect(try value.selectingSource(setup.gelReference, in: setup.book).feeText.isEmpty)
+    }
+
+    @Test func aRefundOfAForeignPurchaseReturnsAtItsRate() throws {
+        let setup = try Setup()
+        let prepared = try setup.prepare(setup.draft(), rate: setup.basis())
+        let accepted = try setup.book.applying(prepared.command, at: setup.fixture.instant).book
+        let expense = try #require(accepted.events.first { $0.id == (try? event(prepared).id) })
+        let command = try NativePurchaseRefund.prepare(
+            of: expense, amount: Money("12.34", currency: .eur), on: setup.fixture.day,
+            read: setup.fixture.read(accepted), stamp: (setup.fixture.device, setup.fixture.instant))
+        guard case .event(let refund) = try #require(command.operations.first) else {
+            throw DomainValidationError.invalidState("event")
+        }
+        #expect(refund.movements.first?.amount == (try Money("33.94", currency: setup.gel)))
+        #expect(refund.content.conversionRates.map(\.rate) == (try [ExactDecimal("2.75")]))
+        _ = try accepted.applying(command, at: setup.fixture.instant)
     }
 }

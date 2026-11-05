@@ -15,7 +15,7 @@ extension NativeEntryDraft {
         }
         if let foreignCurrency {
             // The typed amount stays in its chosen currency; only the rate depends on the account.
-            result.source = reference; result.rateText = ""
+            result.source = reference; result.rateText = ""; result.receivedText = ""; result.feeText = ""
             result.foreignCurrency = foreignCurrency == unit.currency ? nil : foreignCurrency
             result.amountCurrency = foreignCurrency
             return result
@@ -37,7 +37,9 @@ extension NativeEntryDraft {
             throw DomainValidationError.missingReference("entry account")
         }
         var result = self
-        if (foreignCurrency ?? unit.currency) != currency { result.rateText = "" }
+        if (foreignCurrency ?? unit.currency) != currency {
+            result.rateText = ""; result.receivedText = ""; result.feeText = ""
+        }
         result.foreignCurrency = currency == unit.currency ? nil : currency
         result.amountCurrency = currency
         return result

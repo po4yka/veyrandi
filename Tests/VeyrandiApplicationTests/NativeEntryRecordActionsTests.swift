@@ -19,7 +19,7 @@ struct NativeEntryRecordActionsTests {
         return (accepted, try #require(accepted.events.first))
     }
 
-    @Test func refundReturnsMoneyToTheAccountAndCanBeEdited() throws {
+    @Test func refundReturnsMoneyToTheAccountAndStaysOutOfTheForm() throws {
         let fixture = try NativeEntryFixture()
         let (book, event) = try saved(fixture, .refund)
         #expect(event.components.first?.purpose == .refund)
@@ -27,8 +27,8 @@ struct NativeEntryRecordActionsTests {
         let balance = try book.balance(
             for: .init(spaceID: fixture.space, id: fixture.sourceUnit.id), asOf: fixture.day)
         #expect(try balance.basis == .anchored(Money("520", currency: .eur)))
-        #expect(event.isEditableInEntryForm)
-        #expect(try NativeEntryDraft.editing(event, book: book).kind == .refund)
+        #expect(!event.isEditableInEntryForm)
+        #expect(throws: (any Error).self) { try NativeEntryDraft.editing(event, book: book) }
     }
 
     @Test func draftBecomesATemplateWithNoFinancialEffect() throws {

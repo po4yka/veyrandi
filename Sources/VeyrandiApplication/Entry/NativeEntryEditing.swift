@@ -52,7 +52,7 @@ enum NativeEntryReviewSupport {
         let principals = event.components.filter { $0.purpose != .fee }
         let fees = event.components.filter { $0.purpose == .fee }
         guard event.content.annotations.transferTopology == .local,
-            principals.count == 1, let principal = principals.first,
+            principals.count == 1, let principal = principals.first, principal.purpose != .refund,
             NativeEntryKind.allCases.contains(where: { $0.purpose == principal.purpose }),
             fees.count <= 1, principal.purpose == .transferPrincipal || fees.isEmpty,
             event.content.classifications.count <= 1,
@@ -67,7 +67,7 @@ enum NativeEntryReviewSupport {
     private static func requireMovements(_ event: LedgerEvent, principal: EventComponent, fee: EventComponent?) throws {
         let sides = event.movements.filter { $0.component.id == principal.id }
         let transfer = principal.purpose == .transferPrincipal
-        let incoming = principal.purpose == .income || principal.purpose == .refund
+        let incoming = principal.purpose == .income
         guard sides.count == (transfer ? 2 : 1),
             let source = sides.first(where: {
                 incoming ? $0.amount.isPositive : $0.amount.isNegative
@@ -86,6 +86,7 @@ enum NativeEntryReviewSupport {
 }
 
 extension LedgerEvent {
-    /// True when the entry form can edit this record: one simple expense, income, refund, or transfer.
+    /// True when the entry form can edit this record: one simple expense, income, or transfer.
+    /// A refund stays out: a purchase counts its refund records against its limit, and the form cannot see that link.
     public var isEditableInEntryForm: Bool { (try? NativeEntryReviewSupport.requireSimple(self)) != nil }
 }

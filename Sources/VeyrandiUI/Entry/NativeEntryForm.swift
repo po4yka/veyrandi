@@ -205,10 +205,9 @@
             Task { await entry.save(amounts: amounts) }
         }
 
-        /// An edit keeps a refund a refund, and does not turn another record into one.
+        /// An edit does not turn a record into a refund.
         private var kinds: [NativeEntryKind] {
-            guard entry.draft?.original != nil else { return NativeEntryKind.allCases }
-            return entry.draft?.kind == .refund ? [.refund] : NativeEntryKind.allCases.filter { $0 != .refund }
+            entry.draft?.original == nil ? NativeEntryKind.allCases : NativeEntryKind.allCases.filter { $0 != .refund }
         }
 
         @ViewBuilder private var kindPicker: some View {

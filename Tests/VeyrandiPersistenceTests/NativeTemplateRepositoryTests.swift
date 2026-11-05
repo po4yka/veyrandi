@@ -110,8 +110,9 @@ extension NativeTemplateRepositoryTests {
         draft.receivedText = "11"; draft.feeText = "1"; draft.rateText = "0.9"
         let changed = try draft.selectingSource(selected, in: read.ledger)
         #expect(changed.source == selected)
-        #expect(changed.amountCurrency == .usd)
-        #expect(changed.amountText.isEmpty && changed.receivedText.isEmpty)
+        #expect(changed.amountCurrency == .eur)
+        #expect(changed.foreignCurrency == .eur)
+        #expect(!changed.amountText.isEmpty && changed.receivedText.isEmpty)
         #expect(changed.feeText.isEmpty && changed.rateText.isEmpty)
         #expect(changed.namedTemplate?.candidate.amount == amount)
         let defaults = try NativeEntryDefaults(defaultUnits: [selected])
@@ -119,8 +120,9 @@ extension NativeTemplateRepositoryTests {
             priced, in: read.ledger, date: fixture.day,
             locale: .init(identifier: "en_US"), defaults: defaults)
         #expect(preferred.source == selected)
-        #expect(preferred.amountCurrency == .usd)
-        #expect(preferred.amountText.isEmpty)
+        #expect(preferred.amountCurrency == .eur)
+        #expect(preferred.foreignCurrency == .eur)
+        #expect(!preferred.amountText.isEmpty)
         #expect(preferred.namedTemplate == priced)
         let empty = try NativeTemplateUse.draft(
             blank, in: read.ledger, date: fixture.day, locale: .init(identifier: "ru_RU"))
