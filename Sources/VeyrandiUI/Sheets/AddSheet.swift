@@ -96,9 +96,11 @@
                 .disabled(entry?.busy != false)
             }
             .onDisappear { overview?.clearPendingEntry() }
+            .onChange(of: shell.reviewDraftID) { Task { _ = await openReviewDraft() } }
             .task {
                 if entry == nil { entry = NativeEntrySession(ledger: ledger) }
                 await entry?.loadDrafts()
+                if await openReviewDraft() { return }
                 if let initial, entry?.draft == nil {
                     switch initial {
                     case .edit(let event): await entry?.beginEdit(event, locale: locale)
@@ -149,7 +151,7 @@
                 }
                 parkedReview
                 captureMethods(entry)
-                retainedDrafts(entry)
+                NativeEntryRetainedDrafts(entry: entry, hidden: hidden, open: openForm)
                 if let date = today { NativeEntryRecentList(entry: entry, date: date, open: openForm) }
                 defaultsRecovery(entry)
             }
@@ -213,6 +215,17 @@
     }
 
     extension AddSheet {
+        /// Opens the draft of a Record action, unless another form is open. That form keeps its input. The action names
+        /// its own account, so a trip context does not replace it.
+        private func openReviewDraft() async -> Bool {
+            guard initial == nil, capture == nil, let id = shell.reviewDraftID, let entry, !entry.busy,
+                entry.draft == nil || entry.saved
+            else { return false }
+            shell.clearEntryReview()
+            form = await entry.resumeSavedDraft(id: id) || form
+            return form
+        }
+
         /// Text card, Voice, Receipt or photo, and File import. Each ends in the draft review; nothing saves before it.
         @ViewBuilder private func captureMethods(_ entry: NativeEntrySession) -> some View {
             if let captureServices {
@@ -277,31 +290,6 @@
             parkedCapture = nil
         }
 
-        @ViewBuilder private func retainedDrafts(_ entry: NativeEntrySession) -> some View {
-            if !entry.retained.isEmpty {
-                Section {
-                    ForEach(entry.retained, id: \.id) { draft in
-                        Button {
-                            Task {
-                                await entry.resume(draft); openForm()
-                            }
-                        } label: {
-                            VStack(alignment: .leading) {
-                                if hidden {
-                                    Text.shell("Record")
-                                } else {
-                                    Text.shell(LocalizedStringKey(draft.kind.rawValue.capitalized))
-                                    Text(verbatim: draft.note).lineLimit(2).foregroundStyle(.secondary)
-                                }
-                            }
-                        }
-                        .accessibilityIdentifier("native.entry.draft.\(draft.id.uuidString)")
-                    }
-                } header: {
-                    Text.shell("Drafts")
-                }
-            }
-        }
         @ViewBuilder private func draftFailure(_ entry: NativeEntrySession) -> some View {
             if entry.draftReadState == .failed || entry.failure == .draftStorage {
                 Section {

@@ -1,0 +1,159 @@
+import AppIntents
+import Foundation
+import Observation
+import VeyrandiApplication
+import VeyrandiCore
+
+/// Holds validated record requests until a ledger is mounted. Amounts never travel in a URL.
+@MainActor
+@Observable
+final class NativeAutomationEntryInbox {
+    static let shared = NativeAutomationEntryInbox()
+
+    private(set) var pending: [NativeAutomationEntryRequest] = []
+
+    func receive(_ request: NativeAutomationEntryRequest) { pending.append(request) }
+
+    /// Removes and returns the requests of the mounted book. A request of another book waits for that book.
+    func take(spaceID: UUID) -> [NativeAutomationEntryRequest] {
+        let taken = pending.filter { $0.spaceID == spaceID }
+        pending.removeAll { $0.spaceID == spaceID }
+        return taken
+    }
+}
+
+/// The shared path of the three Record actions. Nothing here writes a record: the host app saves a draft and the
+/// person confirms it in the normal form.
+enum RecordEntryHandoff {
+    @MainActor
+    // swiftlint:disable:next function_parameter_count
+    static func submit(
+        kind: NativeEntryKind, book: FinanceBookEntity, source: FinanceAccountEntity,
+        destination: FinanceAccountEntity? = nil, category: FinanceCategoryEntity? = nil,
+        amount: IntentCurrencyAmount, date: Date?, note: String?
+    ) -> IntentDialog {
+        guard let catalog = NativeAutomationCatalogStore.read(), catalog.spaceID == book.id else {
+            return unavailable
+        }
+        let day = SystemSurfaceDisplay.financialDay(date ?? Date(), timeZone: .current) ?? catalog.day
+        let request = NativeAutomationEntryRequest(
+            spaceID: book.id, kind: kind, amountText: NSDecimalNumber(decimal: amount.amount).stringValue,
+            currency: amount.currencyCode, date: day, sourceUnitID: source.id, destinationUnitID: destination?.id,
+            categoryID: category?.id, note: note ?? "")
+        do {
+            try request.validate(in: catalog)
+        } catch {
+            return failure(error)
+        }
+        NativeAutomationEntryInbox.shared.receive(request)
+        return IntentDialog(LocalizedStringResource("Review it in Veyrandi. Not saved yet.", table: "AppIntents"))
+    }
+
+    private static var unavailable: IntentDialog {
+        IntentDialog(
+            LocalizedStringResource(
+                "Open this book in Veyrandi, then try again. The app lock closes this action.", table: "AppIntents"))
+    }
+
+    private static func failure(_ error: NativeAutomationEntryFailure) -> IntentDialog {
+        switch error {
+        case .bookChanged:
+            unavailable
+        case .missingAccount, .sameAccount:
+            IntentDialog(LocalizedStringResource("Choose an available account.", table: "AppIntents"))
+        case .missingCategory:
+            IntentDialog(LocalizedStringResource("Choose an available category.", table: "AppIntents"))
+        case .invalidAmount:
+            IntentDialog(LocalizedStringResource("Enter a valid amount.", table: "AppIntents"))
+        case .unsupportedCurrency, .currencyMismatch:
+            IntentDialog(LocalizedStringResource("Use the currency of the account.", table: "AppIntents"))
+        }
+    }
+}
+
+struct RecordExpenseIntent: AppIntent {
+    static let title = LocalizedStringResource("Record expense", table: "AppIntents")
+    static let description = IntentDescription(
+        LocalizedStringResource("Opens an expense in Veyrandi for review. You save it there.", table: "AppIntents"))
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresLocalDeviceAuthentication
+    static let supportedModes: IntentModes = .foreground
+
+    @Parameter(title: LocalizedStringResource("Book", table: "AppIntents"))
+    var book: FinanceBookEntity
+    @Parameter(title: LocalizedStringResource("Account", table: "AppIntents"))
+    var account: FinanceAccountEntity
+    @Parameter(title: LocalizedStringResource("Amount", table: "AppIntents"))
+    var amount: IntentCurrencyAmount
+    @Parameter(title: LocalizedStringResource("Category", table: "AppIntents"))
+    var category: FinanceCategoryEntity?
+    @Parameter(title: LocalizedStringResource("Date", table: "AppIntents"), kind: .date)
+    var date: Date?
+    @Parameter(title: LocalizedStringResource("Note", table: "AppIntents"))
+    var note: String?
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        .result(
+            dialog: RecordEntryHandoff.submit(
+                kind: .expense, book: book, source: account, category: category, amount: amount, date: date,
+                note: note))
+    }
+}
+
+struct RecordIncomeIntent: AppIntent {
+    static let title = LocalizedStringResource("Record income", table: "AppIntents")
+    static let description = IntentDescription(
+        LocalizedStringResource("Opens income in Veyrandi for review. You save it there.", table: "AppIntents"))
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresLocalDeviceAuthentication
+    static let supportedModes: IntentModes = .foreground
+
+    @Parameter(title: LocalizedStringResource("Book", table: "AppIntents"))
+    var book: FinanceBookEntity
+    @Parameter(title: LocalizedStringResource("Account", table: "AppIntents"))
+    var account: FinanceAccountEntity
+    @Parameter(title: LocalizedStringResource("Amount", table: "AppIntents"))
+    var amount: IntentCurrencyAmount
+    @Parameter(title: LocalizedStringResource("Category", table: "AppIntents"))
+    var category: FinanceCategoryEntity?
+    @Parameter(title: LocalizedStringResource("Date", table: "AppIntents"), kind: .date)
+    var date: Date?
+    @Parameter(title: LocalizedStringResource("Note", table: "AppIntents"))
+    var note: String?
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        .result(
+            dialog: RecordEntryHandoff.submit(
+                kind: .income, book: book, source: account, category: category, amount: amount, date: date,
+                note: note))
+    }
+}
+
+struct RecordTransferIntent: AppIntent {
+    static let title = LocalizedStringResource("Record transfer", table: "AppIntents")
+    static let description = IntentDescription(
+        LocalizedStringResource("Opens a transfer in Veyrandi for review. You save it there.", table: "AppIntents"))
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresLocalDeviceAuthentication
+    static let supportedModes: IntentModes = .foreground
+
+    @Parameter(title: LocalizedStringResource("Book", table: "AppIntents"))
+    var book: FinanceBookEntity
+    @Parameter(title: LocalizedStringResource("From", table: "AppIntents"))
+    var source: FinanceAccountEntity
+    @Parameter(title: LocalizedStringResource("To", table: "AppIntents"))
+    var destination: FinanceAccountEntity
+    @Parameter(title: LocalizedStringResource("Amount", table: "AppIntents"))
+    var amount: IntentCurrencyAmount
+    @Parameter(title: LocalizedStringResource("Date", table: "AppIntents"), kind: .date)
+    var date: Date?
+    @Parameter(title: LocalizedStringResource("Note", table: "AppIntents"))
+    var note: String?
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        .result(
+            dialog: RecordEntryHandoff.submit(
+                kind: .transfer, book: book, source: source, destination: destination, amount: amount, date: date,
+                note: note))
+    }
+}

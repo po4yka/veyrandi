@@ -605,3 +605,14 @@ The current investment schema opens a fresh development ledger and space identit
 - `tasks.md` gains dated status lines and bounded unchecked tasks for gaps that its broad tasks did not name.
 - Rows that are proposals or need an owner decision did not become tasks.
 - Outside this change, `openspec/specs/app-shell/spec.md:325` and the `Status: Planned` text in `docs/purchase-decisions` also disagree with the code. They are unchanged.
+
+## Native Shortcuts and Siri actions (task 8.2, 2026-11-06)
+
+- Red: the first iOS build did not compile, because `Tests/VeyrandiApplicationTests/Automation` used Application types that did not exist yet. This is a compile failure, not a failed behavior assertion. Later failures of `VeyrandiUITests/NativeAutomationActionTests` came from test setup (auth argument, Settings sheet, row below the fold).
+- Green: `swift test --filter NativeAutomation` passes (14 tests, exit 0). `./tools/test-ios.sh ui VeyrandiUITests/NativeAutomationActionTests` passes (2/2, exit 0). `./tools/lint.sh` exits 0.
+- Record actions: the action validates its input and gives it to an in-memory inbox. The host app saves a draft and opens review in Add. Only the form Save writes. Amounts never go in a URL.
+- Interruption: the UI test ends the app before review, relaunches behind the app lock, and sees no draft content. After unlock, the same draft is in Add with the same amount.
+- Find: `FindFinanceItemsIntent` reads a catalog that the host app writes with complete file protection. App lock and the example book remove the catalog. Hidden mode strips amounts. Truncated or inexact results give no total.
+- Hub: `native.settings.shortcuts` lists only registered actions, in English and Russian, and shows no install state.
+- Not observed: Siri and the Shortcuts app did not run any action. The UI test enters through a debug launch argument at the real inbox. For this reason 8.2 stays open.
+- Known gaps: purchase plans are not in Find. Text search matches names, not notes of categorized records. Future-dated records are not in Find. With the app lock on, the new actions offer no entities. A request is lost if the app ends before the ledger mounts, and nothing is written. A request for a book that is not mounted waits in memory. Detailed-component records are not listed and mark results as truncated. A catalog can stay until the next trigger after a book or example swap. The request alert can stay hidden while a sheet is open. Actions have no `parameterSummary`. App Shortcut phrases have no Russian text.

@@ -88,7 +88,7 @@ Status lines dated 2026-11-05 come from static analysis. They do not complete a 
 - [ ] 8.1 Observe red and implement widgets and configuration with minimal dated protected snapshots; verify native extension rendering/freshness and host-app routes and commit each behavior.
   Status 2026-11-05 (static): six widgets and the Add control are registered and read real snapshots. Configuration is static, and palette and budget envelopes are absent. Native rendering is not verified.
 - [ ] 8.2 Observe red and implement Siri/Shortcuts/App Intents entity selection, protected review, interruption and host write handoff; verify actual system execution and commit each behavior.
-  Status 2026-11-05 (static): three read intents and the Wallet draft intent exist. Write actions and the Shortcuts and Siri hub are absent. Actual system execution is not verified.
+  Status 2026-11-06: record expense, income, and transfer actions, the Find action, scoped entities, and the Shortcuts and Siri hub are delivered with checks. Actual Siri and Shortcuts execution is not verified, so this task stays open.
 - [ ] 8.3 Observe red and implement Live Activity start/update/end with protected values and safe deep links; verify lifecycle/native surfaces and commit.
   Status 2026-11-05 (static): the host starts, updates and ends the trip Live Activity. Native surfaces are not verified.
 

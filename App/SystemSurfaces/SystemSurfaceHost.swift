@@ -44,6 +44,9 @@ struct SystemSurfaceHost: ViewModifier {
     @State private var session: NativeSystemSurfaceSession
     @State private var publisher: SystemSurfacePublisher
     @State private var inbox = SystemSurfaceLinkInbox.shared
+    @State private var entryRequests = NativeAutomationEntryInbox.shared
+    @State private var entryRequestFailed = false
+    @State private var mountedBook = false
     @Environment(\.scenePhase) private var scenePhase
 
     init(_ input: SystemSurfaceHostInput) {
@@ -84,6 +87,38 @@ struct SystemSurfaceHost: ViewModifier {
             .onReceive(Self.timeChange) { _ in publish() }
             .onChange(of: inbox.pending, initial: true) { openPendingLink() }
             .onChange(of: mountedShell) { openPendingLink() }
+            .onChange(of: entryRequests.pending, initial: true) { openEntryRequests() }
+            .onChange(of: input.ledger?.financialRead?.basis) { openEntryRequests() }
+            .alert(
+                Text("This record could not be prepared. Nothing was saved.", tableName: "AppIntents"),
+                isPresented: $entryRequestFailed
+            ) {}
+    }
+
+    /// Saves each validated Record request as an unsaved draft, then opens the last one in the normal form. Only the
+    /// form's Save writes to the ledger. The draft survives a lock, a background move, or a closed app.
+    private func openEntryRequests() {
+        guard !input.example, let ledger = input.ledger, let book = ledger.book else { return }
+        #if DEBUG
+            NativeAutomationTesting.submitOnce(book: book, namespace: input.namespace)
+        #endif
+        let requests = entryRequests.take(spaceID: book.spaceID.rawValue)
+        guard !requests.isEmpty else { return }
+        let shell = input.shell
+        let locale = input.locale
+        Task {
+            var last: UUID?
+            for request in requests {
+                do {
+                    let draft = try request.draft(in: book, locale: locale)
+                    try await ledger.draftStore.save(draft)
+                    last = draft.id
+                } catch {
+                    entryRequestFailed = true
+                }
+            }
+            if let last { shell.openEntryReview(draftID: last) }
+        }
     }
 
     private func openPendingLink() {
@@ -99,6 +134,7 @@ struct SystemSurfaceHost: ViewModifier {
         let preferences = session.preferences
         let appLocked = input.lock.preference == .immediate
         let hidden = input.shell.amountsHidden
+        if input.ledger != nil { mountedBook = true }
         let publication: SystemSurfacePublication
         if !input.example, let read = input.ledger?.financialRead, let currency = input.currency?.value {
             publication = .space(
@@ -113,7 +149,8 @@ struct SystemSurfaceHost: ViewModifier {
                 .init(
                     appLocked: appLocked, day: today, timeZone: timeZone, now: now,
                     localeIdentifier: input.locale.identifier, amountsHidden: hidden,
-                    lockScreenOutput: preferences.lockScreenOutput))
+                    lockScreenOutput: preferences.lockScreenOutput,
+                    keepsCatalog: !appLocked && !input.example && (input.ledger != nil || !mountedBook)))
         }
         publisher.publish(publication, preferences: preferences, locale: input.locale)
     }
