@@ -13,6 +13,8 @@
         @State private var editor: CashBudgetEditorRoute?
         @State private var assignment: CashBudgetAssignmentRoute?
         @State private var use: CashBudgetUseRoute?
+        @State private var move: CashBudgetMoveRoute?
+        @State private var proposal: CashBudgetProposalRoute?
         private var source: NativeCashBudgetSource? {
             // A removed budget is archived; a route or link that still names it shows Unavailable.
             guard let book = ledger.book, let plan = book.planning.budgets.first(where: { $0.budget.id == budgetID }),
@@ -62,6 +64,10 @@
                 NativeCashBudgetAssignmentForm(input: route.input, locale: locale, draft: nil)
             }
             .sheet(item: $use) { route in NativeCashBudgetUseForm(input: route.input, locale: locale, draft: nil) }
+            .sheet(item: $move) { route in NativeCashBudgetMoveForm(input: route.input, locale: locale, draft: nil) }
+            .sheet(item: $proposal) { route in
+                NativeCashBudgetProposalForm(input: route.input, locale: locale, draft: nil)
+            }
             .leavesWhenRemoved(source?.plan.budget.metadata.state.isActive)
         }
         private func terms(_ source: NativeCashBudgetSource) -> some View {
@@ -92,6 +98,7 @@
                 if let funding, funding.isComplete {
                     money("Unassigned pool", funding.unassigned, identifier: "native.budget.cash.pool")
                     money("Funding shortage", funding.shortage, identifier: "native.budget.cash.shortage")
+                    fundAction
                 } else {
                     Text.shell("Budget source inputs are incomplete.")
                 }
@@ -165,6 +172,18 @@
                 .accessibilityIdentifier(
                     "native.budget.cash.release." + period.id.rawValue.uuidString + "."
                         + allocation.id.rawValue.uuidString)
+                Button {
+                    move = .init(
+                        input: .init(
+                            budget: source, period: period, allocation: allocation, cutoff: day,
+                            timeZoneIdentifier: TimeZone.current.identifier))
+                } label: {
+                    Text.shell("Move assigned money")
+                }
+                .disabled(ledger.isSaving || ledger.isLoading || !period.metadata.state.isActive)
+                .accessibilityIdentifier(
+                    "native.budget.cash.move." + period.id.rawValue.uuidString + "."
+                        + allocation.id.rawValue.uuidString)
             }
         }
         private func periodTitle(_ range: FinancialDateRange) -> String? {
@@ -209,6 +228,22 @@
         }
     }
     extension NativeCashBudgetDetail {
+        @ViewBuilder private var fundAction: some View {
+            if let source, let read = ledger.financialRead, let day = NativeFinancialDay.current(referenceDate),
+                let input = try? NativeCashBudgetProposalInput(
+                    currency: source.plan.budget.definition.currency, read: read, cutoff: day,
+                    timeZoneIdentifier: TimeZone.current.identifier), !input.lines.isEmpty
+            {
+                Button {
+                    proposal = .init(input: input)
+                } label: {
+                    Text.shell("Fund envelopes")
+                }
+                .disabled(ledger.isSaving || ledger.isLoading)
+                .accessibilityIdentifier("native.budget.cash.fund")
+            }
+        }
+
         private var ownerName: String {
             NativePlanningOwnerLabel.text(
                 source?.plan.budget.definition.name ?? "", kind: .budget, hidden: hidden, locale: locale)

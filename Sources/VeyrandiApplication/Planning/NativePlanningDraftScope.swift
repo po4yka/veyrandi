@@ -12,6 +12,15 @@ extension NativePlanningDraftContent {
             try input.period.metadata.require(spaceID: spaceID); try require(input.source)
             guard input.budget.plan.periods.contains(input.period) else { throw DomainValidationError.conflict }
         case .cashUse(let input, _): try requireUse(input, units: units)
+        case .cashProposal(let input):
+            for line in input.lines {
+                try line.period.metadata.require(spaceID: spaceID)
+                guard line.source.plan.periods.contains(line.period) else { throw DomainValidationError.conflict }
+            }
+        case .cashMove(let input, _):
+            try input.period.metadata.require(spaceID: spaceID); try input.allocation.metadata.require(spaceID: spaceID)
+            guard input.budget.plan.periods.contains(input.period), input.allocation.target.id == input.budget.target.id
+            else { throw DomainValidationError.conflict }
         }
     }
     private func requireUse(_ input: NativeCashBudgetUseInput, units: [AccountUnit]) throws {

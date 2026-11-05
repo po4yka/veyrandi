@@ -623,6 +623,20 @@ Green: `swift test --filter "Capture|Import|NativeAI"` exit 0: Swift Testing run
 
 Gaps: no Simulator run. The disk had about 3 GB free, so the app was not built, and native layout, VoiceOver and the Settings return were not observed. `./tools/build.sh` stopped on `Mkdtemp` with a full disk. Undo is available only on the result step, because the import command is not kept after the sheet closes. If an older import is restored from Trash after the same file imported again, both copies stay. On the on-device route a missing model still uses the exact parser, so there is no device-not-ready state.
 
+## Task 4.2g: budget rules, funding proposals and moves
+
+- Rules: `NativeCashBudgetRule` gives an envelope a manual, refill, fixed, recurring or by-date rule, with priority, minimum reserve and protection. Unreadable rule text is refused at save. A protected envelope is stored as target purpose `protectedReserve`.
+- Proposals: one reviewed command accepts all selected lines. Higher priority goes first. A request that does not fit suggests 0. A shortage suggests no money and refuses the proposal. A changed request gives a conflict. A slot that received money requests only the rest, so a second review does not pay twice.
+- Moves: one reviewed command moves assigned money to another envelope or period and stores the link. A protected source or a protected destination needs a confirmation, and a changed amount or destination clears it. A minimum reserve cannot be breached. A backing shortage refuses the move.
+- Replay: the same operation returns the accepted result. A stale basis gives a conflict. Reopened stores keep the proposal, the move and the link.
+
+Red: the new tests did not compile first. Five move tests then failed on `funding use requires destination review` until catalog validation read the stored link. A mutation that removed the subtraction of received money failed `partlyPaidSlotAsksOnlyForTheRest` and `repeatedReviewOfAPaidSlotRequestsNothingForEachRuleKind`; the source was restored.
+
+Green: `swift test --skip-build --filter "NativeCashBudget|NativeFundingUse|NativePlanningDraft|Funding|LedgerRestore|ArchiveTests"` exit 0: Swift Testing runs of 19, 41, 129 and 37 tests. `./tools/test-ios.sh ui VeyrandiUITests/NativeCashFundingTests` exit 0: 1/1 test passed on a dedicated Simulator (rule, proposal and move stay accepted after relaunch). `python3 tools/screen_text_lint.py --check` exit 0. A money review ran; its findings were fixed and each has a test.
+
+Gaps: the three kept renders were not visually inspected. VoiceOver, Dynamic Type, Russian layout and iPad were not observed. The proposal covers the period that contains today; later periods stay manual. A `recurring(ScopedReference<RecurrenceRule>)` target is refused as unsupported by the native editor. The work has two commits by layer, not one for each behavior.
+||||||| b2025b7b
+
 ## Widget configuration, palette, envelopes, and links (task 8.1, 2026-11-05)
 
 - Red: `swift test --filter "SystemSurface|NativeUpcomingDue"` with the selection, the envelopes, the month link, and the space switch temporarily disabled: exit 1, 16 issues in 37 tests, and 2 issues in 9 tests.
