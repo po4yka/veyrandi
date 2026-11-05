@@ -735,3 +735,31 @@ Gaps: the three kept renders were not visually inspected. VoiceOver, Dynamic Typ
 - `tools/test-storekit.sh` is not in the `test-ios.sh` lanes or CI.
 - Known gaps: the status can show Active while Core denies the grant if the device clock is behind the purchase date. `product.purchase()` has no explicit scene for iPad windows. Prepaid products grant nothing until a duration is decided.
 - Needs the owner and App Store Connect: product IDs, prices, the capabilities that are paid, the subscription group, the grace period, Family Sharing, offers, terms and privacy links, sandbox verification and the privacy label.
+
+## Native record page actions (task 3.2, 2026-11-06)
+
+Task 3.2 stays open because record location is not delivered.
+
+Delivered: on-record Split and Undo split, in-place Category and Tags, Transactions row swipe actions and menu, Select mode batch Edit, linked refunds, and the deposit Return and Retain sheet. `LedgerEventAnnotations.settles` is the one new stored field, with no migration.
+
+Red: `swift build --build-tests` failed before the implementation because the types did not exist. `swift test --filter` then observed red for the review fixes (5 failures). The UI tests were written with their screens and have no separate red run.
+
+Checks at `36ec20b2`, a dedicated iPhone Simulator, shared build lock:
+
+- `swift build --build-tests`: exit 0.
+- `swift test --skip-build --filter 'NativeRecord|NativePurchase|NativeDeposit|NativeEntry|NativeImport|Trash|Restore|Split'`: exit 0, all selected tests passed.
+- `./tools/test-ios.sh ui VeyrandiUITests/NativeRecordPageTests VeyrandiUITests/NativeSelectionTests VeyrandiUITests/NativeTypedRouteTests`: exit 0, 11/11.
+- `./tools/test-ios.sh unit VeyrandiShellTests/NativeOverviewContentSessionTests`: exit 0, 7/7.
+- `VeyrandiUITests/NativeTransactionsTests`, the prior revision `c2401586`, with `NativeRecordPageTests`, `NativeSelectionTests` and `NativeTypedRouteTests`: 14/16.
+
+The two failures in that run also fail at base `8cafac97` with the same text: `testLargestExactIncomeScrollsWithoutChangingRetainedBalanceOrPrivacy` and `testSavedNoteRetainsEveryExactCompactRecordLeafAndPrivacy`. They are not caused by this work, and they are not fixed.
+
+Independent review found these defects, now fixed with tests: an edit below refunds or to another account, a retention counted as returned cash, restore without the cash limit, a refund offered on a foreign purchase, a refund of a split purchase put in one category, Undo import without linked refunds, and batch trip changes to closed trips. Fixed with no automated test: an archived tag blocking Tags in the sheet (the rule has a test), input lost after an unknown outcome, Retry lost by leaving the sheet, and batch Apply closing with nothing written.
+
+Open gaps:
+
+- Record location is absent.
+- A foreign deposit does not follow `docs/remaining-financial-calculations.md`. Core requires each movement to equal its own rounded conversion, so shares cannot be summed and quantized once. A last return can be refused for one minor unit (Retain can close it), or the returned cash can end one minor unit short. An exact inverse rate is refused. No native path creates a deposit record until task 4.2f.
+- A refund of a foreign purchase is not offered: no accepted rule converts it. A refund of a split purchase starts uncategorized, which is a default and not a contract rule.
+- `NativeRecordCommit` retry and unknown-outcome behavior and the Tags row have no automated test. The Split screen omits the mockup's Transfer to account part and per-part notes. Split and Record a refund are not offered while amounts are hidden. Accessibility, Russian and iPad behavior of the new screens were not checked at runtime.
+
