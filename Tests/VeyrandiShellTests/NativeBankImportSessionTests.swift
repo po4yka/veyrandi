@@ -201,6 +201,48 @@ struct NativeBankImportSessionTests {
         #expect(await harness.repository.commands.count == 1, "A second commit of the same session writes nothing")
     }
 
+    @Test func undoMovesTheImportToTrashOnceAndCanBeRetried() async throws {
+        let harness = try await harness()
+        defer { try? FileManager.default.removeItem(at: harness.folder) }
+        let session = NativeBankImportSession(ledger: harness.ledger)
+        await session.undo()
+        #expect(!session.undone, "Nothing to undo before an import")
+        await session.open(try harness.file())
+        await session.commit()
+        #expect(session.step == .done)
+
+        await harness.reviews.failRetention(true)
+        await session.undo()
+        #expect(!session.undone)
+        #expect(session.undoSubmission?.failure != nil)
+        let intact = await harness.repository.book.events.allSatisfy { $0.metadata.state.hasFinancialEffect }
+        #expect(intact)
+
+        await harness.reviews.failRetention(false)
+        await session.retryUndo()
+        #expect(session.undone)
+        let removed = await harness.repository.book.events.allSatisfy { !$0.metadata.state.hasFinancialEffect }
+        #expect(removed)
+        #expect(await harness.repository.book.trash.count == 1)
+        let commands = await harness.repository.commands.count
+        await session.undo()
+        #expect(await harness.repository.commands.count == commands, "A second undo writes nothing")
+    }
+
+    @Test func theResultKeepsTheBalanceLinesOfTheReview() async throws {
+        let harness = try await harness()
+        defer { try? FileManager.default.removeItem(at: harness.folder) }
+        let session = NativeBankImportSession(ledger: harness.ledger)
+        session.balanceDate = try FinancialDate(year: 2026, month: 10, day: 31)
+        await session.open(try harness.file())
+        let line = try #require(session.balanceLines.first)
+        #expect(line.before == (try Money("100", currency: .eur)))
+        #expect(line.after == (try Money("387.50", currency: .eur)))
+        await session.commit()
+        #expect(session.importedBalances.map(\.after) == [line.after])
+        #expect(session.importedBalances.map(\.before) == [line.before])
+    }
+
     @Test func changedBookShowsTheNewRowsInsteadOfCommitting() async throws {
         let harness = try await harness()
         defer { try? FileManager.default.removeItem(at: harness.folder) }

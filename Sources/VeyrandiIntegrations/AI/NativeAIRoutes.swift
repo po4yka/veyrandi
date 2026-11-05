@@ -140,6 +140,8 @@ public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
 
     private func read() async -> NativeAIPreferences { (try? await preferences.read()) ?? NativeAIPreferences() }
 
+    public func analysisIsOff() async -> Bool { await read().route == .off }
+
     public func readiness(language: NativeAnalysisLanguage) async -> NativeAnalysisReadiness {
         let value = await read()
         switch value.route {

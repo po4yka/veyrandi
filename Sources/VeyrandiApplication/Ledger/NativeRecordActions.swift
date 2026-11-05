@@ -18,11 +18,13 @@ public enum NativeRecordActions {
             }
             return current
         }.sorted { $0.id.rawValue.uuidString < $1.id.rawValue.uuidString }
-        let expected = events.map {
-            ExpectedLedgerRevision(
-                target: .event(.init(spaceID: book.spaceID, id: $0.id)),
-                revision: $0.metadata.revision)
-        }
+        let revived = try revival(of: events, book: book, at: instant)
+        let expected =
+            events.map {
+                ExpectedLedgerRevision(
+                    target: .event(.init(spaceID: book.spaceID, id: $0.id)),
+                    revision: $0.metadata.revision)
+            } + revived.expected
         let values =
             [
                 "restore", book.spaceID.rawValue.uuidString, selected.id.rawValue.uuidString,
@@ -31,13 +33,81 @@ public enum NativeRecordActions {
             + events.flatMap {
                 [$0.id.rawValue.uuidString, String($0.metadata.revision.rawValue)]
             }
+            + revived.expected.map { String(reflecting: $0) }
         let digest = SHA256.hash(data: try JSONEncoder().encode(values))
             .map { String(format: "%02x", $0) }.joined()
         let command = try LedgerCommand(
             identity: .init(operationID: operationID, payloadDigest: digest, expectedRevisions: expected),
-            operations: [.restore(selected.id)], authorDeviceID: deviceID)
+            operations: [.restore(selected.id)] + revived.operations, authorDeviceID: deviceID)
         _ = try book.applying(command, at: instant)
         return command
+    }
+
+    /// The categories of the records. A parent category comes back with its child.
+    private static func categoriesWithParents(
+        of events: [LedgerEvent], book: LedgerBook
+    ) -> Set<EntityID<VeyrandiCore.Category>> {
+        var found = Set(events.flatMap(\.content.classifications).compactMap(\.category?.id))
+        var pending = found
+        while !pending.isEmpty {
+            let parents = book.catalog.categories.filter { pending.contains($0.id) }.compactMap(\.parent?.id)
+            pending = Set(parents).subtracting(found)
+            found.formUnion(pending)
+        }
+        return found
+    }
+
+    /// A restored record must stay visible, so restore also brings back the archived accounts and categories that
+    /// it names, as Undo import leaves them.
+    private static func revival(
+        of events: [LedgerEvent], book: LedgerBook, at instant: Date
+    ) throws -> (operations: [LedgerCommandOperation], expected: [ExpectedLedgerRevision]) {
+        func isArchived(_ metadata: RecordMetadata) -> Bool {
+            if case .archived = metadata.state { true } else { false }
+        }
+        func active(_ metadata: RecordMetadata) throws -> RecordMetadata {
+            try RecordMetadata(
+                spaceID: metadata.spaceID, revision: metadata.revision, createdAt: metadata.createdAt,
+                updatedAt: max(instant, metadata.updatedAt), state: .active)
+        }
+        let unitIDs = Set(events.flatMap(\.movements).map(\.accountUnit.id))
+        let units = book.units.filter { unitIDs.contains($0.id) }
+        let accountIDs = Set(units.map(\.account.id))
+        let categoryIDs = categoriesWithParents(of: events, book: book)
+        var operations: [LedgerCommandOperation] = []
+        var expected: [ExpectedLedgerRevision] = []
+        for unit in units where isArchived(unit.metadata) {
+            operations.append(
+                .unit(
+                    try AccountUnit(
+                        id: unit.id, metadata: active(unit.metadata), account: unit.account, currency: unit.currency)))
+            expected.append(
+                .init(target: .unit(.init(spaceID: book.spaceID, id: unit.id)), revision: unit.metadata.revision))
+        }
+        for account in book.accounts where accountIDs.contains(account.id) && isArchived(account.metadata) {
+            operations.append(
+                .account(
+                    try Account(
+                        id: account.id, metadata: active(account.metadata), name: account.name, type: account.type,
+                        inclusion: account.inclusion, expiry: account.expiry)))
+            expected.append(
+                .init(
+                    target: .account(.init(spaceID: book.spaceID, id: account.id)),
+                    revision: account.metadata.revision))
+        }
+        for category in book.catalog.categories
+        where categoryIDs.contains(category.id) && isArchived(category.metadata) {
+            operations.append(
+                .category(
+                    try VeyrandiCore.Category(
+                        id: category.id, metadata: active(category.metadata), name: category.name,
+                        parent: category.parent, applicability: category.applicability)))
+            expected.append(
+                .init(
+                    target: .category(.init(spaceID: book.spaceID, id: category.id)),
+                    revision: category.metadata.revision))
+        }
+        return (operations, expected)
     }
 
     public static func trash(
