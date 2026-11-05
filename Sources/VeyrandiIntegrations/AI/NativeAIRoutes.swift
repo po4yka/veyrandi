@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 public import VeyrandiApplication
 
 /// AI-assisted entry on the person's cloud provider. The exact parser still finds the items, amounts, and dates;
@@ -129,11 +129,13 @@ public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
     private let preferences: any NativeAIPreferencesStore
     private let service: any NativeAIService
     private let onDevice: any NativeAnalysisModel
+    private let now: @Sendable () -> Date
 
     public init(
-        preferences: any NativeAIPreferencesStore, service: any NativeAIService, onDevice: any NativeAnalysisModel
+        preferences: any NativeAIPreferencesStore, service: any NativeAIService, onDevice: any NativeAnalysisModel,
+        now: @escaping @Sendable () -> Date = { Date() }
     ) {
-        self.preferences = preferences; self.service = service; self.onDevice = onDevice
+        self.preferences = preferences; self.service = service; self.onDevice = onDevice; self.now = now
     }
 
     private func read() async -> NativeAIPreferences { (try? await preferences.read()) ?? NativeAIPreferences() }
@@ -147,12 +149,41 @@ public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
         case .onDevice: return await onDevice.readiness(language: language)
         case .cloud(let provider):
             guard let cloud = value.cloud else { return .unavailable(.cloudNotConfigured) }
-            let context = (try? await preferences.catalog(for: provider))?.models
-                .first { $0.id == cloud.model }?.contextTokens
+            let catalog: NativeAIModelCatalog
+            do { catalog = try await currentCatalog(provider) } catch {
+                return .unavailable(error)
+            }
+            guard let listed = catalog.models.first(where: { $0.id == cloud.model }) else {
+                return .unavailable(.modelUnavailable)
+            }
             return .available(
                 .init(
-                    modelID: cloud.model, contextSize: context ?? 1, runtime: provider.name + " API",
+                    modelID: cloud.model, contextSize: listed.contextTokens ?? 1, runtime: provider.name + " API",
                     provider: provider, keyHandle: cloud.credential.handle, keyOrigin: cloud.credential.origin))
+        }
+    }
+
+    /// The model list that confirms the chosen model. A list that is missing or more than a week old is read again;
+    /// that read costs nothing and sends no financial data. Without a current list, no request can be reviewed.
+    private func currentCatalog(
+        _ provider: NativeAIProvider
+    ) async throws(NativeAnalysisFailure) -> NativeAIModelCatalog {
+        if let stored = try? await preferences.catalog(for: provider), !stored.isStale(at: now()) { return stored }
+        do {
+            let fresh = try await service.catalog(provider, at: now())
+            try? await preferences.saveCatalog(fresh)
+            return fresh
+        } catch let failure as NativeAIFailure {
+            switch failure {
+            case .keyRejected, .permissionDenied, .missingKey: throw .keyRejected
+            case .keyStoreUnavailable: throw .cloudNotConfigured
+            case .cancelled: throw .cancelled
+            default: throw .modelListOutdated
+            }
+        } catch is CancellationError {
+            throw .cancelled
+        } catch {
+            throw .modelListOutdated
         }
     }
 

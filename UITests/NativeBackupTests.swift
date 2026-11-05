@@ -28,7 +28,7 @@ final class NativeBackupTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.data.restore.scope").waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.staticTexts["Recovered backup"].exists)
         XCTAssertTrue(app.shellElement("native.data.restore.capturedAt").exists)
-        for family in ["accepted", "current", "trash", "drafts", "pending", "analysis"] {
+        for family in ["accepted", "current", "trash", "drafts", "pending", "analysis", "attachments"] {
             let count = app.shellElement("native.data.restore.count." + family)
             for _ in 0..<8 where !count.exists { app.swipeUp() }
             XCTAssertTrue(count.exists)
@@ -324,6 +324,10 @@ final class NativeBackupTests: XCTestCase {
         scope.name = "Reviewed synthetic backup scope"
         scope.lifetime = .keepAlways
         add(scope)
+        let attachments = app.shellElement("native.data.export.attachments")
+        for _ in 0..<5 where !attachments.exists { app.swipeUp() }
+        XCTAssertTrue(attachments.exists)
+        XCTAssertTrue(attachments.label.contains("0"))
         await reviewRecoveryAndPresentDestination(in: app)
     }
 

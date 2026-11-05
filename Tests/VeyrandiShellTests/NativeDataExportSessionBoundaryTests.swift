@@ -21,6 +21,30 @@ struct NativeDataExportSessionBoundaryTests {
             session.failureExplanationKey == "File delivery is not confirmed. Check the original file before retrying.")
     }
 
+    @Test(
+        "A refused backup says why, and a new attempt clears the reason",
+        arguments: [
+            (
+                NativeBackupProtectionError.tooLarge as any Error & Sendable,
+                "This file is too large. Choose fewer spaces or remove attachments."
+            ),
+            (
+                NativeDataOperationalProtectionError.tooLarge as any Error & Sendable,
+                "This file is too large. Choose fewer spaces or remove attachments."
+            ),
+            (
+                NativeAttachmentFailure.damaged as any Error & Sendable,
+                "An attachment is damaged. Remove it from its record, then try again."
+            ),
+        ])
+    func refusedPreparationExplainsItself(failure: any Error & Sendable, key: String) async throws {
+        let fixture = try ExportPresentationFixture()
+        let session = fixture.session(captureFailure: failure)
+        await session.prepare(format: .protectedBackup, spaceIDs: [fixture.book.spaceID])
+        #expect(session.failed && session.delivery == nil)
+        #expect(session.failureExplanationKey == key)
+    }
+
     @Test func aLockedAppNeitherListsBooksNorCaptures() async throws {
         let fixture = try ExportPresentationFixture()
         let gate = ExportBoundaryGate()
@@ -241,7 +265,7 @@ extension NativeDataExportSessionBoundaryTests {
                     encoder: ExportControlledEncoder(archive: archive), protection: ExportControlledProtection(),
                     recordCSV: ExportControlledCSV()),
                 verification: verification, deliveryStore: deliveries),
-            capture: { _, _ in
+            capture: { _, _, _ in
                 await calls.increment(); return archive
             }, mayDisclose: mayDisclose)
     }

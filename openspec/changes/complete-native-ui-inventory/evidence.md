@@ -606,6 +606,21 @@ The current investment schema opens a fresh development ledger and space identit
 - Rows that are proposals or need an owner decision did not become tasks.
 - Outside this change, `openspec/specs/app-shell/spec.md:325` and the `Status: Planned` text in `docs/purchase-decisions` also disagree with the code. They are unchanged.
 
+## Task 6.1: model check, profile detail, failure recovery (2026-11-05)
+
+- Boundary: the model still selects fact IDs and writes no prose. The free conversation stays in 6.2.
+- Model check: `NativeAIRouter.readiness` blocks a model that the list does not have. It reads a missing list or a list older than 7 days once, and blocks when that read fails. `prepare` and `perform` both use this check, so a blocked model reaches no provider.
+- Recovery: `NativeAnalysisFailure.recovery(attempt:)` gives each failure one action. A rate limit gets one visible retry as a new run on the same route. After a route change, only a new review can send facts. The short route promise appears only with a retry or a route action, not with a rejected key.
+- Refused state: a declined request has its own status and text, and Change account context.
+- Profile: the model detail has capabilities, price, recipient, payer, retention, and Use this model. The provider page has the key check time, recipient, and payer.
+- Red, before implementation: `swift test --filter 'NativeAnalysisFailureActionTests|NativeAIRouterModelCheckTests|NativeAIRouterReadinessTests|NativeAnalysisSessionBehaviorTests|modelThatTheListNoLongerHas'` exited 1 on assertions in 15 tests, in three targets.
+- Green: `swift test --filter 'NativeAnalysisFailureActionTests|NativeAnalysisRecoveryTests|NativeAIRouter|NativeAnalysis|NativeAISettings|ShellCatalogTests'` exited 0 with 131 tests in four targets.
+- Cancelled and unsupported states: session tests cover a stop after the run is saved, a stop before it is saved, and an unsupported language. These states offer no retry, and a stop before the save leaves no review to send. These states have no Simulator test.
+- Simulator: `tools/test-ios.sh ui` on a dedicated iPhone 17 Pro, iOS 27.0, passed 6 of 6: `testModelDetailAndCreditFailureOfferARouteChoiceOnAskAI`, `testOwnKeyAndModelMakeOpenAITheRouteForEntry`, `testRejectedKeyIsNotStored`, `testAskAIPushesPageAndBackReturns`, `testEnglishReadOnlyAnalysisTextMeetsNormalContrast`, `testCompletedSummaryStartsANewExplicitRequestAndRetainsBothRuns`. Text recognition on the model detail and credit failure captures confirmed their text and order. A provider double replaced real providers, and no real credential was used.
+- Independent review: it found that Retry could send facts to a route with no review, plus smaller recovery defects. All are fixed except the limit below.
+- Limits: AI-assisted entry does not use this model check, so a retired model fails there at the provider. Provider APIs report no workspace name, so the profile shows the payer without a workspace. A stop between the history save and the model call still says the provider may charge. Not run: VoiceOver, iPad, Russian captures, and live providers.
+||||||| 8cafac97
+
 ## 2.3 capture and import decisions (2026-11-05)
 
 Task 2.3 stays open. These slices come from audit rows 19, 20, 21, 22 and 24.
@@ -661,3 +676,27 @@ Gaps: the three kept renders were not visually inspected. VoiceOver, Dynamic Typ
 - Exact limit: other devices are not reached and have no outcome, because this construction has no device registry or acknowledgement. The review, the confirmation, and the result state this. A device that finds the zone gone keeps its records and creates no zone until the person turns sync off and on.
 - Not observed: real CloudKit. Fakes cover all iCloud behavior, and constructed `CKError` values cover the mapping. Real zone deletion, returned error codes, `configuredWith` timeouts, `userRecordID`, propagation time, errors on other devices, and server retention are unverified.
 - Known gaps: without a saved kit, a kept iCloud copy cannot be read after its kit leaves the last device (the review states this). An old retry can delete a newer zone that another device created. A third device can upload under an old key after another device turns sync off and on; this was inferred in review and not traced. An unreadable `copy-deletions.json` blocks a new deletion with a failure message. Without a network at deletion, the first account seen is taken as the owner.
+
+## Backup attachments (task 5.2a, 2026-11-05)
+
+- Audit: confirmed. The archive had no attachment field, and the reviews said attachments were excluded. The restore review did warn, so that part of the audit was wrong.
+- Decision: encrypted backups keep attachment content. Readable exports and retained delivery rows do not. Imported source history does not copy content.
+- Red, before the restore install: `swift test --filter NativeBackupAttachment` failed "An attachment returns with its record after an encrypted backup and a private restore" at `attachments.first`.
+- Red, with the checks turned off: the partial-backup test failed with 3 issues, and the checksum test failed with 2 issues.
+- Green, on c7ff2c84: `swift test --filter "NativeBackup|NativeAttachment|SwiftDataAttachment|NativeEncryptedRestore|NativeDeferredDelivery|NativeOperationalProtection|NativeProtectedCapture|NativeRestore|NativeDataDelivery|NativeDataArchive|NativeDataCapture|NativeLocalRegistry|NativeLocalDataRegistry|NativePendingRestore|NativeDataExport|NativeDataRestore|NativeInterfaceLanguage|NativeConnectorData|NativeLifeBook|NativeOverviewArchive|NativeDataDeletion|NativeSyncCopyDeletion|LedgerRestore"` exit 0 (81, 41, 96, 4, and 4 tests).
+- Native, dedicated iOS 27 Simulator, on 6d124ef8: `./tools/test-ios.sh ui VeyrandiUITests/NativeBackupTests/testVerifiedEncryptedBackupHasAReviewedRestoreRoute` passed 1 of 1. This run was not repeated after the later merge of the budget work, which changes restore rules but no backup screen. The host tests above were repeated.
+- Other checks: `tools/screen_text_lint.py --check` exit 0; `./tools/openspec.sh validate complete-native-ui-inventory --strict` valid; `tools/verify-project.py` matches. `./tools/lint.sh` exit 2, with errors only in files from other sessions' work on `main`.
+- Refusal: tampered ciphertext, content that does not match its descriptor, and an authenticated backup without content are refused at open and again at install.
+- Not observed: the Simulator test shows the attachment count with 0 attachments. Host tests cover an attachment that survives restore; no native run does.
+- Known gaps: the backup is one whole-file envelope with a 128 MB limit, which is about 95 MB of attachments; more needs a streamed format. The restore screen shows one general failure message. An interrupted restore carries its ciphertext into later exports, so "too large" can occur when removing attachments does not fix it. Retained backup rows have no cleanup on the device, about 1.78 times the file for each backup, and a retained total over 320 MB is an untested edge. The "Original file bytes" viewer is gone; evidence now shows size and SHA-256.
+
+## Native interest-bearing debt, payoff plans and corrections (task 4.3f, 2026-11-05)
+
+- Scope: interest terms and minimum payment in the debt form, next-payment timeline from Core `DebtPayoff*`, retained payoff plan and story, waiver, dated fee, dated rate change, and settlement reversal. Each correction has its own review, one save and recovery of an unknown result.
+- Red: slice 1 was a compile red. The tests of slices 2 to 4 were written together with their code, so those slices have no separate red. Eight behavior tests from the money review were observed red first (8 issues in 24 tests), and the new UI test exposed the review sheet that showed Save without facts. All are fixed.
+- Money review fixes: a backdated rate or policy that makes the debt unreadable, a waiver before a later payment that creates credit, two pause checks, a digest without debt identity, a future-opening debt that did not stale the plan, omitted unpaid interest, per-debt rounding of the remaining amount, and the month count.
+- Exact values: 1,000.00 at 12 % with a 250.00 minimum shows payments 250.00 four times and a last payment of 25.65. After a 100.00 waiver, a 5.00 fee and a 10 % rate, a 500.00 budget pays 915.90 in two months with 10.90 interest. Core posts interest in whole minor units at each payment.
+- Package: `swift test --filter "NativeDebt|NativeInterestDebt|LedgerWireCapital|Localiz|LedgerCommand|DebtPayoff"` passed. Repository tests cover relaunch, archive and restore with fee, rate, waiver, repayment, reversal and plan.
+- UI: `./tools/test-ios.sh ui VeyrandiUITests/NativeDebtInterestTests VeyrandiUITests/NativeDebtTests VeyrandiUITests/NativeDebtPrivacyTests` on a dedicated Simulator passed 4 tests, exit 0. The interest flow covers the timeline, a refused rate on a settled date, the corrections, the retained plan after relaunch, a stale plan after a repayment, and a reversal that returns the debt to 900.00 and cash to 500.00.
+- Open: the Capital debt row text needs `CapitalRoot.swift`. A rate change has no per-term day count because Core keeps the policy per debt. A fee has no note. Story schedule rows do not link to the debt. A plan covers one currency and discloses the debts it excludes.
+- Not checked: RU, largest text, VoiceOver and iPad for these screens. The screens were read with text recognition of the test screenshots, not by visual inspection.
