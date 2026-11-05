@@ -22,7 +22,7 @@ struct SystemSurfaceHostInput {
     let example: Bool
     let palette: NativePalette
     let localBooks: NativeLocalBooksSession?
-    /// The spaces that are not open. Nil while the example book is mounted.
+    /// The spaces that are not open.
     let otherSpaces: SystemSurfaceOtherSpaces?
 }
 
@@ -99,7 +99,7 @@ struct SystemSurfaceHost: ViewModifier {
             }
             // Only the open space changes while the app runs, so the other spaces are read once for each activation.
             .task(id: OtherSpacesKey(mounted: input.ledger?.spaceID.rawValue, activations: activations)) {
-                let read = await input.otherSpaces?.read() ?? []
+                let read = input.example ? [] : await input.otherSpaces?.read() ?? []
                 guard !Task.isCancelled else { return }
                 others = read
                 publish()

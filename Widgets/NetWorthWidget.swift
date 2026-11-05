@@ -6,7 +6,9 @@ import WidgetKit
 /// Net worth today, the change since the end of the previous month, and the month-end trend.
 struct NetWorthWidget: Widget {
     var body: some WidgetConfiguration {
-        AppIntentConfiguration(kind: "dev.po4yka.veyrandi.networth", intent: SpaceWidgetIntent.self, provider: SurfaceProvider()) { entry in
+        AppIntentConfiguration(
+            kind: "dev.po4yka.veyrandi.networth", intent: SpaceWidgetIntent.self, provider: SurfaceProvider()
+        ) { entry in
             SurfaceWidgetView(block: .netWorth, entry: entry) { NetWorthView(page: $0) }
         }
         .configurationDisplayName(Text(verbatim: SystemSurfaceText.current("Net worth")))
@@ -102,7 +104,8 @@ struct NetWorthTrend: View {
                 SurfaceLine(values: values, slots: values.count, ceiling: ceiling, floor: floor, closed: true)
                     .fill(.primary.opacity(0.07))
                 SurfaceLine(values: earlier, slots: values.count, ceiling: ceiling, floor: floor)
-                    .stroke(SystemSurfaceColor.chartNeutral(palette), style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
+                    .stroke(
+                        SystemSurfaceColor.chartNeutral(palette), style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
                 current
             }
             .padding(6)

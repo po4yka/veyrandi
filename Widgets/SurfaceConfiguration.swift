@@ -59,7 +59,9 @@ struct SurfaceBudgetQuery: EntityQuery {
     }
 
     func suggestedEntities() async throws -> [SurfaceBudgetEntity] {
-        (SurfaceChoices.space(intent?.space.id)?.budgets ?? []).map { SurfaceBudgetEntity(id: $0.budgetID, name: $0.name) }
+        (SurfaceChoices.space(intent?.space.id)?.budgets ?? []).map {
+            SurfaceBudgetEntity(id: $0.budgetID, name: $0.name)
+        }
     }
 }
 

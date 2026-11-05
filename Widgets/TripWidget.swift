@@ -6,7 +6,9 @@ import WidgetKit
 /// The open trip: days to its start or the day of the trip, with its dates and plan.
 struct TripWidget: Widget {
     var body: some WidgetConfiguration {
-        AppIntentConfiguration(kind: "dev.po4yka.veyrandi.trip", intent: TripWidgetIntent.self, provider: SurfaceProvider()) { entry in
+        AppIntentConfiguration(
+            kind: "dev.po4yka.veyrandi.trip", intent: TripWidgetIntent.self, provider: SurfaceProvider()
+        ) { entry in
             SurfaceWidgetView(block: .trip, entry: entry) { TripView(page: $0) }
         }
         .configurationDisplayName(Text(verbatim: SystemSurfaceText.current("Trip")))

@@ -88,10 +88,12 @@
                 budgetID: UUID(), name: "Monthly", period: month, daysLeft: 6, limit: value("400.00"),
                 spent: value("507.72"), remaining: value("-107.72"), isOver: hidden ? nil : true,
                 cumulative: hidden ? [] : (1...24).map { 507.72 * Double($0) / 24 },
-                envelopes: [("Groceries", "6.90", false), ("Eating out", "-48.40", true), ("Transport", "30.00", false)]
-                    .map {
-                        .init(id: UUID(), name: $0.0, remaining: value($0.1), isOver: hidden ? nil : $0.2)
-                    })
+                envelopes: [
+                    ("Groceries", "6.90", false), ("Eating out", "-48.40", true), ("Transport", "30.00", false),
+                ]
+                .map {
+                    .init(id: UUID(), name: $0.0, remaining: value($0.1), isOver: hidden ? nil : $0.2)
+                })
         }
 
         func accounts() -> SystemSurfaceAccounts {

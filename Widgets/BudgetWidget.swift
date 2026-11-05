@@ -8,7 +8,9 @@ import WidgetKit
 /// The domain defines no even pace, so the widget draws no pace tick and shows no "Ahead of pace" status.
 struct BudgetWidget: Widget {
     var body: some WidgetConfiguration {
-        AppIntentConfiguration(kind: "dev.po4yka.veyrandi.budget", intent: BudgetWidgetIntent.self, provider: SurfaceProvider()) { entry in
+        AppIntentConfiguration(
+            kind: "dev.po4yka.veyrandi.budget", intent: BudgetWidgetIntent.self, provider: SurfaceProvider()
+        ) { entry in
             SurfaceWidgetView(block: .budget, entry: entry) { BudgetView(page: $0) }
         }
         .configurationDisplayName(Text(verbatim: SystemSurfaceText.current("Budget")))
@@ -204,9 +206,8 @@ struct BudgetEnvelopeRow: View {
         if page.isHidden {
             Text(verbatim: text.mask(currencyCode: page.currency))
         } else if let remaining = envelope.remaining {
-            if envelope.isOver == true, let over = try? remaining.money.negated(),
-                let amount = page.amount(SystemSurfaceAmount(over, isEstimated: remaining.isEstimated))
-            {
+            let over = envelope.isOver == true ? try? remaining.money.negated() : nil
+            if let over, let amount = page.amount(SystemSurfaceAmount(over, isEstimated: remaining.isEstimated)) {
                 Label {
                     Text(verbatim: text("Over \(amount)"))
                 } icon: {
@@ -235,7 +236,9 @@ struct BudgetPaceChart: View {
         ZStack {
             SurfaceLine(values: budget.cumulative, slots: slots, ceiling: ceiling, floor: 0, closed: true)
                 .fill(SystemSurfaceColor.chartInk(palette).opacity(0.08))
-            line.stroke(SystemSurfaceColor.chartInk(palette), style: StrokeStyle(lineWidth: 2.25, lineCap: .round, lineJoin: .round))
+            line.stroke(
+                SystemSurfaceColor.chartInk(palette),
+                style: StrokeStyle(lineWidth: 2.25, lineCap: .round, lineJoin: .round))
             GeometryReader { proxy in
                 if let end = SurfaceLine.points(
                     budget.cumulative, slots: slots, ceiling: ceiling, floor: 0,

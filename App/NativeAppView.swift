@@ -30,8 +30,7 @@ struct NativeAppView: View {
     @State private var notificationNamespace: UUID?
     @State private var exampleNotifications: [NativeNotificationSession] = []
     @State private var leavingExample = false; @State private var exitFailed = false
-    @State private var localBooks: NativeLocalBooksSession?
-    @State private var otherSpaces: SystemSurfaceOtherSpaces?
+    @State private var localBooks: NativeLocalBooksSession?; @State private var otherSpaces: SystemSurfaceOtherSpaces?
     @State private var dataExport: NativeDataExportSession?
     @State private var dataRestore: NativeDataRestoreSession?
     @State private var dataDeletion: NativeDataDeletionSession?
@@ -124,8 +123,7 @@ struct NativeAppView: View {
                 notifications: notifications, lock: lock,
                 locale: interface?.value?.displayLocale(overriding: systemLocale) ?? systemLocale,
                 namespace: configurationOverride?.isolatedNamespace, example: demoAction != nil,
-                palette: appearance?.value.palette ?? .slate, localBooks: localBooks,
-                otherSpaces: demoAction == nil ? otherSpaces : nil)
+                palette: appearance?.value.palette ?? .slate, localBooks: localBooks, otherSpaces: otherSpaces)
         )
         .onChange(of: dataDeletion?.unknown) { _, unknown in
             if unknown == true { invalidateFinancialMount() }

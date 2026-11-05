@@ -101,7 +101,10 @@ struct SystemSurfaceSelectionTests {
             read: try otherFixture.read([try otherFixture.event("7", 9, 5)]), spaceName: "Travel", overview: nil)
         let hidden = try snapshot(fixture, hidden: true, others: [other])
         #expect(hidden.otherSpaces.count == 1)
-        #expect(hidden.otherSpaces.allSatisfy { $0.cashFlow?.expense == nil && $0.cashFlow?.weeks.allSatisfy { !$0.hasIncome } == true })
+        #expect(
+            hidden.otherSpaces.allSatisfy {
+                $0.cashFlow?.expense == nil && $0.cashFlow?.weeks.allSatisfy { !$0.hasIncome } == true
+            })
         let locked = try snapshot(fixture, locked: true, others: [other])
         #expect(locked.otherSpaces.isEmpty)
         #expect(SystemSurfaceSelection(spaceID: otherFixture.space.rawValue).content(in: locked) == nil)

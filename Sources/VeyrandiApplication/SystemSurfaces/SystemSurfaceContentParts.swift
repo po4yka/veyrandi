@@ -156,7 +156,8 @@ struct SystemSurfaceContentParts {
         let open = trips.filter { !$0.isClosed }.sorted {
             ($0.definition.dates.start, $0.id.uuidString) < ($1.definition.dates.start, $1.id.uuidString)
         }
-        return try (open.filter { $0.definition.dates.contains(today) }
+        return try
+            (open.filter { $0.definition.dates.contains(today) }
             + open.filter { $0.definition.dates.start > today }).map(trip)
     }
 
