@@ -15,6 +15,7 @@
         @State private var submission: NativeOccurrenceSubmission?
         @State private var level: Level?
         @State private var confirmsApprove = false
+        @State private var notPrepared = false
 
         enum Level: String, Identifiable {
             case postpone, record, link, change
@@ -36,14 +37,20 @@
                     payments(occurrence)
                     actions(occurrence)
                 }
+                if notPrepared { Text.shell("Could not prepare this change. Check the account and the date.") }
                 if let failure = submission?.failure {
-                    NativeOccurrenceFailure(failure: failure) { Task { await submission?.retry(at: Date()) } }
+                    NativeOccurrenceFailure(failure: failure) {
+                        Task { await submission?.retry(at: Date()) }
+                    } discard: {
+                        Task { await submission?.clear() }
+                    }
                 }
             }
             .accessibilityIdentifier("native.occurrence.sheet")
             .navigationTitle(Text.shell("Planned payment"))
             .toolbarTitleDisplayMode(.inline)
             .navigationBarBackButtonHidden(submission?.pending != nil)
+            .interactiveDismissDisabled(submission?.pending != nil)
             .task { if submission == nil { submission = NativeOccurrenceSubmission(ledger: ledger) } }
             .sheet(item: $level) { level in
                 if let occurrence, let submission {
@@ -179,7 +186,7 @@
             Section {
                 if occurrence.status == .skipped {
                     Button {
-                        Task { await undo(.override(plan: plan, slot: slot, previous: nil)) }
+                        Task { await undo(restoreValue) }
                     } label: {
                         Text.shell("Restore this payment")
                     }
@@ -204,6 +211,12 @@
             .disabled(isBusy)
         }
 
+        /// Right after a skip, its Undo also brings back an earlier change to this payment.
+        private var restoreValue: NativeOccurrenceUndo {
+            if let last = submission?.undo, case .override = last { return last }
+            return .override(plan: plan, slot: slot, previous: nil)
+        }
+
         /// Restore and Back already undo a skip and a new date, so a second button adds nothing.
         private func isDirectRestore(_ occurrence: NativeOccurrence) -> Bool {
             occurrence.status == .skipped || (occurrence.dueDate != slot && occurrence.payments.isEmpty)
@@ -221,32 +234,28 @@
             .init(operationID: UUID(), deviceID: ledger.deviceID, instant: Date())
         }
 
-        private func approve() async {
-            guard let occurrence, let read = ledger.financialRead, let submission,
-                let prepared = try? NativeOccurrenceCommands.approve(occurrence, read: read, stamp: stamp())
-            else { return }
+        private func run(_ prepare: (FinancialEngineRead) throws -> NativeOccurrencePrepared) async {
+            guard let read = ledger.financialRead, let submission else { return }
+            guard let prepared = try? prepare(read) else { notPrepared = true; return }
+            notPrepared = false
             await submission.submit(prepared, at: Date())
+        }
+
+        private func approve() async {
+            guard let occurrence else { return }
+            await run { try NativeOccurrenceCommands.approve(occurrence, read: $0, stamp: stamp()) }
         }
 
         private func skip(_ occurrence: NativeOccurrence) async {
-            guard let read = ledger.financialRead, let submission,
-                let prepared = try? NativeOccurrenceCommands.skip(occurrence, read: read, stamp: stamp())
-            else { return }
-            await submission.submit(prepared, at: Date())
+            await run { try NativeOccurrenceCommands.skip(occurrence, read: $0, stamp: stamp()) }
         }
 
         private func unlink(_ payment: NativeOccurrencePayment, of occurrence: NativeOccurrence) async {
-            guard let read = ledger.financialRead, let submission,
-                let prepared = try? NativeOccurrenceCommands.unlink(payment, of: occurrence, read: read, stamp: stamp())
-            else { return }
-            await submission.submit(prepared, at: Date())
+            await run { try NativeOccurrenceCommands.unlink(payment, of: occurrence, read: $0, stamp: stamp()) }
         }
 
         private func undo(_ value: NativeOccurrenceUndo) async {
-            guard let read = ledger.financialRead, let submission,
-                let prepared = try? NativeOccurrenceCommands.undo(value, read: read, stamp: stamp())
-            else { return }
-            await submission.submit(prepared, at: Date())
+            await run { try NativeOccurrenceCommands.undo(value, read: $0, stamp: stamp()) }
         }
     }
 
@@ -287,6 +296,8 @@
                     if let failure = submission.failure {
                         NativeOccurrenceFailure(failure: failure) {
                             Task { if await submission.retry(at: Date()) { dismiss() } }
+                        } discard: {
+                            Task { if await submission.clear() == .saved { dismiss() } }
                         }
                     }
                 }
@@ -373,7 +384,7 @@
                     chosenRecord = candidate.id
                     let amount =
                         candidate.free.amount < occurrence.remaining.amount ? candidate.free : occurrence.remaining
-                    amountText = amount.amount.canonicalString
+                    amountText = LocalizedMoneyInput.text(amount, locale: locale)
                 } label: {
                     HStack {
                         NativeTransactionRow(event: candidate.event)
@@ -407,10 +418,10 @@
                 let base = max(today ?? occurrence.dueDate, occurrence.dueDate)
                 date = (try? base.adding(days: 1)).flatMap(NativeFinancialDay.display) ?? Date()
             case .record:
-                amountText = hidden ? "" : occurrence.remaining.amount.canonicalString
+                amountText = hidden ? "" : LocalizedMoneyInput.text(occurrence.remaining, locale: locale)
                 date = referenceDate ?? Date()
             case .change:
-                amountText = hidden ? "" : occurrence.amount.amount.canonicalString
+                amountText = hidden ? "" : LocalizedMoneyInput.text(occurrence.amount, locale: locale)
                 date = NativeFinancialDay.display(occurrence.dueDate) ?? Date()
             case .link: break
             }
@@ -432,7 +443,17 @@
             await move(to: target)
         }
 
+        /// A new command replaces one that failed. Returns false when the sheet has nothing more to do.
+        private func clearFailedCommand() async -> Bool {
+            switch await submission.clear() {
+            case .cleared: return true
+            case .saved: dismiss(); return false
+            case .blocked: return false
+            }
+        }
+
         private func move(to target: FinancialDate) async {
+            guard await clearFailedCommand() else { return }
             guard let read = ledger.financialRead,
                 let prepared = try? NativeOccurrenceCommands.postpone(
                     occurrence, to: target, read: read, stamp: stamp())
@@ -442,10 +463,7 @@
         }
 
         private func save() async {
-            if submission.pending != nil {
-                if await submission.retry(at: Date()) { dismiss() }
-                return
-            }
+            guard await clearFailedCommand() else { return }
             guard let read = ledger.financialRead,
                 let amount = try? LocalizedMoneyInput.parse(
                     amountText, currency: occurrence.amount.currency, locale: locale),

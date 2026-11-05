@@ -13,6 +13,7 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.dismiss) private var dismiss
         @State private var submission: NativeOccurrenceSubmission?
+        @State private var notPrepared = false
         @State private var isEditing = false
         @State private var level: Level?
 
@@ -36,9 +37,12 @@
                         upcoming
                         actions(row)
                     }
+                    if notPrepared { Text.shell("Could not prepare this change. Check the account and the date.") }
                     if let failure = submission?.failure {
                         NativeOccurrenceFailure(failure: failure) {
                             Task { await submission?.retry(at: Date()) }
+                        } discard: {
+                            Task { await submission?.clear() }
                         }
                     }
                 }
@@ -60,11 +64,15 @@
                 }
                 .sheet(isPresented: $isEditing) { NativeRepeatingPaymentForm(original: id) }
                 .sheet(item: $level) { level in
-                    NativeRepeatingPaymentDateSheet(level: level) { first, last in
-                        await change(level, first: first, last: last)
+                    if let submission {
+                        NativeRepeatingPaymentDateSheet(level: level, submission: submission, earliest: earliest) {
+                            first, last in
+                            await change(level, first: first, last: last)
+                        }
                     }
                 }
             }
+            .interactiveDismissDisabled(submission?.pending != nil)
             .task { if submission == nil { submission = NativeOccurrenceSubmission(ledger: ledger) } }
         }
 
@@ -72,9 +80,7 @@
             Section {
                 Text(verbatim: text.name(row.name)).font(.headline)
                 Text(verbatim: text.state(row.state)).accessibilityIdentifier("native.repeating.state")
-                cell("Amount", row.current.isEstimate && !hidden
-                    ? Localizer(locale: locale)("About \(text.money(row.current.amount))")
-                    : text.money(row.current.amount))
+                cell("Amount", row.current.isEstimate ? text.estimate(row.current.amount) : text.money(row.current.amount))
                 cell("Repeats", text.schedule(row.current.recurrence.terms.settings.schedule))
                 if let next = row.next { cell("Next payment", text.date(next.dueDate)) }
                 if let book = ledger.book,
@@ -87,13 +93,19 @@
             }
         }
 
-        /// A month back and three months ahead, so an overdue payment is here too.
+        /// A month back and three months ahead. A payment that still needs an action is here at any distance:
+        /// an older overdue one, the next one of a yearly rule, and one with a new date.
         @ViewBuilder private var upcoming: some View {
-            if let book = ledger.book, let today, let first = try? today.adding(days: -31),
-                let last = try? today.adding(days: 92), let window = try? FinancialDateRange(start: first, end: last)
+            if let book = ledger.book, let today, let row, let near = try? today.adding(days: -31),
+                let far = try? today.adding(days: 92), let first = try? today.adding(days: -400),
+                let last = try? today.adding(days: 800), let window = try? FinancialDateRange(start: first, end: last)
             {
                 let rows = ((try? NativeOccurrenceAgenda.occurrences(in: book, window: window, asOf: today)) ?? [])
-                    .filter { $0.plan == id }
+                    .filter { value in
+                        guard value.plan == id else { return false }
+                        return (value.dueDate >= near && value.dueDate <= far) || value.id == row.next?.id
+                            || (value.isOpen && value.dueDate < today) || (value.isOpen && value.dueDate != value.slot)
+                    }
                 if !rows.isEmpty {
                     Section {
                         ForEach(rows) { occurrence in
@@ -111,12 +123,14 @@
 
         @ViewBuilder private func actions(_ row: NativeRepeatingPaymentRow) -> some View {
             Section {
-                Button {
-                    isEditing = true
-                } label: {
-                    Text.shell("Edit plan")
+                if !isEnded(row.state) {
+                    Button {
+                        isEditing = true
+                    } label: {
+                        Text.shell("Edit plan")
+                    }
+                    .accessibilityIdentifier("native.repeating.edit")
                 }
-                .accessibilityIdentifier("native.repeating.edit")
                 if isPaused(row.state) {
                     Button {
                         Task { await resume() }
@@ -169,10 +183,19 @@
         }
 
         private func resume() async {
-            guard let read = ledger.financialRead, let today, let submission,
-                let prepared = try? NativeOccurrenceCommands.resume(id, on: today, read: read, stamp: stamp())
-            else { return }
+            guard let read = ledger.financialRead, let today, let submission else { return }
+            guard let prepared = try? NativeOccurrenceCommands.resume(id, on: today, read: read, stamp: stamp()) else {
+                notPrepared = true
+                return
+            }
+            notPrepared = false
             await submission.submit(prepared, at: Date())
+        }
+
+        /// A rule that has not started can end on its first day at the earliest.
+        private var earliest: FinancialDate? {
+            ledger.book?.planning.repeatingPayments.first { $0.payment.id == id }?.terms
+                .map(\.recurrence.terms.effective.start).min()
         }
 
         private func change(_ level: Level, first: FinancialDate, last: FinancialDate?) async -> Bool {
@@ -192,6 +215,8 @@
     /// Pause (until I resume, or until a date) and End (from a date).
     private struct NativeRepeatingPaymentDateSheet: View {
         let level: NativeRepeatingPaymentSheet.Level
+        let submission: NativeOccurrenceSubmission
+        let earliest: FinancialDate?
         let apply: (FinancialDate, FinancialDate?) async -> Bool
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.dismiss) private var dismiss
@@ -214,13 +239,26 @@
                             NativeBudgetDatePicker(title: "Pause until", selection: $last, day: lastDay)
                         }
                     }
-                    if invalid { Text.shell("Check the name, the amount and the dates.") }
+                    if invalid { Text.shell("Check the date.") }
+                    if let failure = submission.failure {
+                        NativeOccurrenceFailure(failure: failure) {
+                            Task { if await submission.retry(at: Date()) { dismiss() } }
+                        } discard: {
+                            Task { if await submission.clear() == .saved { dismiss() } }
+                        }
+                    }
                 }
+                .interactiveDismissDisabled(submission.pending != nil)
                 .navigationTitle(Text.shell(level == .pause ? "Pause plan" : "End plan"))
                 .toolbarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button { dismiss() } label: { Text.shell("Cancel") }
+                        Button {
+                            Task { if await submission.abandon() { dismiss() } }
+                        } label: {
+                            Text.shell("Cancel")
+                        }
+                        .disabled(submission.isSubmitting)
                     }
                     ToolbarItem(placement: .confirmationAction) {
                         Button {
@@ -233,7 +271,9 @@
                 }
             }
             .task {
-                first = referenceDate ?? Date()
+                let today = referenceDate ?? Date()
+                let start = earliest.flatMap(NativeFinancialDay.display) ?? today
+                first = max(today, start)
                 last = first
             }
         }
@@ -241,7 +281,13 @@
         private func save() async {
             guard let firstDay = NativeFinancialDay.from(first) else { invalid = true; return }
             let lastDay = untilDate ? NativeFinancialDay.from(last) : nil
-            if await apply(firstDay, lastDay) { dismiss() } else { invalid = true }
+            // A new command replaces one that failed.
+            switch await submission.clear() {
+            case .saved: dismiss(); return
+            case .blocked: return
+            case .cleared: break
+            }
+            if await apply(firstDay, lastDay) { dismiss() } else { invalid = submission.failure == nil }
         }
     }
 
@@ -262,10 +308,11 @@
         }
     }
 
-    /// `Could not save` with Retry. An unknown outcome also keeps the sheet open until the user checks it.
+    /// `Could not save` with Retry and Discard. An unknown outcome keeps the sheet open until the user checks it.
     struct NativeOccurrenceFailure: View {
         let failure: NativeLedgerSession.Failure
         let retry: () -> Void
+        let discard: () -> Void
 
         var body: some View {
             Section {
@@ -273,6 +320,10 @@
                 if failure != .conflict {
                     Button(action: retry) { Text.shell("Retry") }
                         .accessibilityIdentifier("native.occurrence.retry")
+                }
+                if failure != .unknownOutcome {
+                    Button(action: discard) { Text.shell("Discard changes") }
+                        .accessibilityIdentifier("native.occurrence.discard")
                 }
             }
         }

@@ -80,6 +80,39 @@ struct NativeOccurrenceSubmissionTests {
         #expect(try current(fixture)?.status == .planned)
     }
 
+    @Test func clearingAFailedCommandAllowsANewOneFromChangedValues() async throws {
+        let fixture = try await NativePlanningSubmissionFixture.make()
+        defer { fixture.dispose() }
+        let occurrence = try await rule(fixture)
+        let read = try #require(fixture.session.financialRead)
+        let first = try NativeOccurrenceCommands.record(
+            occurrence, amount: Money("40", currency: occurrence.amount.currency), on: occurrence.dueDate, read: read,
+            stamp: stamp(fixture, offset: 2))
+        let model = NativeOccurrenceSubmission(ledger: fixture.session)
+        fixture.fault.enabled.withLock { $0 = true }
+        #expect(await model.submit(first, at: instant(fixture, 2)) == false)
+        #expect(await model.clear() == .cleared)
+        fixture.fault.enabled.withLock { $0 = false }
+        await fixture.session.load()
+
+        let fresh = try #require(fixture.session.financialRead)
+        let changed = try NativeOccurrenceCommands.record(
+            try #require(try current(fixture)), amount: Money("60", currency: occurrence.amount.currency),
+            on: occurrence.dueDate, read: fresh, stamp: stamp(fixture, offset: 3))
+        #expect(await model.submit(changed, at: instant(fixture, 3)))
+        let stored = try await fixture.repository.read(spaceID: fixture.session.spaceID)
+        #expect(stored.ledger.events.count == 1)
+        #expect(stored.ledger.events.first?.components.first?.amount.amount == (try ExactDecimal("60")))
+    }
+
+    @Test(arguments: ["ru_RU", "en_US", "de_DE"])
+    func aPrefilledAmountParsesInItsLocale(_ identifier: String) throws {
+        let money = try Money("1234.5", currency: .eur)
+        let locale = Locale(identifier: identifier)
+        let text = LocalizedMoneyInput.text(money, locale: locale)
+        #expect(try LocalizedMoneyInput.parse(text, currency: .eur, locale: locale) == money)
+    }
+
     @Test func undoReturnsAfterSkipAndClearsAfterAnotherChange() async throws {
         let fixture = try await NativePlanningSubmissionFixture.make()
         defer { fixture.dispose() }

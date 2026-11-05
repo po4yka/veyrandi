@@ -20,13 +20,17 @@
         }
 
         func money(_ value: Money) -> String {
-            hidden ? NativeBudgetWarningText.hiddenAmount : localizer.money(value)
+            hidden
+                ? String(HeroFigure.parts(for: .hidden(value.currency), locale: locale).characters)
+                : localizer.money(value)
         }
 
         /// An estimate says so next to its value, not only by a separate label.
         func amount(_ occurrence: NativeOccurrence) -> String {
-            guard occurrence.isEstimate, !hidden else { return money(occurrence.amount) }
-            return localizer("About \(money(occurrence.amount))")
+            occurrence.isEstimate ? estimate(occurrence.amount) : money(occurrence.amount)
+        }
+        func estimate(_ value: Money) -> String {
+            hidden ? money(value) : "≈\u{00A0}\(money(value))"
         }
 
         func status(_ status: NativeOccurrenceStatus) -> String {

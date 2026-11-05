@@ -29,22 +29,33 @@ public final class NativeOccurrenceSubmission {
         return await send(pending, at: instant)
     }
 
-    /// Takes back a command that failed. A saved outcome stays saved. Otherwise the sheet shows current values.
-    @discardableResult
-    public func abandon() async -> Bool {
-        guard let pending, !isSubmitting else { return true }
+    public enum Clearing: Sendable, Equatable { case cleared, saved, blocked }
+
+    /// Takes back a command that failed, so the sheet can show current values or prepare a new command.
+    /// A saved outcome stays saved. An unknown outcome blocks, because the command can still apply.
+    public func clear() async -> Clearing {
+        guard let pending, !isSubmitting else { return .cleared }
         isSubmitting = true
         defer { isSubmitting = false }
         let outcome = await ledger.abandonReviewedCommand(
             operationID: pending.command.identity.operationID, payloadDigest: pending.command.identity.payloadDigest,
             expectedBasis: pending.expectedBasis)
         switch outcome {
-        case .saved: undo = pending.undo; finish()
-        case .discarded: finish()
-        case .blocked: failure = ledger.failure ?? .unknownOutcome; return false
+        case .saved:
+            undo = pending.undo
+            finish()
+            return .saved
+        case .discarded:
+            finish()
+            return .cleared
+        case .blocked:
+            failure = ledger.failure ?? .unknownOutcome
+            return .blocked
         }
-        return true
     }
+
+    @discardableResult
+    public func abandon() async -> Bool { await clear() != .blocked }
 
     private func send(_ prepared: NativeOccurrencePrepared, at instant: Date) async -> Bool {
         isSubmitting = true

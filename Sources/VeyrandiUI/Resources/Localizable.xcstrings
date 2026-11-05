@@ -691,6 +691,22 @@
         }
       }
     },
+    "About %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Примерно %@"
+          }
+        }
+      }
+    },
     "Account balance after" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2134,6 +2150,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Отменён"
+          }
+        }
+      }
+    },
+    "Check the date." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the date."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверьте дату."
+          }
+        }
+      }
+    },
+    "Could not prepare this change. Check the account and the date." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not prepare this change. Check the account and the date."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось подготовить изменение. Проверьте счёт и дату."
           }
         }
       }
@@ -26659,22 +26709,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Изменение с %@"
-          }
-        }
-      }
-    },
-    "About %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "About %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Примерно %@"
           }
         }
       }

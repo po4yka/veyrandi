@@ -62,6 +62,18 @@ final class NativeRepeatingPaymentTests: XCTestCase {
         XCTAssertTrue(occurrences.firstMatch.waitForExistence(timeout: shellTimeout))
         occurrences.firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Approved"].waitForExistence(timeout: shellTimeout))
+
+        // Record early uses the amount that the form fills in, and pays the next payment.
+        app.navigationBars.buttons.firstMatch.tap()
+        let next = occurrences.element(boundBy: 1)
+        XCTAssertTrue(next.waitForExistence(timeout: shellTimeout))
+        next.tap()
+        XCTAssertTrue(app.buttons["native.occurrence.record"].waitForExistence(timeout: shellTimeout))
+        app.buttons["native.occurrence.record"].tap()
+        let saveRecord = app.buttons["native.occurrence.level.save"]
+        XCTAssertTrue(saveRecord.waitForExistence(timeout: shellTimeout))
+        saveRecord.tap()
+        XCTAssertTrue(app.staticTexts["Paid"].waitForExistence(timeout: shellTimeout))
     }
 
     private func createAccount(_ app: XCUIApplication) async {

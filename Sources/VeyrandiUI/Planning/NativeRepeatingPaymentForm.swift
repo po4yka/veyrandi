@@ -16,6 +16,12 @@
             }
         }
 
+        /// An edit that keeps the frequency keeps its day, so a new amount does not move the payments.
+        func schedule(keeping kept: RecurrenceSchedule?, start: FinancialDate) -> RecurrenceSchedule? {
+            if let kept, Self(kept) == self { return kept }
+            return schedule(start: start)
+        }
+
         func schedule(start: FinancialDate) -> RecurrenceSchedule? {
             switch self {
             case .weekly:
@@ -36,9 +42,12 @@
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
         @Environment(\.dismiss) private var dismiss
         @State private var submission: NativeOccurrenceSubmission?
         @State private var name = ""
+        @State private var nameDisplay = NativeRetainedNameInput()
+        @State private var loadedSchedule: RecurrenceSchedule?
         @State private var amountText = ""
         @State private var isEstimate = false
         @State private var unitID: EntityID<AccountUnit>?
@@ -66,7 +75,8 @@
             NavigationStack {
                 Form {
                     Section {
-                        TextField(text: $name) { Text.shell("Name") }
+                        TextField(text: nameText) { Text.shell("Name") }
+                            .focused($focus, equals: "native.repeating.name")
                             .accessibilityIdentifier("native.repeating.name")
                         NativeBudgetMoneyField(
                             label: Text.shell("Amount"), text: $amountText,
@@ -170,11 +180,23 @@
             }
         }
 
+        private var nameText: Binding<String> {
+            Binding(
+                get: { nameDisplay.text(name, hidden: hidden, focused: focus == "native.repeating.name") },
+                set: { value in
+                    guard
+                        let replacement = nameDisplay.replace(
+                            value, hidden: hidden, focused: focus == "native.repeating.name")
+                    else { return }
+                    name = replacement
+                })
+        }
+
         private func accountName(_ unit: AccountUnit) -> String {
             guard let book = ledger.book else { return Localizer(locale: locale)("Unavailable") }
             return
                 (try? NativeAccountUnitLabel.text(
-                    for: .init(spaceID: unit.metadata.spaceID, id: unit.id), in: book, hidden: false, locale: locale))
+                    for: .init(spaceID: unit.metadata.spaceID, id: unit.id), in: book, hidden: hidden, locale: locale))
                 ?? Localizer(locale: locale)("Unavailable")
         }
 
@@ -189,12 +211,13 @@
                 let first = NativeFinancialDay.display(input.start)
             else { return }
             name = input.name
-            amountText = input.amount.amount.canonicalString
+            amountText = LocalizedMoneyInput.text(input.amount, locale: locale)
             isEstimate = input.isEstimate
             unitID = input.account.id
             categoryID = input.category?.id
             note = input.note ?? ""
             frequency = .init(input.schedule)
+            loadedSchedule = input.schedule
             missingDay = input.missingDay
             earliest = first
             start = max(start, first)
@@ -202,20 +225,22 @@
 
         private func save() async {
             guard let submission else { return }
-            if let pending = submission.pending {
-                await submission.submit(pending, at: Date())
-            } else {
-                guard let prepared = prepare() else { invalid = true; return }
-                invalid = false
-                await submission.submit(prepared, at: Date())
+            // A new command from the current fields replaces one that failed.
+            switch await submission.clear() {
+            case .saved: dismiss(); return
+            case .blocked: return
+            case .cleared: break
             }
+            guard let prepared = prepare() else { invalid = true; return }
+            invalid = false
+            await submission.submit(prepared, at: Date())
             if submission.failure == nil { dismiss() }
         }
 
         private func prepare() -> NativeOccurrencePrepared? {
             let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !trimmed.isEmpty, let read = ledger.financialRead, let startDay, let currency, let unitID,
-                let schedule = frequency.schedule(start: startDay),
+                let schedule = frequency.schedule(keeping: loadedSchedule, start: startDay),
                 let amount = try? LocalizedMoneyInput.parse(amountText, currency: currency, locale: locale)
             else { return nil }
             let space = ledger.spaceID

@@ -12,6 +12,7 @@
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @State private var submission: NativeOccurrenceSubmission?
+        @State private var notPrepared = false
 
         private var text: NativeRepeatingPaymentText { .init(locale: locale, hidden: hidden) }
         private var links: [NativeRecordOccurrenceLink] {
@@ -38,20 +39,17 @@
                                     Text.shell("Unlink")
                                 }
                                 .buttonStyle(.borderless)
-                                .disabled(submission?.isSubmitting == true)
+                                .disabled(submission?.isSubmitting == true || submission?.pending != nil)
                                 .accessibilityIdentifier("native.record.occurrence.unlink")
                             }
                         }
                     }
+                    if notPrepared { Text.shell("Could not prepare this change. Check the account and the date.") }
                     if let failure = submission?.failure {
-                        Text.shell(
-                            failure == .unknownOutcome
-                                ? "The save outcome is unknown. Retry the original command or check its outcome."
-                                : "Could not save. Your entries remain available.")
-                        Button {
+                        NativeOccurrenceFailure(failure: failure) {
                             Task { await submission?.retry(at: Date()) }
-                        } label: {
-                            Text.shell("Retry")
+                        } discard: {
+                            Task { await submission?.clear() }
                         }
                     }
                 } header: {
@@ -64,11 +62,16 @@
         private func unlink(_ link: NativeRecordOccurrenceLink) async {
             let model = submission ?? NativeOccurrenceSubmission(ledger: ledger)
             submission = model
-            guard let read = ledger.financialRead,
+            guard let read = ledger.financialRead else { return }
+            guard
                 let prepared = try? NativeOccurrenceCommands.unlink(
                     link.payment, of: link.occurrence, read: read,
                     stamp: .init(operationID: UUID(), deviceID: ledger.deviceID, instant: Date()))
-            else { return }
+            else {
+                notPrepared = true
+                return
+            }
+            notPrepared = false
             await model.submit(prepared, at: Date())
         }
     }
