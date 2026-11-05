@@ -94,7 +94,7 @@ struct SwiftDataLifeBookStoreTests {
         let url = folder.appendingPathComponent(NativeLocalBookStore.life.rawValue)
         let space = SpaceID()
         let day = try FinancialDate(year: 2026, month: 10, day: 10)
-        let details = try NativeShiftDetails(
+        let details = NativeShiftDetails(
             day: day, startedAt: Self.instant.addingTimeInterval(-7200),
             endedAt: Self.instant.addingTimeInterval(-3600),
             unpaidBreakSeconds: 600,
@@ -135,7 +135,7 @@ struct SwiftDataLifeBookStoreTests {
                 .init(slot: try day.adding(days: 5), outcome: .consumed(actual: nil)),
             ],
             archived: true, createdAt: Self.instant)
-        let item = try NativeOwnedItem(
+        let item = NativeOwnedItem(
             name: "Kettle", quantity: try ExactDecimal("2"), acquired: day,
             purchase: .init(event: .init(), component: .init()), hoursJob: job.id,
             warranty: .init(

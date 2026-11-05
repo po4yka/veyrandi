@@ -1,5 +1,6 @@
 #if os(iOS)
     public import SwiftUI
+    import VeyrandiApplication
     import VeyrandiCore
 
     /// Keeps the system warranty reminders in step with the life book.

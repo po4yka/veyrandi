@@ -109,7 +109,7 @@
             let summary = ledger.financialRead.flatMap {
                 try? NativeOwnedItems.warrantySummary(item, read: $0, cutoff: today)
             }
-            Section {
+            return Section {
                 if let warranty = item.warranty {
                     NativeWarrantyStatusText(summary: summary)
                     warrantyDetails(warranty)

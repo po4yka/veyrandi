@@ -322,7 +322,7 @@ struct NativeLifeRecordsTests {
         let event = try #require(book.events.first { $0.id == events[0] })
         let link = NativeLifeRecordLink(event: event.id, component: event.components[0].id)
         let lost = NativeLifeRecordLink(event: .init(), component: .init())
-        let life = try NativeLifeBook(
+        let life = NativeLifeBook(
             jobs: [.init(name: "Cafe", currency: .eur, receipts: [link, lost], createdAt: instant)],
             habits: [
                 .init(
