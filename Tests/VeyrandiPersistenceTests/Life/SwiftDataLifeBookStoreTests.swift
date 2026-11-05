@@ -7,6 +7,35 @@ import VeyrandiPersistence
 struct SwiftDataLifeBookStoreTests {
     static let instant = Date(timeIntervalSince1970: 1_792_000_000)
 
+    /// A plan that uses every stored part of the plan structure.
+    static func structuredPlan(event: EntityID<LedgerEvent>, day: FinancialDate) throws -> NativePlan {
+        let stage = NativePlanStage(
+            name: "Deposit", kind: .deposit, amount: try Money("600.50", currency: .eur), dueDate: day,
+            refundable: true, bookingNote: "Booked by phone")
+        let cost = NativePlanCost(
+            name: "Transport", kind: .delivery, required: false, quantity: 2, price: try Money("200", currency: .eur),
+            includedInPrice: true, frequency: .monthly)
+        let option = NativePlanOption(
+            name: "Repair", costs: [.init(name: "Parts", kind: .item, price: nil)])
+        return NativePlan(
+            name: "Move", kind: .relocation, status: .onHold, costs: [cost], stages: [stage], options: [option],
+            selectedOption: option.id, horizonMonths: 36,
+            payments: [
+                .init(
+                    event: event, component: .init(), amount: try Money("600.50", currency: .eur), stage: stage.id,
+                    role: .payment)
+            ],
+            history: [.init(status: .onHold, reason: "Waiting for keys", at: instant)],
+            fulfilledCosts: [cost.id], waivedStages: [stage.id],
+            scenarios: [
+                .init(
+                    name: "After pay", horizonMonths: 6, floor: try Money("-20", currency: .eur),
+                    stageDates: [stage.id: day], option: option.id,
+                    receipts: [.init(name: "Pay", amount: try Money("50", currency: .eur), date: day)])
+            ],
+            createdAt: instant, updatedAt: instant)
+    }
+
     static func sample(
         event: EntityID<LedgerEvent> = .init(), unit: EntityID<AccountUnit> = .init()
     ) throws -> NativeLifeBook {
@@ -53,6 +82,7 @@ struct SwiftDataLifeBookStoreTests {
                     name: "Bike", kind: .purchase, status: .active, targetDate: day,
                     estimate: try Money("400", currency: .eur), category: .init(), note: "Road",
                     wishlist: .bought(event: event), createdAt: instant, updatedAt: instant.addingTimeInterval(60)),
+                try structuredPlan(event: event, day: day),
                 .init(name: "Lamp", kind: .purchase, wishlist: .postponed, createdAt: instant, updatedAt: instant),
                 .init(name: "Chair", kind: .purchase, wishlist: .removed, createdAt: instant, updatedAt: instant),
                 .init(

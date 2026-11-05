@@ -220,14 +220,45 @@ public struct NativePlan: Hashable, Sendable, Identifiable {
     public var note: String?
     /// Only a purchase plan has a wishlist state.
     public var wishlist: NativeWishlistState?
+    public var costs: [NativePlanCost]
+    public var stages: [NativePlanStage]
+    public var options: [NativePlanOption]
+    public var selectedOption: EntityID<PlanVariant>?
+    /// The months that a monthly or yearly cost counts over, 1 to 120. Options compare over this one horizon.
+    public var horizonMonths: Int
+    public var payments: [NativePlanPayment]
+    /// The ledger funding owner of this plan. The ledger creates it with the first assignment.
+    public var fundingTarget: EntityID<FundingTarget>
+    public var history: [NativePlanLifecycleEntry]
+    /// The costs the user confirmed as delivered or done. A payment never proves this.
+    public var fulfilledCosts: Set<EntityID<CostComponent>>
+    /// The stages the user waived. Completion needs each required stage paid or waived.
+    public var waivedStages: Set<EntityID<PaymentStage>>
+    public var scenarios: [NativePlanScenario]
     public let createdAt: Date
     public var updatedAt: Date
 
     public init(
         id: UUID = UUID(), name: String, kind: PlanKind, status: NativePlanStatus = .draft, archived: Bool = false,
         targetDate: FinancialDate? = nil, estimate: Money? = nil, category: EntityID<VeyrandiCore.Category>? = nil,
-        note: String? = nil, wishlist: NativeWishlistState? = nil, createdAt: Date, updatedAt: Date
+        note: String? = nil, wishlist: NativeWishlistState? = nil, costs: [NativePlanCost] = [],
+        stages: [NativePlanStage] = [], options: [NativePlanOption] = [], selectedOption: EntityID<PlanVariant>? = nil,
+        horizonMonths: Int = 12, payments: [NativePlanPayment] = [], fundingTarget: EntityID<FundingTarget> = .init(),
+        history: [NativePlanLifecycleEntry] = [], fulfilledCosts: Set<EntityID<CostComponent>> = [],
+        waivedStages: Set<EntityID<PaymentStage>> = [], scenarios: [NativePlanScenario] = [],
+        createdAt: Date, updatedAt: Date
     ) {
+        self.history = history
+        self.fulfilledCosts = fulfilledCosts
+        self.waivedStages = waivedStages
+        self.scenarios = scenarios
+        self.costs = costs
+        self.stages = stages
+        self.options = options
+        self.selectedOption = selectedOption
+        self.horizonMonths = horizonMonths
+        self.payments = payments
+        self.fundingTarget = fundingTarget
         self.id = id
         self.name = name
         self.kind = kind
@@ -391,6 +422,7 @@ enum NativeLifeRules {
         try name(plan.name)
         try text(plan.note, maximumLength: 1000)
         try plan.estimate.map(notNegative)
+        try validateStructure(plan)
         guard plan.wishlist == nil || plan.kind == .purchase, plan.updatedAt >= plan.createdAt else {
             throw DomainValidationError.invalidState("plan")
         }
