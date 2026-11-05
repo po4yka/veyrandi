@@ -71,6 +71,7 @@ Status lines dated 2026-11-05 come from static analysis. They do not complete a 
 - [ ] 5.2c Observe red and implement members, roles, invitation, revocation, join and leave through a CloudKit share behind an Application boundary, with enforced Viewer read-only and access-changed states; observe real CloudKit sharing on two accounts and commit.
   Status 2026-11-05: application boundary, adapter, Members screens and tests landed. Real CloudKit sharing is not observed, so this task stays open. Screen controls still show for a Viewer; the write boundary refuses them and a banner states the role.
 - [x] 5.2b Observe red and make space deletion reach iCloud and other devices with per-copy outcomes, or state the exact limit before confirmation; verify unknown results and commit.
+- [x] 5.2d Observe red and implement StoreKit 2 purchase, restore, verification, expiry, grace, refund and family states behind an Application boundary, with a reachable Purchases and access page; verify with local StoreKit tests, gate no capability until the owner decides products, and commit.
 
 ## 6. Native analysis and processing components
 
