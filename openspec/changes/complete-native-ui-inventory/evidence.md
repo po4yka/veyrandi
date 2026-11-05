@@ -635,3 +635,29 @@ Red: the new tests did not compile first. Five move tests then failed on `fundin
 Green: `swift test --skip-build --filter "NativeCashBudget|NativeFundingUse|NativePlanningDraft|Funding|LedgerRestore|ArchiveTests"` exit 0: Swift Testing runs of 19, 41, 129 and 37 tests. `./tools/test-ios.sh ui VeyrandiUITests/NativeCashFundingTests` exit 0: 1/1 test passed on a dedicated Simulator (rule, proposal and move stay accepted after relaunch). `python3 tools/screen_text_lint.py --check` exit 0. A money review ran; its findings were fixed and each has a test.
 
 Gaps: the three kept renders were not visually inspected. VoiceOver, Dynamic Type, Russian layout and iPad were not observed. The proposal covers the period that contains today; later periods stay manual. A `recurring(ScopedReference<RecurrenceRule>)` target is refused as unsupported by the native editor. The work has two commits by layer, not one for each behavior.
+||||||| b2025b7b
+
+## Widget configuration, palette, envelopes, and links (task 8.1, 2026-11-05)
+
+- Red: `swift test --filter "SystemSurface|NativeUpcomingDue"` with the selection, the envelopes, the month link, and the space switch temporarily disabled: exit 1, 16 issues in 37 tests, and 2 issues in 9 tests.
+- Green: the same command on the restored code passed 52 tests (37, 9, and 6).
+- Build: `xcodebuild -scheme Veyrandi` for a dedicated iOS 27 Simulator succeeded on the merged tree.
+- Native, iPhone 17 Pro, iOS 27. Edit Widget offers Space and Budget. The budget list follows the chosen space (Travel offers only Holiday), and the widget header then states Travel.
+- Native: the large Budget widget lists envelopes with amounts left, "Over 48,40 €" with its symbol, and "4 of 5 envelopes". Snapshots with richer content were synthetic files in the Simulator App Group.
+- Native palette: the chart ink pixel is (25, 33, 32) for Sage and (31, 31, 31) for Graphite, equal to the asset values. Choosing Graphite in Settings wrote `palette: graphite` to the host snapshot.
+- Native freshness: a host write replaced the synthetic file and reloaded the timeline. The widget of a removed space then showed Personal with "No budget".
+- Native hidden mode: the host snapshot had `amountsHidden: true` and no account total or converted value.
+- Native link: `veyrandi://open/accounts?space=...` opened Capital, Accounts.
+- Not observed natively: a link to another real space, because a second space needs a restored backup (tests cover the routing only); the Live Activity palette (a test covers the content only); Russian text in the edit sheet.
+- Not changed: even pace (owner decision), and the Upcoming link, which opens Overview because Planning has no agenda.
+
+## Space deletion copies (task 5.2b, 2026-11-05)
+
+- Decision: the deletion review has "Also delete the iCloud copy". It starts on when sync is on and off when sync is off. The scope is saved before the local deletion, and the request follows the local receipt.
+- Red: `swift test` with stubs for the new service and session: assertion failures, 53 and 15 issues.
+- Green: `swift test --filter "NativeSync|CloudKitCopyDeletion|CryptoKitSync|NativeDataDeletion|NativeLocalBook"` passed 85 tests (26, 50, and 9).
+- Native, dedicated iOS 27 Simulator with a synthetic cloud: `./tools/test-ios.sh ui VeyrandiUITests/NativeDataDeletionTests` passed 2 of 2. The test covers the toggle, the stated limit, an unknown result, Continue with an unsettled copy, and a check on On this device that confirms the copy.
+- Unknown results: an interrupted request is saved as unknown before it starts. A check only reads iCloud, and a retry needs an explicit action.
+- Exact limit: other devices are not reached and have no outcome, because this construction has no device registry or acknowledgement. The review, the confirmation, and the result state this. A device that finds the zone gone keeps its records and creates no zone until the person turns sync off and on.
+- Not observed: real CloudKit. Fakes cover all iCloud behavior, and constructed `CKError` values cover the mapping. Real zone deletion, returned error codes, `configuredWith` timeouts, `userRecordID`, propagation time, errors on other devices, and server retention are unverified.
+- Known gaps: without a saved kit, a kept iCloud copy cannot be read after its kit leaves the last device (the review states this). An old retry can delete a newer zone that another device created. A third device can upload under an old key after another device turns sync off and on; this was inferred in review and not traced. An unreadable `copy-deletions.json` blocks a new deletion with a failure message. Without a network at deletion, the first account seen is taken as the owner.
