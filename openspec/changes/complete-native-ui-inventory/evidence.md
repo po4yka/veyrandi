@@ -622,3 +622,17 @@ Red: `swift test --filter "NativeCaptureParserTests|NativeCaptureReviewTests"` f
 Green: `swift test --filter "Capture|Import|NativeAI"` exit 0: Swift Testing runs of 75, 13, 89, 56 and 97 tests, 0 issues. `xcodebuild` of schemes `VeyrandiUI` and `VeyrandiIntegrations` for the generic iOS Simulator (arm64): succeeded. `swiftlint` on changed files and `tools/screen_text_lint.py --check`: no findings.
 
 Gaps: no Simulator run. The disk had about 3 GB free, so the app was not built, and native layout, VoiceOver and the Settings return were not observed. `./tools/build.sh` stopped on `Mkdtemp` with a full disk. Undo is available only on the result step, because the import command is not kept after the sheet closes. If an older import is restored from Trash after the same file imported again, both copies stay. On the on-device route a missing model still uses the exact parser, so there is no device-not-ready state.
+
+## Widget configuration, palette, envelopes, and links (task 8.1, 2026-11-05)
+
+- Red: `swift test --filter "SystemSurface|NativeUpcomingDue"` with the selection, the envelopes, the month link, and the space switch temporarily disabled: exit 1, 16 issues in 37 tests, and 2 issues in 9 tests.
+- Green: the same command on the restored code passed 52 tests (37, 9, and 6).
+- Build: `xcodebuild -scheme Veyrandi` for a dedicated iOS 27 Simulator succeeded on the merged tree.
+- Native, iPhone 17 Pro, iOS 27. Edit Widget offers Space and Budget. The budget list follows the chosen space (Travel offers only Holiday), and the widget header then states Travel.
+- Native: the large Budget widget lists envelopes with amounts left, "Over 48,40 €" with its symbol, and "4 of 5 envelopes". Snapshots with richer content were synthetic files in the Simulator App Group.
+- Native palette: the chart ink pixel is (25, 33, 32) for Sage and (31, 31, 31) for Graphite, equal to the asset values. Choosing Graphite in Settings wrote `palette: graphite` to the host snapshot.
+- Native freshness: a host write replaced the synthetic file and reloaded the timeline. The widget of a removed space then showed Personal with "No budget".
+- Native hidden mode: the host snapshot had `amountsHidden: true` and no account total or converted value.
+- Native link: `veyrandi://open/accounts?space=...` opened Capital, Accounts.
+- Not observed natively: a link to another real space, because a second space needs a restored backup (tests cover the routing only); the Live Activity palette (a test covers the content only); Russian text in the edit sheet.
+- Not changed: even pace (owner decision), and the Upcoming link, which opens Overview because Planning has no agenda.
