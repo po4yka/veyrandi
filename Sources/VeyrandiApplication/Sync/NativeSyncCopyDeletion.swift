@@ -76,15 +76,18 @@ public actor NativeSyncCopyDeletionService {
         let keys: any NativeSyncKeyStore
         let state: any NativeSyncStateStore
         let store: any NativeSyncCopyDeletionStore
+        /// Tells a member's copy from the owner's: the zone of a shared book stays with its owner.
+        let access: (any NativeSpaceAccessStore)?
 
         public init(
             transport: any NativeSyncTransport, keys: any NativeSyncKeyStore, state: any NativeSyncStateStore,
-            store: any NativeSyncCopyDeletionStore
+            store: any NativeSyncCopyDeletionStore, access: (any NativeSpaceAccessStore)? = nil
         ) {
             self.transport = transport
             self.keys = keys
             self.state = state
             self.store = store
+            self.access = access
         }
     }
 
@@ -109,6 +112,8 @@ public actor NativeSyncCopyDeletionService {
         if let existing = try await services.store.all().first(where: { $0.operationID == operationID }) {
             return existing
         }
+        let isMember = (try? services.access?.read(spaceID: spaceID))??.isMember == true
+        let deleteCloudCopy = deleteCloudCopy && !isMember
         // Without a network the account stays nil, and the first account that a request sees is taken as the owner.
         let account = deleteCloudCopy ? (try? await services.transport.accountIdentity()) ?? nil : nil
         let deletion = NativeSyncCopyDeletion(
@@ -199,6 +204,7 @@ public actor NativeSyncCopyDeletionService {
         do {
             try await services.keys.remove(spaceID: current.spaceID)
             try await services.state.remove(spaceID: current.spaceID)
+            try services.access?.remove(spaceID: current.spaceID)
             deletion.localSyncRemoved = true
         } catch {}
         return deletion

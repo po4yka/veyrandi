@@ -70,6 +70,7 @@
                 .onPreferenceChange(NativeRootSpaceMenuVisibility.self) { visible in
                     if isSpaceMenuVisible != visible { isSpaceMenuVisible = visible }
                 }
+                .safeAreaInset(edge: .bottom, spacing: 0) { NativeRootAccessBanner() }
                 .navigationTitle(Text.shell(LocalizedStringKey(destination.titleKey)))
                 .toolbarTitleDisplayMode(
                     destination == .transactions && isSearchPresented.wrappedValue && horizontalSizeClass == .regular
