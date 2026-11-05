@@ -19,6 +19,24 @@ struct SystemSurfaceLinkTests {
         #expect(SystemSurfaceLink(url: link.url) == link)
     }
 
+    @Test func overviewLinkKeepsItsMonth() throws {
+        let month = try FinancialDate(year: 2026, month: 8, day: 1)
+        let link = SystemSurfaceLink.overview(spaceID: Self.space, month: month)
+        #expect(link.url.absoluteString == "veyrandi://open/overview?space=\(Self.space.uuidString)&period=2026-08")
+        #expect(SystemSurfaceLink(url: link.url) == link)
+    }
+
+    @Test(arguments: ["2026-13", "2026-8", "2026-08-01", "26-08", "abcd-ef", ""])
+    func overviewLinkRejectsAMalformedMonth(_ value: String) throws {
+        let text = "veyrandi://open/overview?space=\(Self.space.uuidString)&period=\(value)"
+        #expect(SystemSurfaceLink(url: try #require(URL(string: text))) == nil)
+    }
+
+    @Test func onlyOverviewTakesAMonth() throws {
+        let text = "veyrandi://open/planning?space=\(Self.space.uuidString)&period=2026-08"
+        #expect(SystemSurfaceLink(url: try #require(URL(string: text))) == nil)
+    }
+
     @Test func linkURLHoldsOnlyStableIdentifiers() {
         #expect(
             SystemSurfaceLink.budget(spaceID: Self.space, budgetID: Self.item).url.absoluteString

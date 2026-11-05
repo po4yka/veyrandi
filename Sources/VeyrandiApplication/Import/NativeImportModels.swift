@@ -53,6 +53,8 @@ public struct NativeImportSettings: Hashable, Sendable {
     public var currency: Currency?
     public var accountEdits: [String: NativeImportAccountEdit]
     public var excluded: Set<String>
+    /// Rows that match a record and that the person keeps as separate records.
+    public var keptDuplicates: Set<String> = []
 
     public init(
         sheet: Int = 0, columns: [NativeImportTarget: String] = [:], dateFormat: String = "yyyy-MM-dd",
@@ -83,6 +85,8 @@ public enum NativeImportRowState: Hashable, Sendable {
     case skipped
     /// An earlier import of the same file already wrote this row.
     case duplicate
+    /// A record with the same date, amount, and payee exists. The row waits for Keep both.
+    case possibleDuplicate(NativeRecordMatch)
     case failed([NativeImportIssue])
 }
 

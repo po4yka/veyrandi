@@ -2,7 +2,8 @@ import Foundation
 import VeyrandiCore
 
 enum LedgerWireContributionPolicy: Codable {
-    case manual, fixed(LedgerWireMoney), topUp, amountByDate(LedgerWireDay), recurring(LedgerWireReference)
+    case manual, fixed(LedgerWireMoney), topUp, amountByDate(LedgerWireDay), recurring(LedgerWireReference),
+        recurringContribution(LedgerWireMoney, Int)
     init(_ value: ContributionPolicy) {
         switch value {
         case .manual: self = .manual
@@ -10,6 +11,7 @@ enum LedgerWireContributionPolicy: Codable {
         case .topUp: self = .topUp
         case .amountByDate(let day): self = .amountByDate(.init(day))
         case .recurring(let reference): self = .recurring(.init(reference))
+        case .recurringContribution(let money, let every): self = .recurringContribution(.init(money), every)
         }
     }
     func value() throws -> ContributionPolicy {
@@ -19,6 +21,7 @@ enum LedgerWireContributionPolicy: Codable {
         case .topUp: .topUp
         case .amountByDate(let day): try .amountByDate(day.value())
         case .recurring(let reference): .recurring(reference.value())
+        case .recurringContribution(let money, let every): try .recurringContribution(money.value(), everyCycles: every)
         }
     }
 }

@@ -15,6 +15,7 @@ struct AddEntryControl: ControlWidget {
                     Image(systemName: "plus")
                 }
             }
+            .tint(SystemSurfaceColor.tint(SystemSurfaceSnapshotReader.read()?.palette ?? .slate))
         }
         .displayName(LocalizedStringResource("Add entry", table: "SystemSurfaces"))
         .description(LocalizedStringResource("Opens a new entry in Veyrandi.", table: "SystemSurfaces"))

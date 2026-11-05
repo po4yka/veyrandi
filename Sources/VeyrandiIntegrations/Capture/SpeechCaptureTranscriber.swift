@@ -168,6 +168,10 @@
             return output
         }
 
+        public func microphoneDenied() async -> Bool {
+            AVAudioApplication.shared.recordPermission == .denied
+        }
+
         private static func microphoneAllowed() async -> Bool {
             switch AVAudioApplication.shared.recordPermission {
             case .granted: return true

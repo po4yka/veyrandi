@@ -87,3 +87,70 @@ struct PlanningWireCashUse: Codable {
             cutoff: cutoff.value(), timeZoneIdentifier: timeZone, choice: choice.value(units: units))
     }
 }
+struct PlanningWireCashProposalLine: Codable {
+    let budget: PlanningWireCashSource
+    let period: LedgerWireBudgetPeriod
+    let allocation: UUID
+    let requested: LedgerWireMoney
+    init(_ value: NativeCashBudgetProposalLine) {
+        budget = .init(value.source); period = .init(value.period)
+        allocation = value.allocationID.rawValue; requested = .init(value.requested)
+    }
+    func value() throws -> NativeCashBudgetProposalLine {
+        let owner = try budget.value()
+        return try .init(
+            source: owner, period: period.value(schedule: owner.plan.schedule), allocationID: .init(allocation),
+            requested: requested.value())
+    }
+}
+struct PlanningWireCashProposal: Codable {
+    let space: UUID, operation: UUID
+    let currency: String
+    let cutoff: LedgerWireDay
+    let timeZone: String
+    let lines: [PlanningWireCashProposalLine]
+    let selected: [UUID]
+    let partial: Bool
+    init(_ value: NativeCashBudgetProposalInput) {
+        space = value.spaceID.rawValue; operation = value.operationID; currency = value.currency.code
+        cutoff = .init(value.cutoff); timeZone = value.timeZoneIdentifier
+        lines = value.lines.map(PlanningWireCashProposalLine.init)
+        selected = value.selected.map(\.rawValue).sorted { $0.uuidString < $1.uuidString }
+        partial = value.allowPartial
+    }
+    func value() throws -> NativeCashBudgetProposalInput {
+        try .init(
+            restoringOperationID: operation, spaceID: .init(space), currency: Currency(code: currency),
+            cutoff: cutoff.value(), timeZoneIdentifier: timeZone, lines: lines.map { try $0.value() },
+            selected: Set(selected.map { EntityID<Budget>($0) }), allowPartial: partial)
+    }
+}
+struct PlanningWireCashMove: Codable {
+    let budget: PlanningWireCashSource
+    let period: LedgerWireBudgetPeriod
+    let allocation: LedgerWireFundingAllocation
+    let use: UUID, destinationAllocation: UUID, operation: UUID
+    let cutoff: LedgerWireDay
+    let timeZone: String
+    let destination: PlanningWireCashSource?
+    let destinationPeriod: LedgerWireBudgetPeriod?
+    let confirmed: Bool
+    init(_ value: NativeCashBudgetMoveInput) {
+        budget = .init(value.budget); period = .init(value.period); allocation = .init(value.allocation)
+        use = value.useID.rawValue; destinationAllocation = value.destinationAllocationID.rawValue
+        operation = value.operationID; cutoff = .init(value.cutoff); timeZone = value.timeZoneIdentifier
+        destination = value.destinationBudget.map { .init($0) }
+        destinationPeriod = value.destinationPeriod.map { .init($0) }
+        confirmed = value.confirmedProtectedRelease
+    }
+    func value() throws -> NativeCashBudgetMoveInput {
+        let owner = try budget.value()
+        let target = try destination?.value()
+        return try .init(
+            restoringUseID: .init(use), destinationAllocationID: .init(destinationAllocation), operationID: operation,
+            budget: owner, period: period.value(schedule: owner.plan.schedule), allocation: allocation.value(),
+            cutoff: cutoff.value(), timeZoneIdentifier: timeZone, destinationBudget: target,
+            destinationPeriod: target.flatMap { value in try? destinationPeriod?.value(schedule: value.plan.schedule) },
+            confirmedProtectedRelease: confirmed)
+    }
+}

@@ -23,6 +23,31 @@ private struct ReviewFixture {
 }
 
 struct NativeCaptureReviewTests {
+    @Test func aRepeatingCardNeverPostsFromTheReviewButTheFormKeepsItsAmount() throws {
+        let fixture = try ReviewFixture()
+        let unit = fixture.entry.sourceUnit
+        let card = try #require(try fixture.cards("rent 700 every month").first)
+        #expect(NativeCaptureReview.issues(card, unit: unit) == [.repeats])
+        #expect(NativeCaptureReview.money(card, unit: unit) == nil)
+        #expect(NativeCaptureReview.initialSelection([card], unit: unit).isEmpty)
+        let form = NativeCaptureReview.formDraft(
+            card, spaceID: fixture.entry.space, unit: unit, today: fixture.entry.day,
+            locale: Locale(identifier: "en_US"))
+        #expect(form.amountText == "700")
+        #expect(form.note == "rent")
+        let summary = NativeCaptureReview.summary(
+            [card], selected: [], unit: unit, hidden: false, notUnderstood: 0)
+        #expect(summary.noun == .item)
+    }
+
+    @Test func aFutureDatedCardStartsUncheckedAndCanStillBeSaved() throws {
+        let fixture = try ReviewFixture()
+        let unit = fixture.entry.sourceUnit
+        let card = try #require(try fixture.cards("taxi 9 tomorrow").first)
+        #expect(NativeCaptureReview.initialSelection([card], unit: unit).isEmpty)
+        #expect(NativeCaptureReview.money(card, unit: unit) != nil)
+    }
+
     @Test func checkedCardsPrepareOrdinaryExpensesInTheAccount() throws {
         let fixture = try ReviewFixture()
         let cards = try fixture.cards("coffee 4.50 eating out, lunch 12 eating out")

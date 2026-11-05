@@ -8,6 +8,7 @@
     struct NativeBankImportSheet: View {
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @State private var session: NativeBankImportSession?
 
         var body: some View {
@@ -37,8 +38,19 @@
                     }
                 }
             }
-            .interactiveDismissDisabled(session?.step == .review || session?.isReading == true)
-            .task { if session == nil { session = NativeBankImportSession(ledger: ledger) } }
+            .interactiveDismissDisabled(
+                session?.step == .review || session?.isReading == true || session?.canClose == false
+            )
+            .task {
+                guard session == nil else { return }
+                let model = NativeBankImportSession(ledger: ledger)
+                let parts = Calendar(identifier: .gregorian).dateComponents(
+                    [.year, .month, .day], from: referenceDate ?? Date())
+                if let year = parts.year, let month = parts.month, let day = parts.day {
+                    model.balanceDate = try? FinancialDate(year: year, month: month, day: day)
+                }
+                session = model
+            }
         }
 
         @ViewBuilder private func content(_ session: NativeBankImportSession) -> some View {
@@ -101,13 +113,22 @@
         }
     }
 
+    /// The result: the records, the balances, and Undo import. Undo moves the records to Trash as one group.
     struct NativeBankImportDone: View {
         let session: NativeBankImportSession
         let onDone: () -> Void
+        @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
+        @State private var askUndo = false
 
         var body: some View {
             Form {
-                if let imported = session.imported {
+                if session.undone {
+                    Section {
+                        Text.shell("The import is undone. The records are in Trash.")
+                            .accessibilityIdentifier("native.import.undone")
+                    }
+                } else if let imported = session.imported {
                     Section {
                         Text.shell("Imported \(imported.readyRows.count) records.")
                             .accessibilityIdentifier("native.import.done")
@@ -118,17 +139,85 @@
                                 Text(verbatim: plan.name)
                             }
                         }
+                        if !hidden {
+                            ForEach(session.importedBalances) { line in
+                                NativeBankImportBalanceText(line: line, phase: .result, locale: locale)
+                            }
+                        }
                     } footer: {
                         if !imported.createdAccounts.isEmpty {
                             Text.shell("New accounts start with a zero opening balance.")
                         }
                     }
+                    undoSection
                 }
                 Button {
                     onDone()
                 } label: {
                     Text.shell("Done")
                 }
+                .disabled(!session.canClose)
+                .accessibilityIdentifier("native.import.finish")
+            }
+            .confirmationDialog(Text.shell("Undo this import?"), isPresented: $askUndo, titleVisibility: .visible) {
+                Button(role: .destructive) {
+                    Task { await session.undo() }
+                } label: {
+                    Text.shell("Undo import")
+                }
+            } message: {
+                Text.shell("The records leave your accounts and totals. You can restore them from Trash.")
+            }
+        }
+
+        @ViewBuilder private var undoSection: some View {
+            Section {
+                if let submission = session.undoSubmission {
+                    if submission.failure == .conflict {
+                        Text.shell("The records changed. Move them to Trash in Transactions.")
+                    } else if submission.failure != nil {
+                        Text.shell("Could not undo the import. Try again.")
+                        Button {
+                            Task { await session.retryUndo() }
+                        } label: {
+                            Text.shell("Retry")
+                        }
+                        .disabled(submission.isSubmitting)
+                        .accessibilityIdentifier("native.import.undo.retry")
+                    } else {
+                        ProgressView()
+                    }
+                } else if session.undoPrepareFailed {
+                    Text.shell("The records changed. Move them to Trash in Transactions.")
+                } else {
+                    Button(role: .destructive) {
+                        askUndo = true
+                    } label: {
+                        Text.shell("Undo import")
+                    }
+                    .accessibilityIdentifier("native.import.undo")
+                }
+            }
+        }
+    }
+
+    /// One balance sentence with the account, the direction, and the two exact values.
+    struct NativeBankImportBalanceText: View {
+        enum Phase { case review, result }
+        let line: NativeImportBalanceLine
+        let phase: Phase
+        let locale: Locale
+
+        var body: some View {
+            let localizer = Localizer(locale: locale)
+            let after = localizer.money(line.after)
+            if let before = line.before.map({ localizer.money($0) }) {
+                switch phase {
+                case .review: Text.shell("\(line.name) balance after import: \(after) (now \(before))")
+                case .result: Text.shell("\(line.name) balance: \(after) (was \(before))")
+                }
+            } else {
+                Text.shell("\(line.name): \(localizer.money(Money(.zero, currency: line.after.currency))) to \(after)")
             }
         }
     }
