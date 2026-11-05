@@ -29,7 +29,7 @@
                     SystemSurfaceSnapshot(
                         generatedAt: Date(timeIntervalSince1970: 1_790_230_000), day: today,
                         timeZoneID: "Europe/Berlin", localeIdentifier: "en_US", amountsHidden: hidden,
-                        lockScreenOutput: output, state: locked ? .locked : .ready($0))
+                        lockScreenOutput: output, palette: .sage, state: locked ? .locked : .ready($0))
                 }
             }
             return SurfaceEntry(
@@ -47,16 +47,18 @@
             }
             return SystemSurfaceContent(
                 spaceID: Self.space, spaceName: "Personal", reportingCurrency: "EUR", cashFlow: cashFlow(month),
-                budget: budget(month), accounts: accounts(),
+                budgets: [budget(month)], accounts: accounts(),
                 upcoming: SystemSurfaceUpcoming(horizonEnd: horizon, total: value("705.99"), items: items()),
                 netWorth: SystemSurfaceNetWorth(
                     value: value("11059.00", true), change: value("2075.78", true), changeSince: Self.day(8, 31),
                     trend: hidden ? [] : [8420, 8760, 8983.22, 11059]),
-                trip: Self.range(Self.day(10, 3), Self.day(10, 9)).map {
-                    SystemSurfaceTrip(
-                        tripID: UUID(), name: "Tbilisi trip", dates: $0, currency: "EUR", planned: value("900.00"),
-                        spent: nil)
-                },
+                trips: Self.range(Self.day(10, 3), Self.day(10, 9)).map {
+                    [
+                        SystemSurfaceTrip(
+                            tripID: UUID(), name: "Tbilisi trip", dates: $0, currency: "EUR",
+                            planned: value("900.00"), spent: nil)
+                    ]
+                } ?? [],
                 subscriptions: SystemSurfaceSubscriptions(activeCount: 2, monthlyCost: value("34.89")))
         }
 
@@ -85,7 +87,13 @@
             SystemSurfaceBudget(
                 budgetID: UUID(), name: "Monthly", period: month, daysLeft: 6, limit: value("400.00"),
                 spent: value("507.72"), remaining: value("-107.72"), isOver: hidden ? nil : true,
-                cumulative: hidden ? [] : (1...24).map { 507.72 * Double($0) / 24 })
+                cumulative: hidden ? [] : (1...24).map { 507.72 * Double($0) / 24 },
+                envelopes: [
+                    ("Groceries", "6.90", false), ("Eating out", "-48.40", true), ("Transport", "30.00", false),
+                ]
+                .map {
+                    .init(id: UUID(), name: $0.0, remaining: value($0.1), isOver: hidden ? nil : $0.2)
+                })
         }
 
         func accounts() -> SystemSurfaceAccounts {

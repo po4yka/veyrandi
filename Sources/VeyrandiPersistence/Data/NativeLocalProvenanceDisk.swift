@@ -16,7 +16,7 @@ enum NativeLocalProvenanceDisk {
             storeID: book.storeID, sources: try sources.map(NativeDataWireOrigin.init))
         let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
         let bytes = try encoder.encode(value)
-        guard bytes.count <= 64 * 1024 * 1024 else { throw LedgerPersistenceError.invalidArchive }
+        guard bytes.count <= NativeBackupLimits.retainedBytes else { throw LedgerPersistenceError.invalidArchive }
         let url = book.directoryURL(in: root).appending(path: NativeLocalBookStore.importedSourcesFilename)
         guard !FileManager.default.fileExists(atPath: url.path) else { throw DomainValidationError.conflict }
         try bytes.write(to: url, options: .atomic)
@@ -26,7 +26,7 @@ enum NativeLocalProvenanceDisk {
         if case .current = book.location { return [] }
         let url = book.directoryURL(in: root).appending(path: NativeLocalBookStore.importedSourcesFilename)
         let bytes = try Data(contentsOf: url)
-        guard bytes.count <= 64 * 1024 * 1024 else { throw LedgerPersistenceError.invalidArchive }
+        guard bytes.count <= NativeBackupLimits.retainedBytes else { throw LedgerPersistenceError.invalidArchive }
         let value = try JSONDecoder().decode(NativeLocalProvenanceWire.self, from: bytes)
         let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
         guard value.format == "veyrandi-native-imported-sources", value.spaceID == book.spaceID.rawValue,

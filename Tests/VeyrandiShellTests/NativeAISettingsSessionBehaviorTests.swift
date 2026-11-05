@@ -145,6 +145,21 @@ struct NativeAISettingsSessionBehaviorTests {
         #expect(!session.storeUnavailable && session.preferences.route == .off)
     }
 
+    @Test func modelThatTheListNoLongerHasBlocksTheProvider() async throws {
+        let (session, store, _) = session(.init(models: [.anthropic: ["claude-sonnet-5-5"]]))
+        #expect(await session.connect(key: "sk-good-1234", provider: .anthropic))
+        await session.chooseModel("claude-sonnet-5-5", for: .anthropic)
+        #expect(session.blocker(.anthropic) == nil)
+        try await store.saveCatalog(
+            .init(
+                provider: .anthropic, models: [.init(id: "claude-haiku-5-5", displayName: "Haiku")],
+                fetchedAt: november15))
+        await session.load()
+        #expect(session.preferences.models[.anthropic] == "claude-sonnet-5-5")
+        #expect(session.blocker(.anthropic) == .modelUnavailable)
+        #expect(await session.use(.cloud(.anthropic)) == false)
+    }
+
     @Test func keyWithoutAListedDefaultModelWaitsForAModelChoice() async {
         let (session, _, _) = session(.init(models: [.anthropic: ["claude-sonnet-5-5"]]))
         #expect(await session.connect(key: "sk-good-1234", provider: .anthropic))

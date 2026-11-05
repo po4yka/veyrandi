@@ -87,6 +87,69 @@ struct SwiftDataLifeBookStoreTests {
         #expect(try await readOnly.read() == saved)
     }
 
+    @Test func jobsHabitsAndOwnedItemsSurviveReopenWithTheirCorrections() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent(NativeLocalBookStore.life.rawValue)
+        let space = SpaceID()
+        let day = try FinancialDate(year: 2026, month: 10, day: 10)
+        let details = NativeShiftDetails(
+            day: day, startedAt: Self.instant.addingTimeInterval(-7200),
+            endedAt: Self.instant.addingTimeInterval(-3600),
+            unpaidBreakSeconds: 600,
+            overtimeSeconds: try ExactDecimal("900.5"))
+        let corrected = NativeShiftDetails(
+            day: day, startedAt: Self.instant, endedAt: Self.instant.addingTimeInterval(7200))
+        let job = try NativeJob(
+            name: "Cafe", currency: .eur,
+            terms: [
+                .init(
+                    starts: day,
+                    definition: .init(
+                        basis: .hourly(try Money("12.50", currency: .eur)),
+                        adjustments: .init(
+                            overtimeMultiplier: try ExactDecimal("1.5"), userDeductionRate: try ExactDecimal("0.1")))),
+                .init(
+                    starts: try day.adding(days: 30),
+                    definition: .init(
+                        basis: .piece(try Money("3", currency: .eur), unitName: "box"), adjustments: .init()),
+                    referenceHours: try ExactDecimal("0.25")),
+                .init(
+                    starts: try day.adding(days: 60),
+                    definition: .init(basis: .fixed(try Money("900", currency: .eur)), adjustments: .init())),
+            ],
+            shifts: [
+                .init(details: corrected, corrections: [.init(previous: details, correctedAt: Self.instant)]),
+                .init(details: details, removedAt: Self.instant),
+            ],
+            receipts: [.init(event: .init(), component: .init())], archived: true, createdAt: Self.instant)
+        let habit = try NativeHabit(
+            name: "Coffee out", schedule: .weekly(every: 2, weekdays: [1, 5]), starts: day,
+            ends: try day.adding(days: 90), currency: .eur, baseline: try Money("5", currency: .eur),
+            pauses: [try .init(start: try day.adding(days: 3), end: try day.adding(days: 4))],
+            occurrences: [
+                .init(slot: day, outcome: .avoided(estimate: try Money("7.5", currency: .eur))),
+                .init(slot: try day.adding(days: 1), outcome: .avoided(estimate: nil)),
+                .init(slot: try day.adding(days: 2), outcome: .consumed(actual: .init())),
+                .init(slot: try day.adding(days: 5), outcome: .consumed(actual: nil)),
+            ],
+            archived: true, createdAt: Self.instant)
+        let item = NativeOwnedItem(
+            name: "Kettle", quantity: try ExactDecimal("2"), acquired: day,
+            purchase: .init(event: .init(), component: .init()), hoursJob: job.id,
+            warranty: .init(
+                starts: day, expires: try day.adding(days: 365), conditions: "Store terms", reminderDaysBefore: 30),
+            archived: true, createdAt: Self.instant)
+        let book = NativeLifeBook(
+            jobs: [job], habits: [habit], ownedItems: [item, .init(name: "Lamp", createdAt: Self.instant)])
+
+        let saved = try await SwiftDataLifeBookStore(storeURL: url, spaceID: space).save(book, expectedRevision: 0)
+        let reopened = try await SwiftDataLifeBookStore(storeURL: url, spaceID: space).read()
+        #expect(reopened == saved)
+        #expect(reopened.jobs == [job] && reopened.habits == [habit] && reopened.ownedItems.first == item)
+    }
+
     @Test func anotherSpaceCannotReadTheBook() async throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

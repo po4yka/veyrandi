@@ -1,6 +1,7 @@
 #if os(iOS)
     import SwiftUI
     import VeyrandiApplication
+    import VeyrandiCore
 
     struct NativeDataRecoveryReview: View {
         let session: NativeDataExportSession
@@ -34,6 +35,32 @@
                 .disabled(session.isBusy)
             } header: {
                 Text.shell("Recovery code")
+            }
+        }
+    }
+    struct NativeDataExportAttachments: View {
+        let delivery: NativeDataDeliverySnapshot
+        var body: some View {
+            if case .protectedBackup = delivery.prepared.payload {
+                let attachments = delivery.prepared.archive.books.flatMap(\.attachments)
+                LabeledContent {
+                    Text(attachments.count, format: .number)
+                } label: {
+                    Text.shell("Attachments")
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("native.data.export.attachments")
+                if !attachments.isEmpty {
+                    LabeledContent {
+                        Text(
+                            attachments.reduce(Int64(0)) { $0 + Int64($1.attachment.attachment.descriptor.byteCount) },
+                            format: .byteCount(style: .file))
+                    } label: {
+                        Text.shell("Attachment size")
+                    }
+                }
+            } else {
+                Text.shell("Attachment files are not in this file. Use an encrypted backup to keep them.")
             }
         }
     }

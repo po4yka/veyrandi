@@ -6,7 +6,9 @@ import WidgetKit
 /// Recorded flow of the month: the difference, income, expense, weekly expense, and the largest categories.
 struct CashFlowWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "dev.po4yka.veyrandi.cashflow", provider: SurfaceProvider()) { entry in
+        AppIntentConfiguration(
+            kind: "dev.po4yka.veyrandi.cashflow", intent: CashFlowWidgetIntent.self, provider: SurfaceProvider()
+        ) { entry in
             SurfaceWidgetView(block: .cashFlow, entry: entry) { CashFlowView(page: $0) }
         }
         .configurationDisplayName(Text(verbatim: SystemSurfaceText.current("Cash flow")))
