@@ -2,12 +2,17 @@ public import Foundation
 public import VeyrandiCore
 
 public enum NativeDataDeliveryOutputKind: String, Hashable, Sendable { case json, protectedBackup, recordCSV }
+/// The size and checksum of a prepared file. History keeps no file bytes, so a backup never holds an earlier backup.
 public struct NativeDataDeliveryOutput: Hashable, Sendable {
     public let kind: NativeDataDeliveryOutputKind
-    public let bytes: Data
-    public init(kind: NativeDataDeliveryOutputKind, bytes: Data) throws {
-        guard !bytes.isEmpty, bytes.count <= 90 * 1024 * 1024 else { throw NativeBackupProtectionError.tooLarge }
-        self.kind = kind; self.bytes = bytes
+    public let byteCount: Int
+    public let checksum: String
+    public init(kind: NativeDataDeliveryOutputKind, bytes: Data) {
+        self.kind = kind; byteCount = bytes.count; checksum = NativeAttachmentContent.checksum(bytes)
+    }
+    public init(kind: NativeDataDeliveryOutputKind, byteCount: Int, checksum: String) throws {
+        guard byteCount > 0, checksum.count == 64 else { throw DomainValidationError.invalidValue("delivery output") }
+        self.kind = kind; self.byteCount = byteCount; self.checksum = checksum
     }
 }
 public struct NativeDataDeliveryHistoryIdentity: Hashable, Sendable {

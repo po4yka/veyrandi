@@ -86,7 +86,13 @@ actor NativeSyncTestKeys: NativeSyncKeyStore {
     func key(spaceID: SpaceID) -> NativeSyncKey? { keys[spaceID]?.0 }
     func kit(spaceID: SpaceID) -> NativeSyncRecoveryKit? { keys[spaceID]?.1 }
     func save(_ key: NativeSyncKey, kit: NativeSyncRecoveryKit) { keys[kit.spaceID] = (key, kit) }
-    func remove(spaceID: SpaceID) { keys[spaceID] = nil }
+    private var epochs: [SpaceID: [Int: NativeSyncKey]] = [:]
+    func epochKeys(spaceID: SpaceID) -> [Int: NativeSyncKey] { epochs[spaceID] ?? [:] }
+    func saveEpochKey(_ key: NativeSyncKey, epoch: Int, spaceID: SpaceID) { epochs[spaceID, default: [:]][epoch] = key }
+    func remove(spaceID: SpaceID) {
+        keys[spaceID] = nil
+        epochs[spaceID] = nil
+    }
 }
 
 /// One device: its own ledger store, sync state, and keys, on a shared test cloud.

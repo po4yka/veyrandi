@@ -75,6 +75,7 @@
                 }
                 .accessibilityIdentifier("native.settings.reviews")
                 NativeSyncLink()
+                NativeMembersLink()
             } header: {
                 VStack(alignment: .leading) {
                     Text.shell("This space")

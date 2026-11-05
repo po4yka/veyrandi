@@ -1,0 +1,186 @@
+#if os(iOS)
+    import Foundation
+    import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    /// One habit: its streak and avoided-cost estimate, the slots with their stated results, and pauses.
+    struct NativeHabitPage: View {
+        let habitID: EntityID<HabitRule>
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.nativeLifeSession) private var life
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var locale
+        @State private var sheet: NativeHabitSheet?
+        @State private var retry: NativeLifeRetry?
+        @State private var shownSlots = 14
+
+        private var habit: NativeHabit? { life?.book?.habits.first { $0.id == habitID } }
+        private var saving: Bool { life?.isSaving ?? true }
+        private var today: FinancialDate? { NativeFinancialDay.current(referenceDate) }
+
+        var body: some View {
+            List {
+                if let habit, let today {
+                    let summary = ledger.financialRead.flatMap {
+                        try? NativeHabitRecords.summary(habit, read: $0, cutoff: today)
+                    }
+                    summarySection(summary)
+                    slotsSection(habit, summary: summary)
+                    pausesSection(habit)
+                    actionsSection(habit)
+                } else {
+                    Text.shell("This record is no longer available.")
+                }
+            }
+            .navigationTitle(Text(verbatim: habit?.name ?? ""))
+            .accessibilityIdentifier("native.life.habit")
+            .sheet(item: $sheet) { kind in
+                if let life, let habit {
+                    switch kind {
+                    case .edit: NativeHabitForm(session: life, existing: habit)
+                    case .pause: NativeHabitPauseForm(session: life, habit: habit)
+                    case .slot(let slot): NativeHabitOutcomeForm(session: life, habit: habit, slot: slot)
+                    }
+                }
+            }
+            .nativeLifeWriteFailure($retry, session: life)
+        }
+
+        private func summarySection(_ summary: NativeHabitRecords.Summary?) -> some View {
+            Section {
+                count("Current streak", summary?.currentStreak, id: "native.life.habit.streak")
+                count("Longest streak", summary?.longestStreak, id: "native.life.habit.longest")
+                count("Avoided", summary?.avoided, id: "native.life.habit.avoided")
+                count("Consumed", summary?.consumed, id: "native.life.habit.consumed")
+                count("Not recorded", summary?.unknown, id: "native.life.habit.unknown")
+                NativeLifeMoneyRow(
+                    title: "Avoided cost", value: summary?.avoidedCost, identifier: "native.life.habit.cost",
+                    estimated: true)
+                if let missing = summary?.slotsWithoutEstimate, missing > 0 {
+                    Text.shell("No baseline cost, so the avoided cost is unknown.")
+                        .accessibilityIdentifier("native.life.habit.cost.gap")
+                }
+            } footer: {
+                Text.shell("An estimate. No money moves and no goal is funded.")
+            }
+        }
+
+        private func count(_ title: LocalizedStringKey, _ value: Int?, id: String) -> some View {
+            LabeledContent {
+                Text(verbatim: value.map { $0.formatted(.number.locale(locale)) } ?? "\u{2014}").monospacedDigit()
+            } label: {
+                Text.shell(title)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier(id)
+        }
+
+        private func slotsSection(_ habit: NativeHabit, summary: NativeHabitRecords.Summary?) -> some View {
+            let slots = summary?.slots ?? []
+            return Section {
+                if slots.isEmpty { Text.shell("No slots up to today.") }
+                ForEach(slots.prefix(shownSlots), id: \.self) { slot in
+                    Button {
+                        sheet = .slot(slot)
+                    } label: {
+                        LabeledContent {
+                            Text.shell(Self.title(habit.outcome(on: slot)))
+                        } label: {
+                            Text(verbatim: NativeLifeFormat.day(slot))
+                        }
+                        .frame(minHeight: 44)
+                    }
+                    .foregroundStyle(.primary)
+                    .accessibilityIdentifier("native.life.habit.slot.\(slot)")
+                }
+                if slots.count > shownSlots {
+                    Button {
+                        shownSlots += 14
+                    } label: {
+                        Text.shell("Show older").frame(minHeight: 44)
+                    }
+                    .accessibilityIdentifier("native.life.habit.older")
+                }
+            } header: {
+                Text.shell("Slots")
+            }
+        }
+
+        static func title(_ outcome: NativeHabitOutcome?) -> LocalizedStringKey {
+            switch outcome {
+            case nil: "Not recorded"
+            case .avoided: "Avoided"
+            case .consumed: "Consumed"
+            }
+        }
+
+        private func pausesSection(_ habit: NativeHabit) -> some View {
+            Section {
+                ForEach(habit.pauses, id: \.self) { pause in
+                    Text(verbatim: NativeLifeFormat.range(pause))
+                        .swipeActions {
+                            Button(role: .destructive) {
+                                Task {
+                                    retry = await life?.write { book in
+                                        guard let index = book.habits.firstIndex(where: { $0.id == habitID }) else {
+                                            return
+                                        }
+                                        book.habits[index].pauses.removeAll { $0 == pause }
+                                    }
+                                }
+                            } label: {
+                                Text.shell("Resume")
+                            }
+                        }
+                        .accessibilityIdentifier("native.life.habit.pause.row")
+                }
+                Button {
+                    sheet = .pause
+                } label: {
+                    Text.shell("Add pause").frame(minHeight: 44)
+                }
+                .accessibilityIdentifier("native.life.habit.pause.add")
+            } header: {
+                Text.shell("Pauses")
+            }
+        }
+
+        private func actionsSection(_ habit: NativeHabit) -> some View {
+            Section {
+                Button {
+                    sheet = .edit
+                } label: {
+                    Text.shell("Edit habit").frame(minHeight: 44)
+                }
+                .accessibilityIdentifier("native.life.habit.edit")
+                Button {
+                    Task {
+                        retry = await life?.write { book in
+                            guard let index = book.habits.firstIndex(where: { $0.id == habitID }) else { return }
+                            book.habits[index].archived.toggle()
+                        }
+                    }
+                } label: {
+                    Text.shell(habit.archived ? "Restore" : "Archive").frame(minHeight: 44)
+                }
+                .disabled(saving)
+                .accessibilityIdentifier("native.life.habit.archive")
+            }
+        }
+    }
+
+    enum NativeHabitSheet: Identifiable {
+        case edit, pause
+        case slot(FinancialDate)
+
+        var id: String {
+            switch self {
+            case .edit: "edit"
+            case .pause: "pause"
+            case .slot(let slot): "slot.\(slot)"
+            }
+        }
+    }
+#endif

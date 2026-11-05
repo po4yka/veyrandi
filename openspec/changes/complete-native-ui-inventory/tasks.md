@@ -49,9 +49,10 @@ Status lines dated 2026-11-05 come from static analysis. They do not complete a 
   Status 2026-11-05: evidence records that native hidden, RU, largest text, iPad, fault and retained common review remain open.
 - [ ] 4.3e Reconstruct retained investment opening/trade review facts from the exact command and full trusted basis without new identities; preserve original/account/policy/selected-lot context and exact projected cost/gain; verify public recovery rejection and native rendering.
   Status 2026-11-05: evidence records that native trade and metadata common recovery, hidden, VoiceOver, RU and larger text remain open.
-- [ ] 4.3f Observe red and implement interest-bearing debt, payoff plans, waiver, dated fee and terms, and settlement reversal; verify exact schedules and relaunch and commit each behavior.
+- [x] 4.3f Observe red and implement interest-bearing debt, payoff plans, waiver, dated fee and terms, and settlement reversal; verify exact schedules and relaunch and commit each behavior.
+  Status 2026-11-05: the Capital debt row text (next payment and payments left) stays open because `CapitalRoot.swift` has another owner. `NativeDebtPaymentTimeline` supplies its values.
 - [ ] 4.3g Observe red and implement noncash liabilities and valuations, portfolio review, stock split and distribution, and the Capital root lead; verify original values and recovery and commit each behavior.
-- [ ] 4.3h Observe red and connect jobs and shifts, habits, and owned items and warranties to Application, Persistence and UI; verify corrections and relaunch and commit each behavior.
+- [x] 4.3h Observe red and connect jobs and shifts, habits, and owned items and warranties to Application, Persistence and UI; verify corrections and relaunch and commit each behavior.
 - [ ] 4.4 Observe red and implement Analytics reports, contexts, comparison inputs, statistical facts and purchase decisions; verify source navigation, unavailable inputs and retained facts and commit each behavior.
   Status 2026-11-05 (static): the Analytics root has a header, cash flow panel and story rows. Purchase decisions exist and persist, with one entry from Planning. See 4.4a and 4.4b.
 - [ ] 4.4a Observe red and implement the Analytics lead and report routes, week over week, insights and purchase review entries; verify source navigation, hidden state and iPhone/iPad and commit each behavior.
@@ -66,13 +67,15 @@ Status lines dated 2026-11-05 come from static analysis. They do not complete a 
   Status 2026-11-05 (static): these settings exist. Lock timing, week start, rate sources and more notification kinds are absent.
 - [ ] 5.2 Observe red and implement data export/backup/restore/deletion, membership, sync, connections and entitlement routes with actual positive delivery and authority/unknown recovery; verify private scope and protected data and commit each behavior.
   Status 2026-11-05 (static): export, backup, restore, local deletion and iCloud sync exist. Membership, connections and entitlements have no reachable route. See 5.2a and 5.2b.
-- [ ] 5.2a Decide the backup attachment contract, then observe red and include attachments or warn on restore review; verify restore without silent loss and commit.
+- [x] 5.2a Owner decision 2026-11-05: encrypted backups include attachment content. Observe red and include the content, restore it to the same restored records in the new private space, refuse tampered or partial data, and state the actual contents in export and restore reviews; verify restore without silent loss and commit.
+- [ ] 5.2c Observe red and implement members, roles, invitation, revocation, join and leave through a CloudKit share behind an Application boundary, with enforced Viewer read-only and access-changed states; observe real CloudKit sharing on two accounts and commit.
+  Status 2026-11-05: application boundary, adapter, Members screens and tests landed. Real CloudKit sharing is not observed, so this task stays open. Screen controls still show for a Viewer; the write boundary refuses them and a banner states the role.
 - [x] 5.2b Observe red and make space deletion reach iCloud and other devices with per-copy outcomes, or state the exact limit before confirmation; verify unknown results and commit.
 
 ## 6. Native analysis and processing components
 
-- [ ] 6.1 Observe red and implement configured model readiness/profile, context/recipient consent and real analysis service status; verify cancelled and unsupported states and commit each behavior.
-  Status 2026-11-05 (static): on-device and own-key routes, readiness, consent and cancellation exist. Capability detail and a stale model check before send are absent.
+- [x] 6.1 Observe red and implement configured model readiness/profile, context/recipient consent and real analysis service status; verify cancelled and unsupported states and commit each behavior.
+  Status 2026-11-05: done for Ask AI; see evidence "Task 6.1". Limits: AI-assisted entry does not check the model list, and providers report no workspace.
 - [ ] 6.2 Observe red and implement conversations/evidence/apply, follow-ups, reviews, usage/limits and history; verify durable completed history and separate reviewed financial acceptance and commit each behavior.
   Status 2026-11-05 (static): native is a bounded account summary with four fixed questions and retained runs. Free questions, follow-ups, evidence and Apply are absent. Owner decision needed: the model selects fact IDs and writes no prose, and the mockup conversation needs a different contract.
 

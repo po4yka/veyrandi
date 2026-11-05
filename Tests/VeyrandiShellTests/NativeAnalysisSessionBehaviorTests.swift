@@ -115,6 +115,151 @@ struct NativeAnalysisSessionBehaviorTests {
         #expect(!parts.session.stopRequested && !parts.session.isRunning)
     }
 
+    @Test("A rate limit allows one retry as a new visible attempt, then only a route choice")
+    func rateLimitRetry() async throws {
+        let parts = try AnalysisBehaviorParts()
+        let disclosure = try await parts.reviewed()
+        await parts.model.failNext(.rateLimited)
+        #expect(await parts.session.performReviewed(disclosure: disclosure))
+        #expect(parts.session.attempt == 1 && parts.session.recovery == .tryAgain)
+        await parts.model.failNext(.rateLimited)
+        #expect(await parts.session.retry(try parts.fixture.anotherRun(), disclosure: disclosure))
+        #expect(parts.session.attempt == 2 && parts.session.recovery == .chooseRoute)
+        #expect(await parts.model.calls == 2)
+        #expect(Set(parts.session.history.map(\.prepared.request.run.id)).count == 2)
+        #expect(!(await parts.session.retry(try parts.fixture.anotherRun(), disclosure: disclosure)))
+        #expect(await parts.model.calls == 2)
+        parts.session.clearReview()
+        #expect(parts.session.attempt == 1 && parts.session.recovery == nil)
+    }
+
+    @Test("After a route change, a rate limit needs a new review and no retry can send the facts")
+    func routeChangeStopsTheRetry() async throws {
+        let parts = try AnalysisBehaviorParts()
+        let disclosure = try await parts.reviewed()
+        await parts.model.failNext(.rateLimited)
+        #expect(await parts.session.performReviewed(disclosure: disclosure))
+        #expect(parts.session.recovery == .tryAgain)
+        await parts.model.setModel("another.model")
+        #expect(await parts.session.load(spaceID: parts.space, language: .english))
+        #expect(parts.session.recovery == .reviewAgain)
+        #expect(!(await parts.session.retry(try parts.fixture.anotherRun(), disclosure: disclosure)))
+        #expect(await parts.model.calls == 1)
+    }
+
+    @Test("A review does not survive a route change or the off route")
+    func routeChangeClearsTheReview() async throws {
+        let parts = try AnalysisBehaviorParts()
+        _ = try await parts.reviewed()
+        #expect(await parts.session.load(spaceID: parts.space, language: .english))
+        #expect(parts.session.prepared != nil)
+        await parts.model.setUnavailable(.analysisOff)
+        #expect(await parts.session.load(spaceID: parts.space, language: .english))
+        #expect(parts.session.prepared == nil && parts.session.pricing == nil)
+    }
+
+    @Test("A stop before the run is saved leaves no review to send and offers no retry")
+    func stopBeforeTheRunIsSaved() async throws {
+        let parts = try AnalysisBehaviorParts()
+        let disclosure = try await parts.reviewed()
+        let checks = await parts.model.readinessCalls
+        await parts.model.pauseNextReadiness()
+        let run = Task { await parts.session.performReviewed(disclosure: disclosure) }
+        while await parts.model.readinessCalls == checks { await Task.yield() }
+        parts.session.cancel()
+        await parts.model.release()
+        #expect(!(await run.value))
+        #expect(parts.session.failure == .request(.cancelled))
+        #expect(parts.session.prepared == nil && parts.session.recovery == nil)
+        #expect(await parts.model.calls == 0)
+    }
+
+    @Test("The failure on screen keeps its request for a new review")
+    func retainedRequest() async throws {
+        let parts = try AnalysisBehaviorParts()
+        let disclosure = try await parts.reviewed()
+        await parts.model.failNext(.timedOut)
+        #expect(await parts.session.performReviewed(disclosure: disclosure))
+        #expect(parts.session.recovery == .reviewAgain)
+        #expect(parts.session.retainedRequest == parts.fixture.request)
+        #expect(await parts.session.review(try parts.fixture.anotherRun(), disclosure: disclosure))
+        #expect(parts.session.prepared != nil && parts.session.delivery == nil)
+        #expect(await parts.model.calls == 1)
+    }
+
+    @Test("A successful retry ends with the answer and keeps the first attempt in history")
+    func retrySucceeds() async throws {
+        let parts = try AnalysisBehaviorParts()
+        let disclosure = try await parts.reviewed()
+        await parts.model.failNext(.rateLimited)
+        #expect(await parts.session.performReviewed(disclosure: disclosure))
+        #expect(await parts.session.retry(try parts.fixture.anotherRun(), disclosure: disclosure))
+        guard case .saved(let record, _) = parts.session.delivery else {
+            Issue.record("The retry was not saved"); return
+        }
+        #expect(record.state == .validated && parts.session.recovery == nil)
+        #expect(parts.session.history.count == 2)
+        #expect(parts.session.history.contains { $0.state == .failed && $0.failure == .rateLimited })
+    }
+
+    @Test(
+        "A failure without a retry cannot start another run",
+        arguments: [
+            NativeAnalysisFailure.keyRejected, .creditExhausted, .timedOut, .refused,
+        ])
+    func noRetry(_ failure: NativeAnalysisFailure) async throws {
+        let parts = try AnalysisBehaviorParts()
+        let disclosure = try await parts.reviewed()
+        await parts.model.failNext(failure)
+        #expect(await parts.session.performReviewed(disclosure: disclosure))
+        #expect(parts.session.recovery != .tryAgain)
+        #expect(!(await parts.session.retry(try parts.fixture.anotherRun(), disclosure: disclosure)))
+        #expect(await parts.model.calls == 1)
+    }
+
+    @Test("A refusal is retained as refused and offers the account context")
+    func refusal() async throws {
+        let parts = try AnalysisBehaviorParts()
+        let disclosure = try await parts.reviewed()
+        await parts.model.failNext(.refused)
+        #expect(await parts.session.performReviewed(disclosure: disclosure))
+        guard case .saved(let record, _) = parts.session.delivery else {
+            Issue.record("The refusal was not saved"); return
+        }
+        #expect(record.state == .refused && record.failure == .refused && record.selection == nil)
+        #expect(parts.session.recovery == .changeContext)
+    }
+
+    @Test("A stopped run and an unsupported language offer no retry")
+    func cancelledAndUnsupported() async throws {
+        let parts = try AnalysisBehaviorParts(pauseGeneration: true)
+        let disclosure = try await parts.reviewed()
+        let run = Task { await parts.session.performReviewed(disclosure: disclosure) }
+        while await parts.model.calls == 0 { await Task.yield() }
+        parts.session.cancel()
+        await parts.model.release()
+        #expect(await run.value)
+        #expect(parts.session.recovery == nil)
+        parts.session.clearReview()
+        await parts.model.setUnavailable(.unsupportedLanguage)
+        #expect(await parts.session.load(spaceID: parts.space, language: .russian))
+        #expect(parts.session.readiness == .unavailable(.unsupportedLanguage))
+        #expect(!(await parts.session.review(parts.fixture.request, disclosure: disclosure)))
+        #expect(parts.session.failure == .request(.unsupportedLanguage) && parts.session.recovery == nil)
+        #expect(await parts.model.calls == 1)
+    }
+
+    @Test("A model retired after the review stops the request before the model call")
+    func retiredAfterReview() async throws {
+        let parts = try AnalysisBehaviorParts()
+        let disclosure = try await parts.reviewed()
+        await parts.model.setUnavailable(.modelUnavailable)
+        #expect(!(await parts.session.performReviewed(disclosure: disclosure)))
+        #expect(parts.session.failure == .request(.modelUnavailable))
+        #expect(parts.session.recovery == .chooseRoute)
+        #expect(await parts.model.calls == 0)
+    }
+
     @Test("A history record opens only in the loaded space and only while the source is readable")
     func openHistoryRecord() async throws {
         let parts = try AnalysisBehaviorParts()
@@ -232,10 +377,14 @@ private actor AnalysisBehaviorModel: NativeAnalysisModel {
     private let pauseGeneration: Bool
     private var pauseReadiness = false
     private var unavailable: NativeAnalysisFailure?
+    private var nextFailure: NativeAnalysisFailure?
+    private var modelID = NativeAnalysisModelInfo.onDeviceModelID
     private var continuation: CheckedContinuation<Void, Never>?
     init(pauseGeneration: Bool) { self.pauseGeneration = pauseGeneration }
     func pauseNextReadiness() { pauseReadiness = true }
     func setUnavailable(_ reason: NativeAnalysisFailure) { unavailable = reason }
+    func failNext(_ failure: NativeAnalysisFailure) { nextFailure = failure }
+    func setModel(_ id: String) { modelID = id }
     func release() {
         continuation?.resume()
         continuation = nil
@@ -247,10 +396,14 @@ private actor AnalysisBehaviorModel: NativeAnalysisModel {
             await withCheckedContinuation { continuation = $0 }
         }
         if let unavailable { return .unavailable(unavailable) }
-        return .available(.init(contextSize: 4096, runtime: "Controlled behavior model"))
+        return .available(.init(modelID: modelID, contextSize: 4096, runtime: "Controlled behavior model"))
     }
-    func generate(_ input: NativeAnalysisModelInput) async -> NativeAnalysisSelection {
+    func generate(_ input: NativeAnalysisModelInput) async throws -> NativeAnalysisSelection {
         calls += 1
+        if let failure = nextFailure {
+            nextFailure = nil
+            throw failure
+        }
         if pauseGeneration { await withCheckedContinuation { continuation = $0 } }
         return .init(blocks: [.init(section: .balances, factIDs: input.facts.map(\.id))])
     }

@@ -8,6 +8,10 @@
         @Environment(\.locale) private var locale
         @State private var confirmingOff = false
         @State private var joining = false
+        @Environment(\.nativeSharingSession) private var sharing
+
+        /// A member reads the owner's zone with an invitation key: the recovery kit and Turn off are the owner's.
+        private var isMember: Bool { sharing?.access?.isMember == true }
 
         var body: some View {
             List {
@@ -73,7 +77,11 @@
                     Text.shell("Status")
                 }
                 LabeledContent {
-                    Text.shell("Your private iCloud database")
+                    if isMember {
+                        Text.shell("The owner's iCloud")
+                    } else {
+                        Text.shell("Your private iCloud database")
+                    }
                 } label: {
                     Text.shell("Stored in")
                 }
@@ -94,6 +102,10 @@
                 if session.busy { ProgressView() }
             }
             if !session.status.conflicts.isEmpty { conflicts }
+            if !isMember { ownerActions }
+        }
+
+        @ViewBuilder private var ownerActions: some View {
             Section {
                 Button {
                     Task { await session.showKit() }
@@ -153,6 +165,7 @@
         static func message(_ failure: NativeSyncError) -> LocalizedStringKey {
             switch failure {
             case .accountUnavailable, .cloudCopyRemoved, .transport: iCloudMessage(failure)
+            case .accessEnded: "You no longer have access to this space. This copy stays on this device."
             case .alreadyEnabled: "This book is already in iCloud. Join it with its recovery kit."
             case .notEnabled: "iCloud has no copy of this book yet. Turn on sync on the device that has it."
             case .wrongRecoveryKit: "This recovery kit does not open the book. Check the text and try again."

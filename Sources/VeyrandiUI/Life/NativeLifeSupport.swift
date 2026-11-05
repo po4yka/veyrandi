@@ -11,6 +11,8 @@
         let value: Money?
         var missing: LocalizedStringKey = "Unavailable"
         var identifier = ""
+        /// Marks an estimate with the ≈ sign.
+        var estimated = false
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
 
@@ -19,7 +21,8 @@
                 if hidden {
                     Text.shell("Amounts are hidden")
                 } else if let value {
-                    Text(verbatim: Localizer(locale: locale).money(value)).monospacedDigit()
+                    let shown = Localizer(locale: locale).money(value)
+                    Text(verbatim: (estimated ? "≈\u{00A0}" : "") + shown).monospacedDigit()
                 } else {
                     Text.shell(missing)
                 }
@@ -89,6 +92,44 @@
         /// The trimmed name, or nil when it is empty or longer than 80 characters.
         static func name(_ text: String) -> String? {
             DomainText.label(text, maximumLength: 80)
+        }
+
+        /// Hours with up to two decimal digits in the locale.
+        static func hours(_ value: ExactRational, locale: Locale) -> String {
+            guard let policy = try? DecimalQuantization(scale: 2),
+                let rounded = try? value.quantized(using: policy).value
+            else { return "" }
+            return rounded.decimalValue.formatted(.number.locale(locale).precision(.fractionLength(0...2)))
+        }
+
+        /// An exact decimal as editable text in the locale, without group separators.
+        static func decimal(_ value: ExactDecimal, locale: Locale) -> String {
+            value.decimalValue.formatted(.number.locale(locale).grouping(.never))
+        }
+
+        /// `value` times `factor`, divided by `divisor`. Six decimal digits of input stay exact for the factors in use.
+        static func scaled(_ value: ExactDecimal, times factor: Int64 = 1, over divisor: Int64 = 1) -> ExactDecimal? {
+            guard let policy = try? DecimalQuantization(scale: 10) else { return nil }
+            return try? ExactRational(value).multiplied(by: ExactRational(ExactDecimal(integer: factor)))
+                .divided(by: ExactRational(ExactDecimal(integer: divisor))).quantized(using: policy).value
+        }
+
+        /// A decimal of zero or more. Empty text gives `empty`; invalid text gives nil.
+        static func parseDecimal(_ text: String, locale: Locale, empty: ExactDecimal) -> ExactDecimal? {
+            guard let parsed = parseOptionalDecimal(text, locale: locale) else { return nil }
+            return parsed ?? empty
+        }
+
+        /// The outer nil is invalid text; an inner nil is empty text.
+        static func parseOptionalDecimal(_ text: String, locale: Locale) -> ExactDecimal?? {
+            let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmed.isEmpty else { return .some(nil) }
+            guard
+                let value = try? NativeLocalizedDecimalInput.parse(
+                    trimmed, maximumFractionDigits: 6, localeIdentifier: locale.identifier),
+                !value.isNegative
+            else { return nil }
+            return .some(value)
         }
 
         static func optionalText(_ text: String) -> String? {

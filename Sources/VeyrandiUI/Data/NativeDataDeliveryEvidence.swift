@@ -21,11 +21,7 @@
                         ForEach(record.facts, id: \.basis.spaceID) { source in
                             NativeDataOriginalFinancialFacts(source: source)
                         }
-                        NavigationLink {
-                            NativeDataOriginalBytes(output: record.output)
-                        } label: {
-                            Text.shell("Inspect original file bytes")
-                        }
+                        NativeDataOriginalOutput(output: record.output)
                     }
                 }
             }
@@ -85,49 +81,25 @@
         }
     }
 
-    private struct NativeDataOriginalBytes: View {
+    private struct NativeDataOriginalOutput: View {
         let output: NativeDataDeliveryOutput
         @Environment(\.amountsHidden) private var hidden
-        @State private var offset = 0
-        private let pageSize = 256
-        private var end: Int { min(offset + pageSize, output.bytes.count) }
-        private var hex: String {
-            output.bytes[offset..<end].map { String(format: "%02x", $0) }.joined(separator: " ")
-        }
         var body: some View {
-            List {
-                if hidden {
-                    Text.shell("Amounts are hidden")
-                } else {
-                    LabeledContent {
-                        Text(output.bytes.count, format: .number)
-                    } label: {
-                        Text.shell("Output bytes")
-                    }
-                    LabeledContent {
-                        Text(verbatim: "\(offset + 1)–\(end)")
-                    } label: {
-                        Text.shell("Byte range")
-                    }
-                    Text(verbatim: hex).font(.body.monospaced()).textSelection(.enabled)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Button {
-                        offset = max(0, offset - pageSize)
-                    } label: {
-                        Text.shell("Previous bytes")
-                    }
-                    .buttonStyle(.actionCapsule)
-                    .disabled(offset == 0)
-                    Button {
-                        offset = end
-                    } label: {
-                        Text.shell("Next bytes")
-                    }
-                    .buttonStyle(.actionCapsule)
-                    .disabled(end == output.bytes.count)
+            if hidden {
+                Text.shell("Amounts are hidden")
+            } else {
+                LabeledContent {
+                    Text(output.byteCount, format: .number)
+                } label: {
+                    Text.shell("Output bytes")
                 }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text.shell("SHA-256 checksum")
+                    Text(verbatim: output.checksum).font(.footnote.monospaced()).textSelection(.enabled)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityElement(children: .combine)
             }
-            .navigationTitle(Text.shell("Original file bytes"))
         }
     }
 #endif

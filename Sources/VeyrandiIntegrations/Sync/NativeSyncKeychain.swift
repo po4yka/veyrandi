@@ -39,8 +39,22 @@ public actor NativeSyncKeychain: NativeSyncKeyStore {
         }
     }
 
+    public func epochKeys(spaceID: SpaceID) throws -> [Int: NativeSyncKey] {
+        guard let data = try read(account(spaceID, "epochs")) else { return [:] }
+        guard let stored = try? JSONDecoder().decode([Int: Data].self, from: data) else {
+            throw NativeSyncError.missingKey
+        }
+        return try stored.mapValues(NativeSyncKey.init(bytes:))
+    }
+
+    public func saveEpochKey(_ key: NativeSyncKey, epoch: Int, spaceID: SpaceID) throws {
+        var stored = try epochKeys(spaceID: spaceID).mapValues(\.bytes)
+        stored[epoch] = key.bytes
+        try write(try JSONEncoder().encode(stored), account: account(spaceID, "epochs"))
+    }
+
     public func remove(spaceID: SpaceID) throws {
-        for part in ["key", "kit"] {
+        for part in ["key", "kit", "epochs"] {
             let status = SecItemDelete(identity(account(spaceID, part)) as CFDictionary)
             guard status == errSecSuccess || status == errSecItemNotFound else { throw NativeSyncError.missingKey }
         }
