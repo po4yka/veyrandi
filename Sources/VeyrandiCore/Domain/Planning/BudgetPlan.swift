@@ -113,12 +113,14 @@ public struct PlanningCatalog: Hashable, Sendable {
     public let allocations: [FundingAllocation]
     public let uses: [FundingUse]
     public let subscriptions: [SubscriptionPlan]
+    public let repeatingPayments: [RepeatingPaymentPlan]
     public init(
         budgets: [BudgetPlan] = [], targets: [FundingTarget] = [], goals: [SavingsGoal] = [],
-        allocations: [FundingAllocation] = [], uses: [FundingUse] = [], subscriptions: [SubscriptionPlan] = []
+        allocations: [FundingAllocation] = [], uses: [FundingUse] = [], subscriptions: [SubscriptionPlan] = [],
+        repeatingPayments: [RepeatingPaymentPlan] = []
     ) {
         self.budgets = budgets; self.targets = targets; self.goals = goals; self.allocations = allocations
-        self.uses = uses; self.subscriptions = subscriptions
+        self.uses = uses; self.subscriptions = subscriptions; self.repeatingPayments = repeatingPayments
     }
 
     func validate(spaceID: SpaceID, accounts: [Account], units: [AccountUnit], categories: [Category]) throws {

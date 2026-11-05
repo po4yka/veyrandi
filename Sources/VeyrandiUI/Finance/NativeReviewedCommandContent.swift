@@ -64,6 +64,7 @@
                 NativeBudgetCycleLabel(cycle: value.schedule.cycle)
                 date(value.schedule.anchor); date(value.schedule.horizon.end)
                 if let limit = value.schedule.limit { money(limit) }
+            case .repeatingPayment(let value): name(value.rule.name)
             case .fundingTarget(let value): fundingTarget(value)
             case .goal(let value):
                 Text.shell("Goal")

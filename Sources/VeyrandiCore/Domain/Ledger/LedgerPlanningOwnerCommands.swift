@@ -5,6 +5,7 @@ extension LedgerCommandWorkingRead {
         switch operation {
         case .reviewedSubscription(let value):
             try updateSubscription(value.plan, reviewedAt: value.preparedAt, at: instant)
+        case .repeatingPayment(let value): try updateRepeatingPayment(value, at: instant)
         case .budget(let value): try updateBudget(value, at: instant)
         case .fundingTarget(let value): try updateFundingTarget(value, at: instant)
         case .goal(let value): try updateGoal(value, at: instant)
@@ -19,6 +20,7 @@ extension LedgerCommandOperation {
     func requirePlanningOwnerSpace(_ spaceID: SpaceID) throws {
         switch self {
         case .reviewedSubscription(let value): try value.plan.subscription.metadata.require(spaceID: spaceID)
+        case .repeatingPayment(let value): try value.payment.metadata.require(spaceID: spaceID)
         case .budget(let value): try value.budget.metadata.require(spaceID: spaceID)
         case .fundingTarget(let value): try value.metadata.require(spaceID: spaceID)
         case .goal(let value): try value.metadata.require(spaceID: spaceID)

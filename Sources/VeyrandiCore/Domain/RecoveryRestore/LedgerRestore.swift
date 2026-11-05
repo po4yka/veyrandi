@@ -35,7 +35,8 @@ public enum LedgerRestore {
             budgets: source.planning.budgets.map(mapper.plan), targets: source.planning.targets.map(mapper.target),
             goals: source.planning.goals.map(mapper.goal),
             allocations: source.planning.allocations.map(mapper.allocation), uses: source.planning.uses.map(mapper.use),
-            subscriptions: source.planning.subscriptions.map(mapper.subscriptionPlan))
+            subscriptions: source.planning.subscriptions.map(mapper.subscriptionPlan),
+            repeatingPayments: source.planning.repeatingPayments.map(mapper.repeatingPaymentPlan))
         let receipts =
             try source.execution.importedReceipts.map(mapper.importedReceipt)
             + source.journal.map { try mapper.receipt($0, sourceUnits: source.units) }

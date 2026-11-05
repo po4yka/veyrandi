@@ -122,7 +122,7 @@ extension LedgerBook {
             case .reviewedInvestmentOpening, .reviewedInvestmentTrade, .reviewedInvestmentReversal, .investmentAsset,
                 .investmentHolding,
                 .reviewedDebtSettlement, .debt,
-                .reviewedSubscription, .budget, .fundingTarget, .goal,
+                .reviewedSubscription, .repeatingPayment, .budget, .fundingTarget, .goal,
                 .receivedCashAssignment,
                 .reviewedFundingUse:
                 try operation.requireFinancialOwnerSpace(spaceID)
