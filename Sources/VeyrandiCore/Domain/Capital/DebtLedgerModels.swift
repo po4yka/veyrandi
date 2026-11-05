@@ -37,6 +37,11 @@ public struct DebtPlan: Hashable, Sendable {
         _ = try calculation(events: [])
     }
 
+    /// Later records replay on top of this date, so a change on or before it needs the settlement reversed first.
+    public var lastEffectiveSettlementDate: FinancialDate? {
+        settlements.filter { $0.settlement.metadata.state.hasFinancialEffect }.map(\.date).max()
+    }
+
     public func calculation(events: [LedgerEvent]) throws -> DebtCalculationInput {
         try .init(
             debt: debt, opened: opened,

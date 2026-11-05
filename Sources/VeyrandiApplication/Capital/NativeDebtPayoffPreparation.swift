@@ -37,9 +37,7 @@ public struct NativeDebtPaymentTimeline: Hashable, Sendable {
         }
         .filter(\.amount.isPositive)
         guard !steps.isEmpty else { return nil }
-        let covers = try NativeDebtPayoffDates.paymentsCoverInterest(
-            outcome, request: request, context: context, basis: read.basis)
-        return .init(steps: steps, clears: outcome.completed && covers)
+        return .init(steps: steps, clears: outcome.completed && outcome.paymentShortfall.isEmpty)
     }
 }
 
@@ -60,23 +58,6 @@ public enum NativeDebtPayoffDates {
             if month > 12 { month = 1; year += 1 }
         }
         return result
-    }
-
-    /// The engine also reports growth during a pause. A pause keeps accruing by decision, so only growth that stays
-    /// in the same request without its pauses means that the payments do not cover the interest.
-    static func paymentsCoverInterest(
-        _ outcome: DebtPayoffOutcome, request: DebtPayoffRequest, context: FinancialCalculationContext,
-        basis: CalculationReadBasis
-    ) throws -> Bool {
-        guard !outcome.negativeAmortization.isEmpty else { return true }
-        guard request.loans.contains(where: { !$0.pauses.isEmpty }) else { return false }
-        let unpaused = DebtPayoffRequest(
-            loans: try request.loans.map {
-                try .init(input: $0.input, minimum: $0.minimum, feesByDate: $0.feesByDate)
-            },
-            dates: request.dates, budgets: request.budgets, strategy: request.strategy, order: request.order)
-        let result = try DebtPayoffEngine.evaluate(unpaused, context: context, currentBasis: basis)
-        return result.value?.negativeAmortization.isEmpty ?? false
     }
 
     /// One rounding of the exact payment.
@@ -165,15 +146,14 @@ public enum NativeDebtPayoffPreparation {
         guard let outcome = result.value, result.gaps.allSatisfy({ $0 == "payoff horizon exhausted" }) else {
             throw NativeDebtPayoffRefusal.unavailable
         }
-        guard
-            try NativeDebtPayoffDates.paymentsCoverInterest(
-                outcome, request: request, context: context, basis: read.basis)
-        else { throw NativeDebtPayoffRefusal.balanceDoesNotDecrease }
+        guard outcome.paymentShortfall.isEmpty else { throw NativeDebtPayoffRefusal.balanceDoesNotDecrease }
         let payoff = try RetainedDebtPayoff(
             strategy: input.strategy, budget: input.budget, start: input.start, horizonMonths: input.horizonMonths,
             rows: try rows(outcome, currency: input.budget.currency),
-            remaining: try remaining(outcome, currency: input.budget.currency), completed: outcome.completed,
-            sourceDigest: try sourceDigest(read: read, currency: input.budget.currency))
+            remaining: try remaining(outcome, currency: input.budget.currency),
+            interest: try addedInterest(outcome, scope: scope, dates: dates, cutoff: cutoff, currency: input.budget.currency),
+            completed: outcome.completed,
+            sourceDigest: try sourceDigest(read: read, currency: input.budget.currency, cutoff: cutoff))
         let plan = try DebtPlan(
             debt: source.debt, opened: source.opened, terms: source.terms, settlements: source.settlements,
             fees: source.fees, policy: source.policy, repayment: source.repayment, payoff: payoff)
@@ -195,15 +175,18 @@ public enum NativeDebtPayoffPreparation {
             payoff: payoff, otherCurrencyDebts: scope.otherCurrency, command: command, expectedBasis: read.basis)
     }
 
-    /// The inputs a retained schedule used, with no identifiers and no revisions: saving the plan keeps it current.
-    public static func sourceDigest(read: FinancialEngineRead, currency: Currency) throws -> String {
+    /// The inputs a retained schedule used, with no revisions: saving the plan keeps it current. A debt that opens
+    /// after the save enters the digest on its opening date, so the plan then reads as changed.
+    public static func sourceDigest(
+        read: FinancialEngineRead, currency: Currency, cutoff: FinancialDate
+    ) throws -> String {
         let values = read.ledger.capital.debts.filter {
             $0.debt.definition.direction == .owed && $0.debt.metadata.state.isActive
-                && $0.debt.definition.principal.currency == currency
+                && $0.debt.definition.principal.currency == currency && $0.opened <= cutoff
         }
         .map { plan in
             [
-                plan.debt.definition.principal.amount.canonicalString, String(describing: plan.opened),
+                plan.debt.id.rawValue.uuidString, plan.debt.definition.principal.amount.canonicalString, String(describing: plan.opened),
                 String(describing: plan.policy), String(describing: plan.repayment),
                 plan.terms.filter { $0.metadata.state.hasFinancialEffect }
                     .map { "\($0.effective.start) \($0.effective.end) \($0.annualRate.canonicalString)" }.sorted()
@@ -218,15 +201,18 @@ public enum NativeDebtPayoffPreparation {
         return SHA256.hash(data: try JSONEncoder().encode(values)).map { String(format: "%02x", $0) }.joined()
     }
 
-    public static func isCurrent(_ payoff: RetainedDebtPayoff, read: FinancialEngineRead) -> Bool {
-        (try? sourceDigest(read: read, currency: payoff.budget.currency)) == payoff.sourceDigest
+    public static func isCurrent(
+        _ payoff: RetainedDebtPayoff, read: FinancialEngineRead, cutoff: FinancialDate
+    ) -> Bool {
+        (try? sourceDigest(read: read, currency: payoff.budget.currency, cutoff: cutoff)) == payoff.sourceDigest
     }
 
     private static func openDebts(
         read: FinancialEngineRead, cutoff: FinancialDate, currency: Currency
-    ) throws -> (plans: [DebtPlan], otherCurrency: Int) {
+    ) throws -> (plans: [DebtPlan], otherCurrency: Int, outstanding: ExactRational) {
         var plans: [DebtPlan] = []
         var other = 0
+        var outstanding = ExactRational.zero
         for plan in read.ledger.capital.debts
         where plan.debt.definition.direction == .owed && plan.debt.metadata.state.isActive && plan.opened <= cutoff {
             let debtCurrency = plan.debt.definition.principal.currency
@@ -238,9 +224,15 @@ public enum NativeDebtPayoffPreparation {
                 ).value,
                 !position.principal.value.isZero || !position.interest.value.isZero || !position.fees.value.isZero
             else { continue }
-            if debtCurrency == currency { plans.append(plan) } else { other += 1 }
+            if debtCurrency == currency {
+                plans.append(plan)
+                outstanding = try outstanding.adding(position.principal.value).adding(position.interest.value)
+                    .adding(position.fees.value)
+            } else {
+                other += 1
+            }
         }
-        return (plans, other)
+        return (plans, other, outstanding)
     }
 
     private static func dates(from start: FinancialDate, count: Int) throws -> [FinancialDate] {
@@ -284,6 +276,28 @@ public enum NativeDebtPayoffPreparation {
     }
 
     private static func remaining(_ outcome: DebtPayoffOutcome, currency: Currency) throws -> Money {
-        try outcome.remaining.values.reduce(Money(.zero, currency: currency)) { try $0.adding($1) }
+        let zero = ExactQuantity(value: .zero, unit: .money(currency))
+        return try NativeDebtPayoffDates.rounded(
+            outcome.remainingExact.values.reduce(zero) { try $0.adding($1) })
+    }
+
+    /// Everything paid or still owed at the end, less the opening amount and the dated fees of the plan period.
+    private static func addedInterest(
+        _ outcome: DebtPayoffOutcome, scope: (plans: [DebtPlan], otherCurrency: Int, outstanding: ExactRational),
+        dates: [FinancialDate], cutoff: FinancialDate, currency: Currency
+    ) throws -> Money {
+        var value = try outcome.remainingExact.values.reduce(ExactRational.zero) { try $0.adding($1.value) }
+        for payment in outcome.payments {
+            value = try value.adding(payment.exactPrincipal.value).adding(payment.exactInterest.value)
+                .adding(payment.exactFees.value)
+        }
+        value = try value.subtracting(scope.outstanding)
+        let last = dates.last ?? cutoff
+        for plan in scope.plans {
+            for fee in plan.fees where fee.date > cutoff && fee.date <= last {
+                value = try value.subtracting(ExactRational(fee.amount.amount))
+            }
+        }
+        return try NativeDebtPayoffDates.rounded(.init(value: value.isNegative ? .zero : value, unit: .money(currency)))
     }
 }

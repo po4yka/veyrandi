@@ -23,9 +23,9 @@ struct NativeDebtScenario {
 
     mutating func debt(
         _ name: String, principal: String, rate: String? = nil, minimum: String? = nil, priority: Int = 1000,
-        pause: FinancialDateRange? = nil
+        pause: FinancialDateRange? = nil, opened: FinancialDate? = nil
     ) throws -> EntityID<Debt> {
-        var input = NativeDebtInput(spaceID: fixture.space, opened: fixture.day)
+        var input = NativeDebtInput(spaceID: fixture.space, opened: opened ?? fixture.day)
         input.name = name; input.currency = .eur; input.direction = .owed
         input.policy = .init(dayCount: .actual360, accrual: rate == nil ? .interestFree : .datedTerms)
         input.annualRate = try rate.map { try ExactDecimal($0) }
@@ -56,8 +56,11 @@ struct NativeDebtScenario {
             timeZoneIdentifier: "UTC")
     }
 
-    mutating func repay(_ id: EntityID<Debt>, principal: String) throws -> EntityID<DebtSettlement> {
+    mutating func repay(
+        _ id: EntityID<Debt>, principal: String, on date: FinancialDate? = nil
+    ) throws -> EntityID<DebtSettlement> {
         var input = try NativeDebtRepaymentInput(source: plan(id), cutoff: fixture.day, timeZoneIdentifier: "UTC")
+        input.date = date ?? fixture.day
         input.unit = .init(spaceID: fixture.space, id: fixture.sourceUnit.id)
         try commit(
             NativeDebtRepaymentPreparation.prepare(
@@ -166,6 +169,67 @@ struct NativeDebtHistoryTests {
                 ])
             _ = try scenario.book.applying(
                 scenario.fixture.command("restore", [.restore(group)], identity: identity), at: scenario.clock)
+        }
+    }
+
+    @Test func aRateChangeOnOrBeforeASettlementIsRefused() throws {
+        var scenario = try NativeDebtScenario(fixture: NativeEntryFixture())
+        let day = scenario.fixture.day
+        let id = try scenario.debt("Loan", principal: "1000", rate: "0.10", opened: day.adding(days: -60))
+        let zero = try scenario.eur("0")
+        try scenario.commit(
+            NativeDebtSettlementChangePreparation.waiver(
+                debt: id, settlementID: .init(), principal: zero, interest: scenario.eur("10"), fees: zero,
+                date: day.adding(days: -10), reason: "Agreed", context: scenario.change()
+            ).command)
+        func rate(on date: FinancialDate) throws -> NativeDebtPrepared {
+            try NativeDebtAdjustmentPreparation.rate(
+                ExactDecimal("0.01"), effective: date, termID: .init(), source: scenario.plan(id), operationID: UUID(),
+                read: scenario.read, deviceID: scenario.fixture.device, at: scenario.clock)
+        }
+        #expect(throws: DomainValidationError.self) { try rate(on: day.adding(days: -60)) }
+        #expect(throws: DomainValidationError.self) { try rate(on: day.adding(days: -10)) }
+        _ = try rate(on: day.adding(days: -9))
+        var edit = try NativeDebtInput(editing: scenario.plan(id))
+        edit.annualRate = try ExactDecimal("0.01")
+        #expect(throws: DomainValidationError.self) {
+            try NativeDebtPreparation.prepare(
+                edit, principal: scenario.eur("1000"), read: scenario.read, deviceID: scenario.fixture.device,
+                at: scenario.clock)
+        }
+    }
+
+    @Test func aRateChangeBeforeALaterTermKeepsThatTerm() throws {
+        var scenario = try NativeDebtScenario(fixture: NativeEntryFixture())
+        let day = scenario.fixture.day
+        let id = try scenario.debt("Loan", principal: "1000", rate: "0.12")
+        func change(_ rate: String, _ date: FinancialDate) throws {
+            try scenario.commit(
+                NativeDebtAdjustmentPreparation.rate(
+                    ExactDecimal(rate), effective: date, termID: .init(), source: scenario.plan(id),
+                    operationID: UUID(), read: scenario.read, deviceID: scenario.fixture.device, at: scenario.clock
+                ).command)
+        }
+        try change("0.06", day.adding(days: 60))
+        try change("0.03", day.adding(days: 30))
+        let terms = try scenario.plan(id).terms
+        #expect(terms.map(\.annualRate.canonicalString) == ["0.12", "0.03", "0.06"])
+        #expect(terms[1].effective.end == (try day.adding(days: 59)))
+        // 10 + 2.5 + 5 on ACT/360 over three periods of 30 days.
+        let interest = try scenario.position(id, on: day.adding(days: 90)).interest
+        #expect(interest == MoneyCalculations.quantity(try scenario.eur("17.50")))
+    }
+
+    @Test func aWaiverBeforeALaterSettlementIsRefused() throws {
+        var scenario = try NativeDebtScenario(fixture: NativeEntryFixture())
+        let day = scenario.fixture.day
+        let id = try scenario.debt("Loan", principal: "100", opened: day.adding(days: -20))
+        _ = try scenario.repay(id, principal: "100", on: day.adding(days: -5))
+        let zero = try scenario.eur("0")
+        #expect(throws: DomainValidationError.self) {
+            try NativeDebtSettlementChangePreparation.waiver(
+                debt: id, settlementID: .init(), principal: scenario.eur("60"), interest: zero, fees: zero,
+                date: day.adding(days: -10), reason: "Agreed", context: scenario.change())
         }
     }
 

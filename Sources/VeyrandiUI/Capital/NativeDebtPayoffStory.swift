@@ -76,19 +76,21 @@
         }
 
         @ViewBuilder private func paragraphs(_ payoff: RetainedDebtPayoff) -> some View {
-            let facts = NativeDebtPayoffFacts(payoff)
             let money = Localizer(locale: locale)
+            let total = try? payoff.rows.reduce(Money(.zero, currency: payoff.budget.currency)) {
+                try $0.adding($1.total)
+            }
             Section {
-                if let total = facts.total, let first = payoff.rows.first, let last = payoff.rows.last {
+                if let total, let first = payoff.rows.first, let last = payoff.rows.last {
                     paragraph(
                         Text(
-                            "The plan pays \(money.money(total)) in \(facts.months) months, from \(month(first.date)) to \(month(last.date)).",
+                            "The plan pays \(money.money(total)) in \(payoff.spanMonths) months, from \(month(first.date)) to \(month(last.date)).",
                             bundle: VeyrandiTypography.localizationBundle))
                 }
-                if let interest = facts.interest, interest.isPositive {
+                if payoff.interest.isPositive {
                     paragraph(
                         Text(
-                            "Interest adds ≈ \(money.money(interest)) to it.",
+                            "Interest adds ≈ \(money.money(payoff.interest)) to it.",
                             bundle: VeyrandiTypography.localizationBundle))
                 } else {
                     paragraph(Text.shell("The plan adds no interest."))
@@ -102,7 +104,9 @@
                             "\(money.money(payoff.remaining)) remains after the plan ends.",
                             bundle: VeyrandiTypography.localizationBundle))
                 }
-                if let read = ledger.financialRead, !NativeDebtPayoffPreparation.isCurrent(payoff, read: read) {
+                if let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate),
+                    !NativeDebtPayoffPreparation.isCurrent(payoff, read: read, cutoff: today)
+                {
                     paragraph(Text.shell("Your debts changed after this plan was saved. Run the scenario again to update it."))
                         .accessibilityIdentifier("native.debt.story.stale")
                 }

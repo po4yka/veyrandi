@@ -100,7 +100,11 @@
         }
 
         private func refusal(_ error: any Error) -> LocalizedStringKey? {
-            (error as? DomainValidationError) == .invalidValue("debt date") ? "The date precedes the opening." : nil
+            switch error as? DomainValidationError {
+            case .some(.invalidValue("debt date")): "The date precedes the opening."
+            case .some(.debtBasisSettled): "Choose a date after the last settlement."
+            default: nil
+            }
         }
     }
 

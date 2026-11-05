@@ -75,7 +75,7 @@
             if input.policy?.accrual == .datedTerms {
                 Section {
                     if !input.hasRateHistory {
-                        field("Annual rate · %", text: $draft.rate, id: "native.debt.rate")
+                        field("Annual rate · %", text: $draft.rate, id: "native.debt.rate").disabled(settled)
                     }
                     Picker(selection: dayCount) {
                         Text(verbatim: "ACT/365").tag(DepositDayCount.actual365)
@@ -84,8 +84,8 @@
                     } label: {
                         Text.shell("Day-count basis")
                     }
-                    .accessibilityIdentifier("native.debt.dayCount")
-                    field("Opening fees", text: $draft.openingFees, id: "native.debt.openingFees")
+                    .disabled(settled).accessibilityIdentifier("native.debt.dayCount")
+                    field("Opening fees", text: $draft.openingFees, id: "native.debt.openingFees").disabled(settled)
                 }
             }
             Section {

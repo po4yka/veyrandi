@@ -40,11 +40,13 @@ struct LedgerWireDebtPayoff: Codable {
     let horizonMonths: Int
     let rows: [Row]
     let remaining: LedgerWireMoney
+    let interest: LedgerWireMoney
     let completed: Bool
     let sourceDigest: String
     init(_ value: RetainedDebtPayoff) {
         strategy = value.strategy.rawValue; budget = .init(value.budget); start = .init(value.start)
         horizonMonths = value.horizonMonths; rows = value.rows.map(Row.init); remaining = .init(value.remaining)
+        interest = .init(value.interest)
         completed = value.completed; sourceDigest = value.sourceDigest
     }
     func value() throws -> RetainedDebtPayoff {
@@ -53,7 +55,7 @@ struct LedgerWireDebtPayoff: Codable {
         }
         return try .init(
             strategy: strategy, budget: budget.value(), start: start.value(), horizonMonths: horizonMonths,
-            rows: rows.map { try $0.value() }, remaining: remaining.value(), completed: completed,
+            rows: rows.map { try $0.value() }, remaining: remaining.value(), interest: interest.value(), completed: completed,
             sourceDigest: sourceDigest)
     }
 }

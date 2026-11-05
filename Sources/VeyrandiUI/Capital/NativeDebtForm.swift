@@ -122,6 +122,7 @@
                     } label: {
                         Text.shell("Accrual policy")
                     }
+                    .disabled(settled)
                     .accessibilityIdentifier("native.debt.accrual")
                     principalField.disabled(settled)
                     DatePicker(selection: opened, displayedComponents: .date) { Text.shell("Opened on") }

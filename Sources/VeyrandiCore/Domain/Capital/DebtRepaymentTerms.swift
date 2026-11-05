@@ -53,21 +53,30 @@ public struct RetainedDebtPayoff: Hashable, Sendable {
     public let horizonMonths: Int
     public let rows: [RetainedDebtPayoffRow]
     public let remaining: Money
+    /// Interest the plan adds up to its last date, paid or still owed then.
+    public let interest: Money
     public let completed: Bool
     public let sourceDigest: String
 
+    /// The calendar months from the first payment to the last, with any pause between them.
+    public var spanMonths: Int {
+        guard let first = rows.first?.date, let last = rows.last?.date else { return 0 }
+        return (last.year - first.year) * 12 + last.month - first.month + 1
+    }
+
     public init(
         strategy: RetainedDebtPayoffStrategy, budget: Money, start: FinancialDate, horizonMonths: Int,
-        rows: [RetainedDebtPayoffRow], remaining: Money, completed: Bool, sourceDigest: String
+        rows: [RetainedDebtPayoffRow], remaining: Money, interest: Money, completed: Bool, sourceDigest: String
     ) throws {
         guard (1...600).contains(horizonMonths), rows.count <= 76800, !sourceDigest.isEmpty else {
             throw DomainValidationError.outOfRange("retained debt payoff")
         }
         try budget.requirePositive()
         try remaining.require(currency: budget.currency)
+        try interest.require(currency: budget.currency)
         for row in rows { try row.principal.require(currency: budget.currency) }
         self.strategy = strategy; self.budget = budget; self.start = start; self.horizonMonths = horizonMonths
-        self.rows = rows; self.remaining = remaining; self.completed = completed; self.sourceDigest = sourceDigest
+        self.rows = rows; self.remaining = remaining; self.interest = interest; self.completed = completed; self.sourceDigest = sourceDigest
     }
 }
 

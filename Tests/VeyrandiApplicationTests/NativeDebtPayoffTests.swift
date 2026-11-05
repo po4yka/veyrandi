@@ -7,8 +7,8 @@ struct NativeDebtPayoffTests {
     private func day(_ year: Int, _ month: Int, _ day: Int) throws -> FinancialDate {
         try .init(year: year, month: month, day: day)
     }
-    private func rows(_ payoff: RetainedDebtPayoff) throws -> [String] {
-        try payoff.rows.map { "\($0.date.month)/\($0.date.day) \($0.total.amount.canonicalString)" }
+    private func rows(_ payoff: RetainedDebtPayoff) -> [String] {
+        payoff.rows.map { "\($0.date.month)/\($0.date.day) \($0.total.amount.canonicalString)" }
     }
 
     @Test func theTimelineRepeatsTheMinimumMonthlyOnTheOpeningDay() throws {
@@ -67,7 +67,7 @@ struct NativeDebtPayoffTests {
                 strategy: strategy),
             read: scenario.read, cutoff: scenario.fixture.day, deviceID: scenario.fixture.device, at: scenario.clock)
         #expect(prepared.payoff.completed)
-        #expect(try rows(prepared.payoff).sorted() == expected.sorted())
+        #expect(rows(prepared.payoff).sorted() == expected.sorted())
         #expect(prepared.payoff.remaining.isZero)
     }
 
@@ -94,6 +94,130 @@ struct NativeDebtPayoffTests {
             try NativeDebtPaymentTimeline.evaluate(scenario.plan(id), read: scenario.read, cutoff: scenario.fixture.day))
         #expect(timeline.clears)
         #expect(!timeline.steps.map(\.date).contains(try day(2026, 11, 24)))
+    }
+
+    private func wholeHorizonPause() throws -> FinancialDateRange {
+        try .init(start: day(2026, 9, 25), end: day(2027, 12, 31))
+    }
+
+    @Test func aDebtThatGrowsOutsideItsPauseIsRefusedBesideAPausedDebt() throws {
+        var scenario = try NativeDebtScenario(fixture: NativeEntryFixture())
+        let id = try scenario.debt(
+            "Paused", principal: "1000", rate: "0.12", minimum: "100", pause: wholeHorizonPause())
+        _ = try scenario.debt("Large", principal: "20000", rate: "0.12", minimum: "100")
+        #expect(throws: NativeDebtPayoffRefusal.balanceDoesNotDecrease) {
+            try NativeDebtPayoffPreparation.prepare(
+                .init(
+                    debt: id, budget: scenario.eur("100"), start: day(2026, 10, 24), horizonMonths: 3,
+                    strategy: .avalanche),
+                read: scenario.read, cutoff: scenario.fixture.day, deviceID: scenario.fixture.device,
+                at: scenario.clock)
+        }
+    }
+
+    @Test func aPausedDebtDoesNotRefuseAPlanThatReducesTheOthers() throws {
+        var scenario = try NativeDebtScenario(fixture: NativeEntryFixture())
+        let id = try scenario.debt(
+            "Paused", principal: "2000", rate: "0.24", minimum: "50", pause: wholeHorizonPause())
+        let other = try scenario.debt("Other", principal: "12000", rate: "0.12", minimum: "50")
+        let prepared = try NativeDebtPayoffPreparation.prepare(
+            .init(
+                debt: id, budget: scenario.eur("200"), start: day(2026, 10, 24), horizonMonths: 3,
+                strategy: .avalanche),
+            read: scenario.read, cutoff: scenario.fixture.day, deviceID: scenario.fixture.device, at: scenario.clock)
+        #expect(prepared.payoff.rows.allSatisfy { $0.debt.id == other })
+        #expect(prepared.payoff.rows.count == 3)
+    }
+
+    @Test func swappingInputsBetweenDebtsMakesAPlanStale() throws {
+        var scenario = try NativeDebtScenario(fixture: NativeEntryFixture())
+        let first = try scenario.debt("First", principal: "100", minimum: "10")
+        let second = try scenario.debt("Second", principal: "200", minimum: "20")
+        try scenario.commit(
+            NativeDebtPayoffPreparation.prepare(
+                .init(
+                    debt: first, budget: scenario.eur("100"), start: day(2026, 10, 24), horizonMonths: 12,
+                    strategy: .snowball),
+                read: scenario.read, cutoff: scenario.fixture.day, deviceID: scenario.fixture.device,
+                at: scenario.clock
+            ).command)
+        let saved = try #require(try scenario.plan(first).payoff)
+        func edit(_ id: EntityID<Debt>, principal: String, minimum: String) throws {
+            var input = try NativeDebtInput(editing: scenario.plan(id))
+            input.repayment = try .init(minimum: scenario.eur(minimum))
+            try scenario.commit(
+                NativeDebtPreparation.prepare(
+                    input, principal: scenario.eur(principal), read: scenario.read,
+                    deviceID: scenario.fixture.device, at: scenario.clock
+                ).command)
+        }
+        try edit(first, principal: "200", minimum: "20")
+        try edit(second, principal: "100", minimum: "10")
+        #expect(try !NativeDebtPayoffPreparation.isCurrent(saved, read: scenario.read, cutoff: scenario.fixture.day))
+    }
+
+    @Test func theRemainingAmountRoundsOnceFromTheExactSum() throws {
+        var scenario = try NativeDebtScenario(fixture: NativeEntryFixture())
+        let pause = try wholeHorizonPause()
+        // 50 + 50 * 0.036 * 31 / 360 = 50.155 for each debt, so the exact sum is 100.31.
+        let id = try scenario.debt("First", principal: "50", rate: "0.036", minimum: "1", pause: pause)
+        _ = try scenario.debt("Second", principal: "50", rate: "0.036", minimum: "1", pause: pause)
+        let prepared = try NativeDebtPayoffPreparation.prepare(
+            .init(
+                debt: id, budget: scenario.eur("2"), start: scenario.fixture.day.adding(days: 31), horizonMonths: 1,
+                strategy: .avalanche),
+            read: scenario.read, cutoff: scenario.fixture.day, deviceID: scenario.fixture.device, at: scenario.clock)
+        #expect(prepared.payoff.remaining == (try scenario.eur("100.31")))
+    }
+
+    @Test func aDebtThatOpensAfterTheSaveMakesThePlanStaleOnItsOpeningDate() throws {
+        var scenario = try NativeDebtScenario(fixture: NativeEntryFixture())
+        let today = scenario.fixture.day
+        let id = try scenario.debt("Loan", principal: "300", minimum: "100")
+        let prepared = try NativeDebtPayoffPreparation.prepare(
+            .init(
+                debt: id, budget: scenario.eur("100"), start: day(2026, 10, 24), horizonMonths: 12, strategy: .snowball),
+            read: scenario.read, cutoff: today, deviceID: scenario.fixture.device, at: scenario.clock)
+        _ = try scenario.debt("Later", principal: "500", opened: today.adding(days: 10))
+        #expect(try NativeDebtPayoffPreparation.isCurrent(prepared.payoff, read: scenario.read, cutoff: today))
+        #expect(
+            try !NativeDebtPayoffPreparation.isCurrent(
+                prepared.payoff, read: scenario.read, cutoff: today.adding(days: 10)))
+    }
+
+    @Test func interestCountsWhatIsPaidAndWhatStaysOwedAtTheEnd() throws {
+        var scenario = try NativeDebtScenario(fixture: NativeEntryFixture())
+        let paused = try scenario.debt(
+            "Paused", principal: "1000", rate: "0.12", minimum: "400", pause: wholeHorizonPause())
+        let idle = try NativeDebtPayoffPreparation.prepare(
+            .init(
+                debt: paused, budget: scenario.eur("400"), start: day(2026, 10, 24), horizonMonths: 3,
+                strategy: .avalanche),
+            read: scenario.read, cutoff: scenario.fixture.day, deviceID: scenario.fixture.device, at: scenario.clock)
+        // 1000 * 0.12 * 91 / 360 stays owed: no row pays it.
+        #expect(idle.payoff.rows.isEmpty)
+        #expect(idle.payoff.interest == (try scenario.eur("30.33")))
+        #expect(idle.payoff.remaining == (try scenario.eur("1030.33")))
+
+        var other = try NativeDebtScenario(fixture: NativeEntryFixture())
+        let id = try other.debt("Loan", principal: "1000", rate: "0.12", minimum: "400")
+        let paid = try NativeDebtPayoffPreparation.prepare(
+            .init(debt: id, budget: other.eur("400"), start: day(2026, 10, 24), horizonMonths: 6, strategy: .avalanche),
+            read: other.read, cutoff: other.fixture.day, deviceID: other.fixture.device, at: other.clock)
+        // 10.00 + 6.30 + 2.16 posted at the three payments.
+        #expect(paid.payoff.interest == (try other.eur("18.46")))
+    }
+
+    @Test func thePlanSpanCountsCalendarMonthsAcrossAPause() throws {
+        var scenario = try NativeDebtScenario(fixture: NativeEntryFixture())
+        let pause = try FinancialDateRange(start: day(2026, 11, 1), end: day(2026, 12, 31))
+        let id = try scenario.debt("Loan", principal: "300", minimum: "100", pause: pause)
+        let prepared = try NativeDebtPayoffPreparation.prepare(
+            .init(
+                debt: id, budget: scenario.eur("100"), start: day(2026, 10, 24), horizonMonths: 12, strategy: .snowball),
+            read: scenario.read, cutoff: scenario.fixture.day, deviceID: scenario.fixture.device, at: scenario.clock)
+        #expect(prepared.payoff.rows.map(\.date) == [try day(2026, 10, 24), try day(2027, 1, 24), try day(2027, 2, 24)])
+        #expect(prepared.payoff.spanMonths == 5)
     }
 
     @Test func refusalsNameTheirCause() throws {
@@ -132,10 +256,10 @@ struct NativeDebtPayoffTests {
         #expect(scenario.book.events == events)
         #expect(try scenario.position(id, on: scenario.fixture.day).principal
             == MoneyCalculations.quantity(scenario.eur("300")))
-        #expect(try NativeDebtPayoffPreparation.isCurrent(saved, read: scenario.read))
+        #expect(try NativeDebtPayoffPreparation.isCurrent(saved, read: scenario.read, cutoff: scenario.fixture.day))
         _ = try scenario.repay(id, principal: "10")
         #expect(try scenario.plan(id).payoff == saved)
-        #expect(try !NativeDebtPayoffPreparation.isCurrent(saved, read: scenario.read))
+        #expect(try !NativeDebtPayoffPreparation.isCurrent(saved, read: scenario.read, cutoff: scenario.fixture.day))
     }
 
     @Test func otherCurrencyDebtsStayOutAndAreCounted() throws {

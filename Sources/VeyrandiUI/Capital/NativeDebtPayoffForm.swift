@@ -66,7 +66,7 @@
             if let prepared {
                 Section {
                     NativeDebtAmountRow(
-                        "Estimated interest", NativeDebtPayoffFacts(prepared.payoff).interest, approximate: true,
+                        "Estimated interest", prepared.payoff.interest, approximate: true,
                         id: "\(identifier).review.interest")
                     NativeDebtAmountRow(
                         "Remaining after horizon", prepared.payoff.remaining, id: "\(identifier).review.remaining")
@@ -106,21 +106,6 @@
             case .some(.balanceDoesNotDecrease): "These payments do not reduce the balance."
             case .some(.unavailable), nil: nil
             }
-        }
-    }
-
-    /// Totals read from the retained schedule, so a later change of the debt cannot alter them.
-    struct NativeDebtPayoffFacts {
-        let payoff: RetainedDebtPayoff
-        let interest: Money?
-        let total: Money?
-        let months: Int
-        init(_ payoff: RetainedDebtPayoff) {
-            self.payoff = payoff
-            let zero = try? Money(.zero, currency: payoff.budget.currency)
-            interest = payoff.rows.reduce(zero) { sum, row in try? sum?.adding(row.interest) }
-            total = payoff.rows.reduce(zero) { sum, row in try? sum?.adding(row.total) }
-            months = Set(payoff.rows.map(\.date)).count
         }
     }
 

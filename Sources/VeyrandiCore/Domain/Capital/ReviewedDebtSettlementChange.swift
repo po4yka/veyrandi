@@ -12,6 +12,10 @@ extension DomainValidationError {
     public static let debtSettlementUnavailable = invalidState("debt settlement unavailable")
     /// A waiver is above the principal, interest or fees outstanding on its date.
     public static let debtWaiverExceedsOutstanding = invalidState("debt waiver exceeds outstanding")
+    /// A waiver before a later settlement would turn that settlement into overpayment credit with no review.
+    public static let debtWaiverBeforeSettlement = invalidState("debt waiver before settlement")
+    /// An effective settlement was reviewed against this value. Reverse it first.
+    public static let debtBasisSettled = invalidState("settled debt basis")
 }
 
 /// A local correction of debt history. It carries no lender or provider authority.

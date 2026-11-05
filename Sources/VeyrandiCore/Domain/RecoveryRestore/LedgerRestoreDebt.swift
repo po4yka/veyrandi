@@ -25,7 +25,7 @@ extension LedgerRestoreMapper {
                     date: $0.date, debt: reference($0.debt), principal: $0.principal, interest: $0.interest,
                     fees: $0.fees, total: $0.total)
             },
-            remaining: value.remaining, completed: value.completed, sourceDigest: value.sourceDigest)
+            remaining: value.remaining, interest: value.interest, completed: value.completed, sourceDigest: value.sourceDigest)
     }
     func debtSettlement(_ value: DatedDebtSettlement) throws -> DatedDebtSettlement {
         let settlement = value.settlement

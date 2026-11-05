@@ -69,6 +69,9 @@ extension LedgerCommandWorkingRead {
         let settlements: [DatedDebtSettlement]
         switch value.change {
         case .waiver(let dated):
+            if let last = value.source.lastEffectiveSettlementDate, dated.date < last {
+                throw DomainValidationError.debtWaiverBeforeSettlement
+            }
             try requireWithinOutstanding(dated, source: value.source, basis: value.basis)
             let record = dated.settlement
             let accepted = try DebtSettlement(

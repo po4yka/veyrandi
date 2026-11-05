@@ -22,6 +22,9 @@ public enum NativeDebtAdjustmentPreparation {
         operationID: UUID, read: FinancialEngineRead, deviceID: UUID, at instant: Date
     ) throws -> NativeDebtPrepared {
         guard effective >= source.opened else { throw DomainValidationError.invalidValue("debt rate date") }
+        if let last = source.lastEffectiveSettlementDate, effective <= last {
+            throw DomainValidationError.debtBasisSettled
+        }
         let metadata = try RecordMetadata(spaceID: source.debt.metadata.spaceID, createdAt: instant)
         var kept: [DebtTerms] = []
         var end = try DebtTerms.openEnd

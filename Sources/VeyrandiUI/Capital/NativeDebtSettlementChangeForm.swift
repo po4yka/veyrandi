@@ -28,7 +28,7 @@
         private func parsed(_ text: String) -> Money? {
             guard let currency = source?.debt.definition.principal.currency else { return nil }
             return text.isEmpty
-                ? try? Money(.zero, currency: currency)
+                ? Money(.zero, currency: currency)
                 : try? LocalizedMoneyInput.parse(text, currency: currency, locale: locale)
         }
         private var canReview: Bool {
@@ -129,6 +129,7 @@
             switch error as? DomainValidationError {
             case .some(.debtWaiverExceedsOutstanding): "Enter amounts within the outstanding debt."
             case .some(.debtSettlementUnavailable): "This entry is unavailable."
+            case .some(.debtWaiverBeforeSettlement): "Use a date on or after the last settlement."
             case .some(.invalidValue("debt waiver review")): "Use an open debt date on or before today."
             default: nil
             }

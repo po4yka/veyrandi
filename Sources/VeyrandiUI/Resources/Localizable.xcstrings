@@ -2888,6 +2888,40 @@
         }
       }
     },
+    "Choose a date after the last settlement." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a date after the last settlement."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите дату после последнего погашения."
+          }
+        }
+      }
+    },
+    "Use a date on or after the last settlement." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use a date on or after the last settlement."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Укажите дату не раньше последнего погашения."
+          }
+        }
+      }
+    },
     "Choose a later date." : {
       "extractionState" : "manual",
       "localizations" : {

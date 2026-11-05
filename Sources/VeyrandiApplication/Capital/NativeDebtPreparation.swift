@@ -72,11 +72,15 @@ public enum NativeDebtPreparation {
                 original.debt.id == input.debtID
             else { throw DomainValidationError.conflict }
             // An effective settlement was reviewed against these values, so they change only after its reversal.
-            if original.settlements.contains(where: { $0.settlement.metadata.state.hasFinancialEffect }) {
+            if original.lastEffectiveSettlementDate != nil {
                 let definition = original.debt.definition
+                let terms = original.terms.filter { $0.metadata.state.hasFinancialEffect }
+                let sameRate = policy.accrual == .interestFree || input.hasRateHistory
+                    || terms.first?.annualRate == input.annualRate
                 guard definition.principal == principal, definition.direction == direction,
-                    definition.liabilityAccount == input.linkedUnit, original.opened == input.opened
-                else { throw DomainValidationError.invalidState("settled debt basis") }
+                    definition.liabilityAccount == input.linkedUnit, original.opened == input.opened,
+                    original.policy == policy, sameRate
+                else { throw DomainValidationError.debtBasisSettled }
             }
         }
         let metadata = try RecordMetadata(
