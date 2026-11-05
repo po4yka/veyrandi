@@ -636,3 +636,14 @@ Gaps: no Simulator run. The disk had about 3 GB free, so the app was not built, 
 - Native link: `veyrandi://open/accounts?space=...` opened Capital, Accounts.
 - Not observed natively: a link to another real space, because a second space needs a restored backup (tests cover the routing only); the Live Activity palette (a test covers the content only); Russian text in the edit sheet.
 - Not changed: even pace (owner decision), and the Upcoming link, which opens Overview because Planning has no agenda.
+
+## Space deletion copies (task 5.2b, 2026-11-05)
+
+- Decision: the deletion review has "Also delete the iCloud copy". It starts on when sync is on and off when sync is off. The scope is saved before the local deletion, and the request follows the local receipt.
+- Red: `swift test` with stubs for the new service and session: assertion failures, 53 and 15 issues.
+- Green: `swift test --filter "NativeSync|CloudKitCopyDeletion|CryptoKitSync|NativeDataDeletion|NativeLocalBook"` passed 85 tests (26, 50, and 9).
+- Native, dedicated iOS 27 Simulator with a synthetic cloud: `./tools/test-ios.sh ui VeyrandiUITests/NativeDataDeletionTests` passed 2 of 2. The test covers the toggle, the stated limit, an unknown result, Continue with an unsettled copy, and a check on On this device that confirms the copy.
+- Unknown results: an interrupted request is saved as unknown before it starts. A check only reads iCloud, and a retry needs an explicit action.
+- Exact limit: other devices are not reached and have no outcome, because this construction has no device registry or acknowledgement. The review, the confirmation, and the result state this. A device that finds the zone gone keeps its records and creates no zone until the person turns sync off and on.
+- Not observed: real CloudKit. Fakes cover all iCloud behavior, and constructed `CKError` values cover the mapping. Real zone deletion, returned error codes, `configuredWith` timeouts, `userRecordID`, propagation time, errors on other devices, and server retention are unverified.
+- Known gaps: without a saved kit, a kept iCloud copy cannot be read after its kit leaves the last device (the review states this). An old retry can delete a newer zone that another device created. A third device can upload under an old key after another device turns sync off and on; this was inferred in review and not traced. An unreadable `copy-deletions.json` blocks a new deletion with a failure message. Without a network at deletion, the first account seen is taken as the owner.
