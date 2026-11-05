@@ -27,6 +27,22 @@
             }
         }
 
+        @ViewBuilder private func debtChange(_ value: ReviewedDebtSettlementChange) -> some View {
+            switch value.change {
+            case .waiver(let dated):
+                Text.shell("Waive amount")
+                if !hidden { Text(verbatim: value.source.debt.definition.name) }
+                money(dated.settlement.amounts.principal)
+                money(dated.settlement.amounts.interest)
+                money(dated.settlement.amounts.fees)
+                date(dated.date)
+            case .reversal:
+                Text.shell("Reverse settlement")
+                if !hidden { Text(verbatim: value.source.debt.definition.name) }
+            }
+            if !hidden { Text(verbatim: value.reason) }
+        }
+
         @ViewBuilder private func repayment(_ value: ReviewedDebtSettlement) -> some View {
             Text.shell("Record repayment")
             if !hidden { Text(verbatim: value.source.debt.definition.name) }
@@ -49,6 +65,7 @@
             case .reviewedInvestmentReversal: reversal()
             case .reviewedInvestmentAction: investmentAction()
             case .reviewedDebtSettlement(let value): repayment(value)
+            case .reviewedDebtSettlementChange(let value): debtChange(value)
             case .debt(let value): debt(value)
             case .account(let value): name(value.name)
             case .unit(let value): Text(verbatim: value.currency.code)
@@ -76,6 +93,15 @@
                 if let range = value.allocation.period { date(range.start); date(range.end) }
                 source(value.allocation.assignment.source)
             case .reviewedFundingUse(let value): fundingUse(value)
+            case .reviewedFundingProposal(let value):
+                Text.shell("Assign cash")
+                ForEach(value.allocations, id: \.id) { allocation in
+                    money(allocation.assignment.money)
+                }
+            case .reviewedFundingMove(let value):
+                Text.shell("Reassign funding")
+                money(value.use.money)
+                date(value.cutoff)
             case .trashEvents(let ids):
                 Text.shell("Move selected records to Trash")
                 ForEach(ledger.book?.events.filter { ids.contains($0.id) } ?? [], id: \.id) { event in

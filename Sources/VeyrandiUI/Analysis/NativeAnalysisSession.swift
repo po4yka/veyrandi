@@ -19,6 +19,8 @@ public final class NativeAnalysisSession {
     public private(set) var isLoading = false
     public private(set) var isRunning = false
     public private(set) var stopRequested = false
+    /// The visible number of this request's attempt. A retry is a new run with its own possible charge.
+    public private(set) var attempt = 1
     private let service: NativeAnalysisService
     private var active: Task<NativeAnalysisDelivery, any Error>?
     private var scope: SpaceID?
@@ -33,11 +35,13 @@ public final class NativeAnalysisSession {
         isLoading = true
         defer { isLoading = false }
         if scope != spaceID || self.language != language {
-            prepared = nil; pricing = nil; delivery = nil; failure = nil
+            prepared = nil; pricing = nil; delivery = nil; failure = nil; attempt = 1
             if scope != spaceID { history = [] }
             scope = spaceID; self.language = language
         }
         readiness = await service.readiness(language: language)
+        // A review names its route. After a route change, the reviewed facts are not offered for sending.
+        if let prepared, !isCurrentRoute(prepared.model) { self.prepared = nil; pricing = nil }
         do { history = try await service.records(spaceID: spaceID); failure = nil; return true } catch {
             history = []; failure = .historyUnavailable; return false
         }
@@ -87,11 +91,51 @@ public final class NativeAnalysisSession {
             }
             return true
         } catch {
-            failure = .request(
-                error is CancellationError ? .cancelled : (error as? NativeAnalysisFailure ?? .generationFailed))
+            let reason =
+                error is CancellationError ? .cancelled : (error as? NativeAnalysisFailure ?? .generationFailed)
+            failure = .request(reason)
+            // A stop before the run was saved leaves no retained review to send again.
+            if reason == .cancelled { self.prepared = nil; pricing = nil }
             await refreshHistory(spaceID: prepared.source.spaceID, runID: prepared.request.run.id)
             return false
         }
+    }
+
+    /// The action of the failure on screen.
+    public var recovery: NativeAnalysisRecovery? {
+        if case .request(let reason) = failure { return reason.recovery(attempt: attempt) }
+        guard case .saved(let record, _) = delivery, let action = record.failure?.recovery(attempt: attempt) else {
+            return nil
+        }
+        // A retry keeps the route and the approval. After a route change, only a new review can send the facts.
+        return action == .tryAgain && !isCurrentRoute(record.prepared.model) ? .reviewAgain : action
+    }
+
+    /// The request of the failure on screen, so an action can repeat its context after the form is gone.
+    public var retainedRequest: NativeAccountAnalysisRequest? {
+        if case .saved(let record, _) = delivery, record.failure != nil { return record.prepared.request }
+        return prepared?.request
+    }
+
+    private func isCurrentRoute(_ model: NativeAnalysisModelInfo) -> Bool {
+        if case .available(let current) = readiness { current.sameRoute(as: model) } else { false }
+    }
+
+    /// The action of the failure already returns to the account context, so New account summary would repeat it.
+    public var recoveryReturnsToContext: Bool { recovery == .reviewAgain || recovery == .changeContext }
+
+    /// Runs a new reviewed request after a failure that allows a retry. It never replays the failed run.
+    @discardableResult
+    public func retry(
+        _ request: NativeAccountAnalysisRequest, disclosure: NativeAnalysisAccountDisclosure
+    ) async -> Bool {
+        guard recovery == .tryAgain, !isLoading, !isRunning,
+            request.authorization.profile.modelID == retainedRequest?.authorization.profile.modelID
+        else { return false }
+        let next = attempt + 1
+        guard await review(request, disclosure: disclosure) else { return false }
+        attempt = next
+        return await performReviewed(disclosure: disclosure)
     }
 
     public func historyRecord(runID: EntityID<AnalysisRun>) async -> NativeAnalysisDelivery {
@@ -122,7 +166,7 @@ public final class NativeAnalysisSession {
 
     public func clearReview() {
         guard !isRunning, !isLoading else { return }
-        prepared = nil; pricing = nil; delivery = nil; failure = nil
+        prepared = nil; pricing = nil; delivery = nil; failure = nil; attempt = 1
     }
 
     @discardableResult

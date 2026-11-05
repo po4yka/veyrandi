@@ -43,17 +43,20 @@ struct NativeDataWireBook: Codable {
     let inputs: NativeDataWireInputs
     let connectors: NativeConnectorProvenanceWire
     let importedSources: [NativeDataWireOrigin]
+    let attachments: [NativeDataAttachmentWire]
     init(_ value: NativeDataBookSnapshot) throws {
         source = try .init(value.source)
         inputs = .init(value.inputs)
         connectors = .init(value.connectors)
         importedSources = try value.importedSources.map(NativeDataWireOrigin.init)
+        attachments = value.attachments.map(NativeDataAttachmentWire.init)
     }
     func value() throws -> NativeDataBookSnapshot {
         let read = try source.value()
         return try .init(
             source: read, connectors: connectors.value(), inputs: inputs.value(spaceID: read.basis.spaceID),
-            importedSources: importedSources.map { try $0.value() })
+            importedSources: importedSources.map { try $0.value() },
+            attachments: attachments.map { try $0.value(spaceID: read.basis.spaceID) })
     }
 }
 

@@ -8,11 +8,11 @@ public enum NativeDataArchiveCodec {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
         let bytes = try encoder.encode(NativeDataWireArchive(archive))
-        guard bytes.count <= 64 * 1024 * 1024 else { throw NativeBackupProtectionError.tooLarge }
+        guard bytes.count <= NativeBackupLimits.archiveBytes else { throw NativeBackupProtectionError.tooLarge }
         return bytes
     }
     public static func decode(_ bytes: Data) throws -> NativeDataArchive {
-        guard bytes.count <= 64 * 1024 * 1024 else { throw NativeBackupProtectionError.tooLarge }
+        guard bytes.count <= NativeBackupLimits.archiveBytes else { throw NativeBackupProtectionError.tooLarge }
         do {
             let wire = try JSONDecoder().decode(NativeDataWireArchive.self, from: bytes)
             let encoder = JSONEncoder()

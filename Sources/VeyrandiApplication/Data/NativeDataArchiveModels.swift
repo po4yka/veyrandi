@@ -166,11 +166,14 @@ public struct NativeDataBookSnapshot: Hashable, Sendable {
     public let inputs: NativeDataRetainedInputs
     public let connectors: NativeConnectorProvenance
     public let importedSources: [NativeDataOriginalSource]
+    /// Current attachments only. Imported source history never copies their content.
+    public let attachments: [NativeArchivedAttachment]
     public init(
         source: FinancialEngineRead, connectors: NativeConnectorProvenance, inputs: NativeDataRetainedInputs,
-        importedSources: [NativeDataOriginalSource] = []
+        importedSources: [NativeDataOriginalSource] = [], attachments: [NativeArchivedAttachment] = []
     ) throws {
         try inputs.require(source: source)
+        try Self.requireAttachments(attachments, source: source)
         try connectors.requireValid(source: source)
         for original in importedSources { try original.requireConnectorDestinations(in: source) }
         guard Set(importedSources.map(\.archiveID)).count == importedSources.count else {
@@ -180,6 +183,7 @@ public struct NativeDataBookSnapshot: Hashable, Sendable {
         self.inputs = inputs
         self.connectors = connectors
         self.importedSources = importedSources
+        self.attachments = attachments
     }
 }
 

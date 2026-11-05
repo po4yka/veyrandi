@@ -19,10 +19,13 @@ public struct NativeDataLocalInputStores: Sendable {
     public let overview: any NativeOverviewStore
     public let purchases: (any NativePurchaseDecisionStore)?
     public let life: (any NativeLifeBookStore)?
+    public let attachments: (any NativeAttachmentArchiveReading)?
     public init(
         cancellations: any NativeCancelledLedgerCommandReading, overview: any NativeOverviewStore,
-        purchases: (any NativePurchaseDecisionStore)? = nil, life: (any NativeLifeBookStore)? = nil
+        purchases: (any NativePurchaseDecisionStore)? = nil, life: (any NativeLifeBookStore)? = nil,
+        attachments: (any NativeAttachmentArchiveReading)? = nil
     ) {
         self.cancellations = cancellations; self.overview = overview; self.purchases = purchases; self.life = life
+        self.attachments = attachments
     }
 }

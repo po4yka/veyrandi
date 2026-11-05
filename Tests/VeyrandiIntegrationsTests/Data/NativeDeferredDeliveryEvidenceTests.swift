@@ -16,7 +16,7 @@ import VeyrandiPersistence
             let record = try #require(history.first)
             #expect(history.count == 1 && record.identity.artifactID == fixture.prepared.id)
             #expect(record.facts == fixture.prepared.archive.books.map(\.source))
-            #expect(record.output.bytes == fixture.prepared.payload.bytes && record.output.kind == .protectedBackup)
+            #expect(record.output == .init(kind: .protectedBackup, bytes: fixture.prepared.payload.bytes))
             #expect(record.lifecycle.state == original.state && record.identity.revision == original.revision)
         }
     }

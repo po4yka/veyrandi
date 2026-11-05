@@ -13,6 +13,7 @@ extension LedgerBook {
         try requireInvestmentReversalAlone(command)
         try requireInvestmentActionAlone(command)
         try requireDebtRepaymentAlone(command)
+        try requireDebtSettlementChangeAlone(command)
         try requireReviewedFundingAlone(command)
         let targets = try commandTargets(command)
         guard Set(targets).count == targets.count else { throw DomainValidationError.duplicateIdentity }
@@ -42,7 +43,7 @@ extension LedgerBook {
                 templates: next.templates),
             planning: .init(
                 budgets: next.budgets, targets: next.targets, goals: next.goals, allocations: next.allocations,
-                uses: next.uses, subscriptions: next.subscriptions),
+                uses: next.uses, subscriptions: next.subscriptions, reassignments: next.reassignments),
             capital: .init(debts: next.debts, assets: next.assets, holdings: next.holdings, noncash: next.noncash),
             execution: .init(
                 journal: journal + [record], trash: next.trash, revisions: nextRevisions,
@@ -97,6 +98,10 @@ extension LedgerBook {
                 let debt = LedgerEntityReference.debt(.init(spaceID: spaceID, id: review.source.debt.id))
                 let event = LedgerEntityReference.event(.init(spaceID: spaceID, id: review.event.id))
                 return [debt, event]
+            case .reviewedDebtSettlementChange(let review):
+                let debt = LedgerEntityReference.debt(.init(spaceID: spaceID, id: review.source.debt.id))
+                guard let event = try review.cashEvent(in: self) else { return [debt] }
+                return [debt, .event(.init(spaceID: spaceID, id: event.id))]
             case .reorderCategories(let ids):
                 return ids.map { .category(.init(spaceID: spaceID, id: $0)) }
             case .trashEvents(let ids):
@@ -134,6 +139,10 @@ extension LedgerBook {
             case .reviewedInvestmentReversal(let review):
                 for trade in review.source.records.trades where trade.id == review.trade {
                     targets.insert(.event(.init(spaceID: spaceID, id: trade.cashEvent.id)))
+                }
+            case .reviewedDebtSettlementChange(let review):
+                if let event = try? review.cashEvent(in: self) {
+                    targets.insert(.event(.init(spaceID: spaceID, id: event.id)))
                 }
             default: break
             }

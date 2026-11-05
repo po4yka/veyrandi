@@ -57,6 +57,8 @@ public struct NativeReviewedLedgerCommand: Hashable, Sendable {
             guard value.basis == basis else { throw DomainValidationError.conflict }
         case .reviewedDebtSettlement(let value):
             guard value.basis == basis else { throw DomainValidationError.conflict }
+        case .reviewedDebtSettlementChange(let value):
+            guard value.basis == basis else { throw DomainValidationError.conflict }
         case .investmentAsset(let value): try value.asset.metadata.require(spaceID: basis.spaceID)
         case .noncashPosition(let value): try value.metadata.require(spaceID: basis.spaceID)
         case .investmentHolding(let value): try value.position.metadata.require(spaceID: basis.spaceID)
@@ -79,6 +81,10 @@ public struct NativeReviewedLedgerCommand: Hashable, Sendable {
         case .receivedCashAssignment(let value):
             guard value.basis == basis else { throw DomainValidationError.conflict }
         case .reviewedFundingUse(let value):
+            guard value.basis == basis else { throw DomainValidationError.conflict }
+        case .reviewedFundingProposal(let value):
+            guard value.basis == basis else { throw DomainValidationError.conflict }
+        case .reviewedFundingMove(let value):
             guard value.basis == basis else { throw DomainValidationError.conflict }
         case .trashEvents, .restore: break
         }

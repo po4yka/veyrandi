@@ -122,10 +122,10 @@ extension LedgerBook {
             case .reviewedInvestmentOpening, .reviewedInvestmentTrade, .reviewedInvestmentReversal,
                 .reviewedInvestmentAction, .noncashPosition, .investmentAsset,
                 .investmentHolding,
-                .reviewedDebtSettlement, .debt,
+                .reviewedDebtSettlement, .reviewedDebtSettlementChange, .debt,
                 .reviewedSubscription, .budget, .fundingTarget, .goal,
                 .receivedCashAssignment,
-                .reviewedFundingUse:
+                .reviewedFundingUse, .reviewedFundingProposal, .reviewedFundingMove:
                 try operation.requireFinancialOwnerSpace(spaceID)
             case .trashEvents, .restore, .reorderCategories: break
             }

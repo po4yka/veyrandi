@@ -14,7 +14,7 @@ extension LedgerCommandWorkingRead {
             allocation: value.allocation, money: value.money, kind: value.kind)
         var records = FundingRecords()
         records.targets = sourceBook.planning.targets; records.allocations = sourceBook.planning.allocations
-        records.uses = sourceBook.planning.uses
+        records.uses = sourceBook.planning.uses; records.reassignments = sourceBook.planning.reassignments
         let captured = try FinancialEngineRead(ledger: sourceBook, basis: review.basis).fundingRead(
             cutoff: review.cutoff, reportingCurrency: review.currency, records: records)
         let run = try FundingEngine.evaluate(read: captured, currentReadBasis: review.basis)

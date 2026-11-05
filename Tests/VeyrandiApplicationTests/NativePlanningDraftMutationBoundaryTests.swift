@@ -45,6 +45,21 @@ extension NativePlanningDraftBoundaryFixture {
                     restoringUseID: .init(), operationID: input.operationID, budget: input.budget,
                     period: input.period, allocation: input.allocation, cutoff: input.cutoff,
                     timeZoneIdentifier: input.timeZoneIdentifier, choice: input.choice), amountText: amount)
+        case .cashProposal(let input):
+            return .cashProposal(
+                try .init(
+                    restoringOperationID: input.operationID, spaceID: input.spaceID, currency: input.currency,
+                    cutoff: input.cutoff, timeZoneIdentifier: input.timeZoneIdentifier, lines: [], selected: [],
+                    allowPartial: input.allowPartial))
+        case .cashMove(let input, let amount):
+            return .cashMove(
+                try .init(
+                    restoringUseID: .init(), destinationAllocationID: input.destinationAllocationID,
+                    operationID: input.operationID, budget: input.budget, period: input.period,
+                    allocation: input.allocation, cutoff: input.cutoff,
+                    timeZoneIdentifier: input.timeZoneIdentifier, destinationBudget: input.destinationBudget,
+                    destinationPeriod: input.destinationPeriod,
+                    confirmedProtectedRelease: input.confirmedProtectedRelease), amountText: amount)
         }
     }
 
@@ -63,6 +78,10 @@ extension NativePlanningDraftBoundaryFixture {
             input.source = nil; return .cashAssignment(input, amountText: "12.")
         case .cashUse(var input, _):
             input.choice = nil; return .cashUse(input, amountText: "12.")
+        case .cashProposal(var input):
+            input.allowPartial.toggle(); return .cashProposal(input)
+        case .cashMove(var input, _):
+            input.confirmedProtectedRelease.toggle(); return .cashMove(input, amountText: "12.")
         }
     }
 
