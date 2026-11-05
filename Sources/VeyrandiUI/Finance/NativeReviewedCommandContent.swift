@@ -27,6 +27,22 @@
             }
         }
 
+        @ViewBuilder private func debtChange(_ value: ReviewedDebtSettlementChange) -> some View {
+            switch value.change {
+            case .waiver(let dated):
+                Text.shell("Waive amount")
+                if !hidden { Text(verbatim: value.source.debt.definition.name) }
+                money(dated.settlement.amounts.principal)
+                money(dated.settlement.amounts.interest)
+                money(dated.settlement.amounts.fees)
+                date(dated.date)
+            case .reversal:
+                Text.shell("Reverse settlement")
+                if !hidden { Text(verbatim: value.source.debt.definition.name) }
+            }
+            if !hidden { Text(verbatim: value.reason) }
+        }
+
         @ViewBuilder private func repayment(_ value: ReviewedDebtSettlement) -> some View {
             Text.shell("Record repayment")
             if !hidden { Text(verbatim: value.source.debt.definition.name) }
@@ -47,6 +63,7 @@
             case .reviewedInvestmentTrade: trade()
             case .reviewedInvestmentReversal: reversal()
             case .reviewedDebtSettlement(let value): repayment(value)
+            case .reviewedDebtSettlementChange(let value): debtChange(value)
             case .debt(let value): debt(value)
             case .account(let value): name(value.name)
             case .unit(let value): Text(verbatim: value.currency.code)

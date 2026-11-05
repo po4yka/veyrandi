@@ -6,6 +6,7 @@ public enum NativeBackupProtectionError: Error, Equatable, Sendable {
     case unsupportedFormat
     case failedAuthentication
     case tooLarge
+    case incompleteAttachments
 }
 
 /// The user keeps this secret separately from the encrypted artifact. It is never a Codable archive field.

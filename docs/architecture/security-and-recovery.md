@@ -2,8 +2,10 @@
 
 Status: accepted product requirements. Personal iCloud sync of one book is
 implemented with the construction below and tested with synthetic devices; it is
-not observed on real devices or iCloud accounts yet. Sharing, device
-authorization, key rotation and shared-key recovery remain proposed and unverified. Native
+not observed on real devices or iCloud accounts yet. Shared books use the design
+in "Selected shared-book design" below; fakes test it, and real CloudKit sharing
+is not observed yet. Device authorization and shared-key recovery remain proposed
+and unverified. Native
 local delivery uses authenticated encrypted storage and device-only Keychain
 keys. Portable encrypted backups use a separate user-held recovery code. While a
 backup delivery job is pending, the device keeps that backup's recovery key in the
@@ -166,6 +168,49 @@ per-author edit, delete, invite, or restore roles by itself. A role may ship onl
 when its operations are enforceable under the reviewed remote and local design.
 Unsupported custom role rules remain conditional; hiding actions is insufficient.
 [CloudKit sharing](https://developer.apple.com/documentation/cloudkit/sharing-cloudkit-data-with-other-icloud-users).
+
+### Selected shared-book design
+
+Status: implemented and tested with fakes on 2026-11-05. A real two-account
+observation is still necessary before this design can be accepted.
+
+- **Authority.** One zone-wide `CKShare` for each shared book, with no public
+  permission. iCloud admits only the people that the owner names, with read-only
+  or read-write permission. CloudKit enforces this for each client.
+- **Roles.** Owner, Editor (read-write), Viewer (read-only). Each role is enforceable.
+  Administrator and own-record edit scope do not ship: an administrator cannot
+  add a key grant without the recovery kit, and a zone share cannot limit an editor
+  to the records of that editor. An editor can delete or overwrite records in the zone.
+  Authentication detects an overwrite. It does not detect a deletion.
+- **Key delivery.** Each invitation has a new 256-bit secret, in the fragment of
+  a `veyrandi://join` link. The share URL alone gives no key. The link goes through a
+  channel that the owner selects, so the secret and the book name in the link are as
+  private as that channel. The name is there because the preview must name the space
+  before the person joins. A person must hold the link and also be on the share to read the book.
+- **Directory.** One record in the zone holds the sealed book keys of each invitation
+  and of each epoch. Only the recovery kit opens the epoch keys and the stored link
+  secrets. Only one link secret opens the keys of one invitation. An editor can
+  overwrite this record: authentication fails, no key changes, and a join stops. A
+  grant is bound to its person, secret and expiry. A forged grant is dropped, so an editor
+  can deny service to a person, who then needs a new invitation. Saves name the
+  version that they read, so two owner devices cannot publish different keys for one epoch.
+- **Revocation.** A removal ends iCloud access first, then rotates the book key
+  to a new epoch and seals that key for the remaining people. Records after the
+  rotation do not open with a key that the removed person kept. A rotation that fails
+  runs again before the next sync. When a person leaves, the owner's next sync
+  detects the departure and rotates the key. Copies, exports and old keys that a former
+  member already holds stay with that person.
+- **Local enforcement.** `SwiftDataLedgerRepository` checks the access record of
+  the book before each accepted command, and `NativeDataSnapshotService` checks it
+  before each export. An unreadable record denies the write. Merges from sync do not
+  pass this check. Export has no remote enforcement, because a member holds a local copy.
+- **Changed access.** Each sync rechecks the role. A viewer's waiting commands stay on the
+  device, are shown as not delivered, and upload once if write access returns. A removed
+  person keeps a read-only local copy. The removal is rechecked at each sync, because an
+  absent zone can also mean another signed-in account. Keys stay on the device until the
+  book leaves it: a person cannot unlearn a key, so the rotation protects later records.
+- **Private books.** A shared book is a new local book with its own space and
+  store. A join does not read or change a private book.
 
 ## Credentials and external disclosure
 
