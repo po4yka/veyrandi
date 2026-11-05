@@ -91,7 +91,7 @@ struct NativeStoreConfiguration: Sendable {
                     authenticationPreference: {
                         await NativeLockComposition.storedAuthenticationEnabled(namespace: isolatedNamespace)
                     })),
-            restoreIntents: registry, deliveryHistory: deliveries)
+            restoreIntents: registry, deliveryHistory: deliveries, access: NativeSpaceAccessDisk(root: rootURL))
         return (resolver, service)
     }
 
@@ -155,7 +155,8 @@ struct NativeStoreConfiguration: Sendable {
             throw DomainValidationError.conflict
         }
         let ledger = try SwiftDataLedgerRepository(
-            storeURL: activeURL, spaceID: activeSpaceID, localOwner: localOwner)
+            storeURL: activeURL, spaceID: activeSpaceID, localOwner: localOwner,
+            access: NativeSpaceAccessDisk(root: rootURL))
         let source = try await ledger.read(spaceID: activeSpaceID)
         guard source.basis.storeID == selectedBook?.storeID else { throw DomainValidationError.conflict }
         let reviews = try SwiftDataLedgerCommandReviewStore(

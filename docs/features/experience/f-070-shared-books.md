@@ -1,6 +1,6 @@
 # F-070 — Shared books, invitations, and roles
 
-Status: Planned.
+Status: In progress. Fakes test the application boundary; real CloudKit sharing is not observed.
 
 ## Purpose
 
@@ -21,7 +21,7 @@ Let people collaborate on a selected financial context with explicit authority.
 
 ## Dependencies, defaults and gates
 
-Use owner, administrator, editor and viewer roles with separate invitation/export rights and explicit own/any-record edit scope. Invitations expire and ownership transfer is explicit. E2EE key distribution and CloudKit permission enforcement must pass security tests before sharing. Purchase sharing grants no book access.
+Owner, editor and viewer roles ship, because CloudKit can enforce them. Only the owner invites or exports. Administrator and own-record edit scope stay conditional: see [the selected design](../../architecture/security-and-recovery.md#selected-shared-book-design). Invitations expire and ownership transfer is explicit. E2EE key distribution and CloudKit permission enforcement must pass security tests before sharing. Purchase sharing grants no book access.
 
 Use the [product baseline](../../product-decisions.md),
 [domain model](../../domain-model.md), and
