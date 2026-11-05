@@ -11,7 +11,8 @@ public struct NativeImportEvaluation {
     let accountTypes: [String: String]
     let dateFormatter: DateFormatter
     /// Lookups built once, so each row costs a constant number of reads of the book.
-    let eventIDs: Set<EntityID<LedgerEvent>>
+    let events: [EntityID<LedgerEvent>: Bool]
+    let matches: NativeRecordMatchIndex
     let counterparties: [String: Counterparty]
 
     public static func evaluate(
@@ -40,7 +41,9 @@ public struct NativeImportEvaluation {
         }
         accountTypes = types
         dateFormatter = NativeImportValues.formatter(settings.dateFormat)
-        eventIDs = Set(book.events.map(\.id))
+        events = Dictionary(
+            book.events.map { ($0.id, $0.metadata.state.hasFinancialEffect) }, uniquingKeysWith: { first, _ in first })
+        matches = NativeRecordMatchIndex(book: book)
         var payees: [String: Counterparty] = [:]
         for payee in book.catalog.counterparties where payee.metadata.state.isActive {
             payees[NativeImportValues.key(payee.name)] = payee
@@ -62,17 +65,34 @@ public struct NativeImportEvaluation {
         return sheet.rows[row][column].trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    /// The import of this file that the rows belong to. When every record of an import left the book, as Undo
+    /// import does, the rows start a new generation with new identities. A record that the person moved to Trash
+    /// alone keeps its generation, so another import of the file does not bring it back.
+    private func generation(of rows: [String]) -> Int {
+        var generation = 0
+        while true {
+            let known = rows.compactMap { row in
+                events[
+                    NativeImportIdentity.event(
+                        space: book.spaceID, digest: file.digest, row: row, generation: generation)]
+            }
+            if known.isEmpty || known.contains(true) { return generation }
+            generation += 1
+        }
+    }
+
     func preview() -> NativeImportPreview {
         let drafts = sheet.rows.indices.map(draft)
+        let generation = generation(of: drafts.map(\.id))
         let plans = accountPlans(drafts)
         let catalog = NativeImportCatalogPlanner(book: book, settings: settings, sheet: sheet)
         var rows: [NativeImportRow] = []
         for draft in drafts {
-            rows.append(finish(draft, plans: plans, catalog: catalog))
+            rows.append(finish(draft, plans: plans, catalog: catalog, generation: generation))
         }
         let categories = catalog.plans(rows)
         return NativeImportPreview(
-            rows: rows, accounts: plans, categories: categories,
+            generation: generation, rows: rows, accounts: plans, categories: categories,
             newGroups: NativeImportCatalogPlanner.newGroups(categories), keptCategories: catalog.keptCategories(rows))
     }
 }

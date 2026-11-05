@@ -18,11 +18,18 @@ final class NativeBankImportSession {
     private(set) var submission: NativeCorrectionSubmission?
     private(set) var imported: NativeImportPreview?
     private(set) var prepareFailed = false
+    /// The day of the balance lines. The sheet sets it from the same reference date as the rest of the app.
+    var balanceDate: FinancialDate?
+    /// The balance lines that the person reviewed before the commit changed the book.
+    private(set) var importedBalances: [NativeImportBalanceLine] = []
+    private(set) var undoSubmission: NativeCorrectionSubmission?
+    private(set) var undoPrepareFailed = false
+    @ObservationIgnored private var importedCommand: LedgerCommand?
     var settings = NativeImportSettings() { didSet { if settings != oldValue { evaluate() } } }
 
     init(ledger: NativeLedgerSession) { self.ledger = ledger }
 
-    var canClose: Bool { !isReading && submission?.canClose != false }
+    var canClose: Bool { !isReading && submission?.canClose != false && undoSubmission?.canClose != false }
 
     /// The open account units in name order, for the target account choice.
     var units: [(unit: AccountUnit, name: String)] {
@@ -83,6 +90,8 @@ final class NativeBankImportSession {
             let command = try NativeImportCommand.prepare(
                 current, file: file, read: read, deviceID: ledger.deviceID, instant: instant)
             let model = NativeCorrectionSubmission(ledger: ledger, origin: .importFile)
+            importedBalances = balanceLines
+            importedCommand = command
             submission = model
             guard await model.prepare(command, source: read, at: instant) else { return }
             await finish(model)
@@ -110,6 +119,41 @@ final class NativeBankImportSession {
         prepareFailed = false
         evaluate()
         return true
+    }
+
+    /// The balance lines of the review, for the day that the sheet shows.
+    var balanceLines: [NativeImportBalanceLine] {
+        guard let preview, let book = ledger.book, let balanceDate else { return [] }
+        return preview.balanceLines(book: book, asOf: balanceDate)
+    }
+
+    var undone: Bool { undoSubmission?.saved == true }
+
+    /// Prepares one Undo import against the current book, retains it, then commits it.
+    func undo() async {
+        guard undoSubmission == nil, submission?.saved == true, let importedCommand,
+            let read = ledger.financialRead
+        else { return }
+        undoPrepareFailed = false
+        let instant = Date()
+        do {
+            let command = try NativeImportCommand.undo(
+                importedCommand, book: read.ledger, deviceID: ledger.deviceID, operationID: UUID(), at: instant)
+            let model = NativeCorrectionSubmission(ledger: ledger, origin: .importFile)
+            undoSubmission = model
+            guard await model.prepare(command, source: read, at: instant) else { return }
+            await model.submit(at: Date())
+            if model.saved { evaluate() }
+        } catch {
+            undoPrepareFailed = true
+        }
+    }
+
+    func retryUndo() async {
+        guard let undoSubmission else { return }
+        if !undoSubmission.isRetained, await !undoSubmission.retryRetention() { return }
+        await undoSubmission.submit(at: Date())
+        if undoSubmission.saved { evaluate() }
     }
 
     private func finish(_ model: NativeCorrectionSubmission) async {
