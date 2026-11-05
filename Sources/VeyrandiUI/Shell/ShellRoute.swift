@@ -49,11 +49,14 @@ public enum ShellRoute: Hashable, Codable, Sendable {
     case subscriptionReview(root: RootDestination, spaceID: UUID)
     case debt(root: RootDestination, spaceID: UUID, debtID: UUID)
     case investment(root: RootDestination, spaceID: UUID, positionID: UUID)
-    /// Life tools: shopping lists, weekend windows, and businesses.
+    /// Life tools: shopping lists, weekend windows, businesses, jobs, habits, and owned items.
     case lifeTools(root: RootDestination, spaceID: UUID)
     case shoppingList(root: RootDestination, spaceID: UUID, listID: UUID)
     case weekendWindow(root: RootDestination, spaceID: UUID, windowID: UUID)
     case business(root: RootDestination, spaceID: UUID, businessID: UUID)
+    case job(root: RootDestination, spaceID: UUID, jobID: UUID)
+    case habit(root: RootDestination, spaceID: UUID, habitID: UUID)
+    case ownedItem(root: RootDestination, spaceID: UUID, itemID: UUID)
     /// Plans with the All, Purchases, and Expenses views.
     case plans(root: RootDestination, spaceID: UUID)
     case plan(root: RootDestination, spaceID: UUID, planID: UUID)
@@ -83,6 +86,9 @@ public enum ShellRoute: Hashable, Codable, Sendable {
         case let .shoppingList(root, _, _): root
         case let .weekendWindow(root, _, _): root
         case let .business(root, _, _): root
+        case let .job(root, _, _): root
+        case let .habit(root, _, _): root
+        case let .ownedItem(root, _, _): root
         case let .plans(root, _): root
         case let .plan(root, _, _): root
         }

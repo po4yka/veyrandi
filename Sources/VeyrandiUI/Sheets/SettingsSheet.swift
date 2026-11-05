@@ -75,6 +75,7 @@
                 }
                 .accessibilityIdentifier("native.settings.reviews")
                 NativeSyncLink()
+                NativeMembersLink()
             } header: {
                 VStack(alignment: .leading) {
                     Text.shell("This space")
@@ -110,6 +111,7 @@
                     .accessibilityIdentifier("native.settings.localBooks")
                 }
                 NativeDataDeletionLink()
+                NativeAccessLink()
                 NavigationLink {
                     NativeWhatsNewList(version: NativeReleaseNotes.currentVersion ?? "")
                 } label: {

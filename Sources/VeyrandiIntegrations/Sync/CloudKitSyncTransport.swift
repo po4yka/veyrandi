@@ -4,24 +4,29 @@
     public import VeyrandiApplication
     public import VeyrandiCore
 
-    /// The private CloudKit database of the person. Each book has its own zone with one key record and one record
-    /// per command. Records hold the authenticated header fields and ciphertext; CloudKit sees record counts, sizes,
-    /// and timing, but no financial content.
+    /// The private CloudKit database of the person, or the shared database for a book that another person shared.
+    /// Each book has its own zone with one key record and one record per command. Records hold the authenticated
+    /// header fields and ciphertext; CloudKit sees record counts, sizes, and timing, but no financial content.
     public struct CloudKitSyncTransport: NativeSyncTransport {
         public static let containerIdentifier = "iCloud.dev.po4yka.veyrandi"
         private static let envelopeType = "SyncEnvelope"
         private static let keyType = "SyncKey"
         private static let keyName = "book-key"
         private let identifier: String
+        /// The account that owns the zone of a shared book. Nil for the person's own books.
+        private let zoneOwner: String?
 
-        public init(containerIdentifier: String = Self.containerIdentifier) {
+        public init(containerIdentifier: String = Self.containerIdentifier, zoneOwner: String? = nil) {
             identifier = containerIdentifier
+            self.zoneOwner = zoneOwner
         }
 
         /// Made on use, so a book with sync off never touches CloudKit.
         private var container: CKContainer { CKContainer(identifier: identifier) }
 
-        private var database: CKDatabase { container.privateCloudDatabase }
+        private var database: CKDatabase {
+            zoneOwner == nil ? container.privateCloudDatabase : container.sharedCloudDatabase
+        }
 
         public func accountAvailable() async throws -> Bool {
             do { return try await container.accountStatus() == .available } catch {
@@ -145,7 +150,7 @@
         }
 
         /// The error of the zone itself when CloudKit reports a partial failure.
-        private static func zoneError(_ error: any Error) -> CKError? {
+        static func zoneError(_ error: any Error) -> CKError? {
             guard let error = error as? CKError else { return nil }
             guard error.code == .partialFailure, let inner = error.partialErrorsByItemID?.values.first as? CKError
             else { return error }
@@ -211,7 +216,7 @@
         }
 
         private func zone(_ spaceID: SpaceID) -> CKRecordZone.ID {
-            .init(zoneName: "book-" + spaceID.rawValue.uuidString, ownerName: CKCurrentUserDefaultName)
+            .init(zoneName: "book-" + spaceID.rawValue.uuidString, ownerName: zoneOwner ?? CKCurrentUserDefaultName)
         }
 
         private func keyID(_ spaceID: SpaceID) -> CKRecord.ID { .init(recordName: Self.keyName, zoneID: zone(spaceID)) }

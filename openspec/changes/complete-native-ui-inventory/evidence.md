@@ -619,7 +619,6 @@ The current investment schema opens a fresh development ledger and space identit
 - Simulator: `tools/test-ios.sh ui` on a dedicated iPhone 17 Pro, iOS 27.0, passed 6 of 6: `testModelDetailAndCreditFailureOfferARouteChoiceOnAskAI`, `testOwnKeyAndModelMakeOpenAITheRouteForEntry`, `testRejectedKeyIsNotStored`, `testAskAIPushesPageAndBackReturns`, `testEnglishReadOnlyAnalysisTextMeetsNormalContrast`, `testCompletedSummaryStartsANewExplicitRequestAndRetainsBothRuns`. Text recognition on the model detail and credit failure captures confirmed their text and order. A provider double replaced real providers, and no real credential was used.
 - Independent review: it found that Retry could send facts to a route with no review, plus smaller recovery defects. All are fixed except the limit below.
 - Limits: AI-assisted entry does not use this model check, so a retired model fails there at the provider. Provider APIs report no workspace name, so the profile shows the payer without a workspace. A stop between the history save and the model call still says the provider may charge. Not run: VoiceOver, iPad, Russian captures, and live providers.
-||||||| 8cafac97
 
 ## 2.3 capture and import decisions (2026-11-05)
 
@@ -650,7 +649,6 @@ Red: the new tests did not compile first. Five move tests then failed on `fundin
 Green: `swift test --skip-build --filter "NativeCashBudget|NativeFundingUse|NativePlanningDraft|Funding|LedgerRestore|ArchiveTests"` exit 0: Swift Testing runs of 19, 41, 129 and 37 tests. `./tools/test-ios.sh ui VeyrandiUITests/NativeCashFundingTests` exit 0: 1/1 test passed on a dedicated Simulator (rule, proposal and move stay accepted after relaunch). `python3 tools/screen_text_lint.py --check` exit 0. A money review ran; its findings were fixed and each has a test.
 
 Gaps: the three kept renders were not visually inspected. VoiceOver, Dynamic Type, Russian layout and iPad were not observed. The proposal covers the period that contains today; later periods stay manual. A `recurring(ScopedReference<RecurrenceRule>)` target is refused as unsupported by the native editor. The work has two commits by layer, not one for each behavior.
-||||||| b2025b7b
 
 ## Widget configuration, palette, envelopes, and links (task 8.1, 2026-11-05)
 
@@ -677,6 +675,17 @@ Gaps: the three kept renders were not visually inspected. VoiceOver, Dynamic Typ
 - Not observed: real CloudKit. Fakes cover all iCloud behavior, and constructed `CKError` values cover the mapping. Real zone deletion, returned error codes, `configuredWith` timeouts, `userRecordID`, propagation time, errors on other devices, and server retention are unverified.
 - Known gaps: without a saved kit, a kept iCloud copy cannot be read after its kit leaves the last device (the review states this). An old retry can delete a newer zone that another device created. A third device can upload under an old key after another device turns sync off and on; this was inferred in review and not traced. An unreadable `copy-deletions.json` blocks a new deletion with a failure message. Without a network at deletion, the first account seen is taken as the owner.
 
+## Jobs, habits, and owned items (task 4.3h, 2026-11-05)
+
+- Red: with the overlap check, shift correction history, and slot correction off, and with the stored form dropping habits, `swift test` failed the correction, overlap, habit correction, and store reopen tests. The mutations were then removed.
+- Green, package, before the last merges: `swift test --filter 'NativeLifeRecordsTests|SwiftDataLifeBookStoreTests|NativeLifeBookTests|NativeLifeToolsTests'` passed 24 and 5 tests.
+- Green, dedicated iOS 27 Simulator: `./tools/test-ios.sh unit VeyrandiApplicationTests/NativeLifeRecordsTests VeyrandiPersistenceTests/SwiftDataLifeBookStoreTests VeyrandiShellTests/NativeLifeSessionBehaviorTests` passed 23 of 23.
+- Green, same Simulator: `./tools/test-ios.sh ui VeyrandiUITests/NativeLifeRecordsTests` passed 3 of 3 on the example store. Job: overlap is refused, a one hour break lowers the estimate from 72.00 to 63.00, and the value and the earlier values stay after a relaunch. Habit: avoided 5.00 becomes consumed 0.00 and stays after a relaunch. Owned item: warranty "not stated" becomes "days left" and stays after a relaunch.
+- Exception to "commit each behavior": the three record types share the book, wire, and catalog files, so they landed in one feature commit.
+- Not observed: reminder permission and delivery, because the example store has no scheduler; iPad layout; screenshots were not inspected.
+- Known gaps: the Overview work insight editor still uses typed inputs; wishlist hours are not connected; an owned item has no goal basis or files of its own, so proof is the linked purchase record and its attachments; each job and habit uses one currency; habit corrections keep no history; the form has no interval or yearly schedules.
+||||||| d0358281
+
 ## Backup attachments (task 5.2a, 2026-11-05)
 
 - Audit: confirmed. The archive had no attachment field, and the reviews said attachments were excluded. The restore review did warn, so that part of the audit was wrong.
@@ -700,3 +709,29 @@ Gaps: the three kept renders were not visually inspected. VoiceOver, Dynamic Typ
 - UI: `./tools/test-ios.sh ui VeyrandiUITests/NativeDebtInterestTests VeyrandiUITests/NativeDebtTests VeyrandiUITests/NativeDebtPrivacyTests` on a dedicated Simulator passed 4 tests, exit 0. The interest flow covers the timeline, a refused rate on a settled date, the corrections, the retained plan after relaunch, a stale plan after a repayment, and a reversal that returns the debt to 900.00 and cash to 500.00.
 - Open: the Capital debt row text needs `CapitalRoot.swift`. A rate change has no per-term day count because Core keeps the policy per debt. A fee has no note. Story schedule rows do not link to the debt. A plan covers one currency and discloses the debts it excludes.
 - Not checked: RU, largest text, VoiceOver and iPad for these screens. The screens were read with text recognition of the test screenshots, not by visual inspection.
+
+## Members, roles and enforced access (task 5.2c, 2026-11-05)
+
+- Scope: Owner, Editor and Viewer on a zone-wide `CKShare`; invitation, revocation, role change, removal, join and leave; key rotation; `SwiftDataLedgerRepository` and `NativeDataSnapshotService` enforce the role. Design: `docs/architecture/security-and-recovery.md`, "Selected shared-book design".
+- Red: `swift test --filter NativeSharingTests` with the write check, role checks, expiry checks, rotation and upload stop left out: exit 1, 20 issues in 10 of 23 tests. `NativeDataCaptureRoleTests` before the export check: 2 issues.
+- Green: `swift test --filter "NativeSharingTests|NativeDataCaptureRoleTests|NativeSyncEngineTests|NativeSyncSessionBehaviorTests|NativeDataDeletionCopiesTests"`: exit 0, 67 tests.
+- Independent review: 18 defects before the fixes. Fixed with tests: rotation race (saves now name the version they read), stale owner devices, revoke after accept, re-invite of a person on the share, failed rejoin, rejoin that erased sync progress, unauthenticated grant fields, unknown epoch, and false removal. Fixed without a test: Business CSV role check, cold-launch link, and the banner after a removal.
+- Native, dedicated iOS 27 Simulator with a synthetic authority: `./tools/test-ios.sh ui VeyrandiUITests/NativeSharedAccessTests` covers the Viewer banner, the Members page without Invite, and Leave with its result.
+- Privacy review: no change to the privacy manifest, usage descriptions, entitlements or Info.plist. The link holds the book name, because the preview must name the space; the link is as private as the channel that the owner selects.
+- Not observed: all real CloudKit sharing. Fakes stand in for participant lookup, share save and URL, `shareMetadata`, `accept` without `CKSharingSupported`, read-only enforcement, the error of a removed person, deletion of a zone-wide share by a participant, `participantID` after save, the `share-directory` record under `.ifServerRecordUnchanged`, and schema creation in the development environment. Two real iCloud accounts are necessary before this task can close.
+- Known gaps: screen controls still show for a Viewer, and the write boundary refuses them (other sessions are changing these screens). A failed join whose cleanup also fails can pass expiry on a later retry. A failed invite cleanup can leave a person on the share without a grant. A member who deletes the local book stays on the share. An owner who turns off sync on the last device strands members until a kit join. An editor can delete zone records or overwrite the directory: authentication detects the overwrite, not a deletion. A link received with no open book, or with the example book, is dropped. Administrator, own-record edit scope, ownership transfer and F-071 quotas do not ship.
+
+## Purchases and access (task 5.2d, 2026-11-06)
+
+- Scope: StoreKit 2 purchase, restore, verification, expiry, grace, billing retry, refund, family and Ask to Buy states behind `NativeAccessStore`. `NativeAccessEvaluation` grants access only through Core `EntitlementEvidence`, and stores no right. The page is Settings, Purchases and access.
+- No capability is gated. `NativeAccessCatalog.release` is empty, so a release build asks the Store nothing and shows "Nothing is for sale yet."
+- Red: `swift test --filter NativeAccessEvaluationTests` with a skeleton rule: 20 issues in 11 tests. StoreKit tests with a stub adapter: 12 tests, 14 issues.
+- Green on merge `e9a1615e`: `swift test --filter NativeAccess -j 4`: exit 0, 23 tests. `tools/test-storekit.sh` on a dedicated iOS 27 Simulator: exit 0, 13 tests, with a verified and an unverified transaction from the local configuration. `./tools/test-ios.sh ui VeyrandiUITests/NativeAccessUITests`: exit 0, 1/1.
+- `swiftlint` and `swift-format` pass on the changed files, except `App/NativeAppView.swift`. Its file length, `mount` body length and line 344 also fail on `main` without this work. `python3 tools/screen_text_lint.py --check`: exit 0.
+- Independent review found defects, now fixed with tests: stale reads, reads lost during the first read, a partial read, a malformed transaction, a trial for a returning subscriber, and the group status of another product. These new tests were not observed red.
+- Privacy review: no change to the privacy manifest, usage descriptions, entitlements or Info.plist. The price follows Hide amounts. No log holds purchase data. The test catalog exists in DEBUG only.
+- Failed run: a simulated `.purchase(.productUnavailable)` error made `product.purchase()` never return, and the run stopped after 91 minutes. The test now uses a simulated network error with a 30 s bound. This StoreKit Test behavior was not investigated further.
+- Not observed: App Store sandbox or real purchases. StoreKit Test cannot simulate a family-shared transaction, so family states are covered at the evaluation level only. The status guard for another product in a subscription group has no multi-product test. RU, largest text, VoiceOver and iPad were not checked for this page.
+- `tools/test-storekit.sh` is not in the `test-ios.sh` lanes or CI.
+- Known gaps: the status can show Active while Core denies the grant if the device clock is behind the purchase date. `product.purchase()` has no explicit scene for iPad windows. Prepaid products grant nothing until a duration is decided.
+- Needs the owner and App Store Connect: product IDs, prices, the capabilities that are paid, the subscription group, the grace period, Family Sharing, offers, terms and privacy links, sandbox verification and the privacy label.

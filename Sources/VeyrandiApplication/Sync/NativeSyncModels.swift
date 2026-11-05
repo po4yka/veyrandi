@@ -21,6 +21,8 @@ public enum NativeSyncError: Error, Equatable, Sendable {
     case notRebuildable
     /// The signed-in iCloud account has no zone for a book that was syncing. The records on this device stay.
     case cloudCopyRemoved
+    /// The owner removed this person from a shared book, or this person left it.
+    case accessEnded
     case transport
 }
 
@@ -73,7 +75,7 @@ extension NativeSyncRecoveryKit: CustomStringConvertible, CustomDebugStringConve
 }
 
 /// The book key, sealed under a key derived from the recovery kit. This is the only key material in iCloud.
-public struct NativeSyncKeyRecord: Hashable, Sendable {
+public struct NativeSyncKeyRecord: Hashable, Sendable, Codable {
     public let salt: Data
     public let sealed: Data
     public init(salt: Data, sealed: Data) {
@@ -203,6 +205,9 @@ public protocol NativeSyncKeyStore: Sendable {
     func key(spaceID: SpaceID) async throws -> NativeSyncKey?
     func kit(spaceID: SpaceID) async throws -> NativeSyncRecoveryKit?
     func save(_ key: NativeSyncKey, kit: NativeSyncRecoveryKit) async throws
+    /// Book keys after a rotation. Epoch 1 is the key of `key(spaceID:)`.
+    func epochKeys(spaceID: SpaceID) async throws -> [Int: NativeSyncKey]
+    func saveEpochKey(_ key: NativeSyncKey, epoch: Int, spaceID: SpaceID) async throws
     func remove(spaceID: SpaceID) async throws
 }
 

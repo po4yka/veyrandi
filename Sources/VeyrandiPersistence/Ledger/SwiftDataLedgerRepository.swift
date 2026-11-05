@@ -20,6 +20,8 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
     let allowsWrites: Bool
     let storageAllowsSave: Bool
     private let commitObserver: (@Sendable (LedgerCommitStage) throws -> Void)?
+    /// Nil for a store that is never shared. A merge from sync does not pass this check: iCloud already decided.
+    private let access: (any NativeSpaceAccessStore)?
     private let container: ModelContainer
     let gate: LedgerStoreGate
     nonisolated let storeURL: URL
@@ -27,7 +29,8 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
     public init(
         storeURL: URL, spaceID: SpaceID, localOwner: LocalIdentity, allowsWrites: Bool = true,
         storageAllowsSave: Bool = true,
-        commitObserver: (@Sendable (LedgerCommitStage) throws -> Void)? = nil
+        commitObserver: (@Sendable (LedgerCommitStage) throws -> Void)? = nil,
+        access: (any NativeSpaceAccessStore)? = nil
     ) throws {
         self.spaceID = spaceID
         self.storeURL = storeURL.standardizedFileURL.resolvingSymlinksInPath()
@@ -37,6 +40,7 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
         self.allowsWrites = allowsWrites
         self.storageAllowsSave = storageAllowsSave
         self.commitObserver = commitObserver
+        self.access = access
         let schema = Schema([StoredLedgerSnapshot.self, StoredLocalLedgerIdentity.self])
         let configuration = ModelConfiguration(
             "LocalLedger", schema: schema, url: storeURL,
@@ -79,6 +83,7 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
     ) throws -> LedgerCommitAcceptance {
         try gate.requireActive(spaceID: spaceID)
         guard allowsWrites else { throw LedgerPersistenceError.readOnly }
+        try access?.require(.create, spaceID: spaceID, at: instant)
         try Task.checkCancellation()
         let context = makeContext()
         let current = try load(context)
