@@ -23,6 +23,7 @@ struct LedgerCommandWorkingRead {
     var goals: [SavingsGoal]
     var allocations: [FundingAllocation]
     var uses: [FundingUse]
+    var reassignments: [FundingReassignment]
     let sourceBook: LedgerBook
 
     init(book: LedgerBook) {
@@ -44,7 +45,8 @@ struct LedgerCommandWorkingRead {
         repeatingPayments = book.planning.repeatingPayments
         budgets = book.planning.budgets
         targets = book.planning.targets; goals = book.planning.goals
-        allocations = book.planning.allocations; uses = book.planning.uses; sourceBook = book
+        allocations = book.planning.allocations; uses = book.planning.uses
+        reassignments = book.planning.reassignments; sourceBook = book
     }
 
     func metadata(for target: LedgerEntityReference) -> RecordMetadata? {
@@ -79,7 +81,7 @@ struct LedgerCommandWorkingRead {
         case .account, .unit, .opening, .event, .category, .counterparty:
             try updateLedgerOwner(operation, at: instant)
         case .reviewedSubscription, .repeatingPayment, .budget, .fundingTarget, .goal, .receivedCashAssignment,
-            .reviewedFundingUse:
+            .reviewedFundingUse, .reviewedFundingProposal, .reviewedFundingMove:
             try updatePlanningOwner(operation, at: instant)
         case .trashEvents(let ids):
             try removeEvents(ids, command: command, at: instant)

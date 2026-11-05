@@ -15,9 +15,12 @@ extension PlanningCatalog {
                     throw DomainValidationError.missingReference("funding consumption actual")
                 }
             case .released: break
-            case .reassigned: throw DomainValidationError.invalidValue("funding use requires destination review")
+            case .reassigned: break
             }
         }
+        var records = FundingRecords()
+        records.allocations = allocations; records.uses = uses; records.reassignments = reassignments
+        try FundingReassignmentValidation.validate(records)
         for allocation in allocations {
             _ = try allocation.remaining(after: uses.filter { $0.allocation.id == allocation.id })
         }

@@ -106,7 +106,7 @@ public actor NativeSyncEngine {
         state = try await upload(state, key: key)
         state = try await download(state, key: key)
         state.lastSync = instant
-        try await services.state.save(state, spaceID: spaceID)
+        try await saveWhileEnabled(state)
         return try await status()
     }
 
@@ -153,8 +153,19 @@ public actor NativeSyncEngine {
     private func send(_ batch: [NativeSyncEnvelope], in current: NativeSyncState) async throws -> NativeSyncState {
         var state = current
         state.uploaded.formUnion(try await services.transport.upload(batch, spaceID: spaceID))
-        try await services.state.save(state, spaceID: spaceID)
+        try await saveWhileEnabled(state)
         return state
+    }
+
+    /// Sync can stop while a request runs: the person turned it off, or the book was deleted. A late save must not
+    /// bring back its state, which can hold plaintext commands.
+    private func saveWhileEnabled(_ state: NativeSyncState) async throws {
+        // The check follows the save: retirement removes the key first and the state last, so one of the two sees it.
+        try await services.state.save(state, spaceID: spaceID)
+        guard try await services.keys.key(spaceID: spaceID) != nil else {
+            try await services.state.remove(spaceID: spaceID)
+            throw NativeSyncError.missingKey
+        }
     }
 
     private func download(_ current: NativeSyncState, key: NativeSyncKey) async throws -> NativeSyncState {

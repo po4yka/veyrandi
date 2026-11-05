@@ -41,7 +41,8 @@ extension LedgerBook {
                 templates: next.templates),
             planning: .init(
                 budgets: next.budgets, targets: next.targets, goals: next.goals, allocations: next.allocations,
-                uses: next.uses, subscriptions: next.subscriptions, repeatingPayments: next.repeatingPayments),
+                uses: next.uses, subscriptions: next.subscriptions, repeatingPayments: next.repeatingPayments,
+                reassignments: next.reassignments),
             capital: .init(debts: next.debts, assets: next.assets, holdings: next.holdings),
             execution: .init(
                 journal: journal + [record], trash: next.trash, revisions: nextRevisions,

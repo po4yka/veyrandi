@@ -38,6 +38,8 @@ extension NativePlanningDraftContent {
                     return false
                 }
         case .cashUse(let input, _): matches = useMatches(input, command: command)
+        case .cashProposal(let input): matches = proposalMatches(input, command: command)
+        case .cashMove(let input, _): matches = moveMatches(input, command: command)
         }
         guard matches else { throw DomainValidationError.conflict }
     }
@@ -72,7 +74,9 @@ extension NativePlanningDraftContent {
         return command.operations.allSatisfy {
             switch $0 {
             case .fundingTarget(let target):
-                return target.id == input.targetID && target.definition.purpose == .envelope
+                guard let currency = input.currency else { return false }
+                return target.id == input.targetID
+                    && (try? input.rule.definition(currency: currency)) == target.definition
             case .budget(let plan):
                 return plan.budget.id == input.budgetID && plan.budget.definition.mode == .cashAssignment
                     && plan.budget.definition.currency == input.currency && plan.fundingTarget?.id == input.targetID
@@ -104,6 +108,35 @@ extension NativePlanningDraftContent {
             return false
         }
         return goal && target
+    }
+
+    private func proposalMatches(_ input: NativeCashBudgetProposalInput, command: LedgerCommand) -> Bool {
+        guard command.operations.count == 1, case .reviewedFundingProposal(let value) = command.operations[0],
+            value.currency == input.currency, value.cutoff == input.cutoff,
+            clocksMatch(value.timeZoneIdentifier, input.timeZoneIdentifier)
+        else { return false }
+        let selected = input.lines.filter { input.selected.contains($0.id) }
+        return value.allocations.allSatisfy { allocation in
+            selected.contains {
+                $0.allocationID == allocation.id && $0.source.target.id == allocation.target.id
+                    && $0.period.definition.dates == allocation.period
+                    && allocation.assignment.money.amount <= $0.requested.amount
+            }
+        }
+    }
+
+    private func moveMatches(_ input: NativeCashBudgetMoveInput, command: LedgerCommand) -> Bool {
+        guard command.operations.count == 1, case .reviewedFundingMove(let value) = command.operations[0],
+            case .reassigned(let target, let confirmed) = value.use.kind,
+            value.use.id == input.useID, value.use.allocation.id == input.allocation.id,
+            value.destination.id == input.destinationAllocationID,
+            value.sourceBudget.id == input.budget.plan.budget.id, value.sourcePeriod.id == input.period.id,
+            value.destinationBudget.id == input.destinationBudget?.plan.budget.id,
+            value.destinationPeriod.id == input.destinationPeriod?.id,
+            target.id == input.destinationBudget?.target.id, confirmed == input.confirmedProtectedRelease,
+            value.cutoff == input.cutoff, clocksMatch(value.timeZoneIdentifier, input.timeZoneIdentifier)
+        else { return false }
+        return true
     }
 
     private func useMatches(_ input: NativeCashBudgetUseInput, command: LedgerCommand) -> Bool {

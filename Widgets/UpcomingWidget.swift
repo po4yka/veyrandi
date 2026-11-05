@@ -6,7 +6,9 @@ import WidgetKit
 /// Planned payments and renewals in the next 14 days.
 struct UpcomingWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "dev.po4yka.veyrandi.upcoming", provider: SurfaceProvider()) { entry in
+        AppIntentConfiguration(
+            kind: "dev.po4yka.veyrandi.upcoming", intent: SpaceWidgetIntent.self, provider: SurfaceProvider()
+        ) { entry in
             SurfaceWidgetView(block: .upcoming, entry: entry) { UpcomingView(page: $0) }
         }
         .configurationDisplayName(Text(verbatim: SystemSurfaceText.current("Upcoming")))

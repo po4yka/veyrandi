@@ -114,13 +114,15 @@ public struct PlanningCatalog: Hashable, Sendable {
     public let uses: [FundingUse]
     public let subscriptions: [SubscriptionPlan]
     public let repeatingPayments: [RepeatingPaymentPlan]
+    public let reassignments: [FundingReassignment]
     public init(
         budgets: [BudgetPlan] = [], targets: [FundingTarget] = [], goals: [SavingsGoal] = [],
         allocations: [FundingAllocation] = [], uses: [FundingUse] = [], subscriptions: [SubscriptionPlan] = [],
-        repeatingPayments: [RepeatingPaymentPlan] = []
+        repeatingPayments: [RepeatingPaymentPlan] = [], reassignments: [FundingReassignment] = []
     ) {
         self.budgets = budgets; self.targets = targets; self.goals = goals; self.allocations = allocations
         self.uses = uses; self.subscriptions = subscriptions; self.repeatingPayments = repeatingPayments
+        self.reassignments = reassignments
     }
 
     func validate(spaceID: SpaceID, accounts: [Account], units: [AccountUnit], categories: [Category]) throws {
@@ -136,7 +138,7 @@ public struct PlanningCatalog: Hashable, Sendable {
             try plan.budget.metadata.require(spaceID: spaceID)
             if let reference = plan.fundingTarget {
                 guard let target = targets.first(where: { $0.id == reference.id }),
-                    target.definition.purpose == .envelope
+                    target.definition.purpose == .envelope || target.definition.purpose == .protectedReserve
                 else {
                     throw DomainValidationError.missingReference("budget envelope target")
                 }
