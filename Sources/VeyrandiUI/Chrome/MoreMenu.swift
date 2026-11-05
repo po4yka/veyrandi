@@ -31,6 +31,18 @@
                     }
                     .accessibilityIdentifier("native.overview.customize")
                 }
+                if state.selection == .analytics {
+                    Button {
+                        state.open(.analytics(.weekOverWeek))
+                    } label: {
+                        Label {
+                            Text.shell("Compare periods")
+                        } icon: {
+                            Image(systemName: "arrow.left.arrow.right")
+                        }
+                    }
+                    .accessibilityIdentifier("native.analytics.comparePeriods")
+                }
             } label: {
                 Label {
                     Text.shell("More")

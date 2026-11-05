@@ -321,7 +321,7 @@ enum ShellRoot: Int, CaseIterable {
         case .overview, .capital: "native.accounts"
         case .transactions: "native.transactions.results"
         case .planning: "shell.root.planning"
-        case .analytics: "native.report.difference"
+        case .analytics: "native.analytics.range"
         }
     }
 

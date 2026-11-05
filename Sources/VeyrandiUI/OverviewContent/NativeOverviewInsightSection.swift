@@ -5,16 +5,20 @@
     import VeyrandiCore
 
     struct NativeOverviewInsightSection: View {
+        @Environment(\.nativeOverviewRouteRoot) private var routeRoot
         @Environment(\.nativeOverviewContentSession) private var content
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.amountsHidden) private var hidden
         @State private var creating = false
+        var showsTitle = true
 
         var body: some View {
             VStack(alignment: .leading, spacing: 16) {
-                Text.shell("Insight").font(.title2.bold()).accessibilityAddTraits(.isHeader)
+                if showsTitle {
+                    Text.shell("Insight").font(.title2.bold()).accessibilityAddTraits(.isHeader)
+                }
                 if let work = content?.value?.workInsight {
-                    NavigationLink(value: ledger.spaceID.overviewRoute(.workInsight)) {
+                    NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .workInsight)) {
                         VStack(alignment: .leading, spacing: 16) {
                             Label {
                                 if hidden { Text.shell("Work equivalent") } else { Text(verbatim: work.name) }

@@ -4,6 +4,7 @@
     import VeyrandiCore
 
     struct NativeOverviewCashFlowList: View {
+        @Environment(\.nativeOverviewRouteRoot) private var routeRoot
         let snapshot: NativeOverviewSnapshot
         @Environment(NativeLedgerSession.self) private var ledger
 
@@ -11,7 +12,7 @@
             List {
                 NativeOverviewCashFlowTotals(snapshot: snapshot)
                 categoryRows
-                NavigationLink(value: ledger.spaceID.overviewRoute(.periodRecords)) {
+                NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .periodRecords)) {
                     Text.shell("Show operations")
                 }
             }
