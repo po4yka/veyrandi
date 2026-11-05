@@ -115,13 +115,8 @@
                         if let date = today { await entry?.startTemplate(template, date: date, locale: locale) }
                     }
                     if entry?.draft != nil { openForm() }
-                } else if !appliedOpeningDefault {
-                    appliedOpeningDefault = true
-                    let loaded = await entry?.loadDefaults() == true
-                    if loaded, let mode = entry?.defaults?.mode, mode != .chooseMethod, let date = today {
-                        await entry?.start(date: date, locale: locale, mode: mode)
-                        if entry?.draft != nil, entry?.saved == false { openForm() }
-                    }
+                } else {
+                    await applyOpeningDefault()
                 }
             }
         }
@@ -218,6 +213,16 @@
     }
 
     extension AddSheet {
+        private func applyOpeningDefault() async {
+            guard !appliedOpeningDefault else { return }
+            appliedOpeningDefault = true
+            let loaded = await entry?.loadDefaults() == true
+            if loaded, let mode = entry?.defaults?.mode, mode != .chooseMethod, let date = today {
+                await entry?.start(date: date, locale: locale, mode: mode)
+                if entry?.draft != nil, entry?.saved == false { openForm() }
+            }
+        }
+
         /// Opens the draft of a Record action, unless another form is open. That form keeps its input. The action names
         /// its own account, so a trip context does not replace it.
         private func openReviewDraft() async -> Bool {
