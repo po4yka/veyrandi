@@ -37,7 +37,8 @@ public enum NativeInvestmentMetadataPreparation {
                 quantityPrecision: input.quantityPrecision))
         let owner = try InvestmentAsset(
             asset: asset, quotes: input.source.quotes, selectedQuote: input.source.selectedQuote,
-            maximumAgeBySource: input.source.maximumAgeBySource, actions: input.source.actions)
+            maximumAgeBySource: input.source.maximumAgeBySource, actions: input.source.actions,
+            allocationTarget: input.source.allocationTarget)
         let expected = ExpectedLedgerRevision(
             target: .asset(.init(spaceID: read.basis.spaceID, id: asset.id)), revision: asset.metadata.revision)
         let command = try LedgerCommand(

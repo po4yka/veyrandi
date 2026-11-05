@@ -4,25 +4,28 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    struct NativeAccountList<Supplementary: View>: View {
+    struct NativeAccountList<Lead: View, Supplementary: View>: View {
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         let root: RootDestination
         private let referenceDay: FinancialDate?
+        private let lead: Lead
         private let supplementary: Supplementary
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
         @State private var addingAccount = false
 
         init(
-            root: RootDestination, cutoff: FinancialDate? = nil, @ViewBuilder supplementary: () -> Supplementary
+            root: RootDestination, cutoff: FinancialDate? = nil, @ViewBuilder lead: () -> Lead,
+            @ViewBuilder supplementary: () -> Supplementary
         ) {
-            self.root = root; referenceDay = cutoff; self.supplementary = supplementary()
+            self.root = root; referenceDay = cutoff; self.lead = lead(); self.supplementary = supplementary()
         }
 
         var body: some View {
             let cutoff = referenceDay ?? NativeFinancialDay.current(referenceDate)
             List {
                 if root == .capital { NativeRootHeader() }
+                lead
                 Section {
                     if let book = ledger.book {
                         ForEach(book.units.filter { $0.metadata.state.isActive }, id: \.id) { unit in
@@ -61,6 +64,14 @@
             .sheet(isPresented: $addingAccount) {
                 NativeSetupView(purpose: .additionalAccount, onAccepted: { addingAccount = false })
             }
+        }
+    }
+
+    extension NativeAccountList where Lead == EmptyView {
+        init(
+            root: RootDestination, cutoff: FinancialDate? = nil, @ViewBuilder supplementary: () -> Supplementary
+        ) {
+            self.init(root: root, cutoff: cutoff, lead: { EmptyView() }, supplementary: supplementary)
         }
     }
 

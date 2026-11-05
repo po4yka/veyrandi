@@ -38,6 +38,7 @@ enum NativeOverviewCapitalSources {
         }
         let holdings = try holdings(read: read, query: query, context: context)
         rows.append(contentsOf: holdings.rows)
+        let noncash = try noncash(read: read, context: context, rows: &rows)
         let economic = try rows.map { row in
             try EconomicPosition(identity: row.id, spaceID: read.ledger.spaceID, kind: .signedCash, value: row.signed)
         }
@@ -51,7 +52,8 @@ enum NativeOverviewCapitalSources {
                 : nil,
             liabilities: knownSides
                 ? NativeOverviewCapitalRead.total(rows.filter(\.isLiability), currency: query.reportingCurrency) : nil,
-            netWorth: netWorth, quantities: holdings.quantities, debts: debtValues, gaps: net.gaps)
+            netWorth: netWorth, quantities: holdings.quantities, debts: debtValues, noncash: noncash,
+            gaps: net.gaps)
     }
 
     private static func accounts(
@@ -129,6 +131,40 @@ enum NativeOverviewCapitalSources {
                     route: .holding(plan.position.id), signed: value, isEstimated: estimated))
         }
         return (rows, quantities)
+    }
+
+    /// A position counts from its first valuation. A position that names a row already counted adds nothing when both
+    /// state one value; when they differ, the value is unknown instead of a guess between them.
+    private static func noncash(
+        read: FinancialEngineRead, context: FinancialCalculationContext, rows: inout [NativeOverviewCapitalRow]
+    ) throws -> [EntityID<NoncashPosition>: ExactQuantity] {
+        var values: [EntityID<NoncashPosition>: ExactQuantity] = [:]
+        for position in read.ledger.capital.noncash where position.metadata.state.hasFinancialEffect {
+            let definition = position.definition
+            guard definition.includedInNetWorth, let owned = try position.ownedValue(asOf: context.cutoff) else {
+                continue
+            }
+            values[position.id] = owned
+            let liability = definition.direction == .liability
+            let converted = try convert(owned, context: context)
+            let signed = try converted.map { try liability ? $0.scaled(by: .one.negated()) : $0 }
+            var identity = "noncash:\(position.id.rawValue)"
+            var value = signed
+            if let named = definition.economicIdentity {
+                if let row = rows.first(where: { $0.id == named }) {
+                    if row.signed == signed, signed != nil { continue }
+                    value = nil
+                } else {
+                    identity = named
+                }
+            }
+            rows.append(
+                .init(
+                    id: identity, name: definition.name, route: .noncash(position.id), signed: value,
+                    assumedLiability: liability,
+                    isEstimated: position.valuation(asOf: context.cutoff)?.value.currency != context.reportingCurrency))
+        }
+        return values
     }
 
     private static func convert(_ value: ExactQuantity, context: FinancialCalculationContext) throws -> ExactQuantity? {

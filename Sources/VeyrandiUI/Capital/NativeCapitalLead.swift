@@ -1,0 +1,168 @@
+#if os(iOS)
+    import Foundation
+    import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    /// The lead of Capital: the net worth with its state and date, the action that completes it, the balance bar,
+    /// the Assets and Liabilities figures, and the history. It reads the same projection as Overview.
+    struct NativeCapitalLead: View {
+        let snapshot: NativeOverviewSnapshot?
+        let failed: Bool
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(ShellState.self) private var shell
+        @Environment(\.amountsHidden) private var hidden
+        @State private var selection: FinancialDate?
+        @State private var basisPresented = false
+        @State private var addingRate = false
+
+        var body: some View {
+            if let snapshot {
+                Section { content(snapshot) }
+                    .sheet(isPresented: $basisPresented) { NativeCapitalBasisSheet(snapshot: snapshot) }
+                    .sheet(isPresented: $addingRate) { NativeOverviewCurrencySheet(addRate: true) }
+            } else if failed {
+                Section { Text.shell("Unavailable").accessibilityIdentifier("native.capital.lead.unavailable") }
+            } else {
+                Section { ProgressView().frame(maxWidth: .infinity) }
+            }
+        }
+
+        @ViewBuilder private func content(_ snapshot: NativeOverviewSnapshot) -> some View {
+            let capital = snapshot.capital
+            VStack(alignment: .leading, spacing: 12) {
+                hero(capital, currency: snapshot.query.reportingCurrency)
+                state(capital)
+                if capital.netWorth == nil { completion(capital) }
+                NativeCapitalBalanceBar(
+                    shares: NativeCapitalBalanceShares(
+                        assets: capital.assetTotal, liabilities: capital.liabilityTotal, netWorth: capital.netWorth),
+                    isIncomplete: capital.assetTotal == nil || capital.liabilityTotal == nil || capital.netWorth == nil)
+                HStack(alignment: .firstTextBaseline, spacing: 24) {
+                    figure("Assets", capital.assetTotal, estimated: capital.isEstimated)
+                    figure("Liabilities", capital.liabilityTotal, estimated: false)
+                }
+            }
+            .padding(.vertical, 4)
+            .accessibilityIdentifier("native.capital.lead")
+            NativeNetWorthHistoryChart(
+                history: .init(points: capital.monthly, today: snapshot.query.today),
+                currency: snapshot.query.reportingCurrency, selection: $selection,
+                showList: { shell.open(ledger.spaceID.overviewRoute(.capitalHistory)) },
+                showSnapshot: { shell.open(ledger.spaceID.overviewRoute(.capitalSnapshot($0))) })
+        }
+
+        @ViewBuilder private func hero(_ capital: NativeOverviewCapital, currency: Currency) -> some View {
+            if hidden {
+                HeroFigure(.hidden(currency))
+            } else if let worth = capital.netWorth {
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    if capital.isEstimated { Text(verbatim: "≈").font(.title).accessibilityHidden(true) }
+                    HeroFigure(.amount(worth))
+                }
+                .accessibilityIdentifier("native.capital.netWorth")
+            } else {
+                Text(verbatim: "—").font(.largeTitle.bold()).accessibilityIdentifier("native.capital.netWorth")
+            }
+        }
+
+        private func state(_ capital: NativeOverviewCapital) -> some View {
+            HStack(spacing: 6) {
+                Text.shell("Net worth")
+                if capital.netWorth == nil || capital.isEstimated {
+                    Text(verbatim: "·").accessibilityHidden(true)
+                    Text.shell(capital.netWorth == nil ? "Incomplete" : "Estimate").fontWeight(.semibold)
+                        .accessibilityIdentifier("native.capital.state")
+                    Button {
+                        basisPresented = true
+                    } label: {
+                        Image(systemName: "info.circle").accessibilityLabel(Text.shell("Valuation basis"))
+                    }
+                    .buttonStyle(.plain).frame(minWidth: 44, minHeight: 44)
+                    .accessibilityIdentifier("native.capital.basis")
+                }
+                if let date = NativeFinancialDay.display(capital.asOf) {
+                    Text(verbatim: "·").accessibilityHidden(true)
+                    Text.shell("As of \(date.formatted(.dateTime.day().month()))")
+                }
+            }
+            .font(.footnote).foregroundStyle(.secondary)
+        }
+
+        /// A position without a value needs a price; otherwise a conversion needs a rate.
+        @ViewBuilder private func completion(_ capital: NativeOverviewCapital) -> some View {
+            if let holding = (capital.assets + capital.liabilities).first(where: {
+                $0.amount == nil && $0.holdingID != nil
+            })?.holdingID {
+                Button {
+                    shell.open(
+                        .investment(root: .capital, spaceID: ledger.spaceID.rawValue, positionID: holding.rawValue))
+                } label: {
+                    Text.shell("Add price")
+                }
+                .buttonStyle(.actionCapsule).accessibilityIdentifier("native.capital.addPrice")
+            } else {
+                Button {
+                    addingRate = true
+                } label: {
+                    Text.shell("Add rate")
+                }
+                .buttonStyle(.actionCapsule).accessibilityIdentifier("native.capital.addRate")
+            }
+        }
+
+        private func figure(_ key: LocalizedStringKey, _ money: Money?, estimated: Bool) -> some View {
+            VStack(alignment: .leading, spacing: 2) {
+                Text.shell(key).font(.footnote).foregroundStyle(.secondary)
+                OverviewAmount(money: money, estimated: estimated)
+            }
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    /// What the net worth rests on: each position that is converted or has no value, and the rates.
+    struct NativeCapitalBasisSheet: View {
+        let snapshot: NativeOverviewSnapshot
+        @Environment(\.dismiss) private var dismiss
+        @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
+        @State private var rates = false
+
+        private var positions: [NativeOverviewPosition] {
+            (snapshot.capital.assets + snapshot.capital.liabilities).filter { $0.amount == nil || $0.isEstimated }
+        }
+
+        var body: some View {
+            NavigationStack {
+                List {
+                    if !positions.isEmpty {
+                        Section {
+                            ForEach(positions, id: \.id) { position in
+                                NativePositionRow(
+                                    name: hidden ? Localizer(locale: locale)("Account") : position.name,
+                                    amount: position.amount, isEstimated: position.isEstimated)
+                            }
+                        }
+                    }
+                    Button {
+                        rates = true
+                    } label: {
+                        Text.shell("Currency and rates")
+                    }
+                }
+                .navigationTitle(Text.shell("Valuation basis")).toolbarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button {
+                            dismiss()
+                        } label: {
+                            Text.shell("Done")
+                        }
+                    }
+                }
+                .sheet(isPresented: $rates) { NativeOverviewCurrencySheet(addRate: false) }
+            }
+            .accessibilityIdentifier("native.capital.basis.sheet")
+        }
+    }
+#endif

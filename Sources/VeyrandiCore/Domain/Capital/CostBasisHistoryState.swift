@@ -18,7 +18,9 @@ struct CostBasisHistoryState {
         self.cutoff = cutoff
         var opening: [FinancialDate: [CostLot]] = [:]
         var acquired: [EntityID<Trade>: [CostLot]] = [:]
-        for lot in records.lots where lot.metadata.state.hasFinancialEffect {
+        // A lot that a correction adds enters the inventory through its reviewed adjustment, not as an opening lot.
+        let addedByCorrection = Set(records.corporateLots.compactMap(\.addedLot))
+        for lot in records.lots where lot.metadata.state.hasFinancialEffect && !addedByCorrection.contains(lot.id) {
             if let trade = records.acquisitionTrades[lot.id] {
                 acquired[trade.id, default: []].append(lot)
             } else {
@@ -144,7 +146,7 @@ struct CostBasisHistoryState {
         guard action.applies(to: inventory.position) else { return }
         switch action.kind {
         case .split(let ratio): inventory = try CostBasisEngine.split(inventory, ratio: ratio)
-        case .distribution: break
+        case .distribution, .positionDistribution: break
         case .conversion:
             // Without a held quantity there is nothing to convert. The conversion still moves the asset chain, which
             // the validation follows.

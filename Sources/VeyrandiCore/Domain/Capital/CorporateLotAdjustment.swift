@@ -2,10 +2,16 @@ public struct CorporateLotAdjustment: Hashable, Sendable {
     public let action: ScopedReference<CorporateAction>
     public let lots: [CostInventoryLot]
     public let basis: CorporateBasisTreatment
-    public init(action: ScopedReference<CorporateAction>, lots: [CostInventoryLot], basis: CorporateBasisTreatment) {
+    /// The lot that this adjustment adds. Its record lets a later disposal name it, and it does not open by itself.
+    public let addedLot: EntityID<CostLot>?
+    public init(
+        action: ScopedReference<CorporateAction>, lots: [CostInventoryLot], basis: CorporateBasisTreatment,
+        addedLot: EntityID<CostLot>? = nil
+    ) {
         self.action = action
         self.lots = lots
         self.basis = basis
+        self.addedLot = addedLot
     }
 }
 
@@ -27,7 +33,8 @@ extension CostBasisEngine {
         case .conversion(_, let ratio), .split(let ratio): expected = try oldQuantity.multiplied(by: ratio)
         case .quantityAdjustment(_, let increase, let quantity):
             expected = try increase ? oldQuantity.adding(quantity) : oldQuantity.subtracting(quantity)
-        case .distribution: throw DomainValidationError.invalidValue("distribution does not replace lots")
+        case .distribution, .positionDistribution:
+            throw DomainValidationError.invalidValue("distribution does not replace lots")
         }
         guard !expected.isNegative else { throw DomainValidationError.outOfRange("corporate quantity cap") }
         try requireAcquisitionDates(adjustment.lots, replacing: inventory, on: action.date)

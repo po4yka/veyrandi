@@ -1,7 +1,7 @@
 public import VeyrandiCore
 
 public struct NativeOverviewPosition: Hashable, Sendable {
-    public enum Kind: Hashable, Sendable { case account, debt, holding }
+    public enum Kind: Hashable, Sendable { case account, debt, holding, noncash }
     public let id: String
     public let name: String
     public let kind: Kind
@@ -9,6 +9,7 @@ public struct NativeOverviewPosition: Hashable, Sendable {
     public let accountUnitID: EntityID<AccountUnit>?
     public let debtID: EntityID<Debt>?
     public let holdingID: EntityID<AssetPosition>?
+    public var noncashID: EntityID<NoncashPosition>?
     public let share: ExactRational?
     public let compactPercent: ExactDecimal?
     public let isEstimated: Bool

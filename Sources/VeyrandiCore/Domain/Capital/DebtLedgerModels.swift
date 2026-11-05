@@ -43,7 +43,11 @@ public struct LedgerCapitalCatalog: Hashable, Sendable {
     public let debts: [DebtPlan]
     public let assets: [InvestmentAsset]
     public let holdings: [InvestmentHoldingPlan]
-    public init(debts: [DebtPlan] = [], assets: [InvestmentAsset] = [], holdings: [InvestmentHoldingPlan] = []) {
-        self.debts = debts; self.assets = assets; self.holdings = holdings
+    public let noncash: [NoncashPosition]
+    public init(
+        debts: [DebtPlan] = [], assets: [InvestmentAsset] = [], holdings: [InvestmentHoldingPlan] = [],
+        noncash: [NoncashPosition] = []
+    ) {
+        self.debts = debts; self.assets = assets; self.holdings = holdings; self.noncash = noncash
     }
 }

@@ -107,6 +107,9 @@ struct AssetHoldingState {
             distributions.append(
                 HoldingDistribution(
                     date: action.date, value: try MoneyCalculations.quantity(perUnit).scaled(by: owned)))
+        case .positionDistribution(_, let amount, _):
+            distributions.append(
+                HoldingDistribution(date: action.date, value: MoneyCalculations.quantity(amount)))
         case .quantityAdjustment(_, let increase, let amount):
             try adjust(action, increase: increase, amount: amount)
         }

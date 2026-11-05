@@ -50,6 +50,9 @@
             if let holdingID = position.holdingID {
                 return .investment(root: .overview, spaceID: space, positionID: holdingID.rawValue)
             }
+            if let noncashID = position.noncashID {
+                return .noncash(root: .overview, spaceID: space, positionID: noncashID.rawValue)
+            }
             return nil
         }
     }

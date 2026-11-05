@@ -29,7 +29,7 @@ extension AssetPositionInput {
                 guard assets.contains(action.asset) else { return false }
                 switch action.kind {
                 case .conversion, .quantityAdjustment(_, false, _): return true
-                case .split, .distribution, .quantityAdjustment: return false
+                case .split, .distribution, .positionDistribution, .quantityAdjustment: return false
                 }
             }.map(\.id))
         guard basisTreatments.keys.allSatisfy(treatableIDs.contains) else {

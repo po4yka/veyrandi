@@ -3,6 +3,7 @@ import VeyrandiCore
 
 enum NativeOverviewCapitalRoute: Hashable, Sendable {
     case account(EntityID<AccountUnit>), debt(EntityID<Debt>), holding(EntityID<AssetPosition>)
+    case noncash(EntityID<NoncashPosition>)
 }
 
 struct NativeOverviewCapitalRow {
@@ -39,6 +40,10 @@ struct NativeOverviewCapitalRow {
             return .init(
                 id: id, name: name, kind: .holding, amount: amount, accountUnitID: nil,
                 debtID: nil, holdingID: holding, share: share, compactPercent: percent, isEstimated: estimated)
+        case .noncash(let noncash):
+            return .init(
+                id: id, name: name, kind: .noncash, amount: amount, accountUnitID: nil, debtID: nil, holdingID: nil,
+                noncashID: noncash, share: share, compactPercent: percent, isEstimated: estimated)
         }
     }
 }
@@ -50,6 +55,7 @@ struct NativeOverviewCapitalRead {
     let netWorth: ExactQuantity?
     let quantities: [EntityID<AssetPosition>: ExactRational]
     let debts: [EntityID<Debt>: ExactQuantity?]
+    let noncash: [EntityID<NoncashPosition>: ExactQuantity]
     let gaps: [String]
 
     var isEstimated: Bool {

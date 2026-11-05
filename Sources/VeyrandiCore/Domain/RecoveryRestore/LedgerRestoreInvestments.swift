@@ -8,7 +8,14 @@ extension LedgerRestoreMapper {
         }
         return try .init(
             asset: asset, quotes: quotes, selectedQuote: value.selectedQuote.map(reference),
-            maximumAgeBySource: value.maximumAgeBySource, actions: value.actions.map(investmentAction))
+            maximumAgeBySource: value.maximumAgeBySource, actions: value.actions.map(investmentAction),
+            allocationTarget: value.allocationTarget)
+    }
+    /// A same-position identity names a row of this space, so it moves with the record it names.
+    func noncash(_ value: NoncashPosition) throws -> NoncashPosition {
+        try .init(
+            id: id(value.id), metadata: metadata(value.metadata), definition: value.definition,
+            valuations: value.valuations)
     }
     func investmentHolding(_ value: InvestmentHoldingPlan) throws -> InvestmentHoldingPlan {
         let position = try AssetPosition(
@@ -62,6 +69,8 @@ extension LedgerRestoreMapper {
         case .conversion(let target, let ratio): kind = try .conversion(target: reference(target), ratio: ratio)
         case .quantityAdjustment(let position, let increase, let quantity):
             kind = try .quantityAdjustment(position: reference(position), increase: increase, quantity: quantity)
+        case .positionDistribution(let position, let amount, let event):
+            kind = try .positionDistribution(position: reference(position), amount: amount, cashEvent: reference(event))
         }
         return try .init(
             id: id(value.id), metadata: metadata(value.metadata), asset: reference(value.asset), date: value.date,
@@ -72,6 +81,7 @@ extension LedgerRestoreMapper {
             try CostInventoryLot(
                 lot: reference(lot.lot), acquired: lot.acquired, quantity: lot.quantity, cost: lot.cost)
         }
-        return try .init(action: reference(value.action), lots: lots, basis: value.basis)
+        return try .init(
+            action: reference(value.action), lots: lots, basis: value.basis, addedLot: value.addedLot.map(id))
     }
 }
