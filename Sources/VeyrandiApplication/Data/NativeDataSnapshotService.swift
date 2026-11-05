@@ -75,8 +75,9 @@ public struct NativeDataSnapshotService: Sendable {
     }
     /// Only an encrypted backup asks for attachment content. A readable file lists the attachments.
     public func capture(
-        spaceIDs: [SpaceID], at instant: Date, attachmentContent: Bool = true
+        spaceIDs: [SpaceID], at instant: Date, format: NativeDataDeliveryFormat = .protectedBackup
     ) async throws -> NativeDataArchive {
+        let attachmentContent = format == .protectedBackup
         try Task.checkCancellation()
         guard !spaceIDs.isEmpty, Set(spaceIDs).count == spaceIDs.count,
             instant.timeIntervalSinceReferenceDate.isFinite

@@ -6,7 +6,9 @@ import VeyrandiCore
 import VeyrandiPersistence
 
 struct NativeAttachmentCaptureTests {
-    private func stores(_ fixture: NativeCaptureFixture) throws -> (NativeDataBookInputStores, SwiftDataAttachmentStore) {
+    private func stores(
+        _ fixture: NativeCaptureFixture
+    ) throws -> (NativeDataBookInputStores, SwiftDataAttachmentStore) {
         let attachments = try SwiftDataAttachmentStore(
             storeURL: fixture.disk.directory.appending(path: NativeLocalBookStore.attachments.rawValue),
             spaceID: fixture.space)
@@ -60,7 +62,8 @@ struct NativeAttachmentCaptureTests {
         let (inputs, store) = try stores(fixture)
         let event = try await record(fixture)
         let body = Data("synthetic capture photo".utf8)
-        let kept = try await store.add(body, contentType: NativeAttachmentContent.pdf, to: event.id, at: fixture.instant)
+        let kept = try await store.add(
+            body, contentType: NativeAttachmentContent.pdf, to: event.id, at: fixture.instant)
         _ = try await store.add(body, contentType: NativeAttachmentContent.pdf, to: .init(), at: fixture.instant)
 
         let archive = try await service(fixture, inputs: inputs).capture(

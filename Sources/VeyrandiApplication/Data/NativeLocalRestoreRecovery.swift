@@ -13,7 +13,8 @@ public struct NativeProtectedLocalRestore: Hashable, Sendable {
         identity: NativeRestoreIntentIdentity, registryBasis: NativeLocalRegistryBasis, sourceSpaceID: SpaceID?,
         canonicalDigest: Data, backupCiphertext: Data, protectedContext: Data
     ) throws {
-        guard canonicalDigest.count == 32, !backupCiphertext.isEmpty, backupCiphertext.count <= NativeBackupLimits.artifactBytes,
+        guard canonicalDigest.count == 32, !backupCiphertext.isEmpty,
+            backupCiphertext.count <= NativeBackupLimits.artifactBytes,
             !protectedContext.isEmpty, protectedContext.count <= 96 * 1024
         else { throw DomainValidationError.invalidValue("protected restore intent") }
         self.identity = identity; self.registryBasis = registryBasis; self.sourceSpaceID = sourceSpaceID

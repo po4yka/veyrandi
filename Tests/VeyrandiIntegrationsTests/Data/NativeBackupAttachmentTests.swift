@@ -49,7 +49,8 @@ struct NativeBackupAttachmentTests {
             inputs: .init(
                 drafts: [], analysis: [], commandReviews: [], planningDrafts: [],
                 local: .init(cancelledCommands: [], overview: .fresh(for: read))),
-            attachments: try await store.archivedAttachments(of: read.ledger.attachableEventIDs, includingContent: true))
+            attachments: try await store.archivedAttachments(
+                of: read.ledger.attachableEventIDs, includingContent: true))
         let archive = try NativeDataArchive(
             capturedAt: instant, books: [book], preferences: fixture.archive.preferences,
             evidence: .init(protectedRestores: [], deliveryHistory: []))
@@ -298,7 +299,8 @@ struct NativeBackupAttachmentTests {
         #expect(NativeBackupLimits.artifactBytes >= NativeBackupLimits.archiveBytes * 4 / 3 + 4096)
         let protection = CryptoKitNativeBackupProtection()
         let sealed = try protection.seal(Data(repeating: 7, count: 20 * 1024 * 1024))
-        #expect(try protection.open(sealed.bytes, recoveryCode: sealed.recoveryCode).plaintext.count == 20 * 1024 * 1024)
+        let opened = try protection.open(sealed.bytes, recoveryCode: sealed.recoveryCode)
+        #expect(opened.plaintext.count == 20 * 1024 * 1024)
         #expect(throws: NativeBackupProtectionError.tooLarge) {
             _ = try protection.seal(Data(count: NativeBackupLimits.archiveBytes + 1))
         }

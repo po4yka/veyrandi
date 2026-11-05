@@ -23,13 +23,9 @@ without claiming that unavailable contents were saved.
 ### Requirement: Encrypted backup keeps attachments
 
 An encrypted backup SHALL hold the content of every attachment of the selected
-books, and restore SHALL return that content to the same restored records in the
-new private space. Readable JSON and CSV files SHALL NOT hold attachment content
-and their review SHALL say so. Export and restore reviews SHALL state the actual
-attachment count. For an encrypted backup, a damaged attachment, an unavailable
-attachment store or a file over the 128 MB limit SHALL stop preparation with its
-reason; the app SHALL NOT omit an attachment of a record in silence. Prepared file history SHALL keep the size and
-SHA-256 checksum of a file, not its bytes, so that one backup never holds another.
+books, and restore SHALL return it to the same restored records in the new
+private space. The app SHALL NOT omit an attachment of a record in silence.
+Export and restore reviews SHALL state the actual attachment count.
 
 #### Scenario: Attachment survives backup and restore
 - **WHEN** the person restores an encrypted backup of a book whose record has an attachment
@@ -40,8 +36,16 @@ SHA-256 checksum of a file, not its bytes, so that one backup never holds anothe
 - **THEN** restore refuses it before any store changes
 
 #### Scenario: Backup cannot hold an attachment
-- **WHEN** an attachment is damaged, the attachment store cannot open, or the file exceeds the limit
+- **WHEN** an attachment is damaged, the attachment store cannot open, or the file exceeds the 128 MB limit
 - **THEN** no file is offered and the screen states the reason
+
+#### Scenario: Readable file leaves content out
+- **WHEN** the person reviews a JSON or CSV export of a book with attachments
+- **THEN** the file holds no attachment content, its review says so, and a damaged attachment does not stop it
+
+#### Scenario: File history stays small
+- **WHEN** a later backup includes the history of earlier prepared files
+- **THEN** that history holds the size and SHA-256 checksum of each file, not its bytes, so one backup never holds another
 
 ### Requirement: Native local snapshot family coverage
 
