@@ -1,5 +1,6 @@
 #if os(iOS)
     import SwiftUI
+    import VeyrandiApplication
     import VeyrandiCore
 
     /// Searches the current accepted space. Navigation retains the query and every applied filter.
@@ -12,6 +13,10 @@
         @Environment(\.dynamicTypeSize) private var textSize
         @State private var filtersPresented = false
         @State private var reviewingSelection = false
+        @State private var batchEditing = false
+        @State private var rowTrash: LedgerEvent?
+        @State private var rowEditing = false
+        @State private var rowAdd: AddSheet.InitialSource?
         /// The last search result and its inputs; body evaluations reuse it until an input changes.
         @State private var memo: (key: ResultsKey, records: [LedgerEvent]?)?
 
@@ -73,6 +78,19 @@
                     reviewingSelection = false
                 }
             }
+            .sheet(isPresented: $batchEditing) {
+                NativeRecordBatchEditSheet(selected: Array(selected)) {
+                    shell.transactions.selected.removeAll(); shell.transactions.selecting = false
+                }
+            }
+            .sheet(
+                isPresented: Binding(get: { rowTrash != nil }, set: { if !$0 { rowTrash = nil } })
+            ) {
+                if let rowTrash {
+                    NativeRecordReviewSheet(action: .trash([.init(spaceID: ledger.spaceID, id: rowTrash.id)])) {}
+                }
+            }
+            .nativeAddSheet(isPresented: $rowEditing, initial: rowAdd)
             .onChange(of: query) { _, _ in shell.transactions.selected.removeAll() }
             .onChange(of: resultsKey, initial: true) { _, key in
                 guard let key, let book = ledger.book else { memo = nil; return }
@@ -183,6 +201,23 @@
                                 selecting: selecting, selected: selected.contains(event.id))
                         )
                         .accessibilityIdentifier("native.transaction.\(event.id.rawValue.uuidString)")
+                        .swipeActions(edge: .trailing) { if !selecting { trashAction(event) } }
+                        .swipeActions(edge: .leading) {
+                            if !selecting {
+                                if NativeRecordActions.canEdit(event) { editAction(event) }
+                                selectAction(event)
+                            }
+                        }
+                        .contextMenu {
+                            if !selecting {
+                                if NativeRecordActions.canEdit(event) {
+                                    editAction(event)
+                                    duplicateAction(event)
+                                }
+                                selectAction(event)
+                                trashAction(event)
+                            }
+                        }
                     }
                 }
             } else if let memo, memo.key == resultsKey {
@@ -200,6 +235,14 @@
             .buttonStyle(.actionCapsule)
             .accessibilityIdentifier("native.transactions.select")
             if selecting {
+                Button {
+                    batchEditing = true
+                } label: {
+                    Text.shell("Edit selected records")
+                }
+                .buttonStyle(.actionCapsule)
+                .disabled(selected.isEmpty)
+                .accessibilityIdentifier("native.transactions.editSelection")
                 Button(role: .destructive) {
                     reviewingSelection = true
                 } label: {
@@ -209,6 +252,49 @@
                 .disabled(selected.isEmpty)
                 .accessibilityIdentifier("native.transactions.trashSelection")
             }
+        }
+    }
+
+    /// The row swipe actions and the row menu.
+    extension TransactionsRoot {
+        fileprivate func editAction(_ event: LedgerEvent) -> some View {
+            Button {
+                rowAdd = .edit(event)
+                rowEditing = true
+            } label: {
+                Label { Text.shell("Edit") } icon: { Image(systemName: "pencil") }
+            }
+            .tint(.accentColor)
+            .accessibilityIdentifier("native.transaction.row.edit")
+        }
+
+        fileprivate func duplicateAction(_ event: LedgerEvent) -> some View {
+            Button {
+                rowAdd = .duplicate(event)
+                rowEditing = true
+            } label: {
+                Label { Text.shell("Duplicate") } icon: { Image(systemName: "doc.on.doc") }
+            }
+            .accessibilityIdentifier("native.transaction.row.duplicate")
+        }
+
+        fileprivate func selectAction(_ event: LedgerEvent) -> some View {
+            Button {
+                shell.transactions.selecting = true
+                shell.transactions.selected.insert(event.id)
+            } label: {
+                Label { Text.shell("Select") } icon: { Image(systemName: "checkmark.circle") }
+            }
+            .accessibilityIdentifier("native.transaction.row.select")
+        }
+
+        fileprivate func trashAction(_ event: LedgerEvent) -> some View {
+            Button(role: .destructive) {
+                rowTrash = event
+            } label: {
+                Label { Text.shell("Move to Trash") } icon: { Image(systemName: "trash") }
+            }
+            .accessibilityIdentifier("native.transaction.row.trash")
         }
     }
 

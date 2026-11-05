@@ -89,6 +89,28 @@ struct NativeOverviewContentSessionTests {
 }
 
 extension NativeOverviewContentSessionTests {
+    @Test func batchTripMovesARecordInOneSaveAndAFailureChangesNothing() async throws {
+        let fixture = try OverviewContentSessionFixture(), store = OverviewContentTestStore()
+        let session = NativeOverviewContentSession(store: store, scope: fixture.scope)
+        await session.load()
+        let read = try fixture.acceptedExpense()
+        let record = try #require(read.ledger.events.first).id.rawValue
+        let other = try NativeOverviewTrip(definition: fixture.trip.definition)
+        #expect(await session.saveTrip(fixture.trip.with(linkedEventIDs: [record]), read: read))
+        #expect(await session.saveTrip(other, read: read))
+        let before = try #require(session.value)
+        await store.setFailure(true)
+        #expect(await session.assign(records: [record], to: other.id, read: read) == false)
+        #expect(session.value == before)
+        await store.setFailure(false)
+        #expect(await session.assign(records: [record], to: other.id, read: read))
+        #expect(session.value?.trips.first { $0.id == fixture.trip.id }?.linkedEventIDs == [])
+        #expect(session.value?.trips.first { $0.id == other.id }?.linkedEventIDs == [record])
+        #expect(await session.assign(records: [record], to: nil, read: read))
+        #expect(session.value?.trips.allSatisfy(\.linkedEventIDs.isEmpty) == true)
+        #expect(await session.assign(records: [UUID()], to: other.id, read: read) == false)
+    }
+
     @Test func retainedUnavailableTripLinkDoesNotBlockMetadataEdits() async throws {
         let fixture = try OverviewContentSessionFixture(), store = OverviewContentTestStore()
         let read = try fixture.acceptedExpense()

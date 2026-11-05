@@ -11,6 +11,13 @@
         @State private var editing = false
         @State private var removing = false
         @State private var metadataEditing = false
+        @State private var duplicating = false
+        @State private var field: NativeRecordFieldSheet.Field?
+        @State private var refunding = false
+        @State private var splitting = false
+        @State private var undoingSplit = false
+        @State private var depositOpen: EntityID<LedgerEvent>?
+        @State private var settlementEditing = false
         @State private var removal: NativeAttachmentRemoval?
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
@@ -46,6 +53,7 @@
                     NativeTransactionRow(event: event).accessibilityIdentifier("native.transaction.summary")
                 }
                 recordContext(event)
+                NativeRecordLinksSection(event: event) { depositOpen = $0 }
                 NativeTransactionAttachments(event: event.id) { removal = $0 }
                 Section {
                     ForEach(event.movements, id: \.id) { movement in
@@ -66,13 +74,23 @@
             .accessibilityIdentifier("native.transaction.detail")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button {
-                        editing = true
-                    } label: {
-                        Text.shell("Edit")
+                    if NativeRecordActions.canEdit(event) {
+                        Button {
+                            editing = true
+                        } label: {
+                            Text.shell("Edit")
+                        }
+                        .accessibilityIdentifier("native.transaction.edit")
+                    } else if settlement(event) != nil {
+                        Button {
+                            settlementEditing = true
+                        } label: {
+                            Text.shell("Edit")
+                        }
+                        .accessibilityIdentifier("native.transaction.edit")
                     }
-                    .accessibilityIdentifier("native.transaction.edit")
                 }
+                ToolbarItem(placement: .primaryAction) { moreMenu(event) }
             }
             .sheet(isPresented: $removing) {
                 NativeRecordReviewSheet(action: .trash([.init(spaceID: .init(spaceID), id: .init(eventID))])) {
@@ -81,8 +99,90 @@
                 }
             }
             .nativeAddSheet(isPresented: $editing, initial: .edit(event))
+            .nativeAddSheet(isPresented: $duplicating, initial: .duplicate(event))
+            .sheet(item: $field) { NativeRecordFieldSheet(event: event, field: $0) }
+            .sheet(isPresented: $refunding) { NativeRecordRefundSheet(purchase: event) }
+            .sheet(isPresented: $splitting) { NativeRecordSplitEditor(event: event) }
+            .sheet(isPresented: $undoingSplit) { NativeRecordUndoSplitSheet(event: event) }
+            .sheet(
+                isPresented: Binding(get: { depositOpen != nil }, set: { if !$0 { depositOpen = nil } })
+            ) {
+                if let depositOpen { NativeDepositSheet(depositID: depositOpen) }
+            }
+            .sheet(isPresented: $settlementEditing) { settlementSheet(event) }
             .sheet(isPresented: $metadataEditing) { metadataSheet(event) }
             .nativeAttachmentRemovalQuestion($removal)
+        }
+
+        @ViewBuilder private func moreMenu(_ event: LedgerEvent) -> some View {
+            let actions = NativeRecordMoreActions(event: event, hidden: hidden)
+            if actions.any {
+                Menu {
+                    if actions.category {
+                        Button {
+                            field = .category
+                        } label: {
+                            Label { Text.shell("Change category") } icon: { Image(systemName: "tag") }
+                        }
+                    }
+                    if actions.duplicate {
+                        Button {
+                            duplicating = true
+                        } label: {
+                            Label { Text.shell("Duplicate") } icon: { Image(systemName: "doc.on.doc") }
+                        }
+                        .accessibilityIdentifier("native.transaction.duplicate")
+                    }
+                    if actions.refund {
+                        Button {
+                            refunding = true
+                        } label: {
+                            Label { Text.shell("Record a refund") } icon: { Image(systemName: "arrow.uturn.backward") }
+                        }
+                        .accessibilityIdentifier("native.transaction.refund")
+                    }
+                    if actions.split {
+                        Button {
+                            splitting = true
+                        } label: {
+                            Label { Text.shell("Split") } icon: { Image(systemName: "list.bullet") }
+                        }
+                        .accessibilityIdentifier("native.transaction.split.open")
+                    }
+                    if actions.undoSplit {
+                        Button {
+                            undoingSplit = true
+                        } label: {
+                            Label { Text.shell("Undo split") } icon: { Image(systemName: "arrow.uturn.backward") }
+                        }
+                        .accessibilityIdentifier("native.transaction.split.undo")
+                    }
+                } label: {
+                    Label { Text.shell("More") } icon: { Image(systemName: "ellipsis") }
+                }
+                .accessibilityIdentifier("native.transaction.more")
+            }
+        }
+
+        /// A return or a retention keeps its purpose, deposit, account and currency when it is corrected.
+        private func settlement(_ event: LedgerEvent) -> (kind: NativeDepositSettlementKind, deposit: LedgerEvent)? {
+            guard let book = ledger.book, event.content.annotations.settles != nil,
+                let deposit = NativeDeposit.source(of: event, in: book)
+            else { return nil }
+            return (event.components.contains { $0.purpose == .depositReturn } ? .returned : .retained, deposit)
+        }
+
+        @ViewBuilder private func settlementSheet(_ event: LedgerEvent) -> some View {
+            if let settlement = settlement(event), let money = event.components.first?.amount {
+                NavigationStack {
+                    NativeDepositSettlementForm(
+                        kind: settlement.kind, deposit: settlement.deposit, replacing: event,
+                        amount: hidden ? "" : NativeOverviewInputText.number(money.amount, locale: locale),
+                        date: NativeFinancialDay.display(event.dates.financialDate) ?? Date()
+                    )
+                    .nativeRecordFormClose()
+                }
+            }
         }
 
         /// The metadata form, or a closable notice when the record has no component or read to edit.
@@ -128,7 +228,20 @@
             let tags = names(
                 event.content.tagLinks.map(\.tag.id.rawValue), in: catalog?.tags.map { ($0.id.rawValue, $0.name) } ?? []
             )
-            if let category {
+            let actions = NativeRecordMoreActions(event: event, hidden: hidden)
+            if actions.category {
+                Button {
+                    field = .category
+                } label: {
+                    LabeledContent {
+                        if let category { Text(verbatim: category) } else { Text.shell("Uncategorized") }
+                    } label: {
+                        Text.shell("Category")
+                    }
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("native.transaction.category")
+            } else if let category {
                 LabeledContent {
                     Text(verbatim: category)
                 } label: {
@@ -137,13 +250,17 @@
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("native.transaction.category")
             }
-            if let tags {
-                LabeledContent {
-                    Text(verbatim: tags)
+            if tags != nil || catalog?.tags.isEmpty == false {
+                Button {
+                    field = .tags
                 } label: {
-                    Text.shell("Tags")
+                    LabeledContent {
+                        if let tags { Text(verbatim: tags) } else { Text.shell("None") }
+                    } label: {
+                        Text.shell("Tags")
+                    }
                 }
-                .accessibilityElement(children: .combine)
+                .buttonStyle(.plain)
                 .accessibilityIdentifier("native.transaction.tags")
             }
         }

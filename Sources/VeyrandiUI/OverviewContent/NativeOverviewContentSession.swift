@@ -82,6 +82,22 @@ public final class NativeOverviewContentSession {
         do { return await save(try value.replacing(workInsight: work)) } catch { failed = true; return false }
     }
 
+    /// Links `records` to one trip, or to none, in one save. A record keeps one trip.
+    public func assign(records: Set<UUID>, to tripID: UUID?, read: FinancialEngineRead) async -> Bool {
+        guard let value else { return false }
+        do {
+            let trips = try value.trips.map { trip in
+                guard trip.id == tripID else {
+                    return try trip.with(linkedEventIDs: trip.linkedEventIDs.subtracting(records))
+                }
+                let links = try trip.with(linkedEventIDs: records.subtracting(trip.linkedEventIDs))
+                try links.requireValidLinks(in: read, scope: scope)
+                return try trip.with(linkedEventIDs: trip.linkedEventIDs.union(records))
+            }
+            return await save(try value.replacing(trips: trips))
+        } catch { failed = true; return false }
+    }
+
     /// Accept only the identity of a record proved by the current accepted command receipt.
     public func linkAcceptedEntry(_ draft: NativeEntryDraft, read: FinancialEngineRead) async -> Bool {
         guard let tripID = draft.overviewTripID, let value,
