@@ -42,6 +42,7 @@
         @State private var returningToChooser = false
         @State private var appliedOpeningDefault = false
         @State private var contextLinkFailed = false
+        @State private var explained: NativeCaptureExplainedMethod?
 
         var body: some View {
             NavigationStack {
@@ -56,6 +57,12 @@
                             .navigationBarBackButtonHidden()
                             .toolbarTitleDisplayMode(.inline)
                             .toolbar { entryToolbar(entry) }
+                        }
+                        .navigationDestination(item: $explained) { method in
+                            NativeCaptureMethodExplanation(
+                                method: method,
+                                openForm: { explained = nil; startManual(entry) },
+                                openText: method.source == .voice ? { explained = nil; startCapture(.text) } : nil)
                         }
                         .navigationDestination(
                             isPresented: .init(get: { capture != nil }, set: { if !$0 { capture = nil } })
@@ -132,11 +139,7 @@
                 draftFailure(entry)
                 Section {
                     Button {
-                        Task {
-                            guard let date = today else { return }
-                            await entry.start(date: date, locale: locale)
-                            if entry.draft != nil, !entry.saved { openForm() }
-                        }
+                        startManual(entry)
                     } label: {
                         Label {
                             Text.shell("Manual")
@@ -216,36 +219,27 @@
         /// Text card, Voice, Receipt or photo, and File import. Each ends in the draft review; nothing saves before it.
         @ViewBuilder private func captureMethods(_ entry: NativeEntrySession) -> some View {
             if let captureServices {
-                Section {
-                    method(.text, "Text card", "text.bubble", entry: entry, services: captureServices)
-                    method(.voice, "Voice", "mic", entry: entry, services: captureServices)
-                    method(.receipt, "Receipt or photo", "doc.text.viewfinder", entry: entry, services: captureServices)
-                    method(.document, "File import", "doc", entry: entry, services: captureServices)
-                } header: {
-                    Text.shell("With AI")
-                }
+                NativeCaptureMethodList(
+                    services: captureServices, disabled: entry.busy || entry.draftReadState != .ready,
+                    start: startCapture, explain: { explained = $0 })
             }
         }
 
-        private func method(
-            _ source: NativeCaptureSource, _ title: LocalizedStringKey, _ symbol: String, entry: NativeEntrySession,
-            services: NativeCaptureServices
-        ) -> some View {
-            Button {
-                let overview = overview
-                capture = NativeCaptureSession(
-                    source: source, ledger: ledger, services: services, attachments: attachmentStore,
-                    tripID: overview?.pendingTripID,
-                    linkTrip: { draft, read in await overview?.linkAcceptedEntry(draft, read: read) ?? false })
-            } label: {
-                Label {
-                    Text.shell(title)
-                } icon: {
-                    Image(systemName: symbol)
-                }
+        private func startManual(_ entry: NativeEntrySession) {
+            Task {
+                guard let date = today else { return }
+                await entry.start(date: date, locale: locale)
+                if entry.draft != nil, !entry.saved { openForm() }
             }
-            .disabled(entry.busy || entry.draftReadState != .ready)
-            .accessibilityIdentifier("native.entry.capture.\(source.rawValue)")
+        }
+
+        private func startCapture(_ source: NativeCaptureSource) {
+            guard let captureServices else { return }
+            let overview = overview
+            capture = NativeCaptureSession(
+                source: source, ledger: ledger, services: captureServices, attachments: attachmentStore,
+                tripID: overview?.pendingTripID,
+                linkTrip: { draft, read in await overview?.linkAcceptedEntry(draft, read: read) ?? false })
         }
 
         /// A card that needs a decision continues in the ordinary form as an unsaved draft. The other cards wait in
