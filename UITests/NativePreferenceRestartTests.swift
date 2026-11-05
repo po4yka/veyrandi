@@ -84,6 +84,8 @@ final class NativePreferenceRestartTests: XCTestCase {
 
     private func reveal(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
         let element = app.shellElement(identifier)
+        // A lazy list builds a row below the screen only after a scroll brings it near.
+        for _ in 0..<4 where !element.waitForExistence(timeout: 5) { app.swipeUp() }
         XCTAssertTrue(element.waitForExistence(timeout: shellTimeout), identifier)
         for _ in 0..<4 where !element.isHittable { app.swipeUp() }
         return element
