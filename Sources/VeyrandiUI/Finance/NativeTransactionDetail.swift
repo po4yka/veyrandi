@@ -46,6 +46,7 @@
                     NativeTransactionRow(event: event).accessibilityIdentifier("native.transaction.summary")
                 }
                 recordContext(event)
+                NativeRecordOccurrencesSection(event: event.id)
                 NativeTransactionAttachments(event: event.id) { removal = $0 }
                 Section {
                     ForEach(event.movements, id: \.id) { movement in

@@ -19,6 +19,8 @@
         @State private var goalEditor: GoalEditorRoute?
         @State private var cashEditor: CashBudgetEditorRoute?
         @State private var bars: NativeBudgetBars = [:]
+        @State private var repeatingPayment: NativeRepeatingPaymentRoute?
+        @State private var isCreatingRepeatingPayment = false
         @Environment(NativeBudgetUndoNotice.self) private var notice: NativeBudgetUndoNotice?
         /// After a restore the Undo button leaves with its notice, so VoiceOver lands on New budget.
         @AccessibilityFocusState private var newBudgetFocused: Bool
@@ -64,6 +66,8 @@
                     Text.shell("Budgets")
                 }
                 subscriptionsSection
+                NativeRepeatingPaymentsSection(
+                    selected: $repeatingPayment, isCreating: $isCreatingRepeatingPayment)
                 NativePurchaseDecisionsLink()
                 NativePlansLink()
                 NativeLifeToolsLink(root: .planning)
@@ -80,6 +84,8 @@
             .task(id: ledger.spaceID) { await reloadDrafts() }
             .budgetBars($bars, today: NativeFinancialDay.current(referenceDate))
             .onChange(of: ledger.financialRead?.basis) { _, _ in Task { await reloadDrafts() } }
+            .sheet(item: $repeatingPayment) { NativeRepeatingPaymentSheet(id: $0.id) }
+            .sheet(isPresented: $isCreatingRepeatingPayment) { NativeRepeatingPaymentForm(original: nil) }
             .sheet(item: $selectedDraft, onDismiss: refreshDrafts) { draft in
                 NativePlanningDraftRestore(draft: draft.value)
             }
