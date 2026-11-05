@@ -14,6 +14,8 @@
             case .analytics(.askAI): AskAIPage()
             case let .analytics(.historyRun(runID)): NativeAnalysisHistoryDetail(runID: .init(runID))
             case let .analytics(.monthStory(year, month)): NativeMonthStoryPage(year: year, month: month)
+            case let .analytics(.overview(spaceID, overview)): OverviewRouteView(spaceID: spaceID, route: overview)
+            case let .analytics(report): NativeAnalyticsRouteView(route: report)
             case .calendar: NativeCalendarPage()
             case let .accountUnit(_, spaceID, unitID):
                 NativeAccountDetail(spaceID: spaceID, unitID: unitID)
