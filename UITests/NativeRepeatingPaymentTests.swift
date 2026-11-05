@@ -48,7 +48,7 @@ final class NativeRepeatingPaymentTests: XCTestCase {
         // Approve saves one record.
         XCTAssertTrue(app.buttons["native.occurrence.approve"].waitForExistence(timeout: shellTimeout))
         app.buttons["native.occurrence.approve"].tap()
-        let confirm = app.buttons["native.occurrence.approve.confirm"]
+        let confirm = app.buttons["native.occurrence.approve.confirm"].firstMatch
         XCTAssertTrue(confirm.waitForExistence(timeout: shellTimeout))
         confirm.tap()
         XCTAssertTrue(app.staticTexts["Approved"].waitForExistence(timeout: shellTimeout))
