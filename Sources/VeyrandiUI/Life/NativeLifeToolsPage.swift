@@ -4,7 +4,8 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Life tools: shopping lists, weekend budgets, and business records of the current book.
+    /// Life tools of the current book: shopping lists, weekend budgets, business records, jobs, habits, and owned
+    /// items.
     struct NativeLifeToolsPage: View {
         let root: RootDestination
         @Environment(NativeLedgerSession.self) private var ledger
@@ -22,6 +23,9 @@
                     shoppingSection(book)
                     weekendSection(book)
                     businessSection(book)
+                    jobSection(book)
+                    habitSection(book)
+                    ownedSection(book)
                 } else if life?.failure == .load {
                     Text.shell("Life tools could not be loaded.")
                     Button {
@@ -42,6 +46,9 @@
                     case .list: NativeShoppingListForm(session: life, existing: nil)
                     case .window: NativeWeekendWindowForm(session: life, existing: nil)
                     case .business: NativeBusinessForm(session: life, existing: nil)
+                    case .job: NativeJobForm(session: life, existing: nil)
+                    case .habit: NativeHabitForm(session: life, existing: nil)
+                    case .item: NativeOwnedItemForm(session: life, existing: nil)
                     }
                 }
             }
@@ -100,6 +107,57 @@
             }
         }
 
+        private func jobSection(_ book: NativeLifeBook) -> some View {
+            let jobs = book.jobs.filter { visible($0.archived) }
+            return Section {
+                createButton("New job", kind: .job)
+                if jobs.isEmpty { empty("Add a job to estimate pay from its shifts.") }
+                ForEach(jobs) { job in
+                    row(
+                        job.name, archived: job.archived,
+                        route: .job(root: root, spaceID: space, jobID: job.id.rawValue)
+                    )
+                    .accessibilityIdentifier("native.life.job.row.\(job.id.rawValue.uuidString)")
+                }
+            } header: {
+                Text.shell("Jobs")
+            }
+        }
+
+        private func habitSection(_ book: NativeLifeBook) -> some View {
+            let habits = book.habits.filter { visible($0.archived) }
+            return Section {
+                createButton("New habit", kind: .habit)
+                if habits.isEmpty { empty("Add a habit to follow its streak and avoided cost.") }
+                ForEach(habits) { habit in
+                    row(
+                        habit.name, archived: habit.archived,
+                        route: .habit(root: root, spaceID: space, habitID: habit.id.rawValue)
+                    )
+                    .accessibilityIdentifier("native.life.habit.row.\(habit.id.rawValue.uuidString)")
+                }
+            } header: {
+                Text.shell("Habits")
+            }
+        }
+
+        private func ownedSection(_ book: NativeLifeBook) -> some View {
+            let items = book.ownedItems.filter { visible($0.archived) }
+            return Section {
+                createButton("New owned item", kind: .item)
+                if items.isEmpty { empty("Add an item to keep its proof and warranty dates.") }
+                ForEach(items) { item in
+                    row(
+                        item.name, archived: item.archived,
+                        route: .ownedItem(root: root, spaceID: space, itemID: item.id.rawValue)
+                    )
+                    .accessibilityIdentifier("native.life.item.row.\(item.id.rawValue.uuidString)")
+                }
+            } header: {
+                Text.shell("Owned items")
+            }
+        }
+
         private var space: UUID { ledger.spaceID.rawValue }
 
         private func createButton(_ title: LocalizedStringKey, kind: NativeLifeCreation) -> some View {
@@ -133,7 +191,7 @@
 
     /// The kind of record a Life tools create button opens.
     enum NativeLifeCreation: String, Identifiable {
-        case list, window, business
+        case list, window, business, job, habit, item
         var id: String { rawValue }
     }
 #endif

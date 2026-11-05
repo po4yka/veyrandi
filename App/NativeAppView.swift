@@ -116,6 +116,7 @@ struct NativeAppView: View {
         .nativePurchases(purchases)
         .nativeLife(life)
         .nativePurchaseReminders(ledger: ledger, purchases: purchases)
+        .nativeWarrantyReminders(life)
         .nativeOverviewSnapshots(overviewSnapshots)
         .systemSurfaces(
             .init(
@@ -236,7 +237,7 @@ extension NativeAppView {
             store: repository.overview, read: acceptedSpaceRead, namespace: selected.isolatedNamespace)
         purchases = await NativePurchaseComposition.session(
             repository.purchases, in: selected, locale: locale, isExample: demoAction != nil)
-        life = await NativeLifeComposition.session(repository.life)
+        life = await NativeLifeComposition.session(repository.life, locale: locale, isExample: demoAction != nil)
         ledger = NativeLedgerSession(
             repository: repository.ledger,
             draftStore: NativeEntryDraftReadComposition.store(repository.drafts, configuration: selected),
