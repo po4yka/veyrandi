@@ -35,6 +35,8 @@
             case .goalAssignment(let input, _): value = input.goal.target.name
             case .cashAssignment(let input, _): value = input.budget.target.name
             case .cashUse(let input, _): value = input.budget.target.name
+            case .cashProposal: value = ""
+            case .cashMove(let input, _): value = input.budget.target.name
             }
             return value.isEmpty ? Localizer(locale: locale)("Planning draft") : value
         }

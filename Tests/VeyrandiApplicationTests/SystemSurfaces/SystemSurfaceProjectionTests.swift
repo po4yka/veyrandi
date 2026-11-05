@@ -28,11 +28,13 @@ struct SystemSurfaceProjectionTests {
                 eventID: nil, subscriptionID: nil, accountName: nil),
         ]
         return .init(
-            spaceID: space, spaceName: "Home", reportingCurrency: "EUR", cashFlow: nil, budget: nil,
+            spaceID: space, spaceName: "Home", reportingCurrency: "EUR", cashFlow: nil, budgets: [],
             accounts: nil, upcoming: .init(horizonEnd: try day(10, 7), total: nil, items: items), netWorth: nil,
-            trip: .init(
-                tripID: UUID(), name: "Tbilisi trip", dates: try .init(start: day(10, 3), end: day(10, 9)),
-                currency: "EUR", planned: try eur("900"), spent: try eur("120")),
+            trips: [
+                .init(
+                    tripID: UUID(), name: "Tbilisi trip", dates: try .init(start: day(10, 3), end: day(10, 9)),
+                    currency: "EUR", planned: try eur("900"), spent: try eur("120"))
+            ],
             subscriptions: .init(activeCount: 1, monthlyCost: nil))
     }
 
