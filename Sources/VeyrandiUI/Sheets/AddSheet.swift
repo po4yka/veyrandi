@@ -7,7 +7,7 @@
 
     /// Add owns its navigation and close policy so the shared sheet chrome cannot discard raw input.
     struct AddSheet: View {
-        enum InitialSource { case edit(LedgerEvent), template(EntryTemplate) }
+        enum InitialSource { case edit(LedgerEvent), template(EntryTemplate), duplicate(LedgerEvent) }
         var initial: InitialSource?
         let close: () -> Void
         let configurePresentation: (NativeAddSheetOptions) -> Void
@@ -61,8 +61,13 @@
                         .navigationDestination(item: $explained) { method in
                             NativeCaptureMethodExplanation(
                                 method: method,
-                                openForm: { explained = nil; startManual(entry) },
-                                openText: method.source == .voice ? { explained = nil; startCapture(.text) } : nil)
+                                openForm: {
+                                    explained = nil; startManual(entry)
+                                },
+                                openText: method.source == .voice
+                                    ? {
+                                        explained = nil; startCapture(.text)
+                                    } : nil)
                         }
                         .navigationDestination(
                             isPresented: .init(get: { capture != nil }, set: { if !$0 { capture = nil } })
@@ -111,6 +116,12 @@
                     case .edit(let event): await entry?.beginEdit(event, locale: locale)
                     case .template(let template):
                         if let date = today { await entry?.startTemplate(template, date: date, locale: locale) }
+                    case .duplicate(let event):
+                        if let date = today, let book = ledger.book,
+                            let operation = try? NativeEntryRecentOperation(event: event, book: book)
+                        {
+                            await entry?.repeatRecent(operation, date: date, locale: locale)
+                        }
                     }
                     if entry?.draft != nil { openForm() }
                 } else if !appliedOpeningDefault {

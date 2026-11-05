@@ -67,6 +67,7 @@ struct LedgerWireContent: Codable {
     let topology: Topology
     let excluded: Bool
     let place: LedgerWireReference?
+    let settles: LedgerWireReference?
     init(_ value: LedgerEventContent) {
         components = value.components.map(LedgerWireComponent.init)
         movements = value.movements.map(LedgerWireMovement.init)
@@ -74,6 +75,7 @@ struct LedgerWireContent: Codable {
         tags = value.tagLinks.map(LedgerWireTagLink.init)
         note = value.annotations.note; rates = value.annotations.conversionRates.map(LedgerWireRate.init)
         excluded = value.annotations.excludedFromReports; place = value.annotations.place.map(LedgerWireReference.init)
+        settles = value.annotations.settles.map(LedgerWireReference.init)
         switch value.annotations.transferTopology {
         case .local: topology = .local
         case .bilateralSide(let correlation, let direction):
@@ -92,7 +94,8 @@ struct LedgerWireContent: Codable {
             classifications: classifications.map { try $0.value() }, tagLinks: tags.map { try $0.value() },
             annotations: .init(
                 note: note, conversionRates: rates.map { try $0.value() },
-                transferTopology: transfer, excludedFromReports: excluded, place: place?.value()))
+                transferTopology: transfer, excludedFromReports: excluded, place: place?.value(),
+                settles: settles?.value()))
     }
 }
 

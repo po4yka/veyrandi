@@ -5,13 +5,39 @@ public import VeyrandiCore
 /// Records a refund of an expense as its own record (F-263, F-207): a refund part that returns money to the account
 /// of the expense, with the payee and the category of the expense. The expense stays as it was.
 public enum NativePurchaseRefund {
-    /// The part of the purchase that is not refunded yet, after the active refund records in `earlier`.
+    /// An expense record can take a refund. A refund, transfer or deposit record cannot. A purchase in another
+    /// currency cannot either: no accepted rule converts its refund to the account currency.
+    public static func canRefund(_ event: LedgerEvent) -> Bool {
+        guard event.metadata.state.isActive, event.content.annotations.settles == nil,
+            event.content.annotations.transferTopology == .local,
+            let expense = event.components.first(where: { $0.purpose == .expense })
+        else { return false }
+        return event.movements.contains {
+            $0.component.id == expense.id && $0.amount.currency == expense.amount.currency
+        }
+    }
+
+    /// A purchase with refunds stays an expense on its account, at or above the refunded amount.
+    static func requireEdit(
+        of purchase: LedgerEvent, isExpense: Bool, amount: Money, unit: ScopedReference<AccountUnit>?,
+        in book: LedgerBook
+    ) throws {
+        guard let original = purchase.components.first(where: { $0.purpose == .expense })?.amount,
+            let left = try remaining(of: purchase, in: book), left != original
+        else { return }
+        let refunded = try original.subtracting(left)
+        guard isExpense, unit == purchase.movements.first?.accountUnit, amount.currency == original.currency,
+            try !amount.subtracting(refunded).isNegative
+        else { throw DomainValidationError.invalidValue("refund amount or date") }
+    }
+
+    /// The part of the purchase that is not refunded yet, after its linked refunds and the records in `earlier`.
     public static func remaining(
-        of expense: LedgerEvent, earlier: [EntityID<LedgerEvent>], in book: LedgerBook
+        of expense: LedgerEvent, earlier: [EntityID<LedgerEvent>] = [], in book: LedgerBook
     ) throws -> Money? {
         guard let original = expense.components.first(where: { $0.purpose == .expense })?.amount else { return nil }
         var left = original.amount
-        let ids = Set(earlier)
+        let ids = Set(earlier).union(book.linkedRecords(of: expense.id).map(\.id))
         for event in book.events where ids.contains(event.id) && event.metadata.state.hasFinancialEffect {
             for part in event.components where part.purpose == .refund && part.amount.currency == original.currency {
                 left = try left.subtracting(part.amount.amount)
@@ -43,7 +69,9 @@ public enum NativePurchaseRefund {
             metadata: metadata, purpose: .refund, amount: amount, counterparty: original.counterparty)
         let reference = ScopedReference<EventComponent>(spaceID: book.spaceID, id: component.id)
         let credit = try AccountMovement(metadata: metadata, component: reference, unit: unit, amount: amount)
-        let category = expense.content.classifications.first { $0.component.id == original.id }?.category
+        // A split purchase has no single category, so the refund of it starts without one.
+        let parts = expense.content.classifications.filter { $0.component.id == original.id }
+        let category = parts.count == 1 ? parts.first?.category : nil
         let splits =
             try category.map {
                 [try ClassificationSplit(metadata: metadata, component: reference, amount: amount, category: $0)]
@@ -52,7 +80,8 @@ public enum NativePurchaseRefund {
             metadata: metadata, dates: .init(financialDate: day, recordedAt: stamp.instant),
             content: .init(
                 components: [component], movements: [credit], classifications: splits,
-                annotations: .init(note: expense.content.annotations.note)))
+                annotations: .init(
+                    note: expense.content.annotations.note, settles: .init(spaceID: book.spaceID, id: expense.id))))
         let payload = [
             book.spaceID.rawValue.uuidString, expense.id.rawValue.uuidString, event.id.rawValue.uuidString,
             amount.amount.canonicalString, amount.currency.code, "\(day.year)-\(day.month)-\(day.day)",
