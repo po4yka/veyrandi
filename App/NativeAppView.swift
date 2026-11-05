@@ -38,6 +38,7 @@ struct NativeAppView: View {
     @State private var purchases: NativePurchaseSession?; @State private var sync: NativeSyncSession?
     @State private var sharing: NativeSharingSession?
     @State private var life: NativeLifeSession?
+    @State private var access: NativeAccessSession?
     @State private var overviewSnapshots = NativeOverviewSnapshotSession()
     @State private var emptyLocalRegistry = false
     @Environment(\.locale) private var systemLocale
@@ -117,6 +118,7 @@ struct NativeAppView: View {
         .nativeOverviewContent(overview)
         .nativePurchases(purchases)
         .nativeLife(life)
+        .nativeAccess(access)
         .nativePurchaseReminders(ledger: ledger, purchases: purchases)
         .nativeWarrantyReminders(life)
         .nativeOverviewSnapshots(overviewSnapshots)
@@ -211,6 +213,7 @@ extension NativeAppView {
     ) async throws {
         let preferences = try await configuration.personServices()
         await configure(preferences, namespace: configuration.isolatedNamespace)
+        access = NativeAccessComposition.session(owner: configuration.localOwner.id)
         dataExport = nil
         try configureRestore(registry: registry, configuration: configuration)
         let deliveries = try configuration.deliveryStore()
