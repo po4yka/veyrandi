@@ -42,7 +42,7 @@ struct NativeSyncEngineTests {
     @Test func cloudRecordsHoldNoReadableContent() async throws {
         let (first, second, _) = try await pair()
         defer { first.remove(); second.remove() }
-        let fetched = await cloud.fetch(spaceID: records.space, after: nil).envelopes
+        let fetched = try await cloud.fetch(spaceID: records.space, after: nil).envelopes
         for envelope in fetched {
             #expect(envelope.sealed.range(of: Data("Synthetic account".utf8)) == nil)
             #expect(envelope.sealed.range(of: Data("12.5".utf8)) == nil)

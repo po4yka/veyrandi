@@ -330,7 +330,7 @@ extension NativeAppView {
     }
 
     private func invalidateFinancialMount() {
-        ledger = nil; analysis = nil; aiSettings = nil; attachments = nil; attachmentsUnavailable = false
+        sync = nil; ledger = nil; analysis = nil; aiSettings = nil; attachments = nil; attachmentsUnavailable = false
         localBooks = nil; dataExport = nil; dataRestore = nil; overview = nil
         purchases = nil; life = nil
         overviewSnapshots.publish(nil)
@@ -354,7 +354,8 @@ extension NativeAppView {
                     var selected = configuration
                     selected.selectedBook = descriptor
                     return try await selected.open().ledger.read(spaceID: spaceID)
-                }),
+                },
+                copies: NativeSyncComposition.copyDeletion(configuration, isExample: demoAction != nil)),
             mayDisclose: { mayDisclose },
             onRetired: { _ in invalidateFinancialMount() },
             onContinue: { await select($0, registry: registry, configuration: configuration) })

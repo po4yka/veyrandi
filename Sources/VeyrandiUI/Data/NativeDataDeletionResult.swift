@@ -36,6 +36,7 @@
                         .accessibilityIdentifier("native.data.delete.cleanupComplete")
                 }
                 Text.shell("Other spaces, personal settings and separately saved backups are kept.")
+                NativeDataDeletionCopies(session: session)
                 if session.failed {
                     Text.shell("Local data could not be checked. The original operation is kept.")
                 }
