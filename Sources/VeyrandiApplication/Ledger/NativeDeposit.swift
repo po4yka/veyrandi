@@ -67,7 +67,9 @@ public enum NativeDeposit {
             throw DomainValidationError.invalidValue("settlement amount")
         }
         let cash = try cash(amount, of: deposit, unit: unit)
-        try requireCoverage(of: deposit, adding: cash, unit: unit, book: book, excluding: replacing?.id)
+        if kind == .returned {
+            try requireCashCovered(of: deposit, adding: cash, in: book, excluding: replacing?.id)
+        }
         let event = try settlement(
             kind, of: deposit, amount: amount, cash: cash, unit: unit, day: day, stamp: stamp, replacing: replacing)
         guard let replacing else {
@@ -96,20 +98,21 @@ public enum NativeDeposit {
     }
 
     /// Rounding at the accepted rate cannot return more of the account's money than the deposit took.
-    private static func requireCoverage(
-        of deposit: LedgerEvent, adding cash: Money, unit: AccountUnit, book: LedgerBook,
-        excluding excluded: EntityID<LedgerEvent>?
+    public static func requireCashCovered(
+        of deposit: LedgerEvent, adding cash: Money? = nil, in book: LedgerBook,
+        excluding excluded: EntityID<LedgerEvent>? = nil
     ) throws {
-        var covered = cash
-        for event in book.linkedRecords(of: deposit.id) where event.id != excluded {
-            for part in event.components { covered = try covered.adding(self.cash(part.amount, of: deposit, unit: unit)) }
+        guard let first = deposit.movements.first else { throw DomainValidationError.invalidState("deposit source") }
+        let linked = book.linkedRecords(of: deposit.id).filter { $0.id != excluded }
+        var left = Money(.zero, currency: first.amount.currency)
+        for movement in deposit.movements where movement.accountUnit == first.accountUnit {
+            left = try left.subtracting(movement.amount)
         }
-        let paid = try deposit.movements.reduce(Money(.zero, currency: unit.currency)) { total, movement in
-            movement.accountUnit.id == unit.id ? try total.subtracting(movement.amount) : total
+        for movement in linked.flatMap(\.movements) where movement.accountUnit == first.accountUnit {
+            left = try left.subtracting(movement.amount)
         }
-        guard try paid.subtracting(covered).isNegative == false else {
-            throw DomainValidationError.invalidValue("settlement amount")
-        }
+        if let cash { left = try left.subtracting(cash) }
+        guard !left.isNegative else { throw DomainValidationError.invalidValue("settlement amount") }
     }
 
     private static func settlement(  // swiftlint:disable:this function_parameter_count

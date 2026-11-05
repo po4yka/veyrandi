@@ -40,6 +40,55 @@ struct NativeRecordLinkTests {
         #expect(!NativePurchaseRefund.canRefund(try #require(linked.first)))
     }
 
+    @Test func editingAPurchaseCannotGoBelowItsRefunds() throws {
+        let fixture = try NativeRecordFixture()
+        let purchase = try fixture.event(.expense, "100")
+        let book = try refund(fixture, purchase, fixture.book([purchase]), "80", at: fixture.later)
+        func edit(_ amount: String) throws {
+            _ = try NativeEntryPreparation.prepare(
+                NativeEntryDraft.editing(purchase, book: book), amounts: .init(amount: fixture.eur(amount)),
+                read: fixture.base.read(book), deviceID: fixture.device, instant: fixture.later.addingTimeInterval(1))
+        }
+        #expect(throws: DomainValidationError.invalidValue("refund amount or date")) { try edit("79.99") }
+        try edit("80")
+    }
+
+    @Test func aForeignPurchaseOffersNoRefund() throws {
+        let fixture = try NativeRecordFixture()
+        let metadata = try fixture.metadata
+        let rate = try ExchangeRateBasis(
+            pair: .init(source: .usd, destination: .eur), rate: ExactDecimal("0.5"),
+            provenance: .init(source: "Accepted", date: fixture.day))
+        let component = try EventComponent(metadata: metadata, purpose: .expense, amount: Money("100", currency: .usd))
+        let movement = try AccountMovement(
+            metadata: metadata, component: .init(spaceID: fixture.space, id: component.id),
+            unit: fixture.base.sourceUnit, amount: fixture.eur("-50"))
+        let purchase = try LedgerEvent(
+            metadata: metadata, dates: .init(financialDate: fixture.day, recordedAt: fixture.base.instant),
+            content: .init(
+                components: [component], movements: [movement], annotations: .init(conversionRates: [rate])))
+        #expect(!NativePurchaseRefund.canRefund(purchase))
+    }
+
+    @Test func aRefundOfASplitPurchaseStaysUncategorized() throws {
+        let fixture = try NativeRecordFixture()
+        let metadata = try fixture.metadata
+        let component = try EventComponent(metadata: metadata, purpose: .expense, amount: fixture.eur("100"))
+        let part = ScopedReference<EventComponent>(spaceID: fixture.space, id: component.id)
+        let movement = try AccountMovement(
+            metadata: metadata, component: part, unit: fixture.base.sourceUnit, amount: fixture.eur("-100"))
+        let food = try ClassificationSplit(
+            metadata: metadata, component: part, amount: fixture.eur("60"), category: fixture.reference(fixture.food))
+        let home = try ClassificationSplit(
+            metadata: metadata, component: part, amount: fixture.eur("40"), category: fixture.reference(fixture.home))
+        let purchase = try LedgerEvent(
+            metadata: metadata, dates: .init(financialDate: fixture.day, recordedAt: fixture.base.instant),
+            content: .init(components: [component], movements: [movement], classifications: [food, home]))
+        let book = try refund(fixture, purchase, fixture.book([purchase]), "100", at: fixture.later)
+        let linked = try #require(book.linkedRecords(of: purchase.id).first)
+        #expect(linked.content.classifications.isEmpty)
+    }
+
     @Test func trashMovesLinkedRefundsAndRestoreBringsThemBack() throws {
         let fixture = try NativeRecordFixture()
         let purchase = try fixture.event(.expense, "60")

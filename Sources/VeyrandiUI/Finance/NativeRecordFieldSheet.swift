@@ -27,6 +27,9 @@
             NavigationStack {
                 List {
                     NativeRecordCommitFailure(commit: commit) { Task { await finish(commit.retry(ledger: ledger)) } }
+                    if commit.rejected {
+                        Text.shell("The records changed. Close this review and check the current records.")
+                    }
                     switch field {
                     case .category: categories
                     case .tags: tagList
@@ -41,7 +44,7 @@
                         } label: {
                             Text.shell("Cancel")
                         }
-                        .disabled(commit.failure == .unknownOutcome || commit.saving)
+                        .disabled(commit.locked)
                     }
                     if field == .tags {
                         ToolbarItem(placement: .confirmationAction) {
@@ -50,13 +53,13 @@
                             } label: {
                                 Text.shell("Save")
                             }
-                            .disabled(commit.saving)
+                            .disabled(commit.locked)
                             .accessibilityIdentifier("native.record.tags.save")
                         }
                     }
                 }
             }
-            .interactiveDismissDisabled(commit.failure == .unknownOutcome || commit.saving)
+            .interactiveDismissDisabled(commit.locked)
         }
 
         private var current: ScopedReference<VeyrandiCore.Category>? {
@@ -72,7 +75,7 @@
                     }
                 }
             }
-            .disabled(commit.saving)
+            .disabled(commit.locked)
         }
 
         private var available: [VeyrandiCore.Category] {
@@ -96,8 +99,16 @@
             .accessibilityIdentifier("native.record.category.\(identifier)")
         }
 
+        /// The active tags, and an archived tag of this record so that it can be removed.
+        private var availableTags: [VeyrandiCore.Tag] {
+            (ledger.book?.catalog.tags ?? []).filter { tag in
+                tag.metadata.state.isActive
+                    || event.eventTags.contains(.init(spaceID: tag.metadata.spaceID, id: tag.id))
+            }
+        }
+
         private var tagList: some View {
-            ForEach(ledger.book?.catalog.tags.filter { $0.metadata.state.isActive } ?? [], id: \.id) { tag in
+            ForEach(availableTags, id: \.id) { tag in
                 let reference = ScopedReference<VeyrandiCore.Tag>(spaceID: tag.metadata.spaceID, id: tag.id)
                 Toggle(
                     isOn: Binding(

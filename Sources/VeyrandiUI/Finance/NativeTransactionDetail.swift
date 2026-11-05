@@ -178,9 +178,9 @@
                     NativeDepositSettlementForm(
                         kind: settlement.kind, deposit: settlement.deposit, replacing: event,
                         amount: hidden ? "" : NativeOverviewInputText.number(money.amount, locale: locale),
-                        date: NativeFinancialDay.display(event.dates.financialDate) ?? Date()
+                        date: NativeFinancialDay.display(event.dates.financialDate) ?? Date(),
+                        ownsSheet: true
                     )
-                    .nativeRecordFormClose()
                 }
             }
         }

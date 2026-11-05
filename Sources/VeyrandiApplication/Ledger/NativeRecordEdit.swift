@@ -30,7 +30,7 @@ public enum NativeRecordEdit {
     ) throws -> NativeRecordEditPlan {
         guard !records.isEmpty else { throw DomainValidationError.invalidValue("empty record selection") }
         guard Set(records).count == records.count else { throw DomainValidationError.duplicateIdentity }
-        let resolved = try Resolved(change, book: book)
+        let resolved = try Resolved(change, records: records, book: book)
         var changed: [LedgerEvent] = []
         var skipped: [EntityID<LedgerEvent>: NativeRecordEditSkip] = [:]
         for reference in records {
@@ -60,7 +60,7 @@ public enum NativeRecordEdit {
         let category: VeyrandiCore.Category?
         let unit: AccountUnit?
 
-        init(_ change: NativeRecordEditChange, book: LedgerBook) throws {
+        init(_ change: NativeRecordEditChange, records: [ScopedReference<LedgerEvent>], book: LedgerBook) throws {
             self.change = change
             var category: VeyrandiCore.Category?
             var unit: AccountUnit?
@@ -70,9 +70,15 @@ public enum NativeRecordEdit {
                 category = book.catalog.categories.first { $0.id == reference.id && $0.metadata.state.isActive }
                 guard category != nil else { throw DomainValidationError.missingReference("current category") }
             case .tags(let tags), .addTags(let tags):
+                // A tag that was archived later can stay on the record that has it.
+                let ids = Set(records.map(\.id))
+                let kept = Set(book.events.filter { ids.contains($0.id) }.flatMap(\.eventTags))
                 for tag in tags {
                     try tag.require(spaceID: book.spaceID)
-                    guard book.catalog.tags.contains(where: { $0.id == tag.id && $0.metadata.state.isActive }) else {
+                    guard
+                        kept.contains(tag)
+                            || book.catalog.tags.contains(where: { $0.id == tag.id && $0.metadata.state.isActive })
+                    else {
                         throw DomainValidationError.missingReference("current tag")
                     }
                 }

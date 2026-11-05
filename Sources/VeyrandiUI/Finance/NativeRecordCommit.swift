@@ -11,6 +11,8 @@
         private(set) var failure: NativeLedgerSession.Failure?
         private(set) var rejected = false
         private(set) var saving = false
+        /// While the outcome is unknown, only Retry of the original operation can go on.
+        var locked: Bool { saving || failure == .unknownOutcome }
         private var pending: (command: LedgerCommand, basis: CalculationReadBasis, instant: Date)?
 
         /// `prepare` returns `nil` when nothing changes, which counts as done.

@@ -82,6 +82,7 @@
         var replacing: LedgerEvent?
         let amount: String
         let date: Date
+        var ownsSheet = false
         @Environment(NativeLedgerSession.self) private var ledger
 
         var body: some View {
@@ -92,7 +93,7 @@
                         ? "This return reduces exposure and is not income."
                         : "No money moves. The retained deposit becomes a cost.",
                     refusal: "Use an amount up to the outstanding deposit and a date on or after it.",
-                    currency: money.currency, amount: amount, date: date
+                    currency: money.currency, amount: amount, date: date, ownsSheet: ownsSheet
                 ) { value, day, read, instant, id in
                     guard let current = read.ledger.events.first(where: { $0.id == deposit.id }) else {
                         throw DomainValidationError.conflict

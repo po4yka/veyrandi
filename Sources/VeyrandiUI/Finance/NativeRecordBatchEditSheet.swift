@@ -198,11 +198,13 @@
                     } label: {
                         Text.shell("Apply")
                     }
-                    .disabled(plan.command == nil || commit.saving)
+                    .disabled(plan.command == nil || commit.locked)
                     .accessibilityIdentifier("native.record.batch.apply")
                 }
             }
             .navigationTitle(Text.shell("Review changes"))
+            .navigationBarBackButtonHidden(commit.locked)
+            .interactiveDismissDisabled(commit.locked)
             .task { if plan == nil { prepare() } }
         }
 
@@ -221,10 +223,12 @@
             let device = ledger.deviceID
             Task {
                 let accepted = await commit.submit(ledger: ledger) { read, instant, id in
-                    try NativeRecordEdit.prepare(
+                    let plan = try NativeRecordEdit.prepare(
                         change, records: selected.map { .init(spaceID: read.ledger.spaceID, id: $0) },
-                        book: read.ledger, deviceID: device, operationID: id, at: instant
-                    ).command
+                        book: read.ledger, deviceID: device, operationID: id, at: instant)
+                    // The reviewed change no longer applies, so nothing would be written.
+                    guard let command = plan.command else { throw DomainValidationError.conflict }
+                    return command
                 }
                 if accepted { onAccepted() }
             }
@@ -313,7 +317,10 @@
 
         private var records: [LedgerEvent] {
             let ids = Set(selected)
-            return ledger.book?.events.filter { ids.contains($0.id) && $0.metadata.state.isActive } ?? []
+            let closed = overview?.recordsInClosedTrips ?? []
+            return ledger.book?.events.filter {
+                ids.contains($0.id) && $0.metadata.state.isActive && !closed.contains($0.id.rawValue)
+            } ?? []
         }
 
         private func apply() {

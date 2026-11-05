@@ -82,9 +82,15 @@ public final class NativeOverviewContentSession {
         do { return await save(try value.replacing(workInsight: work)) } catch { failed = true; return false }
     }
 
+    /// The records of closed trips. A batch change leaves them where they are.
+    public var recordsInClosedTrips: Set<UUID> {
+        value?.trips.filter(\.isClosed).reduce(into: []) { $0.formUnion($1.linkedEventIDs) } ?? []
+    }
+
     /// Links `records` to one trip, or to none, in one save. A record keeps one trip.
-    public func assign(records: Set<UUID>, to tripID: UUID?, read: FinancialEngineRead) async -> Bool {
+    public func assign(records selected: Set<UUID>, to tripID: UUID?, read: FinancialEngineRead) async -> Bool {
         guard let value else { return false }
+        let records = selected.subtracting(recordsInClosedTrips)
         do {
             let trips = try value.trips.map { trip in
                 guard trip.id == tripID else {

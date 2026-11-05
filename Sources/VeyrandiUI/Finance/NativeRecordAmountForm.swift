@@ -10,6 +10,8 @@
         let help: LocalizedStringKey?
         let refusal: LocalizedStringKey
         let currency: Currency
+        /// A form that opens as its own sheet has a Cancel. A pushed form has the Back button.
+        let ownsSheet: Bool
         let prepare: (Money, FinancialDate, FinancialEngineRead, Date, UUID) throws -> LedgerCommand
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
@@ -21,13 +23,14 @@
 
         init(
             title: LocalizedStringKey, help: LocalizedStringKey? = nil, refusal: LocalizedStringKey,
-            currency: Currency, amount: String, date: Date,
+            currency: Currency, amount: String, date: Date, ownsSheet: Bool = false,
             prepare: @escaping (Money, FinancialDate, FinancialEngineRead, Date, UUID) throws -> LedgerCommand
         ) {
             self.title = title
             self.help = help
             self.refusal = refusal
             self.currency = currency
+            self.ownsSheet = ownsSheet
             self.prepare = prepare
             _amount = State(initialValue: amount)
             _date = State(initialValue: date)
@@ -54,14 +57,26 @@
             }
             .navigationTitle(Text.shell(title))
             .toolbarTitleDisplayMode(.inline)
+            .navigationBarBackButtonHidden(commit.locked)
+            .interactiveDismissDisabled(commit.locked)
             .toolbar {
+                if ownsSheet {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button {
+                            dismiss()
+                        } label: {
+                            Text.shell("Cancel")
+                        }
+                        .disabled(commit.locked)
+                    }
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button {
                         save()
                     } label: {
                         Text.shell("Save")
                     }
-                    .disabled(commit.saving)
+                    .disabled(commit.locked)
                     .accessibilityIdentifier("native.record.linked.save")
                 }
                 ToolbarItemGroup(placement: .keyboard) {
@@ -105,34 +120,14 @@
                         refusal: "Use an amount up to the purchase and a date on or after it.",
                         currency: money.currency,
                         amount: NativeOverviewInputText.number(money.amount, locale: locale),
-                        date: NativeFinancialDay.display(purchase.dates.financialDate).map { max($0, Date()) } ?? Date()
+                        date: NativeFinancialDay.display(purchase.dates.financialDate).map { max($0, Date()) } ?? Date(),
+                        ownsSheet: true
                     ) { amount, day, read, instant, _ in
                         guard let current = read.ledger.events.first(where: { $0.id == purchase.id }) else {
                             throw DomainValidationError.conflict
                         }
                         return try NativePurchaseRefund.prepare(
                             of: current, amount: amount, on: day, read: read, stamp: (ledger.deviceID, instant))
-                    }
-                    .nativeRecordFormClose()
-                }
-            }
-        }
-    }
-
-    extension View {
-        /// The Cancel of a form that opens as its own sheet.
-        func nativeRecordFormClose() -> some View { modifier(NativeRecordFormClose()) }
-    }
-
-    private struct NativeRecordFormClose: ViewModifier {
-        @Environment(\.dismiss) private var dismiss
-        func body(content: Content) -> some View {
-            content.toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button {
-                        dismiss()
-                    } label: {
-                        Text.shell("Cancel")
                     }
                 }
             }

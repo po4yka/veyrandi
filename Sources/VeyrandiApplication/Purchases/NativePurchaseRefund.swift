@@ -5,11 +5,27 @@ public import VeyrandiCore
 /// Records a refund of an expense as its own record (F-263, F-207): a refund part that returns money to the account
 /// of the expense, with the payee and the category of the expense. The expense stays as it was.
 public enum NativePurchaseRefund {
-    /// An expense record can take a refund. A refund, transfer or deposit record cannot.
+    /// An expense record can take a refund. A refund, transfer or deposit record cannot. A purchase in another
+    /// currency cannot either: no accepted rule converts its refund to the account currency.
     public static func canRefund(_ event: LedgerEvent) -> Bool {
-        event.metadata.state.isActive && event.content.annotations.settles == nil
-            && event.content.annotations.transferTopology == .local
-            && event.components.contains { $0.purpose == .expense }
+        guard event.metadata.state.isActive, event.content.annotations.settles == nil,
+            event.content.annotations.transferTopology == .local,
+            let expense = event.components.first(where: { $0.purpose == .expense })
+        else { return false }
+        return event.movements.contains { $0.component.id == expense.id && $0.amount.currency == expense.amount.currency }
+    }
+
+    /// A purchase with refunds stays an expense on its account, at or above the refunded amount.
+    static func requireEdit(
+        of purchase: LedgerEvent, isExpense: Bool, amount: Money, unit: ScopedReference<AccountUnit>?, in book: LedgerBook
+    ) throws {
+        guard let original = purchase.components.first(where: { $0.purpose == .expense })?.amount,
+            let left = try remaining(of: purchase, in: book), left != original
+        else { return }
+        let refunded = try original.subtracting(left)
+        guard isExpense, unit == purchase.movements.first?.accountUnit, amount.currency == original.currency,
+            try !amount.subtracting(refunded).isNegative
+        else { throw DomainValidationError.invalidValue("refund amount or date") }
     }
 
     /// The part of the purchase that is not refunded yet, after its linked refunds and the records in `earlier`.
@@ -50,7 +66,9 @@ public enum NativePurchaseRefund {
             metadata: metadata, purpose: .refund, amount: amount, counterparty: original.counterparty)
         let reference = ScopedReference<EventComponent>(spaceID: book.spaceID, id: component.id)
         let credit = try AccountMovement(metadata: metadata, component: reference, unit: unit, amount: amount)
-        let category = expense.content.classifications.first { $0.component.id == original.id }?.category
+        // A split purchase has no single category, so the refund of it starts without one.
+        let parts = expense.content.classifications.filter { $0.component.id == original.id }
+        let category = parts.count == 1 ? parts.first?.category : nil
         let splits =
             try category.map {
                 [try ClassificationSplit(metadata: metadata, component: reference, amount: amount, category: $0)]

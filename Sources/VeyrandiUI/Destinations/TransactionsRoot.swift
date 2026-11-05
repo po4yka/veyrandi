@@ -264,6 +264,7 @@
             .buttonStyle(.actionCapsule)
             .disabled(selected.isEmpty)
             .accessibilityLabel(Text.shell("Move selected records to Trash"))
+            .accessibilityInputLabels([Text.shell("Move to Trash")])
             .accessibilityIdentifier("native.transactions.trashSelection")
         }
     }

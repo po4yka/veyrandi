@@ -12,6 +12,41 @@ struct NativeRecordEditTests {
             at: fixture.later)
     }
 
+    /// A tag archived after use does not block the record that has it, and no other record can take it.
+    @Test func anArchivedTagCanStayOnItsRecordOnly() throws {
+        let fixture = try NativeRecordFixture()
+        let event = try fixture.event(.expense, "60")
+        let other = try fixture.event(.expense, "10")
+        let book = try fixture.book([event, other])
+        let first = try plan(fixture, .tags([fixture.reference(fixture.trips)]), [event], book)
+        let tagged = try book.applying(#require(first.command), at: fixture.later).book
+        let metadata = fixture.trips.metadata
+        let archived = try VeyrandiCore.Tag(
+            id: fixture.trips.id,
+            metadata: RecordMetadata(
+                spaceID: metadata.spaceID, revision: metadata.revision, createdAt: metadata.createdAt,
+                updatedAt: fixture.later.addingTimeInterval(1), state: .archived),
+            name: fixture.trips.name)
+        let current = try tagged.applying(
+            fixture.base.command(
+                "archive", [.tag(archived)],
+                identity: CommandIdentity(
+                    payloadDigest: "archive",
+                    expectedRevisions: [
+                        .init(target: .tag(fixture.reference(fixture.trips)), revision: metadata.revision)
+                    ])),
+            at: fixture.later.addingTimeInterval(1)
+        ).book
+        let kept = [fixture.reference(fixture.trips), fixture.reference(fixture.work)]
+        let saved = try NativeRecordEdit.prepare(
+            .tags(Set(kept)), records: [fixture.reference(event)], book: current, deviceID: fixture.device,
+            operationID: UUID(), at: fixture.later.addingTimeInterval(2))
+        #expect(saved.command != nil)
+        #expect(throws: DomainValidationError.missingReference("current tag")) {
+            try plan(fixture, .tags([fixture.reference(fixture.trips)]), [other], current)
+        }
+    }
+
     @Test func categoryInPlaceKeepsIdentityMoneyAndReplays() throws {
         let fixture = try NativeRecordFixture()
         let categorized = try fixture.event(.expense, "60", category: fixture.food)

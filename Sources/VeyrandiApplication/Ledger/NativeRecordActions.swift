@@ -54,6 +54,7 @@ public enum NativeRecordActions {
                 guard try !NativeDeposit.state(of: value, in: book).outstanding.isNegative else {
                     throw DomainValidationError.invalidValue("settlement amount")
                 }
+                try NativeDeposit.requireCashCovered(of: value, in: book)
             } else if try NativePurchaseRefund.remaining(of: value, in: book)?.isNegative == true {
                 throw DomainValidationError.invalidValue("settlement amount")
             }

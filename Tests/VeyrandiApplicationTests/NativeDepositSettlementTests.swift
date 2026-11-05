@@ -106,6 +106,70 @@ struct NativeDepositSettlementTests {
         #expect(try NativeDeposit.state(of: deposit, in: book).outstanding == fixture.eur("100"))
     }
 
+    private func foreignDeposit(_ fixture: NativeRecordFixture) throws -> LedgerEvent {
+        let metadata = try fixture.metadata
+        let rate = try ExchangeRateBasis(
+            pair: .init(source: .usd, destination: .eur), rate: ExactDecimal("0.915"),
+            provenance: .init(source: "Accepted", date: fixture.day))
+        let component = try EventComponent(
+            metadata: metadata, purpose: .depositExposure, amount: Money("100", currency: .usd))
+        let movement = try AccountMovement(
+            metadata: metadata, component: .init(spaceID: fixture.space, id: component.id),
+            unit: fixture.base.sourceUnit, amount: fixture.eur("-91.50"))
+        return try LedgerEvent(
+            metadata: metadata, dates: .init(financialDate: fixture.day, recordedAt: fixture.base.instant),
+            content: .init(
+                components: [component], movements: [movement], annotations: .init(conversionRates: [rate])))
+    }
+
+    private func settleUSD(
+        _ fixture: NativeRecordFixture, _ kind: NativeDepositSettlementKind, _ deposit: LedgerEvent, _ amount: String,
+        _ book: LedgerBook, step: Double
+    ) throws -> LedgerBook {
+        let instant = fixture.later.addingTimeInterval(step)
+        let command = try NativeDeposit.prepare(
+            kind, of: deposit, amount: Money(amount, currency: .usd), on: fixture.day, book: book,
+            stamp: (fixture.device, instant), operationID: UUID())
+        return try book.applying(command, at: instant).book
+    }
+
+    /// 33.33 USD at 0.915 returns 30.50 EUR. A retention moves no cash, so it can close what rounding leaves.
+    @Test func aRetentionIsNotCountedAsReturnedCash() throws {
+        let fixture = try NativeRecordFixture()
+        let deposit = try foreignDeposit(fixture)
+        var book = try fixture.book([deposit])
+        book = try settleUSD(fixture, .returned, deposit, "33.33", book, step: 1)
+        book = try settleUSD(fixture, .returned, deposit, "33.33", book, step: 2)
+        book = try settleUSD(fixture, .retained, deposit, "33.34", book, step: 3)
+        #expect(try NativeDeposit.state(of: deposit, in: book).outstanding.isZero)
+        // 500 - 91.50 + 61.00.
+        #expect(try fixture.balance(fixture.base.sourceUnit, in: book) == fixture.eur("469.50"))
+    }
+
+    /// Outstanding fits, but 30.50 + 30.50 + 30.51 EUR is more cash than the 91.50 EUR the deposit took.
+    @Test func restoreRechecksTheCashLimit() throws {
+        let fixture = try NativeRecordFixture()
+        let deposit = try foreignDeposit(fixture)
+        var book = try fixture.book([deposit])
+        book = try settleUSD(fixture, .returned, deposit, "33.33", book, step: 1)
+        book = try settleUSD(fixture, .returned, deposit, "33.33", book, step: 2)
+        let first = try #require(book.linkedRecords(of: deposit.id).first)
+        var instant = fixture.later.addingTimeInterval(3)
+        book = try book.applying(
+            NativeRecordActions.trash(
+                [fixture.reference(first)], book: book, deviceID: fixture.device, operationID: UUID(), at: instant),
+            at: instant
+        ).book
+        let group = try #require(book.trash.first).group
+        book = try settleUSD(fixture, .returned, deposit, "33.34", book, step: 4)
+        instant = fixture.later.addingTimeInterval(5)
+        #expect(throws: DomainValidationError.invalidValue("settlement amount")) {
+            try NativeRecordActions.restore(
+                .init(spaceID: fixture.space, id: group.id), book: book, deviceID: fixture.device,
+                operationID: UUID(), at: instant)
+        }
+    }
+
     @Test func aForeignDepositSettlesAtItsAcceptedRate() throws {
         let fixture = try NativeRecordFixture()
         let metadata = try fixture.metadata
