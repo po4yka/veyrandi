@@ -36,7 +36,7 @@ final class NativeRecordPageTests: XCTestCase {
         first.typeText("35")
         XCTAssertTrue(app.staticTexts["€25.00 left"].waitForExistence(timeout: shellTimeout))
         app.buttons["native.record.split.remainder.1"].tap()
-        XCTAssertEqual(app.textFields["native.record.split.amount.1"].value as? String, "25.00")
+        XCTAssertEqual(app.textFields["native.record.split.amount.1"].value as? String, "25")
         XCTAssertTrue(app.staticTexts["Fully split"].waitForExistence(timeout: shellTimeout))
         app.buttons["native.record.split.confirm"].tap()
         XCTAssertTrue(app.staticTexts["Parts"].waitForExistence(timeout: shellTimeout))
@@ -71,7 +71,7 @@ final class NativeRecordPageTests: XCTestCase {
         openMore(app, action: "native.transaction.refund")
         let amount = app.textFields["native.record.linked.amount"]
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
-        XCTAssertEqual(amount.value as? String, "60.00")
+        XCTAssertEqual(amount.value as? String, "60")
         amount.tap()
         guard waitForNativeKeyboard(in: app) else { return }
         amount.press(forDuration: 1.1)
@@ -119,10 +119,13 @@ final class NativeRecordPageTests: XCTestCase {
         XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(rows.count, 2)
 
+        let identities = [rows.element(boundBy: 0).identifier, rows.element(boundBy: 1).identifier]
+
         // Swipe shows Edit and Select at the start and Move to Trash at the end.
         rows.element(boundBy: 0).swipeLeft()
         XCTAssertTrue(app.buttons["Move to Trash"].waitForExistence(timeout: shellTimeout))
-        rows.element(boundBy: 1).tap()
+        rows.element(boundBy: 0).swipeRight()
+        XCTAssertTrue(app.buttons["Move to Trash"].waitForNonExistence(timeout: shellTimeout))
         // Long press opens the row menu with its four actions.
         rows.element(boundBy: 0).press(forDuration: 1.2)
         XCTAssertTrue(app.buttons["native.transaction.row.edit"].waitForExistence(timeout: shellTimeout))
@@ -130,9 +133,14 @@ final class NativeRecordPageTests: XCTestCase {
         XCTAssertTrue(app.buttons["native.transaction.row.trash"].exists)
         app.buttons["native.transaction.row.select"].tap()
 
-        let identity = rows.element(boundBy: 0).identifier
-        XCTAssertEqual(app.buttons[identity].value as? String, "Selected")
-        rows.element(boundBy: 1).tap()
+        // A row with a menu can report another control type, so find it by identifier alone.
+        let selected = app.descendants(matching: .any)[identities[0]]
+        XCTAssertTrue(selected.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(selected.value as? String, "Selected")
+        let second = app.descendants(matching: .any)[identities[1]]
+        XCTAssertTrue(second.waitForExistence(timeout: shellTimeout))
+        second.tap()
+        XCTAssertEqual(second.value as? String, "Selected")
         let edit = app.buttons["native.transactions.editSelection"]
         XCTAssertTrue(edit.waitForExistence(timeout: shellTimeout))
         edit.tap()

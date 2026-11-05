@@ -238,6 +238,7 @@
                     } label: {
                         Text.shell("Category")
                     }
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("native.transaction.category")
@@ -259,6 +260,7 @@
                     } label: {
                         Text.shell("Tags")
                     }
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("native.transaction.tags")

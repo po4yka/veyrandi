@@ -235,23 +235,36 @@
             .buttonStyle(.actionCapsule)
             .accessibilityIdentifier("native.transactions.select")
             if selecting {
-                Button {
-                    batchEditing = true
-                } label: {
-                    Text.shell("Edit selected records")
+                // One list row, so that Select mode moves the records no further down.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { selectionEdit; selectionTrash }
+                    VStack(alignment: .leading, spacing: 8) { selectionEdit; selectionTrash }
                 }
-                .buttonStyle(.actionCapsule)
-                .disabled(selected.isEmpty)
-                .accessibilityIdentifier("native.transactions.editSelection")
-                Button(role: .destructive) {
-                    reviewingSelection = true
-                } label: {
-                    Text.shell("Move selected records to Trash")
-                }
-                .buttonStyle(.actionCapsule)
-                .disabled(selected.isEmpty)
-                .accessibilityIdentifier("native.transactions.trashSelection")
             }
+        }
+
+        private var selectionEdit: some View {
+            Button {
+                batchEditing = true
+            } label: {
+                Text.shell("Edit")
+            }
+            .buttonStyle(.actionCapsule)
+            .disabled(selected.isEmpty)
+            .accessibilityLabel(Text.shell("Edit selected records"))
+            .accessibilityIdentifier("native.transactions.editSelection")
+        }
+
+        private var selectionTrash: some View {
+            Button(role: .destructive) {
+                reviewingSelection = true
+            } label: {
+                Text.shell("Move to Trash")
+            }
+            .buttonStyle(.actionCapsule)
+            .disabled(selected.isEmpty)
+            .accessibilityLabel(Text.shell("Move selected records to Trash"))
+            .accessibilityIdentifier("native.transactions.trashSelection")
         }
     }
 
