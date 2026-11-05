@@ -619,7 +619,6 @@ The current investment schema opens a fresh development ledger and space identit
 - Simulator: `tools/test-ios.sh ui` on a dedicated iPhone 17 Pro, iOS 27.0, passed 6 of 6: `testModelDetailAndCreditFailureOfferARouteChoiceOnAskAI`, `testOwnKeyAndModelMakeOpenAITheRouteForEntry`, `testRejectedKeyIsNotStored`, `testAskAIPushesPageAndBackReturns`, `testEnglishReadOnlyAnalysisTextMeetsNormalContrast`, `testCompletedSummaryStartsANewExplicitRequestAndRetainsBothRuns`. Text recognition on the model detail and credit failure captures confirmed their text and order. A provider double replaced real providers, and no real credential was used.
 - Independent review: it found that Retry could send facts to a route with no review, plus smaller recovery defects. All are fixed except the limit below.
 - Limits: AI-assisted entry does not use this model check, so a retired model fails there at the provider. Provider APIs report no workspace name, so the profile shows the payer without a workspace. A stop between the history save and the model call still says the provider may charge. Not run: VoiceOver, iPad, Russian captures, and live providers.
-||||||| 8cafac97
 
 ## 2.3 capture and import decisions (2026-11-05)
 
@@ -650,7 +649,6 @@ Red: the new tests did not compile first. Five move tests then failed on `fundin
 Green: `swift test --skip-build --filter "NativeCashBudget|NativeFundingUse|NativePlanningDraft|Funding|LedgerRestore|ArchiveTests"` exit 0: Swift Testing runs of 19, 41, 129 and 37 tests. `./tools/test-ios.sh ui VeyrandiUITests/NativeCashFundingTests` exit 0: 1/1 test passed on a dedicated Simulator (rule, proposal and move stay accepted after relaunch). `python3 tools/screen_text_lint.py --check` exit 0. A money review ran; its findings were fixed and each has a test.
 
 Gaps: the three kept renders were not visually inspected. VoiceOver, Dynamic Type, Russian layout and iPad were not observed. The proposal covers the period that contains today; later periods stay manual. A `recurring(ScopedReference<RecurrenceRule>)` target is refused as unsupported by the native editor. The work has two commits by layer, not one for each behavior.
-||||||| b2025b7b
 
 ## Widget configuration, palette, envelopes, and links (task 8.1, 2026-11-05)
 
@@ -711,4 +709,3 @@ Gaps: the three kept renders were not visually inspected. VoiceOver, Dynamic Typ
 - Privacy review: no change to the privacy manifest, usage descriptions, entitlements or Info.plist. The link holds the book name, because the preview must name the space; the link is as private as the channel that the owner selects.
 - Not observed: all real CloudKit sharing. Fakes stand in for participant lookup, share save and URL, `shareMetadata`, `accept` without `CKSharingSupported`, read-only enforcement, the error of a removed person, deletion of a zone-wide share by a participant, `participantID` after save, the `share-directory` record under `.ifServerRecordUnchanged`, and schema creation in the development environment. Two real iCloud accounts are necessary before this task can close.
 - Known gaps: screen controls still show for a Viewer, and the write boundary refuses them (other sessions are changing these screens). A failed join whose cleanup also fails can pass expiry on a later retry. A failed invite cleanup can leave a person on the share without a grant. A member who deletes the local book stays on the share. An owner who turns off sync on the last device strands members until a kit join. An editor can delete zone records or overwrite the directory: authentication detects the overwrite, not a deletion. A link received with no open book, or with the example book, is dropped. Administrator, own-record edit scope, ownership transfer and F-071 quotas do not ship.
-||||||| d0358281
