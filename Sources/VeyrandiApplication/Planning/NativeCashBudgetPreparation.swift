@@ -22,6 +22,7 @@ public struct NativeCashBudgetInput: Hashable, Sendable {
     public var anchor: FinancialDate
     public var horizonEnd: FinancialDate
     public var cycle: BudgetCycle
+    public var rule = NativeCashBudgetRule()
 
     public init(spaceID: SpaceID, anchor: FinancialDate, horizonEnd: FinancialDate) {
         self.spaceID = spaceID; self.anchor = anchor; self.horizonEnd = horizonEnd
@@ -30,9 +31,9 @@ public struct NativeCashBudgetInput: Hashable, Sendable {
     }
     public init(editing source: NativeCashBudgetSource) throws {
         guard source.plan.budget.metadata.state.isActive, source.target.metadata.state.isActive,
-            source.target.definition.policy == .manual, source.target.definition.target == nil,
-            source.target.definition.minimumReserve == nil, source.target.definition.priority == 0
+            let rule = try? NativeCashBudgetRule(source.target.definition)
         else { throw DomainValidationError.invalidState("inactive or unsupported cash budget") }
+        self.rule = rule
         spaceID = source.plan.budget.metadata.spaceID; budgetID = source.plan.budget.id; targetID = source.target.id
         categoryID = .init(); ruleID = source.plan.rules[0].id; operationID = UUID(); original = source
         name = source.plan.budget.definition.name; currency = source.plan.budget.definition.currency
@@ -45,21 +46,19 @@ public struct NativeCashBudgetInput: Hashable, Sendable {
         categoryID: EntityID<VeyrandiCore.Category>,
         ruleID: EntityID<BudgetRule>, operationID: UUID, spaceID: SpaceID, original: NativeCashBudgetSource?,
         name: String, currency: Currency?, category: NativeCashBudgetCategory?, anchor: FinancialDate,
-        horizonEnd: FinancialDate, cycle: BudgetCycle
+        horizonEnd: FinancialDate, cycle: BudgetCycle, rule: NativeCashBudgetRule = .init()
     ) throws {
         if let original {
             try original.plan.budget.metadata.require(spaceID: spaceID)
             guard original.plan.budget.id == restoringBudgetID, original.target.id == targetID,
-                original.plan.rules.first?.id == ruleID, original.target.definition.policy == .manual,
-                original.target.definition.target == nil, original.target.definition.minimumReserve == nil,
-                original.target.definition.priority == 0
+                original.plan.rules.first?.id == ruleID
             else { throw DomainValidationError.conflict }
         }
         if case .existing(let category) = category { try category.metadata.require(spaceID: spaceID) }
         self.spaceID = spaceID; budgetID = restoringBudgetID; self.targetID = targetID
         self.categoryID = categoryID; self.ruleID = ruleID; self.operationID = operationID
         self.original = original; self.name = name; self.currency = currency; self.category = category
-        self.anchor = anchor; self.horizonEnd = horizonEnd; self.cycle = cycle
+        self.anchor = anchor; self.horizonEnd = horizonEnd; self.cycle = cycle; self.rule = rule
     }
 
 }
@@ -73,7 +72,7 @@ public struct NativeCashBudgetSource: Hashable, Sendable {
         try target.metadata.require(spaceID: space); try category.metadata.require(spaceID: space)
         guard plan.budget.definition.mode == .cashAssignment,
             plan.fundingTarget == ScopedReference(spaceID: space, id: target.id),
-            target.definition.purpose == .envelope, plan.rules.count == 1,
+            [.envelope, .protectedReserve].contains(target.definition.purpose), plan.rules.count == 1,
             let rule = plan.rules.first, rule.selection.categories == [.init(spaceID: space, id: category.id)],
             rule.rank == 0, !rule.selection.excluded, rule.selection.accounts.isEmpty,
             rule.selection.tags.isEmpty, rule.selection.contexts.isEmpty
@@ -113,7 +112,7 @@ public enum NativeCashBudgetPreparation {
             definition: .init(name: input.name, mode: .cashAssignment, currency: currency))
         let target = try FundingTarget(
             id: input.targetID, metadata: metadata, name: input.name,
-            definition: .init(purpose: .envelope))
+            definition: input.rule.definition(currency: currency))
         let targetReference = ScopedReference<FundingTarget>(spaceID: input.spaceID, id: target.id)
         let schedule = try BudgetSchedule(
             anchor: input.anchor, cycle: input.cycle,
@@ -185,6 +184,7 @@ public enum NativeCashBudgetPreparation {
             String(category.metadata.revision.rawValue), cycle,
             "\(input.anchor.year)-\(input.anchor.month)-\(input.anchor.day)",
             "\(input.horizonEnd.year)-\(input.horizonEnd.month)-\(input.horizonEnd.day)",
+            input.rule.digestText,
             String(instant.timeIntervalSinceReferenceDate),
         ]
         return SHA256.hash(data: try JSONEncoder().encode(values)).map { String(format: "%02x", $0) }.joined()

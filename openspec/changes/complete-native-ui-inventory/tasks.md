@@ -41,7 +41,7 @@ Status lines dated 2026-11-05 come from static analysis. They do not complete a 
   Status 2026-11-05: pause and relaunch evidence exists, but storage failure and stale editor are not confirmed against this wording.
 - [ ] 4.2e Observe red, persist occurrences and repeating payments, and implement Approve, Skip, Postpone, Record early and record links; verify recovery and relaunch and commit each behavior.
 - [ ] 4.2f Observe red and connect the Core plan model to Application, Persistence and UI: components, stages, deposits, funding, lifecycle, scenarios and option comparison; verify exact values and relaunch and commit each behavior.
-- [ ] 4.2g Observe red and implement budget target rules, reserves, funding proposals and reassignment through Application; verify review, shortage and replay and commit each behavior.
+- [x] 4.2g Observe red and implement budget target rules, reserves, funding proposals and reassignment through Application; verify review, shortage and replay and commit each behavior.
 - [ ] 4.2h Observe red and implement the calendar Planned view, forecast and Planning agenda from persisted occurrences; verify week start, hidden state and source routes and commit each behavior.
 - [ ] 4.3 Observe red and implement Capital account/debt/investment/valuation and linked life-tool commands; verify original values, source correction and sparse history and commit each behavior.
   Status 2026-11-05 (static): accounts, interest-free debt, buy and sell, and manual prices exist. See 4.3f and 4.3g for the remaining work.
