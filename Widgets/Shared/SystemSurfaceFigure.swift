@@ -69,12 +69,21 @@ enum SystemSurfaceColor {
     static var negative: Color { named("OverviewNegative") }
     static var positive: Color { named("OverviewPositive") }
     static var warning: Color { named("OverviewWarning") }
-    static var tint: Color { named("ShellTint") }
-    static var chartInk: Color { named("ShellChartInk") }
-    static var chartNeutral: Color { named("ShellChartNeutral") }
-    static var coverDeep: Color { named("ShellCoverDeep") }
+    static func tint(_ palette: NativePalette) -> Color { named(SystemSurfacePaletteAsset.tint.name(palette)) }
+    static func chartInk(_ palette: NativePalette) -> Color { named(SystemSurfacePaletteAsset.chartInk.name(palette)) }
+    static func chartNeutral(_ palette: NativePalette) -> Color {
+        named(SystemSurfacePaletteAsset.chartNeutral.name(palette))
+    }
+    static func coverDeep(_ palette: NativePalette) -> Color {
+        named(SystemSurfacePaletteAsset.coverDeep.name(palette))
+    }
 
     private static func named(_ name: String) -> Color {
         Color(name, bundle: VeyrandiTypography.localizationBundle)
     }
+}
+
+extension EnvironmentValues {
+    /// The palette of the snapshot or the Live Activity that the surface draws.
+    @Entry var surfacePalette: NativePalette = .slate
 }

@@ -86,7 +86,7 @@ Status lines dated 2026-11-05 come from static analysis. They do not complete a 
 ## 8. Native system surfaces
 
 - [ ] 8.1 Observe red and implement widgets and configuration with minimal dated protected snapshots; verify native extension rendering/freshness and host-app routes and commit each behavior.
-  Status 2026-11-05 (static): six widgets and the Add control are registered and read real snapshots. Configuration is static, and palette and budget envelopes are absent. Native rendering is not verified.
+  Status 2026-11-05: App Intent configuration, the palette, large budget envelopes, and period links are implemented, and native rendering and freshness are observed. Open: a native link to another real space (a second space needs a restored backup), the native Live Activity palette, and the Upcoming link, which opens Overview because Planning has no agenda. Even pace waits for an owner decision.
 - [ ] 8.2 Observe red and implement Siri/Shortcuts/App Intents entity selection, protected review, interruption and host write handoff; verify actual system execution and commit each behavior.
   Status 2026-11-05 (static): three read intents and the Wallet draft intent exist. Write actions and the Shortcuts and Siri hub are absent. Actual system execution is not verified.
 - [ ] 8.3 Observe red and implement Live Activity start/update/end with protected values and safe deep links; verify lifecycle/native surfaces and commit.

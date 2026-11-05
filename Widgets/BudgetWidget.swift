@@ -8,7 +8,9 @@ import WidgetKit
 /// The domain defines no even pace, so the widget draws no pace tick and shows no "Ahead of pace" status.
 struct BudgetWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "dev.po4yka.veyrandi.budget", provider: SurfaceProvider()) { entry in
+        AppIntentConfiguration(
+            kind: "dev.po4yka.veyrandi.budget", intent: BudgetWidgetIntent.self, provider: SurfaceProvider()
+        ) { entry in
             SurfaceWidgetView(block: .budget, entry: entry) { BudgetView(page: $0) }
         }
         .configurationDisplayName(Text(verbatim: SystemSurfaceText.current("Budget")))
@@ -63,6 +65,12 @@ struct BudgetFacts {
         let remaining = budget.remaining.map { text.spoken($0) } ?? unavailable
         return text("\(name), \(page.space): \(remaining) remaining in \(monthName), \(spokenDays) left")
     }
+
+    /// The label, with the envelopes that are over on a large widget.
+    var largeLabel: String {
+        let over = page.isHidden ? 0 : budget.envelopes.filter { $0.isOver == true }.count
+        return over > 0 ? text.clauses([label, text("\(over) envelopes over")]) : label
+    }
 }
 
 struct BudgetView: View {
@@ -106,7 +114,7 @@ struct BudgetSystemView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     summary
                     if showsChart { BudgetPaceChart(budget: facts.budget).frame(height: 96) }
-                    figures
+                    if envelopes.isEmpty { figures } else { envelopeRows }
                     Spacer(minLength: 0)
                 }
             default:
@@ -115,7 +123,8 @@ struct BudgetSystemView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: page.spoken(facts.label)))
+        .accessibilityLabel(
+            Text(verbatim: page.spoken(page.family == .systemLarge ? facts.largeLabel : facts.label)))
     }
 
     private var summary: some View {
@@ -126,7 +135,7 @@ struct BudgetSystemView: View {
             if page.family != .systemLarge { Spacer(minLength: 0) }
             SurfaceHero(page: page, amount: facts.budget.remaining)
             SurfaceCaption(
-                text: text, facts: [facts.month, text("Remaining"), facts.daysLeft], updated: page.updated,
+                text: text, facts: captionFacts, updated: page.updated,
                 isCompact: page.family == .systemSmall)
             // Without a chart (hidden mode, or no spending yet) the medium and large layouts keep the bar track.
             if page.family == .systemSmall || !showsChart, !page.dropsDetail {
@@ -137,6 +146,27 @@ struct BudgetSystemView: View {
                     symbol: "exclamationmark.circle", text: status, color: SystemSurfaceColor.negative,
                     isSensitive: page.isSensitive)
             }
+        }
+    }
+
+    private var allEnvelopes: [SystemSurfaceBudget.Envelope] {
+        page.family == .systemLarge ? facts.budget.envelopes : []
+    }
+
+    /// The rows that fit below the pace chart. A hidden budget has no chart, so more rows fit.
+    private var envelopes: [SystemSurfaceBudget.Envelope] { Array(allEnvelopes.prefix(showsChart ? 4 : 6)) }
+
+    private var captionFacts: [String] {
+        var parts = [facts.month, text("Remaining"), facts.daysLeft]
+        if envelopes.count < allEnvelopes.count {
+            parts.append(text("\(envelopes.count) of \(allEnvelopes.count) envelopes"))
+        }
+        return parts
+    }
+
+    private var envelopeRows: some View {
+        VStack(spacing: 0) {
+            ForEach(envelopes, id: \.id) { BudgetEnvelopeRow(page: page, envelope: $0) }
         }
     }
 
@@ -155,10 +185,48 @@ struct BudgetSystemView: View {
     private var showsChart: Bool { !page.isHidden && !facts.budget.cumulative.isEmpty }
 }
 
+/// One envelope of a large budget widget: the amount left, or the negative symbol with Over and the amount.
+struct BudgetEnvelopeRow: View {
+    let page: SurfacePage
+    let envelope: SystemSurfaceBudget.Envelope
+
+    private var text: SystemSurfaceText { page.text }
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(verbatim: envelope.name).font(.footnote.weight(.medium)).lineLimit(1)
+            Spacer(minLength: 4)
+            status.font(.footnote.weight(.semibold)).monospacedDigit().lineLimit(1).fixedSize()
+                .privacySensitive(page.isSensitive)
+        }
+        .frame(minHeight: 34)
+    }
+
+    @ViewBuilder private var status: some View {
+        if page.isHidden {
+            Text(verbatim: text.mask(currencyCode: page.currency))
+        } else if let remaining = envelope.remaining {
+            let over = envelope.isOver == true ? try? remaining.money.negated() : nil
+            if let over, let amount = page.amount(SystemSurfaceAmount(over, isEstimated: remaining.isEstimated)) {
+                Label {
+                    Text(verbatim: text("Over \(amount)"))
+                } icon: {
+                    Image(systemName: "exclamationmark.circle").foregroundStyle(SystemSurfaceColor.negative)
+                }
+            } else if let amount = page.amount(remaining) {
+                Text(verbatim: text("\(amount) left"))
+            }
+        } else {
+            Text(verbatim: text("Not available")).foregroundStyle(.secondary)
+        }
+    }
+}
+
 /// The cumulative spending of the period: a line with a light fill and an end dot. The domain reaches the
 /// overspend. There is no even-pace line, because the domain defines no even pace.
 struct BudgetPaceChart: View {
     let budget: SystemSurfaceBudget
+    @Environment(\.surfacePalette) private var palette
 
     private var slots: Int { budget.period.start.days(to: budget.period.end) + 1 }
     private var ceiling: Double { max(budget.limit?.plotted ?? 0, budget.cumulative.max() ?? 0, 1) }
@@ -167,14 +235,16 @@ struct BudgetPaceChart: View {
         let line = SurfaceLine(values: budget.cumulative, slots: slots, ceiling: ceiling, floor: 0)
         ZStack {
             SurfaceLine(values: budget.cumulative, slots: slots, ceiling: ceiling, floor: 0, closed: true)
-                .fill(.primary.opacity(0.08))
-            line.stroke(.primary, style: StrokeStyle(lineWidth: 2.25, lineCap: .round, lineJoin: .round))
+                .fill(SystemSurfaceColor.chartInk(palette).opacity(0.08))
+            line.stroke(
+                SystemSurfaceColor.chartInk(palette),
+                style: StrokeStyle(lineWidth: 2.25, lineCap: .round, lineJoin: .round))
             GeometryReader { proxy in
                 if let end = SurfaceLine.points(
                     budget.cumulative, slots: slots, ceiling: ceiling, floor: 0,
                     in: CGRect(origin: .zero, size: proxy.size)
                 ).last {
-                    Circle().fill(.primary).frame(width: 6, height: 6).position(end)
+                    Circle().fill(SystemSurfaceColor.chartInk(palette)).frame(width: 6, height: 6).position(end)
                 }
             }
         }
