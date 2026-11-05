@@ -28,6 +28,14 @@ extension LedgerCommandWorkingRead {
 extension LedgerBook {
     /// A reviewed received-cash assignment reads the accepted cash snapshot, not new effects in its command.
     func requireReviewedFundingAlone(_ command: LedgerCommand) throws {
+        let planUses = command.operations.filter {
+            if case .reviewedPlanFundingUse = $0 { return true }
+            return false
+        }
+        // One plan use can draw on several allocations, so plan uses travel together and with nothing else.
+        guard planUses.isEmpty || planUses.count == command.operations.count else {
+            throw DomainValidationError.invalidValue("funding mutation requires separate review")
+        }
         if command.operations.contains(where: {
             switch $0 {
             case .receivedCashAssignment, .reviewedFundingUse: true

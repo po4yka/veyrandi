@@ -73,7 +73,8 @@
                 money(value.allocation.assignment.money)
                 if let range = value.allocation.period { date(range.start); date(range.end) }
                 source(value.allocation.assignment.source)
-            case .reviewedFundingUse(let value): fundingUse(value)
+            case .reviewedFundingUse(let value): fundingUse(value.use, cutoff: value.cutoff)
+            case .reviewedPlanFundingUse(let value): fundingUse(value.use, cutoff: value.cutoff)
             case .trashEvents(let ids):
                 Text.shell("Move selected records to Trash")
                 ForEach(ledger.book?.events.filter { ids.contains($0.id) } ?? [], id: \.id) { event in
@@ -163,10 +164,10 @@
             date(value.position.basis.asOf)
         }
 
-        @ViewBuilder private func fundingUse(_ value: ReviewedFundingUse) -> some View {
-            money(value.use.money)
-            date(value.cutoff)
-            switch value.use.kind {
+        @ViewBuilder private func fundingUse(_ use: FundingUse, cutoff: FinancialDate) -> some View {
+            money(use.money)
+            date(cutoff)
+            switch use.kind {
             case .consumed(let component):
                 Text.shell("Consumed funding")
                 if let event = ledger.book?.events.first(where: { $0.components.contains { $0.id == component.id } }

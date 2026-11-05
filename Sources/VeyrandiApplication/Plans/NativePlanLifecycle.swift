@@ -1,0 +1,114 @@
+public import Foundation
+public import VeyrandiCore
+
+public struct NativePlanCompletion: Hashable, Sendable {
+    public let canComplete: Bool
+    public let missingCosts: Set<EntityID<CostComponent>>
+    public let unsettledStages: Set<EntityID<PaymentStage>>
+}
+
+/// Status changes keep records: a hold or a cancel changes intentions, never payments, funding, or links.
+public enum NativePlanLifecycle {
+    public static func transition(
+        _ plan: NativePlan, to status: NativePlanStatus, reason: String?, at instant: Date
+    ) throws -> NativePlan {
+        guard status != .completed, status != plan.status else {
+            throw DomainValidationError.invalidState("plan transition")
+        }
+        return try record(plan, status: status, reason: reason, at: instant)
+    }
+
+    public static func complete(
+        _ plan: NativePlan, read: FinancialEngineRead, cutoff: FinancialDate, at instant: Date
+    ) throws -> NativePlan {
+        guard try completion(plan, read: read, cutoff: cutoff).canComplete else {
+            throw DomainValidationError.invalidState("plan completion")
+        }
+        return try record(plan, status: .completed, reason: nil, at: instant)
+    }
+
+    private static func record(
+        _ plan: NativePlan, status: NativePlanStatus, reason: String?, at instant: Date
+    ) throws -> NativePlan {
+        var next = plan
+        next.status = status
+        next.history.append(.init(status: status, reason: reason, at: instant))
+        next.updatedAt = max(instant, plan.createdAt)
+        try NativeLifeRules.validate(next)
+        return next
+    }
+
+    /// Asks the Core completion engine: each required cost fulfilled and each required stage paid or waived.
+    public static func completion(
+        _ plan: NativePlan, read: FinancialEngineRead, cutoff: FinancialDate
+    ) throws -> NativePlanCompletion {
+        let currency = plan.currency ?? .eur
+        let context = try FinancialCalculationContext(
+            basis: read.basis, cutoff: cutoff, reportingCurrency: currency, rates: [])
+        let input = try NativePlanProjection.completionInput(plan, read: read, cutoff: cutoff)
+        let result = try PlanCompletionEngine.evaluate(input, context: context, current: read.basis)
+        guard let value = result.value else {
+            throw DomainValidationError.invalidState("plan completion")
+        }
+        return .init(
+            canComplete: value.canComplete, missingCosts: value.missingFulfilment,
+            unsettledStages: value.unsettledStages)
+    }
+}
+
+extension NativePlanProjection {
+    static func completionInput(
+        _ plan: NativePlan, read: FinancialEngineRead, cutoff: FinancialDate
+    ) throws -> PlanCompletionInput {
+        let spaceID = read.ledger.spaceID
+        let cost = try input(plan, option: plan.selectedOption, spaceID: spaceID)
+        let metadata = try RecordMetadata(spaceID: spaceID, createdAt: plan.createdAt)
+        let owner = ScopedReference<PlannedSpending>(spaceID: spaceID, id: cost.plan.id)
+        var records = PlanCompletionRecords()
+        records.variants = cost.variants
+        records.selectedVariants = cost.selected
+        records.costs = cost.components
+        let deposits = cost.components.filter { $0.definition.kind == .deposit }.map(\.id)
+        records.fulfilment = try (Set(deposits).union(plan.fulfilledCosts)).compactMap { id in
+            guard cost.components.contains(where: { $0.id == id }) else { return nil }
+            return try ComponentFulfilment(
+                id: .init(id.rawValue), metadata: metadata, component: .init(spaceID: spaceID, id: id),
+                status: .fulfilled)
+        }
+        let carrier = cost.components.first { $0.definition.required && $0.definition.kind != .deposit }?.id
+        let parts = read.ledger.events.flatMap { event in event.components.map { ($0, event) } }
+        for stage in plan.stages {
+            guard let component = stage.refundable ? stage.depositCost : carrier else { continue }
+            let terms = try ObligationTerms(
+                direction: .payable, due: stage.amount, dueDate: stage.dueDate ?? cutoff, owner: .plan(owner))
+            let obligation = try Obligation(id: .init(stage.id.rawValue), metadata: metadata, terms: terms)
+            let reference = ScopedReference<Obligation>(spaceID: spaceID, id: obligation.id)
+            let links = plan.payments.filter { $0.stage == stage.id && $0.role == .payment }
+            var available: [ScopedReference<EventComponent>: Money] = [:]
+            var dates: [ScopedReference<EventComponent>: FinancialDate] = [:]
+            for (part, event) in parts where links.contains(where: { $0.component == part.id }) {
+                let actual = ScopedReference<EventComponent>(spaceID: spaceID, id: part.id)
+                available[actual] = part.amount
+                dates[actual] = event.dates.financialDate
+            }
+            let coverage = try links.map { link in
+                try PaidCoverage(
+                    metadata: metadata, obligation: reference,
+                    actualComponent: .init(spaceID: spaceID, id: link.component),
+                    amounts: .init(obligationMoney: link.amount, actualMoney: link.amount))
+            }
+            let paid = try links.reduce(Money(.zero, currency: stage.amount.currency)) { try $0.adding($1.amount) }
+            let open = try stage.amount.subtracting(paid)
+            let waived = plan.waivedStages.contains(stage.id) && !open.amount.isNegative && !open.amount.isZero
+            let item = try ObligationCalendar.status(
+                obligation: obligation, coverage: coverage, actuals: .init(available: available, dates: dates),
+                settlement: .init(waived: waived ? open : nil), asOf: cutoff)
+            records.obligations.append(try .init(obligation: obligation, item: item))
+            records.stages.append(
+                try PaymentStage(
+                    id: stage.id, metadata: metadata, component: .init(spaceID: spaceID, id: component),
+                    obligation: reference, dueDate: stage.dueDate ?? cutoff))
+        }
+        return .init(plan: cost.plan, records: records)
+    }
+}

@@ -90,4 +90,26 @@ struct NativePlanAnalysisTests {
         #expect(!result.complete)
         #expect(try result.cash == eur("100"))
     }
+
+    @Test func portfolioCountsActiveAndOnHoldAndQualifiesAMissingPrice() throws {
+        func make(_ status: NativePlanStatus, _ estimate: Money?) -> NativePlan {
+            NativePlan(
+                name: "P", kind: .purchase, status: status, estimate: estimate, createdAt: fixture.instant,
+                updatedAt: fixture.instant)
+        }
+        let priced = [make(.active, try eur("10.50")), make(.onHold, try eur("2")), make(.cancelled, try eur("99"))]
+        func portfolio(_ plans: [NativePlan]) throws -> NativePlanPortfolio {
+            try NativePlanAnalysis.portfolio(plans, read: read, cutoff: fixture.day, rates: [], reporting: .eur)
+        }
+        let result = try portfolio(priced)
+        #expect(result.count == 2)
+        #expect(try result.estimated == eur("12.50"))
+        #expect(!result.partial)
+        #expect(result.plans.count == 3)
+        #expect(try portfolio(priced + [make(.active, nil)]).partial)
+        let mixed = try portfolio([make(.active, try eur("1")), make(.active, Money("1", currency: .usd))])
+        #expect(mixed.partial, "A missing rate never adds another currency as if it were converted.")
+        #expect(try mixed.estimated == eur("1"))
+        #expect(try portfolio([]).estimated == eur("0"))
+    }
 }

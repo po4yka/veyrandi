@@ -1,6 +1,23 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ delivered or done" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ delivered or done"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%@» доставлено или выполнено"
+          }
+        }
+      }
+    },
     "%@ is already over: %@ spent, limit %@." : {
       "comment" : "Budget warning; the arguments are the envelope name, its spending, and its limit.",
       "extractionState" : "manual",
@@ -551,6 +568,23 @@
         }
       }
     },
+    "A payment is due after the event: %@." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A payment is due after the event: %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Платёж наступает после события: %@."
+          }
+        }
+      }
+    },
     "A plan moves no money. Leave the estimate empty when the price is not known." : {
       "comment" : "Plans page and plan wishlist.",
       "extractionState" : "manual",
@@ -621,6 +655,23 @@
         }
       }
     },
+    "A refundable deposit counts as cash out, not as spending. Booked does not mean paid." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A refundable deposit counts as cash out, not as spending. Booked does not mean paid."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Возвратный депозит считается оттоком денег, а не тратой. Бронь не значит оплату."
+          }
+        }
+      }
+    },
     "Account balances" : {
       "comment" : "Review section with the account balances after a change.",
       "extractionState" : "manual",
@@ -652,6 +703,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сводка по счетам"
+          }
+        }
+      }
+    },
+    "Action" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Action"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Действие"
           }
         }
       }
@@ -688,6 +756,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Добавьте запись, чтобы вести доходы и налог."
+          }
+        }
+      }
+    },
+    "Add a cost" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a cost"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить расход"
+          }
+        }
+      }
+    },
+    "Add a deposit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a deposit"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить депозит"
           }
         }
       }
@@ -740,6 +842,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Добавьте список для следующей покупки."
+          }
+        }
+      }
+    },
+    "Add a payment stage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a payment stage"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить этап оплаты"
           }
         }
       }
@@ -797,6 +916,23 @@
         }
       }
     },
+    "Add an option" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add an option"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить вариант"
+          }
+        }
+      }
+    },
     "Add client" : {
       "comment" : "Life tools: Business page action and form title.",
       "extractionState" : "manual",
@@ -828,6 +964,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Добавить документ"
+          }
+        }
+      }
+    },
+    "Add expected money" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add expected money"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить ожидаемые деньги"
           }
         }
       }
@@ -984,6 +1137,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "У всех категорий уже есть конверт."
+          }
+        }
+      }
+    },
+    "All paid" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All paid"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Всё оплачено"
           }
         }
       }
@@ -1353,6 +1523,40 @@
         }
       }
     },
+    "Apply these dates and this option to the plan?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apply these dates and this option to the plan?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Применить эти даты и этот вариант к плану?"
+          }
+        }
+      }
+    },
+    "Apply to the plan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apply to the plan"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Применить к плану"
+          }
+        }
+      }
+    },
     "Archive visibility" : {
       "comment" : "Plans page and plan wishlist.",
       "extractionState" : "manual",
@@ -1389,6 +1593,23 @@
         }
       }
     },
+    "As planned" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As planned"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как в плане"
+          }
+        }
+      }
+    },
     "Ask AI and cloud analysis are off." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1420,6 +1641,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Покупка актива"
+          }
+        }
+      }
+    },
+    "Assign" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assign"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Назначить"
+          }
+        }
+      }
+    },
+    "Assign money" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assign money"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Назначить деньги"
+          }
+        }
+      }
+    },
+    "Assigning money moves nothing. Expected income and credit are not counted." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assigning money moves nothing. Expected income and credit are not counted."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Назначение денег ничего не переводит. Ожидаемый доход и кредит не учитываются."
+          }
+        }
+      }
+    },
+    "At the end" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At the end"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В конце"
           }
         }
       }
@@ -1492,6 +1781,23 @@
         }
       }
     },
+    "Available" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Available"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доступно"
+          }
+        }
+      }
+    },
     "Back to review drafts (%lld)" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1541,6 +1847,23 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Balance" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balance"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остаток"
           }
         }
       }
@@ -1611,6 +1934,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Перед каждым запросом"
+          }
+        }
+      }
+    },
+    "Below the floor by" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Below the floor by"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ниже минимума на"
+          }
+        }
+      }
+    },
+    "Booked" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Booked"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Забронировано"
+          }
+        }
+      }
+    },
+    "Booking note" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Booking note"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заметка о брони"
+          }
+        }
+      }
+    },
+    "Both options use this one period, currency and cost scope." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Both options use this one period, currency and cost scope."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оба варианта используют один период, валюту и состав расходов."
           }
         }
       }
@@ -1795,6 +2186,23 @@
         }
       }
     },
+    "Cancel plan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel plan"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменить план"
+          }
+        }
+      }
+    },
     "Cancelled" : {
       "comment" : "Plan status of a plan (masculine in Russian).",
       "extractionState" : "manual",
@@ -1952,6 +2360,23 @@
         }
       }
     },
+    "Check if it fits" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check if it fits"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверить, хватит ли денег"
+          }
+        }
+      }
+    },
     "Checked items are saved. An item that needs a decision starts unchecked." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2037,6 +2462,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Покупка записана"
+          }
+        }
+      }
+    },
+    "Choose" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать"
+          }
+        }
+      }
+    },
+    "Choose %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать: %@"
           }
         }
       }
@@ -2217,6 +2676,40 @@
         }
       }
     },
+    "Choose this option?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose this option?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать этот вариант?"
+          }
+        }
+      }
+    },
+    "Choosing changes the estimate only. It makes no purchase." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choosing changes the estimate only. It makes no purchase."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбор меняет только оценку. Покупка не совершается."
+          }
+        }
+      }
+    },
     "Classification" : {
       "comment" : "Life tools: Business allocation tax classification picker.",
       "extractionState" : "manual",
@@ -2305,6 +2798,40 @@
         }
       }
     },
+    "Compare options" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compare options"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сравнить варианты"
+          }
+        }
+      }
+    },
+    "Complete plan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Complete plan"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершить план"
+          }
+        }
+      }
+    },
     "Completed" : {
       "comment" : "Plan status of a plan (masculine in Russian).",
       "extractionState" : "manual",
@@ -2319,6 +2846,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Завершён"
+          }
+        }
+      }
+    },
+    "Completion needs each required cost done and each required stage paid or waived." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completion needs each required cost done and each required stage paid or waived."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для завершения каждый обязательный расход должен быть выполнен, а каждый обязательный этап оплачен или снят."
           }
         }
       }
@@ -2341,6 +2885,23 @@
         }
       }
     },
+    "Contingency" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contingency"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Резерв"
+          }
+        }
+      }
+    },
     "Correction reason" : {
       "comment" : "Field for the reason of a trade reversal.",
       "extractionState" : "manual",
@@ -2355,6 +2916,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Причина исправления"
+          }
+        }
+      }
+    },
+    "Cost type" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cost type"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тип расхода"
+          }
+        }
+      }
+    },
+    "Costs" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Costs"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расходы"
           }
         }
       }
@@ -2607,6 +3202,40 @@
         }
       }
     },
+    "Delivered or done" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delivered or done"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доставлено или выполнено"
+          }
+        }
+      }
+    },
+    "Delivery" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delivery"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доставка"
+          }
+        }
+      }
+    },
     "Discard" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2676,6 +3305,23 @@
         }
       }
     },
+    "Due date" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Due date"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Срок оплаты"
+          }
+        }
+      }
+    },
     "Edit business context" : {
       "comment" : "Life tools: Business page action and form title.",
       "extractionState" : "manual",
@@ -2690,6 +3336,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Изменить бизнес-контекст"
+          }
+        }
+      }
+    },
+    "Edit cost" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit cost"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить расход"
           }
         }
       }
@@ -2725,6 +3388,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Изменить позицию"
+          }
+        }
+      }
+    },
+    "Edit option" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit option"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить вариант"
           }
         }
       }
@@ -2765,6 +3445,23 @@
         }
       }
     },
+    "Edit stage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit stage"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить этап"
+          }
+        }
+      }
+    },
     "Edit the source text" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2796,6 +3493,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Изменить бюджет выходных"
+          }
+        }
+      }
+    },
+    "Enter a booking note." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a booking note."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите заметку о брони."
           }
         }
       }
@@ -2850,6 +3564,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Введите название до 80 символов."
+          }
+        }
+      }
+    },
+    "Enter a reason of up to 200 characters." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a reason of up to 200 characters."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите причину длиной до 200 символов."
           }
         }
       }
@@ -2926,6 +3657,23 @@
         }
       }
     },
+    "Estimated" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimated"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оценка"
+          }
+        }
+      }
+    },
     "Estimated total" : {
       "comment" : "Plans page and plan wishlist.",
       "extractionState" : "manual",
@@ -2997,6 +3745,40 @@
         }
       }
     },
+    "Expected income and credit are not counted." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expected income and credit are not counted."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ожидаемый доход и кредит не учитываются."
+          }
+        }
+      }
+    },
+    "Expected money" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expected money"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ожидаемые деньги"
+          }
+        }
+      }
+    },
     "Expenses" : {
       "comment" : "Plans page and plan wishlist.",
       "extractionState" : "manual",
@@ -3046,6 +3828,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Импорт файла"
+          }
+        }
+      }
+    },
+    "Finish the plan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finish the plan"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершите заполнение плана"
           }
         }
       }
@@ -3120,6 +3919,40 @@
         }
       }
     },
+    "Held above the need" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Held above the need"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удержано сверх нужды"
+          }
+        }
+      }
+    },
+    "Held for this plan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Held for this plan"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удержано для этого плана"
+          }
+        }
+      }
+    },
     "Hidden mode and the app lock take priority over this choice." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3150,6 +3983,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Режим скрытия и блокировка приложения важнее."
+          }
+        }
+      }
+    },
+    "How often" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How often"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как часто"
           }
         }
       }
@@ -3220,6 +4070,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "С архивом"
+          }
+        }
+      }
+    },
+    "Included in price" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Included in price"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Входит в цену"
+          }
+        }
+      }
+    },
+    "Included in the price" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Included in the price"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Входит в цену"
           }
         }
       }
@@ -3342,6 +4226,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Метка"
+          }
+        }
+      }
+    },
+    "Leave the price empty when it is not known yet." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave the price empty when it is not known yet."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оставьте цену пустой, если она пока неизвестна."
           }
         }
       }
@@ -3506,6 +4407,23 @@
         }
       }
     },
+    "Lowest balance to keep" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lowest balance to keep"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Минимальный остаток"
+          }
+        }
+      }
+    },
     "Mark as wanted" : {
       "comment" : "Plans page and plan wishlist.",
       "extractionState" : "manual",
@@ -3572,6 +4490,76 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Модель"
+          }
+        }
+      }
+    },
+    "Monthly" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monthly"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ежемесячно"
+          }
+        }
+      }
+    },
+    "Monthly and yearly costs count over %lld months." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Monthly and yearly costs count over %lld month."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Monthly and yearly costs count over %lld months."
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ежемесячные и ежегодные расходы считаются за %lld месяц."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ежемесячные и ежегодные расходы считаются за %lld месяца."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ежемесячные и ежегодные расходы считаются за %lld месяцев."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ежемесячные и ежегодные расходы считаются за %lld месяца."
+                }
+              }
+            }
           }
         }
       }
@@ -4014,6 +5002,23 @@
         }
       }
     },
+    "No stage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No stage"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без этапа"
+          }
+        }
+      }
+    },
     "No text was found. Try another image or file, or use the form." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4223,6 +5228,23 @@
         }
       }
     },
+    "Now" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сейчас"
+          }
+        }
+      }
+    },
     "On hold" : {
       "comment" : "Plan status.",
       "extractionState" : "manual",
@@ -4254,6 +5276,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "На этом iPhone"
+          }
+        }
+      }
+    },
+    "Once" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Once"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Один раз"
           }
         }
       }
@@ -4395,6 +5434,57 @@
         }
       }
     },
+    "Option" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Option"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вариант"
+          }
+        }
+      }
+    },
+    "Optional" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Необязательно"
+          }
+        }
+      }
+    },
+    "Options" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Options"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Варианты"
+          }
+        }
+      }
+    },
     "Other records" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4408,6 +5498,76 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Другие операции"
+          }
+        }
+      }
+    },
+    "Over %lld months" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Over %lld month"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Over %lld months"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "За %lld месяц"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "За %lld месяца"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "За %lld месяцев"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "За %lld месяца"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Paid" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paid"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оплачено"
           }
         }
       }
@@ -4429,6 +5589,91 @@
         }
       }
     },
+    "Part of the deposit was retained" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Part of the deposit was retained"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Часть депозита удержана"
+          }
+        }
+      }
+    },
+    "Part of the estimate has no stage yet." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Part of the estimate has no stage yet."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У части оценки пока нет этапа."
+          }
+        }
+      }
+    },
+    "Partial: a date, a price, a balance, or a rate is missing." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partial: a date, a price, a balance, or a rate is missing."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Частично: нет даты, цены, остатка или курса."
+          }
+        }
+      }
+    },
+    "Partial: a price or a rate is missing." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partial: a price or a rate is missing."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Частично: нет цены или курса."
+          }
+        }
+      }
+    },
+    "Partly paid" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partly paid"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оплачено частично"
+          }
+        }
+      }
+    },
     "Paste your API key" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4442,6 +5687,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Вставьте ключ API"
+          }
+        }
+      }
+    },
+    "Pay %@ on %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pay %@ on %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оплатить «%1$@» %2$@"
+          }
+        }
+      }
+    },
+    "Pay on %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pay on %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оплатить %@"
+          }
+        }
+      }
+    },
+    "Payment dates" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payment dates"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Даты платежей"
+          }
+        }
+      }
+    },
+    "Payment stage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payment stage"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этап оплаты"
+          }
+        }
+      }
+    },
+    "Payment stages" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payment stages"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этапы оплаты"
+          }
+        }
+      }
+    },
+    "Payments and deposits stay on record. Cancelling reverses no charge." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payments and deposits stay on record. Cancelling reverses no charge."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Платежи и депозиты остаются в записях. Отмена не возвращает списания."
           }
         }
       }
@@ -4695,6 +6042,40 @@
         }
       }
     },
+    "Price each" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Price each"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цена за единицу"
+          }
+        }
+      }
+    },
+    "Price not set" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Price not set"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цена не указана"
+          }
+        }
+      }
+    },
     "Price per token: %@ in, %@ out, US dollars" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4744,6 +6125,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Прибыль"
+          }
+        }
+      }
+    },
+    "Progress" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progress"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ход плана"
           }
         }
       }
@@ -4802,6 +6200,23 @@
         }
       }
     },
+    "Put on hold" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Put on hold"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приостановить"
+          }
+        }
+      }
+    },
     "Quantity" : {
       "comment" : "Life tools: Shopping item quantity field.",
       "extractionState" : "manual",
@@ -4816,6 +6231,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Количество"
+          }
+        }
+      }
+    },
+    "Quantity %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quantity %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Количество: %lld"
           }
         }
       }
@@ -4851,6 +6283,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Распознавание"
+          }
+        }
+      }
+    },
+    "Reason (optional)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reason (optional)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Причина (необязательно)"
           }
         }
       }
@@ -4992,6 +6441,40 @@
         }
       }
     },
+    "Record payment" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record payment"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записать платёж"
+          }
+        }
+      }
+    },
+    "Record the payment" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record the payment"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запишите платёж"
+          }
+        }
+      }
+    },
     "Recorded expenses between these dates, through today." : {
       "comment" : "Life tools: Weekend budget footer.",
       "extractionState" : "manual",
@@ -5062,6 +6545,57 @@
         }
       }
     },
+    "Refundable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refundable"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Возвратный"
+          }
+        }
+      }
+    },
+    "Refundable deposits" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refundable deposits"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Возвратные депозиты"
+          }
+        }
+      }
+    },
+    "Refundable exposure" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refundable exposure"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Депозиты под риском"
+          }
+        }
+      }
+    },
     "Reimbursement" : {
       "comment" : "Life tools: Business allocation type.",
       "extractionState" : "manual",
@@ -5076,6 +6610,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Возмещение"
+          }
+        }
+      }
+    },
+    "Release" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Release"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Освободить"
+          }
+        }
+      }
+    },
+    "Release held money" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Release held money"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Освободить удержанные деньги"
           }
         }
       }
@@ -5185,6 +6753,23 @@
         }
       }
     },
+    "Remove cost" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove cost"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить расход"
+          }
+        }
+      }
+    },
     "Remove envelope" : {
       "comment" : "Destructive action that removes one envelope from the budget draft.",
       "extractionState" : "manual",
@@ -5235,6 +6820,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Убрать позицию"
+          }
+        }
+      }
+    },
+    "Remove option" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove option"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить вариант"
+          }
+        }
+      }
+    },
+    "Remove scenario" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove scenario"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить сценарий"
+          }
+        }
+      }
+    },
+    "Remove stage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove stage"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить этап"
           }
         }
       }
@@ -5326,6 +6962,40 @@
         }
       }
     },
+    "Reopen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reopen"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть снова"
+          }
+        }
+      }
+    },
+    "Reopening creates no payment and assigns no money." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reopening creates no payment and assigns no money."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторное открытие не создаёт платежей и не назначает деньги."
+          }
+        }
+      }
+    },
     "Repair" : {
       "comment" : "Plan type: a repair plan.",
       "extractionState" : "manual",
@@ -5391,6 +7061,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Использование по данным провайдера: токенов на входе %1$lld, на выходе %2$lld"
+          }
+        }
+      }
+    },
+    "Required" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Required"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обязательно"
+          }
+        }
+      }
+    },
+    "Resume" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Возобновить"
           }
         }
       }
@@ -5591,6 +7295,23 @@
         }
       }
     },
+    "Running cost" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Running cost"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Постоянный расход"
+          }
+        }
+      }
+    },
     "Save CSV" : {
       "comment" : "Life tools: Business export action.",
       "extractionState" : "manual",
@@ -5766,6 +7487,23 @@
         }
       }
     },
+    "Scenarios" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scenarios"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сценарии"
+          }
+        }
+      }
+    },
     "Search plans" : {
       "comment" : "Plans page and plan wishlist.",
       "extractionState" : "manual",
@@ -5905,6 +7643,57 @@
         }
       }
     },
+    "Service fee" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Service fee"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервисный сбор"
+          }
+        }
+      }
+    },
+    "Set a price" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set a price"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Укажите цену"
+          }
+        }
+      }
+    },
+    "Set a price first, so the plan has a currency." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set a price first, so the plan has a currency."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сначала укажите цену, чтобы у плана появилась валюта."
+          }
+        }
+      }
+    },
     "Several amounts found. Check the amount before you save." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5972,6 +7761,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Списки покупок"
+          }
+        }
+      }
+    },
+    "Shortage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shortage"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не хватает"
           }
         }
       }
@@ -6221,6 +8027,23 @@
         }
       }
     },
+    "Stage type" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage type"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тип этапа"
+          }
+        }
+      }
+    },
     "Start" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6234,6 +8057,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Начать"
+          }
+        }
+      }
+    },
+    "Still to pay" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Still to pay"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Осталось оплатить"
           }
         }
       }
@@ -6307,6 +8147,23 @@
         }
       }
     },
+    "Tax" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tax"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Налог"
+          }
+        }
+      }
+    },
     "Taxable" : {
       "comment" : "Life tools: Business allocation classification.",
       "extractionState" : "manual",
@@ -6355,6 +8212,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Отправляемый текст"
+          }
+        }
+      }
+    },
+    "That is more than is available." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That is more than is available."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это больше, чем доступно."
+          }
+        }
+      }
+    },
+    "That is more than the plan holds." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That is more than the plan holds."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это больше, чем удержано для плана."
+          }
+        }
+      }
+    },
+    "That is more than the record has left." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That is more than the record has left."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это больше, чем осталось в записи."
           }
         }
       }
@@ -6547,6 +8455,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Даты периода не согласованы."
+          }
+        }
+      }
+    },
+    "The deposit came back" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The deposit came back"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Депозит вернулся"
           }
         }
       }
@@ -6811,6 +8736,23 @@
         }
       }
     },
+    "The numbers changed. Check them and save again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The numbers changed. Check them and save again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цифры изменились. Проверьте их и сохраните снова."
+          }
+        }
+      }
+    },
     "The provider bills the actual use." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7032,6 +8974,23 @@
         }
       }
     },
+    "The record keeps its own amount. This links part of it to the plan." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The record keeps its own amount. This links part of it to the plan."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запись сохраняет свою сумму. Здесь её часть связывается с планом."
+          }
+        }
+      }
+    },
     "The recording" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7134,6 +9093,23 @@
         }
       }
     },
+    "The stages add up to more than the estimate." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The stages add up to more than the estimate."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сумма этапов больше оценки."
+          }
+        }
+      }
+    },
     "The system can still redact them while the iPhone is locked." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7216,6 +9192,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Расшифровка (символов: %lld)"
+          }
+        }
+      }
+    },
+    "There is no confirmed record to link yet." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no confirmed record to link yet."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока нет подтверждённой записи для связи."
+          }
+        }
+      }
+    },
+    "These dates change only this check." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These dates change only this check."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эти даты меняют только эту проверку."
           }
         }
       }
@@ -7319,6 +9329,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Этот тип файла не поддерживается. Используйте PDF, изображение или текстовый файл."
+          }
+        }
+      }
+    },
+    "This is an estimate from these inputs. It does not say that a purchase is safe." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is an estimate from these inputs. It does not say that a purchase is safe."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это оценка по этим данным. Она не говорит, что покупка безопасна."
+          }
+        }
+      }
+    },
+    "This is more than the plan needs. The extra stays reserved until you release it." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is more than the plan needs. The extra stays reserved until you release it."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это больше, чем нужно плану. Лишнее остаётся зарезервированным, пока вы его не освободите."
           }
         }
       }
@@ -8066,6 +10110,40 @@
         }
       }
     },
+    "Waive %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waive %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Снять этап «%@»"
+          }
+        }
+      }
+    },
+    "Waived" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waived"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Снято"
+          }
+        }
+      }
+    },
     "Wanted" : {
       "comment" : "Wishlist state of a purchase plan.",
       "extractionState" : "manual",
@@ -8329,6 +10407,23 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Yearly" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yearly"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ежегодно"
           }
         }
       }

@@ -102,8 +102,8 @@ public struct NativePlanPayment: Hashable, Sendable, Identifiable {
 }
 
 extension NativePlan {
-    /// The whole-plan estimate is usable only while the plan has no cost of its own.
-    public var usesStatedEstimate: Bool { costs.isEmpty }
+    /// The whole-plan estimate counts only while the plan has no cost of its own and no selected option.
+    public var usesStatedEstimate: Bool { costs.isEmpty && selectedOption == nil }
 
     /// The cost that stands for the stated estimate of a plan with no costs.
     public var statedCost: EntityID<CostComponent> { .init(id) }

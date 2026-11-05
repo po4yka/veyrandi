@@ -76,7 +76,7 @@ struct LedgerCommandWorkingRead {
         case .reorderCategories(let ids): try reorderCategories(ids, at: instant)
         case .account, .unit, .opening, .event, .category, .counterparty:
             try updateLedgerOwner(operation, at: instant)
-        case .reviewedSubscription, .budget, .fundingTarget, .goal, .receivedCashAssignment, .reviewedFundingUse:
+        case .reviewedSubscription, .budget, .fundingTarget, .goal, .receivedCashAssignment, .reviewedFundingUse, .reviewedPlanFundingUse:
             try updatePlanningOwner(operation, at: instant)
         case .trashEvents(let ids):
             try removeEvents(ids, command: command, at: instant)

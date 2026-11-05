@@ -110,34 +110,6 @@ struct NativePlanDiscoveryTests {
         #expect(Self.names(book, filters: .init(statuses: [.cancelled])) == ["Ant"])
     }
 
-    @Test func summaryCountsActiveAndOnHoldAndSumsOneCurrencyExactly() throws {
-        let plans = [
-            try Self.plan("A", estimate: Self.eur("10.10")),
-            try Self.plan("B", status: .onHold, estimate: Self.eur("0.25")),
-            try Self.plan("Draft", status: .draft, estimate: Self.eur("99.00")),
-            try Self.plan("Done", status: .completed, estimate: Self.eur("5.00")),
-        ]
-        let summary = NativePlanDiscovery.summary(plans, reporting: .eur)
-        #expect(summary == .init(count: 2, estimated: try Money("10.35", currency: .eur), partial: false))
-        let missing = NativePlanDiscovery.summary(plans + [try Self.plan("No price")], reporting: .eur)
-        #expect(missing == .init(count: 3, estimated: try Money("10.35", currency: .eur), partial: true))
-    }
-
-    @Test func summaryOfMixedCurrenciesHasNoTotalAndIsPartial() throws {
-        let plans = [
-            try Self.plan("A", estimate: Self.eur("10.00")),
-            try Self.plan("B", estimate: Money("5.00", currency: .usd)),
-        ]
-        #expect(NativePlanDiscovery.summary(plans, reporting: .eur) == .init(count: 2, estimated: nil, partial: true))
-    }
-
-    @Test func summaryWithoutEstimatesUsesTheReportingCurrency() throws {
-        let plans = [try Self.plan("A")]
-        #expect(
-            NativePlanDiscovery.summary(plans, reporting: .eur)
-                == .init(count: 1, estimated: try Money("0", currency: .eur), partial: true))
-        #expect(NativePlanDiscovery.summary([], reporting: nil) == .init(count: 0, estimated: nil, partial: false))
-    }
 }
 
 struct NativeWishlistTests {

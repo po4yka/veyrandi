@@ -53,3 +53,20 @@ struct LedgerWireReviewedUse: Codable {
             budget: budget.value(), period: period.value(), use: use.value(), timeZoneIdentifier: timeZone)
     }
 }
+
+struct LedgerWireReviewedPlanUse: Codable {
+    let basis: LedgerWireCalculationBasis
+    let cutoff: LedgerWireDay
+    let currency: String
+    let use: LedgerWireFundingUse
+    let timeZone: String
+    init(_ value: ReviewedPlanFundingUse) {
+        basis = .init(value.basis); cutoff = .init(value.cutoff); currency = value.currency.code
+        use = .init(value.use); timeZone = value.timeZoneIdentifier
+    }
+    func value() throws -> ReviewedPlanFundingUse {
+        try .init(
+            basis: basis.value(), cutoff: cutoff.value(), currency: Currency(code: currency), use: use.value(),
+            timeZoneIdentifier: timeZone)
+    }
+}

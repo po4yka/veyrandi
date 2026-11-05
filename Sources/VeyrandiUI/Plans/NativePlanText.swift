@@ -30,6 +30,36 @@
             }
         }
 
+        static let costKinds: [CostKind] = [.item, .fee, .delivery, .tax, .contingency]
+
+        static func costKind(_ kind: CostKind) -> String {
+            switch kind {
+            case .item: "Item"
+            case .tax: "Tax"
+            case .fee: "Service fee"
+            case .delivery: "Delivery"
+            case .contingency: "Contingency"
+            case .deposit: "Deposit"
+            case .runningCost: "Running cost"
+            }
+        }
+
+        static func frequency(_ value: NativePlanCostFrequency) -> String {
+            switch value {
+            case .once: "Once"
+            case .monthly: "Monthly"
+            case .yearly: "Yearly"
+            }
+        }
+
+        static func stageKind(_ value: NativePlanStageKind) -> String {
+            switch value {
+            case .deposit: "Deposit"
+            case .payment: "Payment"
+            case .balance: "Balance"
+            }
+        }
+
         static func wishlist(_ state: NativeWishlistState) -> String {
             switch state {
             case .wanted: "Wanted"

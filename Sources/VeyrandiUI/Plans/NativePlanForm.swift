@@ -49,7 +49,7 @@
             NavigationStack {
                 Form {
                     planSection
-                    estimateSection
+                    if route.original?.costs.isEmpty != false { estimateSection }
                     if let error {
                         Section {
                             Text.shell(error).foregroundStyle(.red)

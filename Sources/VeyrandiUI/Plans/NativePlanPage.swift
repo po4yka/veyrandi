@@ -25,6 +25,7 @@
             List {
                 if let plan {
                     facts(plan)
+                    NativePlanStructureSections(plan: plan)
                     if plan.kind == .purchase { wishlist(plan) }
                     actions(plan)
                 } else if life?.book != nil {
@@ -47,17 +48,6 @@
                 if let target = plan.targetDate {
                     fact("Target date", value: Text(verbatim: NativePlanText.day(target, locale: locale)))
                 }
-                LabeledContent {
-                    if let estimate = plan.estimate {
-                        NativePlanAmount(value: estimate)
-                    } else {
-                        Text.shell("Unknown")
-                    }
-                } label: {
-                    Text.shell("Estimate")
-                }
-                .accessibilityElement(children: .combine)
-                .accessibilityIdentifier("native.plan.estimate")
                 if let name = NativePurchaseCatalog.categoryName(plan.category, in: ledger.book) {
                     fact("Category", value: Text(verbatim: name))
                 }

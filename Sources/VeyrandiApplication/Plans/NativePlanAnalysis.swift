@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 public import VeyrandiCore
 
 public enum NativePlanNextAction: Hashable, Sendable {
@@ -41,7 +41,41 @@ public struct NativePlanFigures: Hashable, Sendable {
     public let nextAction: NativePlanNextAction?
 }
 
+/// The active and on-hold plans of one view in the reporting currency. Each figure is the sum of plan figures.
+public struct NativePlanPortfolio: Hashable, Sendable {
+    public let count: Int
+    public let estimated: Money
+    public let paid: Money
+    public let stillToPay: Money
+    public let assigned: Money
+    public let shortage: Money
+    public let exposure: Money
+    /// True when a counted plan has no price, or a price or a rate is missing.
+    public let partial: Bool
+    /// The figures of every plan of the view, for its list row.
+    public let plans: [UUID: NativePlanFigures]
+}
+
 public enum NativePlanAnalysis {
+    public static func portfolio(
+        _ plans: [NativePlan], read: FinancialEngineRead, cutoff: FinancialDate, rates: [ExchangeRateBasis],
+        reporting: Currency
+    ) throws -> NativePlanPortfolio {
+        let zero = Money(.zero, currency: reporting)
+        var figures: [UUID: NativePlanFigures] = [:]
+        for plan in plans {
+            figures[plan.id] = try evaluate(plan, read: read, cutoff: cutoff, rates: rates, reporting: reporting)
+        }
+        let counted = plans.filter { $0.status == .active || $0.status == .onHold }.compactMap { figures[$0.id] }
+        func sum(_ value: (NativePlanFigures) -> Money?) throws -> Money {
+            try counted.compactMap(value).reduce(zero) { try $0.adding($1) }
+        }
+        return .init(
+            count: counted.count, estimated: try sum(\.cost.cash), paid: try sum(\.paid),
+            stillToPay: try sum(\.stillToPay), assigned: try sum(\.assigned), shortage: try sum(\.shortage),
+            exposure: try sum(\.exposure), partial: counted.contains { !$0.cost.complete }, plans: figures)
+    }
+
     /// Evaluates a plan through the Core plan engines. The figures report in `reporting`.
     public static func evaluate(
         _ plan: NativePlan, read: FinancialEngineRead, cutoff: FinancialDate, rates: [ExchangeRateBasis],

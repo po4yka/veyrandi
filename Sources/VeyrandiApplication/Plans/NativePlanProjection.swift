@@ -31,7 +31,7 @@ enum NativePlanProjection {
             components += try costs(chosen.costs, variant: chosen.id, plan: plan, metadata: metadata)
         }
         components += try deposits(plan, variant: base.id, metadata: metadata)
-        if plan.costs.isEmpty {
+        if plan.costs.isEmpty, chosen == nil {
             let pricing = try CostPricing(estimate: EstimateRange(target: plan.estimate))
             components.append(
                 try CostComponent(
@@ -104,6 +104,7 @@ enum NativePlanProjection {
         let deposits = Dictionary(uniqueKeysWithValues: plan.stages.filter(\.refundable).map { ($0.id, $0.depositCost) })
         let fallback = plan.selectedCosts.first { !$0.includedInPrice }?.id ?? plan.statedCost
         var records = PlanActualRecords()
+        records.costs = try input(plan, option: plan.selectedOption, spaceID: spaceID).components
         records.links = try plan.payments.filter { $0.role == .payment }.map { payment in
             try PlanActualLink(
                 id: payment.id, metadata: metadata,
