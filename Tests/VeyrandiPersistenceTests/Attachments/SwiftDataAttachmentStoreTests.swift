@@ -41,8 +41,8 @@ struct SwiftDataAttachmentStoreTests {
         #expect(try await store.attachments(for: event).isEmpty)
     }
 
-    @Test func theAttachmentStoreIsAListedBookStoreThatRestoreDoesNotWrite() {
+    @Test func theAttachmentStoreIsAListedBookStoreThatRestoreWrites() {
         #expect(NativeLocalBookStore.allCases.contains(.attachments))
-        #expect(!NativeLocalBookStore.restored.contains(.attachments))
+        #expect(NativeLocalBookStore.restored.contains(.attachments))
     }
 }

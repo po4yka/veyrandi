@@ -71,22 +71,47 @@ public enum NativeCaptureParser {
         for segment in segments(of: input.text) {
             let quote = String(input.text[segment]).trimmingCharacters(in: .whitespacesAndNewlines)
             guard !quote.isEmpty else { continue }
-            let dates = dates(in: quote, today: input.today, reading: reading)
-            let amounts = amounts(in: quote, excluding: dates.map(\.range), reading: reading)
+            // The repeat words leave the text first, so "100/month" reads as an amount and the name stays clean.
+            let (values, repeatRule) = withoutRepeat(quote)
+            let dates = dates(in: values, today: input.today, reading: reading)
+            let amounts = amounts(in: values, excluding: dates.map(\.range), reading: reading)
             guard !amounts.isEmpty else {
                 if quote.contains(where: \.isLetter) { notUnderstood.append(quote) }
                 continue
             }
-            let name = cleanName(quote, removing: amounts.map(\.range) + dates.map(\.range))
+            let name = cleanName(values, removing: amounts.map(\.range) + dates.map(\.range))
             let single = amounts.count == 1 ? amounts[0] : nil
+            let date = dates.first?.date ?? input.today
+            var issues: [NativeCaptureIssue] = amounts.count > 1 ? [.severalAmounts] : []
+            if repeatRule != nil { issues.append(.repeats) } else if date > input.today { issues.append(.futureDate) }
             items.append(
                 .init(
                     kind: isIncome(quote) ? .income : .expense, name: name, amount: single?.value,
-                    currencyCode: single?.currencyCode, date: dates.first?.date ?? input.today, quote: quote,
-                    categoryHint: categoryHint(quote, names: input.categoryNames),
-                    issues: amounts.count > 1 ? [.severalAmounts] : []))
+                    currencyCode: single?.currencyCode, date: date, quote: quote,
+                    categoryHint: categoryHint(quote, names: input.categoryNames), repeatRule: repeatRule,
+                    issues: issues))
         }
         return .init(items: items, notUnderstood: notUnderstood)
+    }
+
+    /// The first repeat wording of a passage, and the passage with that wording blanked.
+    static func withoutRepeat(_ quote: String) -> (text: String, rule: NativeCaptureRepeat?) {
+        let patterns: [(String, NativeCaptureRepeat)] = [
+            ("regularly|from time to time|every few weeks|регулярно|время от времени", .unclear),
+            ("each month|every month|monthly|a month|per month|ежемесячно|каждый месяц|раз в месяц|в месяц", .monthly),
+            ("every week|each week|weekly|каждую неделю|еженедельно", .weekly),
+            ("every year|each year|yearly|annually|ежегодно|каждый год", .yearly),
+        ]
+        for (words, rule) in patterns {
+            let slash = rule == .monthly ? #"|/\s*month(?!\p{L})"# : ""
+            let pattern = #"(?<!\p{L})(?:"# + words + #")(?!\p{L})"# + slash
+            guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]),
+                let match = regex.firstMatch(in: quote, range: NSRange(quote.startIndex..., in: quote)),
+                let range = Range(match.range, in: quote)
+            else { continue }
+            return (quote.replacingCharacters(in: range, with: " "), rule)
+        }
+        return (quote, nil)
     }
 
     static func segments(of text: String) -> [Range<String.Index>] {
@@ -139,7 +164,11 @@ public enum NativeCaptureParser {
             if all.count == 1 { chosen = all[0] } else { issues.append(.missingAmount) }
         }
         let date = dates(in: input.text, today: input.today, reading: reading).first?.date
-        if date == nil { issues.append(.missingDate) }
+        if let date {
+            if date > input.today { issues.append(.futureDate) }
+        } else {
+            issues.append(.missingDate)
+        }
         if isInvoice(input.text) { issues.append(.invoice) }
         let merchant = lines.first { line in
             line.filter(\.isLetter).count >= 2 && !containsTotalWord(line)
@@ -352,7 +381,9 @@ extension NativeCaptureParser {
             month(parts[2]).flatMap { day(parts[3], String($0), parts[1]) }
         }
         add(#"(?<!\p{L})(today|сегодня)(?!\p{L})"#) { _, today in today }
+        add(#"(?<!\p{L})(day before yesterday|позавчера)(?!\p{L})"#) { _, today in try? today.adding(days: -2) }
         add(#"(?<!\p{L})(yesterday|вчера)(?!\p{L})"#) { _, today in try? today.adding(days: -1) }
+        add(#"(?<!\p{L})(tomorrow|завтра)(?!\p{L})"#) { _, today in try? today.adding(days: 1) }
         // A candidate that names no real day, such as 31.02.2026 or "12 units 2026", is not a date.
         let reference = try? FinancialDate(year: 2001, month: 1, day: 1)
         return result.filter { candidate in reference.map { candidate.resolve($0) != nil } ?? true }

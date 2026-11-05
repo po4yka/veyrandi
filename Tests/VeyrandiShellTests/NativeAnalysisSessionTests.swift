@@ -154,6 +154,21 @@ struct NativeAnalysisSessionFixture {
             authorization: .init(consent: consent, conversation: conversation, profile: profile, provider: provider),
             selectedUnits: [unitIDs[selectedIndex]], cutoff: cutoff)
     }
+
+    /// The same reviewed context as a new run, as a retry builds it.
+    func anotherRun() throws -> NativeAccountAnalysisRequest {
+        let parts = request.authorization, space = read.basis.spaceID
+        let metadata = try RecordMetadata(spaceID: space, createdAt: Date())
+        let conversation = AIConversation(metadata: metadata, profile: parts.profile.id, consent: parts.consent.id)
+        let run = try AnalysisRun(
+            metadata: metadata, conversation: .init(spaceID: space, id: conversation.id),
+            request: .init(scope: parts.consent.terms.scope, recipients: [], funding: .application))
+        return .init(
+            run: run,
+            authorization: .init(
+                consent: parts.consent, conversation: conversation, profile: parts.profile, provider: parts.provider),
+            selectedUnits: request.selectedUnits, cutoff: request.cutoff)
+    }
 }
 
 private actor AnalysisSessionRepository: LedgerRepository {

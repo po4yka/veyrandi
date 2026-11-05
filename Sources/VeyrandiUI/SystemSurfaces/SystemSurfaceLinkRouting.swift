@@ -1,10 +1,15 @@
 public import Foundation
 public import VeyrandiApplication
+public import VeyrandiCore
 
 /// What the shell does for a system surface link.
 public enum SystemSurfaceLinkTarget: Hashable, Sendable {
     /// Selects a root destination with its current stack.
     case root(RootDestination)
+    /// Shows Overview at its root for the calendar month that starts on the date.
+    case overviewMonth(FinancialDate)
+    /// Opens another space of this device. The link opens when that space is mounted.
+    case space(UUID)
     /// Selects the destination of the route and pushes the route.
     case route(ShellRoute)
     /// Presents the Add sheet in the current space.
@@ -12,13 +17,17 @@ public enum SystemSurfaceLinkTarget: Hashable, Sendable {
     /// Nothing changes.
     case none
 
-    /// The target of a link while `mountedSpaceID` is open. A link for another space is ignored: it never switches
-    /// the space and never opens a route of an unmounted ledger.
-    public static func resolve(_ link: SystemSurfaceLink, mountedSpaceID: UUID) -> Self {
-        if case .add(let space) = link {
-            return space == nil || space == mountedSpaceID ? .add : .none
+    /// The target of a link while `mountedSpaceID` is open. A link for a space in `otherSpaces` switches the space
+    /// first, unless `keepsSpace` holds it, for example while a sheet is open. A link never opens a route of an
+    /// unmounted ledger, and a link for an unknown space is ignored.
+    public static func resolve(
+        _ link: SystemSurfaceLink, mountedSpaceID: UUID, otherSpaces: Set<UUID> = [], keepsSpace: Bool = false
+    ) -> Self {
+        if let space = link.spaceID, space != mountedSpaceID {
+            return otherSpaces.contains(space) && !keepsSpace ? .space(space) : .none
         }
-        guard link.spaceID == mountedSpaceID else { return .none }
+        if case .add = link { return .add }
+        if case .overview(_, let month?) = link { return .overviewMonth(month) }
         let (root, route) = Self.parts(link)
         guard let route else { return .root(root) }
         return .route(route)
@@ -47,10 +56,10 @@ public enum SystemSurfaceLinkTarget: Hashable, Sendable {
 
 extension SystemSurfaceLink {
     /// The space of the link, or nil for an Add link that does not name one.
-    var spaceID: UUID? {
+    public var spaceID: UUID? {
         switch self {
-        case .overview(let space), .planning(let space), .upcoming(let space), .capital(let space),
-            .accounts(let space):
+        case .overview(let space, _): space
+        case .planning(let space), .upcoming(let space), .capital(let space), .accounts(let space):
             space
         case .budget(let space, _), .account(let space, _), .trip(let space, _), .record(let space, _),
             .subscription(let space, _):
@@ -72,12 +81,29 @@ extension ShellState {
 
     /// Opens a system surface link in the mounted space. Navigation happens behind the app lock cover. An open sheet
     /// stays: the Add sheet opens only when no sheet is open, so a draft is never replaced.
-    public func open(_ link: SystemSurfaceLink, mountedSpaceID: UUID) {
+    /// A month outside `book` keeps the shown month, because Overview offers no way back from it.
+    public func open(_ link: SystemSurfaceLink, mountedSpaceID: UUID, book: LedgerBook? = nil) {
         switch SystemSurfaceLinkTarget.resolve(link, mountedSpaceID: mountedSpaceID) {
         case .root(let destination): selection = destination
+        case .overviewMonth(let month):
+            selection = .overview
+            setPath([], for: .overview)
+            if Self.canShow(month, book: book), let date = Self.date(of: month) { overviewMonth = date }
         case .route(let route): open(route)
         case .add: if sheet == nil { sheet = .add }
-        case .none: break
+        case .space, .none: break
         }
+    }
+
+    private static func canShow(_ month: FinancialDate, book: LedgerBook?) -> Bool {
+        let now = Calendar.current.dateComponents([.year, .month], from: Date())
+        let today = (now.year ?? 0) * 12 + (now.month ?? 0)
+        let dates = (book?.events.map(\.dates.financialDate) ?? []) + (book?.openings.map(\.date) ?? [])
+        let months = dates.map { $0.year * 12 + $0.month } + [today]
+        return ((months.min() ?? today)...(months.max() ?? today)).contains(month.year * 12 + month.month)
+    }
+
+    private static func date(of month: FinancialDate) -> Date? {
+        Calendar.current.date(from: DateComponents(year: month.year, month: month.month, day: 1, hour: 12))
     }
 }

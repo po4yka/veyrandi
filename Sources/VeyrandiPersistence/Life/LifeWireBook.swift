@@ -224,19 +224,26 @@ struct LifeWireBook: Codable {
     let weekendWindows: [LifeWireWindow]
     let businesses: [LifeWireBusiness]
     let plans: [LifeWirePlan]
+    let jobs: [LifeWireJob]
+    let habits: [LifeWireHabit]
+    let ownedItems: [LifeWireOwnedItem]
     let revision: Int
 
     init(_ value: NativeLifeBook) {
         shoppingLists = value.shoppingLists.map(LifeWireList.init)
         weekendWindows = value.weekendWindows.map(LifeWireWindow.init)
         businesses = value.businesses.map(LifeWireBusiness.init); plans = value.plans.map(LifeWirePlan.init)
+        jobs = value.jobs.map(LifeWireJob.init); habits = value.habits.map(LifeWireHabit.init)
+        ownedItems = value.ownedItems.map(LifeWireOwnedItem.init)
         revision = value.revision
     }
 
     func value() throws -> NativeLifeBook {
         let book = try NativeLifeBook(
             shoppingLists: shoppingLists.map { try $0.value() }, weekendWindows: weekendWindows.map { try $0.value() },
-            businesses: businesses.map { try $0.value() }, plans: plans.map { try $0.value() }, revision: revision)
+            businesses: businesses.map { try $0.value() }, plans: plans.map { try $0.value() },
+            jobs: jobs.map { try $0.value() },
+            habits: habits.map { try $0.value() }, ownedItems: ownedItems.map { try $0.value() }, revision: revision)
         try book.validate()
         return book
     }

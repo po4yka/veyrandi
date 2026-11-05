@@ -4,7 +4,7 @@
 
 The app SHALL collect a current-format snapshot from trusted accepted local
 reads. Coverage SHALL distinguish person settings from book data. It SHALL
-declare absent attachment content and every excluded or unsupported family
+state the attachments it holds and every excluded or unsupported family
 without claiming that unavailable contents were saved.
 
 #### Scenario: Collect an accepted snapshot
@@ -19,6 +19,33 @@ without claiming that unavailable contents were saved.
 #### Scenario: Readable export is a separate disclosure
 - **WHEN** the person reviews a current-format JSON or CSV export and selects a local destination
 - **THEN** preview names the selected fields and readable disclosure, hidden presentation controls the safe default, and delivery states distinguish preparing, ready, complete, failure and unknown outcome
+
+### Requirement: Encrypted backup keeps attachments
+
+An encrypted backup SHALL hold the content of every attachment of the selected
+books, and restore SHALL return it to the same restored records in the new
+private space. The app SHALL NOT omit an attachment of a record in silence.
+Export and restore reviews SHALL state the actual attachment count.
+
+#### Scenario: Attachment survives backup and restore
+- **WHEN** the person restores an encrypted backup of a book whose record has an attachment
+- **THEN** the restored record has that attachment with the same type, date, size, checksum and content, under a fresh identity in the new space
+
+#### Scenario: Tampered or partial attachment data
+- **WHEN** the file is changed or cut, or an authenticated archive lists an attachment without content or with content that does not match its checksum
+- **THEN** restore refuses it before any store changes
+
+#### Scenario: Backup cannot hold an attachment
+- **WHEN** an attachment is damaged, the attachment store cannot open, or the file exceeds the 128 MB limit
+- **THEN** no file is offered and the screen states the reason
+
+#### Scenario: Readable file leaves content out
+- **WHEN** the person reviews a JSON or CSV export of a book with attachments
+- **THEN** the file holds no attachment content, its review says so, and a damaged attachment does not stop it
+
+#### Scenario: File history stays small
+- **WHEN** a later backup includes the history of earlier prepared files
+- **THEN** that history holds the size and SHA-256 checksum of each file, not its bytes, so one backup never holds another
 
 ### Requirement: Native local snapshot family coverage
 

@@ -18,6 +18,7 @@ enum SystemSurfacePublication: Sendable {
         let lockScreenOutput: SystemSurfaceLockScreenOutput
         /// True while the app starts and no book is mounted yet: an action that opened the app still reads the catalog.
         let keepsCatalog: Bool
+        let palette: NativePalette
     }
 }
 
@@ -44,6 +45,7 @@ actor SystemSurfaceSnapshotWriter {
                 book: input.read.ledger, spaceName: input.spaceName, today: input.today, upcoming: upcoming,
                 amountsHidden: input.amountsHidden))
     }
+    private var controlPalette: NativePalette?
 
     func publish(_ publication: SystemSurfacePublication) throws -> SystemSurfacePublished {
         let published: SystemSurfacePublished
@@ -63,7 +65,7 @@ actor SystemSurfaceSnapshotWriter {
             let snapshot = SystemSurfaceSnapshotBuilder.unavailable(
                 reason, appLocked: context.appLocked, day: context.day, timeZone: context.timeZone,
                 now: context.now, localeIdentifier: context.localeIdentifier, amountsHidden: context.amountsHidden,
-                lockScreenOutput: context.lockScreenOutput)
+                lockScreenOutput: context.lockScreenOutput, palette: context.palette)
             published = .init(snapshot: snapshot, content: nil)
         }
         try Task.checkCancellation()
@@ -95,5 +97,10 @@ actor SystemSurfaceSnapshotWriter {
         try Task.checkCancellation()
         try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
         WidgetCenter.shared.reloadAllTimelines()
+        // The Add control reads its tint when it reloads, and the palette is all that it reads.
+        if controlPalette != snapshot.palette {
+            controlPalette = snapshot.palette
+            ControlCenter.shared.reloadControls(ofKind: "dev.po4yka.veyrandi.add")
+        }
     }
 }

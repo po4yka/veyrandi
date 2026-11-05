@@ -4,8 +4,8 @@ public import VeyrandiApplication
 
 /// Current-format local backup protection. No key material is stored in the envelope.
 public struct CryptoKitNativeBackupProtection: NativeBackupProtection {
-    public static let maximumPlaintextBytes = 64 * 1024 * 1024
-    public static let maximumEnvelopeBytes = 90 * 1024 * 1024
+    public static let maximumPlaintextBytes = NativeBackupLimits.archiveBytes
+    public static let maximumEnvelopeBytes = NativeBackupLimits.artifactBytes
     public init() {}
 
     public func seal(_ plaintext: Data) throws -> NativeProtectedBackup {

@@ -39,6 +39,8 @@ struct LedgerWireDebtSettlement: Codable {
     let rate: LedgerWireRate?
     let date: LedgerWireDay
     let parts: [Part]
+    let reason: String?
+    let reversalReason: String?
     init(_ value: DatedDebtSettlement) {
         let record = value.settlement
         id = record.id.rawValue; metadata = .init(record.metadata); debt = .init(record.debt)
@@ -51,6 +53,7 @@ struct LedgerWireDebtSettlement: Codable {
         fees = .init(record.amounts.fees); actual = record.amounts.actualMoney.map(LedgerWireMoney.init)
         rate = record.amounts.exchangeRate.map(LedgerWireRate.init)
         date = .init(value.date); parts = value.actualParts.map(Part.init)
+        reason = value.reason; reversalReason = value.reversalReason
     }
     func value() throws -> DatedDebtSettlement {
         let decoded: DebtSettlementKind
@@ -64,6 +67,8 @@ struct LedgerWireDebtSettlement: Codable {
             amounts: .init(
                 principal: principal.value(), interest: interest.value(), fees: fees.value(),
                 actualMoney: actual?.value(), exchangeRate: rate?.value()))
-        return try .init(settlement, date: date.value(), actualParts: parts.map { try $0.value() })
+        return try .init(
+            settlement, date: date.value(), actualParts: parts.map { try $0.value() }, reason: reason,
+            reversalReason: reversalReason)
     }
 }

@@ -3,7 +3,7 @@ public import VeyrandiApplication
 
 public struct NativeLocalDataDeliveryVerifier: NativeDataDeliveryVerifying {
     private let maximumBytes: Int
-    public init(maximumBytes: Int = 90 * 1024 * 1024) { self.maximumBytes = maximumBytes }
+    public init(maximumBytes: Int = NativeBackupLimits.artifactBytes) { self.maximumBytes = maximumBytes }
     public func verify(bytes: Data, atURL url: URL) throws -> NativeDataDeliveryVerification {
         try Task.checkCancellation()
         guard maximumBytes >= 0, bytes.count <= maximumBytes else { return .oversized }

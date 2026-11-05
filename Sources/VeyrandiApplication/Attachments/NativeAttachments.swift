@@ -40,7 +40,15 @@ public enum NativeAttachmentContent {
     }
 }
 
-/// Attachments of one space on this device. They are not part of a restored archive.
+/// Reads the attachments of the given records of one book. Rows of other records are out of reach in the app.
+public protocol NativeAttachmentArchiveReading: Sendable {
+    /// With content, a changed body stops the read and a total over the backup limit stops it before bodies load.
+    func archivedAttachments(
+        of records: Set<EntityID<LedgerEvent>>, includingContent: Bool
+    ) async throws -> [NativeArchivedAttachment]
+}
+
+/// Attachments of one space on this device.
 public protocol NativeAttachmentStore: Sendable {
     func attachments(for event: EntityID<LedgerEvent>) async throws -> [NativeAttachment]
     /// The content of an attachment. A changed or missing body is reported as damaged.

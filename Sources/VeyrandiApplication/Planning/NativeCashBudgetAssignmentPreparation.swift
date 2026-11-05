@@ -60,7 +60,9 @@ public enum NativeCashBudgetAssignmentPreparation {
         let allocation = try FundingAllocation(
             id: input.allocationID, metadata: .init(spaceID: read.ledger.spaceID, createdAt: instant),
             target: .init(spaceID: read.ledger.spaceID, id: owner.target.id),
-            assignment: .init(money: amount, source: source), period: input.period.definition.dates)
+            assignment: .init(
+                money: amount, source: source, protected: owner.target.definition.purpose == .protectedReserve),
+            period: input.period.definition.dates)
         let review = try ReceivedCashAssignment(
             basis: read.basis, cutoff: input.cutoff, currency: currency, allocation: allocation,
             timeZoneIdentifier: input.timeZoneIdentifier)

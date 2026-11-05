@@ -33,11 +33,16 @@ public enum NativeAIProvider: String, CaseIterable, Hashable, Sendable, Codable 
         }
     }
 
+    /// The author of the model that receives a forwarded request, or nil when the provider itself receives it.
+    public func upstreamAuthor(model: String) -> String? {
+        guard self == .openRouter else { return nil }
+        return model.split(separator: "/").first.map(String.init) ?? "unknown"
+    }
+
     /// Every service that receives the request. OpenRouter forwards it to an endpoint that serves the model of
     /// this author; that endpoint can be another host.
     public func recipients(model: String) -> Set<String> {
-        guard self == .openRouter else { return [serviceID] }
-        let author = model.split(separator: "/").first.map(String.init) ?? "unknown"
+        guard let author = upstreamAuthor(model: model) else { return [serviceID] }
         return [serviceID, "upstream:" + author]
     }
 }
