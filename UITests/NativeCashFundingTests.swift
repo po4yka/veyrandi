@@ -31,12 +31,17 @@ final class NativeCashFundingTests: XCTestCase {
         let amount = app.textFields["native.budget.cash.move.amount"]
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout)); amount.tap(); amount.typeText("40")
         app.buttons["native.budget.cash.move.inputDone"].tap()
-        app.shellElement("native.budget.cash.move.destination").tap()
+        let confirm = app.buttons["native.budget.cash.move.confirm"]
+        let destination = app.shellElement("native.budget.cash.move.destination")
+        reveal(destination, above: confirm, in: app)
+        destination.tap()
         app.buttons["Food envelope"].firstMatch.tap()
-        app.shellElement("native.budget.cash.move.period").tap()
+        let period = app.shellElement("native.budget.cash.move.period")
+        reveal(period, above: confirm, in: app)
+        period.tap()
         app.buttons.matching(NSPredicate(format: "label CONTAINS %@", " – ")).firstMatch.tap()
         keepRender("Move before and after", app: app)
-        guard await tapWhenReady(app.buttons["native.budget.cash.move.confirm"], in: app) else { return }
+        guard await tapWhenReady(confirm, in: app) else { return }
         XCTAssertTrue(app.shellElement("native.budget.cash.move.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.budget.cash.move.done"].tap()
 
@@ -57,6 +62,11 @@ final class NativeCashFundingTests: XCTestCase {
         XCTAssertTrue(ready); guard ready else { return false }
         element.tap()
         return true
+    }
+
+    /// The fixed bottom action covers the end of a form, and a tap on a covered row reaches the action.
+    private func reveal(_ element: XCUIElement, above bar: XCUIElement, in app: XCUIApplication) {
+        for _ in 0..<4 where !element.exists || element.frame.maxY > bar.frame.minY { app.swipeUp() }
     }
 
     private func keepRender(_ name: String, app: XCUIApplication) {
@@ -94,14 +104,18 @@ final class NativeCashFundingTests: XCTestCase {
         XCTAssertTrue(category.waitForExistence(timeout: shellTimeout)); category.tap(); category.typeText("Groceries")
         let done = app.buttons["native.budget.cash.inputDone"]
         if done.exists { done.tap() }
+        let save = app.buttons["native.budget.cash.save"]
         let rule = app.shellElement("native.budget.cash.rule")
-        if !rule.exists || !rule.isHittable { app.swipeUp() }
+        reveal(rule, above: save, in: app)
         XCTAssertTrue(rule.waitForExistence(timeout: shellTimeout)); rule.tap()
         app.buttons["Refill target"].firstMatch.tap()
         let target = app.textFields["native.budget.cash.rule.target"]
-        XCTAssertTrue(target.waitForExistence(timeout: shellTimeout)); target.tap(); target.typeText("100")
+        XCTAssertTrue(target.waitForExistence(timeout: shellTimeout))
+        reveal(target, above: save, in: app)
+        target.tap(); target.typeText("100")
+        if done.exists { done.tap() }
         keepRender("Refill rule", app: app)
-        guard await tapWhenReady(app.buttons["native.budget.cash.save"], in: app) else { return false }
+        guard await tapWhenReady(save, in: app) else { return false }
         XCTAssertTrue(app.shellElement("native.budget.cash.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.budget.cash.done"].tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.cash.row."))
