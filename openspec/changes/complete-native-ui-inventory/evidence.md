@@ -605,3 +605,17 @@ The current investment schema opens a fresh development ledger and space identit
 - `tasks.md` gains dated status lines and bounded unchecked tasks for gaps that its broad tasks did not name.
 - Rows that are proposals or need an owner decision did not become tasks.
 - Outside this change, `openspec/specs/app-shell/spec.md:325` and the `Status: Planned` text in `docs/purchase-decisions` also disagree with the code. They are unchanged.
+
+## Task 6.1: model check, profile detail, failure recovery (2026-11-05)
+
+- Boundary: the model still selects fact IDs and writes no prose. The free conversation stays in 6.2.
+- Model check: `NativeAIRouter.readiness` blocks a model that the list does not have. It reads a missing list or a list older than 7 days once, and blocks when that read fails. `prepare` and `perform` both use this check, so a blocked model reaches no provider.
+- Recovery: `NativeAnalysisFailure.recovery(attempt:)` gives each failure one action. A rate limit gets one visible retry as a new run on the same route. After a route change, only a new review can send facts. The short route promise appears only with a retry or a route action, not with a rejected key.
+- Refused state: a declined request has its own status and text, and Change account context.
+- Profile: the model detail has capabilities, price, recipient, payer, retention, and Use this model. The provider page has the key check time, recipient, and payer.
+- Red, before implementation: `swift test --filter 'NativeAnalysisFailureActionTests|NativeAIRouterModelCheckTests|NativeAIRouterReadinessTests|NativeAnalysisSessionBehaviorTests|modelThatTheListNoLongerHas'` exited 1 on assertions in 15 tests, in three targets.
+- Green: `swift test --filter 'NativeAnalysisFailureActionTests|NativeAnalysisRecoveryTests|NativeAIRouter|NativeAnalysis|NativeAISettings|ShellCatalogTests'` exited 0 with 131 tests in four targets.
+- Cancelled and unsupported states: session tests cover a stop after the run is saved, a stop before it is saved, and an unsupported language. These states offer no retry, and a stop before the save leaves no review to send. These states have no Simulator test.
+- Simulator: `tools/test-ios.sh ui` on a dedicated iPhone 17 Pro, iOS 27.0, passed 6 of 6: `testModelDetailAndCreditFailureOfferARouteChoiceOnAskAI`, `testOwnKeyAndModelMakeOpenAITheRouteForEntry`, `testRejectedKeyIsNotStored`, `testAskAIPushesPageAndBackReturns`, `testEnglishReadOnlyAnalysisTextMeetsNormalContrast`, `testCompletedSummaryStartsANewExplicitRequestAndRetainsBothRuns`. Text recognition on the model detail and credit failure captures confirmed their text and order. A provider double replaced real providers, and no real credential was used.
+- Independent review: it found that Retry could send facts to a route with no review, plus smaller recovery defects. All are fixed except the limit below.
+- Limits: AI-assisted entry does not use this model check, so a retired model fails there at the provider. Provider APIs report no workspace name, so the profile shows the payer without a workspace. A stop between the history save and the model call still says the provider may charge. Not run: VoiceOver, iPad, Russian captures, and live providers.

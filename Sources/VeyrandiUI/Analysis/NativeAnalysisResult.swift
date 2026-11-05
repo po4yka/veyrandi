@@ -32,6 +32,11 @@
         let delivery: NativeAnalysisDelivery
         var retry: (() -> Void)?
         var headerIdentifier: String?
+        /// The attempt of the current request, and its action. History shows neither, because a closed run is final.
+        var attempt = 1
+        var recovery: NativeAnalysisRecovery?
+        var recover: ((NativeAnalysisRecovery) -> Void)?
+        var isBusy = false
         var body: some View {
             Section {
                 switch delivery {
@@ -43,7 +48,24 @@
                 case .saved(let record, let freshness):
                     result(record, freshness: freshness)
                     Text.shell(LocalizedStringKey(record.statusKey))
+                        .accessibilityIdentifier("native.analysis.status")
+                    if attempt > 1 {
+                        Text.shell("Attempt \(attempt - 1) · Too many requests")
+                            .foregroundStyle(.secondary)
+                            .accessibilityIdentifier("native.analysis.priorAttempt")
+                    }
                     if let failure = record.failure { NativeAnalysisCloudFailureText(failure: failure) }
+                    if record.mayStillCharge {
+                        Text.shell("The provider may still charge for work already done.")
+                            .accessibilityIdentifier("native.analysis.mayCharge")
+                    }
+                    if let recovery, let recover, let failure = record.failure {
+                        if record.prepared.model.provider != nil, NativeAnalysisCloudFailureText.key(failure) == nil {
+                            Text.shell("Veyrandi did not switch routes.").foregroundStyle(.secondary)
+                        }
+                        NativeAnalysisRecoveryButton(recovery: recovery, failure: failure, action: recover)
+                            .disabled(isBusy)
+                    }
                     if let usage = record.selection?.usage { NativeAIUsageText(usage: usage) }
                 case .historyUnsaved(let record, let freshness):
                     result(record, freshness: freshness)
@@ -107,9 +129,16 @@
     }
 
     extension NativeAnalysisRecord {
+        /// A stopped or declined cloud run may already have reached the provider.
+        var mayStillCharge: Bool {
+            prepared.model.provider != nil && (state == .cancelled || state == .refused)
+        }
+
         var statusKey: String {
-            switch state {
+            if failure == .guardrail { return "Ask AI cannot do that" }
+            return switch state {
             case .validated: "Saved in analysis history"
+            case .refused: "Ask AI cannot do that"
             case .cancelled: "Canceled. Nothing changed."
             case .unknown, .generating: "Interrupted. The original outcome is unknown."
             default: "Analysis failed. No records changed."
