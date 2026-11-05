@@ -53,6 +53,7 @@
                     NativeTransactionRow(event: event).accessibilityIdentifier("native.transaction.summary")
                 }
                 recordContext(event)
+                NativeRecordOccurrencesSection(event: event.id)
                 NativeRecordLinksSection(event: event) { depositOpen = $0 }
                 NativeTransactionAttachments(event: event.id) { removal = $0 }
                 Section {

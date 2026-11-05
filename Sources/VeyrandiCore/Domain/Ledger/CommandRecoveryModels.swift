@@ -27,6 +27,7 @@ public enum LedgerEntityReference: Hashable, Sendable {
     case asset(ScopedReference<Asset>)
     case assetPosition(ScopedReference<AssetPosition>)
     case goal(ScopedReference<SavingsGoal>)
+    case repeatingPayment(ScopedReference<RepeatingPayment>)
     case fundingAllocation(ScopedReference<FundingAllocation>)
     case fundingUse(ScopedReference<FundingUse>)
 
@@ -58,6 +59,7 @@ public enum LedgerEntityReference: Hashable, Sendable {
         case .assetPosition(let reference): reference.spaceID
         case .debt(let reference): reference.spaceID
         case .goal(let reference): reference.spaceID
+        case .repeatingPayment(let reference): reference.spaceID
         case .fundingAllocation(let reference): reference.spaceID
         case .fundingUse(let reference): reference.spaceID
         }

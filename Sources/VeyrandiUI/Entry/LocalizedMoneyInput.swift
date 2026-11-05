@@ -11,4 +11,10 @@ public enum LocalizedMoneyInput {
         try money.requireEntryPrecision()
         return money
     }
+
+    /// The field text for an amount that a form fills in: this parser reads it back in the same locale.
+    public static func text(_ money: Money, locale: Locale) -> String {
+        money.amount.decimalValue.formatted(
+            .number.locale(locale).grouping(.never).precision(.fractionLength(money.currency.minorUnits)))
+    }
 }

@@ -695,6 +695,18 @@ Gaps: the three kept renders were not visually inspected. VoiceOver, Dynamic Typ
 - Not run at `f800bcbb`: iPhone UI tests. Not covered by a UI test: Analytics > Trips > trip > linked record, and the custom range in the filter sheet.
 - 4.4a stays open: Personal facts row and New marks on insights.
 
+## Occurrences and repeating payments (task 4.2e, 2026-11-06)
+
+- Scope: persisted `Obligation` and `CalendarOverride` occurrences and repeating payments that are not subscriptions; Approve, Skip, Postpone, Record early, Undo and record links; Planning block, rule sheet and record `Plans` section. `NativeOccurrenceAgenda.occurrences(in:window:asOf:)` is the query for task 4.2h.
+- Red: repository and native tests were observed red before each behavior. The 5 tests of the last review batch failed with the source diff reversed and passed with it.
+- Green, package: `swift test --filter 'NativeRepeatingPaymentTests|NativeOccurrenceSubmissionTests'`: exit 0, 23 and 6 tests. The repository tests read each result through a reopened store, so they prove relaunch. The submission tests prove save failure, retry without a second record, abandon, clear of a failed command, stale conflict and Undo.
+- Green, native, dedicated iOS 27 Simulator: `./tools/test-ios.sh ui VeyrandiUITests/NativeRepeatingPaymentTests`: exit 0, 1/1. The test creates a rule, uses each occurrence action, including Record early, and relaunches.
+- Independent reviews: a money review and a general review, then a review of the fix patch. Confirmed findings were fixed with tests.
+- Not observed in the Simulator: Link and Unlink, Pause, Resume and End, and the failed-save and Discard views. No RU, largest text, VoiceOver, iPad or rendered design review.
+- No direct test: the form's kept schedule, the hidden name, and the failure and Discard views.
+- Known gaps: Restore after leaving the page returns to the rule's values and loses an earlier change, because Core rejects a skipped override with values. An edit cannot change the payment day. A covered payment, also a fully paid one, blocks a currency edit from a date on or before it, with only the generic form message.
+- Handoff differences at low severity: Resume has no confirmation; End has one date picker, not After this payment, Today and On a date; the Planning row shows an amount (MA-9 shows none).
+
 - Audit: confirmed. The archive had no attachment field, and the reviews said attachments were excluded. The restore review did warn, so that part of the audit was wrong.
 - Decision: encrypted backups keep attachment content. Readable exports and retained delivery rows do not. Imported source history does not copy content.
 - Red, before the restore install: `swift test --filter NativeBackupAttachment` failed "An attachment returns with its record after an encrypted backup and a private restore" at `attachments.first`.
