@@ -5,7 +5,7 @@ public enum NativeAppearanceMode: String, CaseIterable, Hashable, Sendable {
 }
 
 /// The palettes of docs/design/color-tokens.json, in its order; the first is the default (DESIGN.md section 9).
-public enum NativePalette: String, CaseIterable, Hashable, Sendable {
+public enum NativePalette: String, CaseIterable, Hashable, Sendable, Codable {
     case slate, sage, stone, graphite
 }
 
