@@ -105,6 +105,23 @@ struct NativeOccurrenceSubmissionTests {
         #expect(stored.ledger.events.first?.components.first?.amount.amount == (try ExactDecimal("60")))
     }
 
+    @Test func aCommandThatTheStoreNeverKeptCanBeCleared() async throws {
+        let fixture = try await NativePlanningSubmissionFixture.make()
+        defer { fixture.dispose() }
+        let occurrence = try await rule(fixture)
+        let read = try #require(fixture.session.financialRead)
+        let stale = try NativeOccurrenceCommands.skip(occurrence, read: read, stamp: stamp(fixture, offset: 2))
+        let other = try NativeOccurrenceCommands.approve(occurrence, read: read, stamp: stamp(fixture, offset: 3))
+        #expect(await fixture.session.commit(other.command, expectedBasis: other.expectedBasis, at: instant(fixture, 3)))
+
+        let model = NativeOccurrenceSubmission(ledger: fixture.session)
+        #expect(await model.submit(stale, at: instant(fixture, 4)) == false)
+        #expect(model.failure == .conflict)
+        #expect(await model.clear() == .cleared)
+        #expect(model.pending == nil)
+        #expect(model.failure == nil)
+    }
+
     @Test(arguments: ["ru_RU", "en_US", "de_DE"])
     func aPrefilledAmountParsesInItsLocale(_ identifier: String) throws {
         let money = try Money("1234.5", currency: .eur)

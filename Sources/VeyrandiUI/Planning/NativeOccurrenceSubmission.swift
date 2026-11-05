@@ -32,7 +32,8 @@ public final class NativeOccurrenceSubmission {
     public enum Clearing: Sendable, Equatable { case cleared, saved, blocked }
 
     /// Takes back a command that failed, so the sheet can show current values or prepare a new command.
-    /// A saved outcome stays saved. An unknown outcome blocks, because the command can still apply.
+    /// A saved outcome stays saved. An unknown outcome blocks, because the command can still apply. The session can
+    /// also block while it loads or saves.
     public func clear() async -> Clearing {
         guard let pending, !isSubmitting else { return .cleared }
         isSubmitting = true
@@ -49,7 +50,12 @@ public final class NativeOccurrenceSubmission {
             finish()
             return .cleared
         case .blocked:
-            failure = ledger.failure ?? .unknownOutcome
+            // A conflict means the store has no way to apply this command: it was never kept, or its basis moved.
+            if ledger.failure == .conflict {
+                finish()
+                return .cleared
+            }
+            failure = ledger.failure ?? failure ?? .save
             return .blocked
         }
     }

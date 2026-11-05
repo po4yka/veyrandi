@@ -48,6 +48,7 @@
         @State private var name = ""
         @State private var nameDisplay = NativeRetainedNameInput()
         @State private var loadedSchedule: RecurrenceSchedule?
+        @State private var savedEarlier = false
         @State private var amountText = ""
         @State private var isEstimate = false
         @State private var unitID: EntityID<AccountUnit>?
@@ -100,7 +101,7 @@
                                 title: original == nil ? "First payment" : "Change from", selection: startBinding,
                                 day: startDay)
                         }
-                        if frequency == .monthly, (startDay?.day ?? 0) > 28 {
+                        if frequency == .monthly, scheduleDay > 28 {
                             Picker(selection: $missingDay) {
                                 Text.shell("Use the last day").tag(MissingDayPolicy.lastValidDay)
                                 Text.shell("Skip that month").tag(MissingDayPolicy.skip)
@@ -112,6 +113,7 @@
                     Section {
                         TextField(text: $note, axis: .vertical) { Text.shell("Note") }
                     }
+                    if savedEarlier { Text.shell("The earlier save went through. Check the values.") }
                     if invalid || submission?.failure != nil {
                         Text.shell(failureKey).accessibilityIdentifier("native.repeating.failure")
                     }
@@ -180,6 +182,14 @@
             }
         }
 
+        /// The day of the month that the saved rule uses.
+        private var scheduleDay: Int {
+            guard let startDay,
+                case .monthly(_, let day)? = frequency.schedule(keeping: loadedSchedule, start: startDay)
+            else { return 0 }
+            return day
+        }
+
         private var nameText: Binding<String> {
             Binding(
                 get: { nameDisplay.text(name, hidden: hidden, focused: focus == "native.repeating.name") },
@@ -226,8 +236,9 @@
         private func save() async {
             guard let submission else { return }
             // A new command from the current fields replaces one that failed.
+            savedEarlier = false
             switch await submission.clear() {
-            case .saved: dismiss(); return
+            case .saved: savedEarlier = true; return
             case .blocked: return
             case .cleared: break
             }

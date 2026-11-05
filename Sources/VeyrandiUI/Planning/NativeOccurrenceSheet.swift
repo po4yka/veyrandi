@@ -272,6 +272,7 @@
         @State private var amountText = ""
         @State private var date = Date()
         @State private var chosenRecord: EntityID<LedgerEvent>?
+        @State private var savedEarlier = false
         @State private var invalid = false
         @State private var typedFields: Set<String> = []
         @FocusState private var focus: String?
@@ -293,6 +294,7 @@
                     case .change: change
                     }
                     if invalid { Text.shell("Check the amount and the date.") }
+                    if savedEarlier { Text.shell("The earlier save went through. Check the values.") }
                     if let failure = submission.failure {
                         NativeOccurrenceFailure(failure: failure) {
                             Task { if await submission.retry(at: Date()) { dismiss() } }
@@ -445,9 +447,10 @@
 
         /// A new command replaces one that failed. Returns false when the sheet has nothing more to do.
         private func clearFailedCommand() async -> Bool {
+            savedEarlier = false
             switch await submission.clear() {
             case .cleared: return true
-            case .saved: dismiss(); return false
+            case .saved: savedEarlier = true; return false
             case .blocked: return false
             }
         }

@@ -2188,6 +2188,23 @@
         }
       }
     },
+    "The earlier save went through. Check the values." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The earlier save went through. Check the values."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Предыдущее сохранение прошло. Проверьте значения."
+          }
+        }
+      }
+    },
     "Your debts changed after this plan was saved. Run the scenario again to update it." : {
       "extractionState" : "manual",
       "localizations" : {

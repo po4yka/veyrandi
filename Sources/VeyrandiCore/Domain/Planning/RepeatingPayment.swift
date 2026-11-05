@@ -100,8 +100,21 @@ public struct RepeatingPaymentPlan: Hashable, Sendable {
         self.coverage = coverage
     }
 
+    /// The terms that apply last. Terms that start after the last day make no payment.
+    public var currentTerms: RepeatingPaymentTerms? {
+        let usable = terms(startingBy: payment.lastDay)
+        return usable.max { $0.recurrence.terms.effective.start < $1.recurrence.terms.effective.start }
+    }
+
+    private func terms(startingBy last: FinancialDate?) -> [RepeatingPaymentTerms] {
+        guard let last else { return terms }
+        let usable = terms.filter { $0.recurrence.terms.effective.start <= last }
+        return usable.isEmpty ? terms : usable
+    }
+
     /// What each active link pays now. A trashed record pays nothing. A corrected record that is smaller than its
-    /// links pays them in the order they were made, so one record never pays more than it holds.
+    /// links pays them in the order they were made, so one record never pays more than it holds. A link with
+    /// nothing left has no entry.
     public static func paidCoverage(
         in plans: [RepeatingPaymentPlan], events: [LedgerEvent]
     ) throws -> [EntityID<PaidCoverage>: Money] {
@@ -118,7 +131,7 @@ public struct RepeatingPaymentPlan: Hashable, Sendable {
             }
         var result: [EntityID<PaidCoverage>: Money] = [:]
         for link in links {
-            guard let available = left[link.actualComponent.id],
+            guard let available = left[link.actualComponent.id], available.amount > .zero,
                 available.currency == link.amounts.actualMoney.currency
             else { continue }
             let paid = available.amount < link.amounts.actualMoney.amount ? available : link.amounts.actualMoney

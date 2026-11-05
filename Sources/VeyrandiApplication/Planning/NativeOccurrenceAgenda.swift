@@ -103,7 +103,7 @@ public enum NativeOccurrenceAgenda {
     public static func rules(in book: LedgerBook, asOf: FinancialDate) throws -> [NativeRepeatingPaymentRow] {
         let index = try RecordIndex(book)
         return try activePlans(in: book).map { plan in
-            guard let current = plan.terms.max(by: { $0.recurrence.terms.effective.start < $1.recurrence.terms.effective.start })
+            guard let current = plan.currentTerms
             else { throw DomainValidationError.invalidValue("repeating payment terms") }
             let first = max(try asOf.adding(days: -lookBackDays), plan.terms.map(\.recurrence.terms.effective.start).min() ?? asOf)
             let window = try FinancialDateRange(start: min(first, asOf), end: asOf.adding(days: lookAheadDays))
@@ -191,7 +191,9 @@ public enum NativeOccurrenceAgenda {
 
     /// One pause can span several terms, so pieces that touch become one range.
     private static func pauses(of plan: RepeatingPaymentPlan) -> [FinancialDateRange] {
-        let sorted = plan.terms.flatMap(\.recurrence.terms.pauses).sorted { $0.start < $1.start }
+        let sorted = plan.terms.flatMap(\.recurrence.terms.pauses)
+            .filter { pause in plan.payment.lastDay.map { pause.start <= $0 } ?? true }
+            .sorted { $0.start < $1.start }
         var result: [FinancialDateRange] = []
         for pause in sorted {
             if let last = result.last, let next = try? last.end.adding(days: 1), pause.start <= next,

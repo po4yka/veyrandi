@@ -98,7 +98,7 @@ public enum NativeOccurrenceCommands {
         let current = try latest(plan)
         let old = current.recurrence.terms
         try requireAccountCurrency(input, in: read.ledger)
-        try requireNoPartPaidPayment(of: plan, from: input, in: read.ledger)
+        try requireNoPartPaidPayment(of: plan, from: input)
         guard plan.payment.lastDay.map({ input.start <= $0 }) ?? true else {
             throw DomainValidationError.invalidValue("repeating payment start")
         }
@@ -173,6 +173,8 @@ public enum NativeOccurrenceCommands {
         var changed = false
         let terms = try plan.terms.map { value -> RepeatingPaymentTerms in
             let old = value.recurrence.terms
+            // Terms after the last day stay paused: they make no payment.
+            if let end = plan.payment.lastDay, old.effective.start > end { return value }
             let pauses = try old.pauses.compactMap { pause -> FinancialDateRange? in
                 if pause.end < day { return pause }
                 if pause.start >= day { return nil }
@@ -193,9 +195,11 @@ public enum NativeOccurrenceCommands {
         stamp: NativeOccurrenceStamp
     ) throws -> NativeOccurrencePrepared {
         let plan = try plan(id, in: read.ledger)
-        guard plan.terms.contains(where: { $0.recurrence.terms.effective.start <= last }) else {
-            throw DomainValidationError.invalidValue("repeating payment end")
-        }
+        let usable = plan.terms.filter { $0.recurrence.terms.effective.start <= last }
+        guard
+            let final = usable.max(by: { $0.recurrence.terms.effective.start < $1.recurrence.terms.effective.start }),
+            !isAfterLastDay(final, in: plan)
+        else { throw DomainValidationError.invalidValue("repeating payment end") }
         // Terms stay in the plan. Terms that a later edit added shrink to one paused day, so they make no payment.
         let terms = try plan.terms.map { value -> RepeatingPaymentTerms in
             let start = value.recurrence.terms.effective.start
@@ -203,7 +207,7 @@ public enum NativeOccurrenceCommands {
                 let day = try FinancialDateRange(start: start, end: start)
                 return try withRecurrence(value, effective: day, pauses: [day])
             }
-            return value.recurrence.terms.effective.end >= last ? try ended(value, on: last) : value
+            return value.recurrence.terms.id == final.recurrence.terms.id ? try ended(value, on: last) : value
         }
         let payment = try RepeatingPayment(
             id: plan.payment.id, metadata: plan.payment.metadata, rule: plan.payment.rule, lastDay: last)
@@ -381,6 +385,7 @@ public enum NativeOccurrenceCommands {
             // With nothing paid, the obligation follows a change to this payment.
             if occurrence.payments.isEmpty, let index = obligations.firstIndex(where: { $0.id == reference.id }),
                 obligations[index].terms.due != occurrence.amount
+                    || obligations[index].terms.dueDate != occurrence.dueDate
             {
                 let old = obligations[index]
                 obligations[index] = try Obligation(
@@ -461,18 +466,26 @@ public enum NativeOccurrenceCommands {
 
     /// A part-paid payment finishes in its own currency, so a new currency starts after it.
     private static func requireNoPartPaidPayment(
-        of plan: RepeatingPaymentPlan, from input: NativeRepeatingPaymentInput, in book: LedgerBook
+        of plan: RepeatingPaymentPlan, from input: NativeRepeatingPaymentInput
     ) throws {
-        let paid = try RepeatingPaymentPlan.paidCoverage(in: book.planning.repeatingPayments, events: book.events)
         for occurrence in plan.occurrences where occurrence.key.slot >= input.start {
             guard case .obligation(let reference) = occurrence.outcome,
                 let obligation = plan.obligations.first(where: { $0.id == reference.id }),
                 obligation.terms.due.currency != input.amount.currency
             else { continue }
-            guard !plan.coverage.contains(where: { $0.obligation.id == reference.id && paid[$0.id] != nil }) else {
-                throw DomainValidationError.currencyMismatch
-            }
+            // A trashed record can come back, so its link counts too.
+            guard
+                !plan.coverage.contains(where: {
+                    $0.obligation.id == reference.id && $0.metadata.state.hasFinancialEffect
+                })
+            else { throw DomainValidationError.currencyMismatch }
         }
+    }
+
+    /// Terms that an earlier End shrank. They hold no schedule to go back to, so an End cannot pass them.
+    private static func isAfterLastDay(_ value: RepeatingPaymentTerms, in plan: RepeatingPaymentPlan) -> Bool {
+        guard let last = plan.payment.lastDay else { return false }
+        return value.recurrence.terms.effective.start > last
     }
 
     private static func requireAccountCurrency(_ input: NativeRepeatingPaymentInput, in book: LedgerBook) throws {
@@ -490,7 +503,7 @@ public enum NativeOccurrenceCommands {
     }
 
     private static func latest(_ plan: RepeatingPaymentPlan) throws -> RepeatingPaymentTerms {
-        try require(plan.terms.max { $0.recurrence.terms.effective.start < $1.recurrence.terms.effective.start })
+        try require(plan.currentTerms)
     }
 
     private static func require<Value>(_ value: Value?) throws -> Value {
