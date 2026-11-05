@@ -30,6 +30,14 @@ final class NativeDebtInterestTests: XCTestCase {
         assertValue("native.debt.remaining", includes: "€1,000.00", in: app)
         attach("Interest debt timeline leads the detail", app)
 
+        openMenu("Change rate", in: app)
+        enter("10", in: app.textFields["native.debt.rateChange.rate"], app: app)
+        guard await tapWhenReady(app.buttons["native.debt.rateChange.review"], in: app) else { return }
+        guard await tapWhenReady(app.buttons["native.debt.rateChange.save"], in: app) else { return }
+        XCTAssertTrue(app.shellElement("native.debt.rateChange.saved").waitForExistence(timeout: shellTimeout))
+        app.buttons["native.debt.rateChange.done"].tap()
+        assertValue("native.debt.annualRate", includes: "10", in: app)
+
         openMenu("Waive amount", in: app)
         enter("100", in: app.textFields["native.debt.waiver.principal"], app: app)
         enter("Agreed", in: app.textFields["native.debt.waiver.reason"], app: app)
@@ -49,11 +57,16 @@ final class NativeDebtInterestTests: XCTestCase {
         assertValue("native.debt.fees", includes: "€5.00", in: app)
 
         openMenu("Change rate", in: app)
-        enter("10", in: app.textFields["native.debt.rateChange.rate"], app: app)
+        enter("9", in: app.textFields["native.debt.rateChange.rate"], app: app)
         guard await tapWhenReady(app.buttons["native.debt.rateChange.review"], in: app) else { return }
-        guard await tapWhenReady(app.buttons["native.debt.rateChange.save"], in: app) else { return }
-        XCTAssertTrue(app.shellElement("native.debt.rateChange.saved").waitForExistence(timeout: shellTimeout))
-        app.buttons["native.debt.rateChange.done"].tap()
+        let refusal = app.shellElement("native.debt.rateChange.notice")
+        XCTAssertTrue(refusal.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(refusal.label.contains("after the last settlement"))
+        XCTAssertFalse(app.buttons["native.debt.rateChange.save"].exists)
+        attach("A rate on a settled date is refused", app)
+        app.navigationBars.buttons["Cancel"].tap()
+        let discard = app.buttons["Discard changes"].firstMatch
+        XCTAssertTrue(discard.waitForExistence(timeout: shellTimeout)); discard.tap()
         assertValue("native.debt.annualRate", includes: "10", in: app)
 
         openMenu("Run a repayment scenario", in: app)

@@ -605,3 +605,14 @@ The current investment schema opens a fresh development ledger and space identit
 - `tasks.md` gains dated status lines and bounded unchecked tasks for gaps that its broad tasks did not name.
 - Rows that are proposals or need an owner decision did not become tasks.
 - Outside this change, `openspec/specs/app-shell/spec.md:325` and the `Status: Planned` text in `docs/purchase-decisions` also disagree with the code. They are unchanged.
+
+## Native interest-bearing debt, payoff plans and corrections (task 4.3f, 2026-11-05)
+
+- Scope: interest terms and minimum payment in the debt form, next-payment timeline from Core `DebtPayoff*`, retained payoff plan and story, waiver, dated fee, dated rate change, and settlement reversal. Each correction has its own review, one save and recovery of an unknown result.
+- Red: slice 1 was a compile red. The tests of slices 2 to 4 were written together with their code, so those slices have no separate red. Eight behavior tests from the money review were observed red first (8 issues in 24 tests), and the new UI test exposed the review sheet that showed Save without facts. All are fixed.
+- Money review fixes: a backdated rate or policy that makes the debt unreadable, a waiver before a later payment that creates credit, two pause checks, a digest without debt identity, a future-opening debt that did not stale the plan, omitted unpaid interest, per-debt rounding of the remaining amount, and the month count.
+- Exact values: 1,000.00 at 12 % with a 250.00 minimum shows payments 250.00 four times and a last payment of 25.65. After a 100.00 waiver, a 5.00 fee and a 10 % rate, a 500.00 budget pays 915.90 in two months with 10.90 interest. Core posts interest in whole minor units at each payment.
+- Package: `swift test --filter "NativeDebt|NativeInterestDebt|LedgerWireCapital|Localiz|LedgerCommand|DebtPayoff"` passed. Repository tests cover relaunch, archive and restore with fee, rate, waiver, repayment, reversal and plan.
+- UI: `./tools/test-ios.sh ui VeyrandiUITests/NativeDebtInterestTests VeyrandiUITests/NativeDebtTests VeyrandiUITests/NativeDebtPrivacyTests` on a dedicated Simulator passed 4 tests, exit 0. The interest flow covers the timeline, a refused rate on a settled date, the corrections, the retained plan after relaunch, a stale plan after a repayment, and a reversal that returns the debt to 900.00 and cash to 500.00.
+- Open: the Capital debt row text needs `CapitalRoot.swift`. A rate change has no per-term day count because Core keeps the policy per debt. A fee has no note. Story schedule rows do not link to the debt. A plan covers one currency and discloses the debts it excludes.
+- Not checked: RU, largest text, VoiceOver and iPad for these screens. The screens were read with text recognition of the test screenshots, not by visual inspection.
