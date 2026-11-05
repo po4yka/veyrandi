@@ -605,3 +605,20 @@ The current investment schema opens a fresh development ledger and space identit
 - `tasks.md` gains dated status lines and bounded unchecked tasks for gaps that its broad tasks did not name.
 - Rows that are proposals or need an owner decision did not become tasks.
 - Outside this change, `openspec/specs/app-shell/spec.md:325` and the `Status: Planned` text in `docs/purchase-decisions` also disagree with the code. They are unchanged.
+
+## 2.3 capture and import decisions (2026-11-05)
+
+Task 2.3 stays open. These slices come from audit rows 19, 20, 21, 22 and 24.
+
+- Repeat words and dates: `NativeCaptureParser` reads weekly, monthly, yearly and unclear repeat words in EN and RU, and tomorrow and the day before yesterday. A repeating card never posts from the review; the form records one payment. A date after today starts unchecked.
+- Duplicates: a card or a bank row with the same date, amount, kind and name as a record, or a card that repeats an earlier card, stays out of the save until Keep both. A trashed record does not match.
+- Invoice: the Recorded answer dates the record today and clears the question. An unanswered invoice does not save.
+- Availability: `NativeCaptureMethodState` gives one state for analysis off, microphone off and speech unavailable. The chooser reads it again when the person returns from Settings. An unavailable method opens the cause, the fix and the form.
+- Balance: review and result lines use the ledger balance rule: a row before the opening or after the balance date does not move a line. Hidden mode shows no line.
+- Undo import: one Trash group holds the records, and the batch accounts and categories that nothing else uses are archived. Restore from Trash brings back the records with their archived accounts and categories, so the records stay visible. The same file imports again after Undo; a row trashed alone stays Already imported.
+
+Red: `swift test --filter "NativeCaptureParserTests|NativeCaptureReviewTests"` failed on the new repeat and date tests. Then the filter with the decision, method state, undo and import session suites failed on 2 runs of 18 and 51 tests, with 20 and 23 issues, against temporary skeletons, including the denied microphone and failed retention paths. The run also found a future-dated receipt fixture, which now uses a past date.
+
+Green: `swift test --filter "Capture|Import|NativeAI"` exit 0: Swift Testing runs of 75, 13, 89, 56 and 97 tests, 0 issues. `xcodebuild` of schemes `VeyrandiUI` and `VeyrandiIntegrations` for the generic iOS Simulator (arm64): succeeded. `swiftlint` on changed files and `tools/screen_text_lint.py --check`: no findings.
+
+Gaps: no Simulator run. The disk had about 3 GB free, so the app was not built, and native layout, VoiceOver and the Settings return were not observed. `./tools/build.sh` stopped on `Mkdtemp` with a full disk. Undo is available only on the result step, because the import command is not kept after the sheet closes. If an older import is restored from Trash after the same file imported again, both copies stay. On the on-device route a missing model still uses the exact parser, so there is no device-not-ready state.
