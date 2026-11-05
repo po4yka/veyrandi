@@ -55,20 +55,30 @@ struct SystemSurfaceContentParts {
         return result
     }
 
-    /// The first active expense-limit budget in plan order.
-    func budget() throws -> SystemSurfaceBudget? {
-        guard
-            let plan = read.ledger.planning.budgets.first(where: {
-                $0.budget.metadata.state.isActive && $0.budget.definition.mode == .expenseLimit
-            }), let period = NativeBudgetPace.currentPeriod(in: plan, today: today)
-        else { return nil }
+    /// The active expense-limit budgets in plan order.
+    func budgets() throws -> [SystemSurfaceBudget] {
+        try read.ledger.planning.budgets.filter {
+            $0.budget.metadata.state.isActive && $0.budget.definition.mode == .expenseLimit
+        }.compactMap(budget)
+    }
+
+    private func budget(_ plan: BudgetPlan) throws -> SystemSurfaceBudget? {
+        guard let period = NativeBudgetPace.currentPeriod(in: plan, today: today) else { return nil }
         let pace = try NativeBudgetPace.make(plan: plan, period: period, read: read, today: today)
         let ready = pace.state == .ready
+        let estimated = pace.remaining?.isEstimated ?? false
+        let envelopes = try NativeBudgetEnvelopeAnalysis.envelopes(plan, period: period, read: read, cutoff: today)
         return .init(
             budgetID: plan.budget.id.rawValue, name: plan.budget.definition.name, period: pace.period,
             daysLeft: SystemSurfaceDisplay.daysLeft(in: pace.period, on: today), limit: Self.amount(pace.limit),
             spent: Self.amount(pace.spent), remaining: Self.amount(pace.remaining),
-            isOver: ready ? pace.isOver : nil, cumulative: ready ? pace.days.map(\.plotted) : [])
+            isOver: ready ? pace.isOver : nil, cumulative: ready ? pace.days.map(\.plotted) : [],
+            envelopes: envelopes.map { envelope in
+                .init(
+                    id: envelope.ruleID.rawValue, name: envelope.name,
+                    remaining: envelope.remaining.map { .init($0, isEstimated: estimated) },
+                    isOver: envelope.remaining == nil ? nil : envelope.isOver)
+            })
     }
 
     func accounts() throws -> SystemSurfaceAccounts? {
@@ -87,7 +97,9 @@ struct SystemSurfaceContentParts {
             return SystemSurfaceAccounts.Row(
                 unitID: unit.id.rawValue,
                 name: book.accounts.first { $0.id == unit.account.id }?.name ?? unit.currency.code,
-                currency: unit.currency.code, original: original, converted: converted)
+                currency: unit.currency.code, original: original, converted: converted,
+                // A reporting-currency row without a value has an unknown balance, not a missing rate.
+                isMissingRate: converted == nil && unit.currency != reporting)
         }
         guard !rows.isEmpty else { return nil }
         let values = rows.compactMap(\.converted)
@@ -97,8 +109,7 @@ struct SystemSurfaceContentParts {
             rate.provenance.date <= today
                 && (used.contains(rate.pair.source.code) || used.contains(rate.pair.destination.code))
         }.map(\.provenance.date).max()
-        // A reporting-currency row without a value has an unknown balance, not a missing rate.
-        let missingRates = rows.filter { $0.converted == nil && $0.currency != reporting.code }.count
+        let missingRates = rows.filter(\.isMissingRate).count
         return .init(total: total, missingRates: missingRates, ratesDate: ratesDate, rows: rows)
     }
 
@@ -140,15 +151,16 @@ struct SystemSurfaceContentParts {
             changeSince: try query.period.start.adding(days: -1), trend: history.rows.compactMap(\.plotted))
     }
 
-    /// The open trip in progress today, else the next open trip by start date.
-    func trip(_ trips: [NativeOverviewTrip]) throws -> SystemSurfaceTrip? {
+    /// The open trips in progress today, then the open trips ahead, each by start date.
+    func trips(_ trips: [NativeOverviewTrip]) throws -> [SystemSurfaceTrip] {
         let open = trips.filter { !$0.isClosed }.sorted {
             ($0.definition.dates.start, $0.id.uuidString) < ($1.definition.dates.start, $1.id.uuidString)
         }
-        guard
-            let trip = open.first(where: { $0.definition.dates.contains(today) })
-                ?? open.first(where: { $0.definition.dates.start > today })
-        else { return nil }
+        return try (open.filter { $0.definition.dates.contains(today) }
+            + open.filter { $0.definition.dates.start > today }).map(trip)
+    }
+
+    private func trip(_ trip: NativeOverviewTrip) throws -> SystemSurfaceTrip {
         let projection = try NativeOverviewTripProjection.calculate(
             trip: trip, read: read, today: today, rates: query.rates)
         return .init(

@@ -7,7 +7,7 @@ public enum SystemSurfaceTripActivity {
     /// choice remove the name and the amounts; hidden mode removes them with its own caption.
     public static func content(  // swiftlint:disable:this function_parameter_count
         _ content: SystemSurfaceContent?, day: FinancialDate, now: Date, amountsHidden: Bool, appLocked: Bool,
-        lockScreenOutput: SystemSurfaceLockScreenOutput
+        lockScreenOutput: SystemSurfaceLockScreenOutput, palette: NativePalette = .slate
     ) -> SystemSurfaceTripActivityContent? {
         guard let trip = content?.trip,
             case .inProgress(let index, let count) = SystemSurfaceDisplay.tripPhase(trip.dates, on: day)
@@ -18,6 +18,6 @@ public enum SystemSurfaceTripActivity {
         return .init(
             name: shown ? trip.name : nil, day: index, dayCount: count, currency: trip.currency,
             spent: shown ? trip.spent : nil,
-            planned: shown ? trip.planned : nil, disclosure: disclosure, updatedAt: now)
+            planned: shown ? trip.planned : nil, disclosure: disclosure, palette: palette, updatedAt: now)
     }
 }

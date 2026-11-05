@@ -6,7 +6,7 @@ import WidgetKit
 /// The total of the active accounts in the reporting currency, with the largest accounts.
 struct AccountsWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "dev.po4yka.veyrandi.accounts", provider: SurfaceProvider()) { entry in
+        AppIntentConfiguration(kind: "dev.po4yka.veyrandi.accounts", intent: AccountsWidgetIntent.self, provider: SurfaceProvider()) { entry in
             SurfaceWidgetView(block: .accounts, entry: entry) { AccountsView(page: $0) }
         }
         .configurationDisplayName(Text(verbatim: SystemSurfaceText.current("Accounts")))

@@ -169,6 +169,7 @@ struct SurfaceBar: View {
     let fraction: Double?
     var isOver = false
     var height: CGFloat = 6
+    @Environment(\.surfacePalette) private var palette
 
     var body: some View {
         Capsule()
@@ -177,7 +178,7 @@ struct SurfaceBar: View {
                 if let fraction {
                     GeometryReader { proxy in
                         Capsule()
-                            .fill(isOver ? AnyShapeStyle(SystemSurfaceColor.negative) : AnyShapeStyle(.primary))
+                            .fill(isOver ? AnyShapeStyle(SystemSurfaceColor.negative) : AnyShapeStyle(SystemSurfaceColor.chartInk(palette)))
                             .frame(width: proxy.size.width * (isOver ? 1 : min(max(fraction, 0), 1)))
                     }
                     .widgetAccentable()

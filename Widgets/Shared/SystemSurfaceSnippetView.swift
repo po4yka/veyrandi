@@ -30,7 +30,7 @@ struct SystemSurfaceSnippetView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 6) {
                 RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .fill(SystemSurfaceColor.tint)
+                    .fill(SystemSurfaceColor.tint(snapshot?.palette ?? .slate))
                     .frame(width: 24, height: 24)
                 Text(verbatim: "Veyrandi").font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
             }
@@ -200,7 +200,7 @@ struct SystemSurfaceSnippetAnswer {
         sentence.font = SystemSurfaceFigure.font(face: "Geist-SemiBold", size: 22)
         if let category, let range = sentence.range(of: category) {
             sentence[range].font = SystemSurfaceFigure.font(face: "Geist-Medium", size: 19)
-            sentence[range].backgroundColor = SystemSurfaceColor.tint.opacity(0.15)
+            sentence[range].backgroundColor = SystemSurfaceColor.tint(snapshot?.palette ?? .slate).opacity(0.15)
         }
         return sentence
     }

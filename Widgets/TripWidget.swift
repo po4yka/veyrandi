@@ -6,7 +6,7 @@ import WidgetKit
 /// The open trip: days to its start or the day of the trip, with its dates and plan.
 struct TripWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "dev.po4yka.veyrandi.trip", provider: SurfaceProvider()) { entry in
+        AppIntentConfiguration(kind: "dev.po4yka.veyrandi.trip", intent: TripWidgetIntent.self, provider: SurfaceProvider()) { entry in
             SurfaceWidgetView(block: .trip, entry: entry) { TripView(page: $0) }
         }
         .configurationDisplayName(Text(verbatim: SystemSurfaceText.current("Trip")))
@@ -18,10 +18,11 @@ struct TripWidget: Widget {
 /// The cover tile of a trip: the palette cover color with a white luggage glyph.
 struct TripCover: View {
     let size: CGFloat
+    @Environment(\.surfacePalette) private var palette
 
     var body: some View {
         RoundedRectangle(cornerRadius: size * 0.27, style: .continuous)
-            .fill(SystemSurfaceColor.coverDeep)
+            .fill(SystemSurfaceColor.coverDeep(palette))
             .overlay {
                 Image(systemName: "suitcase.rolling.fill").font(.system(size: size * 0.45)).foregroundStyle(.white)
             }

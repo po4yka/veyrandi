@@ -32,10 +32,14 @@ enum SurfaceBlock: Hashable, Sendable {
     func link(_ content: SystemSurfaceContent) -> SystemSurfaceLink {
         let space = content.spaceID
         switch self {
-        case .cashFlow: return .overview(spaceID: space)
+        case .cashFlow: return .overview(spaceID: space, month: content.cashFlow?.period.start)
         case .budget:
             return content.budget.map { .budget(spaceID: space, budgetID: $0.budgetID) } ?? .planning(spaceID: space)
-        case .accounts: return .accounts(spaceID: space)
+        case .accounts:
+            if let rows = content.accounts?.rows, rows.count == 1, let row = rows.first {
+                return .account(spaceID: space, unitID: row.unitID)
+            }
+            return .accounts(spaceID: space)
         case .upcoming: return .upcoming(spaceID: space)
         case .netWorth: return .capital(spaceID: space)
         case .trip: return content.trip.map { .trip(spaceID: space, tripID: $0.tripID) } ?? .overview(spaceID: space)
@@ -115,9 +119,11 @@ struct SurfaceWidgetView<Ready: View>: View {
     }
 
     var body: some View {
-        state.containerBackground(for: .widget) {
-            if !isAccessory { Rectangle().fill(.background) }
-        }
+        state
+            .environment(\.surfacePalette, entry.snapshot?.palette ?? .slate)
+            .containerBackground(for: .widget) {
+                if !isAccessory { Rectangle().fill(.background) }
+            }
     }
 
     @ViewBuilder private var state: some View {
@@ -128,7 +134,8 @@ struct SurfaceWidgetView<Ready: View>: View {
             switch snapshot.state {
             case .locked: notice(text, kind: .locked)
             case .unavailable(let reason): notice(text, kind: .unavailable(reason))
-            case .ready(let content): ready(page(snapshot, content: content, text: text))
+            case .ready(let current):
+                ready(page(snapshot, content: entry.selection.content(in: snapshot) ?? current, text: text))
             }
         } else {
             notice(SystemSurfaceText(localeIdentifier: Locale.current.identifier), kind: .noSnapshot)
