@@ -118,6 +118,8 @@
             case .cashAssignment(let input, _):
                 NativeCashBudgetAssignmentForm(input: input, locale: locale, draft: value)
             case .cashUse(let input, _): NativeCashBudgetUseForm(input: input, locale: locale, draft: value)
+            case .cashProposal(let input): NativeCashBudgetProposalForm(input: input, locale: locale, draft: value)
+            case .cashMove(let input, _): NativeCashBudgetMoveForm(input: input, locale: locale, draft: value)
             }
         }
 

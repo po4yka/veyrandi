@@ -10,18 +10,23 @@ struct TripLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: TripActivityAttributes.self) { context in
             TripActivityBanner(model: TripActivityModel(context))
+                .environment(\.surfacePalette, context.state.palette)
                 .activityBackgroundTint(nil)
         } dynamicIsland: { context in
             let model = TripActivityModel(context)
             return DynamicIsland {
-                DynamicIslandExpandedRegion(.leading) { TripCover(size: 36) }
+                DynamicIslandExpandedRegion(.leading) {
+                    TripCover(size: 36).environment(\.surfacePalette, context.state.palette)
+                }
                 DynamicIslandExpandedRegion(.center) {
                     Text(verbatim: model.name).font(.headline).lineLimit(1)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     Text(verbatim: model.dayOf).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
                 }
-                DynamicIslandExpandedRegion(.bottom) { TripActivityFigure(model: model) }
+                DynamicIslandExpandedRegion(.bottom) {
+                    TripActivityFigure(model: model).environment(\.surfacePalette, context.state.palette)
+                }
             } compactLeading: {
                 Image(systemName: "suitcase.rolling.fill").accessibilityLabel(Text(verbatim: model.name))
             } compactTrailing: {

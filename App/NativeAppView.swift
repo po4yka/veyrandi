@@ -30,7 +30,7 @@ struct NativeAppView: View {
     @State private var notificationNamespace: UUID?
     @State private var exampleNotifications: [NativeNotificationSession] = []
     @State private var leavingExample = false; @State private var exitFailed = false
-    @State private var localBooks: NativeLocalBooksSession?
+    @State private var localBooks: NativeLocalBooksSession?; @State private var otherSpaces: SystemSurfaceOtherSpaces?
     @State private var dataExport: NativeDataExportSession?
     @State private var dataRestore: NativeDataRestoreSession?
     @State private var dataDeletion: NativeDataDeletionSession?
@@ -123,7 +123,8 @@ struct NativeAppView: View {
                 shell: shell, ledger: ledger, currency: currencySettings, overview: overview,
                 notifications: notifications, lock: lock,
                 locale: interface?.value?.displayLocale(overriding: systemLocale) ?? systemLocale,
-                namespace: configurationOverride?.isolatedNamespace, example: demoAction != nil)
+                namespace: configurationOverride?.isolatedNamespace, example: demoAction != nil,
+                palette: appearance?.value.palette ?? .slate, localBooks: localBooks, otherSpaces: otherSpaces)
         )
         .onChange(of: dataDeletion?.unknown) { _, unknown in
             if unknown == true { invalidateFinancialMount() }
@@ -247,6 +248,7 @@ extension NativeAppView {
         sync = NativeSyncComposition.session((ledger, repository), registry, (configuration, selected), demoAction) {
             await select($0, registry: registry, configuration: configuration)
         }
+        otherSpaces = .init(registry: registry, configuration: configuration, mounted: book.spaceID)
         let hidden = shell.amountsHidden
         shell = ShellState(space: acceptedSpace); shell.setAmountsHidden(hidden)
         emptyLocalRegistry = false
@@ -329,7 +331,7 @@ extension NativeAppView {
     }
 
     private func invalidateFinancialMount() {
-        ledger = nil; analysis = nil; aiSettings = nil; attachments = nil; attachmentsUnavailable = false
+        sync = nil; ledger = nil; analysis = nil; aiSettings = nil; attachments = nil; attachmentsUnavailable = false
         localBooks = nil; dataExport = nil; dataRestore = nil; overview = nil
         purchases = nil; life = nil
         overviewSnapshots.publish(nil)
@@ -353,7 +355,8 @@ extension NativeAppView {
                     var selected = configuration
                     selected.selectedBook = descriptor
                     return try await selected.open().ledger.read(spaceID: spaceID)
-                }),
+                },
+                copies: NativeSyncComposition.copyDeletion(configuration, isExample: demoAction != nil)),
             mayDisclose: { mayDisclose },
             onRetired: { _ in invalidateFinancialMount() },
             onContinue: { await select($0, registry: registry, configuration: configuration) })

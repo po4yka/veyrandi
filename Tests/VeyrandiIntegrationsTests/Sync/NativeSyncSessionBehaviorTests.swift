@@ -127,7 +127,7 @@ struct NativeSyncSessionBehaviorTests {
         await phone.session.sync()
         #expect(phone.session.status == .off)
         #expect(phone.session.failure == nil)
-        #expect(await cloud.fetch(spaceID: records.space, after: nil).envelopes.isEmpty)
+        #expect(try await cloud.fetch(spaceID: records.space, after: nil).envelopes.isEmpty)
         #expect(await cloud.key == nil)
     }
 
@@ -299,6 +299,9 @@ final class NativeSyncBookOpener {
 
 /// The shared test cloud with an injected account check failure and a gate before the account check.
 actor NativeSyncSessionCloud: NativeSyncTransport {
+    func deleteCloudCopy(spaceID: SpaceID) {}
+    func accountIdentity() -> String? { "synthetic" }
+    func holdsCloudCopy(spaceID: SpaceID) -> Bool { false }
     let gate = NativeSyncSessionGate()
     private let cloud: NativeSyncTestCloud
     private var failure: (any Error)?
@@ -320,7 +323,7 @@ actor NativeSyncSessionCloud: NativeSyncTransport {
         await cloud.upload(envelopes, spaceID: spaceID)
     }
     func fetch(spaceID: SpaceID, after token: Data?) async throws -> (envelopes: [NativeSyncEnvelope], token: Data?) {
-        await cloud.fetch(spaceID: spaceID, after: token)
+        try await cloud.fetch(spaceID: spaceID, after: token)
     }
 }
 

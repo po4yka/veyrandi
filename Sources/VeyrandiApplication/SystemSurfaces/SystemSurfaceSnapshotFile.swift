@@ -45,14 +45,16 @@ public struct SystemSurfaceTripActivityContent: Hashable, Sendable, Codable {
     public let spent: SystemSurfaceAmount?
     public let planned: SystemSurfaceAmount?
     public let disclosure: Disclosure
+    /// The palette of the app, for the cover tile. It discloses nothing.
+    public let palette: NativePalette
     public let updatedAt: Date
 
     public init(
         name: String?, day: Int, dayCount: Int, currency: String, spent: SystemSurfaceAmount?,
-        planned: SystemSurfaceAmount?, disclosure: Disclosure, updatedAt: Date
+        planned: SystemSurfaceAmount?, disclosure: Disclosure, palette: NativePalette = .slate, updatedAt: Date
     ) {
         self.name = name; self.day = day; self.dayCount = dayCount; self.currency = currency
         self.spent = spent; self.planned = planned
-        self.disclosure = disclosure; self.updatedAt = updatedAt
+        self.disclosure = disclosure; self.palette = palette; self.updatedAt = updatedAt
     }
 }
