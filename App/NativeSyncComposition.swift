@@ -34,11 +34,97 @@ enum NativeSyncComposition {
     static func engine(
         spaceID: SpaceID, repository: SwiftDataLedgerRepository?, configuration: NativeStoreConfiguration
     ) -> NativeSyncEngine {
-        NativeSyncEngine(
+        // An unreadable access record uses the private database, where a shared book has no zone: nothing leaves.
+        let zoneOwner = try? NativeSpaceAccessDisk(root: configuration.rootURL).read(spaceID: spaceID)?.zoneOwner
+        return NativeSyncEngine(
             spaceID: spaceID,
             services: .init(
-                ledger: repository, transport: CloudKitSyncTransport(), crypto: CryptoKitSyncCrypto(),
-                keys: NativeSyncKeychain(), state: NativeSyncStateDisk(root: configuration.rootURL)))
+                ledger: repository, transport: CloudKitSyncTransport(zoneOwner: zoneOwner),
+                crypto: CryptoKitSyncCrypto(), keys: NativeSyncKeychain(),
+                state: NativeSyncStateDisk(root: configuration.rootURL), access: sharing(configuration)))
+    }
+
+    private static func sharing(_ configuration: NativeStoreConfiguration) -> NativeSharingService {
+        NativeSharingService(
+            services: .init(
+                authority: CloudKitSharingAuthority(), crypto: CryptoKitSyncCrypto(), keys: NativeSyncKeychain(),
+                state: NativeSyncStateDisk(root: configuration.rootURL),
+                access: NativeSpaceAccessDisk(root: configuration.rootURL)))
+    }
+
+    /// Members and access of the open book. The example book and isolated test stores are never shared.
+    static func sharingSession(
+        _ registry: SwiftDataLocalDataRegistry,
+        _ configurations: (base: NativeStoreConfiguration, selected: NativeStoreConfiguration),
+        bookName: String, _ example: (() async throws -> Void)?,
+        open: @escaping @MainActor (NativeLocalRegistryRead) async -> Void
+    ) -> NativeSharingSession? {
+        let selected = configurations.selected
+        guard example == nil else { return nil }
+        let service: NativeSharingService
+        if selected.isolatedNamespace == nil {
+            service = sharing(configurations.base)
+        } else {
+            #if DEBUG
+                guard let synthetic = syntheticViewer(selected) else { return nil }
+                service = synthetic
+            #else
+                return nil
+            #endif
+        }
+        return NativeSharingSession(spaceID: selected.activeSpaceID, bookName: bookName, service: service) { link in
+            await joinSharedBook(link, service: service, registry: registry, open: open)
+        }
+    }
+
+    /// The shared book becomes a new local book with its own space and store, so private books do not change.
+    private static func joinSharedBook(
+        _ link: NativeSharingInvitationLink, service: NativeSharingService, registry: SwiftDataLocalDataRegistry,
+        open: @escaping @MainActor (NativeLocalRegistryRead) async -> Void
+    ) async -> NativeSharingError? {
+        do {
+            try await service.join(link, at: Date())
+        } catch {
+            return error as? NativeSharingError ?? .transport
+        }
+        do {
+            let books = try await registry.read()
+            if books.books.contains(where: { $0.spaceID == link.spaceID }) {
+                await open(books)
+            } else {
+                let review = try await registry.prepareSyncedCreation(spaceID: link.spaceID, name: link.bookName)
+                await open(try await registry.create(review, at: Date()).registry)
+            }
+            return nil
+        } catch {
+            // iCloud accepted this person, but the book cannot open here.
+            try? await service.leave(spaceID: link.spaceID, at: Date())
+            return .transport
+        }
+    }
+
+    /// The example book never syncs. An isolated test store reaches only the synthetic cloud of a UI test.
+    static func copyDeletion(
+        _ configuration: NativeStoreConfiguration, isExample: Bool
+    ) -> NativeSyncCopyDeletionService? {
+        guard !isExample else { return nil }
+        let transport: any NativeSyncTransport
+        if configuration.isolatedNamespace == nil {
+            transport = CloudKitSyncTransport()
+        } else {
+            #if DEBUG
+                guard ProcessInfo.processInfo.arguments.contains("-native-test-icloud-deletion") else { return nil }
+                transport = NativeSyncSyntheticCloud.shared
+            #else
+                return nil
+            #endif
+        }
+        return NativeSyncCopyDeletionService(
+            services: .init(
+                transport: transport, keys: NativeSyncKeychain(),
+                state: NativeSyncStateDisk(root: configuration.rootURL),
+                store: NativeSyncCopyDeletionDisk(root: configuration.rootURL),
+                access: NativeSpaceAccessDisk(root: configuration.rootURL)))
     }
 
     /// Checks that the kit opens the book key in iCloud and saves the key before it creates the local book, so a
@@ -65,3 +151,57 @@ enum NativeSyncComposition {
         }
     }
 }
+
+#if DEBUG
+    extension NativeSyncComposition {
+        /// UI tests only: an isolated store relaunches as a Viewer of a shared book, without iCloud.
+        fileprivate static func syntheticViewer(_ configuration: NativeStoreConfiguration) -> NativeSharingService? {
+            guard ProcessInfo.processInfo.arguments.contains("-native-test-shared-viewer") else { return nil }
+            let access = NativeSpaceAccessDisk(root: configuration.rootURL)
+            if (try? access.read(spaceID: configuration.activeSpaceID)) == nil {
+                try? access.save(
+                    .init(
+                        spaceID: configuration.activeSpaceID, role: .viewer, issuedAt: Date(), zoneOwner: "synthetic",
+                        invitationID: UUID()))
+            }
+            return NativeSharingService(
+                services: .init(
+                    authority: NativeSharingSyntheticAuthority(), crypto: CryptoKitSyncCrypto(),
+                    keys: NativeSyncKeychain(), state: NativeSyncStateDisk(root: configuration.rootURL), access: access))
+        }
+    }
+
+    private struct NativeSharingSyntheticAuthority: NativeSharingAuthority {
+        func participants(spaceID: SpaceID) -> [NativeShareParticipant] { [] }
+        func addParticipant(
+            _ contact: NativeSharingContact, role: NativeSpaceRole, spaceID: SpaceID
+        ) throws -> (participantID: String, shareURL: URL) { throw NativeSharingError.notAllowed }
+        func setRole(_ role: NativeSpaceRole, participantID: String, spaceID: SpaceID) {}
+        func removeParticipant(_ participantID: String, spaceID: SpaceID) {}
+        func directory(spaceID: SpaceID, zoneOwner: String?) -> NativeShareDirectory? { nil }
+        func saveDirectory(_ directory: NativeShareDirectory, spaceID: SpaceID) {}
+        func preview(shareURL: URL) throws -> NativeSharePreview { throw NativeSharingError.revoked }
+        func accept(shareURL: URL) throws -> String { throw NativeSharingError.revoked }
+        func currentRole(spaceID: SpaceID, zoneOwner: String) -> NativeSpaceRole? { .viewer }
+        func leave(spaceID: SpaceID, zoneOwner: String) {}
+    }
+
+    /// UI tests only: the first delete request lands but loses its response, so the unknown path runs without iCloud.
+    private actor NativeSyncSyntheticCloud: NativeSyncTransport {
+        static let shared = NativeSyncSyntheticCloud()
+        private var holdsCopy = true
+        func accountAvailable() -> Bool { true }
+        func accountIdentity() -> String? { "synthetic" }
+        func keyRecord(spaceID: SpaceID) -> NativeSyncKeyRecord? { nil }
+        func createKeyRecord(_ record: NativeSyncKeyRecord, spaceID: SpaceID) throws { throw NativeSyncError.transport }
+        func upload(_ envelopes: [NativeSyncEnvelope], spaceID: SpaceID) -> Set<UUID> { [] }
+        func fetch(spaceID: SpaceID, after token: Data?) throws -> (envelopes: [NativeSyncEnvelope], token: Data?) {
+            throw NativeSyncError.transport
+        }
+        func deleteCloudCopy(spaceID: SpaceID) throws {
+            holdsCopy = false
+            throw NativeSyncCopyFailure.unknown
+        }
+        func holdsCloudCopy(spaceID: SpaceID) -> Bool { holdsCopy }
+    }
+#endif

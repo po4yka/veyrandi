@@ -13,16 +13,20 @@ public actor NativeSyncEngine {
         let crypto: any NativeSyncCrypto
         let keys: any NativeSyncKeyStore
         let state: any NativeSyncStateStore
+        /// Nil for a book that this device never shares in this process, such as a join without an open book.
+        let access: (any NativeSyncAccessPreparing)?
 
         public init(
             ledger: (any NativeSyncLedger)?, transport: any NativeSyncTransport, crypto: any NativeSyncCrypto,
-            keys: any NativeSyncKeyStore, state: any NativeSyncStateStore
+            keys: any NativeSyncKeyStore, state: any NativeSyncStateStore,
+            access: (any NativeSyncAccessPreparing)? = nil
         ) {
             self.ledger = ledger
             self.transport = transport
             self.crypto = crypto
             self.keys = keys
             self.state = state
+            self.access = access
         }
     }
 
@@ -101,12 +105,13 @@ public actor NativeSyncEngine {
     /// Uploads waiting commands, then fetches and merges the commands of other devices.
     public func sync(at instant: Date = Date()) async throws -> NativeSyncStatus {
         guard var state = try await services.state.read(spaceID: spaceID) else { return .off }
-        guard let key = try await services.keys.key(spaceID: spaceID) else { throw NativeSyncError.missingKey }
         try await requireAccount()
-        state = try await upload(state, key: key)
-        state = try await download(state, key: key)
+        let canUpload = try await services.access?.prepareSync(spaceID: spaceID, at: instant) ?? true
+        let ring = try await keyRing()
+        if canUpload { state = try await upload(state, ring: ring) }
+        state = try await download(state, ring: ring)
         state.lastSync = instant
-        try await services.state.save(state, spaceID: spaceID)
+        try await saveWhileEnabled(state)
         return try await status()
     }
 
@@ -121,16 +126,23 @@ public actor NativeSyncEngine {
         return ledger
     }
 
+    /// The keys of every epoch that this device holds. New records use the newest key.
+    private func keyRing() async throws -> [Int: NativeSyncKey] {
+        guard let key = try await services.keys.key(spaceID: spaceID) else { throw NativeSyncError.missingKey }
+        return try await services.keys.epochKeys(spaceID: spaceID).merging([1: key]) { current, _ in current }
+    }
+
     private func requireAccount() async throws {
         guard try await services.transport.accountAvailable() else { throw NativeSyncError.accountUnavailable }
     }
 
     /// Uploads local commands and held ones that iCloud does not have, in batches of bounded size.
-    private func upload(_ current: NativeSyncState, key: NativeSyncKey) async throws -> NativeSyncState {
+    private func upload(_ current: NativeSyncState, ring: [Int: NativeSyncKey]) async throws -> NativeSyncState {
         var state = current
+        guard let epoch = ring.keys.max(), let key = ring[epoch] else { throw NativeSyncError.missingKey }
         let local = try await ledger().syncCommands(spaceID: spaceID).map(\.command)
         let waiting = try (local + state.held).filter { !state.uploaded.contains($0.operationID) }
-            .map { try seal($0, key: key) }
+            .map { try seal($0, key: key, epoch: epoch) }
         var batch: [NativeSyncEnvelope] = []
         for envelope in waiting {
             if isFull(batch, adding: envelope) {
@@ -153,16 +165,34 @@ public actor NativeSyncEngine {
     private func send(_ batch: [NativeSyncEnvelope], in current: NativeSyncState) async throws -> NativeSyncState {
         var state = current
         state.uploaded.formUnion(try await services.transport.upload(batch, spaceID: spaceID))
-        try await services.state.save(state, spaceID: spaceID)
+        try await saveWhileEnabled(state)
         return state
     }
 
-    private func download(_ current: NativeSyncState, key: NativeSyncKey) async throws -> NativeSyncState {
+    /// Sync can stop while a request runs: the person turned it off, or the book was deleted. A late save must not
+    /// bring back its state, which can hold plaintext commands.
+    private func saveWhileEnabled(_ state: NativeSyncState) async throws {
+        // The check follows the save: retirement removes the key first and the state last, so one of the two sees it.
+        try await services.state.save(state, spaceID: spaceID)
+        guard try await services.keys.key(spaceID: spaceID) != nil else {
+            try await services.state.remove(spaceID: spaceID)
+            throw NativeSyncError.missingKey
+        }
+    }
+
+    private func download(_ current: NativeSyncState, ring: [Int: NativeSyncKey]) async throws -> NativeSyncState {
         var state = current
         let fetched = try await services.transport.fetch(spaceID: spaceID, after: state.token)
         var incoming: [NativeSyncCommand] = []
+        // A record of an epoch without a key stays listed and the token stays, so a later sync fetches it again.
+        var waitsForKey = false
         for envelope in fetched.envelopes {
-            guard let command = open(envelope, key: key) else {
+            if ring[envelope.header.epoch] == nil, envelope.header.epoch > 1 {
+                waitsForKey = true
+                state.unreadable.insert(envelope.header.objectID)
+                continue
+            }
+            guard let command = open(envelope, ring: ring) else {
                 state.unreadable.insert(envelope.header.objectID)
                 continue
             }
@@ -177,7 +207,11 @@ public actor NativeSyncEngine {
         state.uploaded.formUnion(incoming.map(\.operationID))
         state.received.formUnion(fresh.map(\.operationID))
         state = record(merge.rejected, in: state, candidates: local + fresh + state.held)
-        state.token = fetched.token
+        if waitsForKey {
+            try? await services.access?.refreshKeys(spaceID: spaceID)
+        } else {
+            state.token = fetched.token
+        }
         return state
     }
 
@@ -200,20 +234,20 @@ public actor NativeSyncEngine {
         return state
     }
 
-    private func seal(_ command: NativeSyncCommand, key: NativeSyncKey) throws -> NativeSyncEnvelope {
+    private func seal(_ command: NativeSyncCommand, key: NativeSyncKey, epoch: Int) throws -> NativeSyncEnvelope {
         var plaintext = Data()
         withUnsafeBytes(of: command.committedAt.timeIntervalSince1970.bitPattern.bigEndian) {
             plaintext.append(contentsOf: $0)
         }
         plaintext.append(command.payload)
-        let header = NativeSyncHeader(spaceID: spaceID, objectID: command.operationID)
+        let header = NativeSyncHeader(spaceID: spaceID, objectID: command.operationID, epoch: epoch)
         return try services.crypto.seal(plaintext, header: header, key: key)
     }
 
     /// Nil for a record of another book, an unknown format, or failed authentication. It never becomes a record.
-    private func open(_ envelope: NativeSyncEnvelope, key: NativeSyncKey) -> NativeSyncCommand? {
+    private func open(_ envelope: NativeSyncEnvelope, ring: [Int: NativeSyncKey]) -> NativeSyncCommand? {
         guard envelope.header.spaceID == spaceID, envelope.header.format == NativeSyncHeader.format,
-            envelope.header.epoch == 1, let plaintext = try? services.crypto.open(envelope, key: key),
+            let key = ring[envelope.header.epoch], let plaintext = try? services.crypto.open(envelope, key: key),
             plaintext.count > 8
         else { return nil }
         let bits = plaintext.prefix(8).reduce(UInt64(0)) { $0 << 8 | UInt64($1) }

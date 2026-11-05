@@ -1,0 +1,52 @@
+public import Foundation
+import UserNotifications
+public import VeyrandiApplication
+import VeyrandiCore
+
+/// Schedules warranty-end reminders at 09:00 local time (F-059). It owns only the requests with its own prefix. The
+/// text names no item, so a locked device shows nothing private. A pending request is not delivery evidence.
+public actor UserNotificationsWarrantyReminderCenter: NativeWarrantyReminderScheduler {
+    static let prefix = "dev.po4yka.veyrandi.warranty."
+    private let center = UNUserNotificationCenter.current()
+    private let locale: Locale
+    private let timeZone: TimeZone
+
+    public init(locale: Locale, timeZone: TimeZone = .current) {
+        self.locale = locale
+        self.timeZone = timeZone
+    }
+
+    public func requestPermission() async -> Bool {
+        (try? await center.requestAuthorization(options: [.alert, .sound])) ?? false
+    }
+
+    @discardableResult
+    public func replace(_ requests: [NativeWarrantyReminderRequest]) async -> Bool {
+        let owned = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(Self.prefix) }
+        center.removePendingNotificationRequests(withIdentifiers: owned)
+        let settings = await center.notificationSettings()
+        guard UserNotificationsPurchaseReminderCenter.permits(settings.authorizationStatus) else { return false }
+        let russian = locale.language.languageCode?.identifier == "ru"
+        for request in requests {
+            let content = UNMutableNotificationContent()
+            content.title = russian ? "Гарантия" : "Warranty"
+            content.body = Self.body(daysLeft: request.daysLeft, russian: russian)
+            content.sound = .default
+            var components = DateComponents(
+                calendar: Calendar(identifier: .gregorian), timeZone: timeZone, year: request.day.year,
+                month: request.day.month, day: request.day.day, hour: UserNotificationsPurchaseReminderCenter.fireHour,
+                minute: 0)
+            components.calendar?.timeZone = timeZone
+            let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
+            guard trigger.nextTriggerDate() != nil else { continue }
+            try? await center.add(
+                UNNotificationRequest(identifier: Self.prefix + request.id, content: content, trigger: trigger))
+        }
+        return true
+    }
+
+    static func body(daysLeft: Int, russian: Bool) -> String {
+        if daysLeft == 0 { return russian ? "Сегодня последний день гарантии." : "A warranty ends today." }
+        return russian ? "Дней до конца гарантии: \(daysLeft)." : "Days until a warranty ends: \(daysLeft)."
+    }
+}

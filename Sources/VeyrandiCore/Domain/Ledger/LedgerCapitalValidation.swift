@@ -43,6 +43,8 @@ extension LedgerCommandOperation {
         } else if case .reviewedDebtSettlement(let value) = self {
             try value.source.debt.metadata.require(spaceID: spaceID)
             try value.event.metadata.require(spaceID: spaceID)
+        } else if case .reviewedDebtSettlementChange(let value) = self {
+            try value.source.debt.metadata.require(spaceID: spaceID)
         } else {
             try requirePlanningOwnerSpace(spaceID)
         }

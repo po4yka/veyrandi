@@ -1,4 +1,5 @@
 import SwiftUI
+import VeyrandiApplication
 import VeyrandiUI
 
 @main
@@ -23,7 +24,13 @@ struct VeyrandiApp: App {
                 #endif
             }
             // A link waits in the inbox until a ledger is mounted, so a cold launch keeps it.
-            .onOpenURL { SystemSurfaceLinkInbox.shared.receive($0) }
+            .onOpenURL { url in
+                if NativeSharingInvitationLink.isInvitation(url) {
+                    NativeSharingLinkInbox.shared.receive(url)
+                } else {
+                    SystemSurfaceLinkInbox.shared.receive(url)
+                }
+            }
         }
     }
 }

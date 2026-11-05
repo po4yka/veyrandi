@@ -18,17 +18,31 @@ public enum SystemSurfaceSnapshotBuilder {
         public let amountsHidden: Bool
         public let appLocked: Bool
         public let lockScreenOutput: SystemSurfaceLockScreenOutput
+        public let palette: NativePalette
+        public let otherSpaces: [OtherSpace]
 
         public init(
             read: FinancialEngineRead, spaceName: String, currency: NativeCurrencyPreferences,
             overview: NativeOverviewState?, today: FinancialDate, firstWeekday: Int, timeZone: TimeZone, now: Date,
             localeIdentifier: String, amountsHidden: Bool, appLocked: Bool,
-            lockScreenOutput: SystemSurfaceLockScreenOutput
+            lockScreenOutput: SystemSurfaceLockScreenOutput, palette: NativePalette = .slate,
+            otherSpaces: [OtherSpace] = []
         ) {
             self.read = read; self.spaceName = spaceName; self.currency = currency; self.overview = overview
             self.today = today; self.firstWeekday = firstWeekday; self.timeZone = timeZone; self.now = now
             self.localeIdentifier = localeIdentifier; self.amountsHidden = amountsHidden; self.appLocked = appLocked
-            self.lockScreenOutput = lockScreenOutput
+            self.lockScreenOutput = lockScreenOutput; self.palette = palette; self.otherSpaces = otherSpaces
+        }
+    }
+
+    /// The accepted read of a space that is not open.
+    public struct OtherSpace: Sendable {
+        public let read: FinancialEngineRead
+        public let spaceName: String
+        public let overview: NativeOverviewState?
+
+        public init(read: FinancialEngineRead, spaceName: String, overview: NativeOverviewState?) {
+            self.read = read; self.spaceName = spaceName; self.overview = overview
         }
     }
 
@@ -44,12 +58,21 @@ public enum SystemSurfaceSnapshotBuilder {
         let overview = try NativeOverviewProjection.calculate(read: input.read, query: query)
         try Task.checkCancellation()
         let parts = SystemSurfaceContentParts(read: input.read, query: query, overview: overview)
+        let previous = try month(containing: period.start.adding(days: -1))
+        let previousQuery = try NativeOverviewQuery(
+            period: previous, today: input.today, firstWeekday: query.firstWeekday, reportingCurrency: reporting,
+            rates: query.rates, valuationInstant: input.now, timeZone: input.timeZone)
+        let previousParts = SystemSurfaceContentParts(
+            read: input.read, query: previousQuery,
+            overview: try NativeOverviewProjection.calculate(read: input.read, query: previousQuery))
+        try Task.checkCancellation()
         let content = try SystemSurfaceContent(
             spaceID: input.read.basis.spaceID.rawValue, spaceName: input.spaceName,
             reportingCurrency: reporting.code,
-            cashFlow: parts.cashFlow(firstWeekday: input.firstWeekday), budget: parts.budget(),
+            cashFlow: parts.cashFlow(firstWeekday: input.firstWeekday),
+            previousCashFlow: previousParts.cashFlow(firstWeekday: input.firstWeekday), budgets: parts.budgets(),
             accounts: parts.accounts(), upcoming: parts.upcoming(), netWorth: parts.netWorth(),
-            trip: parts.trip(input.overview?.trips ?? []), subscriptions: parts.subscriptions())
+            trips: parts.trips(input.overview?.trips ?? []), subscriptions: parts.subscriptions())
         return input.amountsHidden ? content.hidingAmounts() : content
     }
 
@@ -65,20 +88,23 @@ public enum SystemSurfaceSnapshotBuilder {
                 state = .unavailable(.calculationFailed)
             }
         }
+        var others: [SystemSurfaceContent] = []
+        if case .ready = state { others = input.otherSpaces.compactMap { try? content(input.replacing($0)) } }
         return .init(
             generatedAt: input.now, day: input.today, timeZoneID: input.timeZone.identifier,
             localeIdentifier: input.localeIdentifier, amountsHidden: input.amountsHidden,
-            lockScreenOutput: input.lockScreenOutput, state: state)
+            lockScreenOutput: input.lockScreenOutput, palette: input.palette, state: state, otherSpaces: others)
     }
 
     /// A snapshot without content, for example before a space is open. The app lock takes priority.
     public static func unavailable(  // swiftlint:disable:this function_parameter_count
         _ reason: SystemSurfaceUnavailableReason, appLocked: Bool, day: FinancialDate, timeZone: TimeZone,
-        now: Date, localeIdentifier: String, amountsHidden: Bool, lockScreenOutput: SystemSurfaceLockScreenOutput
+        now: Date, localeIdentifier: String, amountsHidden: Bool, lockScreenOutput: SystemSurfaceLockScreenOutput,
+        palette: NativePalette = .slate
     ) -> SystemSurfaceSnapshot {
         .init(
             generatedAt: now, day: day, timeZoneID: timeZone.identifier, localeIdentifier: localeIdentifier,
-            amountsHidden: amountsHidden, lockScreenOutput: lockScreenOutput,
+            amountsHidden: amountsHidden, lockScreenOutput: lockScreenOutput, palette: palette,
             state: appLocked ? .locked : .unavailable(reason))
     }
 
@@ -95,5 +121,15 @@ public enum SystemSurfaceSnapshotBuilder {
     /// The Overview query counts weekdays from Monday as 1; the input uses the `Calendar` convention.
     static func overviewWeekday(_ calendarWeekday: Int) -> Int {
         (calendarWeekday + 5) % 7 + 1
+    }
+}
+
+extension SystemSurfaceSnapshotBuilder.Input {
+    /// The same choices for another space.
+    fileprivate func replacing(_ other: SystemSurfaceSnapshotBuilder.OtherSpace) -> Self {
+        .init(
+            read: other.read, spaceName: other.spaceName, currency: currency, overview: other.overview, today: today,
+            firstWeekday: firstWeekday, timeZone: timeZone, now: now, localeIdentifier: localeIdentifier,
+            amountsHidden: amountsHidden, appLocked: appLocked, lockScreenOutput: lockScreenOutput, palette: palette)
     }
 }

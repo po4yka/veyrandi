@@ -158,7 +158,7 @@
                 keySection
                 if credential != nil { modelSection }
                 usageSection
-                privacySection
+                NativeAIRecipientSection(provider: provider, model: session.preferences.models[provider])
                 useSection
             }
             .navigationTitle(Text(verbatim: provider.name))
@@ -203,6 +203,12 @@
                 Text.shell(credential.origin == .signIn ? "Signed in" : "API key")
             }
             .accessibilityIdentifier("native.ai.key.stored")
+            LabeledContent {
+                Text(credential.validatedAt, format: .dateTime.year().month().day().hour().minute())
+            } label: {
+                Text.shell("Key checked")
+            }
+            .accessibilityIdentifier("native.ai.key.checked")
             if let account = session.accounts[provider], let remaining = account.remainingUSD {
                 LabeledContent {
                     Text(verbatim: hidden ? "••••" : "$" + remaining)
@@ -284,7 +290,12 @@
                 }
                 .accessibilityIdentifier("native.ai.model")
             } footer: {
-                if session.preferences.models[provider] == nil { Text.shell("Choose a model to use this provider.") }
+                if session.preferences.models[provider] == nil {
+                    Text.shell("Choose a model to use this provider.")
+                } else if session.blocker(provider) == .modelUnavailable {
+                    Text.shell("This model is no longer in the list of the provider. Choose another model.")
+                        .accessibilityIdentifier("native.ai.model.retired")
+                }
             }
         }
 
@@ -300,16 +311,6 @@
             } footer: {
                 Text.shell("Charges use reported tokens and dated prices. Your provider account has the exact charge.")
             }
-        }
-
-        private var privacySection: some View {
-            Section {
-                let lines = NativeAIRetention.lines(provider)
-                ForEach(lines.indices, id: \.self) { Text.shell(lines[$0]) }
-            } header: {
-                Text.shell("What the provider keeps")
-            }
-            .font(.footnote)
         }
 
         private var useSection: some View {

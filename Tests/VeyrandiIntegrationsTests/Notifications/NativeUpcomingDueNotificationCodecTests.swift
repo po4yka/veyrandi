@@ -86,8 +86,8 @@ struct NativeUpcomingDueNotificationCodecTests {
             id: "subscription:1", date: date, title: "Weekly groceries", amount: nil, kind: .subscription,
             eventID: nil, subscriptionID: UUID(), accountName: nil)
         return SystemSurfaceContent(
-            spaceID: UUID(), spaceName: "Personal", reportingCurrency: "EUR", cashFlow: nil, budget: nil,
-            accounts: nil, upcoming: .init(horizonEnd: date, total: nil, items: [item]), netWorth: nil, trip: nil,
+            spaceID: UUID(), spaceName: "Personal", reportingCurrency: "EUR", cashFlow: nil, budgets: [],
+            accounts: nil, upcoming: .init(horizonEnd: date, total: nil, items: [item]), netWorth: nil, trips: [],
             subscriptions: .init(activeCount: 1, monthlyCost: nil))
     }
 }

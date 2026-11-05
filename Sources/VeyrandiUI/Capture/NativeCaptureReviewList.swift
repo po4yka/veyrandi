@@ -186,6 +186,7 @@
                     }
                     .font(.footnote)
                 }
+                if let duplicate = session.duplicate(of: card) { duplicateBlock(duplicate) }
                 actions
             }
         }
@@ -209,12 +210,41 @@
                     .font(.subheadline)
                 }
             }
-            .disabled(money == nil || session.busy)
+            .disabled(money == nil || session.needsDecision(card) || session.busy)
             .accessibilityIdentifier("native.capture.card.\(card.id.uuidString)")
+        }
+
+        private func duplicateBlock(_ duplicate: NativeCaptureDuplicate) -> some View {
+            VStack(alignment: .leading, spacing: 4) {
+                if duplicate.isEarlierDraft {
+                    Text.shell("Possible duplicate of an earlier draft")
+                } else {
+                    let record = NativeCaptureDuplicateText.record(
+                        duplicate.name, duplicate.date, duplicate.amount, hidden: hidden, locale: locale)
+                    Text.shell("Possible duplicate: \(record)")
+                }
+                Button {
+                    session.keepBoth(card)
+                } label: {
+                    Text.shell("Keep both")
+                }
+                .buttonStyle(.actionCapsule)
+                .accessibilityIdentifier("native.capture.keepBoth.\(card.id.uuidString)")
+            }
+            .font(.footnote)
         }
 
         private var actions: some View {
             HStack {
+                if card.item.issues.contains(.invoice) {
+                    Button {
+                        session.recordInvoice(card, today: today)
+                    } label: {
+                        Text.shell("Record as paid")
+                    }
+                    .buttonStyle(.actionCapsule)
+                    .accessibilityIdentifier("native.capture.recordInvoice")
+                }
                 Button {
                     let draft = session.formDraft(for: card, today: today, locale: locale)
                     openForm(draft) { session.remove(card) }
@@ -281,15 +311,39 @@
             return value
         }
 
+        /// A repeat makes a plan, so this review saves no record for it. The form records one payment on request.
+        private var repeatMessage: LocalizedStringKey {
+            switch card.item.repeatRule {
+            case .weekly: "Repeats every week. Edit it in the form to record one payment."
+            case .monthly: "Repeats every month. Edit it in the form to record one payment."
+            case .yearly: "Repeats every year. Edit it in the form to record one payment."
+            case .unclear, nil: "The repeat is not clear. Edit it in the form to record one payment."
+            }
+        }
+
         private func message(_ issue: NativeCaptureIssue) -> LocalizedStringKey {
             switch issue {
             case .missingAmount: "No amount found. Edit it in the form."
             case .invalidAmount: "This amount cannot be saved in the account currency. Edit it in the form."
             case .severalAmounts: "Several amounts found. Check the amount before you save."
             case .otherCurrency: "The amount is in another currency than the account. Edit it in the form."
+            case .repeats: repeatMessage
             case .missingDate: "No date found. Today is used."
-            case .invoice: "This looks like an invoice or a bill. Save records it as paid."
+            case .futureDate: "Dated after today. Check the date before you save."
+            case .invoice: "This looks like an invoice or a bill. Record it as paid, or edit it in the form."
             }
+        }
+    }
+
+    /// The existing record of a duplicate question. Hidden mode masks the name and leaves the amount out.
+    enum NativeCaptureDuplicateText {
+        static func record(
+            _ name: String, _ date: FinancialDate, _ amount: Money, hidden: Bool, locale: Locale
+        ) -> String {
+            let style = Date.FormatStyle.dateTime.day().month(.abbreviated).year().locale(locale)
+            let day = NativeFinancialDay.display(date)?.formatted(style) ?? ""
+            if hidden { return [NativeCaptureVoiceInput.masked(name), day].joined(separator: " · ") }
+            return [name, day, Localizer(locale: locale).money(amount)].joined(separator: " · ")
         }
     }
 #endif
