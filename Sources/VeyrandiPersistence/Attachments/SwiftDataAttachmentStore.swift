@@ -27,7 +27,7 @@ final class StoredAttachment {
 
 /// The attachments of one book. The store is listed with the other stores of the book, so deleting the book
 /// removes it.
-public actor SwiftDataAttachmentStore: NativeAttachmentStore {
+public actor SwiftDataAttachmentStore: NativeAttachmentStore, NativeAttachmentArchiveReading {
     private let container: ModelContainer
     private let gate: LedgerStoreGate
     private let spaceID: SpaceID
@@ -84,7 +84,49 @@ public actor SwiftDataAttachmentStore: NativeAttachmentStore {
         }
     }
 
-    private func makeContext() -> ModelContext {
+    public func archivedAttachments(
+        of records: Set<EntityID<LedgerEvent>>, includingContent: Bool
+    ) async throws -> [NativeArchivedAttachment] {
+        try gate.criticalSection.withLock { _ in
+            var descriptor = FetchDescriptor<StoredAttachment>()
+            descriptor.propertiesToFetch = [
+                \.id, \.eventID, \.blobReference, \.contentType, \.byteCount, \.checksum, \.createdAt,
+            ]
+            let rows = try makeContext().fetch(descriptor)
+                .filter { records.contains(.init($0.eventID)) }
+                .sorted { $0.id.uuidString < $1.id.uuidString }
+            // The archive holds content as Base64 text, so check the encoded size before any body loads.
+            guard !includingContent || rows.reduce(0, { $0 + $1.byteCount }) / 3 * 4 <= NativeBackupLimits.archiveBytes
+            else { throw NativeBackupProtectionError.tooLarge }
+            return try rows.map { try .init(attachment: value($0), content: includingContent ? $0.body : nil) }
+        }
+    }
+
+    /// Writes the attachments of a restored space into a fresh store and reads them back before it returns.
+    static func install(_ attachments: [NativeArchivedAttachment], storeURL: URL, spaceID: SpaceID) throws {
+        let store = try SwiftDataAttachmentStore(storeURL: storeURL, spaceID: spaceID)
+        try store.gate.criticalSection.withLock { _ in
+            let context = store.makeContext()
+            guard try context.fetchCount(FetchDescriptor<StoredAttachment>()) == 0 else {
+                throw DomainValidationError.conflict
+            }
+            for attachment in attachments {
+                guard let content = attachment.content else {
+                    throw NativeBackupProtectionError.incompleteAttachments
+                }
+                context.insert(StoredAttachment(attachment.attachment, body: content))
+            }
+            try Task.checkCancellation()
+            try context.save()
+            let written = try store.makeContext().fetch(FetchDescriptor<StoredAttachment>())
+                .map { try NativeArchivedAttachment(attachment: store.value($0), content: $0.body) }
+            guard Set(written) == Set(attachments), written.count == attachments.count else {
+                throw LedgerPersistenceError.invalidArchive
+            }
+        }
+    }
+
+    nonisolated private func makeContext() -> ModelContext {
         let context = ModelContext(container)
         context.autosaveEnabled = false
         return context
@@ -94,7 +136,7 @@ public actor SwiftDataAttachmentStore: NativeAttachmentStore {
         try context.fetch(FetchDescriptor<StoredAttachment>(predicate: #Predicate { $0.id == id })).first
     }
 
-    private func value(_ row: StoredAttachment) throws -> NativeAttachment {
+    nonisolated private func value(_ row: StoredAttachment) throws -> NativeAttachment {
         let descriptor = try AttachmentDescriptor(
             blobReference: row.blobReference, contentType: row.contentType, byteCount: UInt64(row.byteCount),
             checksum: row.checksum)

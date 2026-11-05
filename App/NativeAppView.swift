@@ -278,7 +278,7 @@ extension NativeAppView {
                     encoder: NativeDataArchiveEncoder(), protection: CryptoKitNativeBackupProtection(),
                     recordCSV: NativeRecordCSVEncoder()),
                 verification: NativeLocalDataDeliveryVerifier(), deliveryStore: deliveries),
-            capture: { try await capture.service.capture(spaceIDs: $0, at: $1) },
+            capture: { try await capture.service.capture(spaceIDs: $0, at: $1, format: $2) },
             mayDisclose: { mayDisclose })
     }
 

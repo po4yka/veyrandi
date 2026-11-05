@@ -39,7 +39,11 @@ public final class NativeAISettingsSession {
     /// The reason a provider cannot be used yet, or nil when it can.
     public func blocker(_ provider: NativeAIProvider) -> NativeAIFailure? {
         if preferences.credentials[provider] == nil { return .missingKey }
-        if preferences.models[provider] == nil { return .modelUnavailable }
+        guard let model = preferences.models[provider] else { return .modelUnavailable }
+        // A list that no longer has the chosen model stops the route. Ask AI reads a missing or old list again.
+        if let catalog = catalogs[provider], !catalog.models.contains(where: { $0.id == model }) {
+            return .modelUnavailable
+        }
         return nil
     }
 
