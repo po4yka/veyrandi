@@ -211,8 +211,27 @@
 
         @Test("A failed purchase throws and grants nothing")
         func failedPurchase() async throws {
-            try await session.setSimulatedError(.purchase(.productUnavailable), forAPI: .purchase)
-            await #expect(throws: (any Error).self) { try await self.store.purchase(productID: Self.lifetime) }
+            try await session.setSimulatedError(
+                .generic(.networkError(URLError(.notConnectedToInternet))), forAPI: .purchase)
+            // StoreKit may never answer a simulated purchase error, and that must fail the test and not stop the run.
+            let (ended, report) = AsyncStream<Bool>.makeStream()
+            let store = store
+            Task {
+                do {
+                    _ = try await store.purchase(productID: Self.lifetime)
+                    report.yield(false)
+                } catch {
+                    report.yield(true)
+                }
+            }
+            Task {
+                try? await Task.sleep(for: .seconds(30))
+                report.yield(false)
+            }
+            for await threw in ended {
+                #expect(threw)
+                break
+            }
             try await session.setSimulatedError(nil, forAPI: .purchase)
             #expect(try await access(Self.lifetime) == nil)
         }
