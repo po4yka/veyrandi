@@ -17,7 +17,6 @@
         @State private var amountText = ""
         @State private var rateText = ""
         @State private var date = Date()
-        @State private var day: FinancialDate?
         @FocusState private var focused: String?
 
         private var source: DebtPlan? { ledger.book?.capital.debts.first { $0.debt.id == debtID } }
@@ -36,8 +35,10 @@
         var body: some View {
             NativeDebtReviewSheet(
                 title: kind == .fee ? "Add fee" : "Change rate", saved: "Debt saved", identifier: identifier,
-                canReview: canReview, prepare: prepare, refusal: refusal,
-                onDiscard: { operationID = UUID(); termID = .init() }, fields: { fields }, review: { reviewFacts })
+                canReview: canReview, prepare: prepare,
+                command: { .init(command: $0.prepared.command, expectedBasis: $0.prepared.expectedBasis) },
+                refusal: refusal, onDiscard: { operationID = UUID(); termID = .init() }, fields: { fields },
+                review: reviewFacts)
         }
 
         @ViewBuilder private var fields: some View {
@@ -56,14 +57,19 @@
             }
         }
 
-        @ViewBuilder private var reviewFacts: some View {
+        private struct Reviewed {
+            let prepared: NativeDebtPrepared
+            let day: FinancialDate
+        }
+
+        @ViewBuilder private func reviewFacts(_ reviewed: Reviewed) -> some View {
             Section {
                 if kind == .fee {
                     NativeDebtAmountRow("Fee", amount, id: "\(identifier).review.amount")
                 } else if let rate {
                     NativeDebtRateRow(rate: rate)
                 }
-                if let shown = NativeFinancialDay.display(day ?? today) {
+                if let shown = NativeFinancialDay.display(reviewed.day) {
                     LabeledContent {
                         Text(shown, style: .date).foregroundStyle(Color.primary)
                     } label: {
@@ -78,12 +84,11 @@
             }
         }
 
-        private func prepare() throws -> NativeDebtReviewCommand {
+        private func prepare() throws -> Reviewed {
             guard let source, let read = ledger.financialRead, let chosen = NativeFinancialDay.from(date) else {
                 throw DomainValidationError.conflict
             }
             guard chosen >= source.opened else { throw DomainValidationError.invalidValue("debt date") }
-            day = chosen
             let prepared: NativeDebtPrepared
             if kind == .fee, let amount {
                 prepared = try NativeDebtAdjustmentPreparation.fee(
@@ -96,7 +101,7 @@
             } else {
                 throw DomainValidationError.conflict
             }
-            return .init(command: prepared.command, expectedBasis: prepared.expectedBasis)
+            return .init(prepared: prepared, day: chosen)
         }
 
         private func refusal(_ error: any Error) -> LocalizedStringKey? {

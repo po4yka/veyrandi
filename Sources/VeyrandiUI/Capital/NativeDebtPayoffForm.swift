@@ -16,7 +16,6 @@
         @State private var horizonText = "120"
         @State private var start = Date()
         @State private var strategy = RetainedDebtPayoffStrategy.avalanche
-        @State private var prepared: NativeDebtPayoffPrepared?
         @FocusState private var focused: String?
 
         private let identifier = "native.debt.payoff"
@@ -30,8 +29,9 @@
         var body: some View {
             NativeDebtReviewSheet(
                 title: "Run a repayment scenario", saved: "Repayment plan saved", identifier: identifier,
-                canReview: budget?.isPositive == true && horizon != nil, prepare: prepare, refusal: refusal,
-                onDiscard: { operationID = UUID(); prepared = nil }, fields: { fields }, review: { reviewFacts }
+                canReview: budget?.isPositive == true && horizon != nil, prepare: prepare,
+                command: { .init(command: $0.command, expectedBasis: $0.expectedBasis) }, refusal: refusal,
+                onDiscard: { operationID = UUID() }, fields: { fields }, review: reviewFacts
             )
             .onAppear {
                 if let date = (try? NativeDebtPayoffDates.monthly(onDayOf: today, after: today, count: 1))?.first,
@@ -62,40 +62,36 @@
             }
         }
 
-        @ViewBuilder private var reviewFacts: some View {
-            if let prepared {
-                Section {
-                    NativeDebtAmountRow(
-                        "Estimated interest", prepared.payoff.interest, approximate: true,
-                        id: "\(identifier).review.interest")
-                    NativeDebtAmountRow(
-                        "Remaining after horizon", prepared.payoff.remaining, id: "\(identifier).review.remaining")
-                    LabeledContent {
-                        Text.shell("Unchanged").foregroundStyle(Color.primary)
-                    } label: {
-                        Text.shell("Account balances")
-                    }
-                    if prepared.otherCurrencyDebts > 0 {
-                        Text.shell("Debts in other currencies are not in this plan.")
-                            .accessibilityIdentifier("\(identifier).review.otherCurrency")
-                    }
+        @ViewBuilder private func reviewFacts(_ prepared: NativeDebtPayoffPrepared) -> some View {
+            Section {
+                NativeDebtAmountRow(
+                    "Estimated interest", prepared.payoff.interest, approximate: true,
+                    id: "\(identifier).review.interest")
+                NativeDebtAmountRow(
+                    "Remaining after horizon", prepared.payoff.remaining, id: "\(identifier).review.remaining")
+                LabeledContent {
+                    Text.shell("Unchanged").foregroundStyle(Color.primary)
+                } label: {
+                    Text.shell("Account balances")
                 }
-                if !hidden {
-                    NativeDebtPayoffSchedule(payoff: prepared.payoff)
+                if prepared.otherCurrencyDebts > 0 {
+                    Text.shell("Debts in other currencies are not in this plan.")
+                        .accessibilityIdentifier("\(identifier).review.otherCurrency")
                 }
+            }
+            if !hidden {
+                NativeDebtPayoffSchedule(payoff: prepared.payoff)
             }
         }
 
-        private func prepare() throws -> NativeDebtReviewCommand {
+        private func prepare() throws -> NativeDebtPayoffPrepared {
             guard let read = ledger.financialRead, let budget, let horizon, let first = NativeFinancialDay.from(start)
             else { throw DomainValidationError.conflict }
-            let value = try NativeDebtPayoffPreparation.prepare(
+            return try NativeDebtPayoffPreparation.prepare(
                 .init(
                     debt: debtID, budget: budget, start: first, horizonMonths: horizon, strategy: strategy,
                     operationID: operationID),
                 read: read, cutoff: today, deviceID: ledger.deviceID, at: Date())
-            prepared = value
-            return .init(command: value.command, expectedBasis: value.expectedBasis)
         }
 
         private func refusal(_ error: any Error) -> LocalizedStringKey? {

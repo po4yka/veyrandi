@@ -11,7 +11,7 @@
     }
 
     /// The shared path of a debt correction: fields, a reviewed preview, one save, and recovery of an unknown result.
-    struct NativeDebtReviewSheet<Fields: View, Review: View>: View {
+    struct NativeDebtReviewSheet<Prepared, Fields: View, Review: View>: View {
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
         @Environment(\.amountsHidden) private var hidden
@@ -20,12 +20,14 @@
         let saved: LocalizedStringKey
         let identifier: String
         let canReview: Bool
-        let prepare: () throws -> NativeDebtReviewCommand
+        let prepare: () throws -> Prepared
+        let command: (Prepared) -> NativeDebtReviewCommand
         let refusal: (any Error) -> LocalizedStringKey?
         let onDiscard: () -> Void
         @ViewBuilder let fields: () -> Fields
-        @ViewBuilder let review: () -> Review
-        @State private var pending: NativeDebtReviewCommand?
+        @ViewBuilder let review: (Prepared) -> Review
+        /// The sheet owns the reviewed value, so its facts and its save always come from one preparation.
+        @State private var prepared: Prepared?
         @State private var notice: LocalizedStringKey?
         @State private var confirmed = false
         @State private var busy = false
@@ -81,14 +83,14 @@
 
         private var editor: some View {
             Form {
-                if pending == nil {
-                    fields()
-                } else {
-                    review()
+                if let prepared {
+                    review(prepared)
                     if hidden {
                         Toggle(isOn: $confirmed) { Text.shell("Confirm reviewed change") }
                             .disabled(busy || unknown).accessibilityIdentifier("\(identifier).confirm")
                     }
+                } else {
+                    fields()
                 }
                 if let notice {
                     Text.shell(notice).accessibilityIdentifier("\(identifier).notice")
@@ -111,16 +113,16 @@
                 Button {
                     Task { await advance() }
                 } label: {
-                    Text.shell(unknown ? "Check save status" : pending == nil ? "Review" : "Save")
+                    Text.shell(unknown ? "Check save status" : prepared == nil ? "Review" : "Save")
                         .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)
                 .disabled(
-                    busy || ledger.isSaving || ledger.isLoading || (pending == nil && !canReview)
-                        || (pending != nil && hidden && !confirmed)
+                    busy || ledger.isSaving || ledger.isLoading || (prepared == nil && !canReview)
+                        || (prepared != nil && hidden && !confirmed)
                 )
-                .accessibilityIdentifier(pending == nil ? "\(identifier).review" : "\(identifier).save")
+                .accessibilityIdentifier(prepared == nil ? "\(identifier).review" : "\(identifier).save")
                 .padding().background(.background)
             }
         }
@@ -128,29 +130,31 @@
         private func advance() async {
             guard !busy, !ledger.isSaving, !ledger.isLoading else { return }
             busy = true; defer { busy = false }
-            guard let pending else {
+            guard let prepared else {
                 do {
                     notice = nil
-                    pending = try prepare()
+                    self.prepared = try prepare()
                 } catch {
                     notice = refusal(error) ?? "This entry is unavailable."
                 }
                 return
             }
+            let pending = command(prepared)
             let accepted = await ledger.commit(pending.command, expectedBasis: pending.expectedBasis, at: Date())
             done = accepted; failed = !accepted; unknown = !accepted && ledger.failure == .unknownOutcome
         }
 
         private func discard(close: Bool) async {
             guard !busy else { return }
-            if let pending {
+            if let prepared {
+                let pending = command(prepared)
                 let outcome = await ledger.abandonReviewedCommand(
                     operationID: pending.command.identity.operationID,
                     payloadDigest: pending.command.identity.payloadDigest, expectedBasis: pending.expectedBasis)
                 switch outcome {
                 case .saved: done = true; return
                 case .blocked: failed = true; unknown = true; return
-                case .discarded: self.pending = nil
+                case .discarded: self.prepared = nil
                 }
             }
             failed = false; unknown = false; confirmed = false; notice = nil

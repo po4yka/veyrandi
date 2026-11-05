@@ -19,7 +19,6 @@
         @State private var feesText = ""
         @State private var reason = ""
         @State private var date = Date()
-        @State private var prepared: NativeDebtSettlementChangePrepared?
         @FocusState private var focused: String?
 
         private var source: DebtPlan? { ledger.book?.capital.debts.first { $0.debt.id == debtID } }
@@ -43,9 +42,9 @@
             NativeDebtReviewSheet(
                 title: isWaiver ? "Waive amount" : "Reverse settlement",
                 saved: isWaiver ? "Waiver saved" : "Settlement reversed", identifier: identifier,
-                canReview: canReview, prepare: prepare, refusal: refusal,
-                onDiscard: { operationID = UUID(); settlementID = .init(); prepared = nil },
-                fields: { fields }, review: { reviewFacts })
+                canReview: canReview, prepare: prepare,
+                command: { .init(command: $0.command, expectedBasis: $0.expectedBasis) }, refusal: refusal,
+                onDiscard: { operationID = UUID(); settlementID = .init() }, fields: { fields }, review: reviewFacts)
         }
 
         @ViewBuilder private var fields: some View {
@@ -65,25 +64,23 @@
             }
         }
 
-        @ViewBuilder private var reviewFacts: some View {
-            if let prepared {
-                Section {
-                    let amounts = prepared.projection.settlement.settlement.amounts
-                    NativeDebtAmountRow("Principal", amounts.principal)
-                    NativeDebtAmountRow("Interest", amounts.interest)
-                    NativeDebtAmountRow("Fee", amounts.fees)
-                    LabeledContent {
-                        Text(verbatim: prepared.review.reason).foregroundStyle(Color.primary)
-                    } label: {
-                        Text.shell("Reason")
-                    }
-                    NativeDebtAmountRow(
-                        "Remaining principal", exact: prepared.projection.after.principal,
-                        id: "\(identifier).review.remaining")
-                    NativeDebtAmountRow("Accrued interest", exact: prepared.projection.after.interest)
-                    NativeDebtAmountRow("Debt fees", exact: prepared.projection.after.fees)
-                    cashRow(prepared)
+        private func reviewFacts(_ prepared: NativeDebtSettlementChangePrepared) -> some View {
+            Section {
+                let amounts = prepared.projection.settlement.settlement.amounts
+                NativeDebtAmountRow("Principal", amounts.principal)
+                NativeDebtAmountRow("Interest", amounts.interest)
+                NativeDebtAmountRow("Fee", amounts.fees)
+                LabeledContent {
+                    Text(verbatim: prepared.review.reason).foregroundStyle(Color.primary)
+                } label: {
+                    Text.shell("Reason")
                 }
+                NativeDebtAmountRow(
+                    "Remaining principal", exact: prepared.projection.after.principal,
+                    id: "\(identifier).review.remaining")
+                NativeDebtAmountRow("Accrued interest", exact: prepared.projection.after.interest)
+                NativeDebtAmountRow("Debt fees", exact: prepared.projection.after.fees)
+                cashRow(prepared)
             }
         }
 
@@ -103,26 +100,23 @@
             }
         }
 
-        private func prepare() throws -> NativeDebtReviewCommand {
+        private func prepare() throws -> NativeDebtSettlementChangePrepared {
             guard let read = ledger.financialRead else { throw DomainValidationError.conflict }
             let context = NativeDebtSettlementChangePreparation.Context(
                 read: read, deviceID: ledger.deviceID, operationID: operationID, instant: Date(), cutoff: today,
                 timeZoneIdentifier: TimeZone.current.identifier)
-            let value: NativeDebtSettlementChangePrepared
             switch kind {
             case .waiver:
                 guard let chosen = NativeFinancialDay.from(date), let first = parsed(principalText),
                     let second = parsed(interestText), let last = parsed(feesText)
                 else { throw DomainValidationError.conflict }
-                value = try NativeDebtSettlementChangePreparation.waiver(
+                return try NativeDebtSettlementChangePreparation.waiver(
                     debt: debtID, settlementID: settlementID, principal: first, interest: second, fees: last,
                     date: chosen, reason: reason, context: context)
             case .reversal(let settlement):
-                value = try NativeDebtSettlementChangePreparation.reversal(
+                return try NativeDebtSettlementChangePreparation.reversal(
                     debt: debtID, settlement: settlement, reason: reason, context: context)
             }
-            prepared = value
-            return .init(command: value.command, expectedBasis: value.expectedBasis)
         }
 
         private func refusal(_ error: any Error) -> LocalizedStringKey? {
