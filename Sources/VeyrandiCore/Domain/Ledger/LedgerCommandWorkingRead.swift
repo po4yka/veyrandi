@@ -111,8 +111,25 @@ struct LedgerCommandWorkingRead {
         if old?.isBilateralSide == true || (old != nil && value.isBilateralSide) {
             throw DomainValidationError.bilateralSideRequiresPairedCommand
         }
+        if let old, isDistributionCash(old.id),
+            old.movements != value.movements || old.dates.financialDate != value.dates.financialDate
+                || old.components.map(\.purpose) != value.components.map(\.purpose)
+                || old.components.map(\.amount) != value.components.map(\.amount)
+        {
+            throw DomainValidationError.invalidState("distribution cash requires reviewed command")
+        }
         let updated = try rebasedEvent(value, previous: old, at: instant)
         events.upsert(updated, id: \.id)
+    }
+
+    /// A distribution states its received cash, so a plain edit may not change the money of that event.
+    private func isDistributionCash(_ event: EntityID<LedgerEvent>) -> Bool {
+        assets.contains { asset in
+            asset.actions.contains { action in
+                guard case .positionDistribution(_, _, let cash) = action.kind else { return false }
+                return action.metadata.state.hasFinancialEffect && cash.id == event
+            }
+        }
     }
 
     mutating func updateUnit(_ value: AccountUnit, at instant: Date) throws {

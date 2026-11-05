@@ -50,10 +50,16 @@ public enum ValuationEngine {
                 value: AssetValuation(
                     context: captured, holding: holding, quote: nil, originalValue: zero, reportingValue: zero))
         }
+        // A price from before a split is the price of an old unit, so it cannot value the new quantity.
+        let lastSplit = holding.input.actions.filter { action in
+            guard case .split = action.kind else { return false }
+            return action.metadata.state.hasFinancialEffect && action.date <= context.cutoff
+        }.map(\.date).max()
         let candidates = quotes.filter { quote in
             quote.asset == holding.asset && quote.metadata.state.hasFinancialEffect
                 && quote.basis.financialDate <= context.cutoff
                 && quote.basis.observedAt <= policy.asOfInstant
+                && lastSplit.map { quote.basis.financialDate >= $0 } ?? true
         }
         let quote = try selected(candidates, policy: policy)
         guard let quote else {

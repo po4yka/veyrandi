@@ -1,3 +1,5 @@
+import Foundation
+
 extension LedgerRestoreMapper {
     func investmentAsset(_ value: InvestmentAsset) throws -> InvestmentAsset {
         let asset = try Asset(
@@ -13,9 +15,24 @@ extension LedgerRestoreMapper {
     }
     /// A same-position identity names a row of this space, so it moves with the record it names.
     func noncash(_ value: NoncashPosition) throws -> NoncashPosition {
-        try .init(
-            id: id(value.id), metadata: metadata(value.metadata), definition: value.definition,
+        let old = value.definition
+        let definition = try NoncashDefinition(
+            name: old.name, direction: old.direction, ownership: old.ownership, freshnessDays: old.freshnessDays,
+            includedInNetWorth: old.includedInNetWorth, economicIdentity: old.economicIdentity.map(economicIdentity),
+            note: old.note)
+        return try .init(
+            id: id(value.id), metadata: metadata(value.metadata), definition: definition,
             valuations: value.valuations)
+    }
+    private func economicIdentity(_ value: String) -> String {
+        let parts = value.split(separator: ":", maxSplits: 1).map(String.init)
+        guard parts.count == 2, let raw = UUID(uuidString: parts[1]) else { return value }
+        switch parts[0] {
+        case "holding": return "holding:\(id(EntityID<AssetPosition>(raw)).rawValue)"
+        case "debt": return "debt:\(id(EntityID<Debt>(raw)).rawValue)"
+        case "unit": return "unit:\(id(EntityID<AccountUnit>(raw)).rawValue)"
+        default: return value
+        }
     }
     func investmentHolding(_ value: InvestmentHoldingPlan) throws -> InvestmentHoldingPlan {
         let position = try AssetPosition(

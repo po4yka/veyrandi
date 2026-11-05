@@ -170,6 +170,79 @@ struct NativeInvestmentActionTests {
         #expect(throws: DomainValidationError.self) { try book.applying(trash, at: fixture.instant) }
     }
 
+    @Test func theCashOfADistributionKeepsItsAmountDateAndUnit() throws {
+        let fixture = try NativeLedgerFixture()
+        let read = try InvestmentTradeFixture.read(fixture)
+        let unit = ScopedReference<AccountUnit>(spaceID: fixture.space, id: fixture.sourceUnit.id)
+        let prepared = try InvestmentActionFixture.prepare(
+            fixture, read: read, kind: .distribution(amount: Money("12.50", currency: .eur), unit: unit))
+        let book = try read.ledger.applying(prepared.command, at: fixture.instant).book
+        let event = try #require(book.events.first { $0.id == prepared.review.event?.id })
+        let old = try #require(event.components.first)
+        let oldMovement = try #require(event.movements.first)
+        let amount = try Money("40", currency: .eur)
+        let component = try EventComponent(id: old.id, metadata: old.metadata, purpose: .income, amount: amount)
+        let movement = try AccountMovement(
+            id: oldMovement.id, metadata: oldMovement.metadata,
+            component: .init(spaceID: fixture.space, id: component.id), unit: fixture.sourceUnit, amount: amount)
+        let edited = try LedgerEvent(
+            id: event.id, metadata: event.metadata, dates: event.dates,
+            content: .init(components: [component], movements: [movement]))
+        func command(_ value: LedgerEvent) throws -> LedgerCommand {
+            try fixture.command(
+                "edit", [.event(value)],
+                identity: .init(
+                    payloadDigest: "edit",
+                    expectedRevisions: [
+                        .init(
+                            target: .event(.init(spaceID: fixture.space, id: event.id)),
+                            revision: event.metadata.revision)
+                    ]))
+        }
+        #expect(throws: DomainValidationError.invalidState("distribution cash requires reviewed command")) {
+            try book.applying(command(edited), at: fixture.instant)
+        }
+        // A note changes no money, so it stays editable.
+        let noted = try LedgerEvent(
+            id: event.id, metadata: event.metadata, dates: event.dates,
+            content: .init(components: event.components, movements: event.movements, annotations: .init(note: "Paid")))
+        #expect(try book.applying(command(noted), at: fixture.instant).book.events.contains { $0.id == event.id })
+    }
+
+    @Test func aSplitDoesNotValueTheNewQuantityAtAnEarlierPrice() throws {
+        let fixture = try NativeLedgerFixture()
+        let read = try InvestmentTradeFixture.read(fixture)
+        var input = try NativeInvestmentPriceInput(source: read.ledger.capital.assets[0], cutoff: fixture.day)
+        input.date = try .init(year: 2026, month: 8, day: 10)
+        input.currency = .eur
+        let price = try NativeInvestmentPricePreparation.prepare(
+            input, price: Money("100", currency: .eur), read: read, deviceID: fixture.device, at: fixture.instant)
+        let priced = try read.ledger.applying(price.command, at: fixture.instant).book
+        func value(_ book: LedgerBook) throws -> ExactRational? {
+            try InvestmentEngine.evaluate(
+                book.capital.holdings[0], read: fixture.read(book), cutoff: fixture.day, at: fixture.instant
+            ).valuation?.value?.originalValue.value
+        }
+        // The fixture owns half of the position.
+        let half = try ExactRational(ExactDecimal("500"))
+        let first = try value(priced)
+        #expect(first == half)
+        let split = try InvestmentActionFixture.prepare(
+            fixture, read: fixture.read(priced), kind: .split(numerator: .init("2"), denominator: .init("1")))
+        let book = try priced.applying(split.command, at: fixture.instant).book
+        // 20 units at the price of one old unit would double the value, so the value is unknown until a new price.
+        let afterSplit = try value(book)
+        #expect(afterSplit == nil)
+        var next = try NativeInvestmentPriceInput(source: book.capital.assets[0], cutoff: fixture.day)
+        next.currency = .eur
+        let newPrice = try NativeInvestmentPricePreparation.prepare(
+            next, price: Money("50", currency: .eur), read: fixture.read(book), deviceID: fixture.device,
+            at: fixture.instant)
+        let repriced = try book.applying(newPrice.command, at: fixture.instant).book
+        let last = try value(repriced)
+        #expect(last == half)
+    }
+
     @Test func aDistributionNeedsAHeldQuantityAndTheCostCurrency() throws {
         let fixture = try NativeLedgerFixture()
         let read = try InvestmentTradeFixture.read(fixture)

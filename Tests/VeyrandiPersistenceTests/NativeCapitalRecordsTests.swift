@@ -161,6 +161,23 @@ struct NativeNoncashTests {
         #expect(try LedgerRestore.rebuild(next, destination: SpaceID()).book.capital.noncash.count == 2)
     }
 
+    @Test func aRestoredPositionStillNamesTheRowItDuplicates() throws {
+        let fixture = try NativeLedgerFixture()
+        let read = try InvestmentTradeFixture.read(fixture)
+        let holding = read.ledger.capital.holdings[0]
+        let prepared = try prepare(
+            fixture, read,
+            {
+                $0.name = "Same holding"; $0.economicIdentity = "holding:\(holding.position.id.rawValue)"
+            }, value: "1000")
+        let book = try read.ledger.applying(prepared.command, at: fixture.instant).book
+        let restored = try LedgerRestore.rebuild(book, destination: SpaceID()).book
+        let named = try #require(restored.capital.holdings.first)
+        #expect(named.position.id != holding.position.id)
+        #expect(
+            restored.capital.noncash.first?.definition.economicIdentity == "holding:\(named.position.id.rawValue)")
+    }
+
     @Test func aNewValuationKeepsTheOriginalAndTheChartReadsSparseHistory() throws {
         let fixture = try NativeLedgerFixture()
         let book = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
