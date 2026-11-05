@@ -41,6 +41,29 @@ enum NativeSyncComposition {
                 keys: NativeSyncKeychain(), state: NativeSyncStateDisk(root: configuration.rootURL)))
     }
 
+    /// The example book never syncs. An isolated test store reaches only the synthetic cloud of a UI test.
+    static func copyDeletion(
+        _ configuration: NativeStoreConfiguration, isExample: Bool
+    ) -> NativeSyncCopyDeletionService? {
+        guard !isExample else { return nil }
+        let transport: any NativeSyncTransport
+        if configuration.isolatedNamespace == nil {
+            transport = CloudKitSyncTransport()
+        } else {
+            #if DEBUG
+                guard ProcessInfo.processInfo.arguments.contains("-native-test-icloud-deletion") else { return nil }
+                transport = NativeSyncSyntheticCloud.shared
+            #else
+                return nil
+            #endif
+        }
+        return NativeSyncCopyDeletionService(
+            services: .init(
+                transport: transport, keys: NativeSyncKeychain(),
+                state: NativeSyncStateDisk(root: configuration.rootURL),
+                store: NativeSyncCopyDeletionDisk(root: configuration.rootURL)))
+    }
+
     /// Checks that the kit opens the book key in iCloud and saves the key before it creates the local book, so a
     /// wrong kit or a failure leaves no empty book behind. The new book is empty, so it needs no rebuild check.
     static func joinOtherBook(
@@ -65,3 +88,24 @@ enum NativeSyncComposition {
         }
     }
 }
+
+#if DEBUG
+    /// UI tests only: the first delete request lands but loses its response, so the unknown path runs without iCloud.
+    private actor NativeSyncSyntheticCloud: NativeSyncTransport {
+        static let shared = NativeSyncSyntheticCloud()
+        private var holdsCopy = true
+        func accountAvailable() -> Bool { true }
+        func accountIdentity() -> String? { "synthetic" }
+        func keyRecord(spaceID: SpaceID) -> NativeSyncKeyRecord? { nil }
+        func createKeyRecord(_ record: NativeSyncKeyRecord, spaceID: SpaceID) throws { throw NativeSyncError.transport }
+        func upload(_ envelopes: [NativeSyncEnvelope], spaceID: SpaceID) -> Set<UUID> { [] }
+        func fetch(spaceID: SpaceID, after token: Data?) throws -> (envelopes: [NativeSyncEnvelope], token: Data?) {
+            throw NativeSyncError.transport
+        }
+        func deleteCloudCopy(spaceID: SpaceID) throws {
+            holdsCopy = false
+            throw NativeSyncCopyFailure.unknown
+        }
+        func holdsCloudCopy(spaceID: SpaceID) -> Bool { holdsCopy }
+    }
+#endif
