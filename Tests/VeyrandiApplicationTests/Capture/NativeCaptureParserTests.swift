@@ -17,6 +17,40 @@ private func input(
 private func decimal(_ text: String) throws -> ExactDecimal { try ExactDecimal(text) }
 
 struct NativeCaptureParserTests {
+    @Test(arguments: [
+        ("rent 700 every month", NativeCaptureRepeat.monthly), ("rent 700/month", .monthly),
+        ("аренда 700 каждый месяц", .monthly), ("gym 30 weekly", .weekly), ("уборка 30 еженедельно", .weekly),
+        ("insurance 400 every year", .yearly), ("страховка 400 ежегодно", .yearly), ("rent 700 regularly", .unclear),
+    ])
+    func repeatWordsBecomeARuleAndLeaveTheNameAndAmount(text: String, rule: NativeCaptureRepeat) throws {
+        let item = try #require(NativeCaptureParser.parse(try input(text)).items.first)
+        #expect(item.repeatRule == rule)
+        #expect(item.issues == [.repeats])
+        #expect(item.quote == text)
+        #expect(item.amount != nil)
+        #expect(item.name.split(separator: " ").count == 1, "\(item.name)")
+    }
+
+    @Test func aWordThatOnlyContainsARepeatIsNotARepeat() throws {
+        let item = try #require(NativeCaptureParser.parse(try input("monthlyfee 5")).items.first)
+        #expect(item.repeatRule == nil)
+    }
+
+    @Test func tomorrowAndTheDayBeforeYesterdayAreRead() throws {
+        let future = try #require(NativeCaptureParser.parse(try input("taxi 9 tomorrow")).items.first)
+        #expect(future.date == (try day(9, 25)))
+        #expect(future.issues == [.futureDate])
+        #expect(future.name == "taxi")
+        let russian = try #require(NativeCaptureParser.parse(try input("такси 9 завтра")).items.first)
+        #expect(russian.date == (try day(9, 25)))
+        let past = try #require(NativeCaptureParser.parse(try input("taxi 9 day before yesterday")).items.first)
+        #expect(past.date == (try day(9, 22)))
+        #expect(past.issues.isEmpty)
+        #expect(past.name == "taxi")
+        let russianPast = try #require(NativeCaptureParser.parse(try input("такси 9 позавчера")).items.first)
+        #expect(russianPast.date == (try day(9, 22)))
+    }
+
     @Test func sentenceGivesOneCardPerItemWithExactAmounts() throws {
         let result = NativeCaptureParser.parse(try input("coffee 4.50, lunch 12"))
         #expect(result.items.map(\.name) == ["coffee", "lunch"])
@@ -142,11 +176,11 @@ struct NativeCaptureCurrencyAndAmbiguityTests {
 
 struct NativeCaptureDocumentParserTests {
     @Test func receiptGivesMerchantTotalAndDay() throws {
-        let text = "Corner Cafe\n12.10.2026\nBread 3.10\nMilk 2.49\nTOTAL EUR 5.59"
+        let text = "Corner Cafe\n12.09.2026\nBread 3.10\nMilk 2.49\nTOTAL EUR 5.59"
         let item = try #require(NativeCaptureParser.parse(try input(text, .receipt)).items.first)
         #expect(item.name == "Corner Cafe")
         #expect(item.amount == (try decimal("5.59")))
-        #expect(item.date == (try FinancialDate(year: 2026, month: 10, day: 12)))
+        #expect(item.date == (try FinancialDate(year: 2026, month: 9, day: 12)))
         #expect(item.issues.isEmpty)
         #expect(item.currencyCode == "EUR")
         #expect(item.quote == "TOTAL EUR 5.59")
