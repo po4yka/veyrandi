@@ -124,7 +124,7 @@ extension LedgerBook {
                 .reviewedDebtSettlement, .debt,
                 .reviewedSubscription, .budget, .fundingTarget, .goal,
                 .receivedCashAssignment,
-                .reviewedFundingUse:
+                .reviewedFundingUse, .reviewedFundingProposal, .reviewedFundingMove:
                 try operation.requireFinancialOwnerSpace(spaceID)
             case .trashEvents, .restore, .reorderCategories: break
             }

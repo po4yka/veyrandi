@@ -74,6 +74,15 @@
                 if let range = value.allocation.period { date(range.start); date(range.end) }
                 source(value.allocation.assignment.source)
             case .reviewedFundingUse(let value): fundingUse(value)
+            case .reviewedFundingProposal(let value):
+                Text.shell("Assign cash")
+                ForEach(value.allocations, id: \.id) { allocation in
+                    money(allocation.assignment.money)
+                }
+            case .reviewedFundingMove(let value):
+                Text.shell("Reassign funding")
+                money(value.use.money)
+                date(value.cutoff)
             case .trashEvents(let ids):
                 Text.shell("Move selected records to Trash")
                 ForEach(ledger.book?.events.filter { ids.contains($0.id) } ?? [], id: \.id) { event in
