@@ -121,10 +121,10 @@ extension LedgerBook {
             case .category, .tag, .rule, .template, .counterparty: try operation.requireCatalogSpace(spaceID)
             case .reviewedInvestmentOpening, .reviewedInvestmentTrade, .reviewedInvestmentReversal, .investmentAsset,
                 .investmentHolding,
-                .reviewedDebtSettlement, .debt,
+                .reviewedDebtSettlement, .reviewedDebtSettlementChange, .debt,
                 .reviewedSubscription, .budget, .fundingTarget, .goal,
                 .receivedCashAssignment,
-                .reviewedFundingUse:
+                .reviewedFundingUse, .reviewedFundingProposal, .reviewedFundingMove:
                 try operation.requireFinancialOwnerSpace(spaceID)
             case .trashEvents, .restore, .reorderCategories: break
             }

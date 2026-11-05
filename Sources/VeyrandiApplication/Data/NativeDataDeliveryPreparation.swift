@@ -63,16 +63,19 @@ public struct NativeDataDeliveryPreparation: Sendable {
         _ archive: NativeDataArchive, format: NativeDataDeliveryFormat
     ) throws -> NativePreparedDataDelivery {
         try Task.checkCancellation()
-        let bytes = try encoder.encode(archive)
-        guard try encoder.decode(bytes) == archive else { throw DomainValidationError.conflict }
+        // Only the encrypted file holds attachment content. The retained preparation keeps the descriptors.
+        let retained = try archive.withoutAttachmentContent()
+        let encoded = format == .protectedBackup ? archive : retained
+        let bytes = try encoder.encode(encoded)
+        guard try encoder.decode(bytes) == encoded else { throw DomainValidationError.conflict }
         try Task.checkCancellation()
         switch format {
         case .recordCSV:
-            let projection = try recordCSV.encode(archive)
+            let projection = try recordCSV.encode(retained)
             try Task.checkCancellation()
-            return .init(id: UUID(), archive: archive, payload: .recordCSV(projection))
+            return .init(id: UUID(), archive: retained, payload: .recordCSV(projection))
         case .json:
-            return .init(id: UUID(), archive: archive, payload: .json(bytes))
+            return .init(id: UUID(), archive: retained, payload: .json(bytes))
         case .protectedBackup:
             let protected = try protection.seal(bytes)
             let authenticated = try protection.open(protected.bytes, recoveryCode: protected.recoveryCode)
@@ -80,7 +83,7 @@ public struct NativeDataDeliveryPreparation: Sendable {
                 throw NativeBackupProtectionError.failedAuthentication
             }
             try Task.checkCancellation()
-            return .init(id: protected.artifactID, archive: archive, payload: .protectedBackup(protected))
+            return .init(id: protected.artifactID, archive: retained, payload: .protectedBackup(protected))
         }
     }
 }

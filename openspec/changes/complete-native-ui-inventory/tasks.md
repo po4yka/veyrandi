@@ -41,7 +41,7 @@ Status lines dated 2026-11-05 come from static analysis. They do not complete a 
   Status 2026-11-05: pause and relaunch evidence exists, but storage failure and stale editor are not confirmed against this wording.
 - [ ] 4.2e Observe red, persist occurrences and repeating payments, and implement Approve, Skip, Postpone, Record early and record links; verify recovery and relaunch and commit each behavior.
 - [ ] 4.2f Observe red and connect the Core plan model to Application, Persistence and UI: components, stages, deposits, funding, lifecycle, scenarios and option comparison; verify exact values and relaunch and commit each behavior.
-- [ ] 4.2g Observe red and implement budget target rules, reserves, funding proposals and reassignment through Application; verify review, shortage and replay and commit each behavior.
+- [x] 4.2g Observe red and implement budget target rules, reserves, funding proposals and reassignment through Application; verify review, shortage and replay and commit each behavior.
 - [ ] 4.2h Observe red and implement the calendar Planned view, forecast and Planning agenda from persisted occurrences; verify week start, hidden state and source routes and commit each behavior.
 - [ ] 4.3 Observe red and implement Capital account/debt/investment/valuation and linked life-tool commands; verify original values, source correction and sparse history and commit each behavior.
   Status 2026-11-05 (static): accounts, interest-free debt, buy and sell, and manual prices exist. See 4.3f and 4.3g for the remaining work.
@@ -49,7 +49,8 @@ Status lines dated 2026-11-05 come from static analysis. They do not complete a 
   Status 2026-11-05: evidence records that native hidden, RU, largest text, iPad, fault and retained common review remain open.
 - [ ] 4.3e Reconstruct retained investment opening/trade review facts from the exact command and full trusted basis without new identities; preserve original/account/policy/selected-lot context and exact projected cost/gain; verify public recovery rejection and native rendering.
   Status 2026-11-05: evidence records that native trade and metadata common recovery, hidden, VoiceOver, RU and larger text remain open.
-- [ ] 4.3f Observe red and implement interest-bearing debt, payoff plans, waiver, dated fee and terms, and settlement reversal; verify exact schedules and relaunch and commit each behavior.
+- [x] 4.3f Observe red and implement interest-bearing debt, payoff plans, waiver, dated fee and terms, and settlement reversal; verify exact schedules and relaunch and commit each behavior.
+  Status 2026-11-05: the Capital debt row text (next payment and payments left) stays open because `CapitalRoot.swift` has another owner. `NativeDebtPaymentTimeline` supplies its values.
 - [ ] 4.3g Observe red and implement noncash liabilities and valuations, portfolio review, stock split and distribution, and the Capital root lead; verify original values and recovery and commit each behavior.
 - [ ] 4.3h Observe red and connect jobs and shifts, habits, and owned items and warranties to Application, Persistence and UI; verify corrections and relaunch and commit each behavior.
 - [ ] 4.4 Observe red and implement Analytics reports, contexts, comparison inputs, statistical facts and purchase decisions; verify source navigation, unavailable inputs and retained facts and commit each behavior.
@@ -66,7 +67,7 @@ Status lines dated 2026-11-05 come from static analysis. They do not complete a 
   Status 2026-11-05 (static): these settings exist. Lock timing, week start, rate sources and more notification kinds are absent.
 - [ ] 5.2 Observe red and implement data export/backup/restore/deletion, membership, sync, connections and entitlement routes with actual positive delivery and authority/unknown recovery; verify private scope and protected data and commit each behavior.
   Status 2026-11-05 (static): export, backup, restore, local deletion and iCloud sync exist. Membership, connections and entitlements have no reachable route. See 5.2a and 5.2b.
-- [ ] 5.2a Decide the backup attachment contract, then observe red and include attachments or warn on restore review; verify restore without silent loss and commit.
+- [x] 5.2a Owner decision 2026-11-05: encrypted backups include attachment content. Observe red and include the content, restore it to the same restored records in the new private space, refuse tampered or partial data, and state the actual contents in export and restore reviews; verify restore without silent loss and commit.
 - [x] 5.2b Observe red and make space deletion reach iCloud and other devices with per-copy outcomes, or state the exact limit before confirmation; verify unknown results and commit.
 
 ## 6. Native analysis and processing components

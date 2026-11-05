@@ -31,7 +31,7 @@ public struct DebtRepaymentProjection: Hashable, Sendable {
         let next = try DebtPlan(
             debt: review.source.debt, opened: review.source.opened, terms: review.source.terms,
             settlements: review.source.settlements + [review.settlement], fees: review.source.fees,
-            policy: review.source.policy)
+            policy: review.source.policy, repayment: review.source.repayment, payoff: review.source.payoff)
         let candidate = try LedgerBook(
             spaceID: book.spaceID, generation: book.generation, accounts: book.accounts, units: book.units,
             openings: book.openings, events: book.events + [review.event], catalog: book.catalog,

@@ -638,6 +638,20 @@ Green: `swift test --filter "Capture|Import|NativeAI"` exit 0: Swift Testing run
 
 Gaps: no Simulator run. The disk had about 3 GB free, so the app was not built, and native layout, VoiceOver and the Settings return were not observed. `./tools/build.sh` stopped on `Mkdtemp` with a full disk. Undo is available only on the result step, because the import command is not kept after the sheet closes. If an older import is restored from Trash after the same file imported again, both copies stay. On the on-device route a missing model still uses the exact parser, so there is no device-not-ready state.
 
+## Task 4.2g: budget rules, funding proposals and moves
+
+- Rules: `NativeCashBudgetRule` gives an envelope a manual, refill, fixed, recurring or by-date rule, with priority, minimum reserve and protection. Unreadable rule text is refused at save. A protected envelope is stored as target purpose `protectedReserve`.
+- Proposals: one reviewed command accepts all selected lines. Higher priority goes first. A request that does not fit suggests 0. A shortage suggests no money and refuses the proposal. A changed request gives a conflict. A slot that received money requests only the rest, so a second review does not pay twice.
+- Moves: one reviewed command moves assigned money to another envelope or period and stores the link. A protected source or a protected destination needs a confirmation, and a changed amount or destination clears it. A minimum reserve cannot be breached. A backing shortage refuses the move.
+- Replay: the same operation returns the accepted result. A stale basis gives a conflict. Reopened stores keep the proposal, the move and the link.
+
+Red: the new tests did not compile first. Five move tests then failed on `funding use requires destination review` until catalog validation read the stored link. A mutation that removed the subtraction of received money failed `partlyPaidSlotAsksOnlyForTheRest` and `repeatedReviewOfAPaidSlotRequestsNothingForEachRuleKind`; the source was restored.
+
+Green: `swift test --skip-build --filter "NativeCashBudget|NativeFundingUse|NativePlanningDraft|Funding|LedgerRestore|ArchiveTests"` exit 0: Swift Testing runs of 19, 41, 129 and 37 tests. `./tools/test-ios.sh ui VeyrandiUITests/NativeCashFundingTests` exit 0: 1/1 test passed on a dedicated Simulator (rule, proposal and move stay accepted after relaunch). `python3 tools/screen_text_lint.py --check` exit 0. A money review ran; its findings were fixed and each has a test.
+
+Gaps: the three kept renders were not visually inspected. VoiceOver, Dynamic Type, Russian layout and iPad were not observed. The proposal covers the period that contains today; later periods stay manual. A `recurring(ScopedReference<RecurrenceRule>)` target is refused as unsupported by the native editor. The work has two commits by layer, not one for each behavior.
+||||||| b2025b7b
+
 ## Widget configuration, palette, envelopes, and links (task 8.1, 2026-11-05)
 
 - Red: `swift test --filter "SystemSurface|NativeUpcomingDue"` with the selection, the envelopes, the month link, and the space switch temporarily disabled: exit 1, 16 issues in 37 tests, and 2 issues in 9 tests.
@@ -662,3 +676,27 @@ Gaps: no Simulator run. The disk had about 3 GB free, so the app was not built, 
 - Exact limit: other devices are not reached and have no outcome, because this construction has no device registry or acknowledgement. The review, the confirmation, and the result state this. A device that finds the zone gone keeps its records and creates no zone until the person turns sync off and on.
 - Not observed: real CloudKit. Fakes cover all iCloud behavior, and constructed `CKError` values cover the mapping. Real zone deletion, returned error codes, `configuredWith` timeouts, `userRecordID`, propagation time, errors on other devices, and server retention are unverified.
 - Known gaps: without a saved kit, a kept iCloud copy cannot be read after its kit leaves the last device (the review states this). An old retry can delete a newer zone that another device created. A third device can upload under an old key after another device turns sync off and on; this was inferred in review and not traced. An unreadable `copy-deletions.json` blocks a new deletion with a failure message. Without a network at deletion, the first account seen is taken as the owner.
+
+## Backup attachments (task 5.2a, 2026-11-05)
+
+- Audit: confirmed. The archive had no attachment field, and the reviews said attachments were excluded. The restore review did warn, so that part of the audit was wrong.
+- Decision: encrypted backups keep attachment content. Readable exports and retained delivery rows do not. Imported source history does not copy content.
+- Red, before the restore install: `swift test --filter NativeBackupAttachment` failed "An attachment returns with its record after an encrypted backup and a private restore" at `attachments.first`.
+- Red, with the checks turned off: the partial-backup test failed with 3 issues, and the checksum test failed with 2 issues.
+- Green, on c7ff2c84: `swift test --filter "NativeBackup|NativeAttachment|SwiftDataAttachment|NativeEncryptedRestore|NativeDeferredDelivery|NativeOperationalProtection|NativeProtectedCapture|NativeRestore|NativeDataDelivery|NativeDataArchive|NativeDataCapture|NativeLocalRegistry|NativeLocalDataRegistry|NativePendingRestore|NativeDataExport|NativeDataRestore|NativeInterfaceLanguage|NativeConnectorData|NativeLifeBook|NativeOverviewArchive|NativeDataDeletion|NativeSyncCopyDeletion|LedgerRestore"` exit 0 (81, 41, 96, 4, and 4 tests).
+- Native, dedicated iOS 27 Simulator, on 6d124ef8: `./tools/test-ios.sh ui VeyrandiUITests/NativeBackupTests/testVerifiedEncryptedBackupHasAReviewedRestoreRoute` passed 1 of 1. This run was not repeated after the later merge of the budget work, which changes restore rules but no backup screen. The host tests above were repeated.
+- Other checks: `tools/screen_text_lint.py --check` exit 0; `./tools/openspec.sh validate complete-native-ui-inventory --strict` valid; `tools/verify-project.py` matches. `./tools/lint.sh` exit 2, with errors only in files from other sessions' work on `main`.
+- Refusal: tampered ciphertext, content that does not match its descriptor, and an authenticated backup without content are refused at open and again at install.
+- Not observed: the Simulator test shows the attachment count with 0 attachments. Host tests cover an attachment that survives restore; no native run does.
+- Known gaps: the backup is one whole-file envelope with a 128 MB limit, which is about 95 MB of attachments; more needs a streamed format. The restore screen shows one general failure message. An interrupted restore carries its ciphertext into later exports, so "too large" can occur when removing attachments does not fix it. Retained backup rows have no cleanup on the device, about 1.78 times the file for each backup, and a retained total over 320 MB is an untested edge. The "Original file bytes" viewer is gone; evidence now shows size and SHA-256.
+
+## Native interest-bearing debt, payoff plans and corrections (task 4.3f, 2026-11-05)
+
+- Scope: interest terms and minimum payment in the debt form, next-payment timeline from Core `DebtPayoff*`, retained payoff plan and story, waiver, dated fee, dated rate change, and settlement reversal. Each correction has its own review, one save and recovery of an unknown result.
+- Red: slice 1 was a compile red. The tests of slices 2 to 4 were written together with their code, so those slices have no separate red. Eight behavior tests from the money review were observed red first (8 issues in 24 tests), and the new UI test exposed the review sheet that showed Save without facts. All are fixed.
+- Money review fixes: a backdated rate or policy that makes the debt unreadable, a waiver before a later payment that creates credit, two pause checks, a digest without debt identity, a future-opening debt that did not stale the plan, omitted unpaid interest, per-debt rounding of the remaining amount, and the month count.
+- Exact values: 1,000.00 at 12 % with a 250.00 minimum shows payments 250.00 four times and a last payment of 25.65. After a 100.00 waiver, a 5.00 fee and a 10 % rate, a 500.00 budget pays 915.90 in two months with 10.90 interest. Core posts interest in whole minor units at each payment.
+- Package: `swift test --filter "NativeDebt|NativeInterestDebt|LedgerWireCapital|Localiz|LedgerCommand|DebtPayoff"` passed. Repository tests cover relaunch, archive and restore with fee, rate, waiver, repayment, reversal and plan.
+- UI: `./tools/test-ios.sh ui VeyrandiUITests/NativeDebtInterestTests VeyrandiUITests/NativeDebtTests VeyrandiUITests/NativeDebtPrivacyTests` on a dedicated Simulator passed 4 tests, exit 0. The interest flow covers the timeline, a refused rate on a settled date, the corrections, the retained plan after relaunch, a stale plan after a repayment, and a reversal that returns the debt to 900.00 and cash to 500.00.
+- Open: the Capital debt row text needs `CapitalRoot.swift`. A rate change has no per-term day count because Core keeps the policy per debt. A fee has no note. Story schedule rows do not link to the debt. A plan covers one currency and discloses the debts it excludes.
+- Not checked: RU, largest text, VoiceOver and iPad for these screens. The screens were read with text recognition of the test screenshots, not by visual inspection.

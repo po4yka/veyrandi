@@ -58,11 +58,11 @@ public enum NativeLocalBookStore: String, CaseIterable, Sendable {
     case purchases = "purchase-decisions.sqlite"
     /// Shopping lists, weekend windows, businesses, and plans.
     case life = "life-tools.sqlite"
-    /// Photos and documents of records. A restored book starts without them.
+    /// Photos and documents of records.
     case attachments = "attachments.sqlite"
 
     /// Restore writes only these stores. The other stores of a restored book start empty.
-    public static let restored: [Self] = [.ledger, .overview, .purchases, .life]
+    public static let restored: [Self] = [.ledger, .overview, .purchases, .life, .attachments]
     public static let importedSourcesFilename = "imported-sources.json"
 
     /// A SQLite store keeps its write-ahead log and shared memory beside the main file.

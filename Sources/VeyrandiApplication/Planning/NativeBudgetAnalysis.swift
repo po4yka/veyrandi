@@ -30,7 +30,7 @@ public enum NativeBudgetAnalysis {
             var records = FundingRecords()
             records.targets = read.ledger.planning.targets
             records.allocations = read.ledger.planning.allocations
-            records.uses = read.ledger.planning.uses
+            records.uses = read.ledger.planning.uses; records.reassignments = read.ledger.planning.reassignments
             let captured = try read.fundingRead(
                 cutoff: cutoff, reportingCurrency: plan.budget.definition.currency, records: records)
             let run = try FundingEngine.evaluate(read: captured, currentReadBasis: read.basis)

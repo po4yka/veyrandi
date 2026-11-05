@@ -20,8 +20,17 @@ public struct DatedDebtSettlement: Hashable, Sendable {
     public let settlement: DebtSettlement
     public let date: FinancialDate
     public let actualParts: [DebtActualPart]
-    public init(_ settlement: DebtSettlement, date: FinancialDate, actualParts: [DebtActualPart] = []) {
+    /// The reviewed reason of a waiver.
+    public let reason: String?
+    /// The reviewed reason of a reversal. The settlement then has no financial effect.
+    public let reversalReason: String?
+    public init(
+        _ settlement: DebtSettlement, date: FinancialDate, actualParts: [DebtActualPart] = [],
+        reason: String? = nil, reversalReason: String? = nil
+    ) {
         self.settlement = settlement
+        self.reason = reason
+        self.reversalReason = reversalReason
         self.date = date
         self.actualParts = actualParts
     }
