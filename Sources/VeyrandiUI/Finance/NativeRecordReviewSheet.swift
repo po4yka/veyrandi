@@ -14,6 +14,7 @@
         let onAccepted: () -> Void
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
+        @Environment(NativeRecordUndoNotice.self) private var undoNotice: NativeRecordUndoNotice?
         @State private var pending: Prepared?
         @State private var preparationFailed = false
         @State private var submitting = false
@@ -110,6 +111,7 @@
             let accepted = await ledger.commit(
                 prepared.command, expectedBasis: prepared.basis, at: prepared.instant)
             if accepted {
+                if case .trash(let records) = action { undoNotice?.postTrash(Set(records.map(\.id)), ledger: ledger) }
                 dismiss()
                 onAccepted()
             } else {

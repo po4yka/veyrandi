@@ -14,6 +14,7 @@
                         ShellRouteView(route: route)
                     }
             }
+            .safeAreaInset(edge: .bottom) { NativeRecordUndoBanner() }
         }
 
         private var path: Binding<[ShellRoute]> {
