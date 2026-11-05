@@ -55,6 +55,23 @@
         }
       }
     },
+    "%@ remains after the plan ends." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ remains after the plan ends."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После окончания плана остаётся %@."
+          }
+        }
+      }
+    },
     "%@ will decrease by %@" : {
       "comment" : "Life tools: Shopping checkout review; the arguments are the account and the amount.",
       "extractionState" : "manual",
@@ -357,6 +374,59 @@
         }
       }
     },
+    "%lld more payments" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more payment"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more payments"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ещё %lld платежа"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ещё %lld платежей"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ещё %lld платёж"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ещё %lld платежа"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld not understood." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -621,6 +691,23 @@
         }
       }
     },
+    "Account balance after" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account balance after"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Баланс счёта после"
+          }
+        }
+      }
+    },
     "Account balances" : {
       "comment" : "Review section with the account balances after a change.",
       "extractionState" : "manual",
@@ -828,6 +915,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Добавить документ"
+          }
+        }
+      }
+    },
+    "Add fee" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add fee"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить комиссию"
           }
         }
       }
@@ -1096,6 +1200,40 @@
         }
       }
     },
+    "Allow partial funding" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow partial funding"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешить частичное пополнение"
+          }
+        }
+      }
+    },
+    "Amount by date" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amount by date"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сумма к дате"
+          }
+        }
+      }
+    },
     "Amount hidden" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1127,6 +1265,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сумма · %@"
+          }
+        }
+      }
+    },
+    "An attachment is damaged. Remove it from its record, then try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An attachment is damaged. Remove it from its record, then try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вложение повреждено. Удалите его из записи и повторите попытку."
           }
         }
       }
@@ -1246,6 +1401,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Анализ"
+          }
+        }
+      }
+    },
+    "Annual rate · %" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annual rate · %"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Годовая ставка · %"
+          }
+        }
+      }
+    },
+    "Annual rate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annual rate"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Годовая ставка"
           }
         }
       }
@@ -1424,6 +1613,23 @@
         }
       }
     },
+    "Assign proposed amounts" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assign proposed amounts"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Распределить предложенные суммы"
+          }
+        }
+      }
+    },
     "Attached photo" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1437,6 +1643,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Прикреплённое фото"
+          }
+        }
+      }
+    },
+    "Attachment files are not in this file. Use an encrypted backup to keep them." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attachment files are not in this file. Use an encrypted backup to keep them."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файлов вложений нет в этом файле. Чтобы сохранить их, используйте зашифрованную резервную копию."
+          }
+        }
+      }
+    },
+    "Attachment size" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attachment size"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Размер вложений"
           }
         }
       }
@@ -1809,6 +2049,1436 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Отменён"
+          }
+        }
+      }
+    },
+    "Your debts changed after this plan was saved. Run the scenario again to update it." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your debts changed after this plan was saved. Run the scenario again to update it."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Долги изменились после сохранения плана. Запустите сценарий снова, чтобы обновить его."
+          }
+        }
+      }
+    },
+    "Waiver saved" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiver saved"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Списание сохранено"
+          }
+        }
+      }
+    },
+    "Waived" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waived"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Списано"
+          }
+        }
+      }
+    },
+    "Waive amount" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waive amount"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Списать сумму"
+          }
+        }
+      }
+    },
+    "Use an open debt date on or before today." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use an open debt date on or before today."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Укажите дату не раньше открытия долга и не позже сегодняшней."
+          }
+        }
+      }
+    },
+    "Unchanged" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unchanged"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без изменений"
+          }
+        }
+      }
+    },
+    "These payments do not reduce the balance." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These payments do not reduce the balance."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эти платежи не уменьшают остаток."
+          }
+        }
+      }
+    },
+    "There is no open debt to simulate." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no open debt to simulate."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет открытых долгов для расчёта."
+          }
+        }
+      }
+    },
+    "The plan pays %1$@ in %2$lld months, from %3$@ to %4$@." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The plan pays %1$@ in %2$lld month, from %3$@ to %4$@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The plan pays %1$@ in %2$lld months, from %3$@ to %4$@."
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "План погашает %1$@ за %2$lld месяца: с %3$@ по %4$@."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "План погашает %1$@ за %2$lld месяцев: с %3$@ по %4$@."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "План погашает %1$@ за %2$lld месяц: с %3$@ по %4$@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "План погашает %1$@ за %2$lld месяца: с %3$@ по %4$@."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "The plan adds no interest." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The plan adds no interest."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "План не добавляет процентов."
+          }
+        }
+      }
+    },
+    "The minimum payments do not clear this debt." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The minimum payments do not clear this debt."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Минимальные платежи не погашают этот долг."
+          }
+        }
+      }
+    },
+    "The date precedes the opening." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The date precedes the opening."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дата раньше открытия."
+          }
+        }
+      }
+    },
+    "The budget is below the minimum payment." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The budget is below the minimum payment."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бюджет меньше минимального платежа."
+          }
+        }
+      }
+    },
+    "Smallest balance first" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smallest balance first"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сначала наименьший остаток"
+          }
+        }
+      }
+    },
+    "Settlement reversed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settlement reversed"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Погашение отменено"
+          }
+        }
+      }
+    },
+    "Run a repayment scenario" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run a repayment scenario"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рассчитать сценарий погашения"
+          }
+        }
+      }
+    },
+    "Reverse settlement" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reverse settlement"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменить погашение"
+          }
+        }
+      }
+    },
+    "Repayment priority · lower first" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repayment priority · lower first"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приоритет погашения · меньшее раньше"
+          }
+        }
+      }
+    },
+    "Repayment plan · Planned · %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repayment plan · Planned · %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "План погашения · запланировано · %@"
+          }
+        }
+      }
+    },
+    "Repayment plan saved" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repayment plan saved"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "План погашения сохранён"
+          }
+        }
+      }
+    },
+    "Repayment plan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repayment plan"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "План погашения"
+          }
+        }
+      }
+    },
+    "Remaining after horizon" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remaining after horizon"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остаток после горизонта"
+          }
+        }
+      }
+    },
+    "Planned payments do not change the remaining amount." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planned payments do not change the remaining amount."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запланированные платежи не меняют остаток."
+          }
+        }
+      }
+    },
+    "Payment strategy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payment strategy"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стратегия платежей"
+          }
+        }
+      }
+    },
+    "Payment schedule" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payment schedule"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "График платежей"
+          }
+        }
+      }
+    },
+    "Payment pause through" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payment pause through"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пауза в платежах по"
+          }
+        }
+      }
+    },
+    "Payment pause from" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payment pause from"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пауза в платежах с"
+          }
+        }
+      }
+    },
+    "Payment pause" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payment pause"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пауза в платежах"
+          }
+        }
+      }
+    },
+    "Opening fees" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opening fees"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Комиссии при открытии"
+          }
+        }
+      }
+    },
+    "No repayment plan is saved for this debt." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No repayment plan is saved for this debt."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для этого долга нет сохранённого плана погашения."
+          }
+        }
+      }
+    },
+    "No debt remains after the last payment." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No debt remains after the last payment."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После последнего платежа долга не остаётся."
+          }
+        }
+      }
+    },
+    "Next payments" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next payments"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следующие платежи"
+          }
+        }
+      }
+    },
+    "Monthly repayment budget" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monthly repayment budget"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бюджет на погашение в месяц"
+          }
+        }
+      }
+    },
+    "Minimum payment" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimum payment"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Минимальный платёж"
+          }
+        }
+      }
+    },
+    "Linked account" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linked account"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Связанный счёт"
+          }
+        }
+      }
+    },
+    "Interest-bearing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interest-bearing"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С процентами"
+          }
+        }
+      }
+    },
+    "Interest adds ≈ %@ to it." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interest adds ≈ %@ to it."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проценты добавляют ≈ %@."
+          }
+        }
+      }
+    },
+    "Horizon · months" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Horizon · months"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Горизонт · месяцы"
+          }
+        }
+      }
+    },
+    "Highest interest first" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Highest interest first"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сначала самая высокая ставка"
+          }
+        }
+      }
+    },
+    "First payment date" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First payment date"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дата первого платежа"
+          }
+        }
+      }
+    },
+    "Fee amount" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fee amount"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сумма комиссии"
+          }
+        }
+      }
+    },
+    "Explicit priority" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explicit priority"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заданный приоритет"
+          }
+        }
+      }
+    },
+    "Estimated interest" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimated interest"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ожидаемые проценты"
+          }
+        }
+      }
+    },
+    "Enter amounts within the outstanding debt." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter amounts within the outstanding debt."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите суммы в пределах остатка долга."
+          }
+        }
+      }
+    },
+    "Effective date" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effective date"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дата начала действия"
+          }
+        }
+      }
+    },
+    "Each payment goes to the smallest balance first." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each payment goes to the smallest balance first."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждый платёж идёт сначала в долг с наименьшим остатком."
+          }
+        }
+      }
+    },
+    "Each payment goes to the debt with the lowest priority number first." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each payment goes to the debt with the lowest priority number first."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждый платёж идёт сначала в долг с наименьшим номером приоритета."
+          }
+        }
+      }
+    },
+    "Each payment goes to the debt with the highest interest first." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each payment goes to the debt with the highest interest first."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждый платёж идёт сначала в долг с самой высокой ставкой."
+          }
+        }
+      }
+    },
+    "Debts in other currencies are not in this plan." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Debts in other currencies are not in this plan."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Долги в других валютах не входят в этот план."
+          }
+        }
+      }
+    },
+    "Debt-free in %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Debt-free in %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Долг погашен: %@"
+          }
+        }
+      }
+    },
+    "Debt remains after the plan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Debt remains after the plan"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После плана долг остаётся"
+          }
+        }
+      }
+    },
+    "Day-count basis" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day-count basis"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "База дней"
+          }
+        }
+      }
+    },
+    "Confirm reviewed change" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm reviewed change"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подтвердить проверенное изменение"
+          }
+        }
+      }
+    },
+    "Choose a date after the last settlement." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a date after the last settlement."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите дату после последнего погашения."
+          }
+        }
+      }
+    },
+    "Use a date on or after the last settlement." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use a date on or after the last settlement."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Укажите дату не раньше последнего погашения."
+          }
+        }
+      }
+    },
+    "Choose a later date." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a later date."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите более позднюю дату."
+          }
+        }
+      }
+    },
+    "Change rate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change rate"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить ставку"
+          }
+        }
+      }
+    },
+    "Choose envelope" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose envelope"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите конверт"
+          }
+        }
+      }
+    },
+    "Choose period" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose period"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите период"
+          }
+        }
+      }
+    },
+    "Contribution" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contribution"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Взнос"
+          }
+        }
+      }
+    },
+    "Contribution rule" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contribution rule"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило взносов"
+          }
+        }
+      }
+    },
+    "Due date" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Due date"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Срок"
+          }
+        }
+      }
+    },
+    "Every number of cycles" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every number of cycles"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждые N циклов"
+          }
+        }
+      }
+    },
+    "Fixed contribution" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fixed contribution"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фиксированный взнос"
+          }
+        }
+      }
+    },
+    "From period" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From period"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Из периода"
+          }
+        }
+      }
+    },
+    "Fund envelopes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fund envelopes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пополнить конверты"
+          }
+        }
+      }
+    },
+    "Funding assigned" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funding assigned"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Деньги распределены"
+          }
+        }
+      }
+    },
+    "Funding moved" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funding moved"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Деньги перемещены"
+          }
+        }
+      }
+    },
+    "Funding priority" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funding priority"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приоритет финансирования"
+          }
+        }
+      }
+    },
+    "Minimum reserve" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimum reserve"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Минимальный резерв"
+          }
+        }
+      }
+    },
+    "Move assigned money" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move assigned money"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переместить распределённые деньги"
+          }
+        }
+      }
+    },
+    "Move protected funding" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move protected funding"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переместить защищённые деньги"
+          }
+        }
+      }
+    },
+    "New target shortfall" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New target shortfall"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новая нехватка до цели"
+          }
+        }
+      }
+    },
+    "No envelope needs funding" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No envelope needs funding"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конвертам не нужно пополнение"
+          }
+        }
+      }
+    },
+    "Proposed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proposed"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Предложено"
+          }
+        }
+      }
+    },
+    "Protect assignments" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protect assignments"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Защитить распределения"
+          }
+        }
+      }
+    },
+    "Recurring contribution" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recurring contribution"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Регулярный взнос"
+          }
+        }
+      }
+    },
+    "Refill target" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refill target"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пополнение до цели"
+          }
+        }
+      }
+    },
+    "This funding is protected" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This funding is protected"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эти деньги защищены"
+          }
+        }
+      }
+    },
+    "This move goes below the minimum reserve." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This move goes below the minimum reserve."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это перемещение опускает сумму ниже минимального резерва."
+          }
+        }
+      }
+    },
+    "To envelope" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To envelope"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В конверт"
+          }
+        }
+      }
+    },
+    "To period" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To period"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В период"
           }
         }
       }
@@ -2462,6 +4132,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Покрыть перерасход"
+          }
+        }
+      }
+    },
+    "Credentials and cloud or provider delivery are excluded." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Credentials and cloud or provider delivery are excluded."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Учётные данные и передача в облако или провайдеру не включены."
           }
         }
       }
@@ -4677,6 +6364,23 @@
         }
       }
     },
+    "Prepared file history retains original facts, file sizes and checksums." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prepared file history retains original facts, file sizes and checksums."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "История подготовленных файлов хранит исходные данные, размеры файлов и контрольные суммы."
+          }
+        }
+      }
+    },
     "Preview a budget limit move to %@. Ledger records and account balances stay the same." : {
       "comment" : "Intro of the Cover sheet; the argument is the envelope name.",
       "extractionState" : "manual",
@@ -5918,6 +7622,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Найдено несколько сумм. Проверьте сумму перед сохранением."
+          }
+        }
+      }
+    },
+    "SHA-256 checksum" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SHA-256 checksum"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Контрольная сумма SHA-256"
           }
         }
       }
@@ -7302,6 +9023,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Эта запись недоступна."
+          }
+        }
+      }
+    },
+    "This file is too large. Choose fewer spaces or remove attachments." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file is too large. Choose fewer spaces or remove attachments."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл слишком большой. Выберите меньше пространств или удалите вложения."
           }
         }
       }
@@ -18398,39 +20136,6 @@
         }
       }
     },
-    "Attachment files are excluded." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Attachment files are excluded."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Файлы вложений не включены."
-          }
-        }
-      }
-    },
-    "Attachment files, credentials and cloud or provider delivery are excluded." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Attachment files, credentials and cloud or provider delivery are excluded."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Файлы вложений, данные доступа и доставка через облако или провайдеров не включены."
-          }
-        }
-      }
-    },
     "Authentication, permissions and provider connections are not restored." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -18477,23 +20182,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Состав резервной копии"
-          }
-        }
-      }
-    },
-    "Byte range" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Byte range"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Диапазон байтов"
           }
         }
       }
@@ -19010,23 +20698,6 @@
         }
       }
     },
-    "Inspect original file bytes" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inspect original file bytes"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Просмотреть байты исходного файла"
-          }
-        }
-      }
-    },
     "JSON is readable. Records, notes, drafts and settings will be disclosed." : {
       "localizations" : {
         "en" : {
@@ -19208,23 +20879,6 @@
         }
       }
     },
-    "Next bytes" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Next bytes"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Следующие байты"
-          }
-        }
-      }
-    },
     "No local space is selected." : {
       "localizations" : {
         "en" : {
@@ -19322,23 +20976,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Исходные черновики, анализ, незавершённые изменения и личные настройки сохраняются в истории источника."
-          }
-        }
-      }
-    },
-    "Original file bytes" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Original file bytes"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Байты исходного файла"
           }
         }
       }
@@ -19443,23 +21080,6 @@
         }
       }
     },
-    "Prepared file history retains original facts and output bytes." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prepared file history retains original facts and output bytes."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "История подготовленных файлов сохраняет исходные сведения и байты результата."
-          }
-        }
-      }
-    },
     "Preparing file" : {
       "localizations" : {
         "en" : {
@@ -19489,23 +21109,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Подготовка восстановления"
-          }
-        }
-      }
-    },
-    "Previous bytes" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Previous bytes"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Предыдущие байты"
           }
         }
       }
@@ -36927,6 +38530,3783 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Микрофон выключен"
+          }
+        }
+      }
+    },
+    "Delete this space here and in iCloud?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this space here and in iCloud?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить это пространство здесь и в iCloud?"
+          }
+        }
+      }
+    },
+    "Other devices keep their own copy until you delete it on each one." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other devices keep their own copy until you delete it on each one."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На других устройствах копия останется, пока вы не удалите её на каждом из них."
+          }
+        }
+      }
+    },
+    "Also delete the iCloud copy" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Also delete the iCloud copy"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить и копию в iCloud"
+          }
+        }
+      }
+    },
+    "Any iCloud copy stays, and other devices keep syncing it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Any iCloud copy stays, and other devices keep syncing it."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Копия в iCloud останется, и другие устройства продолжат её синхронизировать."
+          }
+        }
+      }
+    },
+    "Ask AI cannot do that" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask AI cannot do that"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ИИ не может это сделать"
+          }
+        }
+      }
+    },
+    "Attempt %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attempt %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Попытка %lld"
+          }
+        }
+      }
+    },
+    "Attempt %lld · Too many requests" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attempt %lld · Too many requests"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Попытка %lld · Слишком много запросов"
+          }
+        }
+      }
+    },
+    "The sync key of this space is not removed yet." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The sync key of this space is not removed yet."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключ синхронизации этого пространства ещё не удалён."
+          }
+        }
+      }
+    },
+    "No copy of this space remains in iCloud." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No copy of this space remains in iCloud."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В iCloud не осталось копии этого пространства."
+          }
+        }
+      }
+    },
+    "The iCloud deletion outcome is unknown." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The iCloud deletion outcome is unknown."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Результат удаления из iCloud неизвестен."
+          }
+        }
+      }
+    },
+    "Check iCloud" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check iCloud"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверить iCloud"
+          }
+        }
+      }
+    },
+    "Choose a route" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a route"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать маршрут"
+          }
+        }
+      }
+    },
+    "Choose another route" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose another route"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать другой маршрут"
+          }
+        }
+      }
+    },
+    "Context capacity" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Context capacity"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Размер контекста"
+          }
+        }
+      }
+    },
+    "The iCloud copy is not deleted yet." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The iCloud copy is not deleted yet."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Копия в iCloud ещё не удалена."
+          }
+        }
+      }
+    },
+    "iCloud did not delete its copy." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud did not delete its copy."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud не удалил свою копию."
+          }
+        }
+      }
+    },
+    "Retry iCloud deletion" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retry iCloud deletion"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторить удаление из iCloud"
+          }
+        }
+      }
+    },
+    "iCloud removes its copy for all your devices." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud removes its copy for all your devices."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud удалит свою копию для всех ваших устройств."
+          }
+        }
+      }
+    },
+    "They stop syncing this space." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They stop syncing this space."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Они перестанут синхронизировать это пространство."
+          }
+        }
+      }
+    },
+    "To read it here again, you need the recovery kit." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To read it here again, you need the recovery kit."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы снова открыть её здесь, нужен ключ восстановления."
+          }
+        }
+      }
+    },
+    "iCloud did not allow the deletion. Check your iCloud account in Settings." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud did not allow the deletion. Check your iCloud account in Settings."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud не разрешил удаление. Проверьте учётную запись iCloud в Настройках."
+          }
+        }
+      }
+    },
+    "Key checked" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Key checked"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключ проверен"
+          }
+        }
+      }
+    },
+    "Model provider" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model provider"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Провайдер модели"
+          }
+        }
+      }
+    },
+    "Not reported" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not reported"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не указано"
+          }
+        }
+      }
+    },
+    "Review and try again" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review and try again"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверить и повторить"
+          }
+        }
+      }
+    },
+    "Structured output" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Structured output"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Структурированный ответ"
+          }
+        }
+      }
+    },
+    "Supported" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supported"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поддерживается"
+          }
+        }
+      }
+    },
+    "The model declined this request. No records changed." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model declined this request. No records changed."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель отклонила этот запрос. Записи не изменились."
+          }
+        }
+      }
+    },
+    "The model list could not be updated, so this model is not confirmed. Check the connection." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model list could not be updated, so this model is not confirmed. Check the connection."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось обновить список моделей, поэтому эта модель не подтверждена. Проверьте подключение."
+          }
+        }
+      }
+    },
+    "The provider may still charge for work already done." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The provider may still charge for work already done."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Провайдер всё равно может взять плату за уже выполненную работу."
+          }
+        }
+      }
+    },
+    "This account context is too large for the model. Choose fewer accounts." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This account context is too large for the model. Choose fewer accounts."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот контекст счетов слишком велик для модели. Выберите меньше счетов."
+          }
+        }
+      }
+    },
+    "This copy is in another iCloud account. Sign in to that account." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This copy is in another iCloud account. Sign in to that account."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта копия находится в другой учётной записи iCloud. Войдите в неё."
+          }
+        }
+      }
+    },
+    "This iCloud account has no copy of this book. Your records stay here. Turn sync off and on to resync." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This iCloud account has no copy of this book. Your records stay here. Turn sync off and on to resync."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этой учётной записи iCloud нет копии этой книги. Ваши записи остаются здесь. Чтобы снова синхронизировать, выключите и включите синхронизацию."
+          }
+        }
+      }
+    },
+    "This model is in use" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This model is in use"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта модель используется"
+          }
+        }
+      }
+    },
+    "This model is no longer in the list of the provider. Choose another model." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This model is no longer in the list of the provider. Choose another model."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этой модели больше нет в списке провайдера. Выберите другую модель."
+          }
+        }
+      }
+    },
+    "Tokens: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tokens: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Токенов: %@"
+          }
+        }
+      }
+    },
+    "Use this model" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use this model"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Использовать модель"
+          }
+        }
+      }
+    },
+    "Where it goes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where it goes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Куда уходит"
+          }
+        }
+      }
+    },
+    "Your API account" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your API account"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш аккаунт API"
+          }
+        }
+      }
+    },
+    "Your OpenRouter account" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your OpenRouter account"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш аккаунт OpenRouter"
+          }
+        }
+      }
+    },
+    "Can add records and edit any record. Cannot invite or export." : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can add records and edit any record. Cannot invite or export."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Может добавлять и менять любые операции. Не может приглашать и экспортировать."
+          }
+        }
+      }
+    },
+    "Can read records. Cannot change them." : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can read records. Cannot change them."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Может читать операции. Не может их менять."
+          }
+        }
+      }
+    },
+    "Changes not delivered: %lld" : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes not delivered: %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не доставлено изменений: %lld"
+          }
+        }
+      }
+    },
+    "Changes not delivered: %lld. They stay on this device and do not reach the space. Your copy stays on this device and stops updating." : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes not delivered: %lld. They stay on this device and do not reach the space. Your copy stays on this device and stops updating."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не доставлено изменений: %lld. Они останутся на этом устройстве и не попадут в пространство. Ваша копия останется на этом устройстве и перестанет обновляться."
+          }
+        }
+      }
+    },
+    "Copied" : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copied"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировано"
+          }
+        }
+      }
+    },
+    "Copy link" : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy link"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать ссылку"
+          }
+        }
+      }
+    },
+    "Create invitation link" : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create invitation link"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создать ссылку-приглашение"
+          }
+        }
+      }
+    },
+    "Editor" : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editor"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Редактор"
+          }
+        }
+      }
+    },
+    "Email or phone" : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email or phone"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Почта или телефон"
+          }
+        }
+      }
+    },
+    "Enter an email address or a phone number." : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter an email address or a phone number."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите адрес почты или номер телефона."
+          }
+        }
+      }
+    },
+    "Expires %@" : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expires %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "До %@"
+          }
+        }
+      }
+    },
+    "Full control, including members and deletion of the space." : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full control, including members and deletion of the space."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Полный доступ, включая участников и удаление пространства."
+          }
+        }
+      }
+    },
+    "Invitation link" : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invitation link"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ссылка-приглашение"
+          }
+        }
+      }
+    },
+    "Invitations" : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invitations"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приглашения"
+          }
+        }
+      }
+    },
+    "Invite someone" : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invite someone"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пригласить человека"
+          }
+        }
+      }
+    },
+    "Invite to %@" : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invite to %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приглашение в «%@»"
+          }
+        }
+      }
+    },
+    "Invited by %@" : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invited by %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приглашение от: %@"
+          }
+        }
+      }
+    },
+    "Join with an invitation" : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Join with an invitation"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Войти по приглашению"
+          }
+        }
+      }
+    },
+    "Leave" : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выйти"
+          }
+        }
+      }
+    },
+    "Leave %@" : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выйти из пространства «%@»"
+          }
+        }
+      }
+    },
+    "Leave this space?" : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave this space?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выйти из этого пространства?"
+          }
+        }
+      }
+    },
+    "Member" : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Member"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Участник"
+          }
+        }
+      }
+    },
+    "Members" : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Members"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Участники"
+          }
+        }
+      }
+    },
+    "Members and sharing" : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Members and sharing"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Участники и доступ"
+          }
+        }
+      }
+    },
+    "Members see only this space. Their personal spaces stay private." : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Members see only this space. Their personal spaces stay private."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Участники видят только это пространство. Их личные пространства остаются закрытыми."
+          }
+        }
+      }
+    },
+    "New records stop reaching this person. The copy that they already have stays with them." : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New records stop reaching this person. The copy that they already have stays with them."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новые операции перестанут доходить до этого человека. Копия, которая у него уже есть, останется у него."
+          }
+        }
+      }
+    },
+    "OK" : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ОК"
+          }
+        }
+      }
+    },
+    "Owner" : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Owner"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Владелец"
+          }
+        }
+      }
+    },
+    "Remove from %@" : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Исключить из пространства «%@»"
+          }
+        }
+      }
+    },
+    "Remove this person?" : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove this person?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Исключить этого человека?"
+          }
+        }
+      }
+    },
+    "Revoke" : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revoke"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отозвать"
+          }
+        }
+      }
+    },
+    "Revoke this invitation?" : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revoke this invitation?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отозвать это приглашение?"
+          }
+        }
+      }
+    },
+    "Role" : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Role"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Роль"
+          }
+        }
+      }
+    },
+    "Share the link" : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share the link"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поделиться ссылкой"
+          }
+        }
+      }
+    },
+    "Sign in to iCloud to continue." : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to iCloud to continue."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы продолжить, войдите в iCloud."
+          }
+        }
+      }
+    },
+    "The link opens only %@. Send it only to this person." : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The link opens only %@. Send it only to this person."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ссылка открывает только «%@». Отправьте её только этому человеку."
+          }
+        }
+      }
+    },
+    "The link stops working. This person gets no access." : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The link stops working. This person gets no access."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ссылка перестанет работать. Этот человек не получит доступ."
+          }
+        }
+      }
+    },
+    "The owner's iCloud" : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The owner's iCloud"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud владельца"
+          }
+        }
+      }
+    },
+    "This invitation does not match what iCloud grants. Nothing changed." : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This invitation does not match what iCloud grants. Nothing changed."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приглашение не совпадает с доступом в iCloud. Ничего не изменилось."
+          }
+        }
+      }
+    },
+    "This invitation has expired." : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This invitation has expired."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Срок этого приглашения истёк."
+          }
+        }
+      }
+    },
+    "This invitation is no longer available." : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This invitation is no longer available."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это приглашение больше не действует."
+          }
+        }
+      }
+    },
+    "This is not a Veyrandi invitation link." : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is not a Veyrandi invitation link."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это не ссылка-приглашение Veyrandi."
+          }
+        }
+      }
+    },
+    "Turn on iCloud sync to invite someone." : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on iCloud sync to invite someone."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы пригласить человека, включите синхронизацию с iCloud."
+          }
+        }
+      }
+    },
+    "View only. Ask the owner for edit access." : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View only. Ask the owner for edit access."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только просмотр. Попросите владельца дать доступ к изменениям."
+          }
+        }
+      }
+    },
+    "Viewer" : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viewer"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Читатель"
+          }
+        }
+      }
+    },
+    "You already joined this space." : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You already joined this space."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вы уже в этом пространстве."
+          }
+        }
+      }
+    },
+    "You left %@. This copy stays here and stops updating." : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You left %@. This copy stays here and stops updating."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вы вышли из пространства «%@». Эта копия останется здесь и перестанет обновляться."
+          }
+        }
+      }
+    },
+    "You no longer have access to %@. This copy stays here and stops updating." : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You no longer have access to %@. This copy stays here and stops updating."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У вас больше нет доступа к пространству «%@». Эта копия останется здесь и перестанет обновляться."
+          }
+        }
+      }
+    },
+    "You no longer have access to this space. This copy stays on this device." : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You no longer have access to this space. This copy stays on this device."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У вас больше нет доступа к этому пространству. Эта копия останется на этом устройстве."
+          }
+        }
+      }
+    },
+    "Your copy stays on this device and stops updating. The space does not change." : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your copy stays on this device and stops updating. The space does not change."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша копия останется на этом устройстве и перестанет обновляться. Пространство не изменится."
+          }
+        }
+      }
+    },
+    "Your other spaces stay private." : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your other spaces stay private."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другие ваши пространства останутся закрытыми."
+          }
+        }
+      }
+    },
+    "Your role does not allow this." : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your role does not allow this."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша роль этого не позволяет."
+          }
+        }
+      }
+    },
+    "Your role is now %@." : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your role is now %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Теперь ваша роль: %@."
+          }
+        }
+      }
+    },
+    "iCloud found no account for this email or phone number." : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud found no account for this email or phone number."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud не нашёл учётную запись с такой почтой или таким номером."
+          }
+        }
+      }
+    },
+    "iCloud is not available. Nothing changed. Try again." : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud is not available. Nothing changed. Try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud недоступен. Ничего не изменилось. Повторите попытку."
+          }
+        }
+      }
+    },
+    "iCloud uses this to find the account. Veyrandi does not keep it." : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud uses this to find the account. Veyrandi does not keep it."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud использует это, чтобы найти учётную запись. Veyrandi это не хранит."
+          }
+        }
+      }
+    },
+    "New job" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New job"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новая работа"
+          }
+        }
+      }
+    },
+    "New habit" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New habit"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новая привычка"
+          }
+        }
+      }
+    },
+    "New owned item" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New owned item"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новая вещь"
+          }
+        }
+      }
+    },
+    "Jobs" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jobs"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Работа"
+          }
+        }
+      }
+    },
+    "Habits" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habits"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Привычки"
+          }
+        }
+      }
+    },
+    "Owned items" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Owned items"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вещи"
+          }
+        }
+      }
+    },
+    "Add a job to estimate pay from its shifts." : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a job to estimate pay from its shifts."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавьте работу, чтобы оценить оплату по сменам."
+          }
+        }
+      }
+    },
+    "Add a habit to follow its streak and avoided cost." : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a habit to follow its streak and avoided cost."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавьте привычку, чтобы видеть серию и сэкономленную сумму."
+          }
+        }
+      }
+    },
+    "Add an item to keep its proof and warranty dates." : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add an item to keep its proof and warranty dates."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавьте вещь, чтобы хранить подтверждение покупки и сроки гарантии."
+          }
+        }
+      }
+    },
+    "Net pay" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Net pay"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чистая оплата"
+          }
+        }
+      }
+    },
+    "Gross pay" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gross pay"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оплата до удержаний"
+          }
+        }
+      }
+    },
+    "Received" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Received"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Получено"
+          }
+        }
+      }
+    },
+    "%@ h" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ h"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ч"
+          }
+        }
+      }
+    },
+    "A linked income record is no longer active." : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A linked income record is no longer active."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Связанная запись о доходе больше не активна."
+          }
+        }
+      }
+    },
+    "An estimate is not income. Only linked records count as received." : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An estimate is not income. Only linked records count as received."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оценка — это не доход. Полученным считаются только связанные записи."
+          }
+        }
+      }
+    },
+    "Add pay terms to estimate pay." : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add pay terms to estimate pay."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавьте условия оплаты, чтобы оценить оплату."
+          }
+        }
+      }
+    },
+    "From %@" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С %@"
+          }
+        }
+      }
+    },
+    "Add pay terms" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add pay terms"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить условия оплаты"
+          }
+        }
+      }
+    },
+    "Edit pay terms" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit pay terms"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить условия оплаты"
+          }
+        }
+      }
+    },
+    "Pay terms" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pay terms"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Условия оплаты"
+          }
+        }
+      }
+    },
+    "Corrected" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corrected"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Исправлено"
+          }
+        }
+      }
+    },
+    "Add shift" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add shift"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить смену"
+          }
+        }
+      }
+    },
+    "Correct shift" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correct shift"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Исправить смену"
+          }
+        }
+      }
+    },
+    "Shifts" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shifts"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смены"
+          }
+        }
+      }
+    },
+    "Unlink" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlink"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отвязать"
+          }
+        }
+      }
+    },
+    "Link income record" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link income record"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Связать запись о доходе"
+          }
+        }
+      }
+    },
+    "Income receipts" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Income receipts"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Полученный доход"
+          }
+        }
+      }
+    },
+    "Hours for a purchase" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hours for a purchase"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Часы работы на покупку"
+          }
+        }
+      }
+    },
+    "Edit job" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit job"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить работу"
+          }
+        }
+      }
+    },
+    "At %@ net pay an hour" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At %@ net pay an hour"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "При чистой оплате %@ в час"
+          }
+        }
+      }
+    },
+    "State the hours of this pay basis in its pay terms." : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "State the hours of this pay basis in its pay terms."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Укажите часы для этого вида оплаты в условиях оплаты."
+          }
+        }
+      }
+    },
+    "This price is in another currency than the pay terms." : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This price is in another currency than the pay terms."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Валюта цены не совпадает с валютой условий оплаты."
+          }
+        }
+      }
+    },
+    "Hourly" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hourly"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Почасовая"
+          }
+        }
+      }
+    },
+    "Fixed period" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fixed period"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За период"
+          }
+        }
+      }
+    },
+    "Piece rate" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piece rate"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сдельная"
+          }
+        }
+      }
+    },
+    "Job name" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Job name"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Название работы"
+          }
+        }
+      }
+    },
+    "Pay basis" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pay basis"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вид оплаты"
+          }
+        }
+      }
+    },
+    "Pay amount" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pay amount"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сумма оплаты"
+          }
+        }
+      }
+    },
+    "Piece name" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piece name"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Единица работы"
+          }
+        }
+      }
+    },
+    "Overtime multiplier" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overtime multiplier"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коэффициент сверхурочных"
+          }
+        }
+      }
+    },
+    "Hours in one period" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hours in one period"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Часов в периоде"
+          }
+        }
+      }
+    },
+    "Hours for one piece" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hours for one piece"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Часов на единицу"
+          }
+        }
+      }
+    },
+    "Deductions, percent" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deductions, percent"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удержания, процент"
+          }
+        }
+      }
+    },
+    "Enter a deduction from 0 to 100 and an overtime multiplier of at least 1." : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a deduction from 0 to 100 and an overtime multiplier of at least 1."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите удержания от 0 до 100 и коэффициент сверхурочных не меньше 1."
+          }
+        }
+      }
+    },
+    "Enter hours of more than zero." : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter hours of more than zero."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите часы больше нуля."
+          }
+        }
+      }
+    },
+    "Existing shifts do not fit these terms." : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Existing shifts do not fit these terms."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Существующие смены не подходят к этим условиям."
+          }
+        }
+      }
+    },
+    "Ends" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ends"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конец"
+          }
+        }
+      }
+    },
+    "Starts" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starts"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начало"
+          }
+        }
+      }
+    },
+    "Unpaid break, minutes" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unpaid break, minutes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неоплачиваемый перерыв, минуты"
+          }
+        }
+      }
+    },
+    "Overtime, hours" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overtime, hours"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сверхурочные, часы"
+          }
+        }
+      }
+    },
+    "Fixed periods" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fixed periods"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Периоды"
+          }
+        }
+      }
+    },
+    "Piece count" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piece count"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Единицы"
+          }
+        }
+      }
+    },
+    "Earlier values" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Earlier values"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прежние значения"
+          }
+        }
+      }
+    },
+    "Enter numbers of zero or more." : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter numbers of zero or more."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите числа от нуля."
+          }
+        }
+      }
+    },
+    "The end must be after the start." : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The end must be after the start."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конец должен быть позже начала."
+          }
+        }
+      }
+    },
+    "The unpaid break is longer than the shift." : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The unpaid break is longer than the shift."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неоплачиваемый перерыв длиннее смены."
+          }
+        }
+      }
+    },
+    "No pay terms apply on this day." : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pay terms apply on this day."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этот день нет условий оплаты."
+          }
+        }
+      }
+    },
+    "Enter the quantity this pay basis uses." : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the quantity this pay basis uses."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите количество для этого вида оплаты."
+          }
+        }
+      }
+    },
+    "Overtime is longer than the paid time." : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overtime is longer than the paid time."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сверхурочные длиннее оплачиваемого времени."
+          }
+        }
+      }
+    },
+    "This shift overlaps another shift of this job." : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This shift overlaps another shift of this job."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта смена пересекается с другой сменой этой работы."
+          }
+        }
+      }
+    },
+    "No income records in this currency." : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No income records in this currency."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет записей о доходе в этой валюте."
+          }
+        }
+      }
+    },
+    "Current streak" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current streak"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текущая серия"
+          }
+        }
+      }
+    },
+    "Longest streak" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Longest streak"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лучшая серия"
+          }
+        }
+      }
+    },
+    "Avoided" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avoided"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Воздержались"
+          }
+        }
+      }
+    },
+    "Consumed" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consumed"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Потрачено"
+          }
+        }
+      }
+    },
+    "Not recorded" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not recorded"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не отмечено"
+          }
+        }
+      }
+    },
+    "Avoided cost" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avoided cost"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сэкономлено"
+          }
+        }
+      }
+    },
+    "No baseline cost, so the avoided cost is unknown." : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No baseline cost, so the avoided cost is unknown."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет базовой стоимости, поэтому сэкономленная сумма неизвестна."
+          }
+        }
+      }
+    },
+    "An estimate. No money moves and no goal is funded." : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An estimate. No money moves and no goal is funded."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это оценка. Деньги не движутся, и цели не пополняются."
+          }
+        }
+      }
+    },
+    "No slots up to today." : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No slots up to today."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На сегодня отметок нет."
+          }
+        }
+      }
+    },
+    "Show older" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show older"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать раньше"
+          }
+        }
+      }
+    },
+    "Slots" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slots"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отметки"
+          }
+        }
+      }
+    },
+    "Resume" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Возобновить"
+          }
+        }
+      }
+    },
+    "Add pause" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add pause"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить паузу"
+          }
+        }
+      }
+    },
+    "Pauses" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pauses"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Паузы"
+          }
+        }
+      }
+    },
+    "Edit habit" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit habit"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить привычку"
+          }
+        }
+      }
+    },
+    "Daily" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daily"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ежедневно"
+          }
+        }
+      }
+    },
+    "Weekly" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekly"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Еженедельно"
+          }
+        }
+      }
+    },
+    "Monthly" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monthly"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ежемесячно"
+          }
+        }
+      }
+    },
+    "Habit name" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habit name"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Название привычки"
+          }
+        }
+      }
+    },
+    "Day of the month: %lld" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day of the month: %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "День месяца: %lld"
+          }
+        }
+      }
+    },
+    "Has an end date" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has an end date"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Есть дата окончания"
+          }
+        }
+      }
+    },
+    "Baseline cost" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baseline cost"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Базовая стоимость"
+          }
+        }
+      }
+    },
+    "Choose at least one day." : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose at least one day."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите хотя бы один день."
+          }
+        }
+      }
+    },
+    "This pause is outside the habit dates." : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This pause is outside the habit dates."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта пауза вне дат привычки."
+          }
+        }
+      }
+    },
+    "Result" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Result"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Результат"
+          }
+        }
+      }
+    },
+    "Estimate for this slot" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimate for this slot"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оценка для этой отметки"
+          }
+        }
+      }
+    },
+    "Linked expense" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linked expense"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Связанный расход"
+          }
+        }
+      }
+    },
+    "Acquired" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acquired"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Куплено"
+          }
+        }
+      }
+    },
+    "The linked record is no longer active." : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The linked record is no longer active."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Связанная запись больше не активна."
+          }
+        }
+      }
+    },
+    "Open purchase record" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open purchase record"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть запись о покупке"
+          }
+        }
+      }
+    },
+    "No proof of purchase." : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No proof of purchase."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет подтверждения покупки."
+          }
+        }
+      }
+    },
+    "Link purchase" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link purchase"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Связать покупку"
+          }
+        }
+      }
+    },
+    "Proof of purchase" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proof of purchase"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подтверждение покупки"
+          }
+        }
+      }
+    },
+    "Last day today" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last day today"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сегодня последний день"
+          }
+        }
+      }
+    },
+    "Expired" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expired"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Срок истёк"
+          }
+        }
+      }
+    },
+    "Not started" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not started"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ещё не началась"
+          }
+        }
+      }
+    },
+    "No end date" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No end date"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без даты окончания"
+          }
+        }
+      }
+    },
+    "Last covered day" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last covered day"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Последний день гарантии"
+          }
+        }
+      }
+    },
+    "Warranty terms are not stated." : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warranty terms are not stated."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Условия гарантии не указаны."
+          }
+        }
+      }
+    },
+    "Add warranty terms" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add warranty terms"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить условия гарантии"
+          }
+        }
+      }
+    },
+    "Edit warranty terms" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit warranty terms"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить условия гарантии"
+          }
+        }
+      }
+    },
+    "Warranty" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warranty"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Гарантия"
+          }
+        }
+      }
+    },
+    "Dates you stated. They are not legal coverage or a claim." : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dates you stated. They are not legal coverage or a claim."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Указанные вами даты. Это не юридическое покрытие и не заявка."
+          }
+        }
+      }
+    },
+    "Has an acquired date" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has an acquired date"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Есть дата покупки"
+          }
+        }
+      }
+    },
+    "Job for hours" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Job for hours"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Работа для расчёта часов"
+          }
+        }
+      }
+    },
+    "Enter a quantity of more than zero." : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a quantity of more than zero."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите количество больше нуля."
+          }
+        }
+      }
+    },
+    "Stated terms" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stated terms"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Указанные условия"
+          }
+        }
+      }
+    },
+    "Enter the stated terms." : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the stated terms."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите указанные условия."
+          }
+        }
+      }
+    },
+    "Allow notifications in Settings, or turn off the reminder." : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow notifications in Settings, or turn off the reminder."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешите уведомления в Настройках или выключите напоминание."
+          }
+        }
+      }
+    },
+    "No purchase records yet." : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No purchase records yet."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записей о покупках пока нет."
+          }
+        }
+      }
+    },
+    "%lld days left" : {
+      "comment" : "Life tools: warranty days.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day left"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days left"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Остался %lld день"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Осталось %lld дня"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Осталось %lld дней"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Осталось %lld дня"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Reminder %lld days before the end" : {
+      "comment" : "Life tools: warranty days.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Reminder %lld day before the end"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Reminder %lld days before the end"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Напоминание за %lld день до конца"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Напоминание за %lld дня до конца"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Напоминание за %lld дней до конца"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Напоминание за %lld дня до конца"
+                }
+              }
+            }
           }
         }
       }

@@ -57,11 +57,14 @@ struct LedgerWireDebtPlan: Codable {
     let dayCount: String
     let interestFree: Bool
     let initialFees: LedgerWireMoney?
+    let repayment: LedgerWireDebtRepayment
+    let payoff: LedgerWireDebtPayoff?
     init(_ value: DebtPlan) {
         debt = .init(value.debt); opened = .init(value.opened); terms = value.terms.map(LedgerWireDebtTerms.init)
         settlements = value.settlements.map(LedgerWireDebtSettlement.init); fees = value.fees.map(Fee.init)
         dayCount = value.policy.dayCount.rawValue; interestFree = value.policy.accrual == .interestFree
         initialFees = value.policy.initialFees.map(LedgerWireMoney.init)
+        repayment = .init(value.repayment); payoff = value.payoff.map(LedgerWireDebtPayoff.init)
     }
     func value() throws -> DebtPlan {
         guard let dayCount = DepositDayCount(rawValue: dayCount) else { throw LedgerPersistenceError.invalidArchive }
@@ -70,6 +73,7 @@ struct LedgerWireDebtPlan: Codable {
             settlements: settlements.map { try $0.value() }, fees: fees.map { try $0.value() },
             policy: .init(
                 dayCount: dayCount, accrual: interestFree ? .interestFree : .datedTerms,
-                initialFees: initialFees?.value()))
+                initialFees: initialFees?.value()),
+            repayment: repayment.value(), payoff: payoff?.value())
     }
 }

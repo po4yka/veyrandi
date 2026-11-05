@@ -48,7 +48,7 @@ enum NativeRestoreIntentDisk {
     }
     static func value(_ record: StoredNativeRestoreIntent) throws -> NativeProtectedLocalRestore? {
         guard let bytes = record.protectedInput else { return nil }
-        guard bytes.count <= 128 * 1024 * 1024 else { throw LedgerPersistenceError.invalidArchive }
+        guard bytes.count <= NativeBackupLimits.retainedBytes else { throw LedgerPersistenceError.invalidArchive }
         let wire = try JSONDecoder().decode(NativeProtectedRestoreWire.self, from: bytes)
         guard try encoder.encode(wire) == bytes else { throw LedgerPersistenceError.invalidArchive }
         let intent = try wire.value()

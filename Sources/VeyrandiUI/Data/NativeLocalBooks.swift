@@ -29,6 +29,7 @@
 
     struct NativeLocalBooks: View {
         let session: NativeLocalBooksSession
+        @Environment(\.nativeDeletionSession) private var deletion
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @State private var name = ""
@@ -109,6 +110,7 @@
         var body: some View {
             List {
                 NativeDataRestoreLink()
+                NativeDataDeletionPendingCopies()
                 if let value = session.value {
                     let labels = try? NativeLocalBookLabels(fullRegistryBooks: value.books)
                     ForEach(value.books, id: \.spaceID) { book in
@@ -134,6 +136,7 @@
             }
             .navigationTitle(Text.shell("On this device"))
             .task { await session.load() }
+            .task { await deletion?.load() }
         }
     }
 #endif

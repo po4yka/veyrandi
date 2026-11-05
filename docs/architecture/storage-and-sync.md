@@ -159,7 +159,11 @@ key and progress; iCloud and the other devices keep their copies.
 
 ## Shared books and authority
 
-CloudKit sharing and `CKShare` are candidates for selected shared containers.
+A shared book is one zone-wide `CKShare` on the zone of the book. The participant
+reads the zone through the shared database. The
+[selected shared-book design](security-and-recovery.md#selected-shared-book-design)
+holds the keys, roles and revocation; fakes test it, and it is not observed on real
+accounts yet.
 Apple's sample demonstrates invitations, participant view/edit access, stopping
 sharing, and removal of participation. It does not validate this application's
 full owner/member/delete/invite/restore role matrix or SwiftData shared-book
@@ -188,7 +192,8 @@ combined commit, restore, batch, replay and relaunch contract with synthetic
 records. Later sync and sharing each need
 separate permissions, device, conflict, deletion, and protection evidence.
 Personal sync uses the CloudKit container `iCloud.dev.po4yka.veyrandi` in the
-private database; the app entitlement names it. This document creates no other
+private database; the app entitlement names it. Shared books use the same container
+and its shared database, with no new entitlement. This document creates no other
 schema, environment, entitlement, or credential store. TDD applies when executable behavior enters scope.
 
 Until first confirmed App Store publication, change the current design directly

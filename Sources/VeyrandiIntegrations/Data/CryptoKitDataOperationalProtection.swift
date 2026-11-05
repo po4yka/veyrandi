@@ -6,7 +6,7 @@ import VeyrandiCore
 /// Keychain-bound local operational storage. It is not a portable backup or a recovery authority.
 public struct CryptoKitDataOperationalProtection: NativeDataOperationalProtection {
     let keys: any NativeDataOperationalKeyStore
-    private static let maximum = 256 * 1024 * 1024
+    private static let maximum = NativeBackupLimits.retainedBytes
     public init(keys: any NativeDataOperationalKeyStore) { self.keys = keys }
     public func seal(_ plaintext: Data, context: NativeDataOperationalContext) async throws -> Data {
         guard plaintext.count <= Self.maximum else { throw NativeDataOperationalProtectionError.tooLarge }

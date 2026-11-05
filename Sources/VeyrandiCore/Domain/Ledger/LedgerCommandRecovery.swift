@@ -32,6 +32,7 @@ extension LedgerCommandWorkingRead {
             throw DomainValidationError.bilateralSideRequiresPairedCommand
         }
         try requireRestorableOutsideInvestments(entry)
+        try requireRestorableOutsideDebts(entry)
         let ids = Set(entry.priorEvents.map(\.id))
         let currentEvents = events.filter { ids.contains($0.id) }
         try entry.group.requireRestorable(at: instant, availableMembers: Set(currentEvents.flatMap(\.ownedReferences)))

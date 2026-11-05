@@ -32,6 +32,13 @@ extension NativePlanningDraftContent {
             current.budget == old.budget && current.period == old.period && current.allocation == old.allocation
                 && current.useID == old.useID && current.cutoff == old.cutoff
                 && current.timeZoneIdentifier == old.timeZoneIdentifier
+        case (.cashProposal(let current), .cashProposal(let old)):
+            current.lines == old.lines && current.currency == old.currency && current.cutoff == old.cutoff
+                && current.timeZoneIdentifier == old.timeZoneIdentifier
+        case (.cashMove(let current, _), .cashMove(let old, _)):
+            current.budget == old.budget && current.period == old.period && current.allocation == old.allocation
+                && current.useID == old.useID && current.destinationAllocationID == old.destinationAllocationID
+                && current.cutoff == old.cutoff && current.timeZoneIdentifier == old.timeZoneIdentifier
         default: false
         }
     }

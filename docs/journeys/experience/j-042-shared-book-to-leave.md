@@ -27,7 +27,7 @@ An expired invitation cannot grant access. Revocation while offline shows stale 
 
 ## Selected defaults and activation gates
 
-Use owner, administrator, editor and viewer roles with separate invitation/export rights and explicit own/any-record edit scope. Invitations expire and ownership transfer is explicit. E2EE key distribution and CloudKit permission enforcement must pass security tests before sharing. Purchase sharing grants no book access.
+Owner, editor and viewer roles ship, because CloudKit can enforce them. Only the owner invites or exports. Administrator and own-record edit scope stay conditional. Invitations expire and ownership transfer is explicit. E2EE key distribution and CloudKit permission enforcement must pass security tests before sharing. Purchase sharing grants no book access.
 
 Follow [F-070](../../features/experience/f-070-shared-books.md) and the
 [product baseline](../../product-decisions.md). Synthetic steps are acceptance

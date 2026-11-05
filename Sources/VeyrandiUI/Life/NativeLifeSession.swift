@@ -2,7 +2,7 @@ import Foundation
 public import Observation
 public import SwiftUI
 public import VeyrandiApplication
-import VeyrandiCore
+public import VeyrandiCore
 
 /// Why the last load or save of the life book did not complete.
 public enum NativeLifeSessionFailure: Hashable, Sendable {
@@ -23,9 +23,25 @@ public final class NativeLifeSession {
     public private(set) var failure: NativeLifeSessionFailure?
     public private(set) var isSaving = false
     private let store: any NativeLifeBookStore
+    private let reminders: (any NativeWarrantyReminderScheduler)?
+    private var scheduled: [NativeWarrantyReminderRequest]?
 
-    public init(store: any NativeLifeBookStore) {
+    public init(store: any NativeLifeBookStore, reminders: (any NativeWarrantyReminderScheduler)? = nil) {
         self.store = store
+        self.reminders = reminders
+    }
+
+    /// Asks for notification permission. True without a scheduler, because no system reminder is planned then.
+    public func requestReminderPermission() async -> Bool {
+        await reminders?.requestPermission() ?? true
+    }
+
+    /// Replaces the system warranty reminders when the planned ones changed. A failed replace tries again next time.
+    public func rescheduleReminders(today: FinancialDate) async {
+        guard let reminders, let book,
+            let requests = try? NativeOwnedItems.reminderRequests(book, today: today), requests != scheduled
+        else { return }
+        scheduled = await reminders.replace(requests) ? requests : nil
     }
 
     public func load() async {

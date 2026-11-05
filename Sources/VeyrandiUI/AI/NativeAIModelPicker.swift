@@ -21,8 +21,8 @@
             List {
                 Section {
                     ForEach(models) { model in
-                        Button {
-                            Task { await session.chooseModel(model.id, for: provider) }
+                        NavigationLink {
+                            NativeAIModelDetail(session: session, provider: provider, model: model)
                         } label: {
                             NativeAIModelRow(model: model, selected: session.preferences.models[provider] == model.id)
                         }

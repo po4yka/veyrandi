@@ -16,6 +16,8 @@ public enum NativeAnalysisFailure: String, Error, Hashable, Sendable {
     /// Cloud route states. None of them switches to another route.
     case analysisOff, cloudNotConfigured, keyRejected, creditExhausted, rateLimited, timedOut, offline
     case modelUnavailable, providerFailed, routeChanged
+    /// The model list is out of date and could not be read again, so the chosen model is not confirmed.
+    case modelListOutdated
     /// The spending question needs accounts in one currency.
     case mixedCurrencies
 }
@@ -37,6 +39,12 @@ public struct NativeAnalysisModelInfo: Hashable, Sendable {
     ) {
         self.modelID = modelID; self.contextSize = contextSize; self.runtime = runtime; self.provider = provider
         self.keyHandle = keyHandle; self.keyOrigin = keyOrigin
+    }
+
+    /// The same model on the same provider with the same key. A request that was reviewed for another route needs a
+    /// new review.
+    public func sameRoute(as other: Self) -> Bool {
+        modelID == other.modelID && provider == other.provider && keyHandle == other.keyHandle
     }
     public var serviceID: String { provider?.serviceID ?? Self.onDeviceServiceID }
     public var route: ServiceRoute { provider?.route ?? .local }

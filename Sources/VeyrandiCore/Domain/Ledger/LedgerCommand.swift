@@ -22,8 +22,11 @@ public enum LedgerCommandOperation: Hashable, Sendable {
     case reviewedInvestmentTrade(ReviewedInvestmentTrade)
     case reviewedInvestmentReversal(ReviewedInvestmentReversal)
     case reviewedDebtSettlement(ReviewedDebtSettlement)
+    case reviewedDebtSettlementChange(ReviewedDebtSettlementChange)
     case receivedCashAssignment(ReceivedCashAssignment)
     case reviewedFundingUse(ReviewedFundingUse)
+    case reviewedFundingProposal(ReviewedFundingProposal)
+    case reviewedFundingMove(ReviewedFundingMove)
     case trashEvents(Set<EntityID<LedgerEvent>>)
     case restore(EntityID<TrashGroup>)
 
@@ -43,6 +46,8 @@ public enum LedgerCommandOperation: Hashable, Sendable {
         case .budget(let value): .budget(.init(spaceID: value.budget.metadata.spaceID, id: value.budget.id))
         case .fundingTarget(let value): .fundingTarget(.init(spaceID: value.metadata.spaceID, id: value.id))
         case .reviewedDebtSettlement(let value): .debt(.init(spaceID: value.basis.spaceID, id: value.source.debt.id))
+        case .reviewedDebtSettlementChange(let value):
+            .debt(.init(spaceID: value.basis.spaceID, id: value.source.debt.id))
         case .reviewedInvestmentOpening(let value):
             .assetPosition(.init(spaceID: value.basis.spaceID, id: value.source.position.id))
         case .reviewedInvestmentTrade(let value):
@@ -57,6 +62,10 @@ public enum LedgerCommandOperation: Hashable, Sendable {
         case .receivedCashAssignment(let value):
             .fundingAllocation(.init(spaceID: value.basis.spaceID, id: value.allocation.id))
         case .reviewedFundingUse(let value):
+            .fundingUse(.init(spaceID: value.basis.spaceID, id: value.use.id))
+        case .reviewedFundingProposal(let value):
+            .fundingAllocation(.init(spaceID: value.basis.spaceID, id: value.allocations[0].id))
+        case .reviewedFundingMove(let value):
             .fundingUse(.init(spaceID: value.basis.spaceID, id: value.use.id))
         case .trashEvents, .restore, .reorderCategories: nil
         }

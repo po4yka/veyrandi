@@ -36,6 +36,7 @@ struct NativeAppView: View {
     @State private var dataDeletion: NativeDataDeletionSession?
     @State private var overview: NativeOverviewContentSession?
     @State private var purchases: NativePurchaseSession?; @State private var sync: NativeSyncSession?
+    @State private var sharing: NativeSharingSession?
     @State private var life: NativeLifeSession?
     @State private var access: NativeAccessSession?
     @State private var overviewSnapshots = NativeOverviewSnapshotSession()
@@ -104,6 +105,7 @@ struct NativeAppView: View {
         .nativeAppearance(appearance)
         .nativeInterface(interface)
         .nativeCurrency(currencySettings).nativeSync(sync, generation: ledger?.book?.generation.rawValue)
+        .nativeSharing(sharing, syncedAt: sync?.status.lastSync, syncFailure: sync?.failure)
         .nativeAnalysis(analysis)
         .nativeCapture(capture)
         .nativeAISettings(aiSettings)
@@ -118,6 +120,7 @@ struct NativeAppView: View {
         .nativeLife(life)
         .nativeAccess(access)
         .nativePurchaseReminders(ledger: ledger, purchases: purchases)
+        .nativeWarrantyReminders(life)
         .nativeOverviewSnapshots(overviewSnapshots)
         .systemSurfaces(
             .init(
@@ -240,7 +243,7 @@ extension NativeAppView {
             store: repository.overview, read: acceptedSpaceRead, namespace: selected.isolatedNamespace)
         purchases = await NativePurchaseComposition.session(
             repository.purchases, in: selected, locale: locale, isExample: demoAction != nil)
-        life = await NativeLifeComposition.session(repository.life)
+        life = await NativeLifeComposition.session(repository.life, locale: locale, isExample: demoAction != nil)
         ledger = NativeLedgerSession(
             repository: repository.ledger,
             draftStore: NativeEntryDraftReadComposition.store(repository.drafts, configuration: selected),
@@ -248,6 +251,11 @@ extension NativeAppView {
             planningDraftStore: repository.planningDrafts, executor: repository.executor,
             spaceID: selected.activeSpaceID, deviceID: selected.deviceID)
         sync = NativeSyncComposition.session((ledger, repository), registry, (configuration, selected), demoAction) {
+            await select($0, registry: registry, configuration: configuration)
+        }
+        sharing = NativeSyncComposition.sharingSession(
+            registry, (configuration, selected), bookName: book.name, demoAction
+        ) {
             await select($0, registry: registry, configuration: configuration)
         }
         otherSpaces = .init(registry: registry, configuration: configuration, mounted: book.spaceID)
@@ -280,7 +288,7 @@ extension NativeAppView {
                     encoder: NativeDataArchiveEncoder(), protection: CryptoKitNativeBackupProtection(),
                     recordCSV: NativeRecordCSVEncoder()),
                 verification: NativeLocalDataDeliveryVerifier(), deliveryStore: deliveries),
-            capture: { try await capture.service.capture(spaceIDs: $0, at: $1) },
+            capture: { try await capture.service.capture(spaceIDs: $0, at: $1, format: $2) },
             mayDisclose: { mayDisclose })
     }
 
@@ -304,7 +312,7 @@ extension NativeAppView {
         defer { opening = false }
         ledger = nil; analysis = nil; aiSettings = nil; attachments = nil; attachmentsUnavailable = false
         localBooks = nil; dataExport = nil; dataRestore = nil; overview = nil
-        purchases = nil; sync = nil; life = nil
+        purchases = nil; sync = nil; sharing = nil; life = nil
         overviewSnapshots.publish(nil)
         emptyLocalRegistry = false
         failed = false
@@ -333,7 +341,7 @@ extension NativeAppView {
     }
 
     private func invalidateFinancialMount() {
-        ledger = nil; analysis = nil; aiSettings = nil; attachments = nil; attachmentsUnavailable = false
+        sync = nil; sharing = nil; ledger = nil; analysis = nil; aiSettings = nil; attachments = nil; attachmentsUnavailable = false
         localBooks = nil; dataExport = nil; dataRestore = nil; overview = nil
         purchases = nil; life = nil
         overviewSnapshots.publish(nil)
@@ -357,7 +365,8 @@ extension NativeAppView {
                     var selected = configuration
                     selected.selectedBook = descriptor
                     return try await selected.open().ledger.read(spaceID: spaceID)
-                }),
+                },
+                copies: NativeSyncComposition.copyDeletion(configuration, isExample: demoAction != nil)),
             mayDisclose: { mayDisclose },
             onRetired: { _ in invalidateFinancialMount() },
             onContinue: { await select($0, registry: registry, configuration: configuration) })
