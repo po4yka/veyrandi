@@ -70,8 +70,9 @@ final class ShellToolbarTests: XCTestCase {
                 app.shellText("shell.empty.planning").label,
                 language == 0 ? "No budget records yet" : "Бюджеты ещё не созданы")
         case .analytics:
-            let report = app.shellElement("native.report.difference")
-            XCTAssertTrue(report.label.contains(language == 0 ? "No records" : "Нет операций"))
+            XCTAssertTrue(
+                app.staticTexts[language == 0 ? "No spending in this period" : "В этом периоде расходов нет"]
+                    .waitForExistence(timeout: shellTimeout))
         }
     }
 

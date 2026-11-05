@@ -3,13 +3,14 @@
     import VeyrandiApplication
 
     struct NativeOverviewFlowSourceRow: View {
+        @Environment(\.nativeOverviewRouteRoot) private var routeRoot
         let category: NativeOverviewCategory
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         var body: some View {
             NavigationLink(
-                value: ledger.spaceID.overviewRoute(
+                value: ledger.spaceID.overviewRoute(in: routeRoot, 
                     .categoryRecords(OverviewRouteResolution.selector(for: category, scope: .month)))
             ) {
                 HStack {

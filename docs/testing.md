@@ -226,6 +226,12 @@ iOS app execution. Compilation-only Simulator builds remain unsigned. Installed-
 lanes use the local ad hoc signing settings described above; no paid Apple
 Developer membership is needed.
 
+`./tools/test-storekit.sh` runs the real StoreKit 2 calls against the local
+`Tests/VeyrandiStoreKitTests/VeyrandiLocal.storekit` file. The tests need an app
+host, so the `VeyrandiStoreKit` scheme has its own hosted target. Run it when
+`Sources/VeyrandiIntegrations/Access/` changes. It is not part of `test-ios.sh`
+or CI, and it needs no App Store account, signing team, or network.
+
 ### Real on-device analysis capability lane
 
 The account-analysis model test uses the actual FoundationModels adapter, a fresh

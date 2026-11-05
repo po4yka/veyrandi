@@ -31,6 +31,10 @@ public enum NativeEntryPreparation {
         guard source.currency == amounts.amount.currency else { throw DomainValidationError.currencyMismatch }
         try amounts.amount.requirePositive(); try amounts.amount.requireEntryPrecision()
         let original = try checkedOriginal(draft.original, book: book)
+        if let original {
+            try NativePurchaseRefund.requireEdit(
+                of: original, isExpense: draft.kind == .expense, amount: amounts.amount, unit: draft.source, in: book)
+        }
         _ = try checkedOriginal(draft.repeatedEvent, book: book)
         let metadata = try RecordMetadata(
             spaceID: book.spaceID, createdAt: original?.metadata.createdAt ?? instant,

@@ -117,6 +117,7 @@
                     .accessibilityIdentifier("native.settings.localBooks")
                 }
                 NativeDataDeletionLink()
+                NativeAccessLink()
                 NavigationLink {
                     NativeWhatsNewList(version: NativeReleaseNotes.currentVersion ?? "")
                 } label: {

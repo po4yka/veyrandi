@@ -208,6 +208,28 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.integrationstests
         GENERATE_INFOPLIST_FILE: "YES"
+  # Hosted by the app because StoreKitTest refuses the plain xctest process. It has its own scheme, not a lane of the
+  # Veyrandi scheme, and tools/test-storekit.sh runs it.
+  VeyrandiStoreKitTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests/VeyrandiStoreKitTests
+        excludes: [VeyrandiLocal.storekit]
+      - path: Tests/VeyrandiStoreKitTests/VeyrandiLocal.storekit
+        buildPhase: resources
+    dependencies:
+      - target: Veyrandi
+      - package: Veyrandi
+        product: VeyrandiIntegrations
+      - package: Veyrandi
+        product: VeyrandiApplication
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.storekittests
+        GENERATE_INFOPLIST_FILE: "YES"
+        # The StoreKitTest header uses a deprecated type of its own, which warnings as errors would refuse.
+        OTHER_SWIFT_FLAGS: "$(inherited) -Xcc -Wno-deprecated-declarations"
   VeyrandiPersistenceTests:
     type: bundle.unit-test
     platform: iOS
@@ -278,6 +300,13 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.snapshottests
         GENERATE_INFOPLIST_FILE: "YES"
 schemes:
+  VeyrandiStoreKit:
+    build:
+      targets:
+        VeyrandiStoreKitTests: all
+    test:
+      targets:
+        - VeyrandiStoreKitTests
   Veyrandi:
     build:
       targets:

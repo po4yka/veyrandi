@@ -5,18 +5,40 @@
     import VeyrandiCore
 
     struct NativeOverviewCategories: View {
+        @Environment(\.nativeOverviewRouteRoot) private var routeRoot
         let snapshot: NativeOverviewSnapshot
         let weekly: Bool
         var fullList = false
         @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(\.amountsHidden) private var hidden
-        @Environment(\.locale) private var locale
-        @Environment(\.dynamicTypeSize) private var textSize
         private var categories: [NativeOverviewCategory] {
             weekly ? snapshot.week.categories : snapshot.categories
         }
 
         private var scope: OverviewRoute.Scope { weekly ? .week : .month }
+
+        var body: some View {
+            VStack(alignment: .leading, spacing: 16) {
+                if !fullList {
+                    NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .categories(scope))) {
+                        OverviewSectionTitle(key: "Categories")
+                    }
+                }
+                NativeOverviewCategoryBreakdown(categories: categories, fullList: fullList) { category in
+                    ledger.spaceID.overviewRoute(
+                        in: routeRoot, .categoryRecords(OverviewRouteResolution.selector(for: category, scope: scope)))
+                }
+            }
+        }
+    }
+
+    /// The share strip and category rows that Overview and Analytics share. The owner of the list names the route.
+    struct NativeOverviewCategoryBreakdown: View {
+        let categories: [NativeOverviewCategory]
+        var fullList = false
+        let route: (NativeOverviewCategory) -> ShellRoute
+        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var locale
+        @Environment(\.dynamicTypeSize) private var textSize
 
         private var visible: [NativeOverviewCategory] {
             fullList ? categories : Array(categories.prefix(4))
@@ -24,11 +46,6 @@
 
         var body: some View {
             VStack(alignment: .leading, spacing: 16) {
-                if !fullList {
-                    NavigationLink(value: ledger.spaceID.overviewRoute(.categories(scope))) {
-                        OverviewSectionTitle(key: "Categories")
-                    }
-                }
                 if hidden {
                     RoundedRectangle(cornerRadius: 8).fill(.quaternary).frame(height: 16)
                     Text.shell("Amounts are hidden")
@@ -42,10 +59,7 @@
                         Text.shell("No spending in this period")
                     }
                     ForEach(visible, id: \.self) { category in
-                        NavigationLink(
-                            value: ledger.spaceID.overviewRoute(
-                                .categoryRecords(OverviewRouteResolution.selector(for: category, scope: scope)))
-                        ) {
+                        NavigationLink(value: route(category)) {
                             categoryRow(category)
                         }
                         .buttonStyle(.plain)
