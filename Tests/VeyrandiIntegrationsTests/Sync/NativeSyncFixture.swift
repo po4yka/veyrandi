@@ -14,6 +14,37 @@ actor NativeSyncTestCloud: NativeSyncTransport {
     var available = true
     var failCreate = false
 
+    /// False after `deleteCloudCopy`, as a deleted zone; `createKeyRecord` makes a new one.
+    private(set) var hasZone = true
+    private(set) var deleteRequests = 0
+    private var deleteFailures: [NativeSyncCopyFailure] = []
+    /// The failure lands after iCloud deleted the zone, as a lost response does.
+    var deleteLandsBeforeFailure = false
+    var holdsFailure: NativeSyncCopyFailure?
+    func failDeletes(_ failures: [NativeSyncCopyFailure], landing: Bool = false) {
+        deleteFailures = failures
+        deleteLandsBeforeFailure = landing
+    }
+    func failHolds(_ failure: NativeSyncCopyFailure?) { holdsFailure = failure }
+    private var onDelete: (@Sendable () async -> Void)?
+    private var onUpload: (@Sendable () async -> Void)?
+    func observeDelete(_ observer: @escaping @Sendable () async -> Void) { onDelete = observer }
+    func observeUpload(_ observer: @escaping @Sendable () async -> Void) { onUpload = observer }
+    func deleteCloudCopy(spaceID: SpaceID) async throws {
+        deleteRequests += 1
+        await onDelete?()
+        if deleteFailures.isEmpty || deleteLandsBeforeFailure {
+            hasZone = false; key = nil; envelopes = [:]
+        }
+        if !deleteFailures.isEmpty { throw deleteFailures.removeFirst() }
+    }
+    func holdsCloudCopy(spaceID: SpaceID) throws -> Bool {
+        if let holdsFailure { throw holdsFailure }
+        return hasZone
+    }
+    private(set) var account = "account-a"
+    func signIn(_ value: String) { account = value }
+    func accountIdentity() -> String? { available ? account : nil }
     func setAvailable(_ value: Bool) { available = value }
     func setFailCreate(_ value: Bool) { failCreate = value }
     func accountAvailable() -> Bool { available }
@@ -22,15 +53,19 @@ actor NativeSyncTestCloud: NativeSyncTransport {
         guard !failCreate else { throw NativeSyncError.transport }
         guard key == nil else { throw NativeSyncError.alreadyEnabled }
         key = record
+        hasZone = true
     }
-    func upload(_ values: [NativeSyncEnvelope], spaceID: SpaceID) -> Set<UUID> {
+    func upload(_ values: [NativeSyncEnvelope], spaceID: SpaceID) async -> Set<UUID> {
+        await onUpload?()
+        guard hasZone else { return [] }
         for value in values {
             change += 1
             envelopes[value.header.objectID] = (value, change)
         }
         return Set(values.map(\.header.objectID))
     }
-    func fetch(spaceID: SpaceID, after token: Data?) -> (envelopes: [NativeSyncEnvelope], token: Data?) {
+    func fetch(spaceID: SpaceID, after token: Data?) throws -> (envelopes: [NativeSyncEnvelope], token: Data?) {
+        guard hasZone else { throw NativeSyncError.cloudCopyRemoved }
         let since = token.flatMap { String(bytes: $0, encoding: .utf8) }.flatMap { Int($0) } ?? 0
         let changed = envelopes.values.filter { $0.change > since }.sorted { $0.change < $1.change }.map(\.envelope)
         return (changed, Data(String(change).utf8))

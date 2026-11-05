@@ -67,6 +67,31 @@ amounts, dates, names, notes, or any other record content. Not in this
 construction: key rotation, device revocation, shared books, attachments, and
 the per-person side stores (Overview, purchase decisions, preferences).
 
+## Space deletion and copies
+
+Deleting a space removes the local store first, under its durable receipt. The
+sync key, recovery kit, and sync state of the space also leave this device. The
+person chooses in the review whether iCloud also deletes its copy; the choice
+starts on when sync is on. The scope is saved before the local deletion.
+
+| Copy | Reach | Outcome |
+| --- | --- | --- |
+| This device | Local deletion receipt | Removed, or cleanup pending |
+| iCloud | Delete the book zone in the private database, only after the receipt exists | Confirmed, waiting, denied, other account, failed, unknown, or kept |
+| Other devices | Not reached; each keeps its own copy until the person deletes it there | The limit is stated before confirmation and in the result |
+
+The record names the iCloud account, because a zone is per account: another
+signed-in account has no zone, and that says nothing about the copy. Without a
+network at the time of the deletion, the first account that a request sees is
+taken as the owner. An interrupted request reads as unknown. A check reads iCloud and sends no delete
+request; a retry follows only when the copy remains. Retries need an explicit
+action and a space that this device no longer holds. This construction has no
+device registry and no device acknowledgement, so no outcome for other devices
+exists. A device that finds the zone gone keeps its records, shows that this
+account has no copy, and creates no zone until the person turns sync on again. That
+creates a new key, and an old retry could delete that new copy. CloudKit server
+retention and timing are Apple's and are not observed by the app.
+
 ## Logical security records
 
 These names describe logical requirements, not selected database tables or
