@@ -154,7 +154,7 @@ struct NativeBackupAttachmentTests {
             operations: [.trashEvents([scenario.event.id])], authorDeviceID: UUID())
         _ = try await repository.commit(command, expectedBasis: scenario.source.basis, at: Date())
         let trashed = try await repository.read(spaceID: space)
-        #expect(trashed.ledger.events.allSatisfy { $0.id != scenario.event.id })
+        #expect(trashed.ledger.trash.first?.priorEvents.map(\.id) == [scenario.event.id])
         let book = try NativeDataBookSnapshot(
             source: trashed, connectors: .init(basis: trashed.basis, connections: [], receipts: []),
             inputs: .init(
