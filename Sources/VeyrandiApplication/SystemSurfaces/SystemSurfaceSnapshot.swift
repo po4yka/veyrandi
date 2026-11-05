@@ -25,15 +25,30 @@ public struct SystemSurfaceSnapshot: Hashable, Sendable, Codable {
     /// True when hidden mode was on. The content then holds no amount and no financial mark.
     public let amountsHidden: Bool
     public let lockScreenOutput: SystemSurfaceLockScreenOutput
+    /// The palette of the app, so that the tint, the cover, and the chart ink of a surface follow it.
+    public let palette: NativePalette
     public let state: State
+    /// The other spaces of this device, with the same privacy projection, so that a widget can show its configured
+    /// space. Empty unless `state` is `ready`.
+    public let otherSpaces: [SystemSurfaceContent]
 
     public init(
         generatedAt: Date, day: FinancialDate, timeZoneID: String, localeIdentifier: String,
-        amountsHidden: Bool, lockScreenOutput: SystemSurfaceLockScreenOutput, state: State
+        amountsHidden: Bool, lockScreenOutput: SystemSurfaceLockScreenOutput, palette: NativePalette = .slate,
+        state: State, otherSpaces: [SystemSurfaceContent] = []
     ) {
         self.generatedAt = generatedAt; self.day = day; self.timeZoneID = timeZoneID
         self.localeIdentifier = localeIdentifier; self.amountsHidden = amountsHidden
-        self.lockScreenOutput = lockScreenOutput; self.state = state
+        self.lockScreenOutput = lockScreenOutput; self.palette = palette; self.state = state
+        self.otherSpaces = otherSpaces
+    }
+}
+
+extension SystemSurfaceSnapshot {
+    /// Every space that a surface can show, with the current space first. Empty unless `state` is `ready`.
+    public var spaces: [SystemSurfaceContent] {
+        guard case .ready(let current) = state else { return [] }
+        return [current] + otherSpaces
     }
 }
 
@@ -87,25 +102,34 @@ public struct SystemSurfaceContent: Hashable, Sendable, Codable {
     public let spaceName: String
     public let reportingCurrency: String
     public let cashFlow: SystemSurfaceCashFlow?
-    /// The main budget: the first active expense-limit budget in plan order.
-    public let budget: SystemSurfaceBudget?
+    /// The calendar month before `cashFlow`, for a widget that is configured for that period.
+    public let previousCashFlow: SystemSurfaceCashFlow?
+    /// The active expense-limit budgets in plan order.
+    public let budgets: [SystemSurfaceBudget]
     public let accounts: SystemSurfaceAccounts?
     public let upcoming: SystemSurfaceUpcoming
     public let netWorth: SystemSurfaceNetWorth?
-    /// The open trip that is in progress, else the next open trip by start date.
-    public let trip: SystemSurfaceTrip?
+    /// The open trips that are in progress or ahead, by start date, with those in progress first.
+    public let trips: [SystemSurfaceTrip]
     /// Active subscriptions with their monthly cost, for the subscription count intent.
     public let subscriptions: SystemSurfaceSubscriptions
 
     public init(
         spaceID: UUID, spaceName: String, reportingCurrency: String, cashFlow: SystemSurfaceCashFlow?,
-        budget: SystemSurfaceBudget?, accounts: SystemSurfaceAccounts?, upcoming: SystemSurfaceUpcoming,
-        netWorth: SystemSurfaceNetWorth?, trip: SystemSurfaceTrip?, subscriptions: SystemSurfaceSubscriptions
+        previousCashFlow: SystemSurfaceCashFlow? = nil, budgets: [SystemSurfaceBudget],
+        accounts: SystemSurfaceAccounts?, upcoming: SystemSurfaceUpcoming, netWorth: SystemSurfaceNetWorth?,
+        trips: [SystemSurfaceTrip], subscriptions: SystemSurfaceSubscriptions
     ) {
         self.spaceID = spaceID; self.spaceName = spaceName; self.reportingCurrency = reportingCurrency
-        self.cashFlow = cashFlow; self.budget = budget; self.accounts = accounts; self.upcoming = upcoming
-        self.netWorth = netWorth; self.trip = trip; self.subscriptions = subscriptions
+        self.cashFlow = cashFlow; self.previousCashFlow = previousCashFlow; self.budgets = budgets
+        self.accounts = accounts; self.upcoming = upcoming; self.netWorth = netWorth; self.trips = trips
+        self.subscriptions = subscriptions
     }
+
+    /// The main budget: the first active expense-limit budget in plan order.
+    public var budget: SystemSurfaceBudget? { budgets.first }
+    /// The open trip that is in progress, else the next open trip by start date.
+    public var trip: SystemSurfaceTrip? { trips.first }
 }
 
 /// Recorded flow of the current calendar month, through `SystemSurfaceSnapshot.day`.
@@ -153,6 +177,20 @@ public struct SystemSurfaceCashFlow: Hashable, Sendable, Codable {
 }
 
 public struct SystemSurfaceBudget: Hashable, Sendable, Codable {
+    /// One category envelope in the current period, in rank order.
+    public struct Envelope: Hashable, Sendable, Codable {
+        public let id: UUID
+        public let name: String
+        /// Negative when the envelope is over. Nil when hidden or when its spending is incomplete.
+        public let remaining: SystemSurfaceAmount?
+        /// Nil while hidden: "over" is a financial status.
+        public let isOver: Bool?
+
+        public init(id: UUID, name: String, remaining: SystemSurfaceAmount?, isOver: Bool?) {
+            self.id = id; self.name = name; self.remaining = remaining; self.isOver = isOver
+        }
+    }
+
     public let budgetID: UUID
     public let name: String
     /// The current budget period.
@@ -167,14 +205,16 @@ public struct SystemSurfaceBudget: Hashable, Sendable, Codable {
     public let isOver: Bool?
     /// Cumulative spending per day of the period through today, as plotted values. Empty while hidden.
     public let cumulative: [Double]
+    public let envelopes: [Envelope]
 
     public init(
         budgetID: UUID, name: String, period: FinancialDateRange, daysLeft: Int, limit: SystemSurfaceAmount?,
-        spent: SystemSurfaceAmount?, remaining: SystemSurfaceAmount?, isOver: Bool?, cumulative: [Double]
+        spent: SystemSurfaceAmount?, remaining: SystemSurfaceAmount?, isOver: Bool?, cumulative: [Double],
+        envelopes: [Envelope] = []
     ) {
         self.budgetID = budgetID; self.name = name; self.period = period; self.daysLeft = daysLeft
         self.limit = limit; self.spent = spent; self.remaining = remaining; self.isOver = isOver
-        self.cumulative = cumulative
+        self.cumulative = cumulative; self.envelopes = envelopes
     }
 }
 
@@ -187,13 +227,15 @@ public struct SystemSurfaceAccounts: Hashable, Sendable, Codable {
         public let original: SystemSurfaceAmount?
         /// The balance in the reporting currency. Equal to `original` for a reporting-currency account.
         public let converted: SystemSurfaceAmount?
+        /// True when the row has no converted value because a rate is missing. It stays while hidden.
+        public let isMissingRate: Bool
 
         public init(
             unitID: UUID, name: String, currency: String, original: SystemSurfaceAmount?,
-            converted: SystemSurfaceAmount?
+            converted: SystemSurfaceAmount?, isMissingRate: Bool = false
         ) {
             self.unitID = unitID; self.name = name; self.currency = currency
-            self.original = original; self.converted = converted
+            self.original = original; self.converted = converted; self.isMissingRate = isMissingRate
         }
     }
 

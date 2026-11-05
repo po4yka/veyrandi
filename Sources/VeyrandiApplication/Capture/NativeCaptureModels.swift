@@ -6,9 +6,12 @@ public enum NativeCaptureSource: String, CaseIterable, Hashable, Sendable { case
 
 public enum NativeCaptureItemKind: String, Hashable, Sendable { case expense, income }
 
+/// A repeat that the source text states. A repeat describes a plan, so the review never posts it as a record.
+public enum NativeCaptureRepeat: String, Hashable, Sendable { case weekly, monthly, yearly, unclear }
+
 /// A reason why a card needs a decision. A card with an issue starts unchecked.
 public enum NativeCaptureIssue: String, CaseIterable, Hashable, Sendable, Comparable {
-    case missingAmount, invalidAmount, severalAmounts, otherCurrency, missingDate, invoice
+    case missingAmount, invalidAmount, severalAmounts, otherCurrency, repeats, missingDate, futureDate, invoice
 
     /// The declaration order is the order of importance on the card.
     public static func < (lhs: Self, rhs: Self) -> Bool {
@@ -28,16 +31,17 @@ public struct NativeCaptureItem: Hashable, Sendable, Identifiable {
     /// The source passage, shown as "From:" on the card.
     public var quote: String
     public var categoryHint: String?
+    public var repeatRule: NativeCaptureRepeat?
     public var issues: [NativeCaptureIssue]
 
     public init(
         id: UUID = UUID(), kind: NativeCaptureItemKind = .expense, name: String, amount: ExactDecimal?,
         currencyCode: String? = nil, date: FinancialDate?, quote: String, categoryHint: String? = nil,
-        issues: [NativeCaptureIssue] = []
+        repeatRule: NativeCaptureRepeat? = nil, issues: [NativeCaptureIssue] = []
     ) {
         self.id = id; self.kind = kind; self.name = name; self.amount = amount
         self.currencyCode = currencyCode; self.date = date; self.quote = quote
-        self.categoryHint = categoryHint; self.issues = issues.sorted()
+        self.categoryHint = categoryHint; self.repeatRule = repeatRule; self.issues = issues.sorted()
     }
 }
 
@@ -136,6 +140,12 @@ public struct NativeCaptureRecipient: Hashable, Sendable {
 /// Resolves the cloud route that the person chose in Settings, each time a capture opens.
 public protocol NativeCaptureCloudRouting: Sendable {
     func current() async -> NativeCaptureCloudRoute?
+    /// The person turned AI analysis off in Settings, so no AI entry method runs.
+    func analysisIsOff() async -> Bool
+}
+
+extension NativeCaptureCloudRouting {
+    public func analysisIsOff() async -> Bool { false }
 }
 
 public enum NativeCaptureRouteKind: Hashable, Sendable { case onDevice, cloud }
@@ -206,10 +216,16 @@ public enum NativeCaptureVoiceReadiness: Hashable, Sendable { case ready, needsD
 /// On-device speech to text. Audio stays in memory on this device and is never stored.
 public protocol NativeCaptureTranscriber: Sendable {
     func readiness(localeIdentifier: String) async -> NativeCaptureVoiceReadiness
+    /// The person denied microphone access. A permission that was not asked yet is not denied.
+    func microphoneDenied() async -> Bool
     func install(localeIdentifier: String) async throws
     /// Runs until `finish()` or cancellation. Cancellation ends the recording without final text.
     func transcribe(
         localeIdentifier: String, onEvent: @escaping @Sendable (NativeCaptureTranscriptEvent) async -> Void
     ) async throws
     func finish() async
+}
+
+extension NativeCaptureTranscriber {
+    public func microphoneDenied() async -> Bool { false }
 }
