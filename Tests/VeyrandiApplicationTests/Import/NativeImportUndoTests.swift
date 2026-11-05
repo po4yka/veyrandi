@@ -129,6 +129,9 @@ struct NativeImportUndoTests {
         let restored = try context.book.applying(restore, at: context.fixture.instant).book
         let back = restored.events.allSatisfy { $0.metadata.state.hasFinancialEffect }
         #expect(back, "Trash can bring the records back")
+        #expect(restored.accounts.filter(\.metadata.state.isActive).count == accounts + 1, "The account shows again")
+        #expect(restored.units.allSatisfy { $0.metadata.state.isActive })
+        #expect(restored.catalog.categories.filter(\.metadata.state.isActive).count == categories + 1)
     }
 
     @Test("Undo keeps an account that a later record uses")

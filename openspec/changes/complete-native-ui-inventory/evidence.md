@@ -615,7 +615,7 @@ Task 2.3 stays open. These slices come from audit rows 19, 20, 21, 22 and 24.
 - Invoice: the Recorded answer dates the record today and clears the question. An unanswered invoice does not save.
 - Availability: `NativeCaptureMethodState` gives one state for analysis off, microphone off and speech unavailable. The chooser reads it again when the person returns from Settings. An unavailable method opens the cause, the fix and the form.
 - Balance: review and result lines use the ledger balance rule: a row before the opening or after the balance date does not move a line. Hidden mode shows no line.
-- Undo import: one Trash group holds the records, and the batch accounts and categories that nothing else uses are archived. Restore works. The same file imports again after Undo; a row trashed alone stays Already imported.
+- Undo import: one Trash group holds the records, and the batch accounts and categories that nothing else uses are archived. Restore from Trash brings back the records with their archived accounts and categories, so the records stay visible. The same file imports again after Undo; a row trashed alone stays Already imported.
 
 Red: `swift test --filter "NativeCaptureParserTests|NativeCaptureReviewTests"` failed on the new repeat and date tests. Then the filter with the decision, method state, undo and import session suites failed on 2 runs of 18 and 51 tests, with 20 and 23 issues, against temporary skeletons, including the denied microphone and failed retention paths. The run also found a future-dated receipt fixture, which now uses a past date.
 
