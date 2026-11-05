@@ -114,17 +114,7 @@
                 await entry?.loadDrafts()
                 if await openReviewDraft() { return }
                 if let initial, entry?.draft == nil {
-                    switch initial {
-                    case .edit(let event): await entry?.beginEdit(event, locale: locale)
-                    case .template(let template):
-                        if let date = today { await entry?.startTemplate(template, date: date, locale: locale) }
-                    case .duplicate(let event):
-                        if let date = today, let book = ledger.book,
-                            let operation = try? NativeEntryRecentOperation(event: event, book: book)
-                        {
-                            await entry?.repeatRecent(operation, date: date, locale: locale)
-                        }
-                    }
+                    await open(initial)
                     if entry?.draft != nil { openForm() }
                 } else {
                     await applyOpeningDefault()
@@ -224,6 +214,19 @@
     }
 
     extension AddSheet {
+        private func open(_ initial: InitialSource) async {
+            switch initial {
+            case .edit(let event): await entry?.beginEdit(event, locale: locale)
+            case .template(let template):
+                if let date = today { await entry?.startTemplate(template, date: date, locale: locale) }
+            case .duplicate(let event):
+                guard let date = today, let book = ledger.book,
+                    let operation = try? NativeEntryRecentOperation(event: event, book: book)
+                else { return }
+                await entry?.repeatRecent(operation, date: date, locale: locale)
+            }
+        }
+
         private func applyOpeningDefault() async {
             guard !appliedOpeningDefault else { return }
             appliedOpeningDefault = true
