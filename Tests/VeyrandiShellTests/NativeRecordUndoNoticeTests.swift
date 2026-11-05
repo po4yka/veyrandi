@@ -32,7 +32,10 @@ struct NativeRecordUndoNoticeTests {
         #expect(notice.message == .restored && !notice.canUndo)
         #expect(await repository.book.events.first { $0.id == event.id }?.metadata.state.isActive == true)
         await notice.runUndo(ledger: entry.ledger)
-        #expect(await repository.commands.filter { $0.operations.contains { if case .restore = $0 { true } else { false } } }.count == 1)
+        let restores = await repository.commands.filter {
+            $0.operations.contains { if case .restore = $0 { true } else { false } }
+        }
+        #expect(restores.count == 1)
     }
 
     @Test func failedUndoKeepsTheNoticeAndRetrySendsTheSameCommand() async throws {
@@ -73,7 +76,8 @@ struct NativeRecordUndoNoticeTests {
         let (entry, _, event) = try await savedRecord()
         let read = try #require(entry.ledger.financialRead)
         var input = NativeRecordMetadataInput(
-            original: event, component: .init(spaceID: entry.ledger.spaceID, id: try #require(event.components.first).id))
+            original: event,
+            component: .init(spaceID: entry.ledger.spaceID, id: try #require(event.components.first).id))
         input.note = "Changed"
         let command = try NativeRecordMetadataPreparation.prepare(
             input, book: read.ledger, deviceID: entry.ledger.deviceID, at: Date())

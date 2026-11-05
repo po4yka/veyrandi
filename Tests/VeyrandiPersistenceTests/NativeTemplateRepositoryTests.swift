@@ -131,6 +131,13 @@ extension NativeTemplateRepositoryTests {
         try await drafts.save(preferred)
         let draftRestart = try SwiftDataEntryDraftStore(storeURL: draftURL, spaceID: fixture.space)
         #expect(try await draftRestart.read(spaceID: fixture.space) == [preferred])
+        var foreign = try preferred.selectingCurrency(.eur, in: read.ledger)
+        foreign.amountText = "12.34"; foreign.rateText = "1.1"
+        try await drafts.save(foreign)
+        let foreignRestart = try SwiftDataEntryDraftStore(storeURL: draftURL, spaceID: fixture.space)
+        let restored = try await foreignRestart.read(spaceID: fixture.space).first { $0.id == foreign.id }
+        #expect(restored == foreign)
+        #expect(restored?.foreignCurrency == .eur && restored?.rateText == "1.1")
         #expect(try await reopened.read(spaceID: fixture.space) == read)
         #expect(read.ledger.events.isEmpty)
     }

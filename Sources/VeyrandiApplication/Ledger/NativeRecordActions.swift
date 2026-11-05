@@ -77,9 +77,10 @@ public enum NativeRecordActions {
 
     /// Undo of an in-place edit: the prior content returns only while the record is still the edited version.
     public static func revert(
-        _ edited: LedgerEvent, to prior: LedgerEvent, book: LedgerBook, deviceID: UUID,
+        _ change: (edited: LedgerEvent, prior: LedgerEvent), book: LedgerBook, deviceID: UUID,
         operationID: UUID, at instant: Date
     ) throws -> LedgerCommand {
+        let (edited, prior) = change
         guard edited.id == prior.id, book.events.contains(edited), edited.metadata.state.isActive else {
             throw DomainValidationError.conflict
         }

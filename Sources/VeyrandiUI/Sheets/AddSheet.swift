@@ -7,7 +7,7 @@
 
     /// Add owns its navigation and close policy so the shared sheet chrome cannot discard raw input.
     struct AddSheet: View {
-        enum InitialSource { case edit(LedgerEvent), template(EntryTemplate) }
+        enum InitialSource { case edit(LedgerEvent), template(EntryTemplate), duplicate(LedgerEvent) }
         var initial: InitialSource?
         let close: () -> Void
         let configurePresentation: (NativeAddSheetOptions) -> Void
@@ -100,11 +100,7 @@
                 if entry == nil { entry = NativeEntrySession(ledger: ledger) }
                 await entry?.loadDrafts()
                 if let initial, entry?.draft == nil {
-                    switch initial {
-                    case .edit(let event): await entry?.beginEdit(event, locale: locale)
-                    case .template(let template):
-                        if let date = today { await entry?.startTemplate(template, date: date, locale: locale) }
-                    }
+                    await initial.begin(in: entry, today: today, locale: locale)
                     if entry?.draft != nil { openForm() }
                 } else if !appliedOpeningDefault {
                     appliedOpeningDefault = true

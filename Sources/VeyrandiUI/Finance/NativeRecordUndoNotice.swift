@@ -1,6 +1,6 @@
 public import Foundation
-public import VeyrandiApplication
 public import Observation
+public import VeyrandiApplication
 public import VeyrandiCore
 
 /// The one notice of the last Trash or in-place edit of a record. It has no timer: it stays until the next such
@@ -101,7 +101,7 @@ public final class NativeRecordUndoNotice {
             }
         case .edit(let prior, let edited):
             command = try? NativeRecordActions.revert(
-                edited, to: prior, book: book, deviceID: ledger.deviceID, operationID: UUID(), at: instant)
+                (edited: edited, prior: prior), book: book, deviceID: ledger.deviceID, operationID: UUID(), at: instant)
         }
         return command.map { .init(command: $0, basis: read.basis, instant: instant) }
     }

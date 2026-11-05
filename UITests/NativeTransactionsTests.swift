@@ -37,6 +37,7 @@ final class NativeTransactionsTests: XCTestCase {
         inputDone.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
         let note = app.textFields["native.entry.note"]
+        showCoreControl(note, in: app, completeFrame: true)
         note.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
         note.typeText("Synthetic cafe")

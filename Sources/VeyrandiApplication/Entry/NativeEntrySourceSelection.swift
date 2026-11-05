@@ -13,11 +13,43 @@ extension NativeEntryDraft {
         else {
             throw DomainValidationError.invalidState("unavailable entry account")
         }
+        if let foreignCurrency {
+            // The typed amount stays in its chosen currency; only the rate depends on the account.
+            result.source = reference; result.rateText = ""
+            result.foreignCurrency = foreignCurrency == unit.currency ? nil : foreignCurrency
+            result.amountCurrency = foreignCurrency
+            return result
+        }
         let previous = amountCurrency ?? book.units.first { $0.id == source?.id }?.currency
         if let previous, previous != unit.currency {
             result.amountText = ""; result.receivedText = ""; result.feeText = ""; result.rateText = ""
         }
         result.source = reference; result.amountCurrency = unit.currency
+        return result
+    }
+
+    /// The chosen currency labels the typed digits and is never a conversion of them.
+    public func selectingCurrency(_ currency: Currency, in book: LedgerBook) throws -> Self {
+        guard spaceID == book.spaceID else { throw DomainValidationError.scopeMismatch }
+        guard prepared == nil else { throw DomainValidationError.invalidState("resolve prepared entry first") }
+        guard kind != .transfer else { throw DomainValidationError.invalidState("transfer currency") }
+        guard let unit = book.units.first(where: { $0.id == source?.id }) else {
+            throw DomainValidationError.missingReference("entry account")
+        }
+        var result = self
+        if (foreignCurrency ?? unit.currency) != currency { result.rateText = "" }
+        result.foreignCurrency = currency == unit.currency ? nil : currency
+        result.amountCurrency = currency
+        return result
+    }
+
+    /// A transfer moves the account currency, so a foreign amount is cleared and never read in another currency.
+    public func selectingKind(_ value: NativeEntryKind, in book: LedgerBook) throws -> Self {
+        var result = self
+        result.kind = value
+        guard value == .transfer, foreignCurrency != nil else { return result }
+        result.foreignCurrency = nil; result.amountText = ""; result.rateText = ""
+        result.amountCurrency = book.units.first { $0.id == source?.id }?.currency
         return result
     }
 }

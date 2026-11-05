@@ -60,6 +60,7 @@ struct EntryWireDraft: Codable {
     let excluded: Bool
     let ruleChoiceConfirmed: Bool
     let amountCurrency: EntryWireInputCurrency
+    let foreignCurrency: EntryWireInputCurrency
     let namedTemplate: EntryWireTemplateSelection
     let date: LedgerWireDay
     let repeatedEvent: LedgerWireEvent?
@@ -81,6 +82,7 @@ struct EntryWireDraft: Codable {
         excluded = value.excludedFromReports
         ruleChoiceConfirmed = value.ruleChoiceConfirmed
         amountCurrency = .init(value.amountCurrency)
+        foreignCurrency = .init(value.foreignCurrency)
         namedTemplate = .init(value.namedTemplate)
         date = .init(value.date); repeatedEvent = value.repeatedEvent.map(LedgerWireEvent.init)
         original = value.original.map(LedgerWireEvent.init)
@@ -106,6 +108,7 @@ struct EntryWireDraft: Codable {
             original: original?.value(units: unitMap(units)), prepared: prepared?.value(),
             overviewTripID: overviewTripID, counterparty: counterparty.reference, tags: Set(tags.map { $0.value() }),
             excludedFromReports: excluded, ruleChoiceConfirmed: ruleChoiceConfirmed,
-            amountCurrency: amountCurrency.value(), namedTemplate: namedTemplate.value())
+            amountCurrency: amountCurrency.value(), foreignCurrency: foreignCurrency.value(),
+            namedTemplate: namedTemplate.value())
     }
 }

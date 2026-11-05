@@ -59,9 +59,9 @@ public enum NativeRuleSuggestion: Hashable, Sendable {
     ) -> Bool {
         switch condition {
         case .account(let reference): unit?.account == reference
-        case .currency(let value): unit?.currency == value
+        case .currency(let value): (draft.foreignCurrency ?? unit?.currency) == value
         case .counterparty(let reference): draft.counterparty == reference
-        case .purpose(let value): purpose(draft.kind) == value
+        case .purpose(let value): draft.kind.purpose == value
         case .textContains(let text):
             payee?.name.range(
                 of: text, options: [.caseInsensitive, .diacriticInsensitive], locale: .init(identifier: "en_US_POSIX"))
@@ -79,8 +79,8 @@ public enum NativeRuleSuggestion: Hashable, Sendable {
             guard let category = book.catalog.categories.first(where: { $0.id == reference.id }),
                 category.metadata.state.isActive,
                 category.applicability.permits(
-                    draft.kind == .transfer ? .fee : purpose(draft.kind),
-                    direction: draft.kind == .income ? .incoming : .outgoing)
+                    draft.kind == .transfer ? .fee : draft.kind.purpose,
+                    direction: draft.kind.isIncoming ? .incoming : .outgoing)
             else { return false }
         }
         return action.tags.allSatisfy { reference in
@@ -88,11 +88,4 @@ public enum NativeRuleSuggestion: Hashable, Sendable {
         }
     }
 
-    private static func purpose(_ kind: NativeEntryKind) -> ComponentPurpose {
-        switch kind {
-        case .expense: .expense
-        case .income: .income
-        case .transfer: .transferPrincipal
-        }
-    }
 }

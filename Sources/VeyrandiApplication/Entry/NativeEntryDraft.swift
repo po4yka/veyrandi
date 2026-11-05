@@ -1,7 +1,21 @@
 public import Foundation
 public import VeyrandiCore
 
-public enum NativeEntryKind: String, CaseIterable, Hashable, Sendable { case expense, income, transfer }
+public enum NativeEntryKind: String, CaseIterable, Hashable, Sendable {
+    case expense, income, transfer, refund
+
+    public var purpose: ComponentPurpose {
+        switch self {
+        case .expense: .expense
+        case .income: .income
+        case .transfer: .transferPrincipal
+        case .refund: .refund
+        }
+    }
+
+    /// Income and a refund bring money into the account.
+    public var isIncoming: Bool { self == .income || self == .refund }
+}
 
 /// Recoverable raw input. A prepared command freezes both the reviewed inputs and their original account basis.
 public struct NativeEntryDraft: Hashable, Sendable {
@@ -33,6 +47,8 @@ public struct NativeEntryDraft: Hashable, Sendable {
     public let feeMovementID: EntityID<AccountMovement>
     public var originalUnits: [AccountUnit] = []
     public var amountCurrency: Currency?
+    /// The chosen currency of the amount when it differs from the account currency. A transfer never has one.
+    public var foreignCurrency: Currency?
     public var namedTemplate: EntryTemplate?
     public var repeatedEvent: LedgerEvent?
     public var original: LedgerEvent?
@@ -77,7 +93,7 @@ public struct NativeEntryDraft: Hashable, Sendable {
         prepared: NativeEntryPrepared? = nil, overviewTripID: UUID? = nil,
         counterparty: ScopedReference<Counterparty>? = nil, tags: Set<ScopedReference<Tag>> = [],
         excludedFromReports: Bool = false, ruleChoiceConfirmed: Bool = false,
-        amountCurrency: Currency? = nil, namedTemplate: EntryTemplate? = nil
+        amountCurrency: Currency? = nil, foreignCurrency: Currency? = nil, namedTemplate: EntryTemplate? = nil
     ) throws {
         try source?.require(spaceID: spaceID)
         try destination?.require(spaceID: spaceID)
@@ -106,6 +122,7 @@ public struct NativeEntryDraft: Hashable, Sendable {
         self.excludedFromReports = excludedFromReports
         self.ruleChoiceConfirmed = ruleChoiceConfirmed
         self.amountCurrency = amountCurrency
+        self.foreignCurrency = foreignCurrency
         self.namedTemplate = namedTemplate
         self.date = date
         self.note = note

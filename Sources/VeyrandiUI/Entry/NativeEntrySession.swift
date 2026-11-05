@@ -61,16 +61,7 @@ public final class NativeEntrySession {
         busy = true
         defer { busy = false }
         do {
-            var value = try NativeEntryDraft.repeating(
-                operation, book: book, date: date, inputLocaleIdentifier: locale.identifier)
-            func amountText(_ money: Money) -> String {
-                money.amount.decimalValue.formatted(
-                    .number.locale(locale).precision(.fractionLength(money.currency.minorUnits)))
-            }
-            value.amountText = amountText(operation.amount)
-            value.receivedText = operation.received.map(amountText) ?? ""
-            value.feeText = operation.fee.map(amountText) ?? ""
-            value.rateText = value.rateText.replacingOccurrences(of: ".", with: locale.decimalSeparator ?? ".")
+            var value = try repeatedDraft(operation, book: book, date: date, locale: locale)
             inputMode = .fullForm
             defaultSelection = .unassigned
             if await loadDefaults(), let defaults {
@@ -78,7 +69,7 @@ public final class NativeEntrySession {
                 switch defaultSelection {
                 case .available(let unit):
                     value.source =
-                        unit.currency == operation.amount.currency && unit.id != value.destination?.id
+                        unit.currency == operation.source.currency && unit.id != value.destination?.id
                         ? .init(spaceID: book.spaceID, id: unit.id) : nil
                 case .unavailable: value.source = nil
                 case .unassigned: break
@@ -115,13 +106,19 @@ public final class NativeEntrySession {
     /// A native Binding must publish each edit synchronously before its next getter is evaluated.
     public func updateInput(confirmingRules: Bool = false, _ edit: (inout NativeEntryDraft) -> Void) {
         guard !busy, !saved, var value = draft, value.prepared == nil else { return }
-        let oldKind = value.kind, oldSource = value.source, oldPayee = value.counterparty
+        let oldKind = value.kind, oldSource = value.source, oldPayee = value.counterparty, oldRate = value.rateText
         if value.amountCurrency == nil {
             value.amountCurrency = ledger.book?.units.first { $0.id == value.source?.id }?.currency
         }
         edit(&value)
         if oldSource != value.source, let book = ledger.book {
             do { value = try value.selectingSource(value.source, in: book) } catch { failure = .changedSource; return }
+            // A rate depends on the pair, so an account in the same currency keeps it.
+            let currencies = [oldSource, value.source].map { old in book.units.first { $0.id == old?.id }?.currency }
+            if value.foreignCurrency != nil, currencies[0] == currencies[1] { value.rateText = oldRate }
+        }
+        if oldKind != value.kind, let book = ledger.book {
+            do { value = try value.selectingKind(value.kind, in: book) } catch { failure = .changedSource; return }
         }
         if !confirmingRules && (oldKind != value.kind || oldSource != value.source || oldPayee != value.counterparty) {
             value.ruleChoiceConfirmed = false
@@ -344,5 +341,37 @@ extension NativeEntrySession {
             draft = value; saved = false
             await persist(value)
         } catch { failure = .changedSource }
+    }
+}
+
+extension NativeEntrySession {
+    /// A copy of a record on its own account, dated `date`. Nothing is saved until the person saves it.
+    public func duplicate(_ event: LedgerEvent, date: FinancialDate, locale: Locale) async {
+        guard draftReadState == .ready, !busy, draft == nil || saved, let book = ledger.book else { return }
+        busy = true
+        defer { busy = false }
+        do {
+            let operation = try NativeEntryRecentOperation(event: event, book: book)
+            let value = try repeatedDraft(operation, book: book, date: date, locale: locale)
+            inputMode = .fullForm; defaultSelection = .unassigned
+            draft = value; saved = false
+            await persist(value)
+        } catch { failure = .changedSource }
+    }
+
+    private func repeatedDraft(
+        _ operation: NativeEntryRecentOperation, book: LedgerBook, date: FinancialDate, locale: Locale
+    ) throws -> NativeEntryDraft {
+        var value = try NativeEntryDraft.repeating(
+            operation, book: book, date: date, inputLocaleIdentifier: locale.identifier)
+        func amountText(_ money: Money) -> String {
+            money.amount.decimalValue.formatted(
+                .number.locale(locale).precision(.fractionLength(money.currency.minorUnits)))
+        }
+        value.amountText = amountText(operation.amount)
+        value.receivedText = operation.received.map(amountText) ?? ""
+        value.feeText = operation.fee.map(amountText) ?? ""
+        value.rateText = value.rateText.replacingOccurrences(of: ".", with: locale.decimalSeparator ?? ".")
+        return value
     }
 }

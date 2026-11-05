@@ -12,6 +12,8 @@
         let tag: Tag?
         let counterparty: Counterparty?
         let template: EntryTemplate?
+        /// The values of a new template that starts from a draft or a record.
+        let prefill: EntryTemplate?
         let inputLocaleIdentifier: String
         var isCategory: Bool { kind == .category }
         var title: LocalizedStringKey {
@@ -27,18 +29,22 @@
         }
         init(category: VeyrandiCore.Category?) {
             kind = .category; self.category = category; tag = nil; counterparty = nil
-            template = nil; inputLocaleIdentifier = Locale.current.identifier
+            template = nil; prefill = nil; inputLocaleIdentifier = Locale.current.identifier
         }
         init(tag: Tag?) {
-            kind = .tag; category = nil; self.tag = tag; counterparty = nil; template = nil
+            kind = .tag; category = nil; self.tag = tag; counterparty = nil; template = nil; prefill = nil
             inputLocaleIdentifier = Locale.current.identifier
         }
         init(counterparty: Counterparty?) {
-            kind = .payee; category = nil; tag = nil; self.counterparty = counterparty; template = nil
+            kind = .payee; category = nil; tag = nil; self.counterparty = counterparty; template = nil; prefill = nil
             inputLocaleIdentifier = Locale.current.identifier
         }
-        init(template: EntryTemplate?, locale: Locale) {
+        init(prefill: EntryTemplate, locale: Locale) {
+            self.init(template: nil, locale: locale, prefill: prefill)
+        }
+        init(template: EntryTemplate?, locale: Locale, prefill: EntryTemplate? = nil) {
             kind = .template; category = nil; tag = nil; counterparty = nil; self.template = template
+            self.prefill = prefill
             inputLocaleIdentifier = locale.identifier
         }
     }
@@ -56,7 +62,7 @@
             applicability = route.category?.applicability ?? .expense
             archived = route.metadata?.state == .archived
             roles = route.counterparty?.roles ?? []
-            template = .init(route.template, locale: .init(identifier: route.inputLocaleIdentifier))
+            template = .init(route.template ?? route.prefill, locale: .init(identifier: route.inputLocaleIdentifier))
         }
 
         func command(

@@ -42,7 +42,8 @@
                 .padding(.horizontal, 16).padding(.bottom, 8)
                 .accessibilityElement(children: .contain)
                 .task(id: notice.token) {
-                    AccessibilityNotification.Announcement(Localizer(locale: locale)(String.LocalizationValue(message.key)))
+                    AccessibilityNotification.Announcement(
+                        Localizer(locale: locale)(String.LocalizationValue(message.key)))
                         .post()
                     if notice.canUndo || notice.canRetry { actionFocused = true }
                 }

@@ -9,6 +9,8 @@
         let eventID: UUID
         @Environment(NativeLedgerSession.self) private var ledger
         @State private var editing = false
+        @State private var duplicating = false
+        @State private var templateEditor: NativeCatalogEditorRoute?
         @State private var removing = false
         @State private var metadataEditing = false
         @State private var removal: NativeAttachmentRemoval?
@@ -65,6 +67,7 @@
             }
             .accessibilityIdentifier("native.transaction.detail")
             .toolbar {
+                ToolbarItem(placement: .topBarTrailing) { moreMenu(event) }
                 ToolbarItem(placement: .confirmationAction) {
                     Button {
                         editing = true
@@ -81,6 +84,8 @@
                 }
             }
             .nativeAddSheet(isPresented: $editing, initial: .edit(event))
+            .nativeAddSheet(isPresented: $duplicating, initial: .duplicate(event))
+            .sheet(item: $templateEditor) { NativeCatalogEditor(route: $0) }
             .sheet(isPresented: $metadataEditing) { metadataSheet(event) }
             .nativeAttachmentRemovalQuestion($removal)
         }
@@ -183,6 +188,48 @@
             }
         }
 
+    }
+
+    extension NativeTransactionDetail {
+        /// A record that the simple form cannot represent offers neither action.
+        @ViewBuilder private func moreMenu(_ event: LedgerEvent) -> some View {
+            Menu {
+                Button {
+                    duplicating = true
+                } label: {
+                    Label {
+                        Text.shell("Duplicate")
+                    } icon: {
+                        Image(systemName: "doc.on.doc")
+                    }
+                }
+                .disabled(!event.isEditableInEntryForm)
+                .accessibilityIdentifier("native.transaction.duplicate")
+                if let seed = templateSeed(event) {
+                    Button {
+                        templateEditor = .init(prefill: seed, locale: locale)
+                    } label: {
+                        Label {
+                            Text.shell("Save as template")
+                        } icon: {
+                            Image(systemName: "square.on.square")
+                        }
+                    }
+                    .accessibilityIdentifier("native.transaction.saveTemplate")
+                }
+            } label: {
+                Label {
+                    Text.shell("More")
+                } icon: {
+                    Image(systemName: "ellipsis")
+                }
+            }
+            .accessibilityIdentifier("native.transaction.more")
+        }
+
+        private func templateSeed(_ event: LedgerEvent) -> EntryTemplate? {
+            ledger.book.flatMap { try? NativeTemplateSeed.template(from: event, in: $0, at: Date()) }
+        }
     }
 
     private struct NativeTransactionMovement: View {
