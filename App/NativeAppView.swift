@@ -144,6 +144,10 @@ struct NativeAppView: View {
         .onChange(of: lock.preference) {
             NativeLockComposition.persist(lock.preference, namespace: configurationOverride?.isolatedNamespace)
         }
+        .onChange(of: lock.hidesInAppSwitcher) {
+            NativeLockComposition.persist(
+                hidesInAppSwitcher: lock.hidesInAppSwitcher, namespace: configurationOverride?.isolatedNamespace)
+        }
         .onReceive(protectionUnavailable) { _ in protectedDataAvailable = false }
         .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in
             Task { await followDeviceTimeZone() }

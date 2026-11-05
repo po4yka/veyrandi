@@ -97,14 +97,14 @@ struct SystemSurfaceHost: ViewModifier {
         let timeZone = TimeZone.current
         guard let today = SystemSurfaceDisplay.financialDay(now, timeZone: timeZone) else { return }
         let preferences = session.preferences
-        let appLocked = input.lock.preference == .immediate
+        let appLocked = input.lock.preference.isEnabled
         let hidden = input.shell.amountsHidden
         let publication: SystemSurfacePublication
         if !input.example, let read = input.ledger?.financialRead, let currency = input.currency?.value {
             publication = .space(
                 .init(
                     read: read, spaceName: input.shell.capturedSpace.name, currency: currency,
-                    overview: input.overview?.value, today: today, firstWeekday: Calendar.current.firstWeekday,
+                    overview: input.overview?.value, today: today, firstWeekday: input.locale.calendar.firstWeekday,
                     timeZone: timeZone, now: now, localeIdentifier: input.locale.identifier, amountsHidden: hidden,
                     appLocked: appLocked, lockScreenOutput: preferences.lockScreenOutput))
         } else {
@@ -159,15 +159,10 @@ final class SystemSurfacePublisher {
             // The category phrases offer the categories of the new snapshot.
             VeyrandiShortcuts.updateAppShortcutParameters()
             guard !Task.isCancelled else { return }
-            if preferences.upcomingReminders {
-                let due = SystemSurfaceDueReminder.reminders(
-                    published.content, day: snapshot.day, amountsHidden: snapshot.amountsHidden,
-                    appLocked: appLocked, showAmounts: preferences.notificationAmounts)
-                try? await reminders.replaceUpcomingDue(
-                    due, locale: locale, timeZone: timeZone, now: snapshot.generatedAt)
-            } else {
-                try? await reminders.removeUpcomingDue()
-            }
+            let due = SystemSurfaceDueReminder.reminders(
+                published.content, day: snapshot.day, amountsHidden: snapshot.amountsHidden,
+                appLocked: appLocked, showAmounts: preferences.notificationAmounts, plan: .init(preferences))
+            try? await reminders.replaceUpcomingDue(due, locale: locale, timeZone: timeZone, now: snapshot.generatedAt)
         }
     }
 }

@@ -46,7 +46,7 @@
                 let today = NativeFinancialDay.from(referenceDate ?? now),
                 let query = try? NativeOverviewQuery(
                     period: period, today: today,
-                    firstWeekday: referenceDate == nil ? (Calendar.current.firstWeekday + 5) % 7 + 1 : 1,
+                    firstWeekday: referenceDate == nil ? (locale.calendar.firstWeekday + 5) % 7 + 1 : 1,
                     reportingCurrency: currency, rates: self.currency?.value?.activeRates ?? [],
                     valuationInstant: valuationInstant ?? now, timeZone: .current
                 )

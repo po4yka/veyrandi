@@ -16,6 +16,8 @@ public final class NativeEntrySession {
     public private(set) var draft: NativeEntryDraft?
     public private(set) var retained: [NativeEntryDraft] = []
     public private(set) var saved = false
+    /// The last Save ended without a durable save. The failure alone can also come from an edit.
+    public private(set) var saveWasBlocked = false
     public private(set) var busy = false
     public private(set) var failure: Failure?
     @ObservationIgnored private var pendingInput: NativeEntryDraft?
@@ -140,7 +142,11 @@ public final class NativeEntrySession {
     public func save(amounts: NativeEntryAmounts?) async {
         guard !busy, !saved, var value = draft, let read = ledger.financialRead else { return }
         busy = true
-        defer { busy = false }
+        saveWasBlocked = false
+        defer {
+            busy = false
+            saveWasBlocked = !saved && failure != nil
+        }
         await flushInput()
         do {
             if value.prepared == nil {

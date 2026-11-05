@@ -27,7 +27,7 @@ final class ShellPrivacyTests: XCTestCase {
 
     func testAuthenticationExplanationMeetsNativeLightContrastFloor() async throws {
         try await assertSettingsCaptionContrast(
-            "Locks when you leave the app. System authentication restores your page and draft.",
+            "Restarting the app always locks it. System authentication restores your page and draft.",
             name: "Settings authentication explanation")
     }
 

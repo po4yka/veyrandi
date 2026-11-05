@@ -40,7 +40,8 @@ public actor SwiftDataInterfaceStore: NativeInterfaceStore {
                 throw DomainValidationError.conflict
             }
             let accepted = try NativeInterfacePreferences(
-                language: value.language, regionCode: value.regionCode, revision: current.value.revision.advanced())
+                language: value.language, regionCode: value.regionCode, weekStart: value.weekStart,
+                revision: current.value.revision.advanced())
             let wire = InterfaceWirePreferences(accepted)
             guard try wire.value() == accepted else { throw LedgerPersistenceError.invalidArchive }
             let bytes = try JSONEncoder().encode(wire)
