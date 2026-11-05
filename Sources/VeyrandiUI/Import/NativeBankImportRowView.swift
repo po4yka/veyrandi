@@ -10,6 +10,7 @@
         let hidden: Bool
         let locale: Locale
         let included: Binding<Bool>?
+        var keepBoth: (() -> Void)?
 
         var body: some View {
             if let included {
@@ -50,8 +51,22 @@
             case .excluded: Text.shell("Not imported")
             case .skipped: Text.shell("Account skipped")
             case .duplicate: Text.shell("Already imported")
+            case .possibleDuplicate(let match): possibleDuplicate(match)
             case .failed(let issues):
                 ForEach(issues, id: \.self) { Text.shell(Self.sentence($0)) }
+            }
+        }
+
+        private func possibleDuplicate(_ match: NativeRecordMatch) -> some View {
+            VStack(alignment: .leading, spacing: 4) {
+                let record = NativeCaptureDuplicateText.record(
+                    match.name, match.date, match.amount, hidden: hidden, locale: locale)
+                Text.shell("Possible duplicate: \(record)")
+                if let keepBoth {
+                    Button(action: keepBoth) { Text.shell("Keep both") }
+                        .buttonStyle(.actionCapsule)
+                        .accessibilityIdentifier("native.import.keep.\(row.id)")
+                }
             }
         }
 

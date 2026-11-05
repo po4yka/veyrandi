@@ -33,6 +33,8 @@ struct SurfaceWeekColumns: View {
 
     private var largest: Double { max(weeks.compactMap { $0.expense?.plotted }.max() ?? 0, 1) }
 
+    @Environment(\.surfacePalette) private var palette
+
     var body: some View {
         HStack(alignment: .bottom, spacing: 6) {
             ForEach(Array(weeks.enumerated()), id: \.offset) { _, week in
@@ -59,7 +61,7 @@ struct SurfaceWeekColumns: View {
                 GeometryReader { proxy in
                     if let value = week.expense?.plotted, value > 0 {
                         Capsule()
-                            .fill(.primary)
+                            .fill(SystemSurfaceColor.chartInk(palette))
                             .frame(height: max(proxy.size.height * value / largest, 10))
                             .frame(maxHeight: .infinity, alignment: .bottom)
                             .widgetAccentable()

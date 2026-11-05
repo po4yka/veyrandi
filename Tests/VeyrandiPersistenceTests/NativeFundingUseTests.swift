@@ -234,8 +234,27 @@ extension NativeFundingUseTests {
             budget: fixture.owner, period: fixture.owner.plan.periods[1], allocation: fixture.allocations[1],
             cutoff: fixture.base.day, timeZoneIdentifier: "UTC")
         released.choice = .released(confirmedProtectedRelease: false)
+        var ruled = try NativeCashBudgetInput(editing: fixture.owner)
+        ruled.rule.kind = .byDate; ruled.rule.target = try Money("90", currency: .eur)
+        ruled.rule.dueDate = fixture.base.day; ruled.rule.priority = 4; ruled.rule.protected = true
+        ruled.rule.targetText = "90,"; ruled.rule.minimumText = "1x"
+        var proposal = try NativeCashBudgetProposalInput(
+            restoringOperationID: UUID(), spaceID: fixture.base.space, currency: .eur, cutoff: fixture.base.day,
+            timeZoneIdentifier: "UTC",
+            lines: [
+                .init(
+                    source: fixture.owner, period: fixture.owner.plan.periods[0], allocationID: .init(),
+                    requested: try Money("30", currency: .eur))
+            ], selected: [], allowPartial: true)
+        proposal.selected = [fixture.owner.plan.budget.id]
+        var move = NativeCashBudgetMoveInput(
+            budget: fixture.owner, period: fixture.owner.plan.periods[0], allocation: fixture.allocations[0],
+            cutoff: fixture.base.day, timeZoneIdentifier: "UTC")
+        move.destinationBudget = fixture.owner; move.destinationPeriod = fixture.owner.plan.periods[1]
         let contents: [NativePlanningDraftContent] = [
             .cashBudget(try .init(editing: fixture.owner), categoryKey: "existing", categoryName: "Unfinished name"),
+            .cashBudget(ruled, categoryKey: "existing", categoryName: ""),
+            .cashProposal(proposal), .cashMove(move, amountText: "7,"),
             .goalAssignment(goalInput, amountText: "9,"), .cashAssignment(assignment, amountText: "12,"),
             .cashUse(consumed, amountText: "3,"), .cashUse(released, amountText: "2,"),
         ]

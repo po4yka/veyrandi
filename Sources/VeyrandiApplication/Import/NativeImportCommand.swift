@@ -130,7 +130,9 @@ public struct NativeImportCommand {
                     category: category))
         }
         return try LedgerEvent(
-            id: NativeImportIdentity.event(space: book.spaceID, digest: file.digest, row: row.id), metadata: metadata,
+            id: NativeImportIdentity.event(
+                space: book.spaceID, digest: file.digest, row: row.id, generation: preview.generation),
+            metadata: metadata,
             dates: .init(financialDate: date, bank: .init(booking: date), recordedAt: instant),
             content: .init(
                 components: [component], movements: [movement], classifications: splits,

@@ -13,7 +13,7 @@ extension LedgerCommandWorkingRead {
             target: value.target, assignment: value.assignment, period: value.period)
         var records = FundingRecords()
         records.targets = sourceBook.planning.targets; records.allocations = sourceBook.planning.allocations
-        records.uses = sourceBook.planning.uses
+        records.uses = sourceBook.planning.uses; records.reassignments = sourceBook.planning.reassignments
         let captured = try FinancialEngineRead(ledger: sourceBook, basis: review.basis).fundingRead(
             cutoff: review.cutoff, reportingCurrency: review.currency, records: records)
         let run = try FundingEngine.evaluate(read: captured, currentReadBasis: review.basis)
@@ -30,7 +30,7 @@ extension LedgerBook {
     func requireReviewedFundingAlone(_ command: LedgerCommand) throws {
         if command.operations.contains(where: {
             switch $0 {
-            case .receivedCashAssignment, .reviewedFundingUse: true
+            case .receivedCashAssignment, .reviewedFundingUse, .reviewedFundingProposal, .reviewedFundingMove: true
             default: false
             }
         }) {

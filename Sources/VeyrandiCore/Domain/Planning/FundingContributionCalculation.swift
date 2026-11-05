@@ -33,6 +33,9 @@ struct FundingContributionCalculation {
         case .topUp: return try topUp(slots: slots)
         case .amountByDate(let deadline): return try byDate(deadline, slots: slots)
         case .recurring: return try recurring(slots: slots)
+        case .recurringContribution(let money, _):
+            try money.require(currency: funded.currency)
+            return try fixed(money, slots: slots)
         }
     }
 

@@ -10,6 +10,8 @@ public enum NativePlanningDraftContent: Hashable, Sendable {
     case goalAssignment(NativeGoalAssignmentInput, amountText: String)
     case cashAssignment(NativeCashBudgetAssignmentInput, amountText: String)
     case cashUse(NativeCashBudgetUseInput, amountText: String)
+    case cashProposal(NativeCashBudgetProposalInput)
+    case cashMove(NativeCashBudgetMoveInput, amountText: String)
 
     public var spaceID: SpaceID {
         switch self {
@@ -19,6 +21,8 @@ public enum NativePlanningDraftContent: Hashable, Sendable {
         case .goalAssignment(let input, _): input.goal.goal.metadata.spaceID
         case .cashAssignment(let input, _): input.budget.plan.budget.metadata.spaceID
         case .cashUse(let input, _): input.budget.plan.budget.metadata.spaceID
+        case .cashProposal(let input): input.spaceID
+        case .cashMove(let input, _): input.budget.plan.budget.metadata.spaceID
         }
     }
     public var operationID: UUID {
@@ -29,6 +33,8 @@ public enum NativePlanningDraftContent: Hashable, Sendable {
         case .goalAssignment(let input, _): input.operationID
         case .cashAssignment(let input, _): input.operationID
         case .cashUse(let input, _): input.operationID
+        case .cashProposal(let input): input.operationID
+        case .cashMove(let input, _): input.operationID
         }
     }
     func requireBoundedInput() throws {
@@ -39,12 +45,19 @@ public enum NativePlanningDraftContent: Hashable, Sendable {
                 throw DomainValidationError.conflict
             }
             text = [input.name, limit, cap] + envelopes.values
-        case .cashBudget(let input, let key, let name): text = [input.name, key ?? "", name]
+        case .cashBudget(let input, let key, let name):
+            text = [
+                input.name, key ?? "", name, input.rule.targetText, input.rule.contributionText,
+                input.rule.minimumText,
+            ]
         case .goal(let input, let amount, let enabled, let date):
             guard !enabled || input.deadline == date else { throw DomainValidationError.conflict }
             guard enabled || input.deadline == nil else { throw DomainValidationError.conflict }
             text = [input.name, amount]
-        case .goalAssignment(_, let amount), .cashAssignment(_, let amount), .cashUse(_, let amount): text = [amount]
+        case .goalAssignment(_, let amount), .cashAssignment(_, let amount), .cashUse(_, let amount),
+            .cashMove(_, let amount):
+            text = [amount]
+        case .cashProposal: text = []
         }
         guard text.allSatisfy({ $0.utf8.count <= 16384 }) else {
             throw DomainValidationError.outOfRange("planning draft text")

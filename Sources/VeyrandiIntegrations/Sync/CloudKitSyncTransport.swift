@@ -29,6 +29,15 @@
             }
         }
 
+        public func accountIdentity() async throws -> String? {
+            do {
+                guard try await container.accountStatus() == .available else { return nil }
+                return try await container.configuredWith(configuration: Self.boundedRequest) { container in
+                    try await container.userRecordID().recordName
+                }
+            } catch { throw NativeSyncError.transport }
+        }
+
         public func keyRecord(spaceID: SpaceID) async throws -> NativeSyncKeyRecord? {
             do {
                 let record = try await database.record(for: keyID(spaceID))
@@ -36,7 +45,7 @@
                     throw NativeSyncError.damaged
                 }
                 return .init(salt: salt, sealed: sealed)
-            } catch let error as CKError where error.code == .unknownItem || error.code == .zoneNotFound {
+            } catch  where Self.isAbsent(error) {
                 return nil
             } catch let error as NativeSyncError {
                 throw error
@@ -82,6 +91,8 @@
                     if exists, let operation = UUID(uuidString: id.recordName) { acknowledged.insert(operation) }
                 }
                 return acknowledged
+            } catch  where Self.isAbsent(error) {
+                throw NativeSyncError.cloudCopyRemoved
             } catch { throw NativeSyncError.transport }
         }
 
@@ -93,6 +104,72 @@
             } catch let error as CKError where error.code == .changeTokenExpired {
                 // An expired or unreadable token starts again from the beginning; the merge skips known commands.
                 return try await changes(spaceID: spaceID, after: nil)
+            }
+        }
+
+        public func deleteCloudCopy(spaceID: SpaceID) async throws {
+            let zoneID = zone(spaceID)
+            do {
+                try await database.configuredWith(configuration: Self.boundedRequest) { database in
+                    let result = try await database.modifyRecordZones(saving: [], deleting: [zoneID])
+                    switch result.deleteResults[zoneID] {
+                    case .success: return
+                    case .failure(let error): throw error
+                    case nil: throw NativeSyncCopyFailure.unknown
+                    }
+                }
+            } catch  where Self.isAbsent(error) {
+                return
+            } catch { throw Self.copyFailure(for: error) }
+        }
+
+        public func holdsCloudCopy(spaceID: SpaceID) async throws -> Bool {
+            let zoneID = zone(spaceID)
+            do {
+                try await database.configuredWith(configuration: Self.boundedRequest) { database in
+                    _ = try await database.recordZone(for: zoneID)
+                }
+                return true
+            } catch  where Self.isAbsent(error) {
+                return false
+            } catch { throw Self.copyFailure(for: error) }
+        }
+
+        /// The person waits on the result screen, so a request ends instead of waiting for the network to return.
+        private static var boundedRequest: CKOperation.Configuration {
+            let configuration = CKOperation.Configuration()
+            configuration.qualityOfService = .userInitiated
+            configuration.timeoutIntervalForRequest = 30
+            configuration.timeoutIntervalForResource = 60
+            return configuration
+        }
+
+        /// The error of the zone itself when CloudKit reports a partial failure.
+        private static func zoneError(_ error: any Error) -> CKError? {
+            guard let error = error as? CKError else { return nil }
+            guard error.code == .partialFailure, let inner = error.partialErrorsByItemID?.values.first as? CKError
+            else { return error }
+            return inner
+        }
+
+        /// The zone is gone: this code deleted it, or the person deleted the data in Settings.
+        static func isAbsent(_ error: any Error) -> Bool {
+            switch zoneError(error)?.code {
+            case .zoneNotFound, .userDeletedZone, .unknownItem: true
+            default: false
+            }
+        }
+
+        /// The outcome of a request that did not confirm the deletion. An error that does not prove that the request
+        /// stayed on this device reads as unknown.
+        static func copyFailure(for error: any Error) -> NativeSyncCopyFailure {
+            if let failure = error as? NativeSyncCopyFailure { return failure }
+            switch zoneError(error)?.code {
+            case .networkUnavailable, .serviceUnavailable, .requestRateLimited, .zoneBusy: return .waiting
+            case .notAuthenticated, .managedAccountRestricted, .permissionFailure, .accountTemporarilyUnavailable:
+                return .denied
+            case nil, .networkFailure, .serverResponseLost, .operationCancelled, .internalError: return .unknown
+            default: return .failed
             }
         }
 
@@ -115,8 +192,8 @@
                 }
             } catch let error as CKError where error.code == .changeTokenExpired {
                 throw error
-            } catch let error as CKError where error.code == .zoneNotFound {
-                throw NativeSyncError.notEnabled
+            } catch  where Self.isAbsent(error) {
+                throw NativeSyncError.cloudCopyRemoved
             } catch { throw NativeSyncError.transport }
             return (envelopes, try current.map(Self.encodeToken))
         }
