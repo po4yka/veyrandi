@@ -79,7 +79,10 @@ struct NativeStoreConfiguration: Sendable {
                     analysis: services.history, reviews: services.reviews,
                     local: .init(
                         cancellations: cancellations, overview: services.overview, purchases: services.purchases,
-                        life: services.life)))
+                        life: services.life,
+                        // A store that cannot open stops the capture. A backup never drops attachments in silence.
+                        attachments: try SwiftDataAttachmentStore(
+                            storeURL: book.storeURL(.attachments, in: rootURL), spaceID: book.spaceID))))
         }
         let service = NativeDataSnapshotService(
             registry: registry, source: { try await resolver.source(spaceID: $0) },

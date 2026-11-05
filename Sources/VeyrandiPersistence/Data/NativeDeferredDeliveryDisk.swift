@@ -63,7 +63,7 @@ enum NativeDeferredDeliveryDisk {
         let context = try wire.value()
         guard try encode(NativeDeliveryContextWire(context)) == row.contextBytes,
             row.artifactKey == context.artifactID.uuidString,
-            row.sealedBytes.map({ $0.count <= 256 * 1024 * 1024 + 29 }) ?? true
+            row.sealedBytes.map({ $0.count <= NativeBackupLimits.retainedBytes + 29 }) ?? true
         else { throw LedgerPersistenceError.invalidArchive }
         return .init(context: context, sealed: row.sealedBytes)
     }

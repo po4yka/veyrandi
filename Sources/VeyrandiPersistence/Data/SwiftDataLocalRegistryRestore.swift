@@ -29,6 +29,7 @@ extension SwiftDataLocalDataRegistry {
         }
         try retained.value.requireFreshDestinations(review)
         _ = try NativeDataArchiveCodec.encode(review.archive)
+        try review.archive.requireAttachmentContent()
         let staging = try reserveStaging(review, digest: digest, context: context)
         var owned: [URL] = []; var saved = false
         do {
@@ -116,6 +117,9 @@ extension SwiftDataLocalDataRegistry {
             try SwiftDataLifeBookStore.install(
                 original.inputs.life.restoring(from: original.source.basis.spaceID, using: restored),
                 storeURL: destination.book.storeURL(.life, in: root), spaceID: destination.book.spaceID)
+            try SwiftDataAttachmentStore.install(
+                original.attachments.map { try $0.restoring(from: original.source.basis.spaceID, using: restored) },
+                storeURL: destination.book.storeURL(.attachments, in: root), spaceID: destination.book.spaceID)
             let origin = try NativeDataOriginalSource(
                 context: .init(
                     archiveID: review.archive.id, capturedAt: review.archive.capturedAt,

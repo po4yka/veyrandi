@@ -35,6 +35,7 @@ public struct NativeDataRestorePreparation: Sendable {
         let authenticated = try protection.open(encrypted, recoveryCode: recoveryCode)
         try Task.checkCancellation()
         let archive = try encoder.decode(authenticated.plaintext)
+        try archive.requireAttachmentContent()
         try Task.checkCancellation()
         return .init(artifactID: authenticated.artifactID, ciphertext: encrypted, archive: archive)
     }

@@ -18,6 +18,7 @@
                     family: "drafts")
                 count("Pending command reviews", value: snapshot.inputs.commandReviews.count, family: "pending")
                 count("Retained analysis", value: snapshot.inputs.analysis.count, family: "analysis")
+                count("Attachments", value: snapshot.attachments.count, family: "attachments")
             }
         }
         private func count(_ title: LocalizedStringKey, value: Int, family: String) -> some View {

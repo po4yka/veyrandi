@@ -10,7 +10,8 @@ struct NativeDataDeliveryHistoryWire: Codable {
     let revision: UInt64
     let facts: [NativeDataWireRead]
     let kind: String
-    let bytes: Data
+    let byteCount: Int
+    let checksum: String
     let state: String
     let attemptID: UUID?
     let unknownAttemptID: UUID?
@@ -19,7 +20,7 @@ struct NativeDataDeliveryHistoryWire: Codable {
         archiveID = value.identity.archiveID; capturedAt = value.identity.capturedAt
         revision = value.identity.revision.rawValue
         facts = try value.facts.map(NativeDataWireRead.init); kind = value.output.kind.rawValue
-        bytes = value.output.bytes
+        byteCount = value.output.byteCount; checksum = value.output.checksum
         state = value.lifecycle.state.rawValue; attemptID = value.lifecycle.attemptID
         unknownAttemptID = value.lifecycle.unknownAttemptID
     }
@@ -33,7 +34,7 @@ struct NativeDataDeliveryHistoryWire: Codable {
             identity: .init(
                 artifactID: artifactID, registry: registry.value(), archiveID: archiveID,
                 capturedAt: capturedAt, revision: .init(revision)), facts: facts.map { try $0.value() },
-            output: .init(kind: kind, bytes: bytes),
+            output: .init(kind: kind, byteCount: byteCount, checksum: checksum),
             lifecycle: .init(state: state, attemptID: attemptID, unknownAttemptID: unknownAttemptID))
     }
 }
