@@ -597,3 +597,11 @@ The current investment schema opens a fresh development ledger and space identit
   and location are not delivered in the native record detail.
 - 4.2c stays open until its two-period attribution and recovery checks are
   confirmed against its full wording.
+
+## Bookkeeping (2026-11-05)
+
+- `mockup-gap-audit-2026-11-05.md` compares the mockups with `7506a713`. It is static analysis and gives no behavior credit.
+- No checkbox changed. Evidence keeps native checks open for 4.3d and 4.3e, and 4.2c and 4.2d are not confirmed against their full wording.
+- `tasks.md` gains dated status lines and bounded unchecked tasks for gaps that its broad tasks did not name.
+- Rows that are proposals or need an owner decision did not become tasks.
+- Outside this change, `openspec/specs/app-shell/spec.md:325` and the `Status: Planned` text in `docs/purchase-decisions` also disagree with the code. They are unchanged.

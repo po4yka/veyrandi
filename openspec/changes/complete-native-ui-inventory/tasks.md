@@ -1,5 +1,7 @@
 # Tasks
 
+Status lines dated 2026-11-05 come from static analysis. They do not complete a task. Gap details: `mockup-gap-audit-2026-11-05.md`.
+
 ## 1. Durable setup and financial write boundary
 
 - [x] 1.1 Observe expected red for persistent setup, transfer/fee, failure, replay, restart and invalid restore at the public repository boundary.
@@ -13,46 +15,82 @@
 
 - [ ] 2.1 Observe UI red for first account setup and manual Add through durable Saved, failure retention and relaunch.
 - [ ] 2.2 Implement account setup, manual Expense/Income/Transfer, chooser/defaults, scoped draft review and cancellation; run regression and Simulator checks and commit each behavior.
+  Status 2026-11-05 (static): Expense, Income and Transfer, drafts and Repeat recent exist. Foreign-currency expense or income, planned payment and refund types, and the full chooser are absent; see 2.4.
 - [ ] 2.3 Observe red and implement voice, receipt/photo, file mapping/import, uncertainty/duplicate review and attachment protection; verify positive and denied/retry paths and commit each behavior.
+  Status 2026-11-05 (static): voice, receipt and document capture, and bank import exist. Repeat words, invoice as planned, Undo import and the repeat column to plans are absent.
+- [ ] 2.4 Observe red and implement foreign-currency expense and income, planned payment and refund types, Record payment, Save as template and the Undo notice; verify exact values, failure retention and relaunch and commit each behavior.
 
 ## 3. Native transactions investigation
 
 - [ ] 3.1 Observe red and implement results/search/filters with retained context; verify locale-aware amount and hidden search and commit the behavior.
+  Status 2026-11-05 (static): search and filters exist. Tag, payee, amount, state and day filters, day groups and recent searches are absent.
 - [ ] 3.2 Observe red and implement detail/Edit, inline classification/context/note/tags/payee, selection, split, attachments, location and grouped Trash/restore; verify correction/replay/authority and commit each behavior.
+  Status 2026-11-05 (static): detail, Edit, selection, attachments and grouped Trash exist. Split, location, row swipe and menu, batch Edit and linked refund are absent.
 
 ## 4. Populated roots and integrated components
 
 - [ ] 4.1 Observe red and implement Overview with accepted accounts/cash flow and Difference card source navigation; verify exact values, incomplete/hidden states, iPhone/iPad and commit.
+  Status 2026-11-05 (static): Overview tiles, Customize, cash flow and the Difference card exist. iPad block columns and some tile states are absent; see 4.5.
 - [ ] 4.2 Observe red and implement Planning owner commands for budgets/funding, subscriptions/recurrence, goals and plans; verify positive, held/completed/archive, affordability and recovery and commit each behavior.
+  Status 2026-11-05 (static): budgets, goals and subscriptions exist. See 4.2e to 4.2h for the remaining work.
 - [x] 4.2a Observe repository and native boundary red for expense-limit budget create/edit/relaunch; retain custom cycle, anchor, explicit horizon, exact period identities and rollover, use accepted same-generation Core calculations, verify save failure/stale correction/replay and hidden presentation, then commit this bounded behavior. Cash funding, goals, subscriptions and plans remain separate open work. Done (bookkeeping 2026-11-02): see evidence "Native expense-limit budgets"; `NativeBudgetDetail.swift` and `NativeCashBudgetForm.swift` exist.
 - [x] 4.2b Observe public and native red, persist savings goals/shared funding targets, implement create/edit/relaunch and exact current progress; then explicit received-cash assignment with trusted authority, shortage/save failure/replay recovery and hidden presentation. Commit owner and assignment behaviors separately; broader Planning remains open. Done (bookkeeping 2026-11-02): see evidence "Native savings goal owners and progress" and "Native explicit goal cash assignment"; `NativeGoalForm.swift` and `NativeGoalDetail.swift` exist.
 - [ ] 4.2c Observe public and native red, implement cash-assignment category-budget owner creation/correction, explicit period assignments, accepted expense-category selection and reviewed actual consumption/release; verify two-period attribution, unassigned pool, shortage/partial recovery, current authority/day, storage failure, replay, hidden presentation and relaunch, then commit each complete behavior separately.
+  Status 2026-11-05: evidence exists, but two-period attribution and recovery are not confirmed against this wording.
 - [ ] 4.2d Persist scoped typed incomplete Planning drafts and exact common-review pointers with revision comparison; verify pause/relaunch, storage failure, stale editor, receipt recovery and safe abandonment through public and native owner routes.
+  Status 2026-11-05: pause and relaunch evidence exists, but storage failure and stale editor are not confirmed against this wording.
+- [ ] 4.2e Observe red, persist occurrences and repeating payments, and implement Approve, Skip, Postpone, Record early and record links; verify recovery and relaunch and commit each behavior.
+- [ ] 4.2f Observe red and connect the Core plan model to Application, Persistence and UI: components, stages, deposits, funding, lifecycle, scenarios and option comparison; verify exact values and relaunch and commit each behavior.
+- [ ] 4.2g Observe red and implement budget target rules, reserves, funding proposals and reassignment through Application; verify review, shortage and replay and commit each behavior.
+- [ ] 4.2h Observe red and implement the calendar Planned view, forecast and Planning agenda from persisted occurrences; verify week start, hidden state and source routes and commit each behavior.
 - [ ] 4.3 Observe red and implement Capital account/debt/investment/valuation and linked life-tool commands; verify original values, source correction and sparse history and commit each behavior.
+  Status 2026-11-05 (static): accounts, interest-free debt, buy and sell, and manual prices exist. See 4.3f and 4.3g for the remaining work.
 - [ ] 4.3d Observe public and native red; implement reviewed native asset metadata correction, retain asset/quote/holding identities and original financial facts, validate shared precision, verify scoped failure/replay/discard, hidden projection and relaunch, then commit the complete behavior.
+  Status 2026-11-05: evidence records that native hidden, RU, largest text, iPad, fault and retained common review remain open.
 - [ ] 4.3e Reconstruct retained investment opening/trade review facts from the exact command and full trusted basis without new identities; preserve original/account/policy/selected-lot context and exact projected cost/gain; verify public recovery rejection and native rendering.
+  Status 2026-11-05: evidence records that native trade and metadata common recovery, hidden, VoiceOver, RU and larger text remain open.
+- [ ] 4.3f Observe red and implement interest-bearing debt, payoff plans, waiver, dated fee and terms, and settlement reversal; verify exact schedules and relaunch and commit each behavior.
+- [ ] 4.3g Observe red and implement noncash liabilities and valuations, portfolio review, stock split and distribution, and the Capital root lead; verify original values and recovery and commit each behavior.
+- [ ] 4.3h Observe red and connect jobs and shifts, habits, and owned items and warranties to Application, Persistence and UI; verify corrections and relaunch and commit each behavior.
 - [ ] 4.4 Observe red and implement Analytics reports, contexts, comparison inputs, statistical facts and purchase decisions; verify source navigation, unavailable inputs and retained facts and commit each behavior.
+  Status 2026-11-05 (static): the Analytics root has a header, cash flow panel and story rows. Purchase decisions exist and persist, with one entry from Planning. See 4.4a and 4.4b.
+- [ ] 4.4a Observe red and implement the Analytics lead and report routes, week over week, insights and purchase review entries; verify source navigation, hidden state and iPhone/iPad and commit each behavior.
+- [ ] 4.4b Observe red and implement the Places report with location entry through MapKit and when-in-use location; verify denied access, privacy and places that are not on the map and commit each behavior.
+- [ ] 4.4c Observe red and connect purchase decisions to plans, record detail, the Add chooser and pay-in-parts saving; verify plan and forecast effects and commit each behavior.
+- [ ] 4.5 Observe red and implement the iPad list and detail panes, keyboard commands, readable columns and block columns; verify resizable windows, hidden state and larger text and commit each behavior.
+- [ ] 4.6 Observe red and implement the accepted card system beyond Overview, entity marks, category glyphs, calendar tiles and restrained stickers; compare with `DESIGN.md`, inspect both appearances, RU and larger text and commit each behavior.
 
 ## 5. Scoped native Settings
 
 - [ ] 5.1 Observe red and implement durable appearance/palette, entry defaults/default account, language/region, currency/rates and notification commands; verify scope and restart and commit each behavior.
+  Status 2026-11-05 (static): these settings exist. Lock timing, week start, rate sources and more notification kinds are absent.
 - [ ] 5.2 Observe red and implement data export/backup/restore/deletion, membership, sync, connections and entitlement routes with actual positive delivery and authority/unknown recovery; verify private scope and protected data and commit each behavior.
+  Status 2026-11-05 (static): export, backup, restore, local deletion and iCloud sync exist. Membership, connections and entitlements have no reachable route. See 5.2a and 5.2b.
+- [ ] 5.2a Decide the backup attachment contract, then observe red and include attachments or warn on restore review; verify restore without silent loss and commit.
+- [ ] 5.2b Observe red and make space deletion reach iCloud and other devices with per-copy outcomes, or state the exact limit before confirmation; verify unknown results and commit.
 
 ## 6. Native analysis and processing components
 
 - [ ] 6.1 Observe red and implement configured model readiness/profile, context/recipient consent and real analysis service status; verify cancelled and unsupported states and commit each behavior.
+  Status 2026-11-05 (static): on-device and own-key routes, readiness, consent and cancellation exist. Capability detail and a stale model check before send are absent.
 - [ ] 6.2 Observe red and implement conversations/evidence/apply, follow-ups, reviews, usage/limits and history; verify durable completed history and separate reviewed financial acceptance and commit each behavior.
+  Status 2026-11-05 (static): native is a bounded account summary with four fixed questions and retained runs. Free questions, follow-ups, evidence and Apply are absent. Owner decision needed: the model selects fact IDs and writes no prose, and the mockup conversation needs a different contract.
 
 ## 7. Optional native lock and external privacy
 
 - [ ] 7.1 Observe red and implement system authentication with fallback, retained destination/draft and immediate background cover; verify cancelled/failed unlock and actual native projection and commit.
+  Status 2026-11-05 (static): lock, cover and Lock now exist. This audit did not check the verification that this task states.
 - [ ] 7.2 Observe red and implement populated hidden/accessibility and external-surface privacy; inspect both appearances, RU, larger text and spoken values and commit.
+  Status 2026-11-05 (static): hidden mode and external projections exist. This audit did not check rendered or spoken output.
 
 ## 8. Native system surfaces
 
 - [ ] 8.1 Observe red and implement widgets and configuration with minimal dated protected snapshots; verify native extension rendering/freshness and host-app routes and commit each behavior.
+  Status 2026-11-05 (static): six widgets and the Add control are registered and read real snapshots. Configuration is static, and palette and budget envelopes are absent. Native rendering is not verified.
 - [ ] 8.2 Observe red and implement Siri/Shortcuts/App Intents entity selection, protected review, interruption and host write handoff; verify actual system execution and commit each behavior.
+  Status 2026-11-05 (static): three read intents and the Wallet draft intent exist. Write actions and the Shortcuts and Siri hub are absent. Actual system execution is not verified.
 - [ ] 8.3 Observe red and implement Live Activity start/update/end with protected values and safe deep links; verify lifecycle/native surfaces and commit.
+  Status 2026-11-05 (static): the host starts, updates and ends the trip Live Activity. Native surfaces are not verified.
 
 ## 9. Combined acceptance
 

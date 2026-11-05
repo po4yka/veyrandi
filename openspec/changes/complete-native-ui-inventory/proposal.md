@@ -2,7 +2,7 @@
 
 ## Why
 
-The native app exposes only the navigation shell. Users cannot create durable records or exercise the eight missing behavior families in the audit's Native UI inventory.
+When this change started, the native app exposed only the navigation shell. Users can now create durable records and use many native journeys, but much of the audit's Native UI inventory remains open. `tasks.md` and `mockup-gap-audit-2026-11-05.md` record the current boundaries.
 
 ## What Changes
 
