@@ -1131,6 +1131,23 @@
         }
       }
     },
+    "An attachment is damaged. Remove it from its record, then try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An attachment is damaged. Remove it from its record, then try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вложение повреждено. Удалите его из записи и повторите попытку."
+          }
+        }
+      }
+    },
     "Analysis" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1437,6 +1454,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Прикреплённое фото"
+          }
+        }
+      }
+    },
+    "Attachment files are not in this file. Use an encrypted backup to keep them." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attachment files are not in this file. Use an encrypted backup to keep them."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файлов вложений нет в этом файле. Чтобы сохранить их, используйте зашифрованную резервную копию."
+          }
+        }
+      }
+    },
+    "Attachment size" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attachment size"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Размер вложений"
           }
         }
       }
@@ -2462,6 +2513,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Покрыть перерасход"
+          }
+        }
+      }
+    },
+    "Credentials and cloud or provider delivery are excluded." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Credentials and cloud or provider delivery are excluded."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Учётные данные и передача в облако или провайдеру не включены."
           }
         }
       }
@@ -4677,6 +4745,23 @@
         }
       }
     },
+    "Prepared file history retains original facts, file sizes and checksums." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prepared file history retains original facts, file sizes and checksums."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "История подготовленных файлов хранит исходные данные, размеры файлов и контрольные суммы."
+          }
+        }
+      }
+    },
     "Preview a budget limit move to %@. Ledger records and account balances stay the same." : {
       "comment" : "Intro of the Cover sheet; the argument is the envelope name.",
       "extractionState" : "manual",
@@ -5918,6 +6003,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Найдено несколько сумм. Проверьте сумму перед сохранением."
+          }
+        }
+      }
+    },
+    "SHA-256 checksum" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SHA-256 checksum"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Контрольная сумма SHA-256"
           }
         }
       }
@@ -7302,6 +7404,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Эта запись недоступна."
+          }
+        }
+      }
+    },
+    "This file is too large. Choose fewer spaces or remove attachments." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file is too large. Choose fewer spaces or remove attachments."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл слишком большой. Выберите меньше пространств или удалите вложения."
           }
         }
       }
@@ -18398,39 +18517,6 @@
         }
       }
     },
-    "Attachment files are excluded." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Attachment files are excluded."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Файлы вложений не включены."
-          }
-        }
-      }
-    },
-    "Attachment files, credentials and cloud or provider delivery are excluded." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Attachment files, credentials and cloud or provider delivery are excluded."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Файлы вложений, данные доступа и доставка через облако или провайдеров не включены."
-          }
-        }
-      }
-    },
     "Authentication, permissions and provider connections are not restored." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -18477,23 +18563,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Состав резервной копии"
-          }
-        }
-      }
-    },
-    "Byte range" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Byte range"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Диапазон байтов"
           }
         }
       }
@@ -19010,23 +19079,6 @@
         }
       }
     },
-    "Inspect original file bytes" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inspect original file bytes"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Просмотреть байты исходного файла"
-          }
-        }
-      }
-    },
     "JSON is readable. Records, notes, drafts and settings will be disclosed." : {
       "localizations" : {
         "en" : {
@@ -19208,23 +19260,6 @@
         }
       }
     },
-    "Next bytes" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Next bytes"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Следующие байты"
-          }
-        }
-      }
-    },
     "No local space is selected." : {
       "localizations" : {
         "en" : {
@@ -19322,23 +19357,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Исходные черновики, анализ, незавершённые изменения и личные настройки сохраняются в истории источника."
-          }
-        }
-      }
-    },
-    "Original file bytes" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Original file bytes"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Байты исходного файла"
           }
         }
       }
@@ -19443,23 +19461,6 @@
         }
       }
     },
-    "Prepared file history retains original facts and output bytes." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prepared file history retains original facts and output bytes."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "История подготовленных файлов сохраняет исходные сведения и байты результата."
-          }
-        }
-      }
-    },
     "Preparing file" : {
       "localizations" : {
         "en" : {
@@ -19489,23 +19490,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Подготовка восстановления"
-          }
-        }
-      }
-    },
-    "Previous bytes" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Previous bytes"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Предыдущие байты"
           }
         }
       }
