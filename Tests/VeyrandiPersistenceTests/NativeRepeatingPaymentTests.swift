@@ -348,6 +348,300 @@ struct NativeRepeatingPaymentTests {
         #expect(rows.first?.status == .paid)
         #expect(rows.first?.payments.first?.event == restored.events.first?.id)
     }
+
+    // MARK: - Records that change after a link
+
+    private func trash(_ event: LedgerEvent, harness: Harness) async throws {
+        let read = try await harness.read()
+        let command = try LedgerCommand(
+            identity: .init(
+                operationID: UUID(), payloadDigest: "trash-\(event.id.rawValue)",
+                expectedRevisions: [
+                    .init(
+                        target: .event(.init(spaceID: harness.fixture.space, id: event.id)),
+                        revision: event.metadata.revision)
+                ]),
+            operations: [.trashEvents([event.id])], authorDeviceID: harness.fixture.device)
+        _ = harness.stamp()
+        _ = try await harness.repository.commit(command, expectedBasis: read.basis, at: harness.clock)
+    }
+
+    /// The same record and component with a smaller amount, as a record correction saves it.
+    private func correct(_ event: LedgerEvent, to amount: String, harness: Harness) async throws {
+        let read = try await harness.read()
+        let money = try Money(amount, currency: .eur)
+        let old = try #require(event.components.first)
+        let component = try EventComponent(id: old.id, metadata: old.metadata, purpose: .expense, amount: money)
+        let reference = ScopedReference<EventComponent>(spaceID: harness.fixture.space, id: component.id)
+        let movement = try AccountMovement(
+            metadata: old.metadata, component: reference, unit: harness.fixture.sourceUnit, amount: money.negated())
+        let corrected = try LedgerEvent(
+            id: event.id, metadata: event.metadata, dates: event.dates,
+            content: .init(components: [component], movements: [movement]))
+        let command = try LedgerCommand(
+            identity: .init(
+                operationID: UUID(), payloadDigest: "correct-\(event.id.rawValue)",
+                expectedRevisions: [
+                    .init(
+                        target: .event(.init(spaceID: harness.fixture.space, id: event.id)),
+                        revision: event.metadata.revision)
+                ]),
+            operations: [.event(corrected)], authorDeviceID: harness.fixture.device)
+        _ = harness.stamp()
+        _ = try await harness.repository.commit(command, expectedBasis: read.basis, at: harness.clock)
+    }
+
+    private func october(_ harness: Harness, _ read: FinancialEngineRead, asOf: FinancialDate) throws -> NativeOccurrence {
+        try #require(try harness.occurrences(read, from: day(10, 1), to: day(10, 31), asOf: asOf).first)
+    }
+
+    @Test func aTrashedRecordStopsCountingSoThePaymentCanBeRecordedAgain() async throws {
+        let harness = try await Harness()
+        _ = try await harness.rule()
+        let start = try await harness.read()
+        try await harness.commit(
+            try NativeOccurrenceCommands.record(
+                october(harness, start, asOf: day(10, 1)), amount: Money("100", currency: .eur), on: day(10, 1),
+                read: start, stamp: harness.stamp()))
+        let paid = try await harness.read()
+        try await trash(try #require(paid.ledger.events.first), harness: harness)
+
+        let read = try await harness.relaunch()
+        let open = try october(harness, read, asOf: day(10, 1))
+        #expect(open.status == .planned)
+        try await harness.commit(
+            try NativeOccurrenceCommands.record(
+                open, amount: Money("100", currency: .eur), on: day(10, 1), read: read, stamp: harness.stamp()))
+        let again = try await harness.relaunch()
+        #expect(try october(harness, again, asOf: day(10, 1)).status == .paid)
+    }
+
+    @Test func aCorrectedRecordLimitsItsLinksTogetherAndTheRemainderCanBeRecorded() async throws {
+        let harness = try await Harness()
+        _ = try await harness.rule()
+        let setup = try await harness.read()
+        let expense = try harness.fixture.expense(amount: "100", day: day(10, 3), read: setup)
+        _ = try await harness.repository.commit(expense.command, expectedBasis: setup.basis, at: harness.clock)
+
+        for month in [10, 11] {
+            let read = try await harness.read()
+            let row = try #require(
+                try harness.occurrences(read, from: day(month, 1), to: day(month, 28), asOf: day(10, 3)).first)
+            try await harness.commit(
+                try NativeOccurrenceCommands.link(
+                    row, record: expense.event.id, amount: Money("50", currency: .eur), read: read,
+                    stamp: harness.stamp()))
+        }
+        let linked = try await harness.read()
+        try await correct(
+            try #require(linked.ledger.events.first { $0.id == expense.event.id }), to: "60", harness: harness)
+
+        // The earlier link keeps its 50 and the later one gets the 10 that is left.
+        let read = try await harness.relaunch()
+        let rows = try harness.occurrences(read, from: day(10, 1), to: day(11, 30), asOf: day(10, 3))
+        #expect(rows.map(\.status) == [
+            .remaining(try Money("50", currency: .eur)), .remaining(try Money("90", currency: .eur)),
+        ])
+        try await harness.commit(
+            try NativeOccurrenceCommands.record(
+                rows[1], amount: Money("90", currency: .eur), on: day(10, 3), read: read, stamp: harness.stamp()))
+        let done = try await harness.relaunch()
+        #expect(
+            try harness.occurrences(done, from: day(11, 1), to: day(11, 30), asOf: day(10, 3)).first?.status == .paid)
+    }
+
+    @Test func changeAfterUnlinkSetsTheAmountThatARecordMustCover() async throws {
+        let harness = try await Harness()
+        _ = try await harness.rule()
+        let setup = try await harness.read()
+        let expense = try harness.fixture.expense(amount: "100", day: day(10, 1), read: setup)
+        _ = try await harness.repository.commit(expense.command, expectedBasis: setup.basis, at: harness.clock)
+        var read = try await harness.read()
+        try await harness.commit(
+            try NativeOccurrenceCommands.link(
+                october(harness, read, asOf: day(10, 1)), record: expense.event.id,
+                amount: Money("40", currency: .eur), read: read, stamp: harness.stamp()))
+        read = try await harness.read()
+        let linked = try october(harness, read, asOf: day(10, 1))
+        try await harness.commit(
+            try NativeOccurrenceCommands.unlink(
+                try #require(linked.payments.first), of: linked, read: read, stamp: harness.stamp()))
+        read = try await harness.read()
+        try await harness.commit(
+            try NativeOccurrenceCommands.change(
+                october(harness, read, asOf: day(10, 1)), amount: Money("120", currency: .eur), dueDate: day(10, 1),
+                read: read, stamp: harness.stamp()))
+        read = try await harness.relaunch()
+        let changed = try october(harness, read, asOf: day(10, 1))
+        #expect(changed.amount == (try Money("120", currency: .eur)))
+        try await harness.commit(
+            try NativeOccurrenceCommands.record(
+                changed, amount: Money("120", currency: .eur), on: day(10, 1), read: read, stamp: harness.stamp()))
+        read = try await harness.relaunch()
+        #expect(try october(harness, read, asOf: day(10, 1)).status == .paid)
+    }
+
+    @Test func anApprovedRecordTakesNoLink() async throws {
+        let harness = try await Harness()
+        let id = try await harness.rule()
+        var read = try await harness.read()
+        try await harness.commit(
+            try NativeOccurrenceCommands.approve(
+                october(harness, read, asOf: day(10, 1)), read: read, stamp: harness.stamp()))
+        read = try await harness.read()
+        let approved = try #require(read.ledger.events.first)
+        let november = try #require(
+            try harness.occurrences(read, from: day(11, 1), to: day(11, 30), asOf: day(10, 1)).first)
+        try await harness.commit(
+            try NativeOccurrenceCommands.record(
+                november, amount: Money("30", currency: .eur), on: day(10, 1), read: read, stamp: harness.stamp()))
+        read = try await harness.read()
+        let plan = try #require(read.ledger.planning.repeatingPayments.first { $0.payment.id == id })
+        let obligation = try #require(plan.obligations.first)
+        let space = harness.fixture.space
+        let link = try PaidCoverage(
+            metadata: RecordMetadata(spaceID: space, createdAt: harness.clock),
+            obligation: .init(spaceID: space, id: obligation.id),
+            actualComponent: .init(spaceID: space, id: try #require(approved.components.first).id),
+            amounts: .init(
+                obligationMoney: Money("10", currency: .eur), actualMoney: Money("10", currency: .eur)))
+        let next = try RepeatingPaymentPlan(
+            payment: plan.payment, rule: plan.rule, terms: plan.terms, overrides: plan.overrides,
+            occurrences: plan.occurrences, obligations: plan.obligations, coverage: plan.coverage + [link])
+        let command = try LedgerCommand(
+            identity: .init(
+                operationID: UUID(), payloadDigest: "link-approved",
+                expectedRevisions: [
+                    .init(
+                        target: .repeatingPayment(.init(spaceID: space, id: plan.payment.id)),
+                        revision: plan.payment.metadata.revision)
+                ]),
+            operations: [.repeatingPayment(next)], authorDeviceID: harness.fixture.device)
+        #expect(throws: DomainValidationError.outOfRange("repeating payment record amount")) {
+            _ = try read.ledger.applying(command, at: harness.clock)
+        }
+    }
+
+    @Test func aPartPaidPaymentFinishesInItsCurrencyAfterACurrencyEdit() async throws {
+        let harness = try await Harness()
+        let id = try await harness.rule()
+        let space = harness.fixture.space
+        let unit = try AccountUnit(
+            metadata: RecordMetadata(spaceID: space, createdAt: harness.clock),
+            account: .init(spaceID: space, id: harness.fixture.source.id), currency: .usd)
+        var read = try await harness.read()
+        _ = try await harness.repository.commit(
+            harness.fixture.command("usd", [.unit(unit)]), expectedBasis: read.basis, at: harness.clock)
+        read = try await harness.read()
+        try await harness.commit(
+            try NativeOccurrenceCommands.record(
+                october(harness, read, asOf: day(10, 1)), amount: Money("40", currency: .eur), on: day(10, 1),
+                read: read, stamp: harness.stamp()))
+        read = try await harness.read()
+        var input = try NativeOccurrenceCommands.editInput(id, in: read.ledger)
+        input.amount = try Money("90", currency: .usd)
+        input.account = .init(spaceID: space, id: unit.id)
+        #expect(throws: DomainValidationError.currencyMismatch) {
+            _ = try NativeOccurrenceCommands.saveThisAndLater(input, read: read, stamp: harness.stamp())
+        }
+        input.start = try day(10, 2)
+        try await harness.commit(try NativeOccurrenceCommands.saveThisAndLater(input, read: read, stamp: harness.stamp()))
+
+        read = try await harness.relaunch()
+        let partly = try october(harness, read, asOf: day(10, 2))
+        #expect(partly.status == .remaining(try Money("60", currency: .eur)))
+        try await harness.commit(
+            try NativeOccurrenceCommands.record(
+                partly, amount: Money("60", currency: .eur), on: day(10, 2), read: read, stamp: harness.stamp()))
+        read = try await harness.relaunch()
+        #expect(try october(harness, read, asOf: day(10, 2)).status == .paid)
+    }
+
+    @Test func changeRejectsAnotherCurrency() async throws {
+        let harness = try await Harness()
+        _ = try await harness.rule()
+        let read = try await harness.read()
+        #expect(throws: DomainValidationError.self) {
+            _ = try NativeOccurrenceCommands.change(
+                october(harness, read, asOf: day(10, 1)), amount: Money("10", currency: .usd), dueDate: day(10, 1),
+                read: read, stamp: harness.stamp())
+        }
+    }
+
+    // MARK: - Rule changes across terms
+
+    @Test func thisAndLaterKeepsAnActivePause() async throws {
+        let harness = try await Harness()
+        let id = try await harness.rule()
+        var read = try await harness.read()
+        try await harness.commit(
+            try NativeOccurrenceCommands.pause(id, from: day(10, 1), through: nil, read: read, stamp: harness.stamp()))
+        read = try await harness.read()
+        var input = try NativeOccurrenceCommands.editInput(id, in: read.ledger)
+        input.amount = try Money("130", currency: .eur)
+        input.start = try day(11, 5)
+        try await harness.commit(try NativeOccurrenceCommands.saveThisAndLater(input, read: read, stamp: harness.stamp()))
+
+        read = try await harness.relaunch()
+        #expect(try harness.occurrences(read, from: day(10, 1), to: day(3, 31, year: 2027), asOf: day(11, 5)).isEmpty)
+        #expect(
+            try NativeOccurrenceAgenda.rules(in: read.ledger, asOf: day(11, 5)).first?.state
+                == .pausedSince(try day(10, 1)))
+    }
+
+    @Test func pauseResumeAndEndReachTermsBeforeALaterEdit() async throws {
+        let harness = try await Harness()
+        let id = try await harness.rule()
+        var read = try await harness.read()
+        var input = try NativeOccurrenceCommands.editInput(id, in: read.ledger)
+        input.amount = try Money("130", currency: .eur)
+        input.start = try day(12, 1)
+        try await harness.commit(try NativeOccurrenceCommands.saveThisAndLater(input, read: read, stamp: harness.stamp()))
+
+        read = try await harness.read()
+        try await harness.commit(
+            try NativeOccurrenceCommands.pause(id, from: day(10, 15), through: nil, read: read, stamp: harness.stamp()))
+        read = try await harness.relaunch()
+        #expect(
+            try NativeOccurrenceAgenda.rules(in: read.ledger, asOf: day(10, 20)).first?.state
+                == .pausedSince(try day(10, 15)))
+        #expect(try harness.occurrences(read, from: day(11, 1), to: day(1, 31, year: 2027), asOf: day(10, 20)).isEmpty)
+
+        try await harness.commit(try NativeOccurrenceCommands.resume(id, on: day(10, 20), read: read, stamp: harness.stamp()))
+        read = try await harness.relaunch()
+        #expect(
+            try harness.occurrences(read, from: day(11, 1), to: day(12, 31), asOf: day(10, 20)).map(\.amount)
+                == [try Money("100", currency: .eur), try Money("130", currency: .eur)])
+
+        try await harness.commit(try NativeOccurrenceCommands.end(id, after: day(11, 15), read: read, stamp: harness.stamp()))
+        read = try await harness.relaunch()
+        #expect(
+            try harness.occurrences(read, from: day(11, 1), to: day(3, 31, year: 2027), asOf: day(10, 20)).map(\.dueDate)
+                == [try day(11, 1)])
+    }
+
+    @Test func undoOfASkipKeepsAnEarlierChangeToThePayment() async throws {
+        let harness = try await Harness()
+        _ = try await harness.rule()
+        var read = try await harness.read()
+        try await harness.commit(
+            try NativeOccurrenceCommands.change(
+                october(harness, read, asOf: day(10, 1)), amount: Money("150", currency: .eur), dueDate: day(10, 5),
+                read: read, stamp: harness.stamp()))
+        read = try await harness.read()
+        let skip = try NativeOccurrenceCommands.skip(
+            october(harness, read, asOf: day(10, 1)), read: read, stamp: harness.stamp())
+        try await harness.commit(skip)
+        read = try await harness.read()
+        #expect(try october(harness, read, asOf: day(10, 1)).status == .skipped)
+        try await harness.commit(try NativeOccurrenceCommands.undo(skip.undo, read: read, stamp: harness.stamp()))
+
+        read = try await harness.relaunch()
+        let restored = try october(harness, read, asOf: day(10, 1))
+        #expect(restored.amount == (try Money("150", currency: .eur)))
+        #expect(restored.dueDate == (try day(10, 5)))
+        #expect(restored.isOpen)
+    }
 }
 
 extension NativeLedgerFixture {

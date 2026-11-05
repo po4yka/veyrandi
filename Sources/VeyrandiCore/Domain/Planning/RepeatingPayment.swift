@@ -100,8 +100,36 @@ public struct RepeatingPaymentPlan: Hashable, Sendable {
         self.coverage = coverage
     }
 
+    /// What each active link pays now. A trashed record pays nothing. A corrected record that is smaller than its
+    /// links pays them in the order they were made, so one record never pays more than it holds.
+    public static func paidCoverage(
+        in plans: [RepeatingPaymentPlan], events: [LedgerEvent]
+    ) throws -> [EntityID<PaidCoverage>: Money] {
+        var left: [EntityID<EventComponent>: Money] = [:]
+        for event in events where event.metadata.state.hasFinancialEffect {
+            for component in event.components { left[component.id] = component.amount }
+        }
+        let links = plans.flatMap(\.coverage)
+            .filter { $0.metadata.state.hasFinancialEffect }
+            .sorted {
+                $0.metadata.createdAt == $1.metadata.createdAt
+                    ? $0.id.rawValue.uuidString < $1.id.rawValue.uuidString
+                    : $0.metadata.createdAt < $1.metadata.createdAt
+            }
+        var result: [EntityID<PaidCoverage>: Money] = [:]
+        for link in links {
+            guard let available = left[link.actualComponent.id],
+                available.currency == link.amounts.actualMoney.currency
+            else { continue }
+            let paid = available.amount < link.amounts.actualMoney.amount ? available : link.amounts.actualMoney
+            left[link.actualComponent.id] = try available.subtracting(paid)
+            result[link.id] = paid
+        }
+        return result
+    }
+
     /// The records that an active occurrence saves or covers, with the amount that each one uses.
-    /// An approved record is used in full. A trashed record uses nothing.
+    /// An approved record is used in full, and a link on it comes on top. A trashed record uses nothing.
     public static func usedAmount(
         of component: EventComponent, event: LedgerEvent, in plans: [RepeatingPaymentPlan]
     ) throws -> Money {
@@ -110,7 +138,7 @@ public struct RepeatingPaymentPlan: Hashable, Sendable {
         for plan in plans {
             for occurrence in plan.occurrences where occurrence.metadata.state.hasFinancialEffect {
                 if case .actual(let reference) = occurrence.outcome, reference.id == event.id {
-                    return component.amount
+                    used = try used.adding(component.amount)
                 }
             }
             for value in plan.coverage
@@ -243,9 +271,13 @@ extension LedgerCommandWorkingRead {
             guard let obligation = plan.obligations.first(where: { $0.id == link.obligation.id }) else {
                 throw DomainValidationError.missingReference("repeating payment obligation")
             }
+            let paid = try RepeatingPaymentPlan.paidCoverage(in: repeatingPayments, events: events)
             let active = plan.coverage.filter { $0.metadata.state.hasFinancialEffect && $0.obligation.id == obligation.id }
             let total = try PlanningValidation.total(
-                active.map(\.amounts.obligationMoney), currency: obligation.terms.due.currency)
+                active.compactMap { value in
+                    paid[value.id].map { $0 == value.amounts.actualMoney ? value.amounts.obligationMoney : $0 }
+                },
+                currency: obligation.terms.due.currency)
             guard total.amount <= obligation.terms.due.amount else {
                 throw DomainValidationError.outOfRange("repeating payment coverage")
             }

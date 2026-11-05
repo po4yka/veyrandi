@@ -90,7 +90,7 @@ public enum NativeOccurrenceAgenda {
     public static func occurrences(
         in book: LedgerBook, window: FinancialDateRange, asOf: FinancialDate
     ) throws -> [NativeOccurrence] {
-        let index = RecordIndex(book)
+        let index = try RecordIndex(book)
         return try activePlans(in: book).flatMap { plan in
             try rows(of: plan, window: window, asOf: asOf, index: index, book: book)
         }.sorted {
@@ -101,7 +101,7 @@ public enum NativeOccurrenceAgenda {
 
     /// One row for each rule: its state and the first payment that still needs a record.
     public static func rules(in book: LedgerBook, asOf: FinancialDate) throws -> [NativeRepeatingPaymentRow] {
-        let index = RecordIndex(book)
+        let index = try RecordIndex(book)
         return try activePlans(in: book).map { plan in
             guard let current = plan.terms.max(by: { $0.recurrence.terms.effective.start < $1.recurrence.terms.effective.start })
             else { throw DomainValidationError.invalidValue("repeating payment terms") }
@@ -141,7 +141,7 @@ public enum NativeOccurrenceAgenda {
         of event: EntityID<LedgerEvent>, in book: LedgerBook
     ) throws -> [NativeRecordOccurrenceLink] {
         guard let record = book.events.first(where: { $0.id == event }) else { return [] }
-        let index = RecordIndex(book)
+        let index = try RecordIndex(book)
         var result: [NativeRecordOccurrenceLink] = []
         for plan in try activePlans(in: book) {
             for occurrence in plan.occurrences where occurrence.metadata.state.hasFinancialEffect {
@@ -164,7 +164,7 @@ public enum NativeOccurrenceAgenda {
     ) throws -> NativeOccurrence? {
         guard let plan = try activePlans(in: book).first(where: { $0.payment.id == id }) else { return nil }
         let window = try FinancialDateRange(start: slot, end: slot)
-        return try rows(of: plan, nominal: window, asOf: asOf, index: RecordIndex(book), book: book)
+        return try rows(of: plan, nominal: window, asOf: asOf, index: try RecordIndex(book), book: book)
             .first { $0.slot == slot }
     }
 
@@ -180,13 +180,29 @@ public enum NativeOccurrenceAgenda {
     ) -> NativeRepeatingPaymentState {
         if let last = plan.payment.lastDay, last < asOf { return .ended(last) }
         let effective = current.recurrence.terms.effective
-        for pause in current.recurrence.terms.pauses.sorted(by: { $0.start < $1.start }) where pause.end >= asOf {
+        for pause in pauses(of: plan) where pause.end >= asOf {
             if pause.start > asOf { return .pausesFrom(pause.start) }
             return pause.end == effective.end && plan.payment.lastDay == nil
                 ? .pausedSince(pause.start) : .paused(until: pause.end)
         }
         if let last = plan.payment.lastDay { return .ending(after: last) }
         return .active
+    }
+
+    /// One pause can span several terms, so pieces that touch become one range.
+    private static func pauses(of plan: RepeatingPaymentPlan) -> [FinancialDateRange] {
+        let sorted = plan.terms.flatMap(\.recurrence.terms.pauses).sorted { $0.start < $1.start }
+        var result: [FinancialDateRange] = []
+        for pause in sorted {
+            if let last = result.last, let next = try? last.end.adding(days: 1), pause.start <= next,
+                let joined = try? FinancialDateRange(start: last.start, end: max(last.end, pause.end))
+            {
+                result[result.count - 1] = joined
+            } else {
+                result.append(pause)
+            }
+        }
+        return result
     }
 
     /// The due-date window selects the result. Expansion selects by the nominal slot, so it also starts at the
@@ -234,7 +250,11 @@ public enum NativeOccurrenceAgenda {
             guard case .obligation(let reference) = value.outcome else { return nil }
             return plan.obligations.first { $0.id == reference.id }
         }
-        let amount = obligation?.terms.due ?? override?.amount ?? terms.amount
+        // With nothing paid, the payment follows the rule and its changes. The next record updates the obligation.
+        let amount =
+            payments.isEmpty
+            ? override?.amount ?? terms.amount
+            : obligation?.terms.due ?? override?.amount ?? terms.amount
         let due = override?.dueDate ?? slot.key.slot
         let status = try status(
             occurrence: occurrence, override: override, payments: payments, amount: amount, due: due, asOf: asOf)
@@ -274,15 +294,9 @@ public enum NativeOccurrenceAgenda {
             ]
         case .obligation(let reference):
             return plan.coverage.compactMap { link -> NativeOccurrencePayment? in
-                guard link.obligation.id == reference.id, link.metadata.state.hasFinancialEffect,
-                    let event = index.owners[link.actualComponent.id],
-                    let component = event.components.first(where: { $0.id == link.actualComponent.id }),
-                    component.amount.currency == link.amounts.actualMoney.currency
+                guard link.obligation.id == reference.id, let amount = index.paid[link.id],
+                    let event = index.owners[link.actualComponent.id]
                 else { return nil }
-                // A later correction of the record can leave it smaller than the link.
-                let amount =
-                    component.amount.amount < link.amounts.actualMoney.amount
-                    ? component.amount : link.amounts.actualMoney
                 return .init(event: event.id, amount: amount, date: event.dates.financialDate, coverage: link.id)
             }.sorted { $0.date < $1.date }
         default: return []
@@ -300,11 +314,13 @@ public enum NativeOccurrenceAgenda {
     private struct RecordIndex {
         let liveEvents: [EntityID<LedgerEvent>: LedgerEvent]
         let owners: [EntityID<EventComponent>: LedgerEvent]
+        let paid: [EntityID<PaidCoverage>: Money]
 
-        init(_ book: LedgerBook) {
+        init(_ book: LedgerBook) throws {
             let live = book.events.filter { $0.metadata.state.hasFinancialEffect }
             liveEvents = Dictionary(live.map { ($0.id, $0) }) { first, _ in first }
             owners = Dictionary(live.flatMap { event in event.components.map { ($0.id, event) } }) { first, _ in first }
+            paid = try RepeatingPaymentPlan.paidCoverage(in: book.planning.repeatingPayments, events: book.events)
         }
     }
 }
