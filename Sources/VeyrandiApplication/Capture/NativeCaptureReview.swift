@@ -71,7 +71,7 @@ public enum NativeCaptureReview {
     /// The exact amount in the account currency, or nil when the card cannot be saved from the review.
     public static func money(_ card: NativeCaptureCard, unit: AccountUnit?) -> Money? {
         guard let unit, let amount = card.item.amount, amount.isPositive else { return nil }
-        let blocking: Set<NativeCaptureIssue> = [.missingAmount, .invalidAmount, .otherCurrency]
+        let blocking: Set<NativeCaptureIssue> = [.missingAmount, .invalidAmount, .otherCurrency, .repeats]
         guard blocking.isDisjoint(with: issues(card, unit: unit)) else { return nil }
         return Money(amount, currency: unit.currency)
     }
@@ -122,8 +122,10 @@ public enum NativeCaptureReview {
         _ cards: [NativeCaptureCard], selected: Set<UUID>, unit: AccountUnit?, hidden: Bool, notUnderstood: Int
     ) -> NativeCaptureSummary {
         let kinds = Set(cards.map(\.item.kind))
+        // A repeating item is a plan, so the sentence does not call it an expense.
         let noun: NativeCaptureSummary.Noun =
-            kinds == [.expense] ? .expense : kinds == [.income] ? .income : .item
+            cards.contains { $0.item.repeatRule != nil }
+            ? .item : kinds == [.expense] ? .expense : kinds == [.income] ? .income : .item
         let named = cards.count > 3 ? Array(cards.prefix(2)) : cards
         let entries = named.map { card in
             let shown = cards.count <= 3 && !hidden && selected.contains(card.id)
