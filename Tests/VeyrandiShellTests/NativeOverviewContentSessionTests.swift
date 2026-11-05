@@ -96,7 +96,8 @@ extension NativeOverviewContentSessionTests {
         let read = try fixture.acceptedExpense()
         let record = try #require(read.ledger.events.first).id.rawValue
         let other = try NativeOverviewTrip(definition: fixture.trip.definition)
-        #expect(await session.saveTrip(fixture.trip.with(linkedEventIDs: [record]), read: read))
+        let linked = try fixture.trip.with(linkedEventIDs: [record])
+        #expect(await session.saveTrip(linked, read: read))
         #expect(await session.saveTrip(other, read: read))
         let before = try #require(session.value)
         await store.setFailure(true)
