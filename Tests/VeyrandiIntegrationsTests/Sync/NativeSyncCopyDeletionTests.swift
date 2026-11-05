@@ -55,8 +55,8 @@ struct NativeSyncCopyDeletionTests {
         #expect(result.iCloud == .confirmed && result.localSyncRemoved)
         #expect(await harness.cloud.hasZone == false)
         #expect(await harness.cloud.deleteRequests == 1)
-        #expect(try await harness.keys.key(spaceID: harness.space) == nil)
-        #expect(try await harness.keys.kit(spaceID: harness.space) == nil)
+        #expect(await harness.keys.key(spaceID: harness.space) == nil)
+        #expect(await harness.keys.kit(spaceID: harness.space) == nil)
         #expect(try await harness.state.read(spaceID: harness.space) == nil)
         #expect(try await harness.service.pending().isEmpty)
     }
@@ -70,7 +70,7 @@ struct NativeSyncCopyDeletionTests {
         #expect(result.iCloud == .kept && result.localSyncRemoved)
         #expect(await harness.cloud.deleteRequests == 0)
         #expect(await harness.cloud.hasZone)
-        #expect(try await harness.keys.key(spaceID: harness.space) == nil)
+        #expect(await harness.keys.key(spaceID: harness.space) == nil)
         #expect(try await harness.service.pending().isEmpty)
     }
 
@@ -221,7 +221,7 @@ struct NativeSyncCopyDeletionTests {
             _ = try await harness.service.deleteCloudCopy(harness.receipt)
         }
         #expect(await harness.cloud.deleteRequests == 0)
-        #expect(try await harness.keys.key(spaceID: harness.space) != nil)
+        #expect(await harness.keys.key(spaceID: harness.space) != nil)
     }
 
     @Test func localCleanupRetiresSecretsWithoutReachingICloud() async throws {

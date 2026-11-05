@@ -145,7 +145,7 @@
             }
             .font(.headline)
         }
-        private func reviewedScope(_ review: NativeReviewedLocalBookDeletion) -> some View {
+        @ViewBuilder private func reviewedScope(_ review: NativeReviewedLocalBookDeletion) -> some View {
             Section {
                 Text.shell("Review local deletion").accessibilityIdentifier("native.data.delete.scope")
                 if let book = review.registry.books.first(where: { $0.spaceID == review.source.spaceID }) {
