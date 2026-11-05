@@ -46,7 +46,6 @@ public enum NativeInvestmentActionPreparation {
         _ input: NativeInvestmentActionInput, kind: NativeInvestmentActionKind, read: FinancialEngineRead,
         deviceID: UUID, at instant: Date
     ) throws -> NativeInvestmentActionPrepared {
-        let space = read.basis.spaceID
         guard let asset = read.ledger.capital.assets.first(where: { $0.asset.id == input.source.position.asset.id })
         else { throw DomainValidationError.missingReference("investment asset") }
         let parts = try parts(input, kind: kind, asset: asset, read: read, at: instant)

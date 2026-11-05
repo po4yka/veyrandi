@@ -260,7 +260,7 @@ enum InvestmentActionFixture {
         let instant =
             day == fixture.day
             ? fixture.instant
-            : try fixture.instant.addingTimeInterval(
+            : fixture.instant.addingTimeInterval(
                 Double(fixture.day.days(to: day)) * 86_400)
         return try NativeInvestmentActionPreparation.prepare(
             input, kind: kind, read: read, deviceID: fixture.device, at: instant)

@@ -85,9 +85,8 @@
                     .accessibilityIdentifier("native.portfolio.state.prices")
             case .zeroTotal: Text.shell("The portfolio value is zero, so it has no weights.")
             case .incompleteTargets:
-                Text.shell(
-                    "Targets total \(NativePortfolioText.percent(review.targetTotal, locale: locale)). Estimates need the whole portfolio."
-                )
+                let total = NativePortfolioText.percent(review.targetTotal, locale: locale)
+                Text.shell("Targets total \(total). Estimates need the whole portfolio.")
                 .accessibilityIdentifier("native.portfolio.state.targets")
             }
         }
