@@ -32,6 +32,7 @@ enum NativeOpenSourceLicense: String, CaseIterable, Identifiable {
 
 #if os(iOS)
     import SwiftUI
+    import VeyrandiApplication
 
     struct NativeAboutSettings: View {
         var body: some View {

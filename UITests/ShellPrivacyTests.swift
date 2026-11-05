@@ -169,7 +169,7 @@ final class ShellPrivacyTests: XCTestCase {
         try systemAppearance.set(.light)
         let app = await launchAcceptedShell(ShellLaunch.english)
         openShellSheet(from: "shell.toolbar.avatar", in: app)
-        if expected.hasPrefix("Locks when") { openSettingsPage("privacy", in: app) }
+        if expected.hasPrefix("Restarting the app") { openSettingsPage("privacy", in: app) }
         let caption = app.staticTexts[expected].firstMatch
         XCTAssertTrue(caption.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(caption.label, expected)
