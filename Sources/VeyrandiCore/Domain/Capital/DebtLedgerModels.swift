@@ -7,10 +7,13 @@ public struct DebtPlan: Hashable, Sendable {
     public let settlements: [DatedDebtSettlement]
     public let fees: [DatedDebtFee]
     public let policy: DebtCalculationPolicy
+    public let repayment: DebtRepaymentTerms
+    public let payoff: RetainedDebtPayoff?
 
     public init(
         debt: Debt, opened: FinancialDate, terms: [DebtTerms] = [],
-        settlements: [DatedDebtSettlement] = [], fees: [DatedDebtFee] = [], policy: DebtCalculationPolicy
+        settlements: [DatedDebtSettlement] = [], fees: [DatedDebtFee] = [], policy: DebtCalculationPolicy,
+        repayment: DebtRepaymentTerms = .none, payoff: RetainedDebtPayoff? = nil
     ) throws {
         guard terms.count <= 4096, settlements.count <= 100000, fees.count <= 4096 else {
             throw DomainValidationError.outOfRange("debt records")
@@ -29,6 +32,8 @@ public struct DebtPlan: Hashable, Sendable {
         }
         self.debt = debt; self.opened = opened; self.terms = terms
         self.settlements = settlements; self.fees = fees; self.policy = policy
+        if let minimum = repayment.minimum { try minimum.require(currency: debt.definition.principal.currency) }
+        self.repayment = repayment; self.payoff = payoff
         _ = try calculation(events: [])
     }
 

@@ -12,6 +12,7 @@ extension LedgerBook {
         try requireInvestmentTradeAlone(command)
         try requireInvestmentReversalAlone(command)
         try requireDebtRepaymentAlone(command)
+        try requireDebtSettlementChangeAlone(command)
         try requireReviewedFundingAlone(command)
         let targets = try commandTargets(command)
         guard Set(targets).count == targets.count else { throw DomainValidationError.duplicateIdentity }
@@ -91,6 +92,10 @@ extension LedgerBook {
                 let debt = LedgerEntityReference.debt(.init(spaceID: spaceID, id: review.source.debt.id))
                 let event = LedgerEntityReference.event(.init(spaceID: spaceID, id: review.event.id))
                 return [debt, event]
+            case .reviewedDebtSettlementChange(let review):
+                let debt = LedgerEntityReference.debt(.init(spaceID: spaceID, id: review.source.debt.id))
+                guard let event = try review.cashEvent(in: self) else { return [debt] }
+                return [debt, .event(.init(spaceID: spaceID, id: event.id))]
             case .reorderCategories(let ids):
                 return ids.map { .category(.init(spaceID: spaceID, id: $0)) }
             case .trashEvents(let ids):
@@ -128,6 +133,10 @@ extension LedgerBook {
             case .reviewedInvestmentReversal(let review):
                 for trade in review.source.records.trades where trade.id == review.trade {
                     targets.insert(.event(.init(spaceID: spaceID, id: trade.cashEvent.id)))
+                }
+            case .reviewedDebtSettlementChange(let review):
+                if let event = try? review.cashEvent(in: self) {
+                    targets.insert(.event(.init(spaceID: spaceID, id: event.id)))
                 }
             default: break
             }

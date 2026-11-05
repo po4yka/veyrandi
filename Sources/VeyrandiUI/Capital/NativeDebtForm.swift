@@ -12,6 +12,7 @@
         @Environment(\.nativePalette) private var palette
         @State var input: NativeDebtInput
         @State private var principalText = ""
+        @State private var terms: NativeDebtTermDraft
         @State private var pending: NativeDebtPrepared?
         @State private var saved = false
         @State private var busy = false
@@ -24,6 +25,7 @@
 
         init(input: NativeDebtInput, locale: Locale) {
             _input = State(initialValue: input); self.locale = locale
+            _terms = State(initialValue: NativeDebtTermDraft(input: input, locale: locale))
             _principalText = State(
                 initialValue: input.original?.debt.definition.principal.amount.decimalValue.formatted(
                     .number.locale(locale).precision(.fractionLength(input.currency?.minorUnits ?? 2))) ?? "")
@@ -105,7 +107,7 @@
                     } label: {
                         Text.shell("Direction")
                     }
-                    .accessibilityIdentifier("native.debt.direction")
+                    .disabled(settled).accessibilityIdentifier("native.debt.direction")
                     Picker(selection: currency) {
                         Text.shell("Choose currency").tag(Optional<String>.none)
                         NativeCurrencyOptions(identifier: "native.debt.currency")
@@ -113,16 +115,24 @@
                         Text.shell("Currency")
                     }
                     .disabled(input.original != nil).accessibilityIdentifier("native.debt.currency")
-                    Picker(selection: interestFree) {
-                        Text.shell("Choose accrual policy").tag(false)
-                        Text.shell("Interest-free").tag(true)
+                    Picker(selection: accrual) {
+                        Text.shell("Choose accrual policy").tag(DebtAccrualPolicy?.none)
+                        Text.shell("Interest-free").tag(Optional(DebtAccrualPolicy.interestFree))
+                        Text.shell("Interest-bearing").tag(Optional(DebtAccrualPolicy.datedTerms))
                     } label: {
                         Text.shell("Accrual policy")
                     }
                     .accessibilityIdentifier("native.debt.accrual")
-                    principalField
+                    principalField.disabled(settled)
                     DatePicker(selection: opened, displayedComponents: .date) { Text.shell("Opened on") }
+                        .disabled(settled)
                     Text.shell("Saving a debt does not change account cash.").font(.footnote)
+                }
+                .disabled(busy || pending != nil)
+                Group {
+                    NativeDebtTermFields(
+                        input: $input, draft: $terms, focused: $focused, linkableUnits: linkableUnits,
+                        settled: settled)
                 }
                 .disabled(busy || pending != nil)
                 if failed { failureRows }
@@ -137,7 +147,7 @@
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)
-                .disabled(busy || ledger.isLoading || ledger.isSaving || (pending == nil && principal == nil))
+                .disabled(busy || ledger.isLoading || ledger.isSaving || (pending == nil && (principal == nil || composed == nil)))
                 .accessibilityIdentifier("native.debt.save").padding().background(.background)
             }
         }
@@ -182,10 +192,30 @@
         private var currency: Binding<String?> {
             .init(get: { input.currency?.code }, set: { input.currency = $0.flatMap { try? Currency(code: $0) } })
         }
-        private var interestFree: Binding<Bool> {
+        private var accrual: Binding<DebtAccrualPolicy?> {
             .init(
-                get: { input.policy?.accrual == .interestFree },
-                set: { input.policy = $0 ? .init(accrual: .interestFree) : nil })
+                get: { input.policy?.accrual },
+                set: { value in
+                    input.policy = value.map {
+                        .init(dayCount: input.policy?.dayCount ?? .actual365, accrual: $0)
+                    }
+                })
+        }
+        private var composed: NativeDebtInput? { terms.applied(to: input, locale: locale) }
+        /// An effective settlement keeps the amounts and the linked side it was reviewed against.
+        private var settled: Bool {
+            input.original?.settlements.contains { $0.settlement.metadata.state.hasFinancialEffect } ?? false
+        }
+        private var linkableUnits: [(unit: AccountUnit, name: String)] {
+            guard let book = ledger.book, let currency = input.currency else { return [] }
+            return book.units.compactMap { unit in
+                guard unit.currency == currency, unit.metadata.state.isActive,
+                    let account = book.accounts.first(where: {
+                        $0.id == unit.account.id && $0.type == .credit && $0.metadata.state.isActive
+                    })
+                else { return nil }
+                return (unit, hidden ? Localizer(locale: locale)("Account") : account.name)
+            }
         }
         private var opened: Binding<Date> {
             .init(
@@ -215,9 +245,9 @@
             busy = true; defer { busy = false }
             do {
                 if pending == nil {
-                    guard let principal else { return }
+                    guard let principal, let composed else { return }
                     pending = try NativeDebtPreparation.prepare(
-                        input, principal: principal, read: read, deviceID: ledger.deviceID, at: Date())
+                        composed, principal: principal, read: read, deviceID: ledger.deviceID, at: Date())
                 }
                 guard let pending else { return }
                 saved = await ledger.commit(pending.command, expectedBasis: pending.expectedBasis, at: Date())
@@ -243,11 +273,13 @@
                 let old = input
                 if let original = old.original, var fresh = try? NativeDebtInput(editing: original) {
                     fresh.name = old.name; fresh.direction = old.direction; fresh.currency = old.currency
-                    fresh.opened = old.opened; fresh.policy = old.policy; input = fresh
+                    fresh.opened = old.opened; fresh.policy = old.policy; fresh.annualRate = old.annualRate
+                    fresh.repayment = old.repayment; fresh.linkedUnit = old.linkedUnit; input = fresh
                 } else if old.original == nil {
                     var fresh = NativeDebtInput(spaceID: old.spaceID, opened: old.opened)
                     fresh.name = old.name; fresh.direction = old.direction; fresh.currency = old.currency
-                    fresh.policy = old.policy; input = fresh
+                    fresh.policy = old.policy; fresh.annualRate = old.annualRate
+                    fresh.repayment = old.repayment; fresh.linkedUnit = old.linkedUnit; input = fresh
                 }
             }
         }

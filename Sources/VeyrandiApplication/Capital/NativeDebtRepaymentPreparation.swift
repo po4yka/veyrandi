@@ -17,7 +17,7 @@ public struct NativeDebtRepaymentInput: Hashable, Sendable {
     public init(source: DebtPlan, cutoff: FinancialDate, timeZoneIdentifier: String) {
         self.source = source; self.cutoff = cutoff; self.timeZoneIdentifier = timeZoneIdentifier; date = cutoff
         operationID = UUID(); eventID = .init(); settlementID = .init()
-        components = [.init(), .init(), .init()]; movements = [.init(), .init(), .init()]
+        components = [.init(), .init(), .init()]; movements = [.init(), .init(), .init(), .init()]
     }
 }
 /// Calculates exact total cash in the application layer; views supply three original money portions.
@@ -53,12 +53,12 @@ public enum NativeDebtRepaymentPreparation {
             throw DomainValidationError.invalidValue("debt repayment actual currency")
         }
         let metadata = try RecordMetadata(spaceID: read.basis.spaceID, createdAt: instant)
-        let parts = try actualParts(input, amounts: amounts, unit: unit, metadata: metadata)
+        let parts = try actualParts(input, amounts: amounts, unit: unit, units: read.ledger.units, metadata: metadata)
         guard let root = parts.first else { throw DomainValidationError.invalidValue("empty debt repayment") }
         let event = try LedgerEvent(
             id: input.eventID, metadata: metadata,
             dates: .init(financialDate: input.date, recordedAt: instant),
-            content: .init(components: parts.map(\.component), movements: parts.map(\.movement)))
+            content: .init(components: parts.map(\.component), movements: parts.flatMap(\.movements)))
         let settlement = try DebtSettlement(
             id: input.settlementID, metadata: metadata,
             debt: .init(spaceID: read.basis.spaceID, id: input.source.debt.id), kind: .payment(root.actual.component),
@@ -90,12 +90,12 @@ public enum NativeDebtRepaymentPreparation {
 extension NativeDebtRepaymentPreparation {
     private struct ActualPart {
         let component: EventComponent
-        let movement: AccountMovement
+        let movements: [AccountMovement]
         let actual: DebtActualPart
     }
     private static func actualParts(
         _ input: NativeDebtRepaymentInput, amounts: DebtSettlementAmounts,
-        unit: AccountUnit, metadata: RecordMetadata
+        unit: AccountUnit, units: [AccountUnit], metadata: RecordMetadata
     ) throws -> [ActualPart] {
         let portions: [(Money, DebtSettlementPortion, ComponentPurpose)] = [
             (amounts.principal, .principal, .debtPrincipal), (amounts.interest, .interest, .interest),
@@ -111,8 +111,18 @@ extension NativeDebtRepaymentPreparation {
             let movement = try AccountMovement(
                 id: input.movements[index], metadata: metadata,
                 component: reference, unit: unit, amount: money)
+            var movements = [movement]
+            // The linked liability side balances the principal, so the transfer is not an expense.
+            if portion.1 == .principal, let linked = input.source.debt.definition.liabilityAccount,
+                let linkedUnit = units.first(where: { $0.id == linked.id })
+            {
+                movements.append(
+                    try AccountMovement(
+                        id: input.movements[3], metadata: metadata, component: reference, unit: linkedUnit,
+                        amount: money.negated()))
+            }
             return ActualPart(
-                component: component, movement: movement,
+                component: component, movements: movements,
                 actual: try .init(component: reference, actualMoney: portion.0, portion: portion.1))
         }
     }

@@ -70,6 +70,8 @@ struct LedgerCommandWorkingRead {
         case .reviewedInvestmentReversal(let value):
             try acceptInvestmentReversal(value, command: command, at: instant)
         case .debt, .reviewedDebtSettlement: try updateCapitalOwner(operation, at: instant)
+        case .reviewedDebtSettlementChange(let value):
+            try acceptDebtSettlementChange(value, command: command, at: instant)
         case .tag(let value): try updateTag(value, at: instant)
         case .rule(let value): try updateRule(value, at: instant)
         case .template(let value): try updateTemplate(value, at: instant)

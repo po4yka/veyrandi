@@ -14,7 +14,18 @@ extension LedgerRestoreMapper {
         }
         return try .init(
             debt: debt, opened: value.opened, terms: terms, settlements: value.settlements.map(debtSettlement),
-            fees: value.fees, policy: value.policy)
+            fees: value.fees, policy: value.policy, repayment: value.repayment,
+            payoff: value.payoff.map(debtPayoff))
+    }
+    private func debtPayoff(_ value: RetainedDebtPayoff) throws -> RetainedDebtPayoff {
+        try .init(
+            strategy: value.strategy, budget: value.budget, start: value.start, horizonMonths: value.horizonMonths,
+            rows: value.rows.map {
+                try .init(
+                    date: $0.date, debt: reference($0.debt), principal: $0.principal, interest: $0.interest,
+                    fees: $0.fees, total: $0.total)
+            },
+            remaining: value.remaining, completed: value.completed, sourceDigest: value.sourceDigest)
     }
     func debtSettlement(_ value: DatedDebtSettlement) throws -> DatedDebtSettlement {
         let settlement = value.settlement
@@ -35,6 +46,6 @@ extension LedgerRestoreMapper {
             restored, date: value.date,
             actualParts: value.actualParts.map {
                 try .init(component: reference($0.component), actualMoney: $0.actualMoney, portion: $0.portion)
-            })
+            }, reason: value.reason, reversalReason: value.reversalReason)
     }
 }
