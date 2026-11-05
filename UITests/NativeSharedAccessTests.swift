@@ -29,6 +29,8 @@ final class NativeSharedAccessTests: XCTestCase {
         XCTAssertTrue(banner.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.staticTexts["View only. Ask the owner for edit access."].exists)
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").isHittable)
+        // The banner covers neither the toolbar nor the tab bar.
+        XCTAssertTrue(app.tabBars.buttons.element(boundBy: 1).isHittable)
         let root = XCTAttachment(screenshot: app.screenshot())
         root.name = "Viewer banner above the root"
         root.lifetime = .keepAlways

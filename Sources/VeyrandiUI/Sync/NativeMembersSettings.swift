@@ -475,7 +475,6 @@
         let syncedAt: Date?
         /// A removal ends the sync with a failure, and the banner must show it without a later success.
         let syncFailure: NativeSyncError?
-        @Environment(\.nativeSyncSession) private var sync
         @Environment(\.scenePhase) private var phase
         @State private var received: ReceivedLink?
         private let inbox = NativeSharingLinkInbox.shared
@@ -487,16 +486,6 @@
 
         func body(content: Content) -> some View {
             content
-                // At the bottom: the toolbar of each root screen sits above any top inset and would be covered.
-                .safeAreaInset(edge: .bottom, spacing: 0) {
-                    if let session, let access = session.access {
-                        NativeSpaceAccessBanner(
-                            access: access, bookName: session.bookName, waiting: sync?.status.waitingCommands ?? 0
-                        ) {
-                            Task { await session.acknowledgeChange() }
-                        }
-                    }
-                }
                 .task(id: Trigger(session: session.map(ObjectIdentifier.init), syncedAt: syncedAt, syncFailure: syncFailure)) {
                     await session?.reloadAccess()
                 }
@@ -525,7 +514,23 @@
         }
     }
 
-    /// States the access of this person and what changed. It sits above every screen, so no screen needs its own copy.
+    /// The access banner of a root screen. It sits inside the navigation stack, above the tab bar and below the toolbar.
+    struct NativeRootAccessBanner: View {
+        @Environment(\.nativeSharingSession) private var session
+        @Environment(\.nativeSyncSession) private var sync
+
+        var body: some View {
+            if let session, let access = session.access {
+                NativeSpaceAccessBanner(
+                    access: access, bookName: session.bookName, waiting: sync?.status.waitingCommands ?? 0
+                ) {
+                    Task { await session.acknowledgeChange() }
+                }
+            }
+        }
+    }
+
+    /// States the access of this person and what changed. Each root screen shows it, so no screen needs its own copy.
     struct NativeSpaceAccessBanner: View {
         let access: NativeSpaceAccessRecord
         let bookName: String
