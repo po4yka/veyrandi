@@ -85,7 +85,8 @@ public enum NativeRecordEdit {
             case .account(let reference):
                 try reference.require(spaceID: book.spaceID)
                 unit = book.units.first { $0.id == reference.id && $0.metadata.state.isActive }
-                guard let unit, book.accounts.contains(where: { $0.id == unit.account.id && $0.metadata.state.isActive })
+                guard let unit,
+                    book.accounts.contains(where: { $0.id == unit.account.id && $0.metadata.state.isActive })
                 else { throw DomainValidationError.missingReference("current account") }
             case .category(nil): break
             }

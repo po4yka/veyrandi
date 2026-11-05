@@ -94,7 +94,8 @@ struct LedgerWireContent: Codable {
             classifications: classifications.map { try $0.value() }, tagLinks: tags.map { try $0.value() },
             annotations: .init(
                 note: note, conversionRates: rates.map { try $0.value() },
-                transferTopology: transfer, excludedFromReports: excluded, place: place?.value(), settles: settles?.value()))
+                transferTopology: transfer, excludedFromReports: excluded, place: place?.value(),
+                settles: settles?.value()))
     }
 }
 

@@ -237,8 +237,12 @@
             if selecting {
                 // One list row, so that Select mode moves the records no further down.
                 ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 8) { selectionEdit; selectionTrash }
-                    VStack(alignment: .leading, spacing: 8) { selectionEdit; selectionTrash }
+                    HStack(spacing: 8) {
+                        selectionEdit; selectionTrash
+                    }
+                    VStack(alignment: .leading, spacing: 8) {
+                        selectionEdit; selectionTrash
+                    }
                 }
             }
         }
@@ -276,7 +280,11 @@
                 rowAdd = .edit(event)
                 rowEditing = true
             } label: {
-                Label { Text.shell("Edit") } icon: { Image(systemName: "pencil") }
+                Label {
+                    Text.shell("Edit")
+                } icon: {
+                    Image(systemName: "pencil")
+                }
             }
             .tint(.accentColor)
             .accessibilityIdentifier("native.transaction.row.edit")
@@ -287,7 +295,11 @@
                 rowAdd = .duplicate(event)
                 rowEditing = true
             } label: {
-                Label { Text.shell("Duplicate") } icon: { Image(systemName: "doc.on.doc") }
+                Label {
+                    Text.shell("Duplicate")
+                } icon: {
+                    Image(systemName: "doc.on.doc")
+                }
             }
             .accessibilityIdentifier("native.transaction.row.duplicate")
         }
@@ -297,7 +309,11 @@
                 shell.transactions.selecting = true
                 shell.transactions.selected.insert(event.id)
             } label: {
-                Label { Text.shell("Select") } icon: { Image(systemName: "checkmark.circle") }
+                Label {
+                    Text.shell("Select")
+                } icon: {
+                    Image(systemName: "checkmark.circle")
+                }
             }
             .accessibilityIdentifier("native.transaction.row.select")
         }
@@ -306,7 +322,11 @@
             Button(role: .destructive) {
                 rowTrash = event
             } label: {
-                Label { Text.shell("Move to Trash") } icon: { Image(systemName: "trash") }
+                Label {
+                    Text.shell("Move to Trash")
+                } icon: {
+                    Image(systemName: "trash")
+                }
             }
             .accessibilityIdentifier("native.transaction.row.trash")
         }

@@ -122,14 +122,22 @@
                         Button {
                             field = .category
                         } label: {
-                            Label { Text.shell("Change category") } icon: { Image(systemName: "tag") }
+                            Label {
+                                Text.shell("Change category")
+                            } icon: {
+                                Image(systemName: "tag")
+                            }
                         }
                     }
                     if actions.duplicate {
                         Button {
                             duplicating = true
                         } label: {
-                            Label { Text.shell("Duplicate") } icon: { Image(systemName: "doc.on.doc") }
+                            Label {
+                                Text.shell("Duplicate")
+                            } icon: {
+                                Image(systemName: "doc.on.doc")
+                            }
                         }
                         .accessibilityIdentifier("native.transaction.duplicate")
                     }
@@ -137,7 +145,11 @@
                         Button {
                             refunding = true
                         } label: {
-                            Label { Text.shell("Record a refund") } icon: { Image(systemName: "arrow.uturn.backward") }
+                            Label {
+                                Text.shell("Record a refund")
+                            } icon: {
+                                Image(systemName: "arrow.uturn.backward")
+                            }
                         }
                         .accessibilityIdentifier("native.transaction.refund")
                     }
@@ -145,7 +157,11 @@
                         Button {
                             splitting = true
                         } label: {
-                            Label { Text.shell("Split") } icon: { Image(systemName: "list.bullet") }
+                            Label {
+                                Text.shell("Split")
+                            } icon: {
+                                Image(systemName: "list.bullet")
+                            }
                         }
                         .accessibilityIdentifier("native.transaction.split.open")
                     }
@@ -153,12 +169,20 @@
                         Button {
                             undoingSplit = true
                         } label: {
-                            Label { Text.shell("Undo split") } icon: { Image(systemName: "arrow.uturn.backward") }
+                            Label {
+                                Text.shell("Undo split")
+                            } icon: {
+                                Image(systemName: "arrow.uturn.backward")
+                            }
                         }
                         .accessibilityIdentifier("native.transaction.split.undo")
                     }
                 } label: {
-                    Label { Text.shell("More") } icon: { Image(systemName: "ellipsis") }
+                    Label {
+                        Text.shell("More")
+                    } icon: {
+                        Image(systemName: "ellipsis")
+                    }
                 }
                 .accessibilityIdentifier("native.transaction.more")
             }

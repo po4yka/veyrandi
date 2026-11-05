@@ -120,7 +120,8 @@
                         refusal: "Use an amount up to the purchase and a date on or after it.",
                         currency: money.currency,
                         amount: NativeOverviewInputText.number(money.amount, locale: locale),
-                        date: NativeFinancialDay.display(purchase.dates.financialDate).map { max($0, Date()) } ?? Date(),
+                        date: NativeFinancialDay.display(purchase.dates.financialDate).map { max($0, Date()) }
+                            ?? Date(),
                         ownsSheet: true
                     ) { amount, day, read, instant, _ in
                         guard let current = read.ledger.events.first(where: { $0.id == purchase.id }) else {

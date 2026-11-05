@@ -104,7 +104,8 @@ final class NativeRecordPageTests: XCTestCase {
         XCTAssertEqual(reviewed.count, 2)
         confirm.tap()
         XCTAssertTrue(app.shellElement("native.transactions.results").waitForExistence(timeout: shellTimeout))
-        let empty = app.buttons.matching(NSPredicate(format: "identifier MATCHES %@", "native\\.transaction\\.[0-9A-F-]+"))
+        let empty = app.buttons.matching(
+            NSPredicate(format: "identifier MATCHES %@", "native\\.transaction\\.[0-9A-F-]+"))
         XCTAssertTrue(empty.firstMatch.waitForNonExistence(timeout: shellTimeout))
     }
 
@@ -115,7 +116,8 @@ final class NativeRecordPageTests: XCTestCase {
         await createExpense("10", in: app)
         await createExpense("20", in: app)
         app.shellRootControl(.transactions).tap()
-        let rows = app.buttons.matching(NSPredicate(format: "identifier MATCHES %@", "native\\.transaction\\.[0-9A-F-]+"))
+        let rows = app.buttons.matching(
+            NSPredicate(format: "identifier MATCHES %@", "native\\.transaction\\.[0-9A-F-]+"))
         XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(rows.count, 2)
 
@@ -171,8 +173,10 @@ final class NativeRecordPageTests: XCTestCase {
 
     private func openFirstRecord(_ app: XCUIApplication) {
         app.shellRootControl(.transactions).tap()
-        let row = app.buttons.matching(NSPredicate(format: "identifier MATCHES %@", "native\\.transaction\\.[0-9A-F-]+"))
-            .firstMatch
+        let row = app.buttons.matching(
+            NSPredicate(format: "identifier MATCHES %@", "native\\.transaction\\.[0-9A-F-]+")
+        )
+        .firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
         row.tap()
     }

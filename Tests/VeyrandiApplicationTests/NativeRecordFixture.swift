@@ -46,9 +46,13 @@ struct NativeRecordFixture {
         let movement = try AccountMovement(
             metadata: metadata, component: part, unit: unit ?? base.sourceUnit,
             amount: inflow ? component.amount : component.amount.negated())
-        let splits = try category.map {
-            [try ClassificationSplit(metadata: metadata, component: part, amount: component.amount, category: reference($0))]
-        } ?? []
+        let splits =
+            try category.map {
+                [
+                    try ClassificationSplit(
+                        metadata: metadata, component: part, amount: component.amount, category: reference($0))
+                ]
+            } ?? []
         return try LedgerEvent(
             metadata: metadata, dates: .init(financialDate: day ?? base.day, recordedAt: base.instant),
             content: .init(components: [component], movements: [movement], classifications: splits))

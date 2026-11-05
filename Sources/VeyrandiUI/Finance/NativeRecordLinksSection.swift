@@ -84,7 +84,8 @@
         }
 
         @ViewBuilder private func purchase(_ book: LedgerBook) -> some View {
-            if event.components.contains(where: { $0.purpose == .refund }), let source = event.content.annotations.settles,
+            if event.components.contains(where: { $0.purpose == .refund }),
+                let source = event.content.annotations.settles,
                 let purchase = book.events.first(where: { $0.id == source.id && $0.metadata.state.isActive })
             {
                 Section {

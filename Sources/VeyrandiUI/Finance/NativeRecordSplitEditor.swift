@@ -63,7 +63,9 @@
                             Text.shell("The account total stays at \(Localizer(locale: locale).money(total)).")
                         }
                     }
-                    if commit.rejected { Text.shell("The records changed. Close this review and check the current records.") }
+                    if commit.rejected {
+                        Text.shell("The records changed. Close this review and check the current records.")
+                    }
                 }
                 .navigationTitle(Text.shell("Split purchase"))
                 .toolbarTitleDisplayMode(.inline)

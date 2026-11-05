@@ -16,7 +16,9 @@ enum NativeRecordCommand {
                 target: .event(.init(spaceID: book.spaceID, id: event.id)), revision: source.metadata.revision)
         }
         let values =
-            intent + [book.spaceID.rawValue.uuidString, deviceID.uuidString, String(instant.timeIntervalSinceReferenceDate)]
+            intent + [
+                book.spaceID.rawValue.uuidString, deviceID.uuidString, String(instant.timeIntervalSinceReferenceDate),
+            ]
             + zip(sorted, expected).flatMap { [$0.id.rawValue.uuidString, String($1.revision.rawValue)] }
         let command = try LedgerCommand(
             identity: .init(operationID: operationID, payloadDigest: digest(values), expectedRevisions: expected),
@@ -32,7 +34,9 @@ enum NativeRecordCommand {
     }
 
     /// The same record identity with other content.
-    static func event(_ event: LedgerEvent, _ edit: (LedgerEventContent) throws -> LedgerEventContent) throws -> LedgerEvent {
+    static func event(_ event: LedgerEvent, _ edit: (LedgerEventContent) throws -> LedgerEventContent) throws
+        -> LedgerEvent
+    {
         try LedgerEvent(id: event.id, metadata: event.metadata, dates: event.dates, content: edit(event.content))
     }
 

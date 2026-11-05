@@ -77,8 +77,9 @@ public enum NativeDeposit {
                 identity: .init(
                     operationID: operationID,
                     payloadDigest: digest(kind, of: deposit, amount: amount, day: day, event: event, stamp: stamp)),
-                operations: [.event(event)], authorDeviceID: stamp.deviceID, detailedHistory: true)
-                .accepted(by: book, at: stamp.instant)
+                operations: [.event(event)], authorDeviceID: stamp.deviceID, detailedHistory: true
+            )
+            .accepted(by: book, at: stamp.instant)
         }
         return try NativeRecordCommand.correcting(
             [event],
@@ -119,7 +120,8 @@ public enum NativeDeposit {
         _ kind: NativeDepositSettlementKind, of deposit: LedgerEvent, amount: Money, cash: Money, unit: AccountUnit,
         day: FinancialDate, stamp: (deviceID: UUID, instant: Date), replacing: LedgerEvent?
     ) throws -> LedgerEvent {
-        let metadata = try replacing?.metadata ?? RecordMetadata(spaceID: deposit.metadata.spaceID, createdAt: stamp.instant)
+        let metadata =
+            try replacing?.metadata ?? RecordMetadata(spaceID: deposit.metadata.spaceID, createdAt: stamp.instant)
         let original = replacing?.components.first
         let source = deposit.components.first { $0.purpose == .depositExposure }
         let component = try EventComponent(

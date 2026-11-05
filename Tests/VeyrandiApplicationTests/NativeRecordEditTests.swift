@@ -62,7 +62,8 @@ struct NativeRecordEditTests {
         #expect(try accepted.book.applying(#require(replaced.command), at: fixture.later).replayed)
 
         let added = try plan(fixture, .category(fixture.reference(fixture.food)), [plain], book)
-        let withCategory = try fixture.current(plain, in: book.applying(#require(added.command), at: fixture.later).book)
+        let withCategory = try fixture.current(
+            plain, in: book.applying(#require(added.command), at: fixture.later).book)
         #expect(withCategory.content.classifications.map(\.amount) == [try fixture.eur("10")])
 
         let cleared = try plan(fixture, .category(nil), [categorized], book)

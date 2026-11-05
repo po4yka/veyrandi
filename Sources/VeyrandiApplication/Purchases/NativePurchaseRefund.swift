@@ -12,12 +12,15 @@ public enum NativePurchaseRefund {
             event.content.annotations.transferTopology == .local,
             let expense = event.components.first(where: { $0.purpose == .expense })
         else { return false }
-        return event.movements.contains { $0.component.id == expense.id && $0.amount.currency == expense.amount.currency }
+        return event.movements.contains {
+            $0.component.id == expense.id && $0.amount.currency == expense.amount.currency
+        }
     }
 
     /// A purchase with refunds stays an expense on its account, at or above the refunded amount.
     static func requireEdit(
-        of purchase: LedgerEvent, isExpense: Bool, amount: Money, unit: ScopedReference<AccountUnit>?, in book: LedgerBook
+        of purchase: LedgerEvent, isExpense: Bool, amount: Money, unit: ScopedReference<AccountUnit>?,
+        in book: LedgerBook
     ) throws {
         guard let original = purchase.components.first(where: { $0.purpose == .expense })?.amount,
             let left = try remaining(of: purchase, in: book), left != original

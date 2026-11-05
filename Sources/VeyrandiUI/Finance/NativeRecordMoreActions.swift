@@ -14,7 +14,8 @@
         init(event: LedgerEvent, hidden: Bool) {
             let simple = NativeRecordActions.canEdit(event)
             let classified = event.components.count == 1 && !NativeRecordSplit.isSplit(event)
-            category = !hidden && classified
+            category =
+                !hidden && classified
                 && [.expense, .income, .refund].contains(event.components.first?.purpose)
             duplicate = simple
             refund = !hidden && NativePurchaseRefund.canRefund(event)

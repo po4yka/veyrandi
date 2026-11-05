@@ -61,8 +61,13 @@
                         .navigationDestination(item: $explained) { method in
                             NativeCaptureMethodExplanation(
                                 method: method,
-                                openForm: { explained = nil; startManual(entry) },
-                                openText: method.source == .voice ? { explained = nil; startCapture(.text) } : nil)
+                                openForm: {
+                                    explained = nil; startManual(entry)
+                                },
+                                openText: method.source == .voice
+                                    ? {
+                                        explained = nil; startCapture(.text)
+                                    } : nil)
                         }
                         .navigationDestination(
                             isPresented: .init(get: { capture != nil }, set: { if !$0 { capture = nil } })

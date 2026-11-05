@@ -20,27 +20,43 @@
                     NavigationLink {
                         categories
                     } label: {
-                        Label { Text.shell("Change category") } icon: { Image(systemName: "tag") }
+                        Label {
+                            Text.shell("Change category")
+                        } icon: {
+                            Image(systemName: "tag")
+                        }
                     }
                     .accessibilityIdentifier("native.record.batch.category")
                     NavigationLink {
                         tags
                     } label: {
-                        Label { Text.shell("Tags") } icon: { Image(systemName: "number") }
+                        Label {
+                            Text.shell("Tags")
+                        } icon: {
+                            Image(systemName: "number")
+                        }
                     }
                     .accessibilityIdentifier("native.record.batch.tags")
                     if overview?.value?.trips.isEmpty == false {
                         NavigationLink {
                             trips
                         } label: {
-                            Label { Text.shell("Trip or event") } icon: { Image(systemName: "flag") }
+                            Label {
+                                Text.shell("Trip or event")
+                            } icon: {
+                                Image(systemName: "flag")
+                            }
                         }
                         .accessibilityIdentifier("native.record.batch.trip")
                     }
                     NavigationLink {
                         accounts
                     } label: {
-                        Label { Text.shell("Account") } icon: { Image(systemName: "creditcard") }
+                        Label {
+                            Text.shell("Account")
+                        } icon: {
+                            Image(systemName: "creditcard")
+                        }
                     }
                     .accessibilityIdentifier("native.record.batch.account")
                 }
