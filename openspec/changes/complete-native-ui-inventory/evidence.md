@@ -735,3 +735,13 @@ Gaps: the three kept renders were not visually inspected. VoiceOver, Dynamic Typ
 - `tools/test-storekit.sh` is not in the `test-ios.sh` lanes or CI.
 - Known gaps: the status can show Active while Core denies the grant if the device clock is behind the purchase date. `product.purchase()` has no explicit scene for iPad windows. Prepaid products grant nothing until a duration is decided.
 - Needs the owner and App Store Connect: product IDs, prices, the capabilities that are paid, the subscription group, the grace period, Family Sharing, offers, terms and privacy links, sandbox verification and the privacy label.
+
+## Analytics lead, reports and purchase entries (task 4.4a, 2026-11-06)
+
+- Red: `swift build --target VeyrandiApplicationTests` exited 1 without the report types. After a review, `swift test` failed the new tests for future-dated periods, accounts without a rate, the week that ends today, and estimate marks.
+- Green at `f800bcbb`: `swift test --filter 'NativeAnalytics(Scope|Report)Tests'`, exit 0, 18 tests.
+- `e1875f4d`: `swift test --filter 'NativeAnalytics(Scope|Report)Tests|NativeOverview|OverviewProjection'`, exit 0. `./tools/test-ios.sh ui` with `NativeAnalyticsRootTests` and `ShellToolbarTests` on iPhone, exit 0.
+- iPad: `NativeAnalyticsRootTests`, 6 tests, exit 0 before the merge and at `f800bcbb` with a temporary tree capture in the shared helper that did not fire. It failed twice at `e1875f4d` in `testCategoriesReportFiltersByAccountAndTheChipRemovesIt` with "The tab of analytics must exist." The failure occurs in `selectShellRoot`, before Analytics. The cause is unknown.
+- The UI tests cover source navigation, the return to the Analytics root, the account chip, and hidden amounts.
+- Not run at `f800bcbb`: iPhone UI tests. Not covered by a UI test: Analytics > Trips > trip > linked record, and the custom range in the filter sheet.
+- 4.4a stays open: Personal facts row and New marks on insights.
