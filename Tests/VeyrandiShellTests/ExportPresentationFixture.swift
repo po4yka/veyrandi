@@ -37,7 +37,7 @@ struct ExportPresentationFixture {
     }
     @MainActor func session(
         verification: any NativeDataDeliveryVerifying = ExportControlledVerification(),
-        mayDisclose: @escaping @MainActor () -> Bool = { true }
+        mayDisclose: @escaping @MainActor () -> Bool = { true }, captureFailure: (any Error & Sendable)? = nil
     ) -> NativeDataExportSession {
         let stores = ExportEmptyInputs()
         let source = NativeDataSnapshotBookSource(
@@ -53,8 +53,10 @@ struct ExportPresentationFixture {
                     encoder: ExportControlledEncoder(archive: archive), protection: ExportControlledProtection(),
                     recordCSV: ExportControlledCSV()),
                 verification: verification, deliveryStore: deliveryStore),
-            capture: { _, _ in
-                await captureCalls.increment(); return archive
+            capture: { _, _, _ in
+                await captureCalls.increment()
+                if let captureFailure { throw captureFailure }
+                return archive
             }, mayDisclose: mayDisclose)
     }
 }

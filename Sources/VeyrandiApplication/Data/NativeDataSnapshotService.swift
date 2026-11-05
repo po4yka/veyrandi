@@ -75,7 +75,11 @@ public struct NativeDataSnapshotService: Sendable {
         self.registry = registry; resolveSource = source; self.preferences = preferences
         self.restoreIntents = restoreIntents; self.deliveryHistory = deliveryHistory; self.access = access
     }
-    public func capture(spaceIDs: [SpaceID], at instant: Date) async throws -> NativeDataArchive {
+    /// Only an encrypted backup asks for attachment content. A readable file lists the attachments.
+    public func capture(
+        spaceIDs: [SpaceID], at instant: Date, format: NativeDataDeliveryFormat = .protectedBackup
+    ) async throws -> NativeDataArchive {
+        let attachmentContent = format == .protectedBackup
         try Task.checkCancellation()
         guard !spaceIDs.isEmpty, Set(spaceIDs).count == spaceIDs.count,
             instant.timeIntervalSinceReferenceDate.isFinite
@@ -85,8 +89,8 @@ public struct NativeDataSnapshotService: Sendable {
         let pending = try await readProtectedRestores(spaceIDs: spaceIDs, registry: current)
         let history = try await deliveryHistory.history(spaceIDs: spaceIDs, registry: current)
         let personal = try await readPreferences()
-        let books = try await readBooks(spaceIDs, registry: current)
-        let verifiedBooks = try await readBooks(spaceIDs, registry: current)
+        let books = try await readBooks(spaceIDs, registry: current, attachmentContent: attachmentContent)
+        let verifiedBooks = try await readBooks(spaceIDs, registry: current, attachmentContent: attachmentContent)
         let verifiedPersonal = try await readPreferences()
         let verifiedPending = try await readProtectedRestores(spaceIDs: spaceIDs, registry: current)
         let verifiedHistory = try await deliveryHistory.history(spaceIDs: spaceIDs, registry: current)

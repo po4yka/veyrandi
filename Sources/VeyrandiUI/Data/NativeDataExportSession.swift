@@ -32,6 +32,7 @@ public final class NativeDataExportSession {
         if delivery?.state == .delivering {
             return "File delivery is not confirmed. Check the original file before retrying."
         }
+        if delivery == nil, let refusal = preparationRefusalKey { return refusal }
         return delivery == nil
             ? "The file could not be prepared. Your records are kept."
             : "Export is blocked. Check access and unlock the app."
@@ -40,20 +41,21 @@ public final class NativeDataExportSession {
     let registry: any NativeLocalDataRegistry
     let resolveSource: @Sendable (SpaceID) async throws -> NativeDataSnapshotBookSource
     let services: NativeDataExportServices
-    private let capture: @Sendable ([SpaceID], Date) async throws -> NativeDataArchive
+    private let capture: @Sendable ([SpaceID], Date, NativeDataDeliveryFormat) async throws -> NativeDataArchive
     let mayDisclose: @MainActor () -> Bool
     var registryReview: NativeLocalRegistryRead?
     var job: NativeDataDeliveryJob?
     var generation = 0
     var unretained: NativeExportRetention?
     var originalRetentionAbsent = false
+    private var preparationRefusalKey: String?
     private var preparationTask: Task<NativePreparedDataDelivery, any Error>?
 
     public init(
         registry: any NativeLocalDataRegistry,
         source: @escaping @Sendable (SpaceID) async throws -> NativeDataSnapshotBookSource,
         services: NativeDataExportServices,
-        capture: @escaping @Sendable ([SpaceID], Date) async throws -> NativeDataArchive,
+        capture: @escaping @Sendable ([SpaceID], Date, NativeDataDeliveryFormat) async throws -> NativeDataArchive,
         mayDisclose: @escaping @MainActor () -> Bool
     ) {
         self.registry = registry; resolveSource = source; self.services = services
@@ -72,11 +74,12 @@ public final class NativeDataExportSession {
     public func prepare(format: NativeDataDeliveryFormat, spaceIDs: [SpaceID]) async {
         guard !isBusy, job == nil, unretained == nil, mayDisclose() else { return }
         isBusy = true
+        preparationRefusalKey = nil
         let ticket = generation
         defer { isBusy = false; preparationTask = nil }
         do {
             let current = try await registry.read()
-            let archive = try await capture(spaceIDs, Date())
+            let archive = try await capture(spaceIDs, Date(), format)
             guard archive.books.map({ $0.source.basis.spaceID }) == spaceIDs,
                 ticket == generation
             else { throw DomainValidationError.conflict }
@@ -89,7 +92,19 @@ public final class NativeDataExportSession {
             unretained = .init(prepared: prepared, registry: current)
             retentionPending = true
             try await retainOriginal()
-        } catch { failed = !(error is CancellationError) }
+        } catch {
+            failed = !(error is CancellationError)
+            preparationRefusalKey = Self.refusalKey(error)
+        }
+    }
+    private static func refusalKey(_ error: any Error) -> String? {
+        switch error {
+        case NativeBackupProtectionError.tooLarge, NativeDataOperationalProtectionError.tooLarge:
+            "This file is too large. Choose fewer spaces or remove attachments."
+        case NativeAttachmentFailure.damaged:
+            "An attachment is damaged. Remove it from its record, then try again."
+        default: nil
+        }
     }
     public func cancelPreparation() {
         generation += 1; preparationTask?.cancel()

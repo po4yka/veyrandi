@@ -109,7 +109,6 @@
                     "Original drafts, analysis, pending changes and personal settings are retained as source history.")
                 Text.shell("Imported pending actions stay inactive.")
                 Text.shell("Authentication, permissions and provider connections are not restored.")
-                Text.shell("Attachment files are excluded.")
             }
         }
 

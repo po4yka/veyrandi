@@ -10,6 +10,7 @@ struct DebtPayoffState {
     var credits: [ExactRational]
     var payments: [DebtPayoffPayment] = []
     var negative: Set<ScopedReference<Debt>> = []
+    var shortfall: Set<ScopedReference<Debt>> = []
     var gaps: [String] = []
     let requestDates: Set<FinancialDate>
     let acceptedByDate: [[FinancialDate: [DatedDebtSettlement]]]
@@ -96,7 +97,7 @@ struct DebtPayoffState {
                 guard !request.loans[index].pauses.contains(where: { $0.contains(date) }) else { continue }
                 available = try available.subtracting(pay(index, date: date, amount: available))
             }
-            try recordAmortization()
+            try recordAmortization(on: date)
             previous = date
 
         }
@@ -108,11 +109,16 @@ struct DebtPayoffState {
 
     /// Fees are outside the comparison, and an accepted reduction is added back, so only interest that the
     /// proposed payments left unpaid can raise principal plus interest above the previous request date.
-    private mutating func recordAmortization() throws {
+    private mutating func recordAmortization(on date: FinancialDate) throws {
         for index in balances.indices {
             let value = try balances[index].adding(interests[index])
             let grown = try value.adding(acceptedReduction[index]).compared(to: amortizationSnapshot[index])
-            if grown == .orderedDescending { negative.insert(reference(request.loans[index])) }
+            if grown == .orderedDescending {
+                negative.insert(reference(request.loans[index]))
+                if !request.loans[index].pauses.contains(where: { $0.contains(date) }) {
+                    shortfall.insert(reference(request.loans[index]))
+                }
+            }
             amortizationSnapshot[index] = value
             acceptedReduction[index] = .zero
         }
@@ -134,7 +140,8 @@ struct DebtPayoffState {
         }
         return DebtPayoffOutcome(
             request: request, payments: payments, remaining: remaining, remainingExact: exact, credits: creditValues,
-            completed: exact.values.allSatisfy { $0.value.isZero }, negativeAmortization: negative)
+            completed: exact.values.allSatisfy { $0.value.isZero }, negativeAmortization: negative,
+            paymentShortfall: shortfall)
     }
 
     private func reference(_ loan: DebtPayoffLoan) -> ScopedReference<Debt> {
