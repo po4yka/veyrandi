@@ -144,24 +144,24 @@
             guard let entered, let today = NativeFinancialDay.current(referenceDate) else { return false }
             let model = submission ?? NativePlanFundingSubmission(ledger: ledger)
             submission = model
-            let zone = TimeZone.current.identifier
+            let instant = NativeFinancialDay.instant(referenceDate)
+            let context = NativePlanFundingContext(
+                cutoff: today, timeZoneIdentifier: TimeZone.current.identifier, deviceID: ledger.deviceID, at: instant)
             if model.pending == nil {
                 do {
                     if !releasing, let read = ledger.financialRead,
                         let owner = try NativePlanFundingPreparation.owner(
-                            plan, read: read, deviceID: ledger.deviceID, at: NativeFinancialDay.instant(referenceDate))
+                            plan, read: read, deviceID: ledger.deviceID, at: instant)
                     {
-                        guard await ledger.commit(owner, expectedBasis: read.basis, at: NativeFinancialDay.instant(referenceDate)) else { return false }
+                        guard await ledger.commit(owner, expectedBasis: read.basis, at: instant) else { return false }
                     }
                     guard let read = ledger.financialRead else { return false }
                     let prepared =
                         releasing
                         ? try NativePlanFundingPreparation.release(
-                            plan, amount: entered, read: read, cutoff: today, timeZoneIdentifier: zone,
-                            deviceID: ledger.deviceID, at: NativeFinancialDay.instant(referenceDate))
+                            plan, amount: entered, read: read, context: context)
                         : try NativePlanFundingPreparation.assign(
-                            plan, amount: entered, source: .pool, read: read, cutoff: today,
-                            timeZoneIdentifier: zone, deviceID: ledger.deviceID, at: NativeFinancialDay.instant(referenceDate))
+                            plan, amount: entered, source: .pool, read: read, context: context)
                     model.hold(prepared)
                 } catch DomainValidationError.outOfRange {
                     message = releasing ? "That is more than the plan holds." : "That is more than is available."
@@ -277,14 +277,16 @@
                 message = "Enter a valid amount."
                 return false
             }
+            let instant = NativeFinancialDay.instant(referenceDate)
+            let context = NativePlanFundingContext(
+                cutoff: today, timeZoneIdentifier: TimeZone.current.identifier, deviceID: ledger.deviceID, at: instant)
             do {
                 let link = try NativePlanRecords.link(
-                    event, amount: money, stage: selectedStage, role: role, plan: plan,
-                    plans: life.book?.plans ?? [plan], read: read, cutoff: today,
-                    timeZoneIdentifier: TimeZone.current.identifier, deviceID: ledger.deviceID, at: NativeFinancialDay.instant(referenceDate))
+                    .init(event, amount: money, stage: selectedStage, role: role), plan: plan,
+                    plans: life.book?.plans ?? [plan], read: read, context: context)
                 message = nil
                 if let command = link.command {
-                    guard await ledger.commit(command, expectedBasis: read.basis, at: NativeFinancialDay.instant(referenceDate)) else { return false }
+                    guard await ledger.commit(command, expectedBasis: read.basis, at: instant) else { return false }
                 }
                 pendingLink = link.plan
                 return await write(link.plan)
@@ -371,11 +373,14 @@
             if status == .cancelled, release, !released, let held, let read = ledger.financialRead,
                 let today = NativeFinancialDay.current(referenceDate)
             {
+                let instant = NativeFinancialDay.instant(referenceDate)
+                let context = NativePlanFundingContext(
+                    cutoff: today, timeZoneIdentifier: TimeZone.current.identifier, deviceID: ledger.deviceID,
+                    at: instant)
                 guard
                     let prepared = try? NativePlanFundingPreparation.release(
-                        plan, amount: held, read: read, cutoff: today,
-                        timeZoneIdentifier: TimeZone.current.identifier, deviceID: ledger.deviceID, at: NativeFinancialDay.instant(referenceDate)),
-                    await ledger.commit(prepared.command, expectedBasis: prepared.expectedBasis, at: NativeFinancialDay.instant(referenceDate))
+                        plan, amount: held, read: read, context: context),
+                    await ledger.commit(prepared.command, expectedBasis: prepared.expectedBasis, at: instant)
                 else { return false }
                 released = true
             }

@@ -49,49 +49,8 @@
                         Text.shell("Both options use this one period, currency and cost scope.")
                     }
                     if let result {
-                        Section {
-                            ForEach(result.rows) { row in
-                                LabeledContent {
-                                    if let total = row.total {
-                                        NativePlanAmount(value: total)
-                                    } else {
-                                        Text.shell("Price not set")
-                                    }
-                                } label: {
-                                    Text(verbatim: row.name)
-                                }
-                                .accessibilityElement(children: .combine)
-                                .accessibilityIdentifier("native.plan.compare.row.\(row.name)")
-                            }
-                            if let difference = result.difference {
-                                LabeledContent {
-                                    NativePlanAmount(value: difference)
-                                } label: {
-                                    Text.shell("Difference")
-                                }
-                                .accessibilityElement(children: .combine)
-                                .accessibilityIdentifier("native.plan.compare.difference")
-                            }
-                            if !result.complete {
-                                Text.shell("Partial: a price or a rate is missing.")
-                                    .foregroundStyle(.secondary)
-                                    .accessibilityIdentifier("native.plan.compare.partial")
-                            }
-                        }
-                        if !plan.archived {
-                            Section {
-                                ForEach(result.rows) { row in
-                                    Button {
-                                        choosing = row.id
-                                    } label: {
-                                        Text.shell("Choose \(row.name)")
-                                    }
-                                    .accessibilityIdentifier("native.plan.compare.choose.\(row.name)")
-                                }
-                            } footer: {
-                                Text.shell("Choosing changes the estimate only. It makes no purchase.")
-                            }
-                        }
+                        totals(result)
+                        if !plan.archived { choices(result) }
                     }
                 }
                 .navigationTitle(Text.shell("Compare options"))
@@ -118,6 +77,54 @@
                     .accessibilityIdentifier("native.plan.compare.confirm")
                 }
                 .nativeLifeWriteFailure($retry, session: life)
+            }
+        }
+
+        @ViewBuilder
+        private func totals(_ result: NativePlanComparison) -> some View {
+            Section {
+                ForEach(result.rows) { row in
+                    LabeledContent {
+                        if let total = row.total {
+                            NativePlanAmount(value: total)
+                        } else {
+                            Text.shell("Price not set")
+                        }
+                    } label: {
+                        Text(verbatim: row.name)
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("native.plan.compare.row.\(row.name)")
+                }
+                if let difference = result.difference {
+                    LabeledContent {
+                        NativePlanAmount(value: difference)
+                    } label: {
+                        Text.shell("Difference")
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("native.plan.compare.difference")
+                }
+                if !result.complete {
+                    Text.shell("Partial: a price or a rate is missing.")
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("native.plan.compare.partial")
+                }
+            }
+        }
+
+        private func choices(_ result: NativePlanComparison) -> some View {
+            Section {
+                ForEach(result.rows) { row in
+                    Button {
+                        choosing = row.id
+                    } label: {
+                        Text.shell("Choose \(row.name)")
+                    }
+                    .accessibilityIdentifier("native.plan.compare.choose.\(row.name)")
+                }
+            } footer: {
+                Text.shell("Choosing changes the estimate only. It makes no purchase.")
             }
         }
 
@@ -184,7 +191,8 @@
 
         private var draft: NativePlanScenario? {
             guard let reporting else { return nil }
-            let money = (try? LocalizedMoneyInput.parse(floor, currency: reporting, locale: locale))
+            let money =
+                (try? LocalizedMoneyInput.parse(floor, currency: reporting, locale: locale))
                 ?? Money(.zero, currency: reporting)
             return .init(
                 id: scenario?.id ?? .init(), name: name.isEmpty ? plan.name : name, horizonMonths: months, floor: money,
@@ -196,8 +204,9 @@
                 let today = NativeFinancialDay.current(referenceDate)
             else { return nil }
             return try? NativePlanScenarioRun.evaluate(
-                draft, plan: plan, plans: life?.book?.plans ?? [plan], read: read, cutoff: today,
-                rates: currencySession?.value?.activeRates ?? [], reporting: reporting)
+                draft, plan: plan, plans: life?.book?.plans ?? [plan], read: read,
+                market: .init(
+                    cutoff: today, rates: currencySession?.value?.activeRates ?? [], reporting: reporting))
         }
 
         var body: some View {
@@ -217,8 +226,12 @@
                 stageSection
                 optionSection
                 receiptSection
-                resultSection
-                if scenario != nil { footerActions }
+                if let result { NativePlanScenarioResultSection(result: result, locale: locale) }
+                if scenario != nil {
+                    NativePlanScenarioActions(
+                        applying: $applying, removing: $removing, apply: { await apply() },
+                        remove: { await remove() })
+                }
             }
         }
 
@@ -301,76 +314,6 @@
             receipts.append(.init(name: trimmed, amount: money, date: NativeFinancialDay.from(receiptDay)))
             receiptName = ""
             receiptAmount = ""
-        }
-
-        @ViewBuilder private var resultSection: some View {
-            if let result {
-                Section {
-                    figure("Now", result.start, id: "start")
-                    figure("Lowest balance", result.minimum, id: "minimum")
-                    figure("At the end", result.end, id: "end")
-                    if !result.shortfall.amount.isZero { figure("Below the floor by", result.shortfall, id: "shortfall") }
-                    ForEach(result.points) { point in
-                        LabeledContent {
-                            NativePlanAmount(value: point.balance)
-                        } label: {
-                            Text(verbatim: NativePlanText.day(point.date, locale: locale))
-                        }
-                        .accessibilityElement(children: .combine)
-                    }
-                    if !result.complete {
-                        Text.shell("Partial: a date, a price, a balance, or a rate is missing.")
-                            .foregroundStyle(.secondary)
-                            .accessibilityIdentifier("native.plan.scenario.partial")
-                    }
-                } header: {
-                    Text.shell("Balance")
-                } footer: {
-                    Text.shell("This is an estimate from these inputs. It does not say that a purchase is safe.")
-                }
-            }
-        }
-
-        private func figure(_ title: LocalizedStringKey, _ value: Money, id: String) -> some View {
-            LabeledContent {
-                NativePlanAmount(value: value)
-            } label: {
-                Text.shell(title)
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityIdentifier("native.plan.scenario.\(id)")
-        }
-
-        private var footerActions: some View {
-            Section {
-                Button {
-                    applying = true
-                } label: {
-                    Text.shell("Apply to the plan")
-                }
-                .accessibilityIdentifier("native.plan.scenario.apply")
-                Button(role: .destructive) {
-                    removing = true
-                } label: {
-                    Text.shell("Remove scenario")
-                }
-                .accessibilityIdentifier("native.plan.scenario.remove")
-            }
-            .confirmationDialog(Text.shell("Apply these dates and this option to the plan?"), isPresented: $applying) {
-                Button {
-                    Task { await apply() }
-                } label: {
-                    Text.shell("Apply to the plan")
-                }
-                .accessibilityIdentifier("native.plan.scenario.apply.confirm")
-            }
-            .confirmationDialog(Text.shell("Remove scenario"), isPresented: $removing) {
-                Button(role: .destructive) {
-                    Task { await remove() }
-                } label: {
-                    Text.shell("Remove scenario")
-                }
-            }
         }
 
         private func parsedFloor() -> Bool {

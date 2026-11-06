@@ -4,7 +4,7 @@ public import VeyrandiCore
 public enum NativePlanNextAction: Hashable, Sendable {
     case finish
     case setPrice
-    case pay(stage: EntityID<PaymentStage>, on: FinancialDate)
+    case pay(stage: EntityID<PaymentStage>, day: FinancialDate)
     case recordPayment
     case allPaid
 }
@@ -84,7 +84,8 @@ public enum NativePlanAnalysis {
         let selected = try NativeGoalAnalysis.selectedRates(rates, cutoff: cutoff)
         let context = try FinancialCalculationContext(
             basis: read.basis, cutoff: cutoff, reportingCurrency: reporting, rates: selected)
-        let estimate = try NativePlanProjection.evaluate(plan, option: plan.selectedOption, context: context, read: read)
+        let estimate = try NativePlanProjection.evaluate(
+            plan, option: plan.selectedOption, context: context, read: read)
         let cost = try costFigures(plan, estimate: estimate, currency: reporting)
         let actual = try PlanActualEngine.evaluate(
             .init(
@@ -212,7 +213,7 @@ public enum NativePlanAnalysis {
         }
         .compactMap { stage in stage.dueDate.map { (day: $0, stage: stage.id) } }
         .min { ($0.day, $0.stage.rawValue.uuidString) < ($1.day, $1.stage.rawValue.uuidString) }
-        if let upcoming { return .pay(stage: upcoming.stage, on: upcoming.day) }
+        if let upcoming { return .pay(stage: upcoming.stage, day: upcoming.day) }
         return still?.amount.isZero == true ? .allPaid : .recordPayment
     }
 }

@@ -15,7 +15,9 @@ struct NativePlanAnalysisTests {
 
     private func eur(_ text: String) throws -> Money { try Money(text, currency: .eur) }
 
-    private func plan(costs: [NativePlanCost] = [], stages: [NativePlanStage] = [], estimate: Money? = nil) -> NativePlan {
+    private func plan(
+        costs: [NativePlanCost] = [], stages: [NativePlanStage] = [], estimate: Money? = nil
+    ) -> NativePlan {
         NativePlan(
             name: "Move", kind: .relocation, status: .active, estimate: estimate, costs: costs, stages: stages,
             createdAt: fixture.instant, updatedAt: fixture.instant)

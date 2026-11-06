@@ -88,15 +88,21 @@ struct LifeWirePlanPayment: Codable {
 struct LifeWirePlanLifecycle: Codable {
     let status: String
     let reason: String?
-    let at: Date
+    let changedAt: Date
+
+    /// The stored key stays `at`.
+    private enum CodingKeys: String, CodingKey {
+        case status, reason
+        case changedAt = "at"
+    }
 
     init(_ value: NativePlanLifecycleEntry) {
-        status = value.status.rawValue; reason = value.reason; at = value.at
+        status = value.status.rawValue; reason = value.reason; changedAt = value.changedAt
     }
 
     func value() throws -> NativePlanLifecycleEntry {
         guard let status = NativePlanStatus(rawValue: status) else { throw LedgerPersistenceError.invalidArchive }
-        return .init(status: status, reason: reason, at: at)
+        return .init(status: status, reason: reason, at: changedAt)
     }
 }
 

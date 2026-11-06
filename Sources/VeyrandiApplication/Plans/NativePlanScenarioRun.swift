@@ -20,39 +20,35 @@ public struct NativePlanScenarioResult: Hashable, Sendable {
     public let complete: Bool
 }
 
+/// The day, the exchange rates and the currency that a scenario run reports in.
+public struct NativePlanScenarioMarket: Sendable {
+    public let cutoff: FinancialDate
+    public let rates: [ExchangeRateBasis]
+    public let reporting: Currency
+
+    public init(cutoff: FinancialDate, rates: [ExchangeRateBasis], reporting: Currency) {
+        self.cutoff = cutoff
+        self.rates = rates
+        self.reporting = reporting
+    }
+}
+
 public enum NativePlanScenarioRun {
     public static func evaluate(
         _ scenario: NativePlanScenario, plan: NativePlan, plans: [NativePlan], read: FinancialEngineRead,
-        cutoff: FinancialDate, rates: [ExchangeRateBasis], reporting: Currency
+        market: NativePlanScenarioMarket
     ) throws -> NativePlanScenarioResult {
+        let (cutoff, rates, reporting) = (market.cutoff, market.rates, market.reporting)
         let spaceID = read.ledger.spaceID
         let metadata = try RecordMetadata(spaceID: spaceID, createdAt: plan.createdAt)
         let end = try NativePayInPartsSchedule.month(cutoff, plus: scenario.horizonMonths)
         let horizon = try FinancialDateRange(start: cutoff, end: end)
-        var complete = true
         var records = ForecastRecords()
         records.rates = try NativeGoalAnalysis.selectedRates(rates, cutoff: cutoff)
-        let others = plans.filter { $0.id != plan.id && $0.status == .active && !$0.archived }
-        for item in others + [plan] {
-            let owner = ScopedReference<PlannedSpending>(spaceID: spaceID, id: .init(item.id))
-            for stage in item.stages where !item.waivedStages.contains(stage.id) {
-                let paid = try item.payments.filter { $0.stage == stage.id && $0.role == .payment }
-                    .reduce(Money(.zero, currency: stage.amount.currency)) { try $0.adding($1.amount) }
-                let left = try stage.amount.subtracting(paid)
-                guard !left.amount.isNegative, !left.amount.isZero else { continue }
-                let moved = item.id == plan.id ? scenario.stageDates[stage.id] : nil
-                guard let due = moved ?? stage.dueDate else {
-                    complete = false
-                    continue
-                }
-                records.obligations.append(
-                    try Obligation(
-                        id: .init(stage.id.rawValue), metadata: metadata,
-                        terms: .init(direction: .payable, due: left, dueDate: due, owner: .plan(owner))))
-            }
-        }
-        complete = try appendSubscriptions(
-            read.ledger.planning.subscriptions, to: &records, horizon: horizon, metadata: metadata) && complete
+        var complete = try appendObligations(scenario, plan: plan, plans: plans, to: &records, metadata: metadata)
+        complete =
+            try appendSubscriptions(
+                read.ledger.planning.subscriptions, to: &records, horizon: horizon, metadata: metadata) && complete
         for receipt in scenario.receipts {
             guard let date = receipt.date else {
                 complete = false
@@ -80,9 +76,38 @@ public enum NativePlanScenarioRun {
             complete: complete && run.isComplete)
     }
 
+    /// The unpaid stages of the active plans and of this plan. False when an undated stage was left out.
+    private static func appendObligations(
+        _ scenario: NativePlanScenario, plan: NativePlan, plans: [NativePlan], to records: inout ForecastRecords,
+        metadata: RecordMetadata
+    ) throws -> Bool {
+        var complete = true
+        let others = plans.filter { $0.id != plan.id && $0.status == .active && !$0.archived }
+        for item in others + [plan] {
+            let owner = ScopedReference<PlannedSpending>(spaceID: metadata.spaceID, id: .init(item.id))
+            for stage in item.stages where !item.waivedStages.contains(stage.id) {
+                let paid = try item.payments.filter { $0.stage == stage.id && $0.role == .payment }
+                    .reduce(Money(.zero, currency: stage.amount.currency)) { try $0.adding($1.amount) }
+                let left = try stage.amount.subtracting(paid)
+                guard !left.amount.isNegative, !left.amount.isZero else { continue }
+                let moved = item.id == plan.id ? scenario.stageDates[stage.id] : nil
+                guard let due = moved ?? stage.dueDate else {
+                    complete = false
+                    continue
+                }
+                records.obligations.append(
+                    try Obligation(
+                        id: .init(stage.id.rawValue), metadata: metadata,
+                        terms: .init(direction: .payable, due: left, dueDate: due, owner: .plan(owner))))
+            }
+        }
+        return complete
+    }
+
     /// A subscription payment appears once, from its own schedule. An unknown price leaves the path incomplete.
     private static func appendSubscriptions(
-        _ subscriptions: [SubscriptionPlan], to records: inout ForecastRecords, horizon: FinancialDateRange, metadata: RecordMetadata
+        _ subscriptions: [SubscriptionPlan], to records: inout ForecastRecords, horizon: FinancialDateRange,
+        metadata: RecordMetadata
     ) throws -> Bool {
         var complete = true
         for plan in subscriptions {
@@ -102,9 +127,11 @@ public enum NativePlanScenarioRun {
                 }
                 let seed = "\(plan.subscription.id.rawValue):\(slot.key.slot)"
                 let hash = Array(SHA256.hash(data: Data(seed.utf8)))
-                let id = UUID(uuid: (
-                    hash[0], hash[1], hash[2], hash[3], hash[4], hash[5], hash[6], hash[7], hash[8], hash[9],
-                    hash[10], hash[11], hash[12], hash[13], hash[14], hash[15]))
+                let id = UUID(
+                    uuid: (
+                        hash[0], hash[1], hash[2], hash[3], hash[4], hash[5], hash[6], hash[7], hash[8], hash[9],
+                        hash[10], hash[11], hash[12], hash[13], hash[14], hash[15]
+                    ))
                 records.obligations.append(
                     try Obligation(
                         id: .init(id), metadata: metadata,

@@ -24,8 +24,12 @@ enum NativePlanProjection {
         let reference = ScopedReference<PlannedSpending>(spaceID: spaceID, id: core.id)
         let base = try PlanVariant(id: .init(plan.id), metadata: metadata, plan: reference, name: plan.name)
         let chosen = plan.options.first { $0.id == option }
-        let variants = try [base] + plan.options.map { try PlanVariant(
-            id: $0.id, metadata: metadata, plan: reference, name: $0.name, exclusiveGroup: .init(plan.id)) }
+        let variants =
+            try [base]
+            + plan.options.map {
+                try PlanVariant(
+                    id: $0.id, metadata: metadata, plan: reference, name: $0.name, exclusiveGroup: .init(plan.id))
+            }
         var components = try costs(plan.costs, variant: base.id, plan: plan, metadata: metadata)
         if let chosen {
             components += try costs(chosen.costs, variant: chosen.id, plan: plan, metadata: metadata)
@@ -101,7 +105,8 @@ enum NativePlanProjection {
     /// The links of a plan. A return or a retained deposit is not a payment, so it is not a Core payment link.
     static func actualRecords(_ plan: NativePlan, spaceID: SpaceID) throws -> PlanActualRecords {
         let metadata = try metadata(plan, spaceID: spaceID)
-        let deposits = Dictionary(uniqueKeysWithValues: plan.stages.filter(\.refundable).map { ($0.id, $0.depositCost) })
+        let deposits = Dictionary(
+            uniqueKeysWithValues: plan.stages.filter(\.refundable).map { ($0.id, $0.depositCost) })
         let fallback = plan.selectedCosts.first { !$0.includedInPrice }?.id ?? plan.statedCost
         var records = PlanActualRecords()
         records.costs = try input(plan, option: plan.selectedOption, spaceID: spaceID).components

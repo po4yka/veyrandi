@@ -11,6 +11,21 @@ public struct NativePlanFundingPrepared: Hashable, Sendable {
     }
 }
 
+/// The read day, time zone, device and instant that one plan funding command is prepared for.
+public struct NativePlanFundingContext: Hashable, Sendable {
+    public let cutoff: FinancialDate
+    public let timeZoneIdentifier: String
+    public let deviceID: UUID
+    public let instant: Date
+
+    public init(cutoff: FinancialDate, timeZoneIdentifier: String, deviceID: UUID, at instant: Date) {
+        self.cutoff = cutoff
+        self.timeZoneIdentifier = timeZoneIdentifier
+        self.deviceID = deviceID
+        self.instant = instant
+    }
+}
+
 /// Assigning money to a plan reserves received cash through the ledger. Nothing here moves money.
 public enum NativePlanFundingPreparation {
     /// The command that creates the funding owner of the plan, or nil when the ledger already has it.
@@ -29,9 +44,12 @@ public enum NativePlanFundingPreparation {
     }
 
     public static func assign(
-        _ plan: NativePlan, amount: Money, source: FundingSource, read: FinancialEngineRead, cutoff: FinancialDate,
-        timeZoneIdentifier: String, deviceID: UUID, at instant: Date
+        _ plan: NativePlan, amount: Money, source: FundingSource, read: FinancialEngineRead,
+        context: NativePlanFundingContext
     ) throws -> NativePlanFundingPrepared {
+        let (cutoff, timeZoneIdentifier, deviceID, instant) = (
+            context.cutoff, context.timeZoneIdentifier, context.deviceID, context.instant
+        )
         let space = read.ledger.spaceID
         guard let target = read.ledger.planning.targets.first(where: { $0.id == plan.fundingTarget }),
             target.metadata.state.isActive
@@ -59,26 +77,23 @@ public enum NativePlanFundingPreparation {
 
     /// Returns held money to the pool, newest assignment first, in the currency of the assignments.
     public static func release(
-        _ plan: NativePlan, amount: Money, read: FinancialEngineRead, cutoff: FinancialDate,
-        timeZoneIdentifier: String, deviceID: UUID, at instant: Date
+        _ plan: NativePlan, amount: Money, read: FinancialEngineRead, context: NativePlanFundingContext
     ) throws -> NativePlanFundingPrepared {
         try use(
-            plan, amount: amount, kind: .released(confirmedProtectedRelease: true), label: "plan release", read: read,
-            cutoff: cutoff, timeZoneIdentifier: timeZoneIdentifier, deviceID: deviceID, at: instant)
+            plan, amount: amount, kind: .released(confirmedProtectedRelease: true), read: read, context: context)
     }
 
     /// Consumes held money for one linked record, up to what the plan holds. Nil when the plan holds no money.
     static func consume(
         _ plan: NativePlan, amount: Money, component: EntityID<EventComponent>, read: FinancialEngineRead,
-        cutoff: FinancialDate, timeZoneIdentifier: String, deviceID: UUID, at instant: Date
+        context: NativePlanFundingContext
     ) throws -> LedgerCommand? {
-        let held = try held(plan, currency: amount.currency, read: read, cutoff: cutoff)
+        let held = try held(plan, currency: amount.currency, read: read, cutoff: context.cutoff)
         guard !held.amount.isZero else { return nil }
         let money = amount.amount < held.amount ? amount : held
         let reference = ScopedReference<EventComponent>(spaceID: read.ledger.spaceID, id: component)
         return try use(
-            plan, amount: money, kind: .consumed(reference), label: "plan use", read: read, cutoff: cutoff,
-            timeZoneIdentifier: timeZoneIdentifier, deviceID: deviceID, at: instant
+            plan, amount: money, kind: .consumed(reference), read: read, context: context
         ).command
     }
 
@@ -107,14 +122,21 @@ public enum NativePlanFundingPreparation {
     }
 
     private static func use(
-        _ plan: NativePlan, amount: Money, kind: FundingUseKind, label: String, read: FinancialEngineRead,
-        cutoff: FinancialDate, timeZoneIdentifier: String, deviceID: UUID, at instant: Date
+        _ plan: NativePlan, amount: Money, kind: FundingUseKind, read: FinancialEngineRead,
+        context: NativePlanFundingContext
     ) throws -> NativePlanFundingPrepared {
+        let (cutoff, timeZoneIdentifier, deviceID, instant) = (
+            context.cutoff, context.timeZoneIdentifier, context.deviceID, context.instant
+        )
+        let label: String
+        if case .consumed = kind { label = "plan use" } else { label = "plan release" }
         try amount.requirePositive()
         let space = read.ledger.spaceID
         var rest = amount
         var operations: [LedgerCommandOperation] = []
-        var parts = [label, space.rawValue.uuidString, String(read.basis.storeGeneration.rawValue), deviceID.uuidString]
+        var parts = [
+            label, space.rawValue.uuidString, String(read.basis.storeGeneration.rawValue), deviceID.uuidString,
+        ]
         for item in try allocations(plan, currency: amount.currency, read: read, cutoff: cutoff) {
             guard !rest.amount.isZero else { break }
             let money = rest.amount < item.left.amount ? rest : item.left
@@ -161,19 +183,38 @@ public enum NativePlanRecords {
         let links = book.plans.flatMap(\.payments).filter { $0.role == .payment }
         return Array(
             candidates.filter { candidate in
-                guard let taken = try? links.filter({ $0.event == candidate.event })
-                    .reduce(Money(.zero, currency: candidate.amount.currency), { try $0.adding($1.amount) })
+                guard
+                    let taken = try? links.filter({ $0.event == candidate.event })
+                        .reduce(Money(.zero, currency: candidate.amount.currency), { try $0.adding($1.amount) })
                 else { return false }
                 return taken.amount < candidate.amount.amount
             }
             .prefix(50))
     }
 
+    /// The record and the share that one plan link names.
+    public struct Request: Hashable, Sendable {
+        public let event: LedgerEvent
+        public let amount: Money
+        public let stage: EntityID<PaymentStage>?
+        public let role: NativePlanPaymentRole
+
+        public init(
+            _ event: LedgerEvent, amount: Money, stage: EntityID<PaymentStage>?, role: NativePlanPaymentRole
+        ) {
+            self.event = event
+            self.amount = amount
+            self.stage = stage
+            self.role = role
+        }
+    }
+
     public static func link(
-        _ event: LedgerEvent, amount: Money, stage: EntityID<PaymentStage>?, role: NativePlanPaymentRole,
-        plan: NativePlan, plans: [NativePlan], read: FinancialEngineRead, cutoff: FinancialDate,
-        timeZoneIdentifier: String, deviceID: UUID, at instant: Date
+        _ request: Request, plan: NativePlan, plans: [NativePlan], read: FinancialEngineRead,
+        context: NativePlanFundingContext
     ) throws -> Link {
+        let (event, amount, stage, role) = (request.event, request.amount, request.stage, request.role)
+        let instant = context.instant
         guard read.ledger.events.contains(event), event.metadata.state.isActive,
             let part = event.components.first(where: { $0.metadata.state.isActive })
         else { throw DomainValidationError.conflict }
@@ -207,8 +248,7 @@ public enum NativePlanRecords {
         let command =
             role == .payment
             ? try NativePlanFundingPreparation.consume(
-                plan, amount: amount, component: part.id, read: read, cutoff: cutoff,
-                timeZoneIdentifier: timeZoneIdentifier, deviceID: deviceID, at: instant)
+                plan, amount: amount, component: part.id, read: read, context: context)
             : nil
         return .init(plan: next, command: command)
     }

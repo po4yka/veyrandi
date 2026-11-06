@@ -123,6 +123,29 @@ extension NativePlan {
 
 extension NativeLifeRules {
     static func validateStructure(_ plan: NativePlan) throws {
+        try validateCostsAndStages(plan)
+        for option in plan.options { try name(option.name) }
+        guard (1...120).contains(plan.horizonMonths) else { throw DomainValidationError.outOfRange("plan horizon") }
+        try unique(plan.costs.map(\.id) + plan.options.flatMap(\.costs).map(\.id))
+        try unique(plan.stages.map(\.id))
+        try unique(plan.options.map(\.id))
+        try unique(plan.payments.map(\.id))
+        if let selected = plan.selectedOption, !plan.options.contains(where: { $0.id == selected }) {
+            throw DomainValidationError.missingReference("selected plan option")
+        }
+        let stages = Set(plan.stages.map(\.id))
+        try unique(plan.scenarios.map(\.id))
+        for entry in plan.history { try text(entry.reason, maximumLength: 200) }
+        for scenario in plan.scenarios { try validateScenario(scenario, plan: plan, stages: stages) }
+        for payment in plan.payments {
+            try payment.amount.requirePositive()
+            if let stage = payment.stage, !stages.contains(stage) {
+                throw DomainValidationError.missingReference("plan payment stage")
+            }
+        }
+    }
+
+    private static func validateCostsAndStages(_ plan: NativePlan) throws {
         for cost in plan.costs + plan.options.flatMap(\.costs) {
             try name(cost.name)
             guard (1...99).contains(cost.quantity) else { throw DomainValidationError.outOfRange("plan cost quantity") }
@@ -138,40 +161,25 @@ extension NativeLifeRules {
             try stage.amount.requireEntryPrecision()
             try text(stage.bookingNote, maximumLength: 200)
         }
-        for option in plan.options { try name(option.name) }
-        guard (1...120).contains(plan.horizonMonths) else { throw DomainValidationError.outOfRange("plan horizon") }
-        try unique(plan.costs.map(\.id) + plan.options.flatMap(\.costs).map(\.id))
-        try unique(plan.stages.map(\.id))
-        try unique(plan.options.map(\.id))
-        try unique(plan.payments.map(\.id))
-        if let selected = plan.selectedOption, !plan.options.contains(where: { $0.id == selected }) {
-            throw DomainValidationError.missingReference("selected plan option")
+    }
+
+    private static func validateScenario(
+        _ scenario: NativePlanScenario, plan: NativePlan, stages: Set<EntityID<PaymentStage>>
+    ) throws {
+        try name(scenario.name)
+        guard (1...24).contains(scenario.horizonMonths) else {
+            throw DomainValidationError.outOfRange("plan scenario horizon")
         }
-        let stages = Set(plan.stages.map(\.id))
-        try unique(plan.scenarios.map(\.id))
-        for entry in plan.history { try text(entry.reason, maximumLength: 200) }
-        for scenario in plan.scenarios {
-            try name(scenario.name)
-            guard (1...24).contains(scenario.horizonMonths) else {
-                throw DomainValidationError.outOfRange("plan scenario horizon")
-            }
-            if let option = scenario.option, !plan.options.contains(where: { $0.id == option }) {
-                throw DomainValidationError.missingReference("scenario plan option")
-            }
-            guard scenario.stageDates.keys.allSatisfy(stages.contains) else {
-                throw DomainValidationError.missingReference("scenario plan stage")
-            }
-            for receipt in scenario.receipts {
-                try name(receipt.name)
-                try receipt.amount.requirePositive()
-                try receipt.amount.requireEntryPrecision()
-            }
+        if let option = scenario.option, !plan.options.contains(where: { $0.id == option }) {
+            throw DomainValidationError.missingReference("scenario plan option")
         }
-        for payment in plan.payments {
-            try payment.amount.requirePositive()
-            if let stage = payment.stage, !stages.contains(stage) {
-                throw DomainValidationError.missingReference("plan payment stage")
-            }
+        guard scenario.stageDates.keys.allSatisfy(stages.contains) else {
+            throw DomainValidationError.missingReference("scenario plan stage")
+        }
+        for receipt in scenario.receipts {
+            try name(receipt.name)
+            try receipt.amount.requirePositive()
+            try receipt.amount.requireEntryPrecision()
         }
     }
 }
@@ -180,12 +188,12 @@ extension NativeLifeRules {
 public struct NativePlanLifecycleEntry: Hashable, Sendable {
     public let status: NativePlanStatus
     public let reason: String?
-    public let at: Date
+    public let changedAt: Date
 
-    public init(status: NativePlanStatus, reason: String? = nil, at: Date) {
+    public init(status: NativePlanStatus, reason: String? = nil, at changedAt: Date) {
         self.status = status
         self.reason = reason
-        self.at = at
+        self.changedAt = changedAt
     }
 }
 

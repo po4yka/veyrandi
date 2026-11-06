@@ -6,6 +6,10 @@ import VeyrandiCore
 /// Funding, lifecycle, comparison and scenarios of one plan, against a ledger with 600 EUR of cash.
 struct NativePlanWorkflowTests {
     let fixture: NativeEntryFixture
+
+    private var linkContext: NativePlanFundingContext {
+        .init(cutoff: fixture.day, timeZoneIdentifier: "UTC", deviceID: fixture.device, at: fixture.instant)
+    }
     let book: LedgerBook
 
     init() throws {
@@ -40,9 +44,10 @@ struct NativePlanWorkflowTests {
         {
             ready = try apply([command], to: ready)
         }
+        let context = NativePlanFundingContext(
+            cutoff: fixture.day, timeZoneIdentifier: "UTC", deviceID: fixture.device, at: fixture.instant)
         let prepared = try NativePlanFundingPreparation.assign(
-            plan, amount: eur(amount), source: .pool, read: fixture.read(ready), cutoff: fixture.day,
-            timeZoneIdentifier: "UTC", deviceID: fixture.device, at: fixture.instant)
+            plan, amount: eur(amount), source: .pool, read: fixture.read(ready), context: context)
         return try apply([prepared.command], to: ready)
     }
 
@@ -96,16 +101,16 @@ struct NativePlanWorkflowTests {
     @Test func releaseReturnsOnlyHeldMoneyToThePool() throws {
         let plan = plan(estimate: try eur("500"))
         let funded = try assign(plan, "300", on: assign(plan, "100", on: book))
+        let context = NativePlanFundingContext(
+            cutoff: fixture.day, timeZoneIdentifier: "UTC", deviceID: fixture.device, at: fixture.instant)
         let prepared = try NativePlanFundingPreparation.release(
-            plan, amount: eur("350"), read: fixture.read(funded), cutoff: fixture.day, timeZoneIdentifier: "UTC",
-            deviceID: fixture.device, at: fixture.instant)
+            plan, amount: eur("350"), read: fixture.read(funded), context: context)
         let released = try apply([prepared.command], to: funded)
         #expect(try figures(plan, released).assigned == eur("50"))
         #expect(try unassigned(released) == eur("550"))
         #expect(throws: DomainValidationError.self) {
             _ = try NativePlanFundingPreparation.release(
-                plan, amount: eur("51"), read: fixture.read(released), cutoff: fixture.day,
-                timeZoneIdentifier: "UTC", deviceID: fixture.device, at: fixture.instant)
+                plan, amount: eur("51"), read: fixture.read(released), context: context)
         }
     }
 
@@ -114,9 +119,8 @@ struct NativePlanWorkflowTests {
         let funded = try assign(plan, "400", on: book)
         let (ledger, event) = try expense("300", on: funded)
         let link = try NativePlanRecords.link(
-            event, amount: eur("300"), stage: nil, role: .payment, plan: plan, plans: [plan],
-            read: fixture.read(ledger), cutoff: fixture.day, timeZoneIdentifier: "UTC", deviceID: fixture.device,
-            at: fixture.instant)
+            .init(event, amount: eur("300"), stage: nil, role: .payment), plan: plan, plans: [plan],
+            read: fixture.read(ledger), context: linkContext)
         plan = link.plan
         let consumed = try apply(link.command.map { [$0] } ?? [], to: ledger)
         let result = try figures(plan, consumed)
@@ -131,15 +135,13 @@ struct NativePlanWorkflowTests {
         let first = plan(estimate: try eur("90"))
         let second = plan(estimate: try eur("90"))
         let linked = try NativePlanRecords.link(
-            event, amount: eur("70"), stage: nil, role: .payment, plan: first, plans: [first, second],
-            read: fixture.read(ledger), cutoff: fixture.day, timeZoneIdentifier: "UTC", deviceID: fixture.device,
-            at: fixture.instant
+            .init(event, amount: eur("70"), stage: nil, role: .payment), plan: first, plans: [first, second],
+            read: fixture.read(ledger), context: linkContext
         ).plan
         #expect(throws: DomainValidationError.outOfRange("plan actual allocation")) {
             _ = try NativePlanRecords.link(
-                event, amount: eur("31"), stage: nil, role: .payment, plan: second, plans: [linked, second],
-                read: fixture.read(ledger), cutoff: fixture.day, timeZoneIdentifier: "UTC",
-                deviceID: fixture.device, at: fixture.instant)
+                .init(event, amount: eur("31"), stage: nil, role: .payment), plan: second, plans: [linked, second],
+                read: fixture.read(ledger), context: linkContext)
         }
     }
 
@@ -148,15 +150,13 @@ struct NativePlanWorkflowTests {
         var plan = plan(costs: [.init(name: "Service", price: try eur("250"))], stages: [stage])
         let (ledger, event) = try expense("600", on: book)
         plan = try NativePlanRecords.link(
-            event, amount: eur("600"), stage: stage.id, role: .payment, plan: plan, plans: [plan],
-            read: fixture.read(ledger), cutoff: fixture.day, timeZoneIdentifier: "UTC", deviceID: fixture.device,
-            at: fixture.instant
+            .init(event, amount: eur("600"), stage: stage.id, role: .payment), plan: plan, plans: [plan],
+            read: fixture.read(ledger), context: linkContext
         ).plan
         #expect(try figures(plan, ledger).exposure == eur("600"))
         plan = try NativePlanRecords.link(
-            event, amount: eur("200"), stage: stage.id, role: .depositRetained, plan: plan, plans: [plan],
-            read: fixture.read(ledger), cutoff: fixture.day, timeZoneIdentifier: "UTC", deviceID: fixture.device,
-            at: fixture.instant
+            .init(event, amount: eur("200"), stage: stage.id, role: .depositRetained), plan: plan, plans: [plan],
+            read: fixture.read(ledger), context: linkContext
         ).plan
         #expect(try figures(plan, ledger).exposure == eur("400"))
     }
@@ -172,13 +172,15 @@ struct NativePlanWorkflowTests {
         #expect(check.missingCosts == [cost.id])
         #expect(check.unsettledStages == [stage.id])
         #expect(throws: DomainValidationError.invalidState("plan completion")) {
-            _ = try NativePlanLifecycle.complete(plan, read: fixture.read(book), cutoff: fixture.day, at: fixture.instant)
+            _ = try NativePlanLifecycle.complete(
+                plan, read: fixture.read(book), cutoff: fixture.day, at: fixture.instant)
         }
         plan.fulfilledCosts = [cost.id]
         plan.waivedStages = [stage.id]
         check = try NativePlanLifecycle.completion(plan, read: fixture.read(book), cutoff: fixture.day)
         #expect(check.canComplete)
-        let done = try NativePlanLifecycle.complete(plan, read: fixture.read(book), cutoff: fixture.day, at: fixture.instant)
+        let done = try NativePlanLifecycle.complete(
+            plan, read: fixture.read(book), cutoff: fixture.day, at: fixture.instant)
         #expect(done.status == .completed)
         #expect(done.history.last?.status == .completed)
     }
@@ -190,9 +192,8 @@ struct NativePlanWorkflowTests {
         plan.fulfilledCosts = [cost.id]
         let (ledger, event) = try expense("100", on: book)
         plan = try NativePlanRecords.link(
-            event, amount: eur("100"), stage: stage.id, role: .payment, plan: plan, plans: [plan],
-            read: fixture.read(ledger), cutoff: fixture.day, timeZoneIdentifier: "UTC", deviceID: fixture.device,
-            at: fixture.instant
+            .init(event, amount: eur("100"), stage: stage.id, role: .payment), plan: plan, plans: [plan],
+            read: fixture.read(ledger), context: linkContext
         ).plan
         #expect(try NativePlanLifecycle.completion(plan, read: fixture.read(ledger), cutoff: fixture.day).canComplete)
     }
@@ -201,9 +202,8 @@ struct NativePlanWorkflowTests {
         let (ledger, event) = try expense("40", on: book)
         var plan = plan(estimate: try eur("100"))
         plan = try NativePlanRecords.link(
-            event, amount: eur("40"), stage: nil, role: .payment, plan: plan, plans: [plan],
-            read: fixture.read(ledger), cutoff: fixture.day, timeZoneIdentifier: "UTC", deviceID: fixture.device,
-            at: fixture.instant
+            .init(event, amount: eur("40"), stage: nil, role: .payment), plan: plan, plans: [plan],
+            read: fixture.read(ledger), context: linkContext
         ).plan
         let later = fixture.instant.addingTimeInterval(60)
         let held = try NativePlanLifecycle.transition(plan, to: .onHold, reason: "Later", at: later)
@@ -268,8 +268,8 @@ struct NativePlanWorkflowTests {
         let receipt = NativePlanScenarioReceipt(name: "Pay", amount: try eur("50"), date: try day(20))
         func run(_ scenario: NativePlanScenario) throws -> NativePlanScenarioResult {
             try NativePlanScenarioRun.evaluate(
-                scenario, plan: target, plans: [target, other], read: fixture.read(book), cutoff: fixture.day,
-                rates: [], reporting: .eur)
+                scenario, plan: target, plans: [target, other], read: fixture.read(book),
+                market: .init(cutoff: fixture.day, rates: [], reporting: .eur))
         }
         let saved = try run(.init(name: "As saved", floor: eur("0"), receipts: [receipt]))
         #expect(try saved.start == eur("600"))
@@ -289,12 +289,13 @@ struct NativePlanWorkflowTests {
         let target = plan(stages: [stage])
         let undatedStage = try NativePlanScenarioRun.evaluate(
             .init(name: "A", floor: eur("0")), plan: target, plans: [target], read: fixture.read(book),
-            cutoff: fixture.day, rates: [], reporting: .eur)
+            market: .init(cutoff: fixture.day, rates: [], reporting: .eur))
         #expect(!undatedStage.complete)
         let dated = plan(stages: [.init(name: "Dated", amount: try eur("10"), dueDate: try day(1))])
         let undatedReceipt = try NativePlanScenarioRun.evaluate(
             .init(name: "B", floor: eur("0"), receipts: [.init(name: "Pay", amount: eur("5"), date: nil)]),
-            plan: dated, plans: [dated], read: fixture.read(book), cutoff: fixture.day, rates: [], reporting: .eur)
+            plan: dated, plans: [dated], read: fixture.read(book),
+            market: .init(cutoff: fixture.day, rates: [], reporting: .eur))
         #expect(!undatedReceipt.complete)
         #expect(try undatedReceipt.end == eur("590"), "An undated receipt never adds to the path.")
     }

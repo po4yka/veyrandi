@@ -42,50 +42,58 @@
 
         var body: some View {
             NavigationStack {
-                Form {
-                    content
-                    if let message {
-                        Text.shell(message).foregroundStyle(.red).accessibilityIdentifier("native.plan.editor.message")
-                    }
-                    // A message says what to fix, so the general failure stays hidden while one shows.
-                    if failed && message == nil {
-                        Section {
-                            Text.shell("Could not save").foregroundStyle(.red)
-                            Text.shell("Your entry is kept. Nothing was changed.")
-                        }
-                        .accessibilityElement(children: .combine)
-                        .accessibilityIdentifier("native.plan.editor.failed")
-                    }
+                form
+                    .navigationTitle(Text.shell(title))
+                    .toolbarTitleDisplayMode(.inline)
+                    .toolbar { actions }
+            }
+        }
+
+        private var form: some View {
+            Form {
+                content
+                if let message {
+                    Text.shell(message).foregroundStyle(.red).accessibilityIdentifier("native.plan.editor.message")
                 }
-                .navigationTitle(Text.shell(title))
-                .toolbarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button {
-                            dismiss()
-                        } label: {
-                            Text.shell("Cancel")
-                        }
+                // A message says what to fix, so the general failure stays hidden while one shows.
+                if failed && message == nil {
+                    Section {
+                        Text.shell("Could not save").foregroundStyle(.red)
+                        Text.shell("Your entry is kept. Nothing was changed.")
                     }
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button {
-                            Task {
-                                saving = true
-                                defer { saving = false }
-                                failed = false
-                                if await save() {
-                                    dismiss()
-                                } else {
-                                    failed = true
-                                }
-                            }
-                        } label: {
-                            Text.shell("Save")
-                        }
-                        .disabled(!canSave || saving)
-                        .accessibilityIdentifier("native.plan.editor.save")
-                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("native.plan.editor.failed")
                 }
+            }
+        }
+
+        @ToolbarContentBuilder private var actions: some ToolbarContent {
+            ToolbarItem(placement: .cancellationAction) {
+                Button {
+                    dismiss()
+                } label: {
+                    Text.shell("Cancel")
+                }
+            }
+            ToolbarItem(placement: .confirmationAction) {
+                Button {
+                    Task { await submit() }
+                } label: {
+                    Text.shell("Save")
+                }
+                .disabled(!canSave || saving)
+                .accessibilityIdentifier("native.plan.editor.save")
+            }
+        }
+
+        private func submit() async {
+            saving = true
+            defer { saving = false }
+            failed = false
+            if await save() {
+                dismiss()
+            } else {
+                failed = true
             }
         }
     }
@@ -142,56 +150,68 @@
                 title: cost == nil ? "Add a cost" : "Edit cost", message: message,
                 canSave: !name.trimmingCharacters(in: .whitespaces).isEmpty && life?.isSaving == false, save: save
             ) {
-                Section {
-                    TextField(text: $name) { Text.shell("Name") }
-                        .accessibilityIdentifier("native.plan.cost.name")
-                    Picker(selection: $kind) {
-                        ForEach(NativePlanText.costKinds, id: \.self) {
-                            Text.shell(LocalizedStringKey(NativePlanText.costKind($0))).tag($0)
-                        }
-                    } label: {
-                        Text.shell("Cost type")
+                nameSection
+                priceSection
+                removeSection
+            }
+        }
+
+        @ViewBuilder private var nameSection: some View {
+            Section {
+                TextField(text: $name) { Text.shell("Name") }
+                    .accessibilityIdentifier("native.plan.cost.name")
+                Picker(selection: $kind) {
+                    ForEach(NativePlanText.costKinds, id: \.self) {
+                        Text.shell(LocalizedStringKey(NativePlanText.costKind($0))).tag($0)
                     }
-                    Stepper(value: $quantity, in: 1...99) {
-                        Text.shell("Quantity \(quantity)")
-                    }
-                    .accessibilityIdentifier("native.plan.cost.quantity")
+                } label: {
+                    Text.shell("Cost type")
                 }
-                Section {
-                    TextField(text: $price) { Text.shell("Price each") }
-                        .keyboardType(.decimalPad)
-                        .accessibilityIdentifier("native.plan.cost.price")
-                    NativePlanCurrencyPicker(selection: $currency, extra: cost?.price?.currency ?? plan.currency)
-                    Picker(selection: $frequency) {
-                        ForEach(NativePlanCostFrequency.allCases, id: \.self) {
-                            Text.shell(LocalizedStringKey(NativePlanText.frequency($0))).tag($0)
-                        }
-                    } label: {
-                        Text.shell("How often")
-                    }
-                    .accessibilityIdentifier("native.plan.cost.frequency")
-                    Toggle(isOn: $included) { Text.shell("Included in the price") }
-                        .accessibilityIdentifier("native.plan.cost.included")
-                    Toggle(isOn: $optional) { Text.shell("Optional") }
-                        .accessibilityIdentifier("native.plan.cost.optional")
-                } footer: {
-                    Text.shell("Leave the price empty when it is not known yet.")
+                Stepper(value: $quantity, in: 1...99) {
+                    Text.shell("Quantity \(quantity)")
                 }
-                if cost != nil {
-                    Section {
-                        Button(role: .destructive) {
-                            removing = true
-                        } label: {
-                            Text.shell("Remove cost")
-                        }
-                        .accessibilityIdentifier("native.plan.cost.remove")
+                .accessibilityIdentifier("native.plan.cost.quantity")
+            }
+        }
+
+        @ViewBuilder private var priceSection: some View {
+            Section {
+                TextField(text: $price) { Text.shell("Price each") }
+                    .keyboardType(.decimalPad)
+                    .accessibilityIdentifier("native.plan.cost.price")
+                NativePlanCurrencyPicker(selection: $currency, extra: cost?.price?.currency ?? plan.currency)
+                Picker(selection: $frequency) {
+                    ForEach(NativePlanCostFrequency.allCases, id: \.self) {
+                        Text.shell(LocalizedStringKey(NativePlanText.frequency($0))).tag($0)
                     }
-                    .confirmationDialog(Text.shell("Remove cost"), isPresented: $removing) {
-                        Button(role: .destructive) {
-                            Task { await remove() }
-                        } label: {
-                            Text.shell("Remove cost")
-                        }
+                } label: {
+                    Text.shell("How often")
+                }
+                .accessibilityIdentifier("native.plan.cost.frequency")
+                Toggle(isOn: $included) { Text.shell("Included in the price") }
+                    .accessibilityIdentifier("native.plan.cost.included")
+                Toggle(isOn: $optional) { Text.shell("Optional") }
+                    .accessibilityIdentifier("native.plan.cost.optional")
+            } footer: {
+                Text.shell("Leave the price empty when it is not known yet.")
+            }
+        }
+
+        @ViewBuilder private var removeSection: some View {
+            if cost != nil {
+                Section {
+                    Button(role: .destructive) {
+                        removing = true
+                    } label: {
+                        Text.shell("Remove cost")
+                    }
+                    .accessibilityIdentifier("native.plan.cost.remove")
+                }
+                .confirmationDialog(Text.shell("Remove cost"), isPresented: $removing) {
+                    Button(role: .destructive) {
+                        Task { await remove() }
+                    } label: {
+                        Text.shell("Remove cost")
                     }
                 }
             }
@@ -270,274 +290,6 @@
             }
             .onAppear { if selection == nil { selection = currencies.first } }
             .accessibilityIdentifier("native.plan.currency")
-        }
-    }
-
-    /// Adds or edits a payment stage or a deposit. A stage with payments cannot be removed.
-    struct NativePlanStageForm: View {
-        let plan: NativePlan
-        let stage: NativePlanStage?
-        let deposit: Bool
-        @Environment(\.nativeLifeSession) private var life
-        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
-        @Environment(\.locale) private var locale
-        @Environment(\.dismiss) private var dismiss
-        @State private var name: String
-        @State private var kind: NativePlanStageKind
-        @State private var amount: String
-        @State private var currency: Currency?
-        @State private var due: FinancialDate?
-        @State private var refundable: Bool
-        @State private var booked: Bool
-        @State private var note: String
-        @State private var message: LocalizedStringKey?
-        @State private var removing = false
-
-        init(plan: NativePlan, stage: NativePlanStage?, deposit: Bool, locale: Locale) {
-            self.plan = plan
-            self.stage = stage
-            self.deposit = deposit
-            _name = State(initialValue: stage?.name ?? "")
-            _kind = State(initialValue: stage?.kind ?? (deposit ? .deposit : .payment))
-            _amount = State(initialValue: stage.map { NativePlanText.input($0.amount, locale: locale) } ?? "")
-            _currency = State(initialValue: stage?.amount.currency ?? plan.stages.first?.amount.currency ?? plan.currency)
-            _due = State(initialValue: stage?.dueDate)
-            _refundable = State(initialValue: stage?.refundable ?? deposit)
-            _booked = State(initialValue: stage?.bookingNote != nil)
-            _note = State(initialValue: stage?.bookingNote ?? "")
-        }
-
-        private var hasPayments: Bool { plan.payments.contains { $0.stage == stage?.id && stage != nil } }
-
-        private var dated: Binding<Bool> {
-            Binding(
-                get: { due != nil },
-                set: { due = $0 ? NativeFinancialDay.current(referenceDate) : nil })
-        }
-
-        private var dueDay: Binding<Date> {
-            Binding(
-                get: { due.flatMap(NativeFinancialDay.display) ?? Date() },
-                set: { due = NativeFinancialDay.from($0) })
-        }
-
-        var body: some View {
-            NativePlanEditor(
-                title: stage == nil ? (deposit ? "Add a deposit" : "Add a payment stage") : "Edit stage",
-                message: message,
-                canSave: !name.trimmingCharacters(in: .whitespaces).isEmpty && !amount.isEmpty
-                    && life?.isSaving == false,
-                save: save
-            ) {
-                Section {
-                    TextField(text: $name) { Text.shell("Name") }
-                        .accessibilityIdentifier("native.plan.stage.name")
-                    Picker(selection: $kind) {
-                        ForEach(NativePlanStageKind.allCases, id: \.self) {
-                            Text.shell(LocalizedStringKey(NativePlanText.stageKind($0))).tag($0)
-                        }
-                    } label: {
-                        Text.shell("Stage type")
-                    }
-                    TextField(text: $amount) { Text.shell("Amount") }
-                        .keyboardType(.decimalPad)
-                        .accessibilityIdentifier("native.plan.stage.amount")
-                    if plan.stages.isEmpty || plan.stages == [stage].compactMap({ $0 }) {
-                        NativePlanCurrencyPicker(selection: $currency, extra: currency)
-                    }
-                    Toggle(isOn: dated) { Text.shell("Due date") }
-                        .disabled(hasPayments)
-                        .accessibilityIdentifier("native.plan.stage.dated")
-                    if due != nil {
-                        DatePicker(selection: dueDay, displayedComponents: .date) { Text.shell("Date") }
-                            .disabled(hasPayments)
-                    }
-                }
-                Section {
-                    Toggle(isOn: $refundable) { Text.shell("Refundable") }
-                        .accessibilityIdentifier("native.plan.stage.refundable")
-                    Toggle(isOn: $booked) { Text.shell("Booked") }
-                        .accessibilityIdentifier("native.plan.stage.booked")
-                    if booked {
-                        TextField(text: $note) { Text.shell("Booking note") }
-                            .accessibilityIdentifier("native.plan.stage.note")
-                    }
-                } footer: {
-                    Text.shell("A refundable deposit counts as cash out, not as spending. Booked does not mean paid.")
-                }
-                if stage != nil, !hasPayments {
-                    Section {
-                        Button(role: .destructive) {
-                            removing = true
-                        } label: {
-                            Text.shell("Remove stage")
-                        }
-                        .accessibilityIdentifier("native.plan.stage.remove")
-                    }
-                    .confirmationDialog(Text.shell("Remove stage"), isPresented: $removing) {
-                        Button(role: .destructive) {
-                            Task { await remove() }
-                        } label: {
-                            Text.shell("Remove stage")
-                        }
-                    }
-                }
-            }
-        }
-
-        private func save() async -> Bool {
-            guard let life else { return false }
-            guard let trimmed = NativeLifeFormat.name(name) else {
-                message = "Enter a name of up to 80 characters."
-                return false
-            }
-            let trimmedNote = note.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !booked || !trimmedNote.isEmpty else {
-                message = "Enter a booking note."
-                return false
-            }
-            guard let currency, let money = try? LocalizedMoneyInput.parse(amount, currency: currency, locale: locale),
-                money.amount > .zero
-            else {
-                message = "Enter a valid amount."
-                return false
-            }
-            message = nil
-            let next = NativePlanStage(
-                id: stage?.id ?? .init(), name: trimmed, kind: kind, amount: money, dueDate: due,
-                refundable: refundable, bookingNote: booked ? trimmedNote : nil)
-            return await life.updatePlan(plan.id) { plan in
-                if let index = plan.stages.firstIndex(where: { $0.id == next.id }) {
-                    plan.stages[index] = next
-                } else {
-                    plan.stages.append(next)
-                }
-            }
-        }
-
-        private func remove() async {
-            guard let life, let id = stage?.id else { return }
-            let removed = await life.updatePlan(plan.id) { plan in
-                plan.stages.removeAll { $0.id == id }
-                plan.waivedStages.remove(id)
-                for index in plan.scenarios.indices { plan.scenarios[index].stageDates[id] = nil }
-            }
-            if removed { dismiss() }
-        }
-    }
-
-    /// Names one option and lists its costs. The plan page compares options and selects one after a review.
-    struct NativePlanOptionForm: View {
-        let plan: NativePlan
-        let option: NativePlanOption?
-        @Environment(\.nativeLifeSession) private var life
-        @Environment(\.dismiss) private var dismiss
-        @Environment(\.locale) private var locale
-        @State private var name: String
-        @State private var message: LocalizedStringKey?
-        @State private var addingCost: NativePlanCost??
-        @State private var removing = false
-
-        init(plan: NativePlan, option: NativePlanOption?) {
-            self.plan = plan
-            self.option = option
-            _name = State(initialValue: option?.name ?? "")
-        }
-
-        private var current: NativePlanOption? {
-            life?.book?.plans.first { $0.id == plan.id }?.options.first { $0.id == option?.id }
-        }
-
-        var body: some View {
-            NativePlanEditor(
-                title: option == nil ? "Add an option" : "Edit option", message: message,
-                canSave: !name.trimmingCharacters(in: .whitespaces).isEmpty && life?.isSaving == false, save: save
-            ) {
-                Section {
-                    TextField(text: $name) { Text.shell("Name") }
-                        .accessibilityIdentifier("native.plan.option.name")
-                }
-                if let current {
-                    Section {
-                        ForEach(current.costs) { cost in
-                            Button {
-                                addingCost = .some(cost)
-                            } label: {
-                                LabeledContent {
-                                    if let price = cost.price {
-                                        NativePlanAmount(value: price)
-                                    } else {
-                                        Text.shell("Price not set")
-                                    }
-                                } label: {
-                                    Text(verbatim: cost.name)
-                                    Text.shell(LocalizedStringKey(NativePlanText.frequency(cost.frequency)))
-                                }
-                            }
-                            .foregroundStyle(.primary)
-                            .accessibilityIdentifier("native.plan.option.cost.\(cost.name)")
-                        }
-                        Button {
-                            addingCost = .some(nil)
-                        } label: {
-                            Text.shell("Add a cost")
-                        }
-                        .accessibilityIdentifier("native.plan.option.cost.add")
-                    } header: {
-                        Text.shell("Costs")
-                    }
-                    Section {
-                        Button(role: .destructive) {
-                            removing = true
-                        } label: {
-                            Text.shell("Remove option")
-                        }
-                        .accessibilityIdentifier("native.plan.option.remove")
-                    }
-                    .confirmationDialog(Text.shell("Remove option"), isPresented: $removing) {
-                        Button(role: .destructive) {
-                            Task { await remove() }
-                        } label: {
-                            Text.shell("Remove option")
-                        }
-                    }
-                }
-            }
-            .sheet(
-                isPresented: Binding(get: { addingCost != nil }, set: { if !$0 { addingCost = nil } })
-            ) {
-                NativePlanCostForm(
-                    plan: plan, cost: addingCost.flatMap { $0 }, option: option?.id, locale: locale)
-            }
-        }
-
-        private func save() async -> Bool {
-            guard let life else { return false }
-            guard let trimmed = NativeLifeFormat.name(name) else {
-                message = "Enter a name of up to 80 characters."
-                return false
-            }
-            message = nil
-            let id = option?.id
-            return await life.updatePlan(plan.id) { plan in
-                if let id, let index = plan.options.firstIndex(where: { $0.id == id }) {
-                    plan.options[index].name = trimmed
-                } else {
-                    plan.options.append(.init(name: trimmed))
-                }
-            }
-        }
-
-        private func remove() async {
-            guard let life, let id = option?.id else { return }
-            let removed = await life.updatePlan(plan.id) { plan in
-                plan.options.removeAll { $0.id == id }
-                if plan.selectedOption == id { plan.selectedOption = nil }
-                for index in plan.scenarios.indices where plan.scenarios[index].option == id {
-                    plan.scenarios[index].option = nil
-                }
-            }
-            if removed { dismiss() }
         }
     }
 #endif

@@ -23,9 +23,11 @@ struct NativePlanFundingSubmissionTests {
 
         let read = try #require(session.financialRead)
         let prepared = try NativePlanFundingPreparation.assign(
-            plan, amount: Money("100", currency: .eur), source: .pool, read: read, cutoff: fixture.day,
-            timeZoneIdentifier: "UTC", deviceID: fixture.device, at: fixture.instant)
-        let assigned = await session.commit(prepared.command, expectedBasis: prepared.expectedBasis, at: fixture.instant)
+            plan, amount: Money("100", currency: .eur), source: .pool, read: read,
+            context: .init(
+                cutoff: fixture.day, timeZoneIdentifier: "UTC", deviceID: fixture.device, at: fixture.instant))
+        let assigned = await session.commit(
+            prepared.command, expectedBasis: prepared.expectedBasis, at: fixture.instant)
         #expect(assigned, "Assignment failure: \(String(describing: session.failure))")
         let allocations = try #require(session.financialRead).ledger.planning.allocations
         #expect(allocations.count == 1)
@@ -55,18 +57,21 @@ struct NativePlanFundingSubmissionTests {
 
         let plan = NativePlan(name: "Move", kind: .relocation, status: .active, createdAt: noon, updatedAt: noon)
         let first = try await repository.read(spaceID: space)
-        let command = try #require(try NativePlanFundingPreparation.owner(plan, read: first, deviceID: device, at: noon))
+        let command = try #require(
+            try NativePlanFundingPreparation.owner(plan, read: first, deviceID: device, at: noon))
         let read = try await repository.commit(command, expectedBasis: first.basis, at: noon).read
         let amount = try Money("100", currency: .eur)
 
         #expect(throws: DomainValidationError.self) {
             try NativePlanFundingPreparation.assign(
-                plan, amount: amount, source: .pool, read: read, cutoff: day, timeZoneIdentifier: zone.identifier,
-                deviceID: device, at: noon.addingTimeInterval(86_400))
+                plan, amount: amount, source: .pool, read: read,
+                context: .init(
+                    cutoff: day, timeZoneIdentifier: zone.identifier, deviceID: device,
+                    at: noon.addingTimeInterval(86_400)))
         }
         let prepared = try NativePlanFundingPreparation.assign(
-            plan, amount: amount, source: .pool, read: read, cutoff: day, timeZoneIdentifier: zone.identifier,
-            deviceID: device, at: noon)
+            plan, amount: amount, source: .pool, read: read,
+            context: .init(cutoff: day, timeZoneIdentifier: zone.identifier, deviceID: device, at: noon))
         let saved = try await repository.commit(prepared.command, expectedBasis: prepared.expectedBasis, at: noon)
         #expect(saved.read.ledger.planning.allocations.contains { $0.target.id == plan.fundingTarget })
     }

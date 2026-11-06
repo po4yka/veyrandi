@@ -39,27 +39,17 @@
         @Binding var sheet: NativePlanSheet?
         @Binding var retry: NativeLifeRetry?
         @Environment(\.nativeLifeSession) private var life
-        @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.locale) private var locale
-
-        private var completion: NativePlanCompletion? {
-            guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate) else {
-                return nil
-            }
-            return try? NativePlanLifecycle.completion(plan, read: read, cutoff: today)
-        }
 
         private var writable: Bool { !plan.archived && life?.isSaving == false }
 
         var body: some View {
             if let figures { nextAction(figures) }
-            costs(figures)
+            NativePlanCostSection(plan: plan, figures: figures, sheet: $sheet)
             stages(figures)
             if let figures { money(figures) }
-            options
-            scenarios
-            lifecycle
+            NativePlanOptionSections(plan: plan, sheet: $sheet)
+            NativePlanLifecycleSection(plan: plan, sheet: $sheet, retry: $retry)
         }
 
         // MARK: Next action
@@ -88,141 +78,11 @@
             }
         }
 
-        // MARK: Costs
-
-        private func costs(_ figures: NativePlanFigures?) -> some View {
-            Section {
-                if plan.usesStatedEstimate {
-                    LabeledContent {
-                        if let estimate = plan.estimate {
-                            NativePlanAmount(value: estimate)
-                        } else {
-                            Text.shell("Price not set")
-                        }
-                    } label: {
-                        Text.shell("Estimate")
-                    }
-                    .accessibilityElement(children: .combine)
-                    .accessibilityIdentifier("native.plan.estimate")
-                }
-                ForEach(plan.costs) { costRow($0, figures: figures, option: nil) }
-                if let chosen = plan.options.first(where: { $0.id == plan.selectedOption }) {
-                    ForEach(chosen.costs) { costRow($0, figures: figures, option: chosen.id) }
-                }
-                if writable {
-                    Button {
-                        sheet = .cost(nil, option: nil)
-                    } label: {
-                        Text.shell("Add a cost")
-                    }
-                    .accessibilityIdentifier("native.plan.cost.add")
-                }
-                if let cost = figures?.cost, !plan.usesStatedEstimate || !plan.stages.isEmpty {
-                    totals(cost)
-                }
-            } header: {
-                Text.shell("Costs")
-            } footer: {
-                if plan.selectedCosts.contains(where: { $0.frequency != .once }) {
-                    Text.shell("Monthly and yearly costs count over \(plan.horizonMonths) months.")
-                }
-            }
-        }
-
-        private func costRow(
-            _ cost: NativePlanCost, figures: NativePlanFigures?, option: EntityID<PlanVariant>?
-        ) -> some View {
-            Button {
-                sheet = .cost(cost, option: option)
-            } label: {
-                LabeledContent {
-                    if cost.includedInPrice {
-                        Text.shell("Included in price")
-                    } else if let line = figures?.cost.lines[cost.id] {
-                        NativePlanAmount(value: line)
-                    } else if let price = cost.price {
-                        NativePlanAmount(value: price)
-                    } else {
-                        Text.shell("Price not set")
-                    }
-                } label: {
-                    Text(verbatim: cost.name)
-                    Text(verbatim: details(cost))
-                }
-            }
-            .foregroundStyle(.primary)
-            .disabled(!writable)
-            .accessibilityIdentifier("native.plan.cost.\(cost.name)")
-        }
-
-        private func details(_ cost: NativePlanCost) -> String {
-            let bundle = VeyrandiTypography.localizationBundle
-            func text(_ key: String) -> String {
-                String(localized: String.LocalizationValue(key), bundle: bundle, locale: locale)
-            }
-            var parts = [text(NativePlanText.costKind(cost.kind))]
-            if cost.quantity > 1 { parts.append("× \(cost.quantity)") }
-            if cost.frequency != .once { parts.append(text(NativePlanText.frequency(cost.frequency))) }
-            if !cost.required { parts.append(text("Optional")) }
-            return parts.joined(separator: " · ")
-        }
-
-        @ViewBuilder private func totals(_ cost: NativePlanCostFigures) -> some View {
-            if let value = cost.required { figure("Required", value, id: "required") }
-            if let value = cost.optional { figure("Optional", value, id: "optional") }
-            if let value = cost.refundable { figure("Refundable deposits", value, id: "refundable") }
-            if let value = cost.cash { figure("Estimated", value, id: "estimated") }
-            if !cost.complete {
-                Text.shell("Partial: a price or a rate is missing.")
-                    .foregroundStyle(.secondary)
-                    .accessibilityIdentifier("native.plan.partial")
-            }
-        }
-
-        private func figure(_ title: LocalizedStringKey, _ value: Money, id: String) -> some View {
-            LabeledContent {
-                NativePlanAmount(value: value)
-            } label: {
-                Text.shell(title)
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityIdentifier("native.plan.figure.\(id)")
-        }
-
         // MARK: Payment stages
 
         private func stages(_ figures: NativePlanFigures?) -> some View {
             Section {
-                ForEach(plan.stages) { stage in
-                    Button {
-                        sheet = .stage(stage, deposit: stage.refundable)
-                    } label: {
-                        LabeledContent {
-                            NativePlanAmount(value: stage.amount)
-                        } label: {
-                            Text(verbatim: stage.name)
-                            Text(verbatim: stageDetails(stage, figures: figures))
-                        }
-                    }
-                    .foregroundStyle(.primary)
-                    .disabled(!writable)
-                    .accessibilityIdentifier("native.plan.stage.\(stage.name)")
-                    if let note = stage.bookingNote { Text(verbatim: note).foregroundStyle(.secondary) }
-                    if stage.refundable, writable, figures?.paidByStage[stage.id] != nil {
-                        Button {
-                            sheet = .record(stage.id, .depositRetained)
-                        } label: {
-                            Text.shell("Part of the deposit was retained")
-                        }
-                        .accessibilityIdentifier("native.plan.stage.retained")
-                        Button {
-                            sheet = .record(stage.id, .depositReturned)
-                        } label: {
-                            Text.shell("The deposit came back")
-                        }
-                        .accessibilityIdentifier("native.plan.stage.returned")
-                    }
-                }
+                ForEach(plan.stages) { stageRow($0, figures: figures) }
                 if writable {
                     Button {
                         sheet = .stage(nil, deposit: false)
@@ -240,6 +100,37 @@
                 if let figures { stageNotes(figures) }
             } header: {
                 Text.shell("Payment stages")
+            }
+        }
+
+        @ViewBuilder private func stageRow(_ stage: NativePlanStage, figures: NativePlanFigures?) -> some View {
+            Button {
+                sheet = .stage(stage, deposit: stage.refundable)
+            } label: {
+                LabeledContent {
+                    NativePlanAmount(value: stage.amount)
+                } label: {
+                    Text(verbatim: stage.name)
+                    Text(verbatim: stageDetails(stage, figures: figures))
+                }
+            }
+            .foregroundStyle(.primary)
+            .disabled(!writable)
+            .accessibilityIdentifier("native.plan.stage.\(stage.name)")
+            if let note = stage.bookingNote { Text(verbatim: note).foregroundStyle(.secondary) }
+            if stage.refundable, writable, figures?.paidByStage[stage.id] != nil {
+                Button {
+                    sheet = .record(stage.id, .depositRetained)
+                } label: {
+                    Text.shell("Part of the deposit was retained")
+                }
+                .accessibilityIdentifier("native.plan.stage.retained")
+                Button {
+                    sheet = .record(stage.id, .depositReturned)
+                } label: {
+                    Text.shell("The deposit came back")
+                }
+                .accessibilityIdentifier("native.plan.stage.returned")
             }
         }
 
@@ -283,15 +174,19 @@
 
         private func money(_ figures: NativePlanFigures) -> some View {
             Section {
-                figure("Paid", figures.paid, id: "paid")
-                if let still = figures.stillToPay { figure("Still to pay", still, id: "still") }
-                figure("Assigned", figures.assigned, id: "assigned")
-                if let shortage = figures.shortage, !shortage.amount.isZero {
-                    figure("Shortage", shortage, id: "shortage")
+                NativePlanFigureRow(title: "Paid", value: figures.paid, id: "paid")
+                if let still = figures.stillToPay {
+                    NativePlanFigureRow(title: "Still to pay", value: still, id: "still")
                 }
-                if !figures.exposure.amount.isZero { figure("Refundable exposure", figures.exposure, id: "exposure") }
+                NativePlanFigureRow(title: "Assigned", value: figures.assigned, id: "assigned")
+                if let shortage = figures.shortage, !shortage.amount.isZero {
+                    NativePlanFigureRow(title: "Shortage", value: shortage, id: "shortage")
+                }
+                if !figures.exposure.amount.isZero {
+                    NativePlanFigureRow(title: "Refundable exposure", value: figures.exposure, id: "exposure")
+                }
                 if !figures.extra.amount.isZero {
-                    figure("Held above the need", figures.extra, id: "extra")
+                    NativePlanFigureRow(title: "Held above the need", value: figures.extra, id: "extra")
                 }
                 if writable, plan.status != .cancelled, plan.status != .completed {
                     Button {
@@ -310,190 +205,6 @@
                 }
             } footer: {
                 Text.shell("Assigning money moves nothing. Expected income and credit are not counted.")
-            }
-        }
-
-        // MARK: Options
-
-        private var options: some View {
-            Section {
-                ForEach(plan.options) { option in
-                    Button {
-                        sheet = .option(option)
-                    } label: {
-                        // A LabeledContent with no content removes the button from the accessibility tree.
-                        if option.id == plan.selectedOption {
-                            LabeledContent {
-                                Text.shell("Selected")
-                            } label: {
-                                Text(verbatim: option.name)
-                            }
-                        } else {
-                            Text(verbatim: option.name)
-                        }
-                    }
-                    .foregroundStyle(.primary)
-                    .disabled(!writable)
-                    .accessibilityIdentifier("native.plan.option.\(option.name)")
-                }
-                if writable {
-                    Button {
-                        sheet = .option(nil)
-                    } label: {
-                        Text.shell("Add an option")
-                    }
-                    .accessibilityIdentifier("native.plan.option.add")
-                }
-                if plan.options.count >= 2 {
-                    Button {
-                        sheet = .comparison
-                    } label: {
-                        Text.shell("Compare options")
-                    }
-                    .accessibilityIdentifier("native.plan.compare")
-                }
-            } header: {
-                Text.shell("Options")
-            }
-        }
-
-        // MARK: Scenarios
-
-        private var scenarios: some View {
-            Section {
-                ForEach(plan.scenarios) { scenario in
-                    Button {
-                        sheet = .scenario(scenario)
-                    } label: {
-                        Text(verbatim: scenario.name)
-                    }
-                    .foregroundStyle(.primary)
-                    .accessibilityIdentifier("native.plan.scenario.\(scenario.name)")
-                }
-                if writable {
-                    Button {
-                        sheet = .scenario(nil)
-                    } label: {
-                        Text.shell("Check if it fits")
-                    }
-                    .accessibilityIdentifier("native.plan.scenario.add")
-                }
-            } header: {
-                Text.shell("Scenarios")
-            }
-        }
-
-        // MARK: Lifecycle
-
-        private var lifecycle: some View {
-            Section {
-                if writable {
-                    switch plan.status {
-                    case .draft, .active:
-                        statusButton("Put on hold", .onHold, id: "hold")
-                        completeButton
-                        statusButton("Cancel plan", .cancelled, id: "cancel")
-                    case .onHold:
-                        statusButton("Resume", .active, id: "resume")
-                        statusButton("Cancel plan", .cancelled, id: "cancel")
-                    case .completed, .cancelled:
-                        statusButton("Reopen", .active, id: "reopen")
-                    }
-                    ForEach(plan.selectedCosts.isEmpty ? [] : plan.selectedCosts.filter(\.required)) { cost in
-                        Toggle(isOn: fulfilled(cost.id)) {
-                            Text.shell("\(cost.name) delivered or done")
-                        }
-                        .accessibilityIdentifier("native.plan.fulfilled.\(cost.name)")
-                    }
-                    if plan.usesStatedEstimate {
-                        Toggle(isOn: fulfilled(plan.statedCost)) { Text.shell("Delivered or done") }
-                            .accessibilityIdentifier("native.plan.fulfilled.plan")
-                    }
-                    ForEach(plan.stages) { stage in
-                        Toggle(isOn: waived(stage.id)) { Text.shell("Waive \(stage.name)") }
-                            .accessibilityIdentifier("native.plan.waive.\(stage.name)")
-                    }
-                }
-                ForEach(Array(plan.history.enumerated()), id: \.offset) { _, entry in
-                    LabeledContent {
-                        Text(verbatim: entry.at.formatted(.dateTime.day().month().year().locale(locale)))
-                    } label: {
-                        Text.shell(LocalizedStringKey(NativePlanText.status(entry.status)))
-                        if let reason = entry.reason { Text(verbatim: reason) }
-                    }
-                    .accessibilityElement(children: .combine)
-                    .accessibilityIdentifier("native.plan.history")
-                }
-            } header: {
-                Text.shell("Progress")
-            }
-        }
-
-        private func statusButton(_ title: LocalizedStringKey, _ status: NativePlanStatus, id: String) -> some View {
-            Button {
-                sheet = .status(status)
-            } label: {
-                Text.shell(title)
-            }
-            .accessibilityIdentifier("native.plan.status.\(id)")
-        }
-
-        @ViewBuilder private var completeButton: some View {
-            let check = completion
-            Button {
-                Task { await complete() }
-            } label: {
-                Text.shell("Complete plan")
-            }
-            .disabled(check?.canComplete != true)
-            .accessibilityIdentifier("native.plan.status.complete")
-            if let check, !check.canComplete {
-                Text.shell("Completion needs each required cost done and each required stage paid or waived.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .accessibilityIdentifier("native.plan.status.blocked")
-            }
-        }
-
-        private func complete() async {
-            guard let life, let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate)
-            else { return }
-            let id = plan.id
-            let now = Date()
-            retry = await life.write { book in
-                guard let index = book.plans.firstIndex(where: { $0.id == id }) else {
-                    throw DomainValidationError.missingReference("plan")
-                }
-                book.plans[index] = try NativePlanLifecycle.complete(book.plans[index], read: read, cutoff: today, at: now)
-            }
-        }
-
-        private func fulfilled(_ cost: EntityID<CostComponent>) -> Binding<Bool> {
-            Binding(
-                get: { plan.fulfilledCosts.contains(cost) },
-                set: { value in change { if value { $0.fulfilledCosts.insert(cost) } else { $0.fulfilledCosts.remove(cost) } } })
-        }
-
-        private func waived(_ stage: EntityID<PaymentStage>) -> Binding<Bool> {
-            Binding(
-                get: { plan.waivedStages.contains(stage) },
-                set: { value in change { if value { $0.waivedStages.insert(stage) } else { $0.waivedStages.remove(stage) } } })
-        }
-
-        private func change(_ edit: @escaping @Sendable (inout NativePlan) -> Void) {
-            guard let life else { return }
-            let id = plan.id
-            let now = Date()
-            Task {
-                retry = await life.write { book in
-                    guard let index = book.plans.firstIndex(where: { $0.id == id }) else {
-                        throw DomainValidationError.missingReference("plan")
-                    }
-                    var next = book.plans[index]
-                    edit(&next)
-                    next.updatedAt = max(now, next.createdAt)
-                    book.plans[index] = next
-                }
             }
         }
     }

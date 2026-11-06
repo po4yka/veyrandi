@@ -1,6 +1,7 @@
 import Foundation
 
 extension LedgerCommandWorkingRead {
+    // swiftlint:disable:next cyclomatic_complexity
     mutating func updatePlanningOwner(_ operation: LedgerCommandOperation, at instant: Date) throws {
         switch operation {
         case .reviewedSubscription(let value):
