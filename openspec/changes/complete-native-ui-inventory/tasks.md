@@ -26,7 +26,7 @@ Status lines dated 2026-11-05 come from static analysis. They do not complete a 
 - [x] 3.1 Observe red and implement results/search/filters with retained context; verify locale-aware amount and hidden search and commit the behavior.
   Status 2026-11-06: Tag, Payee, Amount, State and Day filters with tokens, day groups, summary, Drafts block, plan rows and recent searches have package and Simulator evidence. Remaining gaps are in `evidence.md` ("Transactions filters and day groups").
 - [ ] 3.2 Observe red and implement detail/Edit, inline classification/context/note/tags/payee, selection, split, attachments, location and grouped Trash/restore; verify correction/replay/authority and commit each behavior.
-  Status 2026-11-06: split, in-place category and tags, row swipe and menu, batch Edit, linked refund and the deposit sheet have package and Simulator evidence. Open: record location, and the gaps listed in `evidence.md` ("Native record page actions").
+  Status 2026-11-06: split, in-place category and tags, row swipe and menu, batch Edit, linked refund, the deposit sheet and record location have package and Simulator evidence. Open: the gaps listed in `evidence.md` ("Native record page actions" and "Record location and task 3.2 status"). The entry form Location row and Use current place landed with 4.4b, so the location part of this task is closed.
 
 ## 4. Populated roots and integrated components
 
@@ -58,7 +58,7 @@ Status lines dated 2026-11-05 come from static analysis. They do not complete a 
   Status 2026-11-05 (static): the Analytics root has a header, cash flow panel and story rows. Purchase decisions exist and persist, with one entry from Planning. See 4.4a and 4.4b.
 - [ ] 4.4a Observe red and implement the Analytics lead and report routes, week over week, insights and purchase review entries; verify source navigation, hidden state and iPhone/iPad and commit each behavior.
   Status 2026-11-06: the lead, the Cash flow and Categories reports, filter chips, week over week, Compare periods, Subscriptions a year and the purchase entries are in. Open: the Personal facts row (no destination before 4.4) and New marks on insights (no saved opened state).
-- [ ] 4.4b Observe red and implement the Places report with location entry through MapKit and when-in-use location; verify denied access, privacy and places that are not on the map and commit each behavior.
+- [x] 4.4b Observe red and implement the Places report with location entry through MapKit and when-in-use location; verify denied access, privacy and places that are not on the map and commit each behavior.
 - [ ] 4.4c Observe red and connect purchase decisions to plans, record detail, the Add chooser and pay-in-parts saving; verify plan and forecast effects and commit each behavior.
 - [ ] 4.5 Observe red and implement the iPad list and detail panes, keyboard commands, readable columns and block columns; verify resizable windows, hidden state and larger text and commit each behavior.
 - [ ] 4.6 Observe red and implement the accepted card system beyond Overview, entity marks, category glyphs, calendar tiles and restrained stickers; compare with `DESIGN.md`, inspect both appearances, RU and larger text and commit each behavior.

@@ -774,6 +774,65 @@ Gaps: the three kept renders were not visually inspected. VoiceOver, Dynamic Typ
 - Failures not caused by this work, on iOS 26.5: `NativeRecordPageTests/testRowMenuSelectsAndBatchEditWritesEveryRecordOnce` fails because the second row is below the fold and is not created; this branch does not change `TransactionsRoot`. On base `8cafac97` these six failed: `testManualDraftSurvivesPauseAndRelaunch`, `testRepeatRecentRequiresConfirmationBeforeCreatingAnotherRecord`, `testRussianCrossCurrencyTransferRetainsCommaInputAndExactBalances`, `testSpendingThisMonthExplainsTheChangeFromExactValues`, `testLargestExactIncomeScrollsWithoutChangingRetainedBalanceOrPrivacy`, `testSavedNoteRetainsEveryExactCompactRecordLeafAndPrivacy`. They were not rerun on the final revision.
 - Not observed: Russian, largest text, VoiceOver, iPad and a rendered design review. The full gate did not run.
 
+## Native record page actions (task 3.2, 2026-11-06)
+
+Delivered: on-record Split and Undo split, in-place Category and Tags, Transactions row swipe actions and menu, Select mode batch Edit, linked refunds, and the deposit Return and Retain sheet. `LedgerEventAnnotations.settles` is the one new stored field, with no migration.
+
+Red: `swift build --build-tests` failed before the implementation because the types did not exist. `swift test --filter` then observed red for the review fixes (5 failures). The UI tests were written with their screens and have no separate red run.
+
+Checks at `36ec20b2`, a dedicated iPhone Simulator, shared build lock:
+
+- `swift build --build-tests`: exit 0.
+- `swift test --skip-build --filter 'NativeRecord|NativePurchase|NativeDeposit|NativeEntry|NativeImport|Trash|Restore|Split'`: exit 0, all selected tests passed.
+- `./tools/test-ios.sh ui VeyrandiUITests/NativeRecordPageTests VeyrandiUITests/NativeSelectionTests VeyrandiUITests/NativeTypedRouteTests`: exit 0, 11/11.
+- `./tools/test-ios.sh unit VeyrandiShellTests/NativeOverviewContentSessionTests`: exit 0, 7/7.
+- `VeyrandiUITests/NativeTransactionsTests`, the prior revision `c2401586`, with `NativeRecordPageTests`, `NativeSelectionTests` and `NativeTypedRouteTests`: 14/16.
+
+The two failures in that run also fail at base `8cafac97` with the same text: `testLargestExactIncomeScrollsWithoutChangingRetainedBalanceOrPrivacy` and `testSavedNoteRetainsEveryExactCompactRecordLeafAndPrivacy`. They are not caused by this work, and they are not fixed.
+
+Independent review found these defects, now fixed with tests: an edit below refunds or to another account, a retention counted as returned cash, restore without the cash limit, a refund offered on a foreign purchase, a refund of a split purchase put in one category, Undo import without linked refunds, and batch trip changes to closed trips. Fixed with no automated test: an archived tag blocking Tags in the sheet (the rule has a test), input lost after an unknown outcome, Retry lost by leaving the sheet, and batch Apply closing with nothing written.
+
+Open gaps:
+
+- A foreign deposit does not follow `docs/remaining-financial-calculations.md`. Core requires each movement to equal its own rounded conversion, so shares cannot be summed and quantized once. A last return can be refused for one minor unit (Retain can close it), or the returned cash can end one minor unit short. An exact inverse rate is refused. No native path creates a deposit record until task 4.2f.
+- A refund of a foreign purchase is not offered: no accepted rule converts it. A refund of a split purchase starts uncategorized, which is a default and not a contract rule.
+- The Split screen omits the mockup's Transfer to account part and per-part notes. Split and Record a refund are not offered while amounts are hidden. Accessibility, Russian and iPad behavior of the new screens were not checked at runtime.
+
+## Record location and task 3.2 status (2026-11-06)
+
+Task 3.2 stays open. Each behavior in its list now exists on the record page, but these items are not closed: the gaps in "Native record page actions", the Split parts that the mockup shows and the native screen omits, and the authority checks listed under "Not observed".
+
+A merge after `ba3804f8` dropped the section "Native record page actions" from this file. The section above restores it and removes the gaps that this work closes.
+
+Delivered: a location can be set, shown and removed on a record, and it survives a relaunch. `Place` moves from the life family to the ledger family. `LedgerCatalog.places` stores places, and `.place` is a ledger command operation with the kind `place` in the archive and in restore. A new place and its record change are one command. Refunds and deposit corrections keep the place of their record. A transfer has no Location row. A viewer sees the row without an action. Mockup: `docs/design/mockups/root-screens.html`, read at `a2e4f371`.
+
+Red:
+
+- `swift build --build-tests` failed because `NativeRecordPlaceResult` did not exist.
+- `swift test --filter NativeRecordPlace` with a stub `prepare` that returned nil: exit 1, 12 tests failed.
+- With the review fixes removed, the refund and deposit assertions failed. The transfer test failed then only on a fixture error, so it has no clean red.
+- `./tools/test-ios.sh ui VeyrandiUITests/NativeRecordPageTests`: exit 1, "Switch must be exhaustive" in `NativeReviewedCommandContent.swift`. The package build does not compile this iOS file.
+
+Checks on the sources of this commit, iOS 26.5 iPhone 17 Pro, dedicated Simulator, shared build lock:
+
+- `./tools/test-ios.sh ui VeyrandiUITests/NativeRecordPageTests`: exit 0, 5/5, including `testLocationIsSetShownAndRemovedAcrossRelaunch` and `testTagsRowSavesAndSurvivesRelaunch`.
+- `./tools/test-ios.sh unit VeyrandiShellTests/NativeRecordCommitTests`: exit 0, 6/6. These tests cover Retry after an unknown outcome and after a failed save, a change of input, a rejected preparation and no change.
+- `swift test`: exit 1. The only failures are `FXTransportTests` `largeBodyInChunksIsReturnedWhole` and `hugeBodyInChunksIsReturnedQuickly`, which are time limits in a run under load, in files that this work does not change. `swift test --skip-build --filter FXTransportTests` alone: exit 0, 17/17.
+- `python3 tools/verify-project.py`: exit 0. `swift format lint --strict` on the changed Swift files: exit 0. `swiftlint lint` on them: exit 0, length and brace warnings only.
+- `./tools/openspec.sh validate complete-native-ui-inventory --strict`: exit 1. The only issue is the existing long-requirement warning in `capital-life-models`.
+- One temporary UI test, not kept: typed text in the sheet showed 9 Apple Maps suggestions. Choosing the first saved its name on the record. The test then failed its own assertion, because the list still showed results for the first letters and the test expected the typed name. So a suggestion can lag the typed text for a short time; the record gets the row that the person taps. The relaunch step after a chosen suggestion did not run. `NativeRecordPlaceArchiveTests` covers a place with a position through the archive.
+
+Independent review found these defects, now fixed: the shared notice used the wrong condition, a deposit correction and a refund lost the place, a stale choice stayed after an edit, Done did not wait for a pending result, Retry could send an older command after an edit, a transfer offered the row, a viewer could edit, and identifiers used names and not place IDs. After the review, the iOS build also showed that a reviewed place rendered as blank; `NativeCatalogCommandContent` now shows it.
+
+Open limits:
+
+- A result is matched by name and exact coordinates, because `Place` has no map item identifier. A saved place can also appear in the Apple Maps list.
+- CSV export has no location column.
+- This work adds no Core Location, usage description or privacy manifest entry. Task 4.4b adds them; see "Places report and record location (task 4.4b)".
+
+Not observed: a viewer or shared record at runtime (read-only and the shared notice have code review only), a location correction after replay on a real shared book, Russian, largest text, VoiceOver, iPad and a design review of a render. The full gate did not run.
+||||||| a2cf336f
+
 ## Transactions UI tests at the largest text size (2026-11-06)
 
 - Result: `testLargestExactIncomeScrollsWithoutChangingRetainedBalanceOrPrivacy` and `testSavedNoteRetainsEveryExactCompactRecordLeafAndPrivacy` no longer fail. Both defects were in the tests. The app did not change.
@@ -824,3 +883,35 @@ Gaps: the three kept renders were not visually inspected. VoiceOver, Dynamic Typ
 - Not observed: VoiceOver, output of a live provider, a rendered design review, the complete `check.sh` gate.
 - Open: microphone in the composer, Data scope for spaces and domains, entry from cards, periodic reviews, run delete, export and Trash, the receipt for an unknown charge, the usage and limits page, proposal types other than category, recomputed totals on saved rows, streaming. The restart of a session on `threadChanged` has no package test; the Application refusal has one. The fixed-question path and `session.retry` remain as unused code. The main Ask AI specification stays stale until archive.
 ||||||| 5d2bb971
+
+## Places report and record location (task 4.4b, 2026-11-06)
+
+Delivered: the Places report from the Analytics Reports row and the More menu, with map pins, place card, list, filters and Not on the map. The record page and the entry form have the Location level with place search, saved places and Use current place. The entry draft keeps the choice, so a new place is added only when the record saves. A transfer has no location. The app asks for when-in-use access only when the person taps Use current place. Denied access removes that action, shows the off line and keeps search and saved places. The demo book holds two mapped places and one place without a position. All test places are synthetic.
+
+Privacy review: `App/PrivacyInfo.xcprivacy` declares precise location, and `project.yml` has the when-in-use usage text. The privacy reviewer reported no findings. Its one note, a time limit that included the consent prompt, is fixed.
+
+Red:
+
+- `NativePlacesReportTests`: compile failure before the report types existed.
+- `test_location_privacy.py`: failed before the declarations and the usage text existed.
+- Independent review of the entry work: three failing tests for an expense changed to a transfer that kept its place, a fresh review that dropped the choice, and a filter chip that lost its name. All three are fixed and green.
+- `NativePlacesTests` first failed on test setup: the row predicate, the account choice, a location answer kept between tests, and the Save bar over the Location row. These runs do not show a product red for denied access at UI level. The access mapping and the privacy test supply that red.
+
+Green on merge `18af2b78`:
+
+- `./tools/lint.sh`: exit 0.
+- `swift test` with coverage and warnings as errors: exit 0, last bundle 975 tests. `tools/verify-coverage.py`: 95.81% against the floor 95.75%.
+- `./tools/test-ios.sh ui VeyrandiUITests/NativePlacesTests VeyrandiUITests/NativeRecordPageTests/testRowMenuSelectsAndBatchEditWritesEveryRecordOnce VeyrandiUITests/NativeRecordPageTests/testLocationIsSetShownAndRemovedAcrossRelaunch`: 6 of 7 passed, including all five `NativePlacesTests` and the location test. The failure is `testRowMenuSelectsAndBatchEditWritesEveryRecordOnce`: the row reads `Not selected` after the row menu action. It passed before commit `240340ee` entered this branch, and it failed twice after that. This branch has no change in `TransactionsRoot.swift`, so it is an open defect of the merged Transactions work.
+- `NativeAnalyticsRootTests` and the other `NativeRecordPageTests`: passed on `d268aa5d`, the previous merge.
+- `./tools/test-ios.sh unit VeyrandiShellTests/NativeLocationAccessMappingTests`: exit 0 before the merges. `python3 -m unittest discover -s tools/tests -p 'test_location_privacy.py'`: OK, 5 tests, before the merges.
+- The accessibility audit of the map and the list passes for element detection, hit regions, descriptions and traits. It ignores the MapKit attribution label. It does not include `.textClipped`, which reported one list row as possibly clipped at larger text.
+
+Open limits:
+
+- Two saved places with one name: the handoff asks for a choice, and Done now creates another place.
+- An inactive place can match a search result.
+- A pin glyph uses `tag` until task 4.6. A pin with an unknown total shows no amount.
+- The records page of a place has the title Places, not the place name.
+- CSV export has no location column. Clustering stays open.
+
+Not observed: map tiles, pin positions and gestures, card height stability, hidden amounts on pins, a granted location at runtime, VoiceOver, largest text, Russian, iPad, performance with many places, Cancel during a pending Done and the 10-second limit (code review only). The screenshots from the runs were not inspected, and no design review of a render ran. The full gate did not run.

@@ -39,6 +39,14 @@
             return await retry(ledger: ledger)
         }
 
+        /// A later edit replaces a failed save, so Retry cannot send the older input. An unknown outcome stays.
+        func inputChanged() {
+            guard failure != .unknownOutcome, !saving else { return }
+            pending = nil
+            failure = nil
+            rejected = false
+        }
+
         func retry(ledger: NativeLedgerSession) async -> Bool {
             guard let pending, !saving, !ledger.isSaving, !ledger.isLoading else { return false }
             saving = true

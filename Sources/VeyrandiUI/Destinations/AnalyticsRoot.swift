@@ -29,6 +29,7 @@
                     }
                     Section {
                         NativeAnalyticsReportRows(report: analytics.report)
+                        NativePlacesRootRow(session: analytics)
                         if shell.capturedSpace.isPersonal {
                             NativeStoryRows()
                             NavigationLink(value: ledger.spaceID.overviewRoute(in: .analytics, .trips)) {

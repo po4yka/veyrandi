@@ -125,6 +125,112 @@
         }
       }
     },
+    "%@ · %@ spent at %lld places" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@ · %@ spent at %lld place"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@ · %@ spent at %lld places"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@ · %@ потрачено в %lld месте"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@ · %@ потрачено в %lld местах"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@ · %@ потрачено в %lld местах"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@ · %@ потрачено в %lld местах"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%@ · %lld places" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@ · %lld place"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@ · %lld places"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@ · %lld место"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@ · %lld места"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@ · %lld мест"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@ · %lld мест"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%@ · Purchase" : {
       "comment" : "Trade history row; the argument is the trade date.",
       "extractionState" : "manual",
@@ -865,6 +971,23 @@
         }
       }
     },
+    "Add a place in the Location field of a record." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a place in the Location field of a record."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавьте место в поле «Место» записи."
+          }
+        }
+      }
+    },
     "Add a weekend budget to follow its spending." : {
       "comment" : "Life tools: Life tools empty text of the weekend budgets.",
       "extractionState" : "manual",
@@ -984,6 +1107,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Добавить позицию"
+          }
+        }
+      }
+    },
+    "Add location" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add location"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить место"
           }
         }
       }
@@ -1605,6 +1745,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ключ API"
+          }
+        }
+      }
+    },
+    "Apple Maps" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Maps"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Карты Apple"
           }
         }
       }
@@ -2393,6 +2550,23 @@
         }
       }
     },
+    "Choose a result to keep its map position. Done without a choice saves the name without a map position." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a result to keep its map position. Done without a choice saves the name without a map position."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите результат, чтобы сохранить его положение на карте. «Готово» без выбора сохранит только название."
+          }
+        }
+      }
+    },
     "Compare periods" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2406,6 +2580,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сравнить периоды"
+          }
+        }
+      }
+    },
+    "Converted at accepted rates." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Converted at accepted rates."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пересчитано по принятым курсам."
           }
         }
       }
@@ -2733,6 +2924,23 @@
         }
       }
     },
+    "Latest record" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latest record"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Последняя запись"
+          }
+        }
+      }
+    },
     "Link a record" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2746,6 +2954,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Привязать запись"
+          }
+        }
+      }
+    },
+    "Location is not sent for analysis." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Location is not sent for analysis."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Место не отправляется на разбор."
+          }
+        }
+      }
+    },
+    "Location is off. Saved places are shown." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Location is off. Saved places are shown."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Геолокация выключена. Показаны сохранённые места."
+          }
+        }
+      }
+    },
+    "Members of this space see the place." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Members of this space see the place."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Участники этого пространства видят место."
+          }
+        }
+      }
+    },
+    "Mostly %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostly %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В основном %@"
           }
         }
       }
@@ -2852,6 +3128,23 @@
         }
       }
     },
+    "No expense in this period has a place." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No expense in this period has a place."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ни у одного расхода за этот период нет места."
+          }
+        }
+      }
+    },
     "No later records" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2869,6 +3162,40 @@
         }
       }
     },
+    "No map position" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No map position"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет положения на карте"
+          }
+        }
+      }
+    },
+    "No place" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No place"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без места"
+          }
+        }
+      }
+    },
     "No record to link" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2882,6 +3209,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нет записи для привязки"
+          }
+        }
+      }
+    },
+    "No results. Done saves the name without a map position." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No results. Done saves the name without a map position."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ничего не найдено. «Готово» сохранит только название, без положения на карте."
+          }
+        }
+      }
+    },
+    "Not on the map" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not on the map"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не на карте"
           }
         }
       }
@@ -3039,6 +3400,74 @@
         }
       }
     },
+    "Place" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Place"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Место"
+          }
+        }
+      }
+    },
+    "Place search and the map use Apple Maps, which receives the search text or the map area." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Place search and the map use Apple Maps, which receives the search text or the map area."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиск места и карта работают через Карты Apple: они получают текст поиска или область карты."
+          }
+        }
+      }
+    },
+    "Places" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Places"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Места"
+          }
+        }
+      }
+    },
+    "Places report" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Places report"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отчёт по местам"
+          }
+        }
+      }
+    },
     "Planned payment" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3141,6 +3570,23 @@
         }
       }
     },
+    "Records" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Records"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записи"
+          }
+        }
+      }
+    },
     "Remaining %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3171,6 +3617,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Убрать: %@"
+          }
+        }
+      }
+    },
+    "Remove location" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove location"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Убрать место"
           }
         }
       }
@@ -3260,6 +3723,40 @@
         }
       }
     },
+    "Saved places" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved places"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранённые места"
+          }
+        }
+      }
+    },
+    "Search for the place to keep its position." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search for the place to keep its position."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Найдите место, чтобы сохранить его положение."
+          }
+        }
+      }
+    },
     "Second week minus first week" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3273,6 +3770,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Вторая неделя минус первая"
+          }
+        }
+      }
+    },
+    "Show list" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show list"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать список"
+          }
+        }
+      }
+    },
+    "Show map" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show map"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать карту"
+          }
+        }
+      }
+    },
+    "Show records" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show records"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать записи"
           }
         }
       }
@@ -3311,6 +3859,59 @@
         }
       }
     },
+    "spent at %lld places" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "spent at %lld place"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "spent at %lld places"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "потрачено в %lld месте"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "потрачено в %lld местах"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "потрачено в %lld местах"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "потрачено в %lld местах"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Subscriptions a year" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3324,6 +3925,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Подписки за год"
+          }
+        }
+      }
+    },
+    "The current place is not available. Search for the place." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The current place is not available. Search for the place."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текущее место недоступно. Найдите место через поиск."
           }
         }
       }
@@ -3379,6 +3997,23 @@
         }
       }
     },
+    "Total spent" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total spent"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Всего потрачено"
+          }
+        }
+      }
+    },
     "Until a date" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3392,6 +4027,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "До даты"
+          }
+        }
+      }
+    },
+    "Use current place" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use current place"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Использовать текущее место"
           }
         }
       }
