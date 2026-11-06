@@ -2,20 +2,18 @@
     import SwiftUI
     import VeyrandiApplication
 
-    /// The saved drafts that Add offers to continue.
+    /// The saved drafts that Add and Transactions offer to continue.
     struct NativeEntryRetainedDrafts: View {
         let entry: NativeEntrySession
         let hidden: Bool
-        let open: () -> Void
+        let select: (NativeEntryDraft) -> Void
 
         var body: some View {
             if !entry.retained.isEmpty {
                 Section {
                     ForEach(entry.retained, id: \.id) { draft in
                         Button {
-                            Task {
-                                await entry.resume(draft); open()
-                            }
+                            select(draft)
                         } label: {
                             VStack(alignment: .leading) {
                                 if hidden {

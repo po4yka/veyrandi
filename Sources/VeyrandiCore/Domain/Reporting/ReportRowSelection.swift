@@ -93,12 +93,12 @@ enum ReportRowSelection {
     }
 }
 
-struct ReportFlow {
-    let income: Bool
-    let expense: Bool
-    let refund: Bool
+public struct ReportFlow {
+    public let income: Bool
+    public let expense: Bool
+    public let refund: Bool
 
-    static func kind(component: EventComponent, movements: [AccountMovement]) throws -> Self {
+    public static func kind(component: EventComponent, movements: [AccountMovement]) throws -> Self {
         switch component.purpose {
         case .income: return .init(income: true, expense: false, refund: false)
         case .expense, .fee, .retainedDeposit: return .init(income: false, expense: true, refund: false)
