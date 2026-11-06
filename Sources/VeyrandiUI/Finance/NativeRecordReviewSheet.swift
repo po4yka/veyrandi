@@ -17,6 +17,7 @@
         @Environment(NativeRecordUndoNotice.self) private var undoNotice: NativeRecordUndoNotice?
         @State private var pending: Prepared?
         @State private var preparationFailed = false
+        @State private var linkRefused = false
         @State private var submitting = false
         @State private var failure: NativeLedgerSession.Failure?
         @State private var operationID = UUID()
@@ -45,7 +46,9 @@
                                 : "Move the selected records and all their linked movements to Trash.")
                     }
                     reviewedRecords
-                    if preparationFailed {
+                    if linkRefused {
+                        Text.shell("This record no longer fits its purchase or deposit. Restore that record first.")
+                    } else if preparationFailed {
                         Text.shell("The records changed. Close this review and check the current records.")
                     }
                     if failure == .conflict {
@@ -139,14 +142,23 @@
                     }
                 let records: [LedgerEvent]
                 switch action {
-                case .trash(let selected):
-                    let ids = Set(selected.map(\.id))
+                case .trash:
+                    // Linked refunds and settlements go too, so the review names them.
+                    let ids = command.operations.reduce(into: Set<EntityID<LedgerEvent>>()) { result, operation in
+                        if case .trashEvents(let values) = operation { result.formUnion(values) }
+                    }
                     records = book.events.filter { ids.contains($0.id) }
                 case .restore(let group):
                     records = book.trash.first { $0.group.id == group.id }?.priorEvents ?? []
                 }
                 pending = .init(command: command, basis: read.basis, instant: instant, records: records)
-            } catch { preparationFailed = true }
+            } catch {
+                linkRefused = [
+                    DomainValidationError.invalidState("linked record source"),
+                    DomainValidationError.invalidValue("settlement amount"),
+                ].contains(error as? DomainValidationError)
+                preparationFailed = true
+            }
         }
     }
 #endif

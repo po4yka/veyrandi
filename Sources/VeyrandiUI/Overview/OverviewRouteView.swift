@@ -92,6 +92,7 @@
     /// The pushed page that lists the unavailable values of the month. It owns its "Currency and rates" sheet, so
     /// resolving a value keeps the page open.
     struct NativeOverviewUnavailableValues: View {
+        @Environment(\.nativeOverviewRouteRoot) private var routeRoot
         let snapshot: NativeOverviewSnapshot
         @Environment(NativeLedgerSession.self) private var ledger
         @State private var reviewRates = false
@@ -101,17 +102,17 @@
                 if !snapshot.report.gaps.isEmpty {
                     Section {
                         Text.shell("Review recorded income and expenses, currency rates, and opening balances.")
-                        NavigationLink(value: ledger.spaceID.overviewRoute(.cashFlowDetail)) { Text.shell("Cash flow") }
+                        NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .cashFlowDetail)) { Text.shell("Cash flow") }
                     }
                 }
                 if !snapshot.capital.gaps.isEmpty {
                     Section {
                         Text.shell("Review capital sources and dated values.")
-                        NavigationLink(value: ledger.spaceID.overviewRoute(.capitalHistory)) { Text.shell("Net worth") }
-                        NavigationLink(value: ledger.spaceID.overviewRoute(.positions(liabilities: false))) {
+                        NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .capitalHistory)) { Text.shell("Net worth") }
+                        NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .positions(liabilities: false))) {
                             Text.shell("Assets")
                         }
-                        NavigationLink(value: ledger.spaceID.overviewRoute(.positions(liabilities: true))) {
+                        NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .positions(liabilities: true))) {
                             Text.shell("Liabilities")
                         }
                     }

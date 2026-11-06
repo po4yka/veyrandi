@@ -53,9 +53,8 @@ extension NativeEntryTests {
         let more = app.shellElement("native.transaction.more")
         XCTAssertTrue(more.waitForExistence(timeout: shellTimeout))
         more.tap()
-        let duplicate = app.buttons["native.transaction.duplicate"]
-        XCTAssertTrue(duplicate.waitForExistence(timeout: shellTimeout))
-        XCTAssertFalse(duplicate.isEnabled, "The purchase link of a refund is not in the record.")
+        XCTAssertTrue(app.buttons["Change category"].waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.buttons["native.transaction.duplicate"].exists, "A refund is not repeated from a form.")
         XCTAssertFalse(app.buttons["native.transaction.saveTemplate"].exists, "A refund has no template.")
     }
 

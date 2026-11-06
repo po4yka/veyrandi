@@ -28,7 +28,8 @@ with tempfile.TemporaryDirectory(prefix="veyrandi-project-") as directory:
     xcodegen = subprocess.run(["xcodegen", "generate"], cwd=scratch, capture_output=True, text=True, check=False)
     if xcodegen.returncode:
         raise SystemExit(f"xcodegen generate failed:\n{(xcodegen.stderr or xcodegen.stdout).strip()}")
-    for name in ("project.pbxproj", "xcshareddata/xcschemes/Veyrandi.xcscheme"):
+    for name in ("project.pbxproj", "xcshareddata/xcschemes/Veyrandi.xcscheme",
+                 "xcshareddata/xcschemes/VeyrandiStoreKit.xcscheme"):
         tracked = root / "Veyrandi.xcodeproj" / name
         generated = scratch / "Veyrandi.xcodeproj" / name
         if write:

@@ -41,6 +41,7 @@ struct LedgerWireBook: Codable {
     let assets: [LedgerWireInvestmentAsset]
     let holdings: [LedgerWireInvestmentHolding]
     let subscriptions: [LedgerWireSubscription]
+    let repeatingPayments: [LedgerWireRepeatingPayment]
     let budgets: [LedgerWireBudget]
     let targets: [LedgerWireFundingTarget]
     let goals: [LedgerWireGoal]
@@ -64,6 +65,7 @@ struct LedgerWireBook: Codable {
         assets = value.capital.assets.map(LedgerWireInvestmentAsset.init)
         holdings = value.capital.holdings.map(LedgerWireInvestmentHolding.init)
         subscriptions = value.planning.subscriptions.map(LedgerWireSubscription.init)
+        repeatingPayments = value.planning.repeatingPayments.map(LedgerWireRepeatingPayment.init)
         budgets = value.planning.budgets.map(LedgerWireBudget.init)
         targets = value.planning.targets.map(LedgerWireFundingTarget.init)
         goals = value.planning.goals.map(LedgerWireGoal.init)
@@ -92,6 +94,7 @@ struct LedgerWireBook: Codable {
                 budgets: budgets.map { try $0.value() }, targets: targets.map { try $0.value() },
                 goals: goals.map { try $0.value() }, allocations: allocations.map { try $0.value() },
                 uses: uses.map { try $0.value() }, subscriptions: subscriptions.map { try $0.value() },
+                repeatingPayments: repeatingPayments.map { try $0.value() },
                 reassignments: reassignments.map(\.value)),
             capital: .init(
                 debts: debts.map { try $0.value() }, assets: assets.map { try $0.value() },
