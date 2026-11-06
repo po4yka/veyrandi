@@ -44,7 +44,9 @@
 
         var statusKey: String {
             if failure == .guardrail { return "Ask AI cannot do that" }
-            if failure == .unverifiedAmount { return "This answer held an amount that could not be checked, so it is hidden." }
+            if failure == .unverifiedAmount {
+                return "This answer held an amount that could not be checked, so it is hidden."
+            }
             if failure == .staleReview { return "Records changed during this answer, so it is hidden." }
             return switch state {
             case .validated: "Saved in analysis history"

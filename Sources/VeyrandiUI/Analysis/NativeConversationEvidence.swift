@@ -70,8 +70,12 @@
                 .toolbarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button { dismiss() } label: { Text.shell("Done") }
-                            .accessibilityIdentifier("native.analysis.evidence.done")
+                        Button {
+                            dismiss()
+                        } label: {
+                            Text.shell("Done")
+                        }
+                        .accessibilityIdentifier("native.analysis.evidence.done")
                     }
                 }
             }

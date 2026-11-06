@@ -157,7 +157,8 @@
                 case .notChanged(.missing): Text.shell("Not changed: the record is no longer here")
                 case nil:
                     switch blocker {
-                    case .conflict: Text.shell("The record changed after this answer. Ask again to refresh this change.")
+                    case .conflict:
+                        Text.shell("The record changed after this answer. Ask again to refresh this change.")
                     case .missing: Text.shell("The record is no longer here.")
                     case .excluded, nil: EmptyView()
                     }

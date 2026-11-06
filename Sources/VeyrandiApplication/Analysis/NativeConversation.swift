@@ -145,33 +145,14 @@ public struct NativeConversationInput: Hashable, Sendable {
         Copy identifiers exactly.
         """
 
-    private struct Prompt: Encodable {
-        struct Period: Encodable { let start: String; let end: String }
-        struct Value: Encodable { let id: String; let kind: String; let name: String; let amount: String; let currency: String }
-        struct Record: Encodable {
-            let id: String; let date: String; let amount: String; let currency: String
-            let counterparty: String?; let category: String?
-        }
-        struct Category: Encodable { let id: String; let name: String }
-        struct Turn: Encodable { let question: String; let answer: String }
-        let question: String
-        let language: String
-        let currentPeriod: Period?
-        let previousPeriod: Period?
-        let thread: [Turn]
-        let values: [Value]
-        let records: [Record]
-        let categories: [Category]
-    }
-
     /// The JSON text that every model receives. It holds the names and amounts that the review disclosed.
     public func prompt() throws -> Data {
         func text(_ day: FinancialDate) -> String { String(format: "%04d-%02d-%02d", day.year, day.month, day.day) }
-        func period(_ range: FinancialDateRange?) -> Prompt.Period? {
+        func period(_ range: FinancialDateRange?) -> NativeConversationPrompt.Period? {
             range.map { .init(start: text($0.start), end: text($0.end)) }
         }
         return try JSONEncoder().encode(
-            Prompt(
+            NativeConversationPrompt(
                 question: question, language: language.rawValue, currentPeriod: period(window?.current),
                 previousPeriod: period(window?.previous),
                 thread: context.thread.map { .init(question: $0.question, answer: $0.answer) },
@@ -194,24 +175,28 @@ public extension NativeAnalysisPrepared {
     /// Every amount that a sentence of this run can name, in one stable order. The same source gives the same
     /// identifiers, so a thread keeps its tokens.
     var conversationValues: [NativeConversationValue] {
-        var raw: [(NativeConversationValueKind, String, Money, [ScopedReference<LedgerEvent>])] = []
+        var values: [NativeConversationValue] = []
+        func add(
+            _ kind: NativeConversationValueKind, _ name: String, _ money: Money,
+            _ records: [ScopedReference<LedgerEvent>] = []
+        ) {
+            values.append(.init(id: "v\(values.count + 1)", kind: kind, name: name, money: money, records: records))
+        }
         for fact in facts {
-            if case .anchored(let amount) = fact.balance { raw.append((.balance, fact.accountName, amount, [])) }
+            if case .anchored(let amount) = fact.balance { add(.balance, fact.accountName, amount) }
         }
         if let spending {
             if let current = try? spending.current, let previous = try? spending.previous {
-                raw.append((.totalCurrent, "", current, []))
-                raw.append((.totalPrevious, "", previous, []))
+                add(.totalCurrent, "", current)
+                add(.totalPrevious, "", previous)
             }
             for fact in spending.offered {
-                raw.append((.spendingCurrent, fact.name, fact.current, fact.events))
-                raw.append((.spendingPrevious, fact.name, fact.previous, fact.events))
-                if let change = try? fact.change { raw.append((.spendingChange, fact.name, change, fact.events)) }
+                add(.spendingCurrent, fact.name, fact.current, fact.events)
+                add(.spendingPrevious, fact.name, fact.previous, fact.events)
+                if let change = try? fact.change { add(.spendingChange, fact.name, change, fact.events) }
             }
         }
-        return raw.enumerated().map { index, item in
-            .init(id: "v\(index + 1)", kind: item.0, name: item.1, money: item.2, records: item.3)
-        }
+        return values
     }
 
     var conversationInput: NativeConversationInput? {
@@ -346,4 +331,25 @@ struct NativeConversationAmountCheck {
                 || Self.wordStarts.contains { lower.hasPrefix($0) }
         }
     }
+}
+
+private struct NativeConversationPrompt: Encodable {
+    struct Period: Encodable { let start: String; let end: String }
+    struct Value: Encodable {
+        let id: String; let kind: String; let name: String; let amount: String; let currency: String
+    }
+    struct Record: Encodable {
+        let id: String; let date: String; let amount: String; let currency: String
+        let counterparty: String?; let category: String?
+    }
+    struct Category: Encodable { let id: String; let name: String }
+    struct Turn: Encodable { let question: String; let answer: String }
+    let question: String
+    let language: String
+    let currentPeriod: Period?
+    let previousPeriod: Period?
+    let thread: [Turn]
+    let values: [Value]
+    let records: [Record]
+    let categories: [Category]
 }

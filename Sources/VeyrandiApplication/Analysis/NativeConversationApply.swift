@@ -76,7 +76,8 @@ public enum NativeConversationApply {
     }
 
     private static func review(
-        _ row: NativeChangeRow, record: NativeAnalysisRecord, read: FinancialEngineRead, deviceID: UUID, at instant: Date
+        _ row: NativeChangeRow, record: NativeAnalysisRecord, read: FinancialEngineRead, deviceID: UUID,
+        at instant: Date
     ) throws -> Review {
         let source = record.prepared.source
         guard source.sameAuthority(as: read.basis), record.answer?.changes.contains(row.change) == true else {

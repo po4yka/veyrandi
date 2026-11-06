@@ -60,8 +60,10 @@
                     }
                     .disabled(session.isLoading || session.isRunning)
                     .accessibilityIdentifier("native.analysis.cloudRoute")
-                    Text.shell("Your question and the data scope go to \(provider.name). You pay with your own account.")
-                        .foregroundStyle(Color.primary)
+                    Text.shell(
+                        "Your question and the data scope go to \(provider.name). You pay with your own account."
+                    )
+                    .foregroundStyle(Color.primary)
                 } else {
                     deviceRoute
                 }

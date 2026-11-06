@@ -78,8 +78,11 @@ final class NativeOverviewRouteTests: XCTestCase {
     }
 
     private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
+        // The composer and the tab bar float over the list, and XCTest still reports a row under them as hittable.
+        let composer = app.textFields["native.analysis.composer"]
         for _ in 0..<16 {
-            if element.exists && element.isHittable { return }
+            let isClear = !composer.exists || element.frame.maxY <= composer.frame.minY
+            if element.exists && element.isHittable && isClear { return }
             if element.exists && element.frame.maxY < app.frame.midY { app.swipeDown() } else { app.swipeUp() }
         }
         XCTAssertTrue(element.exists && element.isHittable)

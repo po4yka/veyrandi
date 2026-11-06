@@ -4,7 +4,8 @@ import XCTest
 extension XCTestCase {
     /// Types a question in the composer and sends it. The device route runs at once; a cloud route opens the review.
     @MainActor func askNativeQuestion(_ text: String, in app: XCUIApplication) {
-        let composer = app.textFields["native.analysis.composer"].exists
+        let composer =
+            app.textFields["native.analysis.composer"].exists
             ? app.textFields["native.analysis.composer"] : app.textViews["native.analysis.composer"]
         XCTAssertTrue(composer.waitForExistence(timeout: shellTimeout))
         composer.tap()
@@ -109,8 +110,10 @@ extension NativeEntryTests {
         closeShellSheet(in: app)
         openAskAI(app)
         askNativeQuestion("Fix my categories", in: app)
-        let review = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.analysis.turn.review."))
-            .firstMatch
+        let review = app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@", "native.analysis.turn.review.")
+        )
+        .firstMatch
         XCTAssertTrue(review.waitForExistence(timeout: shellTimeout))
         review.tap()
         let apply = app.buttons["native.analysis.preview.apply"]

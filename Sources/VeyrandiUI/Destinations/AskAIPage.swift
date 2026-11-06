@@ -89,7 +89,9 @@
             }
             .safeAreaInset(edge: .bottom) { if session?.readiness != .unavailable(.analysisOff) { composer } }
             .task { await session?.load(spaceID: ledger.spaceID, language: language) }
-            .onChange(of: chosenLanguage) { invalidate(); reload() }
+            .onChange(of: chosenLanguage) {
+                invalidate(); reload()
+            }
             .onChange(of: scenePhase) { _, phase in if phase != .active { session?.cancel() } }
             .onChange(of: shell.path(for: .analytics)) { _, path in
                 if !path.contains(.analytics(.askAI)) { session?.cancel() }
@@ -110,7 +112,9 @@
             List {
                 if let session {
                     NativeAnalysisReadinessSection(session: session, language: languageChoice, recover: recover)
-                    Section { scopeCapsule; if needsReveal, !units.isEmpty { revealAccounts } }
+                    Section {
+                        scopeCapsule; if needsReveal, !units.isEmpty { revealAccounts }
+                    }
                     if session.threadRestarted {
                         Text.shell("New thread. The records, scope or route changed.")
                             .font(.footnote).accessibilityIdentifier("native.analysis.threadRestarted")
@@ -182,45 +186,6 @@
             .background(.bar)
         }
 
-        private func running(_ session: NativeAnalysisSession) -> some View {
-            Section {
-                VStack(alignment: .leading, spacing: 4) {
-                    ThinkingOrbStatusRow(
-                        state: .weaving, label: runningLabel(session),
-                        isActive: !session.stopRequested,
-                        onCancel: session.stopRequested ? nil : { session.cancel() })
-                    .accessibilityIdentifier("native.analysis.progress")
-                    if session.attempt > 1 {
-                        Text.shell("Attempt \(session.attempt)").font(.footnote)
-                            .accessibilityIdentifier("native.analysis.attempt")
-                    }
-                }
-                .id("native.analysis.progress")
-            }
-        }
-
-        private func runningLabel(_ session: NativeAnalysisSession) -> LocalizedStringResource {
-            let bundle = LocalizedStringResource.BundleDescription.atURL(VeyrandiTypography.localizationBundle.bundleURL)
-            if session.stopRequested { return LocalizedStringResource("Stopping…", bundle: bundle) }
-            if case .available(let info) = session.readiness, let provider = info.provider {
-                return LocalizedStringResource("Waiting for \(provider.name)", bundle: bundle)
-            }
-            return LocalizedStringResource("Generating on this device", bundle: bundle)
-        }
-
-        private var revealAccounts: some View {
-            VStack(alignment: .leading, spacing: 8) {
-                Text.shell("Multiple accounts use this currency. Show account details to choose the right account.")
-                Button {
-                    shell.setAmountsHidden(false)
-                } label: {
-                    Text.shell("Show account details")
-                }
-                .buttonStyle(.actionCapsule)
-                .disabled(busy).accessibilityIdentifier("native.analysis.revealAccounts")
-            }
-        }
-
         @ViewBuilder private var reviewContent: some View {
             if let session, let prepared = session.prepared {
                 NativeConversationRequestReview(
@@ -249,6 +214,49 @@
                     }
                 },
                 set: { previewRun = $0?.id })
+        }
+    }
+
+    extension AskAIPage {
+        private func running(_ session: NativeAnalysisSession) -> some View {
+            Section {
+                VStack(alignment: .leading, spacing: 4) {
+                    ThinkingOrbStatusRow(
+                        state: .weaving, label: runningLabel(session),
+                        isActive: !session.stopRequested,
+                        onCancel: session.stopRequested ? nil : { session.cancel() }
+                    )
+                    .accessibilityIdentifier("native.analysis.progress")
+                    if session.attempt > 1 {
+                        Text.shell("Attempt \(session.attempt)").font(.footnote)
+                            .accessibilityIdentifier("native.analysis.attempt")
+                    }
+                }
+                .id("native.analysis.progress")
+            }
+        }
+
+        private func runningLabel(_ session: NativeAnalysisSession) -> LocalizedStringResource {
+            let bundle = LocalizedStringResource.BundleDescription.atURL(
+                VeyrandiTypography.localizationBundle.bundleURL)
+            if session.stopRequested { return LocalizedStringResource("Stopping…", bundle: bundle) }
+            if case .available(let info) = session.readiness, let provider = info.provider {
+                return LocalizedStringResource("Waiting for \(provider.name)", bundle: bundle)
+            }
+            return LocalizedStringResource("Generating on this device", bundle: bundle)
+        }
+
+        private var revealAccounts: some View {
+            VStack(alignment: .leading, spacing: 8) {
+                Text.shell("Multiple accounts use this currency. Show account details to choose the right account.")
+                Button {
+                    shell.setAmountsHidden(false)
+                } label: {
+                    Text.shell("Show account details")
+                }
+                .buttonStyle(.actionCapsule)
+                .disabled(busy).accessibilityIdentifier("native.analysis.revealAccounts")
+            }
         }
     }
 
@@ -347,8 +355,10 @@
 
         /// The question of the failure on screen. A retry reads the current records and has its own review.
         private func retry(retrying: Bool) {
-            guard let text = session?.retainedRequest?.conversation?.question ?? session?.turns.last?.prepared.request
-                .conversation?.question
+            guard
+                let text = session?.retainedRequest?.conversation?.question
+                    ?? session?.turns.last?.prepared.request
+                    .conversation?.question
             else { invalid = true; return }
             submit(text, retrying: retrying)
         }

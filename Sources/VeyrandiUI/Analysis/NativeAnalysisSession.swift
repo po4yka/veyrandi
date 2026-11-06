@@ -235,8 +235,10 @@ public final class NativeAnalysisSession {
         else { return .accessChanged }
         return .staleReview
     }
+}
 
-    private func refreshHistory(spaceID: SpaceID, runID: EntityID<AnalysisRun>) async {
+extension NativeAnalysisSession {
+    fileprivate func refreshHistory(spaceID: SpaceID, runID: EntityID<AnalysisRun>) async {
         do {
             history = try await service.records(spaceID: spaceID)
             if case .saved = delivery {

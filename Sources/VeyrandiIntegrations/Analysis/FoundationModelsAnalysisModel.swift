@@ -36,8 +36,9 @@ public actor FoundationModelsAnalysisModel: NativeAnalysisModel {
         do {
             try Task.checkCancellation()
             try await requireCapacity(
-                model: model, instructions: instructions, instructionsText: Self.instructions, prompt: prompt,
-                promptBytes: bytes.count, schema: OnDeviceAnalysisResult.generationSchema)
+                model: model, instructions: instructions, prompt: prompt,
+                fallbackBytes: Self.instructions.utf8.count + bytes.count,
+                schema: OnDeviceAnalysisResult.generationSchema)
             let session = LanguageModelSession(model: model, instructions: instructions)
             let response = try await session.respond(
                 to: prompt, generating: OnDeviceAnalysisResult.self,
@@ -60,8 +61,9 @@ public actor FoundationModelsAnalysisModel: NativeAnalysisModel {
         do {
             try Task.checkCancellation()
             try await requireCapacity(
-                model: model, instructions: instructions, instructionsText: NativeConversationInput.instructions,
-                prompt: prompt, promptBytes: bytes.count, schema: OnDeviceConversationReply.generationSchema)
+                model: model, instructions: instructions, prompt: prompt,
+                fallbackBytes: NativeConversationInput.instructions.utf8.count + bytes.count,
+                schema: OnDeviceConversationReply.generationSchema)
             let session = LanguageModelSession(model: model, instructions: instructions)
             let response = try await session.respond(
                 to: prompt, generating: OnDeviceConversationReply.self,
@@ -87,8 +89,8 @@ public actor FoundationModelsAnalysisModel: NativeAnalysisModel {
         """
 
     private func requireCapacity(
-        model: SystemLanguageModel, instructions: Instructions, instructionsText: String, prompt: Prompt,
-        promptBytes: Int, schema: GenerationSchema
+        model: SystemLanguageModel, instructions: Instructions, prompt: Prompt, fallbackBytes: Int,
+        schema: GenerationSchema
     ) async throws {
         let inputSize: Int
         if #available(iOS 26.4, macOS 26.4, visionOS 26.4, *) {
@@ -97,7 +99,7 @@ public actor FoundationModelsAnalysisModel: NativeAnalysisModel {
                 + model.tokenCount(for: schema)
         } else {
             // Conservative byte upper bound, not reported as measured token usage.
-            inputSize = instructionsText.utf8.count + promptBytes + (try JSONEncoder().encode(schema).count)
+            inputSize = fallbackBytes + (try JSONEncoder().encode(schema).count)
         }
         guard inputSize + 1024 + 256 <= model.contextSize else { throw NativeAnalysisFailure.capacityExceeded }
     }

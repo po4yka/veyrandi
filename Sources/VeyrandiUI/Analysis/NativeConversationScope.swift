@@ -49,8 +49,12 @@
                 .toolbarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button { dismiss() } label: { Text.shell("Done") }
-                            .accessibilityIdentifier("native.analysis.scope.done")
+                        Button {
+                            dismiss()
+                        } label: {
+                            Text.shell("Done")
+                        }
+                        .accessibilityIdentifier("native.analysis.scope.done")
                     }
                 }
             }
@@ -78,53 +82,13 @@
                     } header: {
                         Text.shell("Question")
                     }
-                    Section {
-                        LabeledContent {
-                            Text(verbatim: String(prepared.conversationValues.count)).monospacedDigit()
-                        } label: {
-                            Text.shell("Account balances and spending by category")
-                        }
-                        LabeledContent {
-                            Text(verbatim: String(prepared.conversation?.records.count ?? 0)).monospacedDigit()
-                        } label: {
-                            Text.shell("Records: date, amount, category and counterparty")
-                        }
-                        LabeledContent {
-                            Text(verbatim: String(prepared.conversation?.categories.count ?? 0)).monospacedDigit()
-                        } label: {
-                            Text.shell("Category names")
-                        }
-                        LabeledContent {
-                            Text(verbatim: String(prepared.conversation?.thread.count ?? 0)).monospacedDigit()
-                        } label: {
-                            Text.shell("Earlier turns of this thread")
-                        }
-                    } header: {
-                        Text.shell("Sent")
-                    }
+                    sentSection
                     Section {
                         Text.shell("Notes, attachments, locations, tags and other spaces")
                     } header: {
                         Text.shell("Not sent")
                     }
-                    if let provider = prepared.model.provider {
-                        Section {
-                            LabeledContent {
-                                Text(verbatim: provider.name + " · " + prepared.model.modelID)
-                            } label: {
-                                Text.shell("Recipient")
-                            }
-                            LabeledContent {
-                                Text.shell("Your own account")
-                            } label: {
-                                Text.shell("Paid by")
-                            }
-                            NativeAIEstimateText(
-                                pricing: pricing, inputBytes: (try? prepared.conversationInput?.prompt().count) ?? 0)
-                        } header: {
-                            Text.shell("Where it goes")
-                        }
-                    }
+                    recipientSection
                 }
                 .navigationTitle(Text.shell("Review request"))
                 .toolbarTitleDisplayMode(.inline)
@@ -141,6 +105,54 @@
             }
             .interactiveDismissDisabled()
             .accessibilityIdentifier("native.analysis.prepared")
+        }
+
+        @ViewBuilder private var recipientSection: some View {
+            if let provider = prepared.model.provider {
+                Section {
+                    LabeledContent {
+                        Text(verbatim: provider.name + " · " + prepared.model.modelID)
+                    } label: {
+                        Text.shell("Recipient")
+                    }
+                    LabeledContent {
+                        Text.shell("Your own account")
+                    } label: {
+                        Text.shell("Paid by")
+                    }
+                    NativeAIEstimateText(
+                        pricing: pricing, inputBytes: (try? prepared.conversationInput?.prompt().count) ?? 0)
+                } header: {
+                    Text.shell("Where it goes")
+                }
+            }
+        }
+
+        private var sentSection: some View {
+            Section {
+                LabeledContent {
+                    Text(verbatim: String(prepared.conversationValues.count)).monospacedDigit()
+                } label: {
+                    Text.shell("Account balances and spending by category")
+                }
+                LabeledContent {
+                    Text(verbatim: String(prepared.conversation?.records.count ?? 0)).monospacedDigit()
+                } label: {
+                    Text.shell("Records: date, amount, category and counterparty")
+                }
+                LabeledContent {
+                    Text(verbatim: String(prepared.conversation?.categories.count ?? 0)).monospacedDigit()
+                } label: {
+                    Text.shell("Category names")
+                }
+                LabeledContent {
+                    Text(verbatim: String(prepared.conversation?.thread.count ?? 0)).monospacedDigit()
+                } label: {
+                    Text.shell("Earlier turns of this thread")
+                }
+            } header: {
+                Text.shell("Sent")
+            }
         }
     }
 #endif

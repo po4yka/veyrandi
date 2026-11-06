@@ -47,6 +47,38 @@ struct NativeAnalysisSessionBehaviorTests {
         #expect(await parts.model.calls == 0)
     }
 
+    @Test("A question reviews its request, and its saved run becomes the first turn of the thread")
+    func askStartsAThreadAndANewThreadClearsIt() async throws {
+        let parts = try AnalysisBehaviorParts()
+        let disclosure = NativeAnalysisAccountDisclosure(read: parts.fixture.read, hidden: false)
+        #expect(await parts.session.load(spaceID: parts.space, language: .english))
+        #expect(parts.session.turns.isEmpty)
+        let reviewed = await parts.session.ask(disclosure: disclosure) { thread in
+            #expect(thread == nil)
+            return parts.fixture.request
+        }
+        #expect(reviewed)
+        #expect(await parts.model.calls == 0)
+        #expect(await parts.session.performReviewed(disclosure: disclosure))
+        #expect(parts.session.turns.map(\.prepared.request.run.id) == [parts.fixture.request.run.id])
+
+        parts.session.startNewThread()
+        #expect(parts.session.turns.isEmpty && parts.session.prepared == nil)
+    }
+
+    @Test("A question that cannot form a request reports it and sends nothing")
+    func askWithAnInvalidRequest() async throws {
+        let parts = try AnalysisBehaviorParts()
+        let disclosure = NativeAnalysisAccountDisclosure(read: parts.fixture.read, hidden: false)
+        #expect(await parts.session.load(spaceID: parts.space, language: .english))
+        let reviewed = await parts.session.ask(disclosure: disclosure) { _ in
+            throw NativeAnalysisFailure.invalidScope
+        }
+        #expect(!reviewed)
+        #expect(parts.session.failure == .request(.invalidScope))
+        #expect(await parts.model.calls == 0)
+    }
+
     @Test("Perform without a review does nothing")
     func performWithoutReview() async throws {
         let parts = try AnalysisBehaviorParts()

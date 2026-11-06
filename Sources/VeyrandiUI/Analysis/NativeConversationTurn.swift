@@ -126,7 +126,8 @@
                 switch part {
                 case .text(let text): result += AttributedString(masked(text))
                 case .amount(let money):
-                    result += hidden
+                    result +=
+                        hidden
                         ? HeroFigure.parts(for: .hidden(money.currency), locale: locale)
                         : AttributedString(Localizer(locale: locale).money(money))
                 }
@@ -147,11 +148,13 @@
                 switch part {
                 case .text(let text): masked(text)
                 case .amount(let money):
-                    hidden
-                        ? String(
+                    if hidden {
+                        String(
                             localized: "Amounts are hidden", bundle: VeyrandiTypography.localizationBundle,
                             locale: locale)
-                        : Localizer(locale: locale).money(money)
+                    } else {
+                        Localizer(locale: locale).money(money)
+                    }
                 }
             }.joined()
         }

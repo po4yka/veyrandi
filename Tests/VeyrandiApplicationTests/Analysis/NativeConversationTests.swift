@@ -22,7 +22,7 @@ private actor ConversationModel: NativeAnalysisModel {
     }
     func generate(_ input: NativeAnalysisModelInput) -> NativeAnalysisSelection { .init(blocks: []) }
     func converse(_ input: NativeConversationInput) async throws -> NativeAnalysisSelection {
-        prompts.append(String(decoding: try input.prompt(), as: UTF8.self))
+        prompts.append(String(bytes: try input.prompt(), encoding: .utf8) ?? "")
         await onCall?()
         return .init(blocks: [], reply: reply(prepared))
     }
@@ -104,9 +104,10 @@ struct NativeConversationTests {
         let record = try await harness.ask()
         #expect(record.state == .validated)
         let sentence = try #require(record.answer?.sentences.first)
-        #expect(sentence.parts == [
-            .text("Groceries rose to "), .amount(try Money("70.00", currency: .eur)), .text("."),
-        ])
+        #expect(
+            sentence.parts == [
+                .text("Groceries rose to "), .amount(try Money("70.00", currency: .eur)), .text("."),
+            ])
         #expect(sentence.evidence.count == 1)
         let prompt = try #require(await harness.model.prompts.first)
         #expect(prompt.contains("Why did I spend more?"))
@@ -132,7 +133,9 @@ struct NativeConversationTests {
 
     @Test func ordinaryWordsPass() async throws {
         let harness = try ConversationHarness { _ in
-            .init(sentences: [.init(text: "You should try to spend less on all recent centres in Europe.", evidence: [])])
+            .init(sentences: [
+                .init(text: "You should try to spend less on all recent centres in Europe.", evidence: [])
+            ])
         }
         #expect(try await harness.ask().state == .validated)
     }
@@ -184,10 +187,12 @@ struct NativeConversationTests {
     }
 
     @Test func ledgerChangeDuringGenerationStopsTheAnswer() async throws {
-        let harness = try ConversationHarness(onCall: { await $0.replace($1) }) { prepared in
-            let id = valueID(prepared, name: "Groceries")
-            return .init(sentences: [.init(text: "Rose to {\(id)}.", evidence: [id])])
-        }
+        let harness = try ConversationHarness(
+            onCall: { await $0.replace($1) },
+            reply: { prepared in
+                let id = valueID(prepared, name: "Groceries")
+                return .init(sentences: [.init(text: "Rose to {\(id)}.", evidence: [id])])
+            })
         let record = try await harness.ask()
         #expect(record.failure == .staleReview)
         #expect(record.answer == nil)

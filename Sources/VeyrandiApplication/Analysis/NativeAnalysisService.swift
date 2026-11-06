@@ -83,8 +83,11 @@ public actor NativeAnalysisService {
         }
         // Every turn on the page shares one context, also a failed turn; only a checked answer goes to the model.
         let answered = earlier.filter { $0.state == .validated }
-        let thread = answered.suffix(NativeConversationContext.threadLimit).compactMap { prior -> NativeConversationTurn? in
-            guard let asked = prior.prepared.request.conversation, let reply = prior.selection?.reply else { return nil }
+        let recent = answered.suffix(NativeConversationContext.threadLimit)
+        let thread = recent.compactMap { prior -> NativeConversationTurn? in
+            guard let asked = prior.prepared.request.conversation, let reply = prior.selection?.reply else {
+                return nil
+            }
             return .init(question: asked.question, answer: reply.sentences.map(\.text).joined(separator: " "))
         }
         return .init(thread: thread, records: records, categories: categories)
@@ -107,7 +110,8 @@ enum NativeConversationSource {
         return
             events
             .sorted {
-                ($0.dates.financialDate, $0.id.rawValue.uuidString) > ($1.dates.financialDate, $1.id.rawValue.uuidString)
+                ($0.dates.financialDate, $0.id.rawValue.uuidString)
+                    > ($1.dates.financialDate, $1.id.rawValue.uuidString)
             }
             .prefix(limit).enumerated().compactMap { index, event in
                 guard let component = event.components.first else { return nil }
@@ -126,7 +130,9 @@ enum NativeConversationSource {
             .filter(\.metadata.state.isActive)
             .sorted { $0.id.rawValue.uuidString < $1.id.rawValue.uuidString }
             .prefix(limit).enumerated().map { index, category in
-                .init(id: "k\(index + 1)", category: .init(spaceID: read.basis.spaceID, id: category.id), name: category.name)
+                .init(
+                    id: "k\(index + 1)", category: .init(spaceID: read.basis.spaceID, id: category.id),
+                    name: category.name)
             }
     }
 }
