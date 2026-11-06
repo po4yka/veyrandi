@@ -134,6 +134,18 @@ extension NativeEntrySessionTests {
         #expect(retained.first?.overviewTripID == tripID)
     }
 
+    @Test func acceptedPlanPaymentRetainsRecoveryUntilTheUserEndsIt() async throws {
+        let (entry, _, drafts) = try await harness()
+        let payment = NativeEntryPlanPayment(plan: UUID(), stage: .init())
+        await entry.change { $0.planPayment = payment }
+        await entry.save(amounts: .init(amount: try Money("12.50", currency: .eur)))
+        #expect(entry.saved)
+        #expect(await drafts.read(spaceID: entry.ledger.spaceID).first?.planPayment == payment)
+        #expect(await entry.abandonOverviewLink())
+        #expect(entry.draft?.planPayment == nil)
+        #expect(await drafts.read(spaceID: entry.ledger.spaceID).isEmpty)
+    }
+
     @Test func keepingAcceptedRecordWithoutTripRetriesCleanupAndClearsFailure() async throws {
         let (entry, _, drafts) = try await harness()
         let tripID = UUID()

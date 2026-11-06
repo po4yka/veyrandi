@@ -167,7 +167,7 @@ public final class NativeEntrySession {
             if accepted {
                 saved = true; failure = nil
                 // If cleanup fails, the durable command receipt still makes this retained draft idempotent.
-                if value.overviewTripID == nil {
+                if value.overviewTripID == nil, value.planPayment == nil {
                     do { try await ledger.draftStore.remove(id: value.id, spaceID: value.spaceID) } catch {
                         failure = .draftStorage
                     }
@@ -286,7 +286,7 @@ extension NativeEntrySession {
         defer { busy = false }
         do {
             try await ledger.draftStore.remove(id: value.id, spaceID: value.spaceID)
-            value.overviewTripID = nil; draft = value; failure = nil; return true
+            value.overviewTripID = nil; value.planPayment = nil; draft = value; failure = nil; return true
         } catch { failure = .draftStorage; return false }
     }
 

@@ -126,6 +126,99 @@ final class NativePlansTests: XCTestCase {
         lifeWaitLabel(history, contains: "Waiting for keys", "The reason survives a relaunch.")
     }
 
+    /// The capsule opens the entry form on the first unpaid stage. The saved record pays that stage, and a relaunch
+    /// keeps the exact figures. The next capsule opens the next stage.
+    func testRecordPaymentPaysTheFirstUnpaidStageAcrossARelaunch() {
+        let app = launchLifeExample()
+        openPlanningLink("native.plans.open", page: "native.plans", in: app)
+        createPlan("Relocation", estimate: "320.50", button: "native.plans.new.expense", in: app)
+        lifeTap(lifeRow("native.plans.row.", containing: "Relocation", in: app), in: app)
+        addStage("Booking", amount: "120.50", in: app)
+        addStage("Balance", amount: "200", in: app)
+
+        planTap(app.buttons["native.plan.record"], in: app)
+        let amount = app.textFields["native.entry.amount"]
+        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout), "The capsule opens the entry form.")
+        XCTAssertEqual(amount.value as? String, "120.50")
+        lifeWaitLabel(app.shellElement("native.entry.plan"), contains: "Booking", "The form names the stage.")
+        lifeTap(app.buttons["native.entry.save"], in: app, inSheet: true)
+        XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.shellElement("native.entry.context.failure").exists, "The link saves with the record.")
+        lifeTap(app.buttons["native.entry.done"], in: app, inSheet: true)
+        figure("paid", "€120.50", in: app)
+        figure("still", "€200.00", in: app)
+        lifeRetain("Plan with one paid stage", in: app)
+
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
+        openPlanningLink("native.plans.open", page: "native.plans", in: app)
+        lifeTap(lifeRow("native.plans.row.", containing: "Relocation", in: app), in: app)
+        figure("paid", "€120.50", in: app)
+        figure("still", "€200.00", in: app)
+
+        planTap(app.buttons["native.plan.record"], in: app)
+        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(amount.value as? String, "200.00")
+        lifeWaitLabel(app.shellElement("native.entry.plan"), contains: "Balance", "The next stage is open.")
+    }
+
+    /// A refused save keeps the form values, records nothing and pays nothing.
+    func testRecordPaymentKeepsItsValuesAfterAFailedSave() {
+        let base = ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"]
+        let app = launchShell(base + ["-native-test-review-save-failure"])
+        XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
+        openPlanningLink("native.plans.open", page: "native.plans", in: app)
+        createPlan("Relocation", estimate: "120.50", button: "native.plans.new.expense", in: app)
+        lifeTap(lifeRow("native.plans.row.", containing: "Relocation", in: app), in: app)
+        addStage("Booking", amount: "120.50", in: app)
+
+        planTap(app.buttons["native.plan.record"], in: app)
+        let amount = app.textFields["native.entry.amount"]
+        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
+        lifeTap(app.buttons["native.entry.save"], in: app, inSheet: true)
+        XCTAssertTrue(app.shellElement("native.entry.failure").waitForExistence(timeout: shellTimeout))
+        lifeReveal(amount, in: app)
+        XCTAssertEqual(amount.value as? String, "120.50")
+        XCTAssertFalse(app.shellElement("native.entry.saved").exists)
+
+        app.terminate()
+        app.launchArguments = base
+        app.launch()
+        XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
+        openPlanningLink("native.plans.open", page: "native.plans", in: app)
+        lifeTap(lifeRow("native.plans.row.", containing: "Relocation", in: app), in: app)
+        figure("paid", "€0.00", in: app)
+        figure("still", "€120.50", in: app)
+    }
+
+    /// Hidden amounts open the form with an empty amount, and the form still names the stage.
+    func testRecordPaymentOpensWithAnEmptyAmountWhileAmountsAreHidden() {
+        let app = launchLifeExample()
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        let control = app.switches["shell.settings.amounts"]
+        XCTAssertTrue(control.waitForExistence(timeout: shellTimeout))
+        setShellSwitch(control, to: "1")
+        app.buttons["shell.sheet.close"].tap()
+        openPlanningLink("native.plans.open", page: "native.plans", in: app)
+        createPlan("Relocation", estimate: "", button: "native.plans.new.expense", in: app)
+        lifeTap(lifeRow("native.plans.row.", containing: "Relocation", in: app), in: app)
+        addStage("Booking", amount: "120.50", in: app)
+
+        planTap(app.buttons["native.plan.record"], in: app)
+        let amount = app.textFields["native.entry.amount"]
+        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse((amount.value as? String ?? "").contains("120"), "The amount stays out of the form.")
+        lifeWaitLabel(app.shellElement("native.entry.plan"), contains: "Booking", "The form names the stage.")
+    }
+
+    private func addStage(_ name: String, amount: String, in app: XCUIApplication) {
+        planTap(app.buttons["native.plan.stage.add"], in: app)
+        lifeType(name, into: app.textFields["native.plan.stage.name"], in: app)
+        lifeType(amount, into: app.textFields["native.plan.stage.amount"], in: app)
+        saveEditor(in: app)
+    }
+
     /// Scrolls to a row of the plan page, then taps it. The List builds a row only near the visible area.
     private func planTap(_ button: XCUIElement, in app: XCUIApplication) {
         lifeReveal(button, in: app)

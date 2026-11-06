@@ -22,6 +22,7 @@
         var body: some View {
             ScrollViewReader { proxy in
                 Form {
+                    NativePlanEntryContext(payment: entry.draft?.planPayment)
                     inputSection
                     NativeOverviewEntryContext(entry: entry)
                     NativeEntryTemplateContext(entry: entry)
@@ -80,7 +81,7 @@
                 if entry.inputMode == .amountFirst {
                     amountField("Amount", keyPath: \.amountText, identifier: "native.entry.amount")
                 }
-                NativeEntryKindPicker(entry: entry, planned: $planning)
+                if entry.draft?.planPayment == nil { NativeEntryKindPicker(entry: entry, planned: $planning) }
                 accountPicker("Account", selection: \.source, identifier: "native.entry.account")
                 LabeledContent {
                     Text(verbatim: inputLocale.decimalSeparator ?? ".")

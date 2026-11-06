@@ -18,6 +18,7 @@
         @State private var structureSheet: NativePlanSheet?
         @State private var choosing = false
         @State private var retry: NativeLifeRetry?
+        @State private var recording: NativePlanEntrySeed?
         @AccessibilityFocusState private var editFocused: Bool
         @AccessibilityFocusState private var wishlistFocused: Bool
 
@@ -37,7 +38,8 @@
                 if let plan {
                     facts(plan)
                     NativePlanStructureSections(
-                        plan: plan, figures: figures(plan), sheet: $structureSheet, retry: $retry)
+                        plan: plan, figures: figures(plan), sheet: $structureSheet, retry: $retry,
+                        recording: $recording)
                     if plan.kind == .purchase { wishlist(plan) }
                     actions(plan)
                 } else if life?.book != nil {
@@ -53,6 +55,10 @@
             .sheet(item: $structureSheet) { sheet in
                 if let plan { NativePlanSheetView(sheet: sheet, plan: plan, figures: figures(plan)) }
             }
+            .nativeAddSheet(
+                isPresented: Binding(get: { recording != nil }, set: { if !$0 { recording = nil } }),
+                initial: recording.map { .planPayment($0) }
+            )
             .nativeLifeWriteFailure($retry, session: life)
         }
 

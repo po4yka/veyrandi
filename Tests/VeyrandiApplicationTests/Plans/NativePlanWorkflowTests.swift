@@ -130,6 +130,101 @@ struct NativePlanWorkflowTests {
         #expect(try result.shortage == eur("500"))
     }
 
+    @Test func firstUnpaidStageSkipsPaidAndFreeStagesAndStatesWhatIsLeft() throws {
+        let free = NativePlanStage(name: "Free", amount: try eur("0"))
+        let first = NativePlanStage(name: "Booking", amount: try eur("120.50"))
+        let second = NativePlanStage(name: "Balance", amount: try eur("200"))
+        var plan = plan(stages: [free, first, second])
+        #expect(try NativePlanRecords.firstUnpaid(plan)?.stage.id == first.id)
+        #expect(try NativePlanRecords.firstUnpaid(plan)?.left == eur("120.50"))
+
+        let (ledger, event) = try expense("100.25", on: book)
+        let part = try #require(event.components.first)
+        plan.payments.append(
+            .init(event: event.id, component: part.id, amount: try eur("100.25"), stage: first.id))
+        #expect(try NativePlanRecords.firstUnpaid(plan)?.stage.id == first.id)
+        #expect(try NativePlanRecords.firstUnpaid(plan)?.left == eur("20.25"))
+
+        // A deposit outcome does not pay a stage.
+        plan.payments.append(
+            .init(
+                event: event.id, component: part.id, amount: try eur("20.25"), stage: first.id,
+                role: .depositReturned))
+        #expect(try NativePlanRecords.firstUnpaid(plan)?.left == eur("20.25"))
+
+        let (_, other) = try expense("20.25", on: ledger)
+        let rest = try #require(other.components.first)
+        plan.payments.append(
+            .init(event: other.id, component: rest.id, amount: try eur("20.25"), stage: first.id))
+        #expect(try NativePlanRecords.firstUnpaid(plan)?.stage.id == second.id)
+        #expect(try NativePlanRecords.firstUnpaid(plan)?.left == eur("200"))
+
+        plan.stages = [free]
+        #expect(try NativePlanRecords.firstUnpaid(plan) == nil)
+    }
+
+    @Test func aNewRecordPaysItsStageOnceAndARetryChangesNothing() throws {
+        let stage = NativePlanStage(name: "Booking", amount: try eur("300"))
+        let plan = plan(stages: [stage])
+        let funded = try assign(plan, "400", on: book)
+        let (ledger, event) = try expense("300", on: funded)
+
+        let link = try NativePlanRecords.linkNewRecord(
+            event.id, payment: .init(plan: plan.id, stage: stage.id), plans: [plan], read: fixture.read(ledger),
+            context: linkContext)
+        let command = try #require(link.command)
+        #expect(link.plan.payments.map(\.amount) == [try eur("300")])
+        #expect(link.plan.payments.map(\.stage) == [stage.id])
+        #expect(link.plan.payments.map(\.event) == [event.id])
+        let consumed = try apply([command], to: ledger)
+        #expect(try figures(link.plan, consumed).paid == eur("300"))
+        #expect(try figures(link.plan, consumed).assigned == eur("100"))
+
+        // The plan store failed after the ledger accepted the use: a retry saves only the link.
+        let retry = try NativePlanRecords.linkNewRecord(
+            event.id, payment: .init(plan: plan.id, stage: stage.id), plans: [plan], read: fixture.read(consumed),
+            context: linkContext)
+        #expect(retry.command == nil)
+        #expect(retry.plan.payments.map(\.amount) == [try eur("300")])
+
+        // The link is already saved: nothing changes.
+        let again = try NativePlanRecords.linkNewRecord(
+            event.id, payment: .init(plan: plan.id, stage: stage.id), plans: [link.plan], read: fixture.read(consumed),
+            context: linkContext)
+        #expect(again.command == nil)
+        #expect(again.plan == link.plan)
+    }
+
+    @Test func aNewRecordInAnotherCurrencyDoesNotPayAStage() throws {
+        let stage = NativePlanStage(name: "Booking", amount: try Money("300", currency: .usd))
+        let plan = plan(stages: [stage])
+        let (ledger, event) = try expense("300", on: book)
+        #expect(throws: DomainValidationError.conflict) {
+            _ = try NativePlanRecords.linkNewRecord(
+                event.id, payment: .init(plan: plan.id, stage: stage.id), plans: [plan], read: fixture.read(ledger),
+            context: linkContext)
+        }
+    }
+
+    @Test func aNewIncomeDoesNotPayAStage() throws {
+        let stage = NativePlanStage(name: "Booking", amount: try eur("300"))
+        let plan = plan(stages: [stage])
+        let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)
+        let part = try EventComponent(metadata: metadata, purpose: .income, amount: eur("300"))
+        let move = try AccountMovement(
+            metadata: metadata, component: .init(spaceID: fixture.space, id: part.id),
+            unit: fixture.sourceUnit, amount: eur("300"))
+        let event = try LedgerEvent(
+            metadata: metadata, dates: .init(financialDate: fixture.day, recordedAt: fixture.instant),
+            content: .init(components: [part], movements: [move]))
+        let ledger = try apply([fixture.command("income", [.event(event)])], to: book)
+        #expect(throws: DomainValidationError.conflict) {
+            _ = try NativePlanRecords.linkNewRecord(
+                event.id, payment: .init(plan: plan.id, stage: stage.id), plans: [plan], read: fixture.read(ledger),
+                context: linkContext)
+        }
+    }
+
     @Test func oneRecordCannotBeLinkedAboveItsAmountAcrossPlans() throws {
         let (ledger, event) = try expense("100", on: book)
         let first = plan(estimate: try eur("90"))

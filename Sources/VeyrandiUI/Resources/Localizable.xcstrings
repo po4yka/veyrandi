@@ -30118,6 +30118,57 @@
         }
       }
     },
+    "Keep record without plan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep record without plan"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оставить запись без плана"
+          }
+        }
+      }
+    },
+    "Retry plan link" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retry plan link"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторить привязку к плану"
+          }
+        }
+      }
+    },
+    "Your record is saved, but its plan link is not saved yet. Retry the link." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your record is saved, but its plan link is not saved yet. Retry the link."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запись сохранена, но её привязка к плану ещё не сохранена. Повторите привязку."
+          }
+        }
+      }
+    },
     "Keep record without trip" : {
       "extractionState" : "manual",
       "localizations" : {
