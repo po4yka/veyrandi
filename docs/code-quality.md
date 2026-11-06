@@ -14,6 +14,8 @@ These commands do not record images or execute UI tests.
 - **swift-format:** the formatter bundled with the selected Xcode 27 toolchain.
   `.swift-format` owns formatting. Do not add another formatter with a second style.
   It also owns trailing commas, so SwiftLint disables `trailing_comma`.
+  It also owns the brace after a multiline signature, condition or type header,
+  so the `opening_brace` rule of SwiftLint ignores these three cases.
 - **Swift compiler:** Swift tools 6.4, Swift 6 language mode, strict concurrency,
   warnings as errors for Xcode first-party targets, and
   `swift test -Xswiftc -warnings-as-errors` for SwiftPM. `Package.swift` and

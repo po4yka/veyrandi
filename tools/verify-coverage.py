@@ -14,7 +14,7 @@ def fail(message):
     return 1
 
 
-def production_lines(report, sources):
+def production_lines(report, sources, excluded):
     count = covered = 0
     modules = set()
     prefix = f"{sources}/"
@@ -24,6 +24,8 @@ def production_lines(report, sources):
             if not name.startswith(prefix):
                 continue
             modules.add(name[len(prefix):].split("/", 1)[0])
+            if name[len(prefix):] in excluded:
+                continue
             lines = file["summary"]["lines"]
             count += lines["count"]
             covered += lines["covered"]
@@ -43,9 +45,14 @@ def main():
     except json.JSONDecodeError as error:
         return fail(f"the coverage report is not valid JSON: {error}")
     try:
-        floor = float(json.loads(arguments.floor_file.read_text())["lines"])
+        policy = json.loads(arguments.floor_file.read_text())
+        floor = float(policy["lines"])
+        excluded = set(policy.get("excludedFiles", []))
         sources = arguments.sources.resolve()
-        count, covered, measured_modules = production_lines(report, sources)
+        absent = sorted(name for name in excluded if not (sources / name).is_file())
+        if absent:
+            return fail(f"the floor file excludes files that do not exist: {', '.join(absent)}")
+        count, covered, measured_modules = production_lines(report, sources, excluded)
         modules = {path.relative_to(sources).parts[0] for path in sources.rglob("*.swift")}
         missing = sorted(modules - measured_modules)
     except (OSError, KeyError, TypeError, ValueError) as error:

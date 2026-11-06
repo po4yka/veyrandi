@@ -1,6 +1,7 @@
 import VeyrandiCore
 
 extension NativePlanningDraftContent {
+    // swiftlint:disable:next cyclomatic_complexity
     func requireScopedIntent(units: [AccountUnit]) throws {
         switch self {
         case .budget(let input, _, _, _): try input.original?.budget.metadata.require(spaceID: spaceID)

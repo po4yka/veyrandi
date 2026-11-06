@@ -3,7 +3,8 @@ import UserNotifications
 public import VeyrandiApplication
 import VeyrandiCore
 
-/// Schedules the upcoming-due, renewal, and monthly review reminders. It is separate from the daily logging center: it owns only the requests with
+/// Schedules the upcoming-due, renewal, and monthly review reminders. It is separate from the daily logging center:
+/// it owns only the requests with
 /// its own prefix, and the daily logging readback ignores them.
 public protocol NativeUpcomingDueCenter: Sendable {
     /// Replaces every owned request with `reminders`. Without notification permission it removes them all.

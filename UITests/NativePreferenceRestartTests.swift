@@ -78,8 +78,9 @@ final class NativePreferenceRestartTests: XCTestCase {
         openSettingsPage("about", in: app)
         XCTAssertFalse(reveal("native.settings.about.version", in: app).label.isEmpty)
         reveal("native.settings.about.license.geist", in: app).tap()
-        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "SIL OPEN FONT LICENSE"))
-            .firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(
+            app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "SIL OPEN FONT LICENSE"))
+                .firstMatch.waitForExistence(timeout: shellTimeout))
     }
 
     private func reveal(_ identifier: String, in app: XCUIApplication) -> XCUIElement {

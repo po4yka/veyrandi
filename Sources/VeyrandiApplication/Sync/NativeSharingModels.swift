@@ -93,8 +93,9 @@ public struct NativeShareGrant: Hashable, Sendable, Codable {
     }
 }
 
-/// One record in the zone of the book. Only the recovery kit opens `epochs` and each `sealedOwner`; only one link secret
-/// opens each grant. An editor can overwrite this record but cannot forge it: authentication fails and no key changes.
+/// One record in the zone of the book. Only the recovery kit opens `epochs` and each `sealedOwner`; only one link
+/// secret opens each grant. An editor can overwrite this record but cannot forge it: authentication fails and no key
+/// changes.
 public struct NativeShareDirectory: Hashable, Sendable, Codable {
     /// Book keys of epoch 2 and later. The key record of the book holds epoch 1.
     public var epochs: [Int: NativeSyncKeyRecord]

@@ -110,7 +110,8 @@
             VStack(alignment: .leading, spacing: 14) {
                 ForEach(Array(categories.enumerated()), id: \.offset) { index, category in
                     NavigationLink(
-                        value: ledger.spaceID.overviewRoute(in: routeRoot, 
+                        value: ledger.spaceID.overviewRoute(
+                            in: routeRoot,
                             .categoryRecords(OverviewRouteResolution.selector(for: category, scope: .month)))
                     ) {
                         HStack {

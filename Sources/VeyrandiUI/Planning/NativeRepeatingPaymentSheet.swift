@@ -31,56 +31,64 @@
 
         var body: some View {
             NavigationStack {
-                List {
-                    if let row {
-                        facts(row)
-                        upcoming
-                        actions(row)
-                    }
-                    if notPrepared { Text.shell("Could not prepare this change. Check the account and the date.") }
-                    if let failure = submission?.failure {
-                        NativeOccurrenceFailure(failure: failure) {
-                            Task { await submission?.retry(at: Date()) }
-                        } discard: {
-                            Task { await submission?.clear() }
-                        }
-                    }
-                }
-                .accessibilityIdentifier("native.repeating.sheet")
-                .navigationTitle(Text.shell("Repeating payment"))
-                .toolbarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button {
-                            Task { if await submission?.abandon() != false { dismiss() } }
-                        } label: {
-                            Text.shell("Done")
-                        }
-                        .accessibilityIdentifier("native.repeating.done")
-                    }
-                }
-                .navigationDestination(for: FinancialDate.self) { slot in
-                    NativeOccurrenceSheet(plan: id, slot: slot)
-                }
-                .sheet(isPresented: $isEditing) { NativeRepeatingPaymentForm(original: id) }
-                .sheet(item: $level) { level in
-                    if let submission {
-                        NativeRepeatingPaymentDateSheet(level: level, submission: submission, earliest: earliest) {
-                            first, last in
-                            await change(level, first: first, last: last)
-                        }
-                    }
-                }
+                stackContent2
             }
             .interactiveDismissDisabled(submission?.pending != nil)
             .task { if submission == nil { submission = NativeOccurrenceSubmission(ledger: ledger) } }
+        }
+
+        @ViewBuilder private var stackContent2: some View {
+            List {
+                if let row {
+                    facts(row)
+                    upcoming
+                    actions(row)
+                }
+                if notPrepared { Text.shell("Could not prepare this change. Check the account and the date.") }
+                if let failure = submission?.failure {
+                    NativeOccurrenceFailure(failure: failure) {
+                        Task { await submission?.retry(at: Date()) }
+                    } discard: {
+                        Task { await submission?.clear() }
+                    }
+                }
+            }
+            .accessibilityIdentifier("native.repeating.sheet")
+            .navigationTitle(Text.shell("Repeating payment"))
+            .toolbarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button {
+                        Task { if await submission?.abandon() != false { dismiss() } }
+                    } label: {
+                        Text.shell("Done")
+                    }
+                    .accessibilityIdentifier("native.repeating.done")
+                }
+            }
+            .navigationDestination(for: FinancialDate.self) { slot in
+                NativeOccurrenceSheet(plan: id, slot: slot)
+            }
+            .sheet(isPresented: $isEditing) { NativeRepeatingPaymentForm(original: id) }
+            .sheet(item: $level) { level in
+                if let submission {
+                    NativeRepeatingPaymentDateSheet(
+                        level: level, submission: submission, earliest: earliest
+                    ) { first, last in
+                        await change(level, first: first, last: last)
+                    }
+                }
+            }
+
         }
 
         @ViewBuilder private func facts(_ row: NativeRepeatingPaymentRow) -> some View {
             Section {
                 Text(verbatim: text.name(row.name)).font(.headline)
                 Text(verbatim: text.state(row.state)).accessibilityIdentifier("native.repeating.state")
-                cell("Amount", row.current.isEstimate ? text.estimate(row.current.amount) : text.money(row.current.amount))
+                cell(
+                    "Amount",
+                    row.current.isEstimate ? text.estimate(row.current.amount) : text.money(row.current.amount))
                 cell("Repeats", text.schedule(row.current.recurrence.terms.settings.schedule))
                 if let next = row.next { cell("Next payment", text.date(next.dueDate)) }
                 if let book = ledger.book,
@@ -203,7 +211,8 @@
             let prepared: NativeOccurrencePrepared?
             switch level {
             case .pause:
-                prepared = try? NativeOccurrenceCommands.pause(id, from: first, through: last, read: read, stamp: stamp())
+                prepared = try? NativeOccurrenceCommands.pause(
+                    id, from: first, through: last, read: read, stamp: stamp())
             case .end:
                 prepared = try? NativeOccurrenceCommands.end(id, after: first, read: read, stamp: stamp())
             }
@@ -227,48 +236,7 @@
 
         var body: some View {
             NavigationStack {
-                Form {
-                    if let firstDay = NativeFinancialDay.from(first) {
-                        NativeBudgetDatePicker(
-                            title: level == .pause ? "Pause from" : "Last payment day", selection: $first, day: firstDay)
-                    }
-                    if level == .pause {
-                        Toggle(isOn: $untilDate) { Text.shell("Until a date") }
-                            .accessibilityIdentifier("native.repeating.until")
-                        if untilDate, let lastDay = NativeFinancialDay.from(last) {
-                            NativeBudgetDatePicker(title: "Pause until", selection: $last, day: lastDay)
-                        }
-                    }
-                    if invalid { Text.shell("Check the date.") }
-                    if let failure = submission.failure {
-                        NativeOccurrenceFailure(failure: failure) {
-                            Task { if await submission.retry(at: Date()) { dismiss() } }
-                        } discard: {
-                            Task { if await submission.clear() == .saved { dismiss() } }
-                        }
-                    }
-                }
-                .interactiveDismissDisabled(submission.pending != nil)
-                .navigationTitle(Text.shell(level == .pause ? "Pause plan" : "End plan"))
-                .toolbarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button {
-                            Task { if await submission.abandon() { dismiss() } }
-                        } label: {
-                            Text.shell("Cancel")
-                        }
-                        .disabled(submission.isSubmitting)
-                    }
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button {
-                            Task { await save() }
-                        } label: {
-                            Text.shell("Save")
-                        }
-                        .accessibilityIdentifier("native.repeating.level.save")
-                    }
-                }
+                stackContent
             }
             .task {
                 let today = referenceDate ?? Date()
@@ -276,6 +244,53 @@
                 first = max(today, start)
                 last = first
             }
+        }
+
+        @ViewBuilder private var stackContent: some View {
+            Form {
+                if let firstDay = NativeFinancialDay.from(first) {
+                    NativeBudgetDatePicker(
+                        title: level == .pause ? "Pause from" : "Last payment day", selection: $first, day: firstDay
+                    )
+                }
+                if level == .pause {
+                    Toggle(isOn: $untilDate) { Text.shell("Until a date") }
+                        .accessibilityIdentifier("native.repeating.until")
+                    if untilDate, let lastDay = NativeFinancialDay.from(last) {
+                        NativeBudgetDatePicker(title: "Pause until", selection: $last, day: lastDay)
+                    }
+                }
+                if invalid { Text.shell("Check the date.") }
+                if let failure = submission.failure {
+                    NativeOccurrenceFailure(failure: failure) {
+                        Task { if await submission.retry(at: Date()) { dismiss() } }
+                    } discard: {
+                        Task { if await submission.clear() == .saved { dismiss() } }
+                    }
+                }
+            }
+            .interactiveDismissDisabled(submission.pending != nil)
+            .navigationTitle(Text.shell(level == .pause ? "Pause plan" : "End plan"))
+            .toolbarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button {
+                        Task { if await submission.abandon() { dismiss() } }
+                    } label: {
+                        Text.shell("Cancel")
+                    }
+                    .disabled(submission.isSubmitting)
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button {
+                        Task { await save() }
+                    } label: {
+                        Text.shell("Save")
+                    }
+                    .accessibilityIdentifier("native.repeating.level.save")
+                }
+            }
+
         }
 
         private func save() async {

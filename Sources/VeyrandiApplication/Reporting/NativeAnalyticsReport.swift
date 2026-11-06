@@ -9,6 +9,8 @@ public struct NativeAnalyticsFilter: Hashable, Sendable {
 
     public init() {}
 
+    public var isEmpty: Bool { period == nil && account == nil && category == nil }
+
     public var count: Int {
         (period == nil ? 0 : 1) + (account == nil ? 0 : 1) + (category == nil ? 0 : 1)
     }
@@ -63,7 +65,8 @@ public struct NativeAnalyticsEstimate: Hashable, Sendable {
             NativeOverviewQualification.usesConversion(rows, currency: currency)
         }
         let inflow = try converted(rows.filter(\.income)) || NativeOverviewQualification.wasRounded(income)
-        let outflow = try converted(rows.filter { $0.expense || $0.refund })
+        let outflow =
+            try converted(rows.filter { $0.expense || $0.refund })
             || NativeOverviewQualification.wasRounded(expense)
         self.init(
             income: inflow, expense: outflow,
@@ -248,7 +251,9 @@ public enum NativeAnalyticsProjection {
                 zero: ExactQuantity(value: .zero, unit: new.totals.netSpending.unit)),
             isEstimated: NativeOverviewQualification.usesConversion(
                 old.rows + new.rows, currency: input.reportingCurrency)
-                || [old.totals.netSpending, new.totals.netSpending].contains(where: NativeOverviewQualification.wasRounded))
+                || [old.totals.netSpending, new.totals.netSpending].contains(
+                    where: NativeOverviewQualification.wasRounded)
+        )
     }
 
     /// Largest change first. A category that did not change adds nothing to the explanation and has no row.

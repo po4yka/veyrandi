@@ -17,48 +17,7 @@
         var body: some View {
             NavigationStack {
                 List {
-                    NavigationLink {
-                        categories
-                    } label: {
-                        Label {
-                            Text.shell("Change category")
-                        } icon: {
-                            Image(systemName: "tag")
-                        }
-                    }
-                    .accessibilityIdentifier("native.record.batch.category")
-                    NavigationLink {
-                        tags
-                    } label: {
-                        Label {
-                            Text.shell("Tags")
-                        } icon: {
-                            Image(systemName: "number")
-                        }
-                    }
-                    .accessibilityIdentifier("native.record.batch.tags")
-                    if overview?.value?.trips.isEmpty == false {
-                        NavigationLink {
-                            trips
-                        } label: {
-                            Label {
-                                Text.shell("Trip or event")
-                            } icon: {
-                                Image(systemName: "flag")
-                            }
-                        }
-                        .accessibilityIdentifier("native.record.batch.trip")
-                    }
-                    NavigationLink {
-                        accounts
-                    } label: {
-                        Label {
-                            Text.shell("Account")
-                        } icon: {
-                            Image(systemName: "creditcard")
-                        }
-                    }
-                    .accessibilityIdentifier("native.record.batch.account")
+                    listContent
                 }
                 .navigationTitle(Text.shell("Edit"))
                 .toolbarTitleDisplayMode(.inline)
@@ -72,6 +31,52 @@
                     }
                 }
             }
+        }
+
+        @ViewBuilder private var listContent: some View {
+            NavigationLink {
+                categories
+            } label: {
+                Label {
+                    Text.shell("Change category")
+                } icon: {
+                    Image(systemName: "tag")
+                }
+            }
+            .accessibilityIdentifier("native.record.batch.category")
+            NavigationLink {
+                tags
+            } label: {
+                Label {
+                    Text.shell("Tags")
+                } icon: {
+                    Image(systemName: "number")
+                }
+            }
+            .accessibilityIdentifier("native.record.batch.tags")
+            if overview?.value?.trips.isEmpty == false {
+                NavigationLink {
+                    trips
+                } label: {
+                    Label {
+                        Text.shell("Trip or event")
+                    } icon: {
+                        Image(systemName: "flag")
+                    }
+                }
+                .accessibilityIdentifier("native.record.batch.trip")
+            }
+            NavigationLink {
+                accounts
+            } label: {
+                Label {
+                    Text.shell("Account")
+                } icon: {
+                    Image(systemName: "creditcard")
+                }
+            }
+            .accessibilityIdentifier("native.record.batch.account")
+
         }
 
         private func review(_ change: NativeRecordEditChange) -> some View {

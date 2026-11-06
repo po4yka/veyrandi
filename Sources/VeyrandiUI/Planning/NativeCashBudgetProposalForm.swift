@@ -101,47 +101,7 @@
 
         private var editor: some View {
             Form {
-                Section {
-                    money("Unassigned pool", run?.unassigned, identifier: "native.budget.cash.proposal.pool")
-                    if !hidden, let shortage = run?.shortage, shortage.isPositive {
-                        money("Funding shortage", shortage, identifier: "native.budget.cash.proposal.shortage")
-                    }
-                    Toggle(isOn: $input.allowPartial) { Text.shell("Allow partial funding") }
-                        .accessibilityIdentifier("native.budget.cash.proposal.partial")
-                }
-                .disabled(busy || prepared != nil)
-                Section {
-                    if input.lines.isEmpty { Text.shell("No envelope needs funding") }
-                    ForEach(input.lines) { line in
-                        Toggle(isOn: selection(line)) {
-                            VStack(alignment: .leading) {
-                                Text(
-                                    verbatim: NativePlanningOwnerLabel.text(
-                                        line.source.target.name, kind: .budget, hidden: hidden, locale: inputLocale))
-                                amount(line.requested).font(.caption)
-                            }
-                        }
-                        .accessibilityIdentifier(
-                            "native.budget.cash.proposal.line." + line.source.plan.budget.id.rawValue.uuidString)
-                    }
-                }
-                .disabled(busy || prepared != nil)
-                if let rows, !rows.isEmpty {
-                    Section {
-                        ForEach(rows) { row in
-                            VStack(alignment: .leading) {
-                                Text(
-                                    verbatim: NativePlanningOwnerLabel.text(
-                                        row.line.source.target.name, kind: .budget, hidden: hidden,
-                                        locale: inputLocale))
-                                money("Proposed", row.suggested)
-                                if !hidden, row.shortage.isPositive { money("Still needed", row.shortage) }
-                            }
-                        }
-                    }
-                }
-                NativePlanningDraftFailure(recovery: recovery)
-                if invalid || failure != nil { failureSection }
+                formContent
             }
             .accessibilityIdentifier("native.budget.cash.proposal.form")
             .safeAreaInset(edge: .bottom) {
@@ -156,6 +116,51 @@
                 .disabled(busy || ledger.isSaving || ledger.isLoading || (prepared == nil && !canConfirm))
                 .accessibilityIdentifier("native.budget.cash.proposal.confirm").padding().background(.background)
             }
+        }
+
+        @ViewBuilder private var formContent: some View {
+            Section {
+                money("Unassigned pool", run?.unassigned, identifier: "native.budget.cash.proposal.pool")
+                if !hidden, let shortage = run?.shortage, shortage.isPositive {
+                    money("Funding shortage", shortage, identifier: "native.budget.cash.proposal.shortage")
+                }
+                Toggle(isOn: $input.allowPartial) { Text.shell("Allow partial funding") }
+                    .accessibilityIdentifier("native.budget.cash.proposal.partial")
+            }
+            .disabled(busy || prepared != nil)
+            Section {
+                if input.lines.isEmpty { Text.shell("No envelope needs funding") }
+                ForEach(input.lines) { line in
+                    Toggle(isOn: selection(line)) {
+                        VStack(alignment: .leading) {
+                            Text(
+                                verbatim: NativePlanningOwnerLabel.text(
+                                    line.source.target.name, kind: .budget, hidden: hidden, locale: inputLocale))
+                            amount(line.requested).font(.caption)
+                        }
+                    }
+                    .accessibilityIdentifier(
+                        "native.budget.cash.proposal.line." + line.source.plan.budget.id.rawValue.uuidString)
+                }
+            }
+            .disabled(busy || prepared != nil)
+            if let rows, !rows.isEmpty {
+                Section {
+                    ForEach(rows) { row in
+                        VStack(alignment: .leading) {
+                            Text(
+                                verbatim: NativePlanningOwnerLabel.text(
+                                    row.line.source.target.name, kind: .budget, hidden: hidden,
+                                    locale: inputLocale))
+                            money("Proposed", row.suggested)
+                            if !hidden, row.shortage.isPositive { money("Still needed", row.shortage) }
+                        }
+                    }
+                }
+            }
+            NativePlanningDraftFailure(recovery: recovery)
+            if invalid || failure != nil { failureSection }
+
         }
 
         private func selection(_ line: NativeCashBudgetProposalLine) -> Binding<Bool> {
@@ -192,6 +197,9 @@
             }
         }
 
+    }
+
+    extension NativeCashBudgetProposalForm {
         private func money(_ title: LocalizedStringKey, _ value: Money?, identifier: String = "") -> some View {
             LabeledContent {
                 if let value {

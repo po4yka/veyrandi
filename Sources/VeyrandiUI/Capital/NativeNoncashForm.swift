@@ -202,6 +202,9 @@
                 set: { if let day = NativeFinancialDay.from($0) { input.date = day } })
         }
 
+    }
+
+    extension NativeNoncashForm {
         private func labeled(
             _ title: LocalizedStringKey, text: Binding<String>, id: String, integer: Bool = false, secret: Bool = false
         ) -> some View {

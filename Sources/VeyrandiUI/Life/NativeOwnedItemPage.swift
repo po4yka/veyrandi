@@ -330,7 +330,8 @@
 
         private func fill() {
             guard let warranty = item.warranty else {
-                starts = item.acquired.flatMap(NativeFinancialDay.display)
+                starts =
+                    item.acquired.flatMap(NativeFinancialDay.display)
                     ?? NativeFinancialDay.current(referenceDate).flatMap(NativeFinancialDay.display) ?? starts
                 expires = Calendar.current.date(byAdding: .year, value: 1, to: starts) ?? starts
                 return

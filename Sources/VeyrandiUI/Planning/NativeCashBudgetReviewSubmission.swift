@@ -1,6 +1,6 @@
 public import Foundation
 public import Observation
-public import VeyrandiApplication
+import VeyrandiApplication
 public import VeyrandiCore
 
 /// One proposal or move review owns its submitted command and outcome.

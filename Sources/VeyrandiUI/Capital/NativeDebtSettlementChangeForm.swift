@@ -44,7 +44,9 @@
                 saved: isWaiver ? "Waiver saved" : "Settlement reversed", identifier: identifier,
                 canReview: canReview, prepare: prepare,
                 command: { .init(command: $0.command, expectedBasis: $0.expectedBasis) }, refusal: refusal,
-                onDiscard: { operationID = UUID(); settlementID = .init() }, fields: { fields }, review: reviewFacts)
+                onDiscard: {
+                    operationID = UUID(); settlementID = .init()
+                }, fields: { fields }, review: reviewFacts)
         }
 
         @ViewBuilder private var fields: some View {

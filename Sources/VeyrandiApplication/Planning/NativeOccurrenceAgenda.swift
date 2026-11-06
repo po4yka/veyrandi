@@ -105,7 +105,8 @@ public enum NativeOccurrenceAgenda {
         return try activePlans(in: book).map { plan in
             guard let current = plan.currentTerms
             else { throw DomainValidationError.invalidValue("repeating payment terms") }
-            let first = max(try asOf.adding(days: -lookBackDays), plan.terms.map(\.recurrence.terms.effective.start).min() ?? asOf)
+            let first = max(
+                try asOf.adding(days: -lookBackDays), plan.terms.map(\.recurrence.terms.effective.start).min() ?? asOf)
             let window = try FinancialDateRange(start: min(first, asOf), end: asOf.adding(days: lookAheadDays))
             let next = try rows(of: plan, window: window, asOf: asOf, index: index, book: book).first(where: \.isOpen)
             return .init(plan: plan, state: state(of: plan, current: current, asOf: asOf), next: next, current: current)
@@ -266,6 +267,10 @@ public enum NativeOccurrenceAgenda {
             clampedFromDay: clampedDay(terms: recurrence, slot: slot.key.slot), isDue: due <= asOf)
     }
 
+}
+
+extension NativeOccurrenceAgenda {
+    // swiftlint:disable:next function_parameter_count
     private static func status(
         occurrence: Occurrence?, override: CalendarOverride?, payments: [NativeOccurrencePayment], amount: Money,
         due: FinancialDate, asOf: FinancialDate

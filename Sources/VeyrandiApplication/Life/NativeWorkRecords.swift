@@ -163,8 +163,9 @@ public enum NativeWorkRecords {
         _ details: NativeShiftDetails, in job: NativeJob, replacing: EntityID<Shift>? = nil
     ) -> NativeShiftProblem? {
         guard details.endedAt > details.startedAt else { return .span }
-        guard let timing = try? ShiftTiming(
-            startedAt: details.startedAt, endedAt: details.endedAt, unpaidBreakSeconds: details.unpaidBreakSeconds)
+        guard
+            let timing = try? ShiftTiming(
+                startedAt: details.startedAt, endedAt: details.endedAt, unpaidBreakSeconds: details.unpaidBreakSeconds)
         else { return .unpaidBreak }
         guard let terms = job.terms(on: details.day) else { return .noTerms }
         guard fits(details, basis: terms.definition.basis) else { return .quantities }

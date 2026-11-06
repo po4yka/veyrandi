@@ -75,48 +75,7 @@
         var body: some View {
             NavigationStack {
                 Form {
-                    Section {
-                        TextField(text: nameText) { Text.shell("Name") }
-                            .focused($focus, equals: "native.repeating.name")
-                            .accessibilityIdentifier("native.repeating.name")
-                        NativeBudgetMoneyField(
-                            label: Text.shell("Amount"), text: $amountText,
-                            identifier: "native.repeating.amount", focused: $focus, typedFields: $typedFields)
-                        Toggle(isOn: $isEstimate) { Text.shell("Estimated amount") }
-                            .accessibilityIdentifier("native.repeating.estimate")
-                        accountPicker
-                        categoryPicker
-                    }
-                    Section {
-                        Picker(selection: $frequency) {
-                            ForEach(NativeRepeatFrequency.allCases) { value in
-                                Text.shell(LocalizedStringKey(value.rawValue)).tag(value)
-                            }
-                        } label: {
-                            Text.shell("Repeats")
-                        }
-                        .accessibilityIdentifier("native.repeating.frequency")
-                        if let startDay {
-                            NativeBudgetDatePicker(
-                                title: original == nil ? "First payment" : "Change from", selection: startBinding,
-                                day: startDay)
-                        }
-                        if frequency == .monthly, scheduleDay > 28 {
-                            Picker(selection: $missingDay) {
-                                Text.shell("Use the last day").tag(MissingDayPolicy.lastValidDay)
-                                Text.shell("Skip that month").tag(MissingDayPolicy.skip)
-                            } label: {
-                                Text.shell("When the month has no such day")
-                            }
-                        }
-                    }
-                    Section {
-                        TextField(text: $note, axis: .vertical) { Text.shell("Note") }
-                    }
-                    if savedEarlier { Text.shell("The earlier save went through. Check the values.") }
-                    if invalid || submission?.failure != nil {
-                        Text.shell(failureKey).accessibilityIdentifier("native.repeating.failure")
-                    }
+                    formContent
                 }
                 .scrollDismissesKeyboard(.interactively)
                 .navigationTitle(Text.shell(original == nil ? "New repeating payment" : "Edit repeating payment"))
@@ -143,6 +102,52 @@
             }
             .interactiveDismissDisabled(submission?.canClose == false || submission?.pending != nil)
             .task { load() }
+        }
+
+        @ViewBuilder private var formContent: some View {
+            Section {
+                TextField(text: nameText) { Text.shell("Name") }
+                    .focused($focus, equals: "native.repeating.name")
+                    .accessibilityIdentifier("native.repeating.name")
+                NativeBudgetMoneyField(
+                    label: Text.shell("Amount"), text: $amountText,
+                    identifier: "native.repeating.amount", focused: $focus, typedFields: $typedFields)
+                Toggle(isOn: $isEstimate) { Text.shell("Estimated amount") }
+                    .accessibilityIdentifier("native.repeating.estimate")
+                accountPicker
+                categoryPicker
+            }
+            Section {
+                Picker(selection: $frequency) {
+                    ForEach(NativeRepeatFrequency.allCases) { value in
+                        Text.shell(LocalizedStringKey(value.rawValue)).tag(value)
+                    }
+                } label: {
+                    Text.shell("Repeats")
+                }
+                .accessibilityIdentifier("native.repeating.frequency")
+                if let startDay {
+                    NativeBudgetDatePicker(
+                        title: original == nil ? "First payment" : "Change from", selection: startBinding,
+                        day: startDay)
+                }
+                if frequency == .monthly, scheduleDay > 28 {
+                    Picker(selection: $missingDay) {
+                        Text.shell("Use the last day").tag(MissingDayPolicy.lastValidDay)
+                        Text.shell("Skip that month").tag(MissingDayPolicy.skip)
+                    } label: {
+                        Text.shell("When the month has no such day")
+                    }
+                }
+            }
+            Section {
+                TextField(text: $note, axis: .vertical) { Text.shell("Note") }
+            }
+            if savedEarlier { Text.shell("The earlier save went through. Check the values.") }
+            if invalid || submission?.failure != nil {
+                Text.shell(failureKey).accessibilityIdentifier("native.repeating.failure")
+            }
+
         }
 
         private var failureKey: LocalizedStringKey {
@@ -210,6 +215,9 @@
                 ?? Localizer(locale: locale)("Unavailable")
         }
 
+    }
+
+    extension NativeRepeatingPaymentForm {
         private func load() {
             guard !loaded else { return }
             loaded = true

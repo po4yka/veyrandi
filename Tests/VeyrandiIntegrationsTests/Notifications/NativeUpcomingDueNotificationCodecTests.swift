@@ -18,11 +18,13 @@ struct NativeUpcomingDueNotificationCodecTests {
         #expect(NativeUpcomingDueNotificationCodec.body(.generic, locale: russian) == "Срок завтра.")
     }
 
-    @Test("The text follows the lead time", arguments: [
-        (1, "Rent is due tomorrow", "Завтра платёж: Rent", "Due tomorrow.", "Срок завтра."),
-        (2, "Rent is due in 2 days", "Через 2 дня платёж: Rent", "Due in 2 days.", "Срок через 2 дня."),
-        (3, "Rent is due in 3 days", "Через 3 дня платёж: Rent", "Due in 3 days.", "Срок через 3 дня."),
-    ])
+    @Test(
+        "The text follows the lead time",
+        arguments: [
+            (1, "Rent is due tomorrow", "Завтра платёж: Rent", "Due tomorrow.", "Срок завтра."),
+            (2, "Rent is due in 2 days", "Через 2 дня платёж: Rent", "Due in 2 days.", "Срок через 2 дня."),
+            (3, "Rent is due in 3 days", "Через 3 дня платёж: Rent", "Due in 3 days.", "Срок через 3 дня."),
+        ])
     func leadText(lead: Int, title: String, titleRU: String, body: String, bodyRU: String) {
         let named = SystemSurfaceDueReminder.Disclosure.shown(title: "Rent", amount: nil, accountName: nil)
         #expect(NativeUpcomingDueNotificationCodec.title(named, language: .english, leadDays: lead) == title)

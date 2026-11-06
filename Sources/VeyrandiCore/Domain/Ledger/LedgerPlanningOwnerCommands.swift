@@ -19,6 +19,7 @@ extension LedgerCommandWorkingRead {
 }
 
 extension LedgerCommandOperation {
+    // swiftlint:disable:next cyclomatic_complexity
     func requirePlanningOwnerSpace(_ spaceID: SpaceID) throws {
         switch self {
         case .reviewedSubscription(let value): try value.plan.subscription.metadata.require(spaceID: spaceID)

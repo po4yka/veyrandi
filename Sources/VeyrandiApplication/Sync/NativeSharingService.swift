@@ -27,7 +27,7 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
     public static let invitationLifetime: TimeInterval = 7 * 24 * 60 * 60
     private static let termsFormat = "veyrandi-share-terms-1"
     private static let ownerFormat = "veyrandi-share-owner-1"
-    private let services: Services
+    let services: Services
 
     public init(services: Services) {
         self.services = services
@@ -99,8 +99,9 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
         try requireOwner(spaceID, instant: instant, permission: .invite)
         let kit = try await ownerKit(spaceID)
         try await mapped {
-            guard let grant = try await services.authority.directory(spaceID: spaceID, zoneOwner: nil)?
-                .grants[invitationID], let opened = openOwnerPart(grant, id: invitationID, kit: kit)
+            guard
+                let grant = try await services.authority.directory(spaceID: spaceID, zoneOwner: nil)?
+                    .grants[invitationID], let opened = openOwnerPart(grant, id: invitationID, kit: kit)
             else { return }
             let accepted = try await services.authority.participants(spaceID: spaceID)
                 .contains { $0.id == opened.participantID && $0.accepted }
@@ -151,7 +152,9 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
     /// sealed terms opened, so an expired or revoked invitation leaves this device as it was. A private book of this
     /// person is not touched: the shared book has its own space. Sync progress of an earlier membership stays, so
     /// held commands survive and a rejoin does not upload the journal again.
-    public func join(_ link: NativeSharingInvitationLink, at instant: Date) async throws {
+    public func join(  // swiftlint:disable:this cyclomatic_complexity
+        _ link: NativeSharingInvitationLink, at instant: Date
+    ) async throws {
         let previous = try readAccess(link.spaceID)
         let hasKey = try await services.keys.key(spaceID: link.spaceID) != nil
         if let previous {
@@ -164,7 +167,8 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
         do {
             let directory = try await services.authority.directory(spaceID: link.spaceID, zoneOwner: zoneOwner)
             guard let grant = directory?.grants[link.invitationID] else { throw NativeSharingError.revoked }
-            let terms = try openTerms(grant, secret: link.secret, spaceID: link.spaceID, invitationID: link.invitationID)
+            let terms = try openTerms(
+                grant, secret: link.secret, spaceID: link.spaceID, invitationID: link.invitationID)
             guard preview.accepted || instant < terms.expiresAt else { throw NativeSharingError.expired }
             guard preview.accepted || terms.role == preview.role else { throw NativeSharingError.mismatch }
             guard let base = grant.keys[1] else { throw NativeSharingError.revoked }
@@ -199,6 +203,9 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
         }
     }
 
+}
+
+extension NativeSharingService {
     /// iCloud access ends. The local copy stays readable, and waiting commands stay listed as work that was not
     /// delivered. The owner's book and this person's private books do not change. The keys stay until the book leaves
     /// this device: a person who held them cannot unlearn them, so the owner's rotation is what protects later records.
@@ -278,7 +285,7 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
 
     /// Writes the directory only over the version that it read. A loser reads again, so two devices never publish
     /// different keys for one epoch, and a key is kept on this device only after iCloud took it.
-    private func updateDirectory(
+    func updateDirectory(
         _ spaceID: SpaceID, _ change: (inout NativeShareDirectory) async throws -> Void
     ) async throws {
         for attempt in 0..<4 {
@@ -293,7 +300,7 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
         }
     }
 
-    private func rotate(spaceID: SpaceID, removing removed: Set<UUID>) async throws {
+    func rotate(spaceID: SpaceID, removing removed: Set<UUID>) async throws {
         let kit = try await ownerKit(spaceID)
         let known = try await services.keys.epochKeys(spaceID: spaceID)
         var rotated: (key: NativeSyncKey, epoch: Int)?
@@ -347,6 +354,7 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
         }
     }
 
+    // swiftlint:disable:next function_parameter_count
     private func sealedGrant(
         id: UUID, participantID: String, secret: NativeSyncRecoveryKit, kit: NativeSyncRecoveryKit,
         role: NativeSpaceRole, expiresAt: Date, spaceID: SpaceID
@@ -367,20 +375,20 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
         return .init(sealedOwner: sealedOwner.sealed, sealedTerms: sealedTerms.sealed, keys: keys)
     }
 
-    private struct Terms: Codable {
+    struct Terms: Codable {
         let role: NativeSpaceRole
         let expiresAt: TimeInterval
     }
 
     /// Only the recovery kit opens this part, and it is bound to its invitation. An editor can overwrite the record but
     /// cannot point a grant at another person, reuse a secret, or extend an expiry.
-    private struct OwnerPart: Codable {
+    struct OwnerPart: Codable {
         let participantID: String
         let secret: Data
         let expiresAt: TimeInterval
     }
 
-    private func termsHeader(spaceID: SpaceID, invitationID: UUID) -> NativeSyncHeader {
+    func termsHeader(spaceID: SpaceID, invitationID: UUID) -> NativeSyncHeader {
         .init(spaceID: spaceID, objectID: invitationID, format: Self.termsFormat)
     }
 
@@ -389,7 +397,7 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
     }
 
     /// Nil when authentication fails.
-    private func openOwnerPart(
+    func openOwnerPart(
         _ grant: NativeShareGrant, id: UUID, kit: NativeSyncRecoveryKit
     ) -> (participantID: String, secret: NativeSyncRecoveryKit, expiresAt: Date)? {
         guard let key = try? NativeSyncKey(bytes: kit.code),
@@ -402,90 +410,4 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
         return (part.participantID, secret, Date(timeIntervalSince1970: part.expiresAt))
     }
 
-    private func openTerms(
-        _ grant: NativeShareGrant, secret: NativeSyncRecoveryKit, spaceID: SpaceID, invitationID: UUID
-    ) throws -> (role: NativeSpaceRole, expiresAt: Date) {
-        do {
-            let envelope = try NativeSyncEnvelope(
-                header: termsHeader(spaceID: spaceID, invitationID: invitationID), sealed: grant.sealedTerms)
-            let plain = try services.crypto.open(envelope, key: try .init(bytes: secret.code))
-            let terms = try JSONDecoder().decode(Terms.self, from: plain)
-            return (terms.role, Date(timeIntervalSince1970: terms.expiresAt))
-        } catch { throw NativeSharingError.mismatch }
-    }
-
-    private func open(_ record: NativeSyncKeyRecord, with secret: NativeSyncRecoveryKit) throws -> NativeSyncKey {
-        do { return try services.crypto.open(record, with: secret) } catch { throw NativeSharingError.mismatch }
-    }
-
-    // MARK: Rules
-
-    /// A person who left has no place on the share but kept the key, so the book key rotates. Expired invitations end.
-    private func reconcileGrants(spaceID: SpaceID, at instant: Date) async throws {
-        guard let kit = try await services.keys.kit(spaceID: spaceID),
-            let directory = try await services.authority.directory(spaceID: spaceID, zoneOwner: nil)
-        else { return }
-        let people = try await services.authority.participants(spaceID: spaceID)
-        var departed: Set<UUID> = []
-        var expired: [(id: UUID, participantID: String)] = []
-        for (id, grant) in directory.grants {
-            guard let opened = openOwnerPart(grant, id: id, kit: kit) else { continue }
-            guard let person = people.first(where: { $0.id == opened.participantID }) else {
-                departed.insert(id)
-                continue
-            }
-            if instant >= opened.expiresAt, !person.accepted { expired.append((id, opened.participantID)) }
-        }
-        if !departed.isEmpty { try await rotate(spaceID: spaceID, removing: departed) }
-        guard !expired.isEmpty else { return }
-        for item in expired { try await services.authority.removeParticipant(item.participantID, spaceID: spaceID) }
-        try await updateDirectory(spaceID) { directory in
-            for item in expired { directory.grants[item.id] = nil }
-        }
-    }
-
-    /// The Core rule for an invitation: the inviter holds the right now, and offers no more than the inviter holds.
-    private func validateTerms(
-        role: NativeSpaceRole, spaceID: SpaceID, invitationID: UUID, at instant: Date, expiresAt: Date
-    ) throws {
-        let inviter = try readAccess(spaceID) ?? .init(spaceID: spaceID, role: .owner, issuedAt: instant)
-        let parts = try inviter.grant()
-        let metadata = try RecordMetadata(spaceID: spaceID, createdAt: instant)
-        let invitation = try SpaceInvitation(
-            id: .init(invitationID), metadata: metadata,
-            terms: .init(
-                inviter: .init(spaceID: spaceID, id: parts.member.id), permissions: role.permissions,
-                validity: .init(issuedAt: instant, expiresAt: expiresAt)))
-        try invitation.validate(
-            inviter: parts.member, inviterGrant: parts.grant, accepting: .init(), accessRevision: parts.revision,
-            at: max(instant, inviter.issuedAt))
-    }
-
-    private func requireOwner(_ spaceID: SpaceID, instant: Date, permission: SpacePermission) throws {
-        guard let record = try readAccess(spaceID) else { return }
-        guard record.allows(permission, at: instant) else { throw NativeSharingError.notAllowed }
-    }
-
-    private func ownerKit(_ spaceID: SpaceID) async throws -> NativeSyncRecoveryKit {
-        guard try await services.state.read(spaceID: spaceID) != nil,
-            let kit = try await services.keys.kit(spaceID: spaceID)
-        else { throw NativeSharingError.syncRequired }
-        return kit
-    }
-
-    private func readAccess(_ spaceID: SpaceID) throws -> NativeSpaceAccessRecord? {
-        do { return try services.access.read(spaceID: spaceID) } catch { throw NativeSpaceAccessError.accessUnknown }
-    }
-
-    private func mapped<Value>(_ work: () async throws -> Value) async throws -> Value {
-        do { return try await work() } catch { throw map(error) }
-    }
-
-    private func map(_ error: any Error) -> any Error {
-        if error is NativeSharingError || error is NativeSpaceAccessError || error is CancellationError { return error }
-        if let error = error as? NativeSyncError, error == .accountUnavailable {
-            return NativeSharingError.accountUnavailable
-        }
-        return NativeSharingError.transport
-    }
 }
