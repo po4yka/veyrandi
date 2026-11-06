@@ -111,6 +111,17 @@
             #expect(NativeWeekdayHeader.names(firstWeekday: 1, locale: locale).last == "S")
         }
 
+        @Test func theStoredWeekStartOverridesTheRegionAndMovesNoDate() throws {
+            let region = Locale(identifier: "en_US")
+            let chosen = try NativeInterfacePreferences(weekStart: .monday).displayLocale(overriding: region)
+            #expect(NativeCalendarWeekStart.firstWeekday(region) == 1)
+            #expect(NativeCalendarWeekStart.firstWeekday(chosen) == 2)
+            let week = try NativeCalendarWeek(
+                containing: today, firstWeekday: NativeCalendarWeekStart.firstWeekday(chosen))
+            #expect(NativeStoryMonth.weekday(of: try #require(week.days.first)) == 2)
+            #expect(week.days.contains(today))
+        }
+
         @Test func weekRangeNamesBothEndsInTheLanguageOfTheInterface() throws {
             let week = try NativeCalendarWeek(containing: today, firstWeekday: 2)
             let english = NativePlannedText(locale: locale, hidden: false).weekRange(week)

@@ -4,7 +4,8 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The week start of the person. It is the region of the locale until a stored preference exists.
+    /// The week start of the person. The stored interface choice sets it in the locale of the environment; with no
+    /// choice the region of the locale sets it.
     enum NativeCalendarWeekStart {
         static func firstWeekday(_ locale: Locale) -> Int { locale.calendar.firstWeekday }
     }
@@ -70,7 +71,7 @@
                 .onChange(of: selected) { _, day in
                     guard mode == .planned, let day, planned?.groups.contains(where: { $0.date == day }) == true
                     else { return }
-                    withAnimation(reduceMotion ? nil : .default) { proxy.scrollTo(day, anchor: .top) }
+                    withAnimation(reduceMotion ? nil : Motion.settle()) { proxy.scrollTo(day, anchor: .top) }
                     focusedDay = day
                 }
             }
@@ -120,7 +121,10 @@
             }
         }
 
-        @ViewBuilder private var plannedSections: some View {
+    }
+
+    extension NativeCalendarPage {
+        @ViewBuilder fileprivate var plannedSections: some View {
             if let planned, planned.month.month == shownMonth {
                 let text = NativePlannedText(locale: locale, hidden: hidden)
                 Section {
@@ -171,9 +175,7 @@
         /// The hero is the month total of the view; currencies stay apart. A missing price keeps its word.
         private func plannedLead(_ data: NativePlannedCalendarData, text: NativePlannedText) -> some View {
             VStack(alignment: .leading, spacing: 10) {
-                if let month = try? data.month.month.first, let all = try? NativePlannedDay(date: month, items: data.items),
-                    let total = text.total(all)
-                {
+                if let total = monthTotal(data, text: text) {
                     Text(verbatim: total).font(.title.bold()).monospacedDigit()
                         .accessibilityIdentifier("native.calendar.planned.total")
                 }
@@ -183,6 +185,13 @@
                 }
             }
             .accessibilityElement(children: .combine)
+        }
+
+        private func monthTotal(_ data: NativePlannedCalendarData, text: NativePlannedText) -> String? {
+            guard let first = try? data.month.month.first,
+                let all = try? NativePlannedDay(date: first, items: data.items)
+            else { return nil }
+            return text.total(all)
         }
 
         private func plannedFigure(

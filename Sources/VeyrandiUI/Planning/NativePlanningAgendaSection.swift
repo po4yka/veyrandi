@@ -13,8 +13,8 @@
         var afterCalendar: (() -> Void)?
     }
 
-    /// Upcoming on Planning: a week strip above the day-grouped list of the next 14 days (DESIGN.md section 5). Selecting
-    /// a day scrolls the list to its group; scrolling the list does not change the selected day.
+    /// Upcoming on Planning: a week strip above the day-grouped list of the next 14 days (DESIGN.md section 5).
+    /// Selecting a day scrolls the list to its group; scrolling the list does not change the selected day.
     struct NativePlanningAgendaSection: View {
         @Binding var routes: NativePlanningAgendaRoutes
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
@@ -66,13 +66,12 @@
                         Text.shell("Nothing planned on this day")
                             .accessibilityIdentifier("native.planning.agenda.dayEmpty")
                     }
-                    if agenda.groups.isEmpty, chosen?.items.isEmpty != false {
+                    if agenda.groups.isEmpty, chosen == nil {
                         Text.shell("No upcoming payments").accessibilityIdentifier("native.planning.agenda.empty")
                     }
                 } header: {
                     Text.shell("Upcoming")
                 }
-                .accessibilityIdentifier("native.planning.agenda")
                 let groups = Self.groups(agenda.groups, adding: chosen)
                 if !groups.isEmpty {
                     Section {
@@ -80,9 +79,9 @@
                             .font(.footnote).foregroundStyle(.secondary).listRowBackground(Color.clear)
                     }
                     NativePlannedDaySections(groups: groups, today: today, focus: $focusedDay) { item in
-                        switch NativePlannedDestination(
+                        let destination = NativePlannedDestination(
                             source: item.source, root: .planning, spaceID: ledger.spaceID.rawValue)
-                        {
+                        switch destination {
                         case .occurrence(let route): routes.occurrence = route
                         case .page(let route): shell.open(route)
                         }
@@ -92,7 +91,9 @@
         }
 
         /// A selected day outside the 14 days still lists its items; the agenda totals do not change.
-        private static func groups(_ groups: [NativePlannedDay], adding chosen: NativePlannedDay?) -> [NativePlannedDay] {
+        private static func groups(
+            _ groups: [NativePlannedDay], adding chosen: NativePlannedDay?
+        ) -> [NativePlannedDay] {
             guard let chosen, !chosen.items.isEmpty, !groups.contains(where: { $0.date == chosen.date }) else {
                 return groups
             }
@@ -183,13 +184,13 @@
                     onDismiss: {
                         routes.wrappedValue.afterCalendar?()
                         routes.wrappedValue.afterCalendar = nil
-                    }
-                ) {
-                    NativePlanningCalendarSheet { step in
-                        routes.wrappedValue.afterCalendar = step
-                        routes.wrappedValue.showsCalendar = false
-                    }
-                }
+                    },
+                    content: {
+                        NativePlanningCalendarSheet { step in
+                            routes.wrappedValue.afterCalendar = step
+                            routes.wrappedValue.showsCalendar = false
+                        }
+                    })
         }
     }
 #endif

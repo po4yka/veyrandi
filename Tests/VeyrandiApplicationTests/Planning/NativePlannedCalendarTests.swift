@@ -109,12 +109,14 @@ struct NativePlannedCalendarTests {
         #expect(cost.total == (try fixture.money("50.88")))
         #expect(cost.isComplete)
         #expect(cost.rows.map(\.name) == ["Internet", "Early", "Late"])
-        #expect(cost.rows.map(\.amount) == [
-            try fixture.money("24.90"), try fixture.money("12.99"), try fixture.money("12.99"),
-        ])
-        #expect(cost.rows.map(\.date) == [
-            try fixture.day(2026, 10, 2), try fixture.day(2026, 10, 7), try fixture.day(2026, 10, 22),
-        ])
+        #expect(
+            cost.rows.map(\.amount) == [
+                try fixture.money("24.90"), try fixture.money("12.99"), try fixture.money("12.99"),
+            ])
+        #expect(
+            cost.rows.map(\.date) == [
+                try fixture.day(2026, 10, 2), try fixture.day(2026, 10, 7), try fixture.day(2026, 10, 22),
+            ])
         #expect(cost.rows.compactMap(\.percent).reduce(0, +) == 100)
         #expect(cost.rows.map(\.percent) == [49, 26, 25])
     }

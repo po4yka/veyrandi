@@ -71,6 +71,44 @@ final class NativePlannedCalendarTests: XCTestCase {
         XCTAssertTrue(enabled.exists)
         enabled.tap()
         XCTAssertTrue(app.shellElement("native.planning.agenda.dayEmpty").waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.shellElement("native.planning.agenda.empty").exists)
+    }
+
+    /// The stored week start reorders the strip and keeps today in it.
+    func testStoredWeekStartMovesTheWeekStrip() async {
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
+        await createAccount(app)
+        for (choice, weekday) in [("Monday", 2), ("Sunday", 1)] {
+            openShellSheet(from: "shell.toolbar.avatar", in: app)
+            openSettingsPage("interface", in: app)
+            let row = app.shellElement("native.settings.weekStart")
+            for _ in 0..<4 where !row.exists || !row.isHittable { app.swipeUp() }
+            row.tap()
+            let option = app.buttons[choice]
+            XCTAssertTrue(option.waitForExistence(timeout: shellTimeout), choice)
+            option.tap()
+            XCTAssertTrue(waitForShell(row, property: "value", equals: choice))
+            returnToSettingsRoot(in: app)
+            app.shellElement("shell.sheet.close").tap()
+            shellTabButton(.planning, in: app).tap()
+            let tiles = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.calendar.tile."))
+            XCTAssertTrue(tiles.firstMatch.waitForExistence(timeout: shellTimeout))
+            XCTAssertEqual(tiles.count, 7)
+            XCTAssertEqual(firstTileWeekday(tiles), weekday, choice)
+            XCTAssertTrue(tiles.allElementsBoundByIndex.contains { $0.label.contains("Today") }, choice)
+        }
+    }
+
+    private func firstTileWeekday(_ tiles: XCUIElementQuery) -> Int? {
+        let key = tiles.element(boundBy: 0).identifier.replacingOccurrences(of: "native.calendar.tile.", with: "")
+        let format = DateFormatter()
+        format.calendar = Calendar(identifier: .gregorian)
+        format.timeZone = TimeZone(identifier: "UTC")
+        format.dateFormat = "yyyy-MM-dd"
+        guard let date = format.date(from: key) else { return nil }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC") ?? calendar.timeZone
+        return calendar.component(.weekday, from: date)
     }
 
     private func attach(_ app: XCUIApplication, _ name: String) {

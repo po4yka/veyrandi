@@ -51,7 +51,6 @@
                     }
                     if plan.hasPlottedCharges { NativeCalendarForecast(plan: plan) }
                 }
-                .accessibilityIdentifier("native.calendar.cost")
             }
         }
 
@@ -107,6 +106,7 @@
                         .font(.subheadline).foregroundStyle(.secondary)
                 }
             }
+            .accessibilityElement(children: .contain)
             .accessibilityIdentifier("native.calendar.forecast")
         }
     }

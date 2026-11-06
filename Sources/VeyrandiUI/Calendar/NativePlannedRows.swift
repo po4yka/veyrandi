@@ -108,7 +108,7 @@
         let firstWeekday: Int
         @Environment(\.locale) private var locale
 
-        static func names(firstWeekday: Int, locale: Locale) -> [String] {
+        nonisolated static func names(firstWeekday: Int, locale: Locale) -> [String] {
             var calendar = Calendar(identifier: .gregorian)
             calendar.locale = locale
             let names = calendar.veryShortStandaloneWeekdaySymbols
@@ -116,9 +116,9 @@
         }
 
         var body: some View {
-            ForEach(Array(Self.names(firstWeekday: firstWeekday, locale: locale).enumerated()), id: \.offset) {
-                _, name in
-                Text(verbatim: name).font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity)
+            let names = Self.names(firstWeekday: firstWeekday, locale: locale)
+            ForEach(names.indices, id: \.self) { index in
+                Text(verbatim: names[index]).font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity)
                     .accessibilityHidden(true)
             }
         }
@@ -177,7 +177,8 @@
             Text(verbatim: String(day.date.day))
                 .font(.caption.weight(.medium).monospacedDigit())
                 .foregroundStyle(
-                    isToday ? AnyShapeStyle(.background) : isDisabled ? AnyShapeStyle(.tertiary) : AnyShapeStyle(.secondary)
+                    isToday
+                        ? AnyShapeStyle(.background) : isDisabled ? AnyShapeStyle(.tertiary) : AnyShapeStyle(.secondary)
                 )
                 .padding(.horizontal, isToday ? 4 : 0)
                 .background { if isToday { Capsule().fill(.tint) } }

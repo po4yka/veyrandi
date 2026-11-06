@@ -44,38 +44,7 @@
             List {
                 NativeRootHeader()
                 NativePlanningAgendaSection(routes: $agenda)
-                Section {
-                    Button {
-                        notice?.clear()
-                        if let day = NativeFinancialDay.current(referenceDate), let end = try? day.adding(days: 365) {
-                            editor = .init(input: .init(spaceID: ledger.spaceID, anchor: day, horizonEnd: end))
-                        }
-                    } label: {
-                        Text.shell("New budget")
-                    }
-                    .buttonStyle(.actionCapsule)
-                    .disabled(ledger.financialRead == nil)
-                    .accessibilityFocused($newBudgetFocused)
-                    .accessibilityIdentifier("native.budget.new")
-                    newCashBudgetButton
-                    if ledger.book != nil, budgets.isEmpty {
-                        Text.shell("No budget records yet").accessibilityIdentifier("shell.empty.planning")
-                    }
-                    ForEach(budgets, id: \.budget.id) { plan in
-                        NavigationLink(
-                            value: ShellRoute.budget(
-                                root: .planning, spaceID: ledger.spaceID.rawValue, budgetID: plan.budget.id.rawValue)
-                        ) {
-                            budgetLabel(plan)
-                        }
-                        .accessibilityIdentifier(
-                            (plan.budget.definition.mode == .cashAssignment
-                                ? "native.budget.cash.row." : "native.budget.row.") + plan.budget.id.rawValue.uuidString
-                        )
-                    }
-                } header: {
-                    Text.shell("Budgets")
-                }
+                budgetsSection
                 subscriptionsSection
                 NativeRepeatingPaymentsSection(
                     selected: $repeatingPayment, isCreating: $isCreatingRepeatingPayment)
@@ -141,6 +110,44 @@
             }
             draftRecovery = model
             await model.loadDrafts()
+        }
+
+    }
+
+    extension PlanningRoot {
+        fileprivate var budgetsSection: some View {
+            Section {
+                Button {
+                    notice?.clear()
+                    if let day = NativeFinancialDay.current(referenceDate), let end = try? day.adding(days: 365) {
+                        editor = .init(input: .init(spaceID: ledger.spaceID, anchor: day, horizonEnd: end))
+                    }
+                } label: {
+                    Text.shell("New budget")
+                }
+                .buttonStyle(.actionCapsule)
+                .disabled(ledger.financialRead == nil)
+                .accessibilityFocused($newBudgetFocused)
+                .accessibilityIdentifier("native.budget.new")
+                newCashBudgetButton
+                if ledger.book != nil, budgets.isEmpty {
+                    Text.shell("No budget records yet").accessibilityIdentifier("shell.empty.planning")
+                }
+                ForEach(budgets, id: \.budget.id) { plan in
+                    NavigationLink(
+                        value: ShellRoute.budget(
+                            root: .planning, spaceID: ledger.spaceID.rawValue, budgetID: plan.budget.id.rawValue)
+                    ) {
+                        budgetLabel(plan)
+                    }
+                    .accessibilityIdentifier(
+                        (plan.budget.definition.mode == .cashAssignment
+                            ? "native.budget.cash.row." : "native.budget.row.") + plan.budget.id.rawValue.uuidString
+                    )
+                }
+            } header: {
+                Text.shell("Budgets")
+            }
         }
 
         private var newCashBudgetButton: some View {
