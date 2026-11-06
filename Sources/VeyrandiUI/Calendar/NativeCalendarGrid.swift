@@ -115,27 +115,31 @@
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("native.calendar.record.\(event.id.rawValue.uuidString)")
                 }
-                if !events.isEmpty {
-                    Button {
-                        shell.showRecords(on: day.date)
-                    } label: {
-                        Text.shell("Show in Transactions")
-                    }
-                    .buttonStyle(.actionCapsule)
-                    .accessibilityIdentifier("native.calendar.showRecords")
-                }
-                Button {
-                    leave { shell.presentAdd(on: day.date, from: "native.calendar.add") }
-                } label: {
-                    Text.shell("Add a record")
-                }
-                .buttonStyle(.actionCapsule)
-                .accessibilityIdentifier("native.calendar.add")
+                actions
             } header: {
                 if let date = NativeFinancialDay.display(day.date) {
                     Text(date, format: .dateTime.weekday(.wide).day().month(.wide))
                 }
             }
+        }
+
+        @ViewBuilder private var actions: some View {
+            if !events.isEmpty {
+                Button {
+                    shell.showRecords(on: day.date)
+                } label: {
+                    Text.shell("Show in Transactions")
+                }
+                .buttonStyle(.actionCapsule)
+                .accessibilityIdentifier("native.calendar.showRecords")
+            }
+            Button {
+                leave { shell.presentAdd(on: day.date, from: "native.calendar.add") }
+            } label: {
+                Text.shell("Add a record")
+            }
+            .buttonStyle(.actionCapsule)
+            .accessibilityIdentifier("native.calendar.add")
         }
     }
 #endif

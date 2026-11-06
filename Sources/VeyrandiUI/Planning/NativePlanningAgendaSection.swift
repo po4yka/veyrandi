@@ -22,6 +22,7 @@
         @Environment(ShellState.self) private var shell
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.dynamicTypeSize) private var textSize
         @State private var selected: FinancialDate?
         @State private var weekOffset = 0
         @AccessibilityFocusState private var focusedDay: FinancialDate?
@@ -101,27 +102,49 @@
         }
 
         private func controls(agenda: NativePlannedAgenda, week: NativeCalendarWeek) -> some View {
-            HStack(spacing: 12) {
-                Text(verbatim: text.weekRange(week)).font(.subheadline.weight(.semibold))
-                    .accessibilityIdentifier("native.planning.agenda.range")
-                Spacer(minLength: 0)
+            let range = Text(verbatim: text.weekRange(week)).font(.subheadline.weight(.semibold))
+                .accessibilityIdentifier("native.planning.agenda.range")
+            let steppers = HStack(spacing: 12) {
                 stepper("chevron.backward", "Previous week", id: "previous", step: -1)
                     .disabled(weekOffset <= 0)
                 stepper("chevron.forward", "Next week", id: "next", step: 1)
                     .disabled(week.days.last.map { $0 >= agenda.window.end } ?? true)
-                Button {
-                    routes.showsCalendar = true
-                } label: {
-                    HStack(spacing: 4) {
-                        Text.shell("Expand")
-                        Image(systemName: "chevron.down").font(.caption).accessibilityHidden(true)
-                    }
-                    .font(.subheadline.weight(.semibold))
-                    .frame(minHeight: 44)
-                }
-                .buttonStyle(.borderless)
-                .accessibilityIdentifier("native.planning.agenda.expand")
             }
+            // At an accessibility text size one line has no room: Expand would break between its letters.
+            return Group {
+                if textSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 8) {
+                        range
+                        HStack(spacing: 12) {
+                            steppers
+                            Spacer(minLength: 0)
+                            expandButton
+                        }
+                    }
+                } else {
+                    HStack(spacing: 12) {
+                        range
+                        Spacer(minLength: 0)
+                        steppers
+                        expandButton
+                    }
+                }
+            }
+        }
+
+        private var expandButton: some View {
+            Button {
+                routes.showsCalendar = true
+            } label: {
+                HStack(spacing: 4) {
+                    Text.shell("Expand").lineLimit(1).fixedSize()
+                    Image(systemName: "chevron.down").font(.caption).accessibilityHidden(true)
+                }
+                .font(.subheadline.weight(.semibold))
+                .frame(minHeight: 44)
+            }
+            .buttonStyle(.borderless)
+            .accessibilityIdentifier("native.planning.agenda.expand")
         }
 
         private func stepper(_ symbol: String, _ title: LocalizedStringKey, id: String, step: Int) -> some View {

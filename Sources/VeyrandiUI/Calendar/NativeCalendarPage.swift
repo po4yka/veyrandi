@@ -22,6 +22,7 @@
         @Environment(\.nativeCurrencySession) private var currencySession
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @State private var mode: NativeCalendarMode
         @State private var month: NativeStoryMonth?
@@ -179,7 +180,11 @@
                     Text(verbatim: total).font(.title.bold()).monospacedDigit()
                         .accessibilityIdentifier("native.calendar.planned.total")
                 }
-                HStack(alignment: .top, spacing: 28) {
+                let figures =
+                    textSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
+                    : AnyLayout(HStackLayout(alignment: .top, spacing: 28))
+                figures {
                     plannedFigure("Handled", data.handled, data: data, text: text)
                     plannedFigure("Still to come", data.stillToCome, data: data, text: text)
                 }

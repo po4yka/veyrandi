@@ -112,8 +112,13 @@ final class NativePlannedCalendarTests: XCTestCase {
         attach(app, "Largest text agenda")
         let expand = app.buttons["native.planning.agenda.expand"]
         lifeReveal(expand, in: app)
+        // One line of text: this button was 348 points tall when its word broke between the letters.
+        XCTAssertLessThan(expand.frame.height, 120)
         expand.tap()
-        XCTAssertTrue(app.shellElement("native.calendar.planned.grid").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.shellElement("native.calendar.page").waitForExistence(timeout: shellTimeout))
+        let grid = app.shellElement("native.calendar.planned.grid")
+        lifeReveal(grid, in: app, inSheet: true)
+        XCTAssertTrue(grid.exists)
         lifeReveal(rows.firstMatch, in: app, inSheet: true)
         XCTAssertTrue(rows.firstMatch.exists)
         attach(app, "Largest text month")
