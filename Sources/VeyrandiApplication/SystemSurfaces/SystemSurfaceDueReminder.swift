@@ -53,7 +53,7 @@ public struct SystemSurfaceDueReminder: Hashable, Sendable {
     public var leadDays: Int { fireDay.days(to: dueDate) }
 
     /// The reminders that can still fire on `day` or later, by fire day and then identifier.
-    public static func reminders(
+    public static func reminders(  // swiftlint:disable:this function_parameter_count
         _ content: SystemSurfaceContent?, day: FinancialDate, amountsHidden: Bool, appLocked: Bool,
         showAmounts: Bool, plan: Plan = .init()
     ) -> [SystemSurfaceDueReminder] {

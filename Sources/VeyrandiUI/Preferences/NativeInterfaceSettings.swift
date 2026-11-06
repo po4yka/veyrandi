@@ -93,13 +93,16 @@
             .id("native.settings.region")
         }
 
-        private func weekStartPicker(_ session: NativeInterfaceSession, value: NativeInterfacePreferences) -> some View {
+        private func weekStartPicker(
+            _ session: NativeInterfaceSession, value: NativeInterfacePreferences
+        ) -> some View {
             Picker(
                 selection: Binding(
                     get: { session.value?.weekStart ?? value.weekStart },
                     set: { start in
                         Task {
-                            await session.apply(language: value.language, regionCode: value.regionCode, weekStart: start)
+                            await session.apply(
+                                language: value.language, regionCode: value.regionCode, weekStart: start)
                         }
                     }
                 )

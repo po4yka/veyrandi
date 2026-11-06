@@ -35,8 +35,10 @@
                         }
                         .buttonStyle(.actionCapsule).accessibilityIdentifier("native.settings.lockNow")
                     }
-                    Text.shell("Restarting the app always locks it. System authentication restores your page and draft.")
-                        .font(.footnote).foregroundStyle(Color("ShellSecondaryLabel", bundle: .module))
+                    Text.shell(
+                        "Restarting the app always locks it. System authentication restores your page and draft."
+                    )
+                    .font(.footnote).foregroundStyle(Color("ShellSecondaryLabel", bundle: .module))
                     NativeAuthenticationStatus(status: session.status)
                         .accessibilityIdentifier("native.settings.authenticationStatus")
                 }
@@ -65,7 +67,8 @@
                 get: { session.hidesInAppSwitcher },
                 set: { hides in
                     Task {
-                        _ = await session.setHidesInAppSwitcher(hides, reason: Localizer(locale: locale)("Unlock Veyrandi"))
+                        _ = await session.setHidesInAppSwitcher(
+                            hides, reason: Localizer(locale: locale)("Unlock Veyrandi"))
                     }
                 })
         }
@@ -74,7 +77,9 @@
             .init(
                 get: { session.preference },
                 set: { value in
-                    Task { _ = await session.setPreference(value, reason: Localizer(locale: locale)("Unlock Veyrandi")) }
+                    Task {
+                        _ = await session.setPreference(value, reason: Localizer(locale: locale)("Unlock Veyrandi"))
+                    }
                 })
         }
 
