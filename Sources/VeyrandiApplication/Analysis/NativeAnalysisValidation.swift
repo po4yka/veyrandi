@@ -68,6 +68,9 @@ public extension NativeAnalysisPrepared {
             facts.count == request.selectedUnits.count, Set(facts.map(\.snapshotID)).count == facts.count,
             capturedAt.timeIntervalSinceReferenceDate.isFinite, (request.question == .spending) == (spending != nil)
         else { throw NativeAnalysisFailure.invalidOutput }
+        guard (request.conversation != nil) == (conversation != nil) else {
+            throw NativeAnalysisFailure.invalidOutput
+        }
         if let spending { try validateSpending(spending) }
         let scope = try AnalysisScope(spaces: [source.spaceID], domains: [.accounts])
         var resolved = try facts.map { fact in

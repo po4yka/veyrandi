@@ -119,3 +119,57 @@ No default account selection or inferred consent SHALL authorize dispatch.
 #### Scenario: Native reviewed account summary and durable history
 - **WHEN** the person explicitly selects a synthetic account, accepts the disclosed local account-only context, reviews it and starts an eligible request
 - **THEN** the page replaces progress with the validated grounded account facts, states saved or unsaved history accurately, and the original completed history can be opened after relaunch
+
+### Requirement: Free conversation prose and amount validation
+
+Native Ask AI SHALL accept a free question. The model MAY write prose and SHALL write each amount as a token that names a value that Application calculated from the ledger. Application SHALL check the complete reply against the run context, and read the ledger again, before any part of the reply shows. Application SHALL show the amount of the value, never model text. A reply with an unknown token, a digit, a currency symbol, a currency code, or an amount word outside its tokens SHALL be refused with no sentence shown.
+
+#### Scenario: Reply with a checked amount
+- **WHEN** a reply writes a token for a value of the run and names its evidence
+- **THEN** the answer shows the exact amount of that value and its evidence chip
+- **AND** hidden mode masks that amount
+
+#### Scenario: Reply with an unvalidated amount
+- **WHEN** a reply writes an amount in its text, or a token that the run does not hold
+- **THEN** the run state is refused with the failure `unverifiedAmount`
+- **AND** no sentence of the reply shows and no amount of the reply is stored as an answer
+
+#### Scenario: Ledger changes during generation
+- **WHEN** a value of the run changes before the reply check finishes
+- **THEN** the run fails with `staleReview` and no sentence shows
+
+### Requirement: Conversation threads
+
+A follow-up SHALL join a thread only while the source basis, selected accounts, period, model, provider and key stay the same. Otherwise a new thread SHALL start. Each turn SHALL have its own run and consent. A completed turn SHALL stay durable and immutable.
+
+#### Scenario: Same-scope follow-up
+- **WHEN** a person asks again with no change to the scope, route or source
+- **THEN** the new run joins the thread and the model receives the earlier turns
+
+#### Scenario: Changed source
+- **WHEN** a record changed after the earlier turn
+- **THEN** Application refuses that thread with `threadChanged` and the page starts a new thread
+
+#### Scenario: Restart
+- **WHEN** the app restarts after completed turns
+- **THEN** the history shows each turn with its question and its answer
+
+### Requirement: Reviewed application of a proposed change
+
+A model reply SHALL only propose a change. A proposed change SHALL apply only after the person activates Apply in the change preview, through the same reviewed record command as a manual edit. Application SHALL compare each change with the revision that the run saw. Each row SHALL report its real result. Generation SHALL have no write path.
+
+#### Scenario: Apply a reviewed change
+- **WHEN** a person applies an included change whose record has not changed
+- **THEN** the ledger accepts one reviewed command and the row shows Saved
+
+#### Scenario: Reply never writes
+- **WHEN** a reply with changes completes
+- **THEN** the ledger receives no command until Apply
+
+#### Scenario: Conflict at Apply
+- **WHEN** the record changed after the run
+- **THEN** the row shows Not changed with the conflict, and no command for that row reaches the ledger
+
+#### Scenario: Partial failure
+- **WHEN** one included change saves and a later one fails
+- **THEN** the first row shows Saved and the later row shows Not saved with its reason

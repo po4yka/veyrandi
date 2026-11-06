@@ -36,13 +36,42 @@ public actor FoundationModelsAnalysisModel: NativeAnalysisModel {
         do {
             try Task.checkCancellation()
             try await requireCapacity(
-                model: model, instructions: instructions, prompt: prompt, promptBytes: bytes.count)
+                model: model, instructions: instructions, instructionsText: Self.instructions, prompt: prompt,
+                promptBytes: bytes.count, schema: OnDeviceAnalysisResult.generationSchema)
             let session = LanguageModelSession(model: model, instructions: instructions)
             let response = try await session.respond(
                 to: prompt, generating: OnDeviceAnalysisResult.self,
                 options: GenerationOptions(samplingMode: .greedy, maximumResponseTokens: 1024))
             try Task.checkCancellation()
             return .init(blocks: response.content.blocks.map { .init(section: $0.section.value, factIDs: $0.factIDs) })
+        } catch { throw Self.failure(error) }
+    }
+
+    public func converse(_ input: NativeConversationInput) async throws -> NativeAnalysisSelection {
+        switch readiness(language: input.language) {
+        case .unavailable(let failure): throw failure
+        case .available: break
+        }
+        let model = SystemLanguageModel.default
+        let instructions = Instructions(NativeConversationInput.instructions)
+        let bytes = try input.prompt()
+        guard let text = String(data: bytes, encoding: .utf8) else { throw NativeAnalysisFailure.invalidOutput }
+        let prompt = Prompt(text)
+        do {
+            try Task.checkCancellation()
+            try await requireCapacity(
+                model: model, instructions: instructions, instructionsText: NativeConversationInput.instructions,
+                prompt: prompt, promptBytes: bytes.count, schema: OnDeviceConversationReply.generationSchema)
+            let session = LanguageModelSession(model: model, instructions: instructions)
+            let response = try await session.respond(
+                to: prompt, generating: OnDeviceConversationReply.self,
+                options: GenerationOptions(samplingMode: .greedy, maximumResponseTokens: 1024))
+            try Task.checkCancellation()
+            return .init(
+                blocks: [],
+                reply: .init(
+                    sentences: response.content.sentences.map { .init(text: $0.text, evidence: $0.evidence) },
+                    changes: response.content.changes.map { .init(record: $0.record, category: $0.category) }))
         } catch { throw Self.failure(error) }
     }
 
@@ -58,9 +87,9 @@ public actor FoundationModelsAnalysisModel: NativeAnalysisModel {
         """
 
     private func requireCapacity(
-        model: SystemLanguageModel, instructions: Instructions, prompt: Prompt, promptBytes: Int
+        model: SystemLanguageModel, instructions: Instructions, instructionsText: String, prompt: Prompt,
+        promptBytes: Int, schema: GenerationSchema
     ) async throws {
-        let schema = OnDeviceAnalysisResult.generationSchema
         let inputSize: Int
         if #available(iOS 26.4, macOS 26.4, visionOS 26.4, *) {
             inputSize =
@@ -68,7 +97,7 @@ public actor FoundationModelsAnalysisModel: NativeAnalysisModel {
                 + model.tokenCount(for: schema)
         } else {
             // Conservative byte upper bound, not reported as measured token usage.
-            inputSize = Self.instructions.utf8.count + promptBytes + (try JSONEncoder().encode(schema).count)
+            inputSize = instructionsText.utf8.count + promptBytes + (try JSONEncoder().encode(schema).count)
         }
         guard inputSize + 1024 + 256 <= model.contextSize else { throw NativeAnalysisFailure.capacityExceeded }
     }
