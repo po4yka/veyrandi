@@ -89,7 +89,7 @@ The model returns structured output: sentences and changes. Each sentence has `t
 Application checks the complete reply before anything shows. There is no provisional display of an amount. The checks are in this order:
 
 1. Each token names a value of this run. Application shows the amount of that value, so the model text never supplies a digit of an amount.
-2. The text outside the tokens has no digit in any script, no currency symbol, no currency code of the run, and no word for a large number or a currency name in English or Russian.
+2. The text outside the tokens has no digit in any script, no currency symbol, no upper-case ISO currency code, no code of the run in any case, and no word for a large number or a currency name in English or Russian, abbreviations and compounds included.
 3. Each evidence identifier names a value or a record of this run. A sentence with a token has that value as evidence.
 4. After the check, Application reads the ledger again and calculates the values again. A changed value stops the run with `staleReview`.
 
@@ -99,11 +99,11 @@ A failure at step 1 or 2 gives `unverifiedAmount` and the state `refused`. The p
 
 ### Stored answer
 
-A completed run stores the reply as the model wrote it. Each load runs the same check against the stored context again, so a stored answer cannot show an amount that its context does not hold. Hidden mode masks a token as it masks any amount, because the view gets `Money`, not text.
+A completed run stores the reply as the model wrote it. Each load runs the same check against the stored context again, so a stored answer cannot show an amount that its context does not hold. Hidden mode masks a token as it masks any amount, because the view gets `Money`, not text. It also masks the account names that a reply repeats, and it hides the typed question.
 
 ### Threads
 
-A follow-up joins a thread only while the source basis, the selected accounts, the period, the model, the provider and the key stay the same. Otherwise the next question starts a new thread, and the page says why. Application refuses a mismatched thread with `threadChanged`, even when the page offers it. Each turn has its own run, consent and review, so a thread gives no standing permission. A saved Apply changes the source, so the next question starts a new thread.
+A follow-up joins a thread, whose turns can include failed turns, only while the source basis, the selected accounts, the period, the model, the provider and the key stay the same. Otherwise the next question starts a new thread, and the page says why. Application refuses a mismatched thread with `threadChanged`, even when the page offers it. Each turn has its own run, consent and review, so a thread gives no standing permission. A saved Apply changes the source, so the next question starts a new thread.
 
 ### Change preview and Apply
 
@@ -114,7 +114,7 @@ Application has one path from a proposal to a write:
 1. The person opens the preview. Application reads the current book and shows the record, the current category and the proposed category.
 2. The person excludes or edits rows and activates Apply. There is no other trigger.
 3. For each included row, Application validates the proposal against the validated run, compares the revision, and prepares `NativeRecordEdit`. The ledger session commits the command against the current basis.
-4. Each row shows its real result: Saved, Not saved with the reason, or Not changed. One row has one command, so a partial failure is visible and no row reports a change that the ledger did not accept.
+4. Each row shows its real result: Saved, Not saved with the reason, Not changed, or an unconfirmed outcome that claims neither. One row has one command, so a partial failure is visible and no row reports a change that the ledger did not accept.
 
 `perform`, `prepare` and the models receive no write seam and hold no command. A reply never changes a record without these steps.
 

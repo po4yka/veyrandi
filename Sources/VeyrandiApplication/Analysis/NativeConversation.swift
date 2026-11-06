@@ -271,12 +271,20 @@ struct NativeConversationAmountCheck {
     private let records: [String: NativeConversationRecord]
     private let currencies: Set<String>
 
-    private static let englishWords: Set<String> = [
-        "hundred", "hundreds", "thousand", "thousands", "million", "millions", "billion", "billions", "trillion",
-        "trillions", "dollar", "dollars", "euro", "euros", "pound", "pounds", "lari", "ruble", "rubles", "rouble",
-        "roubles", "cent", "cents", "buck", "bucks", "евро", "лари",
+    /// Whole words: an abbreviation or a currency name that also occurs inside ordinary words.
+    private static let exactWords: Set<String> = [
+        "dollar", "dollars", "euro", "euros", "pound", "pounds", "lari", "ruble", "rubles", "rouble", "roubles",
+        "cent", "cents", "buck", "bucks", "yen", "yuan", "bn", "mn", "евро", "лари", "иен", "йен", "юань", "юаней",
+        "млн", "млрд", "трлн", "тыс", "руб", "долл", "коп",
     ]
-    private static let russianStems = ["тысяч", "миллион", "миллиард", "триллион", "сотн", "рубл", "доллар", "фунт", "копе"]
+    /// Parts of a word, so "полмиллиона" and "half-million" are refused too.
+    private static let wordParts = [
+        "hundred", "thousand", "million", "billion", "trillion", "тысяч", "миллион", "миллиард", "триллион", "рубл",
+        "доллар",
+    ]
+    private static let wordStarts = ["сотн", "фунт", "копе", "центов"]
+    /// An upper-case ISO code is a currency in any run. Lower-case codes are ordinary words, such as "all" or "try".
+    private static let isoCodes = Set(Locale.Currency.isoCurrencies.map(\.identifier))
 
     init(values: [NativeConversationValue], records: [NativeConversationRecord]) {
         self.values = Dictionary(uniqueKeysWithValues: values.map { ($0.id, $0) })
@@ -332,9 +340,10 @@ struct NativeConversationAmountCheck {
         if text.contains(where: { $0.isNumber || $0 == "}" }) { return true }
         if text.unicodeScalars.contains(where: { $0.properties.generalCategory == .currencySymbol }) { return true }
         return text.split(whereSeparator: { !$0.isLetter }).contains { word in
-            if currencies.contains(String(word)) { return true }
             let lower = word.lowercased()
-            return Self.englishWords.contains(lower) || Self.russianStems.contains { lower.hasPrefix($0) }
+            return Self.isoCodes.contains(String(word)) || currencies.contains(lower.uppercased())
+                || Self.exactWords.contains(lower) || Self.wordParts.contains { lower.contains($0) }
+                || Self.wordStarts.contains { lower.hasPrefix($0) }
         }
     }
 }

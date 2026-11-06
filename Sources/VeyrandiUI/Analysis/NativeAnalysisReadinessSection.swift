@@ -40,10 +40,10 @@
                 } else {
                     ProgressView()
                 }
-            } header: {
-                Text.shell("Account summary")
             } footer: {
-                Text.shell("The account summary cannot change records.")
+                Text.shell(
+                    "Answers change no records. A proposed change applies only after you review it. "
+                        + "Notes, attachments, locations, tags and other spaces are not sent.")
                     .foregroundStyle(Color.primary)
                     .accessibilityIdentifier("native.analysis.authorityCaption")
             }
@@ -62,7 +62,7 @@
                     }
                     .disabled(session.isLoading || session.isRunning)
                     .accessibilityIdentifier("native.analysis.cloudRoute")
-                    Text.shell("Selected account facts go to \(provider.name). You pay with your own account.")
+                    Text.shell("Your question and the data scope go to \(provider.name). You pay with your own account.")
                         .foregroundStyle(Color.primary)
                 } else {
                     deviceRoute
@@ -101,7 +101,7 @@
             case .reviewAgain: "Review and try again"
             case .chooseRoute: failure == .analysisOff ? "Choose a route" : "Choose another route"
             case .replaceKey: "Replace the key"
-            case .changeContext: "Change account context"
+            case .changeContext: "Change the data scope"
             case .checkAgain: "Check again"
             }
         }
@@ -177,31 +177,6 @@
             case .capacityExceeded: "This account context is too large for the model. Choose fewer accounts."
             default: nil
             }
-        }
-    }
-
-    struct NativeAnalysisQuestionMenu: View {
-        @Binding var question: NativeAnalysisQuestion
-        @Environment(\.amountsHidden) private var hidden
-        var body: some View {
-            Menu {
-                Picker(selection: $question) {
-                    Text.shell("Account overview").tag(NativeAnalysisQuestion.overview)
-                    Text.shell("Account deficits").tag(NativeAnalysisQuestion.deficits)
-                    Text.shell("Missing balance inputs").tag(NativeAnalysisQuestion.missingBalances)
-                    Text.shell("Spending this month").tag(NativeAnalysisQuestion.spending)
-                } label: {
-                    Text.shell("Question")
-                }
-            } label: {
-                HStack {
-                    Text.shell("Question")
-                    Spacer()
-                    Text.shell(LocalizedStringKey(hidden ? "Account overview" : question.titleKey))
-                        .foregroundStyle(.secondary)
-                }
-            }
-            .accessibilityIdentifier("native.analysis.question")
         }
     }
 

@@ -98,19 +98,10 @@ extension NativeEntryTests {
         app.shellRootControl(.analytics).tap()
         app.shellElement("shell.toolbar.askAI").tap()
         XCTAssertTrue(app.buttons["native.analysis.cloudRoute"].waitForExistence(timeout: shellTimeout))
-        let unit = app.switches.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.analysis.unit."))
-            .firstMatch
-        XCTAssertTrue(unit.waitForExistence(timeout: shellTimeout))
-        setShellSwitch(unit, to: "1")
-        setShellSwitch(app.switches["native.analysis.consent"], to: "1")
-        let review = app.buttons["native.analysis.review"]
-        for _ in 0..<4 where !review.isHittable { app.swipeUp() }
-        review.tap()
-        XCTAssertTrue(app.shellElement("native.analysis.prepared").waitForExistence(timeout: shellTimeout))
-        let generate = app.buttons["native.analysis.generate"]
-        for _ in 0..<4 where !generate.isHittable { app.swipeUp() }
-        generate.tap()
-        // The provider double reports no credit: no retry, one route choice, and the short promise once.
+        askNativeQuestion("How much is left?", in: app)
+        let send = app.buttons["native.analysis.review.send"]
+        XCTAssertTrue(send.waitForExistence(timeout: shellTimeout))
+        send.tap()
         let choose = app.buttons["native.analysis.recovery.chooseRoute"]
         XCTAssertTrue(choose.waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(app.buttons["native.analysis.recovery.tryAgain"].exists)
@@ -126,7 +117,7 @@ extension NativeEntryTests {
         let chooseRoute = app.buttons["native.analysis.recovery.chooseRoute"]
         XCTAssertTrue(app.shellElement("native.analysis.readiness").waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(chooseRoute.waitForExistence(timeout: shellTimeout))
-        XCTAssertFalse(app.shellElement("native.analysis.context").exists)
+        XCTAssertFalse(app.buttons["native.analysis.send"].exists)
     }
 
     func testRejectedKeyIsNotStored() async {

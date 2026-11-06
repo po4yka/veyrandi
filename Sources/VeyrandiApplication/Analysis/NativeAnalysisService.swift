@@ -63,7 +63,7 @@ public actor NativeAnalysisService {
         let earlier = try await history.records(
             spaceID: read.basis.spaceID, principal: read.basis.principal, storeID: read.basis.storeID
         )
-        .filter { $0.prepared.request.run.conversation.id == request.run.conversation.id && $0.state == .validated }
+        .filter { $0.prepared.request.run.conversation.id == request.run.conversation.id }
         .sorted { $0.prepared.capturedAt < $1.prepared.capturedAt }
         // A small on-device context cannot hold the full list; the person sees the count in the review.
         let small = draft.model.contextSize < NativeConversationContext.smallModel
@@ -81,7 +81,9 @@ public actor NativeAnalysisService {
                 other.conversation?.categories == categories
             else { throw NativeAnalysisFailure.threadChanged }
         }
-        let thread = earlier.suffix(NativeConversationContext.threadLimit).compactMap { prior -> NativeConversationTurn? in
+        // Every turn on the page shares one context, also a failed turn; only a checked answer goes to the model.
+        let answered = earlier.filter { $0.state == .validated }
+        let thread = answered.suffix(NativeConversationContext.threadLimit).compactMap { prior -> NativeConversationTurn? in
             guard let asked = prior.prepared.request.conversation, let reply = prior.selection?.reply else { return nil }
             return .init(question: asked.question, answer: reply.sentences.map(\.text).joined(separator: " "))
         }

@@ -19,36 +19,23 @@ final class NativeAnalysisContrastTests: XCTestCase {
         await createAccount(app, opening: opening)
         app.shellRootControl(.analytics).tap()
         app.shellElement("shell.toolbar.askAI").tap()
-        show(app.shellElement("native.analysis.context"), in: app)
-        XCTAssertTrue(app.shellElement("native.analysis.context").waitForExistence(timeout: shellTimeout))
+        show(app.shellElement("native.analysis.scope"), in: app)
+        XCTAssertTrue(app.shellElement("native.analysis.scope").waitForExistence(timeout: shellTimeout))
         for identifier in [
             "native.analysis.deviceOnly", "native.analysis.modelRuntime", "native.analysis.authorityCaption",
         ] {
             try assertContrast(app.shellElement(identifier), in: app)
         }
-        let unit = app.switches.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.analysis.unit."))
-            .firstMatch
-        showSwitch(unit, in: app)
-        setShellSwitch(unit, to: "1")
-        let consent = app.switches["native.analysis.consent"]
-        showSwitch(consent, in: app)
-        setShellSwitch(consent, to: "1")
-        let review = app.buttons["native.analysis.review"]
-        for _ in 0..<6 { if review.isHittable { break }; app.swipeUp() }
-        let ready = await waitForNativeAction(review, in: app)
-        XCTAssertTrue(ready)
-        review.tap()
-        XCTAssertTrue(app.shellElement("native.analysis.prepared").waitForExistence(timeout: shellTimeout))
-        try assertContrast(app.shellElement("native.analysis.currency"), in: app)
-        let generate = app.buttons["native.analysis.generate"]
-        for _ in 0..<6 { if generate.isHittable { break }; app.swipeUp() }
-        generate.tap()
-        XCTAssertTrue(app.shellElement("native.analysis.completed").waitForExistence(timeout: shellTimeout))
-        try assertContrast(app.shellElement("native.analysis.completed"), in: app)
-        try assertContrast(app.shellElement("native.analysis.balanceDate"), in: app)
+        askNativeQuestion("How much is left?", in: app)
+        let sentence = app.staticTexts.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@", "native.analysis.turn.sentence.")
+        ).firstMatch
+        XCTAssertTrue(sentence.waitForExistence(timeout: shellTimeout))
+        try assertContrast(sentence, in: app)
         let date = app.staticTexts.matching(
             NSPredicate(format: "identifier BEGINSWITH %@", "native.analysis.history.capturedAt.")
         ).firstMatch
+        show(date, in: app)
         try assertContrast(date, in: app)
         let history = app.buttons.matching(
             NSPredicate(format: "identifier BEGINSWITH %@", "native.analysis.history.run.")
@@ -57,7 +44,7 @@ final class NativeAnalysisContrastTests: XCTestCase {
         let header = app.shellElement("native.analysis.history.detail")
         XCTAssertTrue(header.waitForExistence(timeout: shellTimeout))
         try assertContrast(header, in: app)
-        let expectedHeader = arguments.contains("ru_RU") ? "Данные счетов" : "Account facts"
+        let expectedHeader = arguments.contains("ru_RU") ? "Спросить ИИ" : "Ask AI"
         XCTAssertEqual(
             app.staticTexts.matching(NSPredicate(format: "label == %@", expectedHeader)).count, 1,
             "Contrast correction must not introduce a marker-only row.")

@@ -21,6 +21,10 @@ public final class NativeAnalysisSession {
     public private(set) var stopRequested = false
     /// The visible number of this request's attempt. A retry is a new run with its own possible charge.
     public private(set) var attempt = 1
+    /// The conversation on the page. Nil before the first question and after New thread.
+    public private(set) var thread: EntityID<AIConversation>?
+    /// The last question could not join the thread, so it started a new one.
+    public private(set) var threadRestarted = false
     private let service: NativeAnalysisService
     private var active: Task<NativeAnalysisDelivery, any Error>?
     private var scope: SpaceID?
@@ -36,6 +40,7 @@ public final class NativeAnalysisSession {
         defer { isLoading = false }
         if scope != spaceID || self.language != language {
             prepared = nil; pricing = nil; delivery = nil; failure = nil; attempt = 1
+            thread = nil; threadRestarted = false
             if scope != spaceID { history = [] }
             scope = spaceID; self.language = language
         }
@@ -80,6 +85,7 @@ public final class NativeAnalysisSession {
         }
         guard disclosure.permits(prepared.request.selectedUnits) else { return false }
         isRunning = true; stopRequested = false; failure = nil; delivery = nil
+        thread = prepared.request.run.conversation.id
         defer { isRunning = false; stopRequested = false; active = nil }
         let task = Task { try await service.perform(prepared) }
         active = task
@@ -99,6 +105,45 @@ public final class NativeAnalysisSession {
             await refreshHistory(spaceID: prepared.source.spaceID, runID: prepared.request.run.id)
             return false
         }
+    }
+
+    /// The turns of the thread on the page, oldest first. Each turn is a durable run of the history.
+    public var turns: [NativeAnalysisRecord] {
+        guard let thread else { return [] }
+        var rows = history.filter { $0.prepared.request.run.conversation.id == thread }
+        if case .historyUnsaved(let record, _) = delivery, record.prepared.request.run.conversation.id == thread,
+            !rows.contains(where: { $0.prepared.request.run.id == record.prepared.request.run.id })
+        {
+            rows.append(record)
+        }
+        return rows.sorted { $0.prepared.capturedAt < $1.prepared.capturedAt }
+    }
+
+    /// Reviews a question in the current thread. A thread that no longer matches starts a new thread once, with
+    /// a visible notice; the service refuses the old one.
+    @discardableResult
+    public func ask(
+        disclosure: NativeAnalysisAccountDisclosure, retrying: Bool = false,
+        request: (EntityID<AIConversation>?) throws -> NativeAccountAnalysisRequest
+    ) async -> Bool {
+        threadRestarted = false
+        attempt = retrying ? attempt + 1 : 1
+        do {
+            if await review(try request(thread), disclosure: disclosure) { return true }
+            guard failure == .request(.threadChanged) else { return false }
+            thread = nil
+            threadRestarted = true
+            return await review(try request(nil), disclosure: disclosure)
+        } catch {
+            failure = .request(error as? NativeAnalysisFailure ?? .invalidScope)
+            return false
+        }
+    }
+
+    public func startNewThread() {
+        guard !isRunning, !isLoading else { return }
+        clearReview()
+        thread = nil; threadRestarted = false
     }
 
     /// The action of the failure on screen.

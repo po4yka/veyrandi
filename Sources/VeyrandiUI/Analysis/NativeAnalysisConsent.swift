@@ -9,7 +9,8 @@
         static func request(  // swiftlint:disable:this function_parameter_count
             read: FinancialEngineRead, units: Set<EntityID<AccountUnit>>, cutoff: FinancialDate,
             language: NativeAnalysisLanguage, question: NativeAnalysisQuestion, model: NativeAnalysisModelInfo,
-            spending: NativeSpendingRequest? = nil
+            spending: NativeSpendingRequest? = nil, conversation asked: NativeConversationRequest? = nil,
+            thread: EntityID<AIConversation>? = nil
         ) throws -> NativeAccountAnalysisRequest {
             let now = Date(), space = read.basis.spaceID, principal = read.basis.principal
             let metadata = try RecordMetadata(spaceID: space, createdAt: now)
@@ -24,7 +25,9 @@
                     validity: GrantValidity(issuedAt: now, expiresAt: now.addingTimeInterval(600))))
             let provider = try providerProfile(model, owner: principal)
             let profile = try AIProfile(provider: provider.id, modelID: model.modelID, funding: funding)
-            let conversation = AIConversation(metadata: metadata, profile: profile.id, consent: consent.id)
+            // A follow-up keeps the thread identity with its own consent, so a thread gives no standing permission.
+            let conversation = AIConversation(
+                id: thread ?? .init(), metadata: metadata, profile: profile.id, consent: consent.id)
             let run = try AnalysisRun(
                 metadata: metadata, conversation: .init(spaceID: space, id: conversation.id),
                 request: .init(scope: scope, recipients: recipients, funding: funding))
@@ -32,7 +35,8 @@
                 run: run,
                 authorization: .init(
                     consent: consent, conversation: conversation, profile: profile, provider: provider),
-                selectedUnits: units, cutoff: cutoff, language: language, question: question, spending: spending)
+                selectedUnits: units, cutoff: cutoff, language: language, question: question, spending: spending,
+                conversation: asked)
         }
 
         private static func providerProfile(

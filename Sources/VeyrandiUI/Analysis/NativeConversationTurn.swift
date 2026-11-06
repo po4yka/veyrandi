@@ -1,0 +1,159 @@
+#if os(iOS)
+    import Foundation
+    import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    /// One turn of the conversation: the question, then the checked answer or the failure of that run.
+    struct NativeConversationTurn: View {
+        let record: NativeAnalysisRecord
+        var openEvidence: ((NativeConversationEvidenceItem) -> Void)?
+        var openPreview: (() -> Void)?
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var locale
+
+        private var runID: String { record.prepared.request.run.id.rawValue.uuidString }
+
+        var body: some View {
+            if let question = record.prepared.request.conversation?.question {
+                NativeConversationQuestionText(question: question)
+                    .padding(.horizontal, 14).padding(.vertical, 10)
+                    .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+                    .accessibilityIdentifier("native.analysis.turn.question.\(runID)")
+            }
+            if let answer = record.answer {
+                VStack(alignment: .leading, spacing: 12) {
+                    ForEach(Array(answer.sentences.enumerated()), id: \.offset) { index, sentence in
+                        NativeConversationSentenceView(
+                            sentence: sentence, identifier: "native.analysis.turn.sentence.\(runID).\(index)",
+                            accountNames: record.prepared.facts.map(\.accountName),
+                            openEvidence: openEvidence)
+                    }
+                    if record.prepared.source != ledger.financialRead?.basis {
+                        Text.shell("Records changed after this answer. It keeps its original values.")
+                            .font(.footnote).foregroundStyle(.secondary)
+                            .accessibilityIdentifier("native.analysis.turn.stale.\(runID)")
+                    }
+                    Text.shell("AI wrote this answer. Veyrandi checked each amount against your records.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                    if !answer.changes.isEmpty, let openPreview {
+                        Button(action: openPreview) {
+                            Text.shell("Review \(answer.changes.count) changes")
+                        }
+                        .buttonStyle(.actionCapsule)
+                        .accessibilityIdentifier("native.analysis.turn.review.\(runID)")
+                    }
+                    if let usage = record.selection?.usage { NativeAIUsageText(usage: usage) }
+                }
+            } else if record.state != .validated {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text.shell(LocalizedStringKey(record.statusKey))
+                        .accessibilityIdentifier("native.analysis.status")
+                    if let failure = record.failure { NativeAnalysisCloudFailureText(failure: failure) }
+                    if record.mayStillCharge {
+                        Text.shell("The provider may still charge for work already done.")
+                            .font(.footnote).accessibilityIdentifier("native.analysis.mayCharge")
+                    }
+                }
+            }
+        }
+    }
+
+    /// A typed question can hold an amount or an account name, so hidden mode shows neither.
+    struct NativeConversationQuestionText: View {
+        let question: String
+        @Environment(\.amountsHidden) private var hidden
+        var body: some View {
+            if hidden { Text.shell("Question hidden") } else { Text(verbatim: question) }
+        }
+    }
+
+    /// Writes the amounts from `Money`, never from model text, so hidden mode masks them like any amount.
+    struct NativeConversationSentenceView: View {
+        let sentence: NativeConversationSentence
+        let identifier: String
+        /// The names that hidden mode masks, also where the model repeats one in its prose.
+        var accountNames: [String] = []
+        var openEvidence: ((NativeConversationEvidenceItem) -> Void)?
+        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var locale
+
+        /// The chips that fit under a sentence; the sheet of any chip shows the rest.
+        private static let inlineLimit = 3
+
+        var body: some View {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(attributed).accessibilityLabel(Text(verbatim: spoken))
+                    .accessibilityIdentifier(identifier)
+                if !sentence.evidence.isEmpty, let openEvidence {
+                    ViewThatFits(in: .horizontal) {
+                        chips(openEvidence).fixedSize(horizontal: true, vertical: false)
+                        ScrollView(.horizontal, showsIndicators: false) { chips(openEvidence) }
+                    }
+                }
+            }
+        }
+
+        private func chips(_ open: @escaping (NativeConversationEvidenceItem) -> Void) -> some View {
+            HStack(spacing: 6) {
+                ForEach(Array(sentence.evidence.prefix(Self.inlineLimit).enumerated()), id: \.offset) { index, item in
+                    Button {
+                        open(.init(evidence: sentence.evidence, focus: index))
+                    } label: {
+                        NativeConversationEvidenceLabel(evidence: item, number: index + 1)
+                    }
+                    .buttonStyle(.actionCapsule)
+                    .accessibilityIdentifier("\(identifier).evidence.\(index)")
+                }
+                if sentence.evidence.count > Self.inlineLimit {
+                    Button {
+                        open(.init(evidence: sentence.evidence, focus: nil))
+                    } label: {
+                        Text.shell("Show all")
+                    }
+                    .buttonStyle(.actionCapsule)
+                    .accessibilityIdentifier("\(identifier).evidence.all")
+                }
+            }
+        }
+
+        private var attributed: AttributedString {
+            sentence.parts.reduce(into: AttributedString()) { result, part in
+                switch part {
+                case .text(let text): result += AttributedString(masked(text))
+                case .amount(let money):
+                    result += hidden
+                        ? HeroFigure.parts(for: .hidden(money.currency), locale: locale)
+                        : AttributedString(Localizer(locale: locale).money(money))
+                }
+            }
+        }
+
+        private func masked(_ text: String) -> String {
+            guard hidden else { return text }
+            let mask = NativeAnalysisAccountPresentation.name("", hidden: true, locale: locale)
+            return accountNames.filter { !$0.isEmpty }.reduce(text) {
+                $0.replacingOccurrences(of: $1, with: mask, options: .caseInsensitive)
+            }
+        }
+
+        /// A screen reader never reads the four dots of a hidden amount.
+        private var spoken: String {
+            sentence.parts.map { part in
+                switch part {
+                case .text(let text): masked(text)
+                case .amount(let money):
+                    hidden
+                        ? String(
+                            localized: "Amounts are hidden", bundle: VeyrandiTypography.localizationBundle,
+                            locale: locale)
+                        : Localizer(locale: locale).money(money)
+                }
+            }.joined()
+        }
+    }
+#endif

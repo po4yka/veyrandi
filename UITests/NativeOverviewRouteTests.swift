@@ -56,46 +56,25 @@ final class NativeOverviewRouteTests: XCTestCase {
         let app = await launchAcceptedShell(ShellLaunch.english + ["-native-test-analysis", "slow"])
         app.shellRootControl(.analytics).tap()
         app.shellElement("shell.toolbar.askAI").tap()
-        XCTAssertTrue(app.shellElement("native.analysis.context").waitForExistence(timeout: shellTimeout))
-        await generateSummary(in: app)
-        XCTAssertTrue(app.shellElement("native.analysis.completed").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.shellElement("native.analysis.scope").waitForExistence(timeout: shellTimeout))
+        askNativeQuestion("First question", in: app)
+        let sentences = app.staticTexts.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@", "native.analysis.turn.sentence."))
+        XCTAssertTrue(sentences.firstMatch.waitForExistence(timeout: shellTimeout))
         let history = app.buttons
             .matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.analysis.history.run.")).firstMatch
         XCTAssertTrue(history.waitForExistence(timeout: shellTimeout), "The first run must be in the history.")
 
-        let newRequest = app.buttons["native.analysis.newRequest"]
-        reveal(newRequest, in: app)
-        newRequest.tap()
-        await generateSummary(in: app)
-        let cancel = app.buttons["native.analysis.cancel"]
-        XCTAssertTrue(cancel.waitForExistence(timeout: shellTimeout), "The second run must be running.")
+        askNativeQuestion("Second question", in: app)
+        let progress = app.shellElement("native.analysis.progress")
+        XCTAssertTrue(progress.waitForExistence(timeout: shellTimeout), "The second run must be running.")
         reveal(history, in: app)
         history.tap()
         XCTAssertTrue(app.navigationBars["Analysis history"].waitForExistence(timeout: shellTimeout))
         app.navigationBars.buttons.matching(identifier: "BackButton").firstMatch.tap()
 
-        XCTAssertTrue(
-            app.shellElement("native.analysis.completed").waitForExistence(timeout: 40),
-            "Opening a history run must not cancel the running generation.")
-    }
-
-    private func generateSummary(in app: XCUIApplication) async {
-        let review = app.buttons["native.analysis.review"]
-        let unit = app.switches.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.analysis.unit."))
-            .firstMatch
-        XCTAssertTrue(unit.waitForExistence(timeout: shellTimeout))
-        // A new request keeps the chosen account, so only a switch that is off is tapped.
-        if unit.value as? String != "1" { setShellSwitch(unit, to: "1") }
-        let consent = app.switches["native.analysis.consent"]
-        if consent.value as? String != "1" { setShellSwitch(consent, to: "1") }
-        for _ in 0..<4 where !review.isHittable { app.swipeUp() }
-        let ready = await waitForNativeAction(review, in: app)
-        XCTAssertTrue(ready)
-        review.tap()
-        let generate = app.buttons["native.analysis.generate"]
-        XCTAssertTrue(generate.waitForExistence(timeout: shellTimeout))
-        for _ in 0..<4 where !generate.isHittable { app.swipeUp() }
-        generate.tap()
+        let finished = NSPredicate(format: "count == 2")
+        wait(for: [expectation(for: finished, evaluatedWith: sentences)], timeout: 40)
     }
 
     private func reveal(_ element: XCUIElement, in app: XCUIApplication) {

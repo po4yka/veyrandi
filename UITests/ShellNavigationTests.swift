@@ -199,8 +199,8 @@ final class ShellNavigationTests: XCTestCase {
         XCTAssertTrue(readiness.waitForExistence(timeout: shellTimeout), "The actual model readiness must be shown.")
     }
 
-    /// The existing context header belongs to the real account-summary request page.
+    /// The data scope belongs to the real conversation page.
     private func askAIContext(in app: XCUIApplication) -> XCUIElement {
-        app.shellText("native.analysis.context")
+        app.shellElement("native.analysis.scope")
     }
 }

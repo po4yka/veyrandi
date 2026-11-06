@@ -7,6 +7,8 @@ public enum NativeChangeSkip: Hashable, Sendable { case excluded, conflict, miss
 public enum NativeChangeResult: Hashable, Sendable {
     case saved
     case notSaved
+    /// The store did not report the outcome, so the row claims neither result.
+    case unknown
     case notChanged(NativeChangeSkip)
 }
 
@@ -51,6 +53,8 @@ public enum NativeConversationApply {
                 case .skip(let reason):
                     results[row.id] = .notChanged(reason)
                 }
+            } catch NativeAnalysisFailure.unknownOutcome {
+                results[row.id] = .unknown
             } catch {
                 results[row.id] = .notSaved
             }

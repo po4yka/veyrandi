@@ -117,6 +117,8 @@ struct NativeConversationTests {
     @Test(arguments: [
         "You spent 70.00 on groceries.", "You spent €70 on groceries.", "You spent seventy EUR on groceries.",
         "Вы потратили ٧٠ на еду.", "Вы потратили тысячу рублей.", "It was two hundred dollars.",
+        "Это пять млн руб.", "Осталось полмиллиона.", "It was five hundred thousand.", "It costs 100 yen.",
+        "Paid in eur.", "Paid in GBP.", "It was half-million.",
         "Groceries rose to {v999}.",
     ])
     func unvalidatedAmountIsRefusedWithNoSentence(text: String) async throws {
@@ -126,6 +128,44 @@ struct NativeConversationTests {
         #expect(record.failure == .unverifiedAmount)
         #expect(record.selection == nil)
         #expect(record.answer == nil)
+    }
+
+    @Test func ordinaryWordsPass() async throws {
+        let harness = try ConversationHarness { _ in
+            .init(sentences: [.init(text: "You should try to spend less on all recent centres in Europe.", evidence: [])])
+        }
+        #expect(try await harness.ask().state == .validated)
+    }
+
+    @Test func unknownCommitOutcomeClaimsNoResult() async throws {
+        let harness = try ConversationHarness { prepared in
+            let record = prepared?.conversation?.records.first { $0.category?.id == harness_groceries(prepared) }
+            let target = prepared?.conversation?.categories.first { $0.name == "Taxi" }
+            return .init(
+                sentences: [.init(text: "This looks like taxi.", evidence: [record?.id ?? ""])],
+                changes: [.init(record: record?.id ?? "", category: target?.id ?? "")])
+        }
+        let record = try await harness.ask()
+        let change = try #require(record.answer?.changes.first)
+        let fixture = harness.fixture
+        let results = await NativeConversationApply.apply(
+            [.init(change: change)], record: record, deviceID: fixture.entry.device, at: fixture.entry.instant,
+            read: { try fixture.read }, commit: { _, _ in throw NativeAnalysisFailure.unknownOutcome })
+        #expect(results[change.id] == .unknown)
+    }
+
+    @Test func failedTurnUnderAnotherSourceAlsoEndsTheThread() async throws {
+        let harness = try ConversationHarness { _ in .init(sentences: [.init(text: "It was 5.", evidence: [])]) }
+        let first = try await harness.ask()
+        #expect(first.state == .refused)
+        let fixture = harness.fixture
+        let changed = try fixture.entry.read(
+            fixture.book.applying(try fixture.expense(fixture.taxi, day: 12), at: fixture.entry.instant).book)
+        await harness.repository.replace(changed)
+        await #expect(throws: NativeAnalysisFailure.threadChanged) {
+            _ = try await harness.service.prepare(
+                try fixture.request(conversation: "More?", thread: first.prepared.request.run.conversation.id))
+        }
     }
 
     @Test func answerWithoutAnySentenceIsInvalid() async throws {

@@ -29,11 +29,12 @@ infer consent or silently use another model route.
 
 ### Requirement: Model output selects facts without financial authority
 
-Model output SHALL contain only typed narrative kinds and stable fact
-identifiers. Application SHALL validate identifier membership, distinctness and
-narrative compatibility against the immutable prepared facts. The model SHALL
-NOT supply money, arithmetic, arbitrary financial prose, credentials or
-executable commands.
+The fixed questions of the service SHALL accept only typed narrative kinds and
+stable fact identifiers. Application SHALL validate identifier membership,
+distinctness and narrative compatibility against the immutable prepared facts.
+The model SHALL NOT supply money, arithmetic, credentials or executable commands.
+The free conversation adds prose under "Free conversation prose and amount
+validation" and keeps these limits.
 
 #### Scenario: Unknown or incompatible output
 - **WHEN** generated output names a fact outside the prepared context or assigns an incompatible narrative kind
@@ -103,7 +104,7 @@ and non-account domains.
 
 #### Scenario: Protected and interrupted native result
 - **WHEN** amounts are hidden, the page leaves the foreground, the person cancels, or current source authority changes
-- **THEN** hidden output omits financial direction and amounts, cancellation preserves the original lifecycle receipt, and changed authority withholds the original financial facts
+- **THEN** hidden output masks each amount and account name (model prose can still state a direction, owner decision 2026-11-05 follows `DESIGN.md` section 7), cancellation preserves the original lifecycle receipt, and changed authority withholds the original financial facts
 
 #### Scenario: History-only recovery
 - **WHEN** a completed result cannot be saved to history
@@ -111,14 +112,16 @@ and non-account domains.
 
 ### Requirement: Native account analysis review authorizes dispatch
 
-The person SHALL select account units and a cutoff, approve that account-only
-context, inspect the exact immutable Core facts, and explicitly start
-generation. A context or model-language change SHALL invalidate the old review.
-No default account selection or inferred consent SHALL authorize dispatch.
+The page SHALL show the data scope that the next question reads: its period and
+accounts, editable before Send. Send on the device route SHALL be the affirmative
+action, because no data leaves the device. A cloud route SHALL open the review of
+the exact payload first, and only Send in that review SHALL dispatch. A scope,
+route or model-language change SHALL invalidate an old review. Text that is typed
+but not sent SHALL NOT start a request.
 
-#### Scenario: Native reviewed account summary and durable history
-- **WHEN** the person explicitly selects a synthetic account, accepts the disclosed local account-only context, reviews it and starts an eligible request
-- **THEN** the page replaces progress with the validated grounded account facts, states saved or unsaved history accurately, and the original completed history can be opened after relaunch
+#### Scenario: Native reviewed question and durable history
+- **WHEN** the person sends a question with the visible scope, on the device route or after the cloud review
+- **THEN** the page replaces progress with the checked answer, states saved or unsaved history accurately, and the completed turn can be opened after relaunch
 
 ### Requirement: Free conversation prose and amount validation
 
