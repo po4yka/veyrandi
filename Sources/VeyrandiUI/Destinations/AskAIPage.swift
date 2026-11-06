@@ -295,7 +295,7 @@
             case .tryAgain: retry(retrying: true)
             case .reviewAgain: reviewAgain()
             case .changeContext:
-                if let text = session?.retainedRequest?.conversation?.question { draft = text }
+                if let text = session?.retainedRequest?.conversation.question { draft = text }
                 scopeSheet = true
             case .chooseRoute, .replaceKey: routeSettings = true
             case .checkAgain: reload()
@@ -347,7 +347,7 @@
             else { throw NativeAnalysisFailure.invalidScope }
             let preferences = currencySession?.value
             return try NativeAnalysisConsent.request(
-                read: read, units: units, cutoff: cutoff, language: language, question: .spending, model: model,
+                read: read, units: units, cutoff: cutoff, language: language, model: model,
                 spending: .init(
                     period: chosen, currency: preferences?.reportingCurrency, rates: preferences?.activeRates ?? []),
                 conversation: .init(question: question), thread: thread)
@@ -356,16 +356,15 @@
         /// The question of the failure on screen. A retry reads the current records and has its own review.
         private func retry(retrying: Bool) {
             guard
-                let text = session?.retainedRequest?.conversation?.question
-                    ?? session?.turns.last?.prepared.request
-                    .conversation?.question
+                let text = session?.retainedRequest?.conversation.question
+                    ?? session?.turns.last?.prepared.request.conversation.question
             else { invalid = true; return }
             submit(text, retrying: retrying)
         }
 
         /// The route can have changed, so the page reads it again first. Nothing is sent until Send.
         private func reviewAgain() {
-            let text = session?.retainedRequest?.conversation?.question
+            let text = session?.retainedRequest?.conversation.question
             Task {
                 await session?.load(spaceID: ledger.spaceID, language: language)
                 if let text { submit(text, retrying: false) } else { retry(retrying: false) }

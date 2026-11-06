@@ -34,7 +34,8 @@ struct NativeAnalysisHistoryTests {
             repository: fixture.repository, model: HistoryReadinessModel(), history: history)
         let prepared = try await service.prepare(fixture.request)
         let started = try await history.save(.init(prepared: prepared, state: .generating), expectedRevision: nil)
-        let selection = NativeAnalysisSelection(blocks: [.init(section: .balances, factIDs: prepared.facts.map(\.id))])
+        let selection = NativeAnalysisSelection(
+            reply: .init(sentences: [.init(text: "The first value is {v1}.", evidence: ["v1"])]))
         let completed = try await history.save(
             .init(prepared: prepared, state: .validated, selection: selection), expectedRevision: started.revision)
         #expect(completed.revision == Revision(1))
@@ -92,7 +93,7 @@ struct NativeAnalysisHistoryTests {
 
 struct NativeAnalysisSpendingHistoryTests {
     @Test func conversationTurnKeepsItsQuestionAnswerAndRecheckAfterRestart() async throws {
-        let fixture = try await NativeAnalysisDiskFixture.make(question: .spending, conversation: "How much is left?")
+        let fixture = try await NativeAnalysisDiskFixture.make(conversation: "How much is left?")
         defer { try? FileManager.default.removeItem(at: fixture.directory) }
         let url = fixture.directory.appending(path: "analysis.sqlite")
         let spaceID = fixture.request.run.metadata.spaceID
@@ -104,7 +105,7 @@ struct NativeAnalysisSpendingHistoryTests {
         let started = try await history.save(.init(prepared: prepared, state: .generating), expectedRevision: nil)
         let reply = NativeConversationReply(sentences: [.init(text: "You have {\(value.id)}.", evidence: [value.id])])
         let completed = try await history.save(
-            .init(prepared: prepared, state: .validated, selection: .init(blocks: [], reply: reply)),
+            .init(prepared: prepared, state: .validated, selection: .init(reply: reply)),
             expectedRevision: started.revision)
 
         let reopened = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: spaceID)
@@ -112,11 +113,11 @@ struct NativeAnalysisSpendingHistoryTests {
             spaceID: prepared.source.spaceID, principal: prepared.source.principal, storeID: prepared.source.storeID)
         #expect(rows == [completed])
         let row = try #require(rows.first)
-        #expect(row.prepared.request.conversation?.question == "How much is left?")
+        #expect(row.prepared.request.conversation.question == "How much is left?")
         #expect(row.answer?.sentences.first?.parts.contains(.amount(value.money)) == true)
     }
 
-    @Test func spendingFactsAndTheirSelectionSurviveAReopen() async throws {
+    @Test func spendingFactsSurviveAReopen() async throws {
         let rate = try ExchangeRateBasis(
             pair: .init(source: .usd, destination: .eur), rate: ExactDecimal("0.92"),
             provenance: .init(
@@ -124,7 +125,7 @@ struct NativeAnalysisSpendingHistoryTests {
                 manualOverride: true))
         let options = NativeSpendingRequest(
             period: .since(try FinancialDate(year: 2026, month: 9, day: 6)), currency: .eur, rates: [rate])
-        let fixture = try await NativeAnalysisDiskFixture.make(question: .spending, spending: options)
+        let fixture = try await NativeAnalysisDiskFixture.make(spending: options)
         defer { try? FileManager.default.removeItem(at: fixture.directory) }
         let url = fixture.directory.appending(path: "analysis.sqlite")
         let space = fixture.request.run.metadata.spaceID
@@ -132,7 +133,7 @@ struct NativeAnalysisSpendingHistoryTests {
         let service = NativeAnalysisService(
             repository: fixture.repository, model: HistoryReadinessModel(), history: history)
         let base = try await service.prepare(fixture.request)
-        let window = try #require(base.spending?.window)
+        let window = base.spending.window
         let groceries = NativeSpendingCategoryFact(
             category: .init(spaceID: space, id: .init()), name: "Groceries",
             current: try Money("70.00", currency: .eur),
@@ -140,8 +141,10 @@ struct NativeAnalysisSpendingHistoryTests {
         let prepared = NativeAnalysisPrepared(
             request: base.request, source: base.source, facts: base.facts, capturedAt: base.capturedAt,
             manifestID: base.manifestID, model: base.model,
-            spending: .init(window: window, currency: .eur, categories: [groceries], complete: false))
-        let selection = NativeAnalysisSelection(blocks: [.init(section: .drivers, factIDs: [groceries.id])])
+            spending: .init(window: window, currency: .eur, categories: [groceries], complete: false),
+            conversation: base.conversation)
+        let selection = NativeAnalysisSelection(
+            reply: .init(sentences: [.init(text: "The first value is {v1}.", evidence: ["v1"])]))
         let started = try await history.save(.init(prepared: prepared, state: .generating), expectedRevision: nil)
         let completed = try await history.save(
             .init(prepared: prepared, state: .validated, selection: selection), expectedRevision: started.revision)
@@ -160,8 +163,7 @@ struct NativeAnalysisDiskFixture {
     let request: NativeAccountAnalysisRequest
 
     static func make(
-        question: NativeAnalysisQuestion = .overview, spending: NativeSpendingRequest? = nil,
-        conversation asked: String? = nil
+        spending: NativeSpendingRequest = .init(), conversation asked: String = "How much?"
     ) async throws -> Self {
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -179,7 +181,7 @@ struct NativeAnalysisDiskFixture {
             operations: [.account(account), .unit(unit), .opening(opening)], authorDeviceID: UUID())
         let initialBasis = try await repository.read(spaceID: space).basis
         _ = try await repository.commit(command, expectedBasis: initialBasis, at: now)
-        let scope = try question.scope(spaceID: space, cutoff: day)
+        let scope = try NativeAccountAnalysisRequest.scope(spaceID: space)
         let consent = ConsentScope(
             owner: owner.id,
             terms: try .init(
@@ -196,8 +198,7 @@ struct NativeAnalysisDiskFixture {
         let request = NativeAccountAnalysisRequest(
             run: run,
             authorization: .init(consent: consent, conversation: conversation, profile: profile, provider: provider),
-            selectedUnits: [unit.id], cutoff: day, question: question, spending: spending,
-            conversation: asked.map { .init(question: $0) })
+            selectedUnits: [unit.id], cutoff: day, spending: spending, conversation: .init(question: asked))
         return .init(directory: directory, repository: repository, request: request)
     }
 }
@@ -207,7 +208,7 @@ private actor HistoryReadinessModel: NativeAnalysisModel {
     func readiness(language: NativeAnalysisLanguage) -> NativeAnalysisReadiness {
         .available(.init(contextSize: 4096, runtime: "Controlled readiness boundary"))
     }
-    func generate(_ input: NativeAnalysisModelInput) throws -> NativeAnalysisSelection {
+    func converse(_ input: NativeConversationInput) throws -> NativeAnalysisSelection {
         calls += 1
         throw NativeAnalysisFailure.generationFailed
     }

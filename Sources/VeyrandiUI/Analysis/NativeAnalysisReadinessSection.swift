@@ -180,14 +180,4 @@
         }
     }
 
-    extension NativeAnalysisQuestion {
-        var titleKey: String {
-            switch self {
-            case .overview: "Account overview"
-            case .deficits: "Account deficits"
-            case .missingBalances: "Missing balance inputs"
-            case .spending: "Spending this month"
-            }
-        }
-    }
 #endif
