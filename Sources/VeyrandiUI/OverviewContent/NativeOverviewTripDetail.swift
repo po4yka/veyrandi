@@ -8,6 +8,7 @@
         let tripID: UUID
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
+        @Environment(\.nativeOverviewRouteRoot) private var routeRoot
         @Environment(\.nativeOverviewContentSession) private var content
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
@@ -133,13 +134,13 @@
                     Text.shell("Add a record")
                 }
                 .accessibilityIdentifier("native.overview.trip.addRecord")
-                .returnSheetFocus(destination: .overview, origin: "native.overview.trip.addRecord")
+                .returnSheetFocus(destination: routeRoot, origin: "native.overview.trip.addRecord")
                 .disabled(trip.isClosed)
                 ForEach(linkedRecords(trip), id: \.id) { event in
                     Button {
                         shell.open(
                             .transactionEvent(
-                                root: .overview, spaceID: ledger.spaceID.rawValue, eventID: event.id.rawValue))
+                                root: routeRoot, spaceID: ledger.spaceID.rawValue, eventID: event.id.rawValue))
                     } label: {
                         NativeTransactionRow(event: event)
                     }

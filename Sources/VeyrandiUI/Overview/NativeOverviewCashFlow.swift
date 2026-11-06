@@ -5,6 +5,7 @@
     import VeyrandiCore
 
     struct NativeOverviewCashFlow: View {
+        @Environment(\.nativeOverviewRouteRoot) private var routeRoot
         let snapshot: NativeOverviewSnapshot
         var lead = true
         var showSummary = true
@@ -63,14 +64,14 @@
 
         private func handle(_ intent: DifferenceCardIntent) {
             switch intent {
-            case .openDetail: shell.open(ledger.spaceID.overviewRoute(.cashFlowDetail))
+            case .openDetail: shell.open(ledger.spaceID.overviewRoute(in: routeRoot, .cashFlowDetail))
             case let .openCategory(id):
                 if let category = snapshot.categories.first(where: { $0.categoryID == id }) {
                     let selector = OverviewRouteResolution.selector(for: category, scope: .month)
-                    shell.open(ledger.spaceID.overviewRoute(.categoryRecords(selector)))
+                    shell.open(ledger.spaceID.overviewRoute(in: routeRoot, .categoryRecords(selector)))
                 }
             case .conversionBasis: addRate = false; conversion = true
-            case .showAsList: shell.open(ledger.spaceID.overviewRoute(mode == .flow ? .flowList : .days(.month)))
+            case .showAsList: shell.open(ledger.spaceID.overviewRoute(in: routeRoot, mode == .flow ? .flowList : .days(.month)))
             case .hideAmounts: shell.setAmountsHidden(true)
             case .showAmounts: shell.setAmountsHidden(false)
             case .addTransaction: shell.present(.add, from: "summary.difference")
@@ -88,7 +89,7 @@
                 if let selected {
                     Text.shell("\(snapshot.days.first { $0.date == selected }?.eventIDs.count ?? 0) records")
                         .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
-                    NavigationLink(value: ledger.spaceID.overviewRoute(.dayRecords(selected))) {
+                    NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .dayRecords(selected))) {
                         Text.shell("Show operations")
                     }
                     .buttonStyle(.actionCapsule).accessibilityIdentifier("native.overview.day.records")
@@ -99,13 +100,13 @@
                     }
                     .buttonStyle(.actionCapsule)
                 }
-                NavigationLink(value: ledger.spaceID.overviewRoute(.days(.month))) {
+                NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .days(.month))) {
                     Text.shell("Show days as a list")
                 }
                 .buttonStyle(.actionCapsule).accessibilityIdentifier("native.overview.days")
             } else {
                 NativeOverviewFlowChart(snapshot: snapshot)
-                NavigationLink(value: ledger.spaceID.overviewRoute(.flowList)) {
+                NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .flowList)) {
                     Text.shell("Show flow as a list")
                 }
                 .buttonStyle(.actionCapsule)

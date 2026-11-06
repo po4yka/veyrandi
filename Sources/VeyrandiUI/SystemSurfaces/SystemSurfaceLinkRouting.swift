@@ -70,6 +70,15 @@ extension SystemSurfaceLink {
 }
 
 extension ShellState {
+    /// Asks Add to open a saved draft for review. An open sheet stays, and the draft waits for the next Add sheet, so
+    /// raw input is never replaced. It opens behind the app lock cover.
+    public func openEntryReview(draftID: UUID) {
+        reviewDraftID = draftID
+        if sheet == nil { sheet = .add }
+    }
+
+    func clearEntryReview() { reviewDraftID = nil }
+
     /// Opens a system surface link in the mounted space. Navigation happens behind the app lock cover. An open sheet
     /// stays: the Add sheet opens only when no sheet is open, so a draft is never replaced.
     /// A month outside `book` keeps the shown month, because Overview offers no way back from it.

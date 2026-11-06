@@ -13,6 +13,7 @@ public enum LedgerCommandOperation: Hashable, Sendable {
     case counterparty(Counterparty)
     case budget(BudgetPlan)
     case reviewedSubscription(ReviewedSubscriptionOwner)
+    case repeatingPayment(RepeatingPaymentPlan)
     case fundingTarget(FundingTarget)
     case goal(SavingsGoal)
     case debt(DebtPlan)
@@ -64,6 +65,8 @@ public enum LedgerCommandOperation: Hashable, Sendable {
         case .noncashPosition(let value): .noncashPosition(.init(spaceID: value.metadata.spaceID, id: value.id))
         case .debt(let value): .debt(.init(spaceID: value.debt.metadata.spaceID, id: value.debt.id))
         case .goal(let value): .goal(.init(spaceID: value.metadata.spaceID, id: value.id))
+        case .repeatingPayment(let value):
+            .repeatingPayment(.init(spaceID: value.payment.metadata.spaceID, id: value.payment.id))
         case .receivedCashAssignment(let value):
             .fundingAllocation(.init(spaceID: value.basis.spaceID, id: value.allocation.id))
         case .reviewedFundingUse(let value):

@@ -106,6 +106,26 @@ struct NativeImportUndoTests {
         #expect(context.preview.readyRows.count == 2)
     }
 
+    @Test("Undo takes a refund of an imported purchase with it")
+    func undoTakesLinkedRefund() throws {
+        var context = try context("Date,Amount,Payee\n2026-09-24,-30,Bakery\n")
+        let before = try balance(context.fixture.sourceUnit, context)
+        let command = try context.commit(at: context.fixture.instant)
+        let purchase = try #require(context.book.events.first { $0.components.contains { $0.purpose == .expense } })
+        let later = context.fixture.instant.addingTimeInterval(1)
+        let refund = try NativePurchaseRefund.prepare(
+            of: purchase, amount: Money("10", currency: context.fixture.sourceUnit.currency),
+            on: purchase.dates.financialDate, read: context.fixture.read(context.book),
+            stamp: (context.fixture.device, later))
+        context.book = try context.book.applying(refund, at: later).book
+        #expect(context.book.linkedRecords(of: purchase.id).count == 1)
+
+        try context.undo(command, at: later.addingTimeInterval(1))
+        #expect(context.book.linkedRecords(of: purchase.id).isEmpty)
+        #expect(try balance(context.fixture.sourceUnit, context) == before)
+        #expect(context.book.trash.first?.priorEvents.count == 2)
+    }
+
     @Test("Undo removes the records from the balance and hides the accounts and categories of the batch")
     func undo() throws {
         var context = try context("Date,Amount,Account,Currency,Category\n2026-10-01,-30,Travel card,EUR,Taxi\n")

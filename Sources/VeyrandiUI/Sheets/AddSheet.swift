@@ -7,7 +7,7 @@
 
     /// Add owns its navigation and close policy so the shared sheet chrome cannot discard raw input.
     struct AddSheet: View {
-        enum InitialSource { case edit(LedgerEvent), template(EntryTemplate) }
+        enum InitialSource { case edit(LedgerEvent), template(EntryTemplate), duplicate(LedgerEvent) }
         var initial: InitialSource?
         let close: () -> Void
         let configurePresentation: (NativeAddSheetOptions) -> Void
@@ -61,8 +61,13 @@
                         .navigationDestination(item: $explained) { method in
                             NativeCaptureMethodExplanation(
                                 method: method,
-                                openForm: { explained = nil; startManual(entry) },
-                                openText: method.source == .voice ? { explained = nil; startCapture(.text) } : nil)
+                                openForm: {
+                                    explained = nil; startManual(entry)
+                                },
+                                openText: method.source == .voice
+                                    ? {
+                                        explained = nil; startCapture(.text)
+                                    } : nil)
                         }
                         .navigationDestination(
                             isPresented: .init(get: { capture != nil }, set: { if !$0 { capture = nil } })
@@ -103,23 +108,16 @@
                 .disabled(entry?.busy != false)
             }
             .onDisappear { overview?.clearPendingEntry() }
+            .onChange(of: shell.reviewDraftID) { Task { _ = await openReviewDraft() } }
             .task {
                 if entry == nil { entry = NativeEntrySession(ledger: ledger) }
                 await entry?.loadDrafts()
+                if await openReviewDraft() { return }
                 if let initial, entry?.draft == nil {
-                    switch initial {
-                    case .edit(let event): await entry?.beginEdit(event, locale: locale)
-                    case .template(let template):
-                        if let date = today { await entry?.startTemplate(template, date: date, locale: locale) }
-                    }
+                    await open(initial)
                     if entry?.draft != nil { openForm() }
-                } else if !appliedOpeningDefault {
-                    appliedOpeningDefault = true
-                    let loaded = await entry?.loadDefaults() == true
-                    if loaded, let mode = entry?.defaults?.mode, mode != .chooseMethod, let date = today {
-                        await entry?.start(date: date, locale: locale, mode: mode)
-                        if entry?.draft != nil, entry?.saved == false { openForm() }
-                    }
+                } else {
+                    await applyOpeningDefault()
                 }
             }
         }
@@ -152,7 +150,7 @@
                 }
                 parkedReview
                 captureMethods(entry)
-                retainedDrafts(entry)
+                NativeEntryRetainedDrafts(entry: entry, hidden: hidden, open: openForm)
                 if let date = today { NativeEntryRecentList(entry: entry, date: date, open: openForm) }
                 defaultsRecovery(entry)
             }
@@ -216,6 +214,40 @@
     }
 
     extension AddSheet {
+        private func open(_ initial: InitialSource) async {
+            switch initial {
+            case .edit(let event): await entry?.beginEdit(event, locale: locale)
+            case .template(let template):
+                if let date = today { await entry?.startTemplate(template, date: date, locale: locale) }
+            case .duplicate(let event):
+                guard let date = today, let book = ledger.book,
+                    let operation = try? NativeEntryRecentOperation(event: event, book: book)
+                else { return }
+                await entry?.repeatRecent(operation, date: date, locale: locale)
+            }
+        }
+
+        private func applyOpeningDefault() async {
+            guard !appliedOpeningDefault else { return }
+            appliedOpeningDefault = true
+            let loaded = await entry?.loadDefaults() == true
+            if loaded, let mode = entry?.defaults?.mode, mode != .chooseMethod, let date = today {
+                await entry?.start(date: date, locale: locale, mode: mode)
+                if entry?.draft != nil, entry?.saved == false { openForm() }
+            }
+        }
+
+        /// Opens the draft of a Record action, unless another form is open. That form keeps its input. The action names
+        /// its own account, so a trip context does not replace it.
+        private func openReviewDraft() async -> Bool {
+            guard initial == nil, capture == nil, let id = shell.reviewDraftID, let entry, !entry.busy,
+                entry.draft == nil || entry.saved
+            else { return false }
+            shell.clearEntryReview()
+            form = await entry.resumeSavedDraft(id: id) || form
+            return form
+        }
+
         /// Text card, Voice, Receipt or photo, and File import. Each ends in the draft review; nothing saves before it.
         @ViewBuilder private func captureMethods(_ entry: NativeEntrySession) -> some View {
             if let captureServices {
@@ -271,31 +303,6 @@
             parkedCapture = nil
         }
 
-        @ViewBuilder private func retainedDrafts(_ entry: NativeEntrySession) -> some View {
-            if !entry.retained.isEmpty {
-                Section {
-                    ForEach(entry.retained, id: \.id) { draft in
-                        Button {
-                            Task {
-                                await entry.resume(draft); openForm()
-                            }
-                        } label: {
-                            VStack(alignment: .leading) {
-                                if hidden {
-                                    Text.shell("Record")
-                                } else {
-                                    Text.shell(LocalizedStringKey(draft.kind.rawValue.capitalized))
-                                    Text(verbatim: draft.note).lineLimit(2).foregroundStyle(.secondary)
-                                }
-                            }
-                        }
-                        .accessibilityIdentifier("native.entry.draft.\(draft.id.uuidString)")
-                    }
-                } header: {
-                    Text.shell("Drafts")
-                }
-            }
-        }
         @ViewBuilder private func draftFailure(_ entry: NativeEntrySession) -> some View {
             if entry.draftReadState == .failed || entry.failure == .draftStorage {
                 Section {

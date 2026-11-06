@@ -34,6 +34,8 @@ private actor CopiesKeys: NativeSyncKeyStore {
     func key(spaceID: SpaceID) -> NativeSyncKey? { nil }
     func kit(spaceID: SpaceID) -> NativeSyncRecoveryKit? { nil }
     func save(_ key: NativeSyncKey, kit: NativeSyncRecoveryKit) {}
+    func epochKeys(spaceID: SpaceID) -> [Int: NativeSyncKey] { [:] }
+    func saveEpochKey(_ key: NativeSyncKey, epoch: Int, spaceID: SpaceID) {}
     func remove(spaceID: SpaceID) {}
 }
 

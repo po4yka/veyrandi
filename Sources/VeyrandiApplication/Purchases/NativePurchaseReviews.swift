@@ -70,7 +70,7 @@ public enum NativePurchaseReviews {
             uniquingKeysWith: { first, _ in first })
         return try book.reviews.compactMap { review -> NativeReturnReminder? in
             guard let returnBy = review.returnBy, !review.isRefunded, returnBy >= today,
-                let event = active[review.event]
+                let event = active[review.event], ledger.linkedRecords(of: review.event).isEmpty
             else { return nil }
             return .init(
                 event: review.event, title: event.content.annotations.note ?? "", returnBy: returnBy,

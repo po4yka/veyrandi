@@ -30,6 +30,7 @@ extension LedgerRestoreMapper {
         case .noncashPosition(let value): try .noncashPosition(reference(value))
         case .debt(let value): try .debt(reference(value))
         case .goal(let value): try .goal(reference(value))
+        case .repeatingPayment(let value): try .repeatingPayment(reference(value))
         case .fundingAllocation(let value): try .fundingAllocation(reference(value))
         case .fundingUse(let value): try .fundingUse(reference(value))
         }

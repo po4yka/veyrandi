@@ -82,6 +82,7 @@ extension EntityPointer {
             isTarget(PlannedSpending.self),
             isTarget(RecurrenceRule.self),
             isTarget(RecurrenceTerms.self),
+            isTarget(RepeatingPayment.self),
             isTarget(SavingsGoal.self),
             isTarget(Scenario.self),
             isTarget(ServiceInterval.self),

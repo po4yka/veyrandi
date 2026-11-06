@@ -19,6 +19,7 @@ struct LedgerCommandWorkingRead {
     var noncash: [NoncashPosition]
     var budgets: [BudgetPlan]
     var subscriptions: [SubscriptionPlan]
+    var repeatingPayments: [RepeatingPaymentPlan]
     var targets: [FundingTarget]
     var goals: [SavingsGoal]
     var allocations: [FundingAllocation]
@@ -43,6 +44,7 @@ struct LedgerCommandWorkingRead {
         debts = book.capital.debts; assets = book.capital.assets; holdings = book.capital.holdings
         noncash = book.capital.noncash
         subscriptions = book.planning.subscriptions
+        repeatingPayments = book.planning.repeatingPayments
         budgets = book.planning.budgets
         targets = book.planning.targets; goals = book.planning.goals
         allocations = book.planning.allocations; uses = book.planning.uses
@@ -57,7 +59,7 @@ struct LedgerCommandWorkingRead {
         case .opening(let ref): openings.first { $0.id == ref.id }?.metadata
         case .event(let ref): events.first { $0.id == ref.id }?.metadata
         case .category, .tag, .rule, .template, .counterparty: catalogMetadata(for: target)
-        case .subscription, .budget, .fundingTarget, .goal, .fundingAllocation, .fundingUse:
+        case .subscription, .repeatingPayment, .budget, .fundingTarget, .goal, .fundingAllocation, .fundingUse:
             planningMetadata(for: target)
         default: nil
         }
@@ -84,8 +86,8 @@ struct LedgerCommandWorkingRead {
         case .reorderCategories(let ids): try reorderCategories(ids, at: instant)
         case .account, .unit, .opening, .event, .category, .counterparty:
             try updateLedgerOwner(operation, at: instant)
-        case .reviewedSubscription, .budget, .fundingTarget, .goal, .receivedCashAssignment, .reviewedFundingUse,
-            .reviewedFundingProposal, .reviewedFundingMove:
+        case .reviewedSubscription, .repeatingPayment, .budget, .fundingTarget, .goal, .receivedCashAssignment,
+            .reviewedFundingUse, .reviewedFundingProposal, .reviewedFundingMove:
             try updatePlanningOwner(operation, at: instant)
         case .trashEvents(let ids):
             try removeEvents(ids, command: command, at: instant)

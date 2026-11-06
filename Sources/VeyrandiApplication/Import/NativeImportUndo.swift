@@ -13,8 +13,10 @@ extension NativeImportCommand {
         guard !events.isEmpty, events.count == batch.events.count else {
             throw DomainValidationError.invalidState("imported records")
         }
-        var operations: [LedgerCommandOperation] = [.trashEvents(Set(events.map(\.id)))]
-        var expected: [ExpectedLedgerRevision] = events.map {
+        // A refund of an imported purchase goes with it, as it does in Trash.
+        let removed = events + events.flatMap { book.linkedRecords(of: $0.id) }
+        var operations: [LedgerCommandOperation] = [.trashEvents(Set(removed.map(\.id)))]
+        var expected: [ExpectedLedgerRevision] = removed.map {
             .init(target: .event(.init(spaceID: book.spaceID, id: $0.id)), revision: $0.metadata.revision)
         }
         let archive = try batch.archiving(book: book, at: instant)

@@ -14,6 +14,8 @@
             case .analytics(.askAI): AskAIPage()
             case let .analytics(.historyRun(runID)): NativeAnalysisHistoryDetail(runID: .init(runID))
             case let .analytics(.monthStory(year, month)): NativeMonthStoryPage(year: year, month: month)
+            case let .analytics(.overview(spaceID, overview)): OverviewRouteView(spaceID: spaceID, route: overview)
+            case let .analytics(report): NativeAnalyticsRouteView(route: report)
             case .calendar: NativeCalendarPage()
             case let .accountUnit(_, spaceID, unitID):
                 NativeAccountDetail(spaceID: spaceID, unitID: unitID)
@@ -41,6 +43,9 @@
             case let .shoppingList(_, _, listID): NativeShoppingListPage(listID: listID)
             case let .weekendWindow(_, _, windowID): NativeWeekendWindowPage(windowID: windowID)
             case let .business(_, _, businessID): NativeBusinessPage(businessID: businessID)
+            case let .job(_, _, jobID): NativeJobPage(jobID: .init(jobID))
+            case let .habit(_, _, habitID): NativeHabitPage(habitID: .init(habitID))
+            case let .ownedItem(root, _, itemID): NativeOwnedItemPage(root: root, itemID: .init(itemID))
             case let .plans(root, _): NativePlansPage(root: root)
             case let .plan(_, _, planID): NativePlanPage(planID: planID)
             case let .overview(spaceID, overview): OverviewRouteView(spaceID: spaceID, route: overview)

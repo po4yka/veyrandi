@@ -27,6 +27,9 @@ public struct ShellSpace: Hashable, Sendable {
             accepted: NativeAcceptedSpaceLabel(registry: registry, source: source), locale: locale, hidden: false)
     }
 
+    /// Personal reports show only here. The unmounted shell is Personal too.
+    var isPersonal: Bool { accepted?.isPersonal ?? true }
+
     func projected(hidden: Bool) -> ShellSpace {
         ShellSpace(accepted: accepted, locale: locale, hidden: hidden)
     }

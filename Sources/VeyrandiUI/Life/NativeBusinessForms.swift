@@ -152,6 +152,7 @@
 
     /// The local CSV export of the allocations. Hidden mode offers no export. Nothing is filed or sent.
     struct NativeBusinessExportSheet: View {
+        @Environment(\.nativeSharingSession) private var sharing
         let session: NativeLifeSession
         let business: NativeBusiness
         @Environment(NativeLedgerSession.self) private var ledger
@@ -208,9 +209,14 @@
                 Text.shell("The CSV is readable. It contains record names, clients, and labels.")
             }
             Section {
-                NativeLifePrimaryButton(title: "Save CSV", identifier: "native.life.export.save") {
-                    bytes = NativeBusinessCSVEncoder.encode(business, in: life, book: book, today: today)
-                    exporting = true
+                if sharing?.access?.allows(.export, at: Date()) == false {
+                    Text.shell("Your role does not allow this.")
+                        .accessibilityIdentifier("native.life.export.denied")
+                } else {
+                    NativeLifePrimaryButton(title: "Save CSV", identifier: "native.life.export.save") {
+                        bytes = NativeBusinessCSVEncoder.encode(business, in: life, book: book, today: today)
+                        exporting = true
+                    }
                 }
             }
         }

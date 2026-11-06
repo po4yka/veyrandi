@@ -58,5 +58,25 @@ struct VeyrandiShortcuts: AppShortcutsProvider {
             ],
             shortTitle: LocalizedStringResource("Subscription count", table: "AppIntents"),
             systemImageName: "repeat")
+        AppShortcut(
+            intent: RecordExpenseIntent(),
+            phrases: ["Record an expense in \(.applicationName)", "\(.applicationName) new expense"],
+            shortTitle: LocalizedStringResource("Record expense", table: "AppIntents"),
+            systemImageName: "minus.circle")
+        AppShortcut(
+            intent: RecordIncomeIntent(),
+            phrases: ["Record income in \(.applicationName)", "\(.applicationName) new income"],
+            shortTitle: LocalizedStringResource("Record income", table: "AppIntents"),
+            systemImageName: "plus.circle")
+        AppShortcut(
+            intent: RecordTransferIntent(),
+            phrases: ["Record a transfer in \(.applicationName)", "\(.applicationName) new transfer"],
+            shortTitle: LocalizedStringResource("Record transfer", table: "AppIntents"),
+            systemImageName: "arrow.left.arrow.right.circle")
+        AppShortcut(
+            intent: FindFinanceItemsIntent(),
+            phrases: ["Find finance items in \(.applicationName)", "\(.applicationName) find items"],
+            shortTitle: LocalizedStringResource("Find finance items", table: "AppIntents"),
+            systemImageName: "magnifyingglass")
     }
 }
