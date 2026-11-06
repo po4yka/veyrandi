@@ -30,6 +30,8 @@ public final class AppLockSession {
     public private(set) var isLocked: Bool
     public private(set) var isAuthenticating = false
     public private(set) var status: DeviceAuthenticationResult?
+    /// The method that the gate names. Enrolment can change only while the person is outside the app.
+    public private(set) var authenticationMethod = DeviceAuthenticationMethod.passcode
     public private(set) var isSceneActive = true
     /// The app switcher shows the cover while the scene is not active, also without a lock or hidden amounts.
     public private(set) var hidesInAppSwitcher: Bool
@@ -48,6 +50,7 @@ public final class AppLockSession {
         self.hidesInAppSwitcher = hidesInAppSwitcher
         self.now = now
         self.isLocked = preference.isEnabled
+        refreshAuthenticationMethod()
     }
 
     public var shouldCover: Bool {
@@ -72,6 +75,7 @@ public final class AppLockSession {
         self.preference = preference
         isLocked = false
         leftAt = nil
+        refreshAuthenticationMethod()
         return true
     }
 
@@ -111,6 +115,7 @@ public final class AppLockSession {
 
     public func sceneDidActivate() {
         isSceneActive = true
+        refreshAuthenticationMethod()
         if let leftAt, let grace = preference.gracePeriod, now() - leftAt >= grace { isLocked = true }
         leftAt = nil
     }
@@ -125,6 +130,10 @@ public final class AppLockSession {
         guard isAuthenticating else { return }
         invalidateAttempt()
         status = .cancelled
+    }
+
+    private func refreshAuthenticationMethod() {
+        if preference.isEnabled { authenticationMethod = authenticator.method }
     }
 
     private func leaveScene() {

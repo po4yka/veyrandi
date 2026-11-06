@@ -773,7 +773,7 @@
     },
     "ios-mapkit": {
       "files_sha256": {
-        "SKILL.md": "b25dc34d8c5e7728543820b720a957ee66150b493c9f9267a18ea13fbffb10df",
+        "SKILL.md": "fdede7a5d97c3999164a2d2e69892bb97b2f3c4ff434f569eee5bac2cf9d2da2",
         "references/checks.md": "71d8fdc74d5f380bdde1936db830cfafbd7ce5d2efe235b4bf45572a90596869",
         "references/swiftui-map.md": "100114aef61456ed7dbf592198c00d7f50edebe717e43938f984d6216c514bee"
       },
@@ -782,7 +782,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "8dc5452deb0fada693671f0f210e4860e817138f6b5689c43545dc5b49e2c269"
+      "tree_sha256": "d32f92bca542282a1668a542a32981090cae2b1432123c768fbbf692b9005b7f"
     },
     "ios-speech": {
       "files_sha256": {

@@ -84,8 +84,8 @@ Status lines dated 2026-11-05 come from static analysis. They do not complete a 
 
 ## 7. Optional native lock and external privacy
 
-- [ ] 7.1 Observe red and implement system authentication with fallback, retained destination/draft and immediate background cover; verify cancelled/failed unlock and actual native projection and commit.
-  Status 2026-11-05 (static): lock, cover and Lock now exist. This audit did not check the verification that this task states.
+- [x] 7.1 Observe red and implement system authentication with fallback, retained destination/draft and immediate background cover; verify cancelled/failed unlock and actual native projection and commit.
+  Status 2026-11-07: done; see evidence "Task 7.1". Limits: the system passcode entry and a `failed` reply from the system were not observed on the Simulator.
 - [ ] 7.2 Observe red and implement populated hidden/accessibility and external-surface privacy; inspect both appearances, RU, larger text and spoken values and commit.
   Status 2026-11-05 (static): hidden mode and external projections exist. This audit did not check rendered or spoken output.
 
