@@ -42,6 +42,16 @@
                         }
                     }
                     .accessibilityIdentifier("native.analytics.comparePeriods")
+                    Button {
+                        state.open(.analytics(.places))
+                    } label: {
+                        Label {
+                            Text.shell("Places report")
+                        } icon: {
+                            Image(systemName: "map")
+                        }
+                    }
+                    .accessibilityIdentifier("native.analytics.placesReport")
                 }
             } label: {
                 Label {

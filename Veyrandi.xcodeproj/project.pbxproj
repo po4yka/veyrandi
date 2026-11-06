@@ -1005,6 +1005,7 @@
 		F5E79767C1B5FA299978634B /* SubscriptionActualAssociationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCD6EF4BE6327B9A2534DAF7 /* SubscriptionActualAssociationTests.swift */; };
 		F64786A17A2E39F3B9F7D784 /* ShellMenuGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB62C5C42F6AA106633A9DB0 /* ShellMenuGeometry.swift */; };
 		F67B77465C7BDD76E9362344 /* NativeOverviewTestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC717262E03BCD237730162E /* NativeOverviewTestSupport.swift */; };
+		F6F4C096C696DB63032082B0 /* NativePlacesReportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62D3555D5E52F20898B35F24 /* NativePlacesReportTests.swift */; };
 		F70DD1B3F514199D9E526860 /* NativeAITokenCountTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BC892018800DC0C65D5735C /* NativeAITokenCountTests.swift */; };
 		F75A7A0A1B42D4EF079A79B9 /* NativeObservationBoundaryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5615B723855F05717DB64320 /* NativeObservationBoundaryTests.swift */; };
 		F7B624C75AAF7E8B02765D21 /* RestorePreparationBoundary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CAC028D10ECF2AFA02F8700 /* RestorePreparationBoundary.swift */; };
@@ -1462,6 +1463,7 @@
 		62995035A2487EC859FCC429 /* NativeAutomationActionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeAutomationActionTests.swift; sourceTree = "<group>"; };
 		62A923624AEF970B3D3FA8BD /* TransferRecordsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransferRecordsTests.swift; sourceTree = "<group>"; };
 		62CD0CB3C7A24C98FD3B763D /* NativeNotificationRetryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeNotificationRetryTests.swift; sourceTree = "<group>"; };
+		62D3555D5E52F20898B35F24 /* NativePlacesReportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativePlacesReportTests.swift; sourceTree = "<group>"; };
 		62E3CF6CC52CB8F3279819B4 /* SwiftDataLifeBookStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftDataLifeBookStoreTests.swift; sourceTree = "<group>"; };
 		638F86DB1BB2115380A5C00C /* NativeInterfaceLanguageStringsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeInterfaceLanguageStringsTests.swift; sourceTree = "<group>"; };
 		6396FA8BEF09537154752860 /* SystemSurfaceLinkTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemSurfaceLinkTests.swift; sourceTree = "<group>"; };
@@ -2690,6 +2692,7 @@
 				6D5FEB96500F377F54E52540 /* Import */,
 				D1C346E624F8934219070A74 /* Life */,
 				16114CFD583DB42A85AC3075 /* Overview */,
+				587BE6ACC5AACA43E01CDD86 /* Places */,
 				DE1B71E6F7A0C788B0A1CA96 /* Planning */,
 				6301A514108E8E08D7454B88 /* Plans */,
 				48488E6888C1127D15A68C1D /* Preferences */,
@@ -2855,6 +2858,14 @@
 				4F70027E9301CECB475215D2 /* FXTreasuryTests.swift */,
 			);
 			path = Exchange;
+			sourceTree = "<group>";
+		};
+		587BE6ACC5AACA43E01CDD86 /* Places */ = {
+			isa = PBXGroup;
+			children = (
+				62D3555D5E52F20898B35F24 /* NativePlacesReportTests.swift */,
+			);
+			path = Places;
 			sourceTree = "<group>";
 		};
 		58DC849372E7512AE2A776BD /* Calculation */ = {
@@ -5344,6 +5355,7 @@
 				CCA87728FB50BF1DE438BFB1 /* NativeNetWorthHistoryTests.swift in Sources */,
 				993B877BEE1A1A82A06CE1AE /* NativeNotificationServiceTests.swift in Sources */,
 				A2128900E28E778BF9C4D665 /* NativeOverviewContentTests.swift in Sources */,
+				F6F4C096C696DB63032082B0 /* NativePlacesReportTests.swift in Sources */,
 				8A6FBD2D098C7014622E6283 /* NativePlanDiscoveryTests.swift in Sources */,
 				18000C5C1C1469237F743A40 /* NativePlanningDraftCompositionBoundaryTests.swift in Sources */,
 				3C735940CC8D5AD26CB2E109 /* NativePlanningDraftContinuationBoundaryTests.swift in Sources */,
@@ -5654,6 +5666,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Receipt entry takes a photo of a receipt or a bill. The photo is read on this device and is not kept.";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Unlock your protected Veyrandi data.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Veyrandi saves the place and its map position with the record. Apple Maps receives your position to name the current place.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Voice entry listens while you record. Audio stays on this device and is not stored.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Voice entry turns your speech into text on this device.";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
@@ -6076,6 +6089,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Receipt entry takes a photo of a receipt or a bill. The photo is read on this device and is not kept.";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Unlock your protected Veyrandi data.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Veyrandi saves the place and its map position with the record. Apple Maps receives your position to name the current place.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Voice entry listens while you record. Audio stays on this device and is not stored.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Voice entry turns your speech into text on this device.";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;

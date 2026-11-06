@@ -35,10 +35,29 @@
                     } else {
                         NativeOverviewRouteUnavailable()
                     }
+                case .places: NativePlacesPage(analytics: analytics)
+                case .placesNotOnMap:
+                    if let report = analytics.places.report {
+                        NativePlacesNotOnMapPage(report: report)
+                    } else {
+                        NativeOverviewRouteUnavailable()
+                    }
+                case let .placesRecords(source):
+                    records(placesEvents(source, in: analytics.places.report), title: "Places")
                 case .askAI, .historyRun, .monthStory, .overview: NativeOverviewRouteUnavailable()
                 }
             } else {
                 NativeOverviewRouteUnavailable()
+            }
+        }
+
+        private func placesEvents(
+            _ source: PlacesRecordSource, in report: NativePlacesReport?
+        ) -> [EntityID<LedgerEvent>]? {
+            switch source {
+            case let .place(id): report?.places.first { $0.id.rawValue == id }?.events
+            case .noPlace: report?.noPlace.events
+            case .noMapPosition: report?.noMapPosition.events
             }
         }
 

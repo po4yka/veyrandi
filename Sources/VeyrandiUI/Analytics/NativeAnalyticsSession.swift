@@ -17,6 +17,12 @@
         private(set) var filtered: NativeAnalyticsReport?
         private var filteredBy: NativeAnalyticsFilter?
         private(set) var failed = false
+        /// The input of the current result, so a pushed report reads the same scope.
+        private(set) var input: NativeAnalyticsInput?
+        /// The unfiltered places of the scope, for the Places row of the root.
+        private(set) var placesSummary: NativePlacesReport?
+        /// The state of the Places page and of the record pages that it pushes.
+        @ObservationIgnored let places = NativePlacesSession()
         @ObservationIgnored let snapshots = NativeOverviewSnapshotSession()
 
         /// The report of the Categories page: the filtered result when a filter is set.
@@ -27,7 +33,8 @@
 
         func reload(_ input: NativeAnalyticsInput?, keeping: Bool) async {
             failed = false
-            if !keeping { report = nil; filtered = nil; snapshots.publish(nil) }
+            self.input = input
+            if !keeping { report = nil; filtered = nil; placesSummary = nil; snapshots.publish(nil) }
             guard let input else { return }
             let filter = filter
             let filteredInput = NativeAnalyticsInput(
@@ -42,18 +49,22 @@
                     firstWeekday: input.scope.firstWeekday, reportingCurrency: input.reportingCurrency,
                     rates: input.rates, valuationInstant: Date(), timeZone: .current)
                 let snapshot = try NativeOverviewProjection.calculate(read: input.read, query: query)
-                return (lead, narrowed, snapshot)
+                let places = try NativePlacesProjection.calculate(input, places: input.read.ledger.catalog.places)
+                return (lead, narrowed, snapshot, places)
             }
             do {
-                let (lead, narrowed, snapshot) = try await withTaskCancellationHandler {
+                let (lead, narrowed, snapshot, places) = try await withTaskCancellationHandler {
                     try await calculation.value
                 } onCancel: {
                     calculation.cancel()
                 }
                 try Task.checkCancellation()
                 report = lead; filtered = narrowed; filteredBy = filter; snapshots.publish(snapshot)
+                placesSummary = places
             } catch {
-                if !Task.isCancelled { failed = true; report = nil; filtered = nil; snapshots.publish(nil) }
+                if !Task.isCancelled {
+                    failed = true; report = nil; filtered = nil; placesSummary = nil; snapshots.publish(nil)
+                }
             }
         }
     }
