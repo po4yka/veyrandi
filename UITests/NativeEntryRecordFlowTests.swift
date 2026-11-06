@@ -42,36 +42,38 @@ extension NativeEntryTests {
         app.buttons["native.entry.done"].tap()
     }
 
-    func testRefundDuplicateTemplateAndTrashUndoAreReachableFromTheApp() async {
+    func testRefundIsSavedAndStaysOutOfDuplicateAndTemplate() async {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         await createFirstAccount(app)
-        openShellSheet(from: "shell.toolbar.add", in: app)
-        app.shellElement("native.entry.manual").tap()
-        app.shellElement("native.entry.kind").tap(); app.buttons["Refund"].tap()
-        chooseAccount(app)
-        XCTAssertFalse(app.shellElement("native.entry.saveTemplate").exists, "A refund has no template.")
-        app.textFields["native.entry.amount"].tap(); app.textFields["native.entry.amount"].typeText("20")
-        let save = app.shellElement("native.entry.save")
-        var ready = await waitForNativeAction(save, in: app)
-        XCTAssertTrue(ready); save.tap()
-        XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
-        app.buttons["native.entry.done"].tap()
-
-        app.shellRootControl(.transactions).tap()
-        XCTAssertTrue(app.shellElement("native.transactions.results").waitForExistence(timeout: shellTimeout))
-        let rows = app.buttons.matching(
-            NSPredicate(format: "identifier MATCHES %@", "native\\.transaction\\.[0-9A-F-]{36}"))
-        XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: shellTimeout))
+        await saveManualRecord(kind: "Refund", in: app)
+        let rows = openTransactionRows(in: app)
         XCTAssertEqual(rows.count, 1)
         rows.firstMatch.tap()
 
         let more = app.shellElement("native.transaction.more")
         XCTAssertTrue(more.waitForExistence(timeout: shellTimeout))
         more.tap()
+        let duplicate = app.buttons["native.transaction.duplicate"]
+        XCTAssertTrue(duplicate.waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(duplicate.isEnabled, "The purchase link of a refund is not in the record.")
         XCTAssertFalse(app.buttons["native.transaction.saveTemplate"].exists, "A refund has no template.")
+    }
+
+    func testDuplicateAndTrashUndoAreReachableFromTheApp() async {
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
+        await createFirstAccount(app)
+        await saveManualRecord(kind: nil, in: app)
+        let rows = openTransactionRows(in: app)
+        XCTAssertEqual(rows.count, 1)
+        rows.firstMatch.tap()
+
+        let more = app.shellElement("native.transaction.more")
+        XCTAssertTrue(more.waitForExistence(timeout: shellTimeout))
+        more.tap()
         app.buttons["native.transaction.duplicate"].tap()
+        let save = app.shellElement("native.entry.save")
         XCTAssertTrue(save.waitForExistence(timeout: shellTimeout))
-        ready = await waitForNativeAction(save, in: app)
+        let ready = await waitForNativeAction(save, in: app)
         XCTAssertTrue(ready); save.tap()
         XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.entry.done"].tap()
@@ -91,6 +93,28 @@ extension NativeEntryTests {
         let restored = NSPredicate(format: "count == 2")
         let expectation = XCTNSPredicateExpectation(predicate: restored, object: rows)
         await fulfillment(of: [expectation], timeout: shellTimeout)
+    }
+
+    private func saveManualRecord(kind: String?, in app: XCUIApplication) async {
+        openShellSheet(from: "shell.toolbar.add", in: app)
+        app.shellElement("native.entry.manual").tap()
+        if let kind { app.shellElement("native.entry.kind").tap(); app.buttons[kind].tap() }
+        chooseAccount(app)
+        app.textFields["native.entry.amount"].tap(); app.textFields["native.entry.amount"].typeText("20")
+        let save = app.shellElement("native.entry.save")
+        let ready = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(ready); save.tap()
+        XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
+        app.buttons["native.entry.done"].tap()
+    }
+
+    private func openTransactionRows(in app: XCUIApplication) -> XCUIElementQuery {
+        app.shellRootControl(.transactions).tap()
+        XCTAssertTrue(app.shellElement("native.transactions.results").waitForExistence(timeout: shellTimeout))
+        let rows = app.buttons.matching(
+            NSPredicate(format: "identifier MATCHES %@", "native\\.transaction\\.[0-9A-F-]{36}"))
+        XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: shellTimeout))
+        return rows
     }
 
     func testSaveAsTemplateKeepsTheDraftAndTemplateIsUsable() async {
