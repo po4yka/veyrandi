@@ -20,6 +20,14 @@ public extension NativeAnalysisRecord {
 
 public extension NativeAnalysisPrepared {
     func validate(_ selection: NativeAnalysisSelection) throws {
+        if conversation != nil {
+            guard let reply = selection.reply, selection.blocks.isEmpty else {
+                throw NativeAnalysisFailure.invalidOutput
+            }
+            _ = try answer(reply)
+            return
+        }
+        guard selection.reply == nil else { throw NativeAnalysisFailure.invalidOutput }
         if let spending { return try validate(selection, spending: spending) }
         let expected = facts.filter { request.question.includes($0.kind) }
         let identifiers = selection.blocks.flatMap(\.factIDs)

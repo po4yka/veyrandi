@@ -20,9 +20,9 @@ extension NativeAnalysisFailure {
         case .creditExhausted, .modelUnavailable, .cloudNotConfigured, .analysisOff, .ineligible: .chooseRoute
         case .keyRejected: .replaceKey
         case .timedOut, .offline, .providerFailed, .routeChanged, .staleReview, .invalidConsent, .invalidOutput,
-            .generationFailed:
+            .generationFailed, .unverifiedAmount:
             .reviewAgain
-        case .refused, .guardrail, .capacityExceeded, .invalidScope, .mixedCurrencies: .changeContext
+        case .refused, .guardrail, .capacityExceeded, .invalidScope, .mixedCurrencies, .threadChanged: .changeContext
         case .disabled, .resourcesNotReady, .unknownUnavailable, .modelListOutdated: .checkAgain
         case .unsupportedLanguage, .cancelled, .accessChanged, .alreadyInProgress, .unknownOutcome: nil
         }

@@ -67,6 +67,27 @@ enum NativeAnalysisComposition {
                 })
         }
 
+        /// Names the first value and proposes the first record in another category, so a test can reach the
+        /// evidence, the preview and Apply with no provider.
+        func converse(_ input: NativeConversationInput) async throws -> NativeAnalysisSelection {
+            requests += 1
+            if mode == .slow, requests > 1 { try await Task.sleep(for: .seconds(20)) }
+            try Task.checkCancellation()
+            guard let value = input.values.first else { throw NativeAnalysisFailure.invalidOutput }
+            let record = input.context.records.first
+            let other = input.context.categories.first { $0.category != record?.category }
+            if input.question.contains("unchecked") {
+                return .init(blocks: [], reply: .init(sentences: [.init(text: "You spent 70.00.", evidence: [])]))
+            }
+            return .init(
+                blocks: [],
+                reply: .init(
+                    sentences: [.init(text: "The first value is {\(value.id)}.", evidence: [value.id])],
+                    changes: record.flatMap { record in
+                        other.map { [.init(record: record.id, category: $0.id)] }
+                    } ?? []))
+        }
+
         private static func section(_ kind: NativeAnalysisFactKind) -> NativeAnalysisSection {
             switch kind {
             case .balance: .balances

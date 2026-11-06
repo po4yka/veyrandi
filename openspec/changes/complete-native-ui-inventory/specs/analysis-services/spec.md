@@ -29,11 +29,12 @@ infer consent or silently use another model route.
 
 ### Requirement: Model output selects facts without financial authority
 
-Model output SHALL contain only typed narrative kinds and stable fact
-identifiers. Application SHALL validate identifier membership, distinctness and
-narrative compatibility against the immutable prepared facts. The model SHALL
-NOT supply money, arithmetic, arbitrary financial prose, credentials or
-executable commands.
+The fixed questions of the service SHALL accept only typed narrative kinds and
+stable fact identifiers. Application SHALL validate identifier membership,
+distinctness and narrative compatibility against the immutable prepared facts.
+The model SHALL NOT supply money, arithmetic, credentials or executable commands.
+The free conversation adds prose under "Free conversation prose and amount
+validation" and keeps these limits.
 
 #### Scenario: Unknown or incompatible output
 - **WHEN** generated output names a fact outside the prepared context or assigns an incompatible narrative kind
@@ -103,7 +104,7 @@ and non-account domains.
 
 #### Scenario: Protected and interrupted native result
 - **WHEN** amounts are hidden, the page leaves the foreground, the person cancels, or current source authority changes
-- **THEN** hidden output omits financial direction and amounts, cancellation preserves the original lifecycle receipt, and changed authority withholds the original financial facts
+- **THEN** hidden output masks each amount and account name (model prose can still state a direction, owner decision 2026-11-05 follows `DESIGN.md` section 7), cancellation preserves the original lifecycle receipt, and changed authority withholds the original financial facts
 
 #### Scenario: History-only recovery
 - **WHEN** a completed result cannot be saved to history
@@ -111,11 +112,67 @@ and non-account domains.
 
 ### Requirement: Native account analysis review authorizes dispatch
 
-The person SHALL select account units and a cutoff, approve that account-only
-context, inspect the exact immutable Core facts, and explicitly start
-generation. A context or model-language change SHALL invalidate the old review.
-No default account selection or inferred consent SHALL authorize dispatch.
+The page SHALL show the data scope that the next question reads: its period and
+accounts, editable before Send. Send on the device route SHALL be the affirmative
+action, because no data leaves the device. A cloud route SHALL open the review of
+the exact payload first, and only Send in that review SHALL dispatch. A scope,
+route or model-language change SHALL invalidate an old review. Text that is typed
+but not sent SHALL NOT start a request.
 
-#### Scenario: Native reviewed account summary and durable history
-- **WHEN** the person explicitly selects a synthetic account, accepts the disclosed local account-only context, reviews it and starts an eligible request
-- **THEN** the page replaces progress with the validated grounded account facts, states saved or unsaved history accurately, and the original completed history can be opened after relaunch
+#### Scenario: Native reviewed question and durable history
+- **WHEN** the person sends a question with the visible scope, on the device route or after the cloud review
+- **THEN** the page replaces progress with the checked answer, states saved or unsaved history accurately, and the completed turn can be opened after relaunch
+
+### Requirement: Free conversation prose and amount validation
+
+Native Ask AI SHALL accept a free question. The model MAY write prose and SHALL write each amount as a token that names a value that Application calculated from the ledger. Application SHALL check the complete reply against the run context, and read the ledger again, before any part of the reply shows. Application SHALL show the amount of the value, never model text. A reply with an unknown token, a digit, a currency symbol, a currency code, or an amount word outside its tokens SHALL be refused with no sentence shown.
+
+#### Scenario: Reply with a checked amount
+- **WHEN** a reply writes a token for a value of the run and names its evidence
+- **THEN** the answer shows the exact amount of that value and its evidence chip
+- **AND** hidden mode masks that amount
+
+#### Scenario: Reply with an unvalidated amount
+- **WHEN** a reply writes an amount in its text, or a token that the run does not hold
+- **THEN** the run state is refused with the failure `unverifiedAmount`
+- **AND** no sentence of the reply shows and no amount of the reply is stored as an answer
+
+#### Scenario: Ledger changes during generation
+- **WHEN** a value of the run changes before the reply check finishes
+- **THEN** the run fails with `staleReview` and no sentence shows
+
+### Requirement: Conversation threads
+
+A follow-up SHALL join a thread only while the source basis, selected accounts, period, model, provider and key stay the same. Otherwise a new thread SHALL start. Each turn SHALL have its own run and consent. A completed turn SHALL stay durable and immutable.
+
+#### Scenario: Same-scope follow-up
+- **WHEN** a person asks again with no change to the scope, route or source
+- **THEN** the new run joins the thread and the model receives the earlier turns
+
+#### Scenario: Changed source
+- **WHEN** a record changed after the earlier turn
+- **THEN** Application refuses that thread with `threadChanged` and the page starts a new thread
+
+#### Scenario: Restart
+- **WHEN** the app restarts after completed turns
+- **THEN** the history shows each turn with its question and its answer
+
+### Requirement: Reviewed application of a proposed change
+
+A model reply SHALL only propose a change. A proposed change SHALL apply only after the person activates Apply in the change preview, through the same reviewed record command as a manual edit. Application SHALL compare each change with the revision that the run saw. Each row SHALL report its real result. Generation SHALL have no write path.
+
+#### Scenario: Apply a reviewed change
+- **WHEN** a person applies an included change whose record has not changed
+- **THEN** the ledger accepts one reviewed command and the row shows Saved
+
+#### Scenario: Reply never writes
+- **WHEN** a reply with changes completes
+- **THEN** the ledger receives no command until Apply
+
+#### Scenario: Conflict at Apply
+- **WHEN** the record changed after the run
+- **THEN** the row shows Not changed with the conflict, and no command for that row reaches the ledger
+
+#### Scenario: Partial failure
+- **WHEN** one included change saves and a later one fails
+- **THEN** the first row shows Saved and the later row shows Not saved with its reason

@@ -265,9 +265,12 @@ public struct AnalysisProposal: Hashable, DomainEntity {
         try run.require(spaceID: metadata.spaceID)
         try target.require(spaceID: metadata.spaceID)
         for evidence in terms.evidence { try evidence.require(spaceID: metadata.spaceID) }
+        for record in terms.sourceRecords { try record.require(spaceID: metadata.spaceID) }
         if case .classification(let category) = terms.change { try category?.require(spaceID: metadata.spaceID) }
         guard target.accepts(terms.change) else { throw DomainValidationError.invalidValue("proposal change") }
-        guard !terms.evidence.isEmpty else { throw DomainValidationError.missingReference("proposal evidence") }
+        guard !terms.evidence.isEmpty || !terms.sourceRecords.isEmpty else {
+            throw DomainValidationError.missingReference("proposal evidence")
+        }
         guard Set(terms.evidence).count == terms.evidence.count else { throw DomainValidationError.duplicateIdentity }
         self.id = id
         self.metadata = metadata
@@ -293,13 +296,17 @@ public struct ProposalTerms: Hashable, Sendable {
     public let expectedRevision: Revision
     public let change: ProposedChange
     public let evidence: [ScopedReference<SourceEvidence>]
+    /// The ledger records that support the change, when no external evidence does.
+    public let sourceRecords: [ScopedReference<LedgerEvent>]
 
     public init(
-        expectedRevision: Revision, change: ProposedChange, evidence: [ScopedReference<SourceEvidence>] = []
+        expectedRevision: Revision, change: ProposedChange, evidence: [ScopedReference<SourceEvidence>] = [],
+        sourceRecords: [ScopedReference<LedgerEvent>] = []
     ) {
         self.expectedRevision = expectedRevision
         self.change = change
         self.evidence = evidence
+        self.sourceRecords = sourceRecords
     }
 }
 

@@ -4,14 +4,14 @@ import VeyrandiApplication
 import VeyrandiCore
 
 /// Synthetic spending: Groceries 40.00 EUR in August and 70.00 EUR in September, Taxi 30.00 EUR and 10.00 EUR.
-private struct Expense {
+struct Expense {
     let category: VeyrandiCore.Category
     let month: Int
     let day: Int
     let amount: String
 }
 
-private struct SpendingFixture {
+struct SpendingFixture {
     let entry: NativeEntryFixture
     let groceries: VeyrandiCore.Category
     let taxi: VeyrandiCore.Category
@@ -70,7 +70,8 @@ private struct SpendingFixture {
 
     func request(
         units: Set<EntityID<AccountUnit>>? = nil, question: NativeAnalysisQuestion = .spending,
-        scope override: AnalysisScope? = nil, spending: NativeSpendingRequest? = nil
+        scope override: AnalysisScope? = nil, spending: NativeSpendingRequest? = nil,
+        conversation asked: String? = nil, thread: EntityID<AIConversation>? = nil
     ) throws -> NativeAccountAnalysisRequest {
         let now = Date(), space = entry.space
         let metadata = try RecordMetadata(spaceID: space, createdAt: now)
@@ -84,7 +85,8 @@ private struct SpendingFixture {
             serviceID: NativeAnalysisModelInfo.onDeviceServiceID, label: "On device", route: .local)
         let profile = try AIProfile(
             provider: provider.id, modelID: NativeAnalysisModelInfo.onDeviceModelID, funding: .application)
-        let conversation = AIConversation(metadata: metadata, profile: profile.id, consent: consent.id)
+        let conversation = AIConversation(
+            id: thread ?? .init(), metadata: metadata, profile: profile.id, consent: consent.id)
         let run = try AnalysisRun(
             metadata: metadata, conversation: .init(spaceID: space, id: conversation.id),
             request: .init(scope: scope, recipients: [], funding: .application))
@@ -92,7 +94,7 @@ private struct SpendingFixture {
             run: run,
             authorization: .init(consent: consent, conversation: conversation, profile: profile, provider: provider),
             selectedUnits: units ?? [entry.sourceUnit.id], cutoff: entry.day, question: question,
-            spending: spending)
+            spending: spending, conversation: asked.map { .init(question: $0) })
     }
 
     func service(_ model: SpendingModel = SpendingModel()) throws -> NativeAnalysisService {
@@ -100,7 +102,7 @@ private struct SpendingFixture {
     }
 }
 
-private actor SpendingRepository: LedgerRepository {
+actor SpendingRepository: LedgerRepository {
     let value: FinancialEngineRead
     init(_ value: FinancialEngineRead) { self.value = value }
     func read(spaceID: SpaceID) -> FinancialEngineRead { value }
@@ -112,7 +114,7 @@ private actor SpendingRepository: LedgerRepository {
 }
 
 /// Selects every increase into drivers and every decrease into offsets, or a fixed answer.
-private actor SpendingModel: NativeAnalysisModel {
+actor SpendingModel: NativeAnalysisModel {
     private(set) var inputs: [NativeAnalysisModelInput] = []
     let swapped: Bool
     let empty: Bool
@@ -132,7 +134,7 @@ private actor SpendingModel: NativeAnalysisModel {
     }
 }
 
-private actor SpendingHistory: NativeAnalysisHistoryStore {
+actor SpendingHistory: NativeAnalysisHistoryStore {
     private var saved: [NativeAnalysisRecord] = []
     func records(spaceID: SpaceID, principal: EntityID<LocalIdentity>, storeID: UUID) -> [NativeAnalysisRecord] {
         saved

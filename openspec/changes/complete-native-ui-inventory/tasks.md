@@ -80,7 +80,7 @@ Status lines dated 2026-11-05 come from static analysis. They do not complete a 
 - [x] 6.1 Observe red and implement configured model readiness/profile, context/recipient consent and real analysis service status; verify cancelled and unsupported states and commit each behavior.
   Status 2026-11-05: done for Ask AI; see evidence "Task 6.1". Limits: AI-assisted entry does not check the model list, and providers report no workspace.
 - [ ] 6.2 Observe red and implement conversations/evidence/apply, follow-ups, reviews, usage/limits and history; verify durable completed history and separate reviewed financial acceptance and commit each behavior.
-  Status 2026-11-05 (static): native is a bounded account summary with four fixed questions and retained runs. Free questions, follow-ups, evidence and Apply are absent. Owner decision needed: the model selects fact IDs and writes no prose, and the mockup conversation needs a different contract.
+  Status 2026-11-06: conversations, evidence chips, follow-up threads, reviewed Apply and history are done; see evidence "Ask AI free conversation". Open: periodic reviews, the usage and limits page, and proposal types other than category. The task stays open for these.
 
 ## 7. Optional native lock and external privacy
 
