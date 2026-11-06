@@ -75,11 +75,7 @@
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
                 : AnyLayout(HStackLayout(spacing: 12))
             return layout {
-                RoundedRectangle(cornerRadius: 10).fill(OverviewColors.category(category).opacity(0.14))
-                    .overlay {
-                        Image("tag", bundle: .module).foregroundStyle(OverviewColors.category(category)).padding(10)
-                    }
-                    .frame(width: 40, height: 40).accessibilityHidden(true)
+                NativeEntityMark(identity: category.identity)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(
                         verbatim: category.name
