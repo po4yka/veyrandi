@@ -94,6 +94,12 @@
                 preferenceLink(.privacy)
                 preferenceLink(.interface)
                 preferenceLink(.notifications)
+                NavigationLink {
+                    NativeShortcutsHub()
+                } label: {
+                    Text.shell("Shortcuts and Siri")
+                }
+                .accessibilityIdentifier("native.settings.shortcuts")
                 if let dataExport {
                     NavigationLink {
                         NativeDataExport(session: dataExport)
@@ -111,6 +117,7 @@
                     .accessibilityIdentifier("native.settings.localBooks")
                 }
                 NativeDataDeletionLink()
+                NativeAccessLink()
                 NavigationLink {
                     NativeWhatsNewList(version: NativeReleaseNotes.currentVersion ?? "")
                 } label: {

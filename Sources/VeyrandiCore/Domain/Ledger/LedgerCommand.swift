@@ -13,14 +13,17 @@ public enum LedgerCommandOperation: Hashable, Sendable {
     case counterparty(Counterparty)
     case budget(BudgetPlan)
     case reviewedSubscription(ReviewedSubscriptionOwner)
+    case repeatingPayment(RepeatingPaymentPlan)
     case fundingTarget(FundingTarget)
     case goal(SavingsGoal)
     case debt(DebtPlan)
     case investmentAsset(InvestmentAsset)
     case investmentHolding(InvestmentHoldingPlan)
+    case noncashPosition(NoncashPosition)
     case reviewedInvestmentOpening(ReviewedInvestmentOpening)
     case reviewedInvestmentTrade(ReviewedInvestmentTrade)
     case reviewedInvestmentReversal(ReviewedInvestmentReversal)
+    case reviewedInvestmentAction(ReviewedInvestmentAction)
     case reviewedDebtSettlement(ReviewedDebtSettlement)
     case reviewedDebtSettlementChange(ReviewedDebtSettlementChange)
     case receivedCashAssignment(ReceivedCashAssignment)
@@ -54,11 +57,16 @@ public enum LedgerCommandOperation: Hashable, Sendable {
             .assetPosition(.init(spaceID: value.basis.spaceID, id: value.source.position.id))
         case .reviewedInvestmentReversal(let value):
             .assetPosition(.init(spaceID: value.basis.spaceID, id: value.source.position.id))
+        case .reviewedInvestmentAction(let value):
+            .assetPosition(.init(spaceID: value.basis.spaceID, id: value.source.position.id))
         case .investmentAsset(let value): .asset(.init(spaceID: value.asset.metadata.spaceID, id: value.asset.id))
         case .investmentHolding(let value):
             .assetPosition(.init(spaceID: value.position.metadata.spaceID, id: value.position.id))
+        case .noncashPosition(let value): .noncashPosition(.init(spaceID: value.metadata.spaceID, id: value.id))
         case .debt(let value): .debt(.init(spaceID: value.debt.metadata.spaceID, id: value.debt.id))
         case .goal(let value): .goal(.init(spaceID: value.metadata.spaceID, id: value.id))
+        case .repeatingPayment(let value):
+            .repeatingPayment(.init(spaceID: value.payment.metadata.spaceID, id: value.payment.id))
         case .receivedCashAssignment(let value):
             .fundingAllocation(.init(spaceID: value.basis.spaceID, id: value.allocation.id))
         case .reviewedFundingUse(let value):

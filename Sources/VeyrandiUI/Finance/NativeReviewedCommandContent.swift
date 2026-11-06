@@ -59,9 +59,11 @@
             switch operation {
             case .investmentAsset(let value): investmentAsset(value)
             case .investmentHolding(let value): investmentHolding(value)
+            case .noncashPosition(let value): NativeNoncashFacts(value: value, locale: locale)
             case .reviewedInvestmentOpening: opening()
             case .reviewedInvestmentTrade: trade()
             case .reviewedInvestmentReversal: reversal()
+            case .reviewedInvestmentAction: investmentAction()
             case .reviewedDebtSettlement(let value): repayment(value)
             case .reviewedDebtSettlementChange(let value): debtChange(value)
             case .debt(let value): debt(value)
@@ -81,6 +83,7 @@
                 NativeBudgetCycleLabel(cycle: value.schedule.cycle)
                 date(value.schedule.anchor); date(value.schedule.horizon.end)
                 if let limit = value.schedule.limit { money(limit) }
+            case .repeatingPayment(let value): name(value.rule.name)
             case .fundingTarget(let value): fundingTarget(value)
             case .goal(let value):
                 Text.shell("Goal")
@@ -148,6 +151,13 @@
         @ViewBuilder private func assetQuoteFacts(_ value: InvestmentAsset) -> some View {
             Text.shell("Investment holding")
             if !hidden { Text(verbatim: value.asset.definition.name) }
+            if let target = value.allocationTarget {
+                LabeledContent {
+                    Text(verbatim: NativePortfolioText.percent(target, locale: locale)).monospacedDigit()
+                } label: {
+                    Text.shell("Allocation target")
+                }
+            }
             if let quote = value.quotes.first(where: { $0.id == value.selectedQuote?.id }) {
                 LabeledContent {
                     if hidden {
@@ -302,6 +312,15 @@
         private var recoveredReversal: NativeInvestmentReversalPrepared? {
             guard let read = ledger.financialRead else { return nil }
             return try? NativeInvestmentReversalPreparation.retained(review, read: read)
+        }
+        @ViewBuilder private func investmentAction() -> some View {
+            if let read = ledger.financialRead,
+                let value = try? NativeInvestmentActionPreparation.retained(review, read: read)
+            {
+                NativeInvestmentActionFacts(value: value, locale: locale)
+            } else {
+                Text.shell("Unavailable")
+            }
         }
         @ViewBuilder private func reversal() -> some View {
             if let value = recoveredReversal {

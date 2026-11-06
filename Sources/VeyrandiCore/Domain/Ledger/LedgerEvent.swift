@@ -65,15 +65,19 @@ public struct LedgerEventAnnotations: Hashable, Sendable {
     public let excludedFromReports: Bool
     /// The one place where the event happened, for every component of it.
     public let place: ScopedReference<Place>?
+    /// The earlier record that this one returns or closes: the purchase of a refund, the deposit of a settlement.
+    public let settles: ScopedReference<LedgerEvent>?
     public init(
         note: String? = nil, conversionRates: [ExchangeRateBasis] = [], transferTopology: TransferTopology = .local,
-        excludedFromReports: Bool = false, place: ScopedReference<Place>? = nil
+        excludedFromReports: Bool = false, place: ScopedReference<Place>? = nil,
+        settles: ScopedReference<LedgerEvent>? = nil
     ) {
         self.note = note
         self.conversionRates = conversionRates
         self.transferTopology = transferTopology
         self.excludedFromReports = excludedFromReports
         self.place = place
+        self.settles = settles
     }
 }
 
@@ -156,6 +160,7 @@ public struct LedgerEvent: Hashable, DomainEntity {
             }
         }
         try content.annotations.place?.require(spaceID: metadata.spaceID)
+        try content.annotations.settles?.require(spaceID: metadata.spaceID)
     }
 
     private func validateClassifications() throws {

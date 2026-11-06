@@ -73,7 +73,7 @@ enum CostBasisHistoryValidation {
             }
             switch action.kind {
             case .conversion, .quantityAdjustment: break
-            case .split, .distribution:
+            case .split, .distribution, .positionDistribution:
                 throw DomainValidationError.invalidValue("reviewed lots need a conversion or adjustment")
             }
         }
@@ -135,8 +135,10 @@ enum CostBasisHistoryValidation {
                 throw DomainValidationError.invalidValue("history acquisition links")
             }
         }
+        let addedByCorrection = Set(records.corporateLots.compactMap(\.addedLot))
         let acquired = records.lots.filter {
-            $0.metadata.state.hasFinancialEffect && $0.basis.acquired > records.position.basis.asOf
+            !addedByCorrection.contains($0.id) && $0.metadata.state.hasFinancialEffect
+                && $0.basis.acquired > records.position.basis.asOf
                 && $0.basis.acquired <= cutoff
         }
         for lot in acquired {

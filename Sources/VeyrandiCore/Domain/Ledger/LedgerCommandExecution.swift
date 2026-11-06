@@ -11,6 +11,7 @@ extension LedgerBook {
         try requireInvestmentOpeningAlone(command)
         try requireInvestmentTradeAlone(command)
         try requireInvestmentReversalAlone(command)
+        try requireInvestmentActionAlone(command)
         try requireDebtRepaymentAlone(command)
         try requireDebtSettlementChangeAlone(command)
         try requireReviewedFundingAlone(command)
@@ -42,8 +43,9 @@ extension LedgerBook {
                 templates: next.templates),
             planning: .init(
                 budgets: next.budgets, targets: next.targets, goals: next.goals, allocations: next.allocations,
-                uses: next.uses, subscriptions: next.subscriptions, reassignments: next.reassignments),
-            capital: .init(debts: next.debts, assets: next.assets, holdings: next.holdings),
+                uses: next.uses, subscriptions: next.subscriptions, repeatingPayments: next.repeatingPayments,
+                reassignments: next.reassignments),
+            capital: .init(debts: next.debts, assets: next.assets, holdings: next.holdings, noncash: next.noncash),
             execution: .init(
                 journal: journal + [record], trash: next.trash, revisions: nextRevisions,
                 importedReceipts: execution.importedReceipts))
@@ -88,6 +90,11 @@ extension LedgerBook {
                     throw DomainValidationError.investmentTradeUnavailable
                 }
                 return [position, .event(.init(spaceID: spaceID, id: trade.cashEvent.id))]
+            case .reviewedInvestmentAction(let review):
+                return [
+                    .assetPosition(.init(spaceID: spaceID, id: review.source.position.id)),
+                    .asset(.init(spaceID: spaceID, id: review.asset.asset.id)),
+                ] + (review.event.map { [.event(.init(spaceID: spaceID, id: $0.id))] } ?? [])
             case .reviewedDebtSettlement(let review):
                 let debt = LedgerEntityReference.debt(.init(spaceID: spaceID, id: review.source.debt.id))
                 let event = LedgerEntityReference.event(.init(spaceID: spaceID, id: review.event.id))
@@ -146,13 +153,13 @@ extension LedgerBook {
 
     func metadata(for target: LedgerEntityReference) -> RecordMetadata? {
         switch target {
-        case .asset, .assetPosition, .debt: capitalMetadata(for: target)
+        case .asset, .assetPosition, .debt, .noncashPosition: capitalMetadata(for: target)
         case .account(let ref): accounts.first { $0.id == ref.id }?.metadata
         case .unit(let ref): units.first { $0.id == ref.id }?.metadata
         case .opening(let ref): openings.first { $0.id == ref.id }?.metadata
         case .event(let ref): events.first { $0.id == ref.id }?.metadata
         case .category, .tag, .rule, .template, .counterparty: catalogMetadata(for: target)
-        case .subscription, .budget, .fundingTarget, .goal, .fundingAllocation, .fundingUse:
+        case .subscription, .repeatingPayment, .budget, .fundingTarget, .goal, .fundingAllocation, .fundingUse:
             planningMetadata(for: target)
         default: nil
         }
@@ -169,6 +176,7 @@ extension LedgerBook {
             add(.assetPosition(.init(spaceID: spaceID, id: value.position.id)), value.position.metadata)
         }
         for value in capital.debts { add(.debt(.init(spaceID: spaceID, id: value.debt.id)), value.debt.metadata) }
+        for value in capital.noncash { add(.noncashPosition(.init(spaceID: spaceID, id: value.id)), value.metadata) }
         for value in accounts { add(.account(.init(spaceID: spaceID, id: value.id)), value.metadata) }
         for value in units { add(.unit(.init(spaceID: spaceID, id: value.id)), value.metadata) }
         for value in openings { add(.opening(.init(spaceID: spaceID, id: value.id)), value.metadata) }
@@ -185,6 +193,9 @@ extension LedgerBook {
             + planning.budgets.map { (.budget(.init(spaceID: spaceID, id: $0.budget.id)), $0.budget.metadata) }
             + planning.targets.map { (.fundingTarget(.init(spaceID: spaceID, id: $0.id)), $0.metadata) }
             + planning.goals.map { (.goal(.init(spaceID: spaceID, id: $0.id)), $0.metadata) }
+            + planning.repeatingPayments.map {
+                (.repeatingPayment(.init(spaceID: spaceID, id: $0.payment.id)), $0.payment.metadata)
+            }
             + planning.allocations.map { (.fundingAllocation(.init(spaceID: spaceID, id: $0.id)), $0.metadata) }
             + planning.uses.map { (.fundingUse(.init(spaceID: spaceID, id: $0.id)), $0.metadata) }
     }

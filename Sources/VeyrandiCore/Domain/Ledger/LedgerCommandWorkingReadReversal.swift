@@ -33,3 +33,55 @@ extension LedgerCommandWorkingRead {
         guard !tradeCash else { throw DomainValidationError.invalidState("investment cash requires reviewed command") }
     }
 }
+
+extension LedgerCommandWorkingRead {
+    mutating func acceptInvestmentAction(_ value: ReviewedInvestmentAction, at instant: Date) throws {
+        try value.requireCurrentDay(at: instant)
+        let read = try FinancialEngineRead(ledger: sourceBook, basis: value.basis)
+        _ = try InvestmentActionProjection.evaluate(value, read: read, at: instant)
+        let source = value.source.position
+        let position = try AssetPosition(
+            id: source.id, metadata: rebasedMetadata(source.metadata, previous: source.metadata, at: instant),
+            asset: source.asset, account: source.account, basis: source.basis)
+        let holding = try value.acceptedHolding
+        holdings.upsert(
+            try .init(
+                position: position, costCurrency: holding.costCurrency,
+                records: rebasedRecords(holding, value, instant)),
+            id: \.position.id)
+        let action = try CorporateAction(
+            id: value.action.id, metadata: rebasedMetadata(value.action.metadata, previous: nil, at: instant),
+            asset: value.action.asset, date: value.action.date, kind: value.action.kind)
+        let old = value.asset.asset
+        let asset = Asset(
+            id: old.id, metadata: try rebasedMetadata(old.metadata, previous: old.metadata, at: instant),
+            definition: old.definition)
+        assets.upsert(try value.asset.replacing(asset: asset, actions: value.asset.actions + [action]), id: \.asset.id)
+        if let event = value.event { events.append(try rebasedEvent(event, previous: nil, at: instant)) }
+    }
+    private func rebasedRecords(
+        _ holding: InvestmentHoldingPlan, _ value: ReviewedInvestmentAction, _ instant: Date
+    ) throws -> InvestmentHoldingRecords {
+        guard let added = value.addedLot else { return holding.records }
+        let old = holding.records
+        let lot = try CostLot(
+            id: added.id, metadata: rebasedMetadata(added.metadata, previous: nil, at: instant),
+            position: added.position, basis: added.basis)
+        return .init(
+            movements: old.movements, lots: old.lots.map { $0.id == lot.id ? lot : $0 }, trades: old.trades,
+            disposals: old.disposals, acquisitionTrades: old.acquisitionTrades, cashSelections: old.cashSelections,
+            corporateLots: old.corporateLots, movementCosts: old.movementCosts, basisTreatments: old.basisTreatments,
+            adjustmentCosts: old.adjustmentCosts)
+    }
+}
+
+extension LedgerBook {
+    /// One action keeps one review and its reason in the detailed history.
+    func requireInvestmentActionAlone(_ command: LedgerCommand) throws {
+        for case .reviewedInvestmentAction(let review) in command.operations {
+            guard command.operations.count == 1, command.detailedHistory, command.reason == review.reason else {
+                throw DomainValidationError.invalidValue("investment action requires separate review")
+            }
+        }
+    }
+}

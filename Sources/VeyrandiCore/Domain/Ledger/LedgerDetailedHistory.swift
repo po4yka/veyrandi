@@ -5,7 +5,7 @@ extension LedgerBook {
         let before: LedgerRevisionSnapshot?
         let after: LedgerRevisionSnapshot?
         switch target {
-        case .asset, .assetPosition, .debt:
+        case .asset, .assetPosition, .debt, .noncashPosition:
             return capitalOwnerChange(target, next: next, reason: reason)
         case .subscription, .budget, .fundingTarget, .goal, .fundingAllocation:
             return planningOwnerChange(target, next: next, reason: reason)

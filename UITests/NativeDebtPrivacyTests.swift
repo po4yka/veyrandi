@@ -19,6 +19,7 @@ final class NativeDebtPrivacyTests: XCTestCase {
         XCTAssertEqual(hidden.value as? String, "1"); app.buttons["shell.sheet.close"].tap()
         shellTabButton(.capital, in: app).tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.debt.row.")).firstMatch
+        lifeReveal(row, in: app)
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
         app.buttons["native.debt.repay"].tap()
         app.shellElement("native.debt.payment.account").tap(); app.buttons["Account 1 · EUR"].firstMatch.tap()
@@ -66,6 +67,7 @@ final class NativeDebtPrivacyTests: XCTestCase {
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(account.label.contains(expectedCash))
         shellTabButton(.capital, in: app).tap()
+        lifeReveal(row, in: app)
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
         let settlements = app.descendants(matching: .any).matching(
             NSPredicate(format: "identifier BEGINSWITH %@", "native.debt.settlement."))
@@ -87,6 +89,7 @@ final class NativeDebtPrivacyTests: XCTestCase {
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
         shellTabButton(.capital, in: app).tap()
         let create = app.buttons["native.debt.new"]
+        lifeReveal(create, in: app)
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); guard create.exists else { return }
         create.tap()
         let name = app.textFields["native.debt.name"]

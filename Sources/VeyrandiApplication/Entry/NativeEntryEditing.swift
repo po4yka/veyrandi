@@ -11,15 +11,9 @@ extension NativeEntryDraft {
             event.content.annotations.transferTopology == .local,
             let principal = event.components.first(where: { $0.purpose != .fee }),
             event.components.filter({ $0.purpose != .fee }).count == 1,
-            let kind = NativeEntryKind.allCases.first(where: {
-                switch $0 {
-                case .expense: principal.purpose == .expense
-                case .income: principal.purpose == .income
-                case .transfer: principal.purpose == .transferPrincipal
-                }
-            }),
+            let kind = NativeEntryKind.allCases.first(where: { $0.purpose == principal.purpose }),
             let source = event.movements.first(where: {
-                $0.component.id == principal.id && (kind == .income ? $0.amount.isPositive : $0.amount.isNegative)
+                $0.component.id == principal.id && (kind.isIncoming ? $0.amount.isPositive : $0.amount.isNegative)
             })
         else { throw DomainValidationError.invalidState("entry requires detailed review") }
         let destination =
@@ -47,7 +41,8 @@ extension NativeEntryDraft {
             feeMovementID: feeMovement?.id ?? value.feeMovementID, originalUnits: book.units, original: event,
             counterparty: principal.counterparty, tags: event.eventTags,
             excludedFromReports: event.content.annotations.excludedFromReports,
-            amountCurrency: principal.amount.currency)
+            amountCurrency: principal.amount.currency,
+            foreignCurrency: source.amount.currency == principal.amount.currency ? nil : principal.amount.currency)
     }
 }
 
@@ -57,8 +52,8 @@ enum NativeEntryReviewSupport {
         let principals = event.components.filter { $0.purpose != .fee }
         let fees = event.components.filter { $0.purpose == .fee }
         guard event.content.annotations.transferTopology == .local,
-            principals.count == 1, let principal = principals.first,
-            [.expense, .income, .transferPrincipal].contains(principal.purpose),
+            principals.count == 1, let principal = principals.first, principal.purpose != .refund,
+            NativeEntryKind.allCases.contains(where: { $0.purpose == principal.purpose }),
             fees.count <= 1, principal.purpose == .transferPrincipal || fees.isEmpty,
             event.content.classifications.count <= 1,
             event.content.classifications.allSatisfy({ split in
@@ -72,11 +67,12 @@ enum NativeEntryReviewSupport {
     private static func requireMovements(_ event: LedgerEvent, principal: EventComponent, fee: EventComponent?) throws {
         let sides = event.movements.filter { $0.component.id == principal.id }
         let transfer = principal.purpose == .transferPrincipal
+        let incoming = principal.purpose == .income
         guard sides.count == (transfer ? 2 : 1),
             let source = sides.first(where: {
-                principal.purpose == .income ? $0.amount.isPositive : $0.amount.isNegative
+                incoming ? $0.amount.isPositive : $0.amount.isNegative
             }),
-            source.amount.currency == principal.amount.currency,
+            source.amount.currency == principal.amount.currency || !transfer,
             !transfer || sides.contains(where: { $0.amount.isPositive && $0.accountUnit != source.accountUnit }),
             event.content.conversionRates.count <= 1
         else { throw DomainValidationError.invalidState("entry requires detailed review") }
@@ -91,5 +87,6 @@ enum NativeEntryReviewSupport {
 
 extension LedgerEvent {
     /// True when the entry form can edit this record: one simple expense, income, or transfer.
+    /// A refund stays out: a purchase counts its refund records against its limit, and the form cannot see that link.
     public var isEditableInEntryForm: Bool { (try? NativeEntryReviewSupport.requireSimple(self)) != nil }
 }

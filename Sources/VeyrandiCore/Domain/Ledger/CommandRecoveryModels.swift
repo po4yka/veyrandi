@@ -26,7 +26,9 @@ public enum LedgerEntityReference: Hashable, Sendable {
     case debt(ScopedReference<Debt>)
     case asset(ScopedReference<Asset>)
     case assetPosition(ScopedReference<AssetPosition>)
+    case noncashPosition(ScopedReference<NoncashPosition>)
     case goal(ScopedReference<SavingsGoal>)
+    case repeatingPayment(ScopedReference<RepeatingPayment>)
     case fundingAllocation(ScopedReference<FundingAllocation>)
     case fundingUse(ScopedReference<FundingUse>)
 
@@ -56,8 +58,10 @@ public enum LedgerEntityReference: Hashable, Sendable {
         case .fundingTarget(let reference): reference.spaceID
         case .asset(let reference): reference.spaceID
         case .assetPosition(let reference): reference.spaceID
+        case .noncashPosition(let reference): reference.spaceID
         case .debt(let reference): reference.spaceID
         case .goal(let reference): reference.spaceID
+        case .repeatingPayment(let reference): reference.spaceID
         case .fundingAllocation(let reference): reference.spaceID
         case .fundingUse(let reference): reference.spaceID
         }
@@ -187,6 +191,7 @@ public enum LedgerRevisionSnapshot: Hashable, Sendable {
     case debt(DebtPlan)
     case investmentAsset(InvestmentAsset)
     case investmentHolding(InvestmentHoldingPlan)
+    case noncashPosition(NoncashPosition)
     case goal(SavingsGoal)
     case fundingAllocation(FundingAllocation)
     case event(LedgerEventContent, DateRoles)

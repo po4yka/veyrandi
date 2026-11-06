@@ -53,11 +53,14 @@ public struct NativeReviewedLedgerCommand: Hashable, Sendable {
             guard value.basis == basis else { throw DomainValidationError.conflict }
         case .reviewedInvestmentReversal(let value):
             guard value.basis == basis else { throw DomainValidationError.conflict }
+        case .reviewedInvestmentAction(let value):
+            guard value.basis == basis else { throw DomainValidationError.conflict }
         case .reviewedDebtSettlement(let value):
             guard value.basis == basis else { throw DomainValidationError.conflict }
         case .reviewedDebtSettlementChange(let value):
             guard value.basis == basis else { throw DomainValidationError.conflict }
         case .investmentAsset(let value): try value.asset.metadata.require(spaceID: basis.spaceID)
+        case .noncashPosition(let value): try value.metadata.require(spaceID: basis.spaceID)
         case .investmentHolding(let value): try value.position.metadata.require(spaceID: basis.spaceID)
         case .debt(let value): try value.debt.metadata.require(spaceID: basis.spaceID)
         case .account(let value): try value.metadata.require(spaceID: basis.spaceID)
@@ -75,6 +78,7 @@ public struct NativeReviewedLedgerCommand: Hashable, Sendable {
         case .budget(let value): try value.budget.metadata.require(spaceID: basis.spaceID)
         case .fundingTarget(let value): try value.metadata.require(spaceID: basis.spaceID)
         case .goal(let value): try value.metadata.require(spaceID: basis.spaceID)
+        case .repeatingPayment(let value): try value.payment.metadata.require(spaceID: basis.spaceID)
         case .receivedCashAssignment(let value):
             guard value.basis == basis else { throw DomainValidationError.conflict }
         case .reviewedFundingUse(let value):

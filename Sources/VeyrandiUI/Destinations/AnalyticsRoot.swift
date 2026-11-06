@@ -1,16 +1,45 @@
 #if os(iOS)
     import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
 
     /// Dated reports resolve their exact totals and source records from the accepted local ledger.
     struct AnalyticsRoot: View {
+        @Environment(\.nativeAnalytics) private var analytics
+        @Environment(ShellState.self) private var shell
+        @Environment(NativeLedgerSession.self) private var ledger
+
         var body: some View {
             List {
                 NativeRootHeader()
-                NativeCashFlowPanel(root: .analytics)
-                Section {
-                    NativeStoryRows()
-                } header: {
-                    Text.shell("Reports")
+                if let analytics {
+                    NativeAnalyticsLead(session: analytics)
+                    if let report = analytics.report {
+                        if let comparison = report.comparison {
+                            NativeAnalyticsWeekCard(comparison: comparison)
+                        }
+                        Section {
+                            NativeOverviewCategoryBreakdown(
+                                categories: report.categories, fullList: true
+                            ) { .analytics(.categoryRecords(categoryID: $0.categoryID?.rawValue, filtered: false)) }
+                        }
+                    }
+                    if shell.capturedSpace.isPersonal {
+                        NativeAnalyticsInsights()
+                    }
+                    Section {
+                        NativeAnalyticsReportRows(report: analytics.report)
+                        if shell.capturedSpace.isPersonal {
+                            NativeStoryRows()
+                            NavigationLink(value: ledger.spaceID.overviewRoute(in: .analytics, .trips)) {
+                                Text.shell("Trips and events")
+                            }
+                            .accessibilityIdentifier("native.analytics.trips")
+                        }
+                    } header: {
+                        Text.shell("Reports")
+                    }
+                    NativeAnalyticsPurchaseRows()
                 }
             }
             .accessibilityIdentifier("native.analytics.results")

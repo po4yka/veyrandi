@@ -21,6 +21,8 @@ public enum NativeTemplateUse {
             kind: value.candidate.purpose == .income ? .income : .expense, inputLocaleIdentifier: locale.identifier)
         draft.source = value.candidate.accountUnit
         draft.amountCurrency = value.currency
+        // A template without an account may be foreign to the next account, so its amount keeps its own currency.
+        if value.candidate.accountUnit == nil { draft.foreignCurrency = value.currency }
         draft.namedTemplate = value
         draft.category = value.candidate.category
         draft.counterparty = value.details.associations.counterparty

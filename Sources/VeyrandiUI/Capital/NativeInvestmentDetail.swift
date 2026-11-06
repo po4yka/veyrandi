@@ -18,6 +18,7 @@
         @State private var metadataRoute: NativeInvestmentMetadataRoute?
         @State private var metadataUnavailable = false
         @State private var reversalRoute: NativeInvestmentReversalRoute?
+        @State private var actionRoute: NativeInvestmentActionRoute?
         @AccessibilityFocusState private var focusedTrade: EntityID<Trade>?
         @State private var lastReversed: EntityID<Trade>?
         private struct TradeRoute: Identifiable {
@@ -73,6 +74,7 @@
                     NativeInvestmentTradeHistory(source: source, focused: $focusedTrade) { trade in
                         reversalRoute = .init(position: source.position.id, trade: trade.id)
                     }
+                    NativeInvestmentActionHistory(source: source, asset: asset, locale: locale)
                     priceSection(asset, needsPrice: evaluated?.valuation?.value == nil)
                 } else {
                     Text.shell("Unavailable").foregroundStyle(Color.primary)
@@ -88,6 +90,7 @@
             .sheet(item: $priceRoute) { route in
                 NativeInvestmentPriceForm(input: route.input, original: route.original, locale: locale)
             }
+            .sheet(item: $actionRoute) { route in NativeInvestmentActionForm(route: route, locale: locale) }
             .sheet(item: $tradeRoute) { route in
                 NativeInvestmentTradeForm(input: route.input, locale: locale, spaceName: route.spaceName)
             }
@@ -279,7 +282,31 @@
                 }
                 .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.investment.trade.sell")
+                Button {
+                    openAction(source, .distribution)
+                } label: {
+                    Text.shell("Record distribution")
+                }
+                .accessibilityIdentifier("native.investment.action.distribution")
+                Button {
+                    openAction(source, .split)
+                } label: {
+                    Text.shell("Stock split")
+                }
+                .accessibilityIdentifier("native.investment.action.split")
+                Button {
+                    openAction(source, .correction)
+                } label: {
+                    Text.shell("Correct quantity")
+                }
+                .accessibilityIdentifier("native.investment.action.correction")
             }.disabled(!source.position.metadata.state.isActive)
+        }
+        private func openAction(_ source: InvestmentHoldingPlan, _ kind: NativeInvestmentActionRoute.Kind) {
+            guard let cutoff = NativeFinancialDay.current(referenceDate), ledger.financialRead != nil else { return }
+            actionRoute = .init(
+                kind: kind,
+                input: .init(source: source, cutoff: cutoff, timeZoneIdentifier: TimeZone.current.identifier))
         }
         private func openTrade(_ source: InvestmentHoldingPlan, side: TradeSide) {
             guard let cutoff = NativeFinancialDay.current(referenceDate), ledger.financialRead != nil else { return }

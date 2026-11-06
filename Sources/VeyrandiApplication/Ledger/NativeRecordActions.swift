@@ -39,8 +39,31 @@ public enum NativeRecordActions {
         let command = try LedgerCommand(
             identity: .init(operationID: operationID, payloadDigest: digest, expectedRevisions: expected),
             operations: [.restore(selected.id)] + revived.operations, authorDeviceID: deviceID)
-        _ = try book.applying(command, at: instant)
+        try requireLinks(of: events, in: try book.applying(command, at: instant).book)
         return command
+    }
+
+    /// A refund never stays without its purchase, and a settlement must still fit its deposit.
+    private static func requireLinks(of restored: [LedgerEvent], in book: LedgerBook) throws {
+        for event in restored {
+            guard let source = event.content.annotations.settles else { continue }
+            guard let value = book.events.first(where: { $0.id == source.id && $0.metadata.state.isActive }) else {
+                throw DomainValidationError.invalidState("linked record source")
+            }
+            if value.components.contains(where: { $0.purpose == .depositExposure }) {
+                guard try !NativeDeposit.state(of: value, in: book).outstanding.isNegative else {
+                    throw DomainValidationError.invalidValue("settlement amount")
+                }
+                try NativeDeposit.requireCashCovered(of: value, in: book)
+            } else if try NativePurchaseRefund.remaining(of: value, in: book)?.isNegative == true {
+                throw DomainValidationError.invalidValue("settlement amount")
+            }
+        }
+    }
+
+    /// The simple form can represent the record, so it can be edited and duplicated.
+    public static func canEdit(_ event: LedgerEvent) -> Bool {
+        (try? NativeEntryReviewSupport.requireSimple(event)) != nil
     }
 
     /// The categories of the records. A parent category comes back with its child.
@@ -116,13 +139,17 @@ public enum NativeRecordActions {
     ) throws -> LedgerCommand {
         guard !selected.isEmpty else { throw DomainValidationError.invalidValue("empty record selection") }
         guard Set(selected).count == selected.count else { throw DomainValidationError.duplicateIdentity }
-        let events = try selected.map { reference in
+        var chosen: [EntityID<LedgerEvent>: LedgerEvent] = [:]
+        for reference in selected {
             try reference.require(spaceID: book.spaceID)
             guard let event = book.events.first(where: { $0.id == reference.id }) else {
                 throw DomainValidationError.missingReference("selected record")
             }
-            return event
-        }.sorted { $0.id.rawValue.uuidString < $1.id.rawValue.uuidString }
+            chosen[event.id] = event
+            // Active refunds and settlements go with their source. One already in Trash stays in its own group.
+            for linked in book.linkedRecords(of: event.id) { chosen[linked.id] = linked }
+        }
+        let events = chosen.values.sorted { $0.id.rawValue.uuidString < $1.id.rawValue.uuidString }
         let expected = events.map {
             ExpectedLedgerRevision(
                 target: .event(.init(spaceID: book.spaceID, id: $0.id)),
@@ -143,5 +170,42 @@ public enum NativeRecordActions {
             operations: [.trashEvents(Set(events.map(\.id)))], authorDeviceID: deviceID)
         _ = try book.applying(command, at: instant)
         return command
+    }
+
+    /// Undo of an in-place edit: the prior content returns only while the record is still the edited version.
+    public static func revert(
+        _ change: (edited: LedgerEvent, prior: LedgerEvent), book: LedgerBook, deviceID: UUID,
+        operationID: UUID, at instant: Date
+    ) throws -> LedgerCommand {
+        let (edited, prior) = change
+        guard edited.id == prior.id, book.events.contains(edited), edited.metadata.state.isActive else {
+            throw DomainValidationError.conflict
+        }
+        let event = try LedgerEvent(
+            id: prior.id, metadata: edited.metadata, dates: prior.dates, content: prior.content)
+        let expected = ExpectedLedgerRevision(
+            target: .event(.init(spaceID: book.spaceID, id: edited.id)), revision: edited.metadata.revision)
+        let values = [
+            "revert", book.spaceID.rawValue.uuidString, edited.id.rawValue.uuidString,
+            String(edited.metadata.revision.rawValue), deviceID.uuidString,
+            String(instant.timeIntervalSinceReferenceDate),
+        ]
+        let digest = SHA256.hash(data: try JSONEncoder().encode(values))
+            .map { String(format: "%02x", $0) }.joined()
+        let command = try LedgerCommand(
+            identity: .init(operationID: operationID, payloadDigest: digest, expectedRevisions: [expected]),
+            operations: [.event(event)], authorDeviceID: deviceID, detailedHistory: true)
+        _ = try book.applying(command, at: instant)
+        return command
+    }
+}
+
+public enum NativeRecordUndo {
+    /// The Trash group that holds exactly these records, so an Undo restores what this action moved and no more.
+    public static func trashGroup(
+        of records: Set<EntityID<LedgerEvent>>, in book: LedgerBook
+    ) -> ScopedReference<TrashGroup>? {
+        book.trash.first { Set($0.priorEvents.map(\.id)) == records }
+            .map { .init(spaceID: book.spaceID, id: $0.group.id) }
     }
 }

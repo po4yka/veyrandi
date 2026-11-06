@@ -32,6 +32,7 @@ final class NativeInvestmentOpeningTests: XCTestCase {
         await createCash(in: app)
         shellTabButton(.capital, in: app).tap()
         let create = app.buttons["native.investment.new"]
+        lifeReveal(create, in: app)
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); guard create.exists else { return }
         create.tap()
         await enter("Sub-cent opening", field: "native.investment.name", in: app)
@@ -58,6 +59,7 @@ final class NativeInvestmentOpeningTests: XCTestCase {
         guard finishHoldingCreation(in: app) else { return }
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.investment.row."))
             .firstMatch
+        lifeReveal(row, in: app)
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
         assertValue("native.investment.currentCost", includes: "0.0001", in: app)
         shellTabButton(.overview, in: app).tap()
@@ -306,6 +308,7 @@ extension NativeInvestmentOpeningTests {
     private func openHolding(in app: XCUIApplication) {
         shellTabButton(.capital, in: app).tap()
         let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.investment.row."))
+        lifeReveal(rows.firstMatch, in: app)
         reach(rows.firstMatch, in: app)
         XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(rows.count, 1)
@@ -391,7 +394,7 @@ extension NativeInvestmentOpeningTests {
         } else if id.hasPrefix("native.investment.current") {
             guard positionInvestmentReadout(id, in: app) else { return }
         } else {
-            for _ in 0..<4 where !element.exists { app.swipeUp() }
+            lifeReveal(element, in: app)
         }
         XCTAssertTrue(element.waitForExistence(timeout: shellTimeout))
         let description = element.label + " " + (element.value as? String ?? "")

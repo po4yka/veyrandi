@@ -1,4 +1,5 @@
 public import Foundation
+public import VeyrandiCore
 
 /// A page that the Analytics stack can show.
 public enum AnalyticsRoute: Hashable, Codable, Sendable {
@@ -6,6 +7,20 @@ public enum AnalyticsRoute: Hashable, Codable, Sendable {
     case historyRun(runID: UUID)
     /// The story page of one calendar month.
     case monthStory(year: Int, month: Int)
+    /// An Overview page that draws the chosen Analytics scope and stays in the Analytics stack.
+    case overview(spaceID: UUID, OverviewRoute)
+    /// The Cash flow report with the Over time and Flow component of Overview.
+    case cashFlow
+    /// The Categories report with its filters.
+    case categories
+    /// Week over week. Compare periods in the More menu opens the same page.
+    case weekOverWeek
+    /// The records behind one category row of the comparison. An uncategorized row has no identifier.
+    case comparisonCategory(categoryID: UUID?)
+    case categoryRecords(categoryID: UUID?, filtered: Bool)
+    /// The records of one By week or By day row of the Cash flow report.
+    case periodRecords(start: FinancialDate, end: FinancialDate)
+    case purchasePatterns
 }
 
 /// A page that a destination stack can show. A route holds stable identifiers only, never a copied record. A page
@@ -34,6 +49,8 @@ public enum ShellRoute: Hashable, Codable, Sendable {
     case subscriptionReview(root: RootDestination, spaceID: UUID)
     case debt(root: RootDestination, spaceID: UUID, debtID: UUID)
     case investment(root: RootDestination, spaceID: UUID, positionID: UUID)
+    case noncash(root: RootDestination, spaceID: UUID, positionID: UUID)
+    case portfolio(root: RootDestination, spaceID: UUID)
     /// Life tools: shopping lists, weekend windows, businesses, jobs, habits, and owned items.
     case lifeTools(root: RootDestination, spaceID: UUID)
     case shoppingList(root: RootDestination, spaceID: UUID, listID: UUID)
@@ -67,6 +84,8 @@ public enum ShellRoute: Hashable, Codable, Sendable {
         case let .subscriptionReview(root, _): root
         case let .debt(root, _, _): root
         case let .investment(root, _, _): root
+        case let .noncash(root, _, _): root
+        case let .portfolio(root, _): root
         case let .lifeTools(root, _): root
         case let .shoppingList(root, _, _): root
         case let .weekendWindow(root, _, _): root

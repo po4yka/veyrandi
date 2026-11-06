@@ -18,6 +18,7 @@ final class NativeInvestmentTests: XCTestCase {
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
         shellTabButton(.capital, in: app).tap()
         let create = app.buttons["native.investment.new"]
+        lifeReveal(create, in: app)
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout))
         guard create.exists else {
             let hierarchy = XCTAttachment(string: app.debugDescription)
@@ -37,6 +38,7 @@ final class NativeInvestmentTests: XCTestCase {
         await createCash(in: app)
         shellTabButton(.capital, in: app).tap()
         let create = app.buttons["native.investment.new"]
+        lifeReveal(create, in: app)
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); guard create.exists else { return }
         create.tap()
         await enter("Synthetic shares", field: "native.investment.name", in: app)
@@ -59,6 +61,7 @@ final class NativeInvestmentTests: XCTestCase {
         shellTabButton(.capital, in: app).tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.investment.row."))
             .firstMatch
+        lifeReveal(row, in: app)
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
         assertValue("native.investment.currentQuantity", includes: "10", in: app)
         assertValue("native.investment.currentCost", includes: "€100.00", in: app)
@@ -76,6 +79,7 @@ final class NativeInvestmentTests: XCTestCase {
         try await assertInvestmentDetailContrast(in: app, marketValue: "€100.00")
         app.terminate(); app.launchArguments = args; app.launch()
         shellTabButton(.capital, in: app).tap()
+        lifeReveal(row, in: app)
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
         assertValue("native.investment.currentValue", includes: "€100.00", in: app)
         let edit = app.buttons["native.investment.price.edit"]
@@ -94,6 +98,7 @@ final class NativeInvestmentTests: XCTestCase {
         app.terminate(); app.launchArguments = args; app.launch()
         assertCash(in: app, root: .overview)
         shellTabButton(.capital, in: app).tap()
+        lifeReveal(row, in: app)
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
         assertValue("native.investment.currentValue", includes: "€125.00", in: app)
     }
@@ -103,6 +108,7 @@ final class NativeInvestmentTests: XCTestCase {
         await createCash(in: app)
         shellTabButton(.capital, in: app).tap()
         let create = app.buttons["native.investment.new"]
+        lifeReveal(create, in: app)
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); guard create.exists else { return }
         create.tap()
         await enter("Trade holding", field: "native.investment.name", in: app)
@@ -121,6 +127,7 @@ final class NativeInvestmentTests: XCTestCase {
         app.buttons["native.investment.done"].tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.investment.row."))
             .firstMatch
+        lifeReveal(row, in: app)
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
         assertValue("native.investment.currentQuantity", includes: "10", in: app)
         let buy = app.buttons["native.investment.trade.buy"]
@@ -141,6 +148,7 @@ final class NativeInvestmentTests: XCTestCase {
         await createCash(in: app)
         shellTabButton(.capital, in: app).tap()
         let create = app.buttons["native.investment.new"]
+        lifeReveal(create, in: app)
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); create.tap()
         await enter("Trade holding", field: "native.investment.name", in: app)
         await enter("shares", field: "native.investment.unitName", in: app)
@@ -157,6 +165,7 @@ final class NativeInvestmentTests: XCTestCase {
         app.buttons["native.investment.done"].tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.investment.row."))
             .firstMatch
+        lifeReveal(row, in: app)
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
         await recordTrade(in: app, side: "buy", quantity: "5", gross: "60", fee: "2", afterCash: "€438.00")
         assertValue("native.investment.currentQuantity", includes: "15", in: app)
@@ -170,6 +179,7 @@ final class NativeInvestmentTests: XCTestCase {
         revealNativeOverview(cash, in: app)
         XCTAssertTrue(cash.waitForExistence(timeout: shellTimeout)); XCTAssertTrue(cash.label.contains("€482.00"))
         shellTabButton(.capital, in: app).tap()
+        lifeReveal(row, in: app)
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
         assertValue("native.investment.currentQuantity", includes: "12", in: app)
         assertValue("native.investment.currentCost", includes: "€132.00", in: app)
@@ -331,6 +341,7 @@ extension NativeInvestmentTests {
         await createCash(in: app)
         shellTabButton(.capital, in: app).tap()
         let create = app.buttons["native.investment.new"]
+        lifeReveal(create, in: app)
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); guard create.exists else { return }
         create.tap()
         await enter("Synthetic shares", field: "native.investment.name", in: app)
@@ -353,6 +364,7 @@ extension NativeInvestmentTests {
         shellTabButton(.capital, in: app).tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.investment.row."))
             .firstMatch
+        lifeReveal(row, in: app)
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
         assertValue("native.investment.currentQuantity", includes: "10", in: app)
         assertValue("native.investment.currentCost", includes: "€100.00", in: app)
@@ -369,6 +381,7 @@ extension NativeInvestmentTests {
         XCTAssertNotNil(originalDate)
         app.terminate(); app.launchArguments = args + ["-native-test-review-save-failure"]; app.launch()
         shellTabButton(.capital, in: app).tap()
+        lifeReveal(row, in: app)
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
         let edit = app.buttons["native.investment.price.edit"]
         reach(edit, in: app); edit.tap()
@@ -415,6 +428,7 @@ extension NativeInvestmentTests {
         app.terminate(); app.launchArguments = args; app.launch()
         assertCash(in: app, root: .overview)
         shellTabButton(.capital, in: app).tap()
+        lifeReveal(row, in: app)
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
         assertValue("native.investment.currentQuantity", includes: "10", in: app)
         assertValue("native.investment.currentCost", includes: "€100.00", in: app)

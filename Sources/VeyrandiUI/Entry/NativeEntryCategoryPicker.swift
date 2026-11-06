@@ -7,11 +7,13 @@
         let entry: NativeEntrySession
         @Environment(\.amountsHidden) private var hidden
         private var entryCategories: [VeyrandiCore.Category] {
-            let purpose: ComponentPurpose = entry.draft?.kind == .income ? .income : .expense
+            // A transfer can classify its fee, which is an expense.
+            let kind = entry.draft?.kind ?? .expense
+            let purpose: ComponentPurpose = kind == .transfer ? .expense : kind.purpose
             return entry.ledger.book?.catalog.categories.filter {
                 $0.metadata.state.isActive
                     && $0.applicability.permits(
-                        purpose, direction: entry.draft?.kind == .income ? .incoming : .outgoing)
+                        purpose, direction: kind.isIncoming ? .incoming : .outgoing)
             } ?? []
         }
         private var unavailableCategory: ScopedReference<VeyrandiCore.Category>? {
@@ -30,7 +32,7 @@
                 category.metadata.state == .archived,
                 category.applicability.permits(
                     component.purpose,
-                    direction: draft.kind == .income ? .incoming : .outgoing)
+                    direction: draft.kind.isIncoming ? .incoming : .outgoing)
             else { return nil }
             return category
         }

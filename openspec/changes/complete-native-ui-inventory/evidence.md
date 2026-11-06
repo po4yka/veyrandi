@@ -684,9 +684,28 @@ Gaps: the three kept renders were not visually inspected. VoiceOver, Dynamic Typ
 - Exception to "commit each behavior": the three record types share the book, wire, and catalog files, so they landed in one feature commit.
 - Not observed: reminder permission and delivery, because the example store has no scheduler; iPad layout; screenshots were not inspected.
 - Known gaps: the Overview work insight editor still uses typed inputs; wishlist hours are not connected; an owned item has no goal basis or files of its own, so proof is the linked purchase record and its attachments; each job and habit uses one currency; habit corrections keep no history; the form has no interval or yearly schedules.
-||||||| d0358281
 
-## Backup attachments (task 5.2a, 2026-11-05)
+## Analytics lead, reports and purchase entries (task 4.4a, 2026-11-06)
+
+- Red: `swift build --target VeyrandiApplicationTests` exited 1 without the report types. After a review, `swift test` failed the new tests for future-dated periods, accounts without a rate, the week that ends today, and estimate marks.
+- Green at `f800bcbb`: `swift test --filter 'NativeAnalytics(Scope|Report)Tests'`, exit 0, 18 tests.
+- `e1875f4d`: `swift test --filter 'NativeAnalytics(Scope|Report)Tests|NativeOverview|OverviewProjection'`, exit 0. `./tools/test-ios.sh ui` with `NativeAnalyticsRootTests` and `ShellToolbarTests` on iPhone, exit 0.
+- iPad: `NativeAnalyticsRootTests`, 6 tests, exit 0 before the merge and at `f800bcbb` with a temporary tree capture in the shared helper that did not fire. It failed twice at `e1875f4d` in `testCategoriesReportFiltersByAccountAndTheChipRemovesIt` with "The tab of analytics must exist." The failure occurs in `selectShellRoot`, before Analytics. The cause is unknown.
+- The UI tests cover source navigation, the return to the Analytics root, the account chip, and hidden amounts.
+- Not run at `f800bcbb`: iPhone UI tests. Not covered by a UI test: Analytics > Trips > trip > linked record, and the custom range in the filter sheet.
+- 4.4a stays open: Personal facts row and New marks on insights.
+
+## Occurrences and repeating payments (task 4.2e, 2026-11-06)
+
+- Scope: persisted `Obligation` and `CalendarOverride` occurrences and repeating payments that are not subscriptions; Approve, Skip, Postpone, Record early, Undo and record links; Planning block, rule sheet and record `Plans` section. `NativeOccurrenceAgenda.occurrences(in:window:asOf:)` is the query for task 4.2h.
+- Red: repository and native tests were observed red before each behavior. The 5 tests of the last review batch failed with the source diff reversed and passed with it.
+- Green, package: `swift test --filter 'NativeRepeatingPaymentTests|NativeOccurrenceSubmissionTests'`: exit 0, 23 and 6 tests. The repository tests read each result through a reopened store, so they prove relaunch. The submission tests prove save failure, retry without a second record, abandon, clear of a failed command, stale conflict and Undo.
+- Green, native, dedicated iOS 27 Simulator: `./tools/test-ios.sh ui VeyrandiUITests/NativeRepeatingPaymentTests`: exit 0, 1/1. The test creates a rule, uses each occurrence action, including Record early, and relaunches.
+- Independent reviews: a money review and a general review, then a review of the fix patch. Confirmed findings were fixed with tests.
+- Not observed in the Simulator: Link and Unlink, Pause, Resume and End, and the failed-save and Discard views. No RU, largest text, VoiceOver, iPad or rendered design review.
+- No direct test: the form's kept schedule, the hidden name, and the failure and Discard views.
+- Known gaps: Restore after leaving the page returns to the rule's values and loses an earlier change, because Core rejects a skipped override with values. An edit cannot change the payment day. A covered payment, also a fully paid one, blocks a currency edit from a date on or before it, with only the generic form message.
+- Handoff differences at low severity: Resume has no confirmation; End has one date picker, not After this payment, Today and On a date; the Planning row shows an amount (MA-9 shows none).
 
 - Audit: confirmed. The archive had no attachment field, and the reviews said attachments were excluded. The restore review did warn, so that part of the audit was wrong.
 - Decision: encrypted backups keep attachment content. Readable exports and retained delivery rows do not. Imported source history does not copy content.
@@ -720,3 +739,37 @@ Gaps: the three kept renders were not visually inspected. VoiceOver, Dynamic Typ
 - Privacy review: no change to the privacy manifest, usage descriptions, entitlements or Info.plist. The link holds the book name, because the preview must name the space; the link is as private as the channel that the owner selects.
 - Not observed: all real CloudKit sharing. Fakes stand in for participant lookup, share save and URL, `shareMetadata`, `accept` without `CKSharingSupported`, read-only enforcement, the error of a removed person, deletion of a zone-wide share by a participant, `participantID` after save, the `share-directory` record under `.ifServerRecordUnchanged`, and schema creation in the development environment. Two real iCloud accounts are necessary before this task can close.
 - Known gaps: screen controls still show for a Viewer, and the write boundary refuses them (other sessions are changing these screens). A failed join whose cleanup also fails can pass expiry on a later retry. A failed invite cleanup can leave a person on the share without a grant. A member who deletes the local book stays on the share. An owner who turns off sync on the last device strands members until a kit join. An editor can delete zone records or overwrite the directory: authentication detects the overwrite, not a deletion. A link received with no open book, or with the example book, is dropped. Administrator, own-record edit scope, ownership transfer and F-071 quotas do not ship.
+
+## Native Shortcuts and Siri actions (task 8.2, 2026-11-06)
+
+- Red: the first iOS build did not compile, because `Tests/VeyrandiApplicationTests/Automation` used Application types that did not exist yet. This is a compile failure, not a failed behavior assertion. Later failures of `VeyrandiUITests/NativeAutomationActionTests` came from test setup (auth argument, Settings sheet, row below the fold).
+- Green: `swift test --filter NativeAutomation` passes (14 tests, exit 0). `./tools/test-ios.sh ui VeyrandiUITests/NativeAutomationActionTests` passes (2/2, exit 0). `./tools/lint.sh` exits 0.
+- Record actions: the action validates its input and gives it to an in-memory inbox. The host app saves a draft and opens review in Add. Only the form Save writes. Amounts never go in a URL.
+- Interruption: the UI test ends the app before review, relaunches behind the app lock, and sees no draft content. After unlock, the same draft is in Add with the same amount.
+- Find: `FindFinanceItemsIntent` reads a catalog that the host app writes with complete file protection. App lock and the example book remove the catalog. Hidden mode strips amounts. Truncated or inexact results give no total.
+- Hub: `native.settings.shortcuts` lists only registered actions, in English and Russian, and shows no install state.
+- Not observed: Siri and the Shortcuts app did not run any action. The UI test enters through a debug launch argument at the real inbox. For this reason 8.2 stays open.
+- Known gaps: purchase plans are not in Find. Text search matches names, not notes of categorized records. Future-dated records are not in Find. With the app lock on, the new actions offer no entities. A request is lost if the app ends before the ledger mounts, and nothing is written. A request for a book that is not mounted waits in memory. Detailed-component records are not listed and mark results as truncated. A catalog can stay until the next trigger after a book or example swap. The request alert can stay hidden while a sheet is open. Actions have no `parameterSummary`. App Shortcut phrases have no Russian text.
+
+## Native noncash positions, portfolio review, investment actions and Capital lead (task 4.3g, 2026-11-06)
+
+- Scope: noncash assets and liabilities with retained dated valuations, portfolio review with allocation targets, reviewed stock split, quantity correction and distribution, and the Capital root lead with its sections.
+- Red: the feature tests were a compile red only (`.local-output/capital/red-actions.log`). Three money review defects were observed red first (3 tests, 5 issues), then green. All feature behaviors are in one commit because the enum and wire changes depend on each other, so "commit each behavior" holds only for the review fixes.
+- Money review fixes: a pre-split price no longer values the new quantity, a restored position keeps the row that it duplicates, and the cash of a distribution changes only through a reviewed command. The review was static and did not read all of the diff. It was not repeated after the fixes.
+- Exact values: 500.00 cash plus a 1,000.00 noncash asset shows 1,500 net worth. A half owned holding is valued 500 before a split, unknown after it, and 500 after a new price of 50. No document states the pre-split rule; this is an implementation choice.
+- Package: `swift test` on the merged tree exited 0. On one earlier tree the only failure was the FX timing test `hugeBodyInChunksIsReturnedQuickly` at a machine load of about 67; it passed alone (17 tests).
+- UI, merged tree: `./tools/test-ios.sh ui VeyrandiUITests/NativeCapitalRecordsTests VeyrandiUITests/NativeTradeReversalTests VeyrandiUITests/NativeDebtTests VeyrandiUITests/NativeFinancialCaptionContrastTests` passed 4 of 5 tests, exit 1. The failure is `testCapitalDebtRegularValuesMeetLightContrastFloor`, which expects a `native.debt.interest` zero row that `NativeDebtDetail` hides. This change does not touch that row.
+- UI, before the last merge: the investment, opening, metadata, debt interest and debt privacy classes passed after scroll steps were added, as did the largest text test. They were not repeated on the merged tree. One opening test failed in the first run while it crossed midnight and passed in the next run.
+- Open: no reversal of a corporate action, no valuation correction or noncash archive, no growth assumptions or capital growth scenario, no holding image, linked position account or include-in-net-worth control for holdings, no price history, quote selection or freshness setting, no retained snapshots, and a valuation basis sheet in place of the full Capital basis page. The debt row text belongs to 4.3f.
+- Not checked: RU, VoiceOver and iPad for these screens.
+
+## Entry forms: foreign amounts, Refund, Save as template, Duplicate and Undo (task 2.4, 2026-11-06)
+
+- Scope: foreign-currency expense and income with Currency and Rate levels, the Refund form type, Save as template, record Duplicate, and the Undo notice. Record payment and the planned payment type were excluded until 4.2e, so 2.4 stays open.
+- Package, on merge `092d976e`: `swift test --skip-build --filter 'NativeEntry|NativeTemplate|NativeRecord|Purchase|Refund|NativeAutomation'`, all suites passed.
+- UI, on merge `092d976e`, iOS 26.5 iPhone 17 Pro, exit 0: `NativeEntryTests` `testForeignExpenseKeepsExactValuesAcrossRelaunch`, `testRefundIsSavedAndStaysOutOfDuplicateAndTemplate`, `testDuplicateAndTrashUndoAreReachableFromTheApp`, `testSaveAsTemplateKeepsTheDraftAndTemplateIsUsable`; `NativeRecordPageTests/testRefundListsNetAndTrashMovesItWithThePurchase`; `NativeTransactionsTests/testSavedExpenseIsSearchableAndCorrectableWithoutLosingQuery`.
+- Independent money review: confirmed findings were fixed with tests (derived rate precision, refund edit, foreign purchase refund, foreign template amount, retained rate after a date edit).
+- Contract change: a template without an account keeps its amount and currency and opens as foreign. `NativeTemplateRepositoryTests` now asserts this.
+- Known limits: a form-entered refund cannot be edited or duplicated from the form; Trash and metadata edits remain. A foreign template stores no account and no rate. Undo covers Trash, batch Trash and metadata edits, not full Edit-form saves.
+- Failures not caused by this work, on iOS 26.5: `NativeRecordPageTests/testRowMenuSelectsAndBatchEditWritesEveryRecordOnce` fails because the second row is below the fold and is not created; this branch does not change `TransactionsRoot`. On base `8cafac97` these six failed: `testManualDraftSurvivesPauseAndRelaunch`, `testRepeatRecentRequiresConfirmationBeforeCreatingAnotherRecord`, `testRussianCrossCurrencyTransferRetainsCommaInputAndExactBalances`, `testSpendingThisMonthExplainsTheChangeFromExactValues`, `testLargestExactIncomeScrollsWithoutChangingRetainedBalanceOrPrivacy`, `testSavedNoteRetainsEveryExactCompactRecordLeafAndPrivacy`. They were not rerun on the final revision.
+- Not observed: Russian, largest text, VoiceOver, iPad and a rendered design review. The full gate did not run.

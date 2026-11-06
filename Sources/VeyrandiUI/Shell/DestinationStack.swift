@@ -8,12 +8,21 @@
         @Environment(ShellState.self) private var state
 
         var body: some View {
+            if destination == .analytics {
+                NativeAnalyticsStackScope { stack }
+            } else {
+                stack
+            }
+        }
+
+        private var stack: some View {
             NavigationStack(path: path) {
                 root
                     .navigationDestination(for: ShellRoute.self) { route in
                         ShellRouteView(route: route)
                     }
             }
+            .safeAreaInset(edge: .bottom) { NativeRecordUndoBanner() }
         }
 
         private var path: Binding<[ShellRoute]> {

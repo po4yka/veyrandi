@@ -63,6 +63,7 @@ extension LedgerRestoreMapper {
         }
         return try .init(
             note: value.note, conversionRates: value.conversionRates.map(rate), transferTopology: topology,
-            excludedFromReports: value.excludedFromReports, place: value.place.map(reference))
+            excludedFromReports: value.excludedFromReports, place: value.place.map(reference),
+            settles: value.settles.map(reference))
     }
 }

@@ -97,6 +97,7 @@ final class NativeOverviewTests: XCTestCase {
         amount.tap(); amount.typeText("12.50")
         app.buttons["native.entry.inputDone"].tap()
         let note = app.textFields["native.entry.note"]
+        showCoreControl(note, in: app, completeFrame: true)
         note.tap(); note.typeText("Replacement book accepted expense")
         app.buttons["native.entry.inputDone"].tap()
         let commit = app.buttons["native.entry.save"]

@@ -16,6 +16,8 @@
         /// The last budget write of this space. One store serves every tab, so a removal from any stack reaches the
         /// Planning notice.
         @State private var budgetNotice = NativeBudgetUndoNotice()
+        /// The last Trash or in-place edit of a record, reachable from every stack that opens a record.
+        @State private var recordNotice = NativeRecordUndoNotice()
         @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
         public init(state: ShellState, ledger: NativeLedgerSession) {
@@ -35,6 +37,8 @@
             }
             .environment(ledger)
             .environment(budgetNotice)
+            .environment(recordNotice)
+            .onChange(of: ledger.spaceID) { _, _ in recordNotice.clear() }
             .shellEnvironment(state)
             .modifier(NativeWindowWidthReader())
             .task { if ledger.book == nil { await ledger.load() } }
