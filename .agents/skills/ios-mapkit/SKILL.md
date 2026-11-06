@@ -6,9 +6,9 @@ description: Build and verify Veyrandi maps and places with SwiftUI MapKit and C
 # Veyrandi maps and places
 
 This skill turns the place and map decisions into SwiftUI MapKit work. It does not
-decide product behavior. The app has no MapKit code, no location capability, no
-location usage description, and no location entry in `App/PrivacyInfo.xcprivacy`
-now. Add them only in the change that implements a place feature (`AGENTS.md`).
+decide product behavior. The Places report is in `Sources/VeyrandiUI/Places`, and
+the Location level is `NativeLocationLevel` there. A change to location data needs
+a new review of the usage description and `App/PrivacyInfo.xcprivacy` (`AGENTS.md`).
 
 ## Sources
 

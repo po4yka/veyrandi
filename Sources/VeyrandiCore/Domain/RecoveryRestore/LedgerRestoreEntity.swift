@@ -16,6 +16,7 @@ extension LedgerRestoreMapper {
         case .movement(let value): try .movement(reference(value))
         case .category(let value): try .category(reference(value))
         case .tag(let value): try .tag(reference(value))
+        case .place(let value): try .place(reference(value))
         case .counterparty(let value): try .counterparty(reference(value))
         case .template(let value): try .template(reference(value))
         case .rule(let value): try .rule(reference(value))

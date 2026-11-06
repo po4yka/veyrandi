@@ -59,10 +59,9 @@ struct NativeRecordFixture {
     }
 
     /// A book with both accounts, the catalog and `events`.
-    func book(_ events: [LedgerEvent] = []) throws -> LedgerBook {
-        let catalog: [LedgerCommandOperation] = [
-            .category(food), .category(home), .category(salary), .tag(trips), .tag(work),
-        ]
+    func book(_ events: [LedgerEvent] = [], places: [Place] = []) throws -> LedgerBook {
+        let catalog: [LedgerCommandOperation] =
+            [.category(food), .category(home), .category(salary), .tag(trips), .tag(work)] + places.map { .place($0) }
         return try LedgerBook(spaceID: space)
             .applying(base.setup(), at: base.instant).book
             .applying(base.command("catalog", catalog), at: base.instant).book

@@ -19,6 +19,7 @@ final class NativeGoalTests: XCTestCase {
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
         shellTabButton(.planning, in: app).tap()
         let newGoal = app.buttons["native.goal.new"]
+        lifeReveal(newGoal, in: app)
         XCTAssertTrue(newGoal.waitForExistence(timeout: shellTimeout))
         guard newGoal.exists else { return }
         newGoal.tap()
@@ -37,6 +38,7 @@ final class NativeGoalTests: XCTestCase {
         app.terminate(); app.launchArguments = args; app.launch()
         shellTabButton(.planning, in: app).tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.goal.row.")).firstMatch
+        lifeReveal(row, in: app)
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
         try assertNativeGoalReadout(
             "native.goal.target", spoken: "Target amount, 300.00 euros", spokenValue: "300.00 euros",
@@ -65,6 +67,7 @@ final class NativeGoalTests: XCTestCase {
         app.buttons["native.goal.done"].tap()
         app.terminate(); app.launchArguments = args; app.launch()
         shellTabButton(.planning, in: app).tap()
+        lifeReveal(row, in: app)
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
         try assertNativeGoalReadout(
             "native.goal.target", spoken: "Target amount, 400.00 euros", spokenValue: "400.00 euros",

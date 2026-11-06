@@ -43,7 +43,9 @@ public enum NativeEntryPreparation {
         let metadata = try RecordMetadata(
             spaceID: book.spaceID, createdAt: original?.metadata.createdAt ?? instant,
             updatedAt: instant)
-        let content = try content(draft, amounts: amounts, source: source, book: book, metadata: metadata)
+        let placement = try placement(draft, book: book, at: instant)
+        let content = try content(
+            draft, amounts: amounts, source: source, place: placement.target, book: book, metadata: metadata)
         let event = try LedgerEvent(
             id: draft.eventID, metadata: metadata,
             dates: .init(
@@ -57,10 +59,26 @@ public enum NativeEntryPreparation {
         let digest = try payloadDigest(draft, amounts: amounts, deviceID: deviceID, instant: instant)
         let command = try LedgerCommand(
             identity: .init(operationID: draft.operationID, payloadDigest: digest, expectedRevisions: expected),
-            operations: [.event(event)], authorDeviceID: deviceID, detailedHistory: true)
+            operations: (placement.created.map { [.place($0)] } ?? []) + [.event(event)], authorDeviceID: deviceID,
+            detailedHistory: true)
         // Exercise all Core rules before persisting review. The repository repeats them at acceptance.
         _ = try book.applying(command, at: instant)
         return .init(command: command, basis: read.basis, units: book.units)
+    }
+
+    /// A transfer has no Location row, so an expense that becomes a transfer loses its place. An earlier transfer keeps
+    /// what it has.
+    private static func placement(
+        _ draft: NativeEntryDraft, book: LedgerBook, at instant: Date
+    ) throws -> (target: ScopedReference<Place>?, created: Place?) {
+        let earlier = draft.original ?? draft.repeatedEvent
+        let current = earlier?.content.annotations.place
+        guard draft.kind != .transfer else {
+            let wasTransfer = earlier?.components.contains { $0.purpose == .transferPrincipal } ?? false
+            return (wasTransfer ? current : nil, nil)
+        }
+        guard let choice = draft.place else { return (current, nil) }
+        return try NativeRecordPlace.placement(choice, current: current, book: book, at: instant)
     }
 
     private static func activeUnit(_ ref: ScopedReference<AccountUnit>?, book: LedgerBook) throws -> AccountUnit {
@@ -81,9 +99,9 @@ public enum NativeEntryPreparation {
         return original
     }
 
-    private static func content(
+    private static func content(  // swiftlint:disable:this function_parameter_count
         _ draft: NativeEntryDraft, amounts: NativeEntryAmounts, source: AccountUnit,
-        book: LedgerBook, metadata: RecordMetadata
+        place: ScopedReference<Place>?, book: LedgerBook, metadata: RecordMetadata
     ) throws -> LedgerEventContent {
         let component = try EventComponent(
             id: draft.componentID, metadata: metadata, purpose: draft.kind.purpose, amount: amounts.amount,
@@ -119,11 +137,10 @@ public enum NativeEntryPreparation {
         } else if amounts.fee != nil || amounts.received != nil {
             throw DomainValidationError.invalidValue("nontransfer terms")
         }
-        let prior = (draft.original ?? draft.repeatedEvent)?.content.annotations
         let annotations = LedgerEventAnnotations(
             note: draft.note.isEmpty ? nil : draft.note,
             conversionRates: amounts.rate.map { [$0] } ?? [], excludedFromReports: draft.excludedFromReports,
-            place: prior?.place)
+            place: place)
         let splits = try classifications(draft, components: components, metadata: metadata, book: book)
         let tags = try NativeEntryTagPreparation.links(draft, components: components, splits: splits, book: book)
         return .init(
@@ -181,7 +198,7 @@ public enum NativeEntryPreparation {
     private static func payloadDigest(
         _ draft: NativeEntryDraft, amounts: NativeEntryAmounts, deviceID: UUID, instant: Date
     ) throws -> String {
-        let values = [
+        let values: [String] = [
             draft.spaceID.rawValue.uuidString, draft.eventID.rawValue.uuidString, draft.kind.rawValue,
             draft.source?.id.rawValue.uuidString ?? "", draft.destination?.id.rawValue.uuidString ?? "",
             draft.category?.id.rawValue.uuidString ?? "", draft.classificationID.rawValue.uuidString,
@@ -193,9 +210,18 @@ public enum NativeEntryPreparation {
             amounts.fee?.amount.canonicalString ?? "", amounts.fee?.currency.code ?? "",
             amounts.rate?.rate.canonicalString ?? "", amounts.rate?.provenance.source ?? "",
             String(draft.date.year), String(draft.date.month), String(draft.date.day), draft.note,
+            draft.place.map(placeDigest) ?? "",
             String(draft.original?.metadata.revision.rawValue ?? 0),
             deviceID.uuidString, String(instant.timeIntervalSinceReferenceDate),
         ]
         return SHA256.hash(data: try JSONEncoder().encode(values)).map { String(format: "%02x", $0) }.joined()
+    }
+
+    private static func placeDigest(_ choice: NativeRecordPlaceChoice) -> String {
+        let position = choice.result?.location.map { "\($0.latitude),\($0.longitude)" } ?? ""
+        return [
+            choice.name, choice.saved?.id.rawValue.uuidString ?? "", choice.result?.name ?? "", position,
+            choice.result?.address ?? "",
+        ].joined(separator: "\n")
     }
 }

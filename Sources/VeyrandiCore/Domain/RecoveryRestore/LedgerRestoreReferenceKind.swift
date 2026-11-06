@@ -32,6 +32,7 @@ extension LedgerEntityReference {
         case .subscription: 27
         case .repeatingPayment: 28
         case .noncashPosition: 29
+        case .place: 30
         }
     }
 }

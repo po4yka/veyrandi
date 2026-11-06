@@ -30,6 +30,7 @@
                     Text.shell("Parent category")
                 }
             case .tag(let value): item(value.name, metadata: value.metadata)
+            case .place(let value): item(value.name, metadata: value.metadata)
             case .counterparty(let value):
                 item(value.name, metadata: value.metadata)
                 ForEach(value.roles.sorted { $0.rawValue < $1.rawValue }, id: \.self) { Text.shell($0.nativeRoleTitle) }

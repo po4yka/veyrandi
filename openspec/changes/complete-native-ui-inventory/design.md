@@ -28,6 +28,7 @@ Deliver actual native journeys, not a second in-memory mockup. Preserve exact fi
 | Custom SVG financial charts | Swift Charts plus exact accessible lists | Native interaction and accessibility |
 | Provider/file simulations | Real platform adapters and capability checks | A simulated response cannot prove execution |
 | JS locale and arithmetic | String Catalogs, exact Core values and engines | EN/RU and financial correctness |
+- Places report: Not on the map is a pushed page, not a sheet, so that its records open in the same stack. A pin uses one tag glyph on the category color until task 4.6 adds category glyphs.
 
 ## Risks / Trade-offs
 

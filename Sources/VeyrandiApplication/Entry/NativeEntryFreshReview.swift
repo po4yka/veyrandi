@@ -13,6 +13,6 @@ extension NativeEntryDraft {
             original: original,
             overviewTripID: overviewTripID, counterparty: counterparty, tags: tags,
             excludedFromReports: excludedFromReports, ruleChoiceConfirmed: ruleChoiceConfirmed,
-            amountCurrency: amountCurrency, namedTemplate: namedTemplate)
+            amountCurrency: amountCurrency, namedTemplate: namedTemplate, place: place)
     }
 }

@@ -1,0 +1,204 @@
+import XCTest
+
+@MainActor
+final class NativePlannedCalendarTests: XCTestCase {
+    /// The agenda and the Planned view read a saved rule and a saved subscription, and each row opens its source.
+    func testAgendaAndPlannedViewOpenTheirSourcesAndHideAmounts() async {
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
+        await createAccount(app)
+        shellTabButton(.planning, in: app).tap()
+        createRule(in: app)
+
+        // The first payment of the rule is due today, so the agenda lists it. Its row opens the occurrence.
+        let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.planned.row.payment/"))
+        let row = rows.firstMatch
+        for _ in 0..<6 where !row.exists || !row.isHittable { app.swipeDown() }
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(row.label.hasPrefix("Rent 900, Planned, not paid, "), row.label)
+        row.tap()
+        XCTAssertTrue(app.shellElement("native.occurrence.sheet").waitForExistence(timeout: shellTimeout))
+        app.buttons["native.occurrence.close"].tap()
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
+
+        // Expand opens the month in Planned. The same payment is on the list.
+        let expand = app.buttons["native.planning.agenda.expand"]
+        XCTAssertTrue(expand.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.shellElement("native.planning.agenda.range").exists)
+        expand.tap()
+        XCTAssertTrue(app.shellElement("native.calendar.planned.grid").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.staticTexts["Planned payments are not paid yet"].waitForExistence(timeout: shellTimeout))
+        attach(app, "Planned view")
+
+        // Add subscription from Planned saves one that the month lists.
+        let add = app.buttons["native.calendar.subscription.add"]
+        for _ in 0..<8 where !add.exists || !add.isHittable { app.swipeUp() }
+        XCTAssertTrue(add.waitForExistence(timeout: shellTimeout))
+        add.tap()
+        await addSubscription(in: app)
+
+        // The cost card ranks it. Its row leaves the sheet and opens the page of the subscription.
+        let costRows = app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@", "native.calendar.cost.row."))
+        let costRow = costRows.firstMatch
+        for _ in 0..<8 where !costRow.exists || !costRow.isHittable { app.swipeDown() }
+        XCTAssertTrue(costRow.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.shellElement("native.calendar.forecast").exists)
+        costRow.tap()
+        XCTAssertTrue(app.shellElement("native.subscription.detail").waitForExistence(timeout: shellTimeout))
+        app.navigationBars.buttons.firstMatch.tap()
+
+        // Hidden mode keeps the row and removes the name and the amount.
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        setShellSwitch(app.shellElement("shell.settings.amounts"), to: "1")
+        app.shellElement("shell.sheet.close").tap()
+        for _ in 0..<6 where !row.exists || !row.isHittable { app.swipeDown() }
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(row.label.hasPrefix("Repeating payment, Planned, not paid"), row.label)
+        XCTAssertFalse(row.label.contains("100"), row.label)
+        XCTAssertFalse(app.staticTexts["Rent 900"].exists)
+        attach(app, "Hidden agenda")
+    }
+
+    /// A tile with nothing planned says so and does not change the list.
+    func testSelectingAnEmptyDayShowsItsMessage() async {
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
+        await createAccount(app)
+        shellTabButton(.planning, in: app).tap()
+        let tiles = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.calendar.tile."))
+        XCTAssertTrue(tiles.firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(tiles.count, 7)
+        let enabled = tiles.matching(NSPredicate(format: "isEnabled == true")).firstMatch
+        XCTAssertTrue(enabled.exists)
+        enabled.tap()
+        XCTAssertTrue(app.shellElement("native.planning.agenda.dayEmpty").waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.shellElement("native.planning.agenda.empty").exists)
+    }
+
+    /// The stored week start reorders the strip and keeps today in it.
+    func testStoredWeekStartMovesTheWeekStrip() async {
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
+        await createAccount(app)
+        for (choice, weekday) in [("Monday", 2), ("Sunday", 1)] {
+            openShellSheet(from: "shell.toolbar.avatar", in: app)
+            openSettingsPage("interface", in: app)
+            let row = app.shellElement("native.settings.weekStart")
+            for _ in 0..<4 where !row.exists || !row.isHittable { app.swipeUp() }
+            row.tap()
+            let option = app.buttons[choice]
+            XCTAssertTrue(option.waitForExistence(timeout: shellTimeout), choice)
+            option.tap()
+            XCTAssertTrue(waitForShell(row, property: "value", equals: choice))
+            returnToSettingsRoot(in: app)
+            app.shellElement("shell.sheet.close").tap()
+            shellTabButton(.planning, in: app).tap()
+            let tiles = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.calendar.tile."))
+            XCTAssertTrue(tiles.firstMatch.waitForExistence(timeout: shellTimeout))
+            XCTAssertEqual(tiles.count, 7)
+            XCTAssertEqual(firstTileWeekday(tiles), weekday, choice)
+            XCTAssertTrue(tiles.allElementsBoundByIndex.contains { $0.label.contains("Today") }, choice)
+        }
+    }
+
+    /// At the largest text size each row of the agenda and of the month keeps its source route.
+    func testLargestTextKeepsTheAgendaAndTheMonthUsable() {
+        let store = ["-native-test-store", UUID().uuidString, "-native-test-demo"]
+        let app = launchShell(ShellLaunch.english + ShellLaunch.largestText + store)
+        XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
+        selectShellRoot(.planning, in: app)
+        let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.planned.row."))
+        lifeReveal(rows.firstMatch, in: app)
+        XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertLessThanOrEqual(rows.firstMatch.frame.maxX, app.windows.firstMatch.frame.maxX)
+        attach(app, "Largest text agenda")
+        let expand = app.buttons["native.planning.agenda.expand"]
+        lifeReveal(expand, in: app)
+        // One line of text: this button was 348 points tall when its word broke between the letters.
+        XCTAssertLessThan(expand.frame.height, 120)
+        expand.tap()
+        XCTAssertTrue(app.shellElement("native.calendar.page").waitForExistence(timeout: shellTimeout))
+        let grid = app.shellElement("native.calendar.planned.grid")
+        lifeReveal(grid, in: app, inSheet: true)
+        XCTAssertTrue(grid.exists)
+        lifeReveal(rows.firstMatch, in: app, inSheet: true)
+        XCTAssertTrue(rows.firstMatch.exists)
+        attach(app, "Largest text month")
+    }
+
+    private func firstTileWeekday(_ tiles: XCUIElementQuery) -> Int? {
+        let key = tiles.element(boundBy: 0).identifier.replacingOccurrences(of: "native.calendar.tile.", with: "")
+        let format = DateFormatter()
+        format.calendar = Calendar(identifier: .gregorian)
+        format.timeZone = TimeZone(identifier: "UTC")
+        format.dateFormat = "yyyy-MM-dd"
+        guard let date = format.date(from: key) else { return nil }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC") ?? calendar.timeZone
+        return calendar.component(.weekday, from: date)
+    }
+
+    private func attach(_ app: XCUIApplication, _ name: String) {
+        let capture = XCTAttachment(screenshot: app.screenshot())
+        capture.name = name
+        capture.lifetime = .keepAlways
+        add(capture)
+    }
+
+    private func createRule(in app: XCUIApplication) {
+        let new = app.buttons["native.repeating.new"]
+        for _ in 0..<6 where !new.exists || !new.isHittable { app.swipeUp() }
+        new.tap()
+        let name = app.textFields["native.repeating.name"]
+        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
+        name.tap(); name.typeText("Rent 900")
+        let amount = app.textFields["native.repeating.amount"]
+        amount.tap(); amount.typeText("100")
+        app.buttons["native.repeating.save"].tap()
+        XCTAssertTrue(name.waitForNonExistence(timeout: shellTimeout))
+    }
+
+    private func addSubscription(in app: XCUIApplication) async {
+        let custom = app.buttons["native.subscription.custom"]
+        XCTAssertTrue(custom.waitForExistence(timeout: shellTimeout))
+        custom.tap()
+        let field = app.textFields["native.subscription.name"]
+        XCTAssertTrue(field.waitForExistence(timeout: shellTimeout))
+        field.tap(); field.typeText("Video service")
+        app.shellElement("native.subscription.currency").tap(); app.buttons["EUR"].firstMatch.tap()
+        let price = app.textFields["native.subscription.amount"]
+        price.tap(); price.typeText("12.99")
+        let inputDone = app.buttons["native.subscription.inputDone"]
+        XCTAssertTrue(inputDone.waitForExistence(timeout: shellTimeout))
+        inputDone.tap()
+        let save = app.buttons["native.subscription.save"]
+        let reviewReady = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(reviewReady, "Review changes must be ready.")
+        save.tap()
+        XCTAssertTrue(waitForShell(save, property: "label", equals: "Save subscription"))
+        let saveReady = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(saveReady, "Save subscription must be ready.")
+        save.tap()
+        XCTAssertTrue(app.shellElement("native.subscription.saved").waitForExistence(timeout: shellTimeout))
+        let done = app.buttons["native.subscription.done"]
+        for _ in 0..<12 where !done.exists || !done.isHittable { app.swipeUp() }
+        let doneReady = await waitForNativeAction(done, in: app)
+        XCTAssertTrue(doneReady, "Done must be ready.")
+        done.tap()
+        XCTAssertTrue(done.waitForNonExistence(timeout: shellTimeout))
+    }
+
+    private func createAccount(_ app: XCUIApplication) async {
+        XCTAssertTrue(app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
+        app.buttons["EUR"].firstMatch.tap()
+        app.buttons["native.setup.continue"].tap()
+        let name = app.textFields["native.setup.account"]
+        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
+        name.tap(); name.typeText("Source")
+        let opening = app.textFields["native.setup.opening"]
+        opening.tap(); guard waitForNativeKeyboard(in: app) else { return }; opening.typeText("1000")
+        let save = app.buttons["native.setup.save"]
+        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
+        XCTAssertTrue(ready); guard ready else { return }
+        save.tap()
+        XCTAssertTrue(app.buttons["shell.toolbar.add"].waitForExistence(timeout: shellTimeout))
+    }
+}

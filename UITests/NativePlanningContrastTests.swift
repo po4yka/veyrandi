@@ -14,6 +14,7 @@ final class NativePlanningContrastTests: XCTestCase {
         let app = await createBackingAccount()
         shellTabButton(.planning, in: app).tap()
         let create = app.buttons["native.goal.new"]
+        lifeReveal(create, in: app)
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout))
         guard create.exists else { return }
         create.tap()
@@ -34,6 +35,7 @@ final class NativePlanningContrastTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.goal.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.goal.done"].tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.goal.row.")).firstMatch
+        lifeReveal(row, in: app)
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
         row.tap()
         let targets = app.descendants(matching: .any).matching(identifier: "native.goal.target")

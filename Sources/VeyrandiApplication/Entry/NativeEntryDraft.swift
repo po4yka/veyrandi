@@ -36,6 +36,8 @@ public struct NativeEntryDraft: Hashable, Sendable {
     public var ruleChoiceConfirmed = false
     public var date: FinancialDate
     public var note: String
+    /// The Location choice. `nil` keeps the place of the earlier record. A new place stays here until save.
+    public var place: NativeRecordPlaceChoice?
     public var overviewTripID: UUID?
     public let operationID: UUID
     public let eventID: EntityID<LedgerEvent>
@@ -93,13 +95,15 @@ public struct NativeEntryDraft: Hashable, Sendable {
         prepared: NativeEntryPrepared? = nil, overviewTripID: UUID? = nil,
         counterparty: ScopedReference<Counterparty>? = nil, tags: Set<ScopedReference<Tag>> = [],
         excludedFromReports: Bool = false, ruleChoiceConfirmed: Bool = false,
-        amountCurrency: Currency? = nil, foreignCurrency: Currency? = nil, namedTemplate: EntryTemplate? = nil
+        amountCurrency: Currency? = nil, foreignCurrency: Currency? = nil, namedTemplate: EntryTemplate? = nil,
+        place: NativeRecordPlaceChoice? = nil
     ) throws {
         try source?.require(spaceID: spaceID)
         try destination?.require(spaceID: spaceID)
         try category?.require(spaceID: spaceID)
         try counterparty?.require(spaceID: spaceID)
         for tag in tags { try tag.require(spaceID: spaceID) }
+        try place?.saved?.require(spaceID: spaceID)
         try original?.metadata.require(spaceID: spaceID)
         try namedTemplate?.metadata.require(spaceID: spaceID)
         try repeatedEvent?.metadata.require(spaceID: spaceID)
@@ -126,6 +130,7 @@ public struct NativeEntryDraft: Hashable, Sendable {
         self.namedTemplate = namedTemplate
         self.date = date
         self.note = note
+        self.place = place
         self.overviewTripID = overviewTripID
         self.operationID = operationID
         self.eventID = eventID
@@ -156,8 +161,11 @@ public struct NativeEntryPrepared: Hashable, Sendable {
         guard command.identity.operationID == operationID else { throw DomainValidationError.conflict }
         for unit in units { try unit.metadata.require(spaceID: spaceID) }
         for operation in command.operations {
-            guard case .event(let event) = operation else { throw DomainValidationError.invalidState("entry command") }
-            try event.metadata.require(spaceID: spaceID)
+            switch operation {
+            case .event(let event): try event.metadata.require(spaceID: spaceID)
+            case .place(let place): try place.metadata.require(spaceID: spaceID)
+            default: throw DomainValidationError.invalidState("entry command")
+            }
         }
     }
 }

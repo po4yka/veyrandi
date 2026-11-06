@@ -21,6 +21,7 @@
         @State private var bars: NativeBudgetBars = [:]
         @State private var repeatingPayment: NativeRepeatingPaymentRoute?
         @State private var isCreatingRepeatingPayment = false
+        @State private var agenda = NativePlanningAgendaRoutes()
         @Environment(NativeBudgetUndoNotice.self) private var notice: NativeBudgetUndoNotice?
         /// After a restore the Undo button leaves with its notice, so VoiceOver lands on New budget.
         @AccessibilityFocusState private var newBudgetFocused: Bool
@@ -31,8 +32,27 @@
         }
 
         var body: some View {
+            ScrollViewReader { proxy in
+                planningList.onChange(of: agenda.scrollTarget) { _, day in
+                    if let day { proxy.scrollTo(day, anchor: .top) }
+                }
+            }
+            .planningAgendaSheets($agenda)
+        }
+
+        private var planningList: some View {
             List {
-                listContent
+                NativeRootHeader()
+                NativePlanningAgendaSection(routes: $agenda)
+                budgetsSection
+                subscriptionsSection
+                NativeRepeatingPaymentsSection(
+                    selected: $repeatingPayment, isCreating: $isCreatingRepeatingPayment)
+                NativePurchaseDecisionsLink()
+                NativePlansLink()
+                NativeLifeToolsLink(root: .planning)
+                goalsSection
+                NativePlanningDraftList(recovery: draftRecovery) { selectedDraft = PlanningDraftRoute(value: $0) }
             }
             .accessibilityIdentifier("shell.root.planning")
             .safeAreaInset(edge: .bottom) {
@@ -67,9 +87,35 @@
                 NativeCashBudgetForm(input: route.input, locale: locale, draft: nil)
             }
         }
+        private func refreshDrafts() { Task { await reloadDrafts() } }
 
-        @ViewBuilder private var listContent: some View {
-            NativeRootHeader()
+        /// The name of a budget, with its bar and status once the current period is calculated. A cash budget keeps
+        /// its name only: its remaining amount is the outstanding funded cash, not the limit less the spending.
+        @ViewBuilder private func budgetLabel(_ plan: BudgetPlan) -> some View {
+            let name = NativePlanningOwnerLabel.text(
+                plan.budget.definition.name, kind: .budget, hidden: hidden, locale: locale)
+            if let shares = bars[plan.budget.id] {
+                NativeBudgetRowLabel(name: name, shares: shares)
+            } else {
+                Text(verbatim: name)
+            }
+        }
+
+        private func reloadDrafts() async {
+            let model: NativePlanningDraftSession
+            if let draftRecovery, draftRecovery.ledger === ledger {
+                model = draftRecovery
+            } else {
+                model = NativePlanningDraftSession(ledger: ledger)
+            }
+            draftRecovery = model
+            await model.loadDrafts()
+        }
+
+    }
+
+    extension PlanningRoot {
+        fileprivate var budgetsSection: some View {
             Section {
                 Button {
                     notice?.clear()
@@ -102,39 +148,6 @@
             } header: {
                 Text.shell("Budgets")
             }
-            subscriptionsSection
-            NativeRepeatingPaymentsSection(
-                selected: $repeatingPayment, isCreating: $isCreatingRepeatingPayment)
-            NativePurchaseDecisionsLink()
-            NativePlansLink()
-            NativeLifeToolsLink(root: .planning)
-            goalsSection
-            NativePlanningDraftList(recovery: draftRecovery) { selectedDraft = PlanningDraftRoute(value: $0) }
-
-        }
-        private func refreshDrafts() { Task { await reloadDrafts() } }
-
-        /// The name of a budget, with its bar and status once the current period is calculated. A cash budget keeps
-        /// its name only: its remaining amount is the outstanding funded cash, not the limit less the spending.
-        @ViewBuilder private func budgetLabel(_ plan: BudgetPlan) -> some View {
-            let name = NativePlanningOwnerLabel.text(
-                plan.budget.definition.name, kind: .budget, hidden: hidden, locale: locale)
-            if let shares = bars[plan.budget.id] {
-                NativeBudgetRowLabel(name: name, shares: shares)
-            } else {
-                Text(verbatim: name)
-            }
-        }
-
-        private func reloadDrafts() async {
-            let model: NativePlanningDraftSession
-            if let draftRecovery, draftRecovery.ledger === ledger {
-                model = draftRecovery
-            } else {
-                model = NativePlanningDraftSession(ledger: ledger)
-            }
-            draftRecovery = model
-            await model.loadDrafts()
         }
 
         private var newCashBudgetButton: some View {
