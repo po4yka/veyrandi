@@ -21,6 +21,7 @@
         @State private var bars: NativeBudgetBars = [:]
         @State private var repeatingPayment: NativeRepeatingPaymentRoute?
         @State private var isCreatingRepeatingPayment = false
+        @State private var agenda = NativePlanningAgendaRoutes()
         @Environment(NativeBudgetUndoNotice.self) private var notice: NativeBudgetUndoNotice?
         /// After a restore the Undo button leaves with its notice, so VoiceOver lands on New budget.
         @AccessibilityFocusState private var newBudgetFocused: Bool
@@ -31,8 +32,18 @@
         }
 
         var body: some View {
+            ScrollViewReader { proxy in
+                planningList.onChange(of: agenda.scrollTarget) { _, day in
+                    if let day { proxy.scrollTo(day, anchor: .top) }
+                }
+            }
+            .planningAgendaSheets($agenda)
+        }
+
+        private var planningList: some View {
             List {
                 NativeRootHeader()
+                NativePlanningAgendaSection(routes: $agenda)
                 Section {
                     Button {
                         notice?.clear()

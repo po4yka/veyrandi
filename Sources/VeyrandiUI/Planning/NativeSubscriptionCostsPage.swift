@@ -317,14 +317,7 @@
             }
         }
 
-        private var monthItems: [NativeRadialPlanItem] {
-            plan.months.map { month in
-                .init(
-                    id: month.id, value: OverviewPresentation.geometry(month.total),
-                    mark: .month(text.monthMark(month.start)), name: text.monthTitle(month.start),
-                    accessibilityLabel: text.monthLabel(month), spoken: text.spokenAmount(month.total))
-            }
-        }
+        private var monthItems: [NativeRadialPlanItem] { plan.radialMonthItems(text: text) }
 
         private var subscriptionItems: [NativeRadialPlanItem] {
             plan.rows.map { row in
