@@ -915,3 +915,13 @@ Open limits:
 - CSV export has no location column. Clustering stays open.
 
 Not observed: map tiles, pin positions and gestures, card height stability, hidden amounts on pins, a granted location at runtime, VoiceOver, largest text, Russian, iPad, performance with many places, Cancel during a pending Done and the 10-second limit (code review only). The screenshots from the runs were not inspected, and no design review of a render ran. The full gate did not run.
+
+## Row menu selection test after day groups
+
+`NativeRecordPageTests/testRowMenuSelectsAndBatchEditWritesEveryRecordOnce` failed on merges with `240340ee` and passed on a merge without it. The test was out of date. The product did not regress.
+
+- Evidence from a diagnostic run on `a7f5c59f`: the row menu selected the first row, and that row read `Selected`. Row order and row identity did not change. The failed assertion was the one after the tap on the second row.
+- Cause: the summary, the day header and the selection actions moved the second row to y 788–859. The floating tab bar starts at y 791 on iPhone 17, so the tap at the row center did not reach the row. Users can scroll the row clear of the bar.
+- Change: the test scrolls the second row above the tab bar before the tap. It has no product change.
+
+Check on `a7f5c59f` plus this test change: `./tools/test-ios.sh ui VeyrandiUITests/NativeRecordPageTests`: exit 0, 5/5 tests passed, on a dedicated iPhone 17 iOS 27.0 Simulator.
