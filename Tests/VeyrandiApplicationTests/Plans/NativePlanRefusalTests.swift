@@ -1,0 +1,157 @@
+import Foundation
+import Testing
+import VeyrandiCore
+
+@testable import VeyrandiApplication
+
+/// The records a plan can link, and the plan values and transitions that the rules refuse.
+struct NativePlanRefusalTests {
+    let fixture: NativeEntryFixture
+    let book: LedgerBook
+
+    private var context: NativePlanFundingContext {
+        .init(cutoff: fixture.day, timeZoneIdentifier: "UTC", deviceID: fixture.device, at: fixture.instant)
+    }
+
+    init() throws {
+        fixture = try NativeEntryFixture()
+        book = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
+    }
+
+    private func eur(_ text: String) throws -> Money { try Money(text, currency: .eur) }
+
+    private func plan(stages: [NativePlanStage] = [], estimate: Money? = nil) -> NativePlan {
+        NativePlan(
+            name: "Move", kind: .relocation, status: .active, estimate: estimate, stages: stages,
+            createdAt: fixture.instant, updatedAt: fixture.instant)
+    }
+
+    private func expense(_ amount: String, on book: LedgerBook) throws -> (LedgerBook, LedgerEvent) {
+        let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)
+        let part = try EventComponent(metadata: metadata, purpose: .expense, amount: eur(amount))
+        let move = try AccountMovement(
+            metadata: metadata, component: .init(spaceID: fixture.space, id: part.id), unit: fixture.sourceUnit,
+            amount: eur("-" + amount))
+        let event = try LedgerEvent(
+            metadata: metadata, dates: .init(financialDate: fixture.day, recordedAt: fixture.instant),
+            content: .init(components: [part], movements: [move]))
+        let command = try fixture.command("expense \(amount)", [.event(event)])
+        return (try book.applying(command, at: fixture.instant).book, event)
+    }
+
+    // MARK: Candidates
+
+    @Test func aPaymentCandidateMustHaveAnUnlinkedShare() throws {
+        let (first, whole) = try expense("100", on: book)
+        let (ledger, partial) = try expense("50", on: first)
+        var target = plan(estimate: try eur("150"))
+        target = try NativePlanRecords.link(
+            .init(whole, amount: eur("100"), stage: nil, role: .payment), plan: target, plans: [target],
+            read: fixture.read(ledger), context: context
+        ).plan
+        target = try NativePlanRecords.link(
+            .init(partial, amount: eur("20"), stage: nil, role: .payment), plan: target, plans: [target],
+            read: fixture.read(ledger), context: context
+        ).plan
+        var life = NativeLifeBook()
+        life.plans = [target]
+        let payments = NativePlanRecords.candidates(
+            plan: target, book: life, read: ledger, role: .payment, today: fixture.day)
+        #expect(payments.map(\.event) == [partial.id], "A record that is fully linked is not offered again.")
+        let outcomes = NativePlanRecords.candidates(
+            plan: target, book: life, read: ledger, role: .depositRetained, today: fixture.day)
+        #expect(Set(outcomes.map(\.event)) == [whole.id, partial.id], "A deposit outcome can name any record.")
+    }
+
+    // MARK: Deposit outcomes
+
+    @Test func aDepositOutcomeNeedsARefundableStage() throws {
+        let (ledger, event) = try expense("100", on: book)
+        let stage = NativePlanStage(name: "Final payment", amount: try eur("100"))
+        let target = plan(stages: [stage])
+        #expect(throws: DomainValidationError.invalidValue("deposit outcome stage")) {
+            _ = try NativePlanRecords.link(
+                .init(event, amount: eur("10"), stage: stage.id, role: .depositRetained), plan: target,
+                plans: [target], read: fixture.read(ledger), context: context)
+        }
+        #expect(throws: DomainValidationError.missingReference("deposit outcome stage")) {
+            _ = try NativePlanRecords.link(
+                .init(event, amount: eur("10"), stage: nil, role: .depositRetained), plan: target,
+                plans: [target], read: fixture.read(ledger), context: context)
+        }
+    }
+
+    // MARK: Validation
+
+    @Test func aPlanMustNameOnlyItsOwnOptionsAndStages() throws {
+        let unknownStage = EntityID<PaymentStage>()
+        var wrongOption = plan()
+        wrongOption.selectedOption = .init()
+        #expect(throws: DomainValidationError.missingReference("selected plan option")) {
+            try NativeLifeRules.validate(wrongOption)
+        }
+        var wrongPayment = plan()
+        wrongPayment.payments = [
+            .init(event: .init(), component: .init(), amount: try eur("1"), stage: unknownStage, role: .payment)
+        ]
+        #expect(throws: DomainValidationError.missingReference("plan payment stage")) {
+            try NativeLifeRules.validate(wrongPayment)
+        }
+        var wrongHorizon = plan()
+        wrongHorizon.scenarios = [.init(name: "Long", horizonMonths: 25, floor: try eur("0"))]
+        #expect(throws: DomainValidationError.outOfRange("plan scenario horizon")) {
+            try NativeLifeRules.validate(wrongHorizon)
+        }
+        var wrongScenarioOption = plan()
+        var scenario = NativePlanScenario(name: "Other", floor: try eur("0"))
+        scenario.option = .init()
+        wrongScenarioOption.scenarios = [scenario]
+        #expect(throws: DomainValidationError.missingReference("scenario plan option")) {
+            try NativeLifeRules.validate(wrongScenarioOption)
+        }
+        var wrongScenarioStage = plan()
+        wrongScenarioStage.scenarios = [
+            .init(name: "Moved", floor: try eur("0"), stageDates: [unknownStage: fixture.day])
+        ]
+        #expect(throws: DomainValidationError.missingReference("scenario plan stage")) {
+            try NativeLifeRules.validate(wrongScenarioStage)
+        }
+    }
+
+    @Test func aPlanWithoutCostsOrAnOptionUsesItsStatedEstimate() throws {
+        var target = plan(estimate: try eur("10"))
+        #expect(target.usesStatedEstimate)
+        target.costs = [.init(name: "Service", price: try eur("5"))]
+        #expect(!target.usesStatedEstimate)
+    }
+
+    // MARK: Lifecycle
+
+    @Test func aPlanCannotMoveToItsOwnStatusOrCompleteWithoutChecks() throws {
+        let target = plan(stages: [.init(name: "Open", amount: try eur("10"))])
+        #expect(throws: DomainValidationError.invalidState("plan transition")) {
+            _ = try NativePlanLifecycle.transition(target, to: .active, reason: nil, at: fixture.instant)
+        }
+        #expect(throws: DomainValidationError.invalidState("plan transition")) {
+            _ = try NativePlanLifecycle.transition(target, to: .completed, reason: nil, at: fixture.instant)
+        }
+        #expect(throws: DomainValidationError.invalidState("plan completion")) {
+            _ = try NativePlanLifecycle.complete(
+                target, read: fixture.read(book), cutoff: fixture.day, at: fixture.instant)
+        }
+    }
+
+    // MARK: Reviewed use
+
+    @Test func aReviewedPlanUseNeedsAKnownTimeZone() throws {
+        let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)
+        let use = try FundingUse(
+            metadata: metadata, allocation: .init(spaceID: fixture.space, id: .init()), money: eur("1"),
+            kind: .released(confirmedProtectedRelease: true))
+        let read = try fixture.read(book)
+        #expect(throws: DomainValidationError.invalidValue("funding financial timezone")) {
+            _ = try ReviewedPlanFundingUse(
+                basis: read.basis, cutoff: fixture.day, currency: .eur, use: use, timeZoneIdentifier: "Not/AZone")
+        }
+    }
+}
