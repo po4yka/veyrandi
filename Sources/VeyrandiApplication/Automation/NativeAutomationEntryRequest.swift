@@ -61,11 +61,11 @@ public struct NativeAutomationEntryRequest: Hashable, Sendable {
             guard let destinationUnitID, account(destinationUnitID) != nil else { throw .missingAccount }
             guard destinationUnitID != sourceUnitID else { throw .sameAccount }
             guard categoryID == nil else { throw .missingCategory }
-        case .expense, .income:
+        case .expense, .income, .refund:
             guard destinationUnitID == nil else { throw .missingAccount }
             if let categoryID {
                 let category = catalog.items.first { $0.kind == .category && $0.id == categoryID.uuidString }
-                let permitted = kind == .expense ? category?.permitsExpense : category?.permitsIncome
+                let permitted = kind == .income ? category?.permitsIncome : category?.permitsExpense
                 guard permitted == true else { throw .missingCategory }
             }
         }
