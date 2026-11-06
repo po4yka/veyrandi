@@ -16,6 +16,7 @@
                     if let value = session.value {
                         languagePicker(session, value: value)
                         regionPicker(session, value: value)
+                        weekStartPicker(session, value: value)
                     }
                     if session.isLoading || session.isSaving { ProgressView() }
                     if session.failed {
@@ -92,6 +93,29 @@
             .id("native.settings.region")
         }
 
+        private func weekStartPicker(_ session: NativeInterfaceSession, value: NativeInterfacePreferences) -> some View {
+            Picker(
+                selection: Binding(
+                    get: { session.value?.weekStart ?? value.weekStart },
+                    set: { start in
+                        Task {
+                            await session.apply(language: value.language, regionCode: value.regionCode, weekStart: start)
+                        }
+                    }
+                )
+            ) {
+                Text.shell("System setting").tag(NativeWeekStart.system)
+                Text.shell("Monday").tag(NativeWeekStart.monday)
+                Text.shell("Sunday").tag(NativeWeekStart.sunday)
+            } label: {
+                Text.shell("Week starts on")
+            }
+            .pickerStyle(.menu)
+            .disabled(session.isLoading || session.isSaving)
+            .accessibilityIdentifier("native.settings.weekStart")
+            .accessibilityValue(weekStartName(value.weekStart))
+        }
+
         private func regionRows(_ codes: [String]) -> some View {
             ForEach(codes, id: \.self) { code in
                 Text(verbatim: regionName(code)).tag(Optional(code))
@@ -100,6 +124,14 @@
         }
 
         private func regionName(_ code: String) -> String { locale.localizedString(forRegionCode: code) ?? code }
+
+        private func weekStartName(_ value: NativeWeekStart) -> Text {
+            switch value {
+            case .system: Text.shell("System setting")
+            case .monday: Text.shell("Monday")
+            case .sunday: Text.shell("Sunday")
+            }
+        }
 
         private func languageName(_ value: NativeInterfaceLanguage) -> Text {
             switch value {

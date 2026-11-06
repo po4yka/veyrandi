@@ -1,8 +1,8 @@
 import Foundation
 public import VeyrandiCore
 
-/// One upcoming-due reminder, already projected for privacy. The notification adapter schedules it at 09:00
-/// local time on `fireDay`.
+/// One reminder, already projected for privacy. The notification adapter schedules it at `fireHour` local time on
+/// `fireDay`.
 public struct SystemSurfaceDueReminder: Hashable, Sendable {
     public enum Disclosure: Hashable, Sendable {
         /// "Planned payment" and "Due tomorrow." with no name and no amount.
@@ -10,24 +10,60 @@ public struct SystemSurfaceDueReminder: Hashable, Sendable {
         case shown(title: String, amount: SystemSurfaceAmount?, accountName: String?)
         /// Hidden mode: the title without the amount.
         case hidden(title: String, accountName: String?)
+        /// The first day of a month: no name and no amount in any privacy mode.
+        case monthlyReview
     }
+
+    /// Which reminders the person asked for, and when.
+    public struct Plan: Hashable, Sendable {
+        public let upcoming: Bool
+        public let renewals: Bool
+        public let monthlyReview: Bool
+        public let leadDays: Int
+        public let hour: Int
+
+        public init(
+            upcoming: Bool = true, renewals: Bool = true, monthlyReview: Bool = false, leadDays: Int = 1, hour: Int = 9
+        ) {
+            self.upcoming = upcoming
+            self.renewals = renewals
+            self.monthlyReview = monthlyReview
+            self.leadDays = leadDays
+            self.hour = hour
+        }
+
+        public init(_ preferences: SystemSurfacePreferences) {
+            self.init(
+                upcoming: preferences.upcomingReminders, renewals: preferences.renewalReminders,
+                monthlyReview: preferences.monthlyReview, leadDays: preferences.upcomingLeadDays,
+                hour: preferences.upcomingHour)
+        }
+    }
+
+    public static let renewalLeadDays = 3
 
     /// A stable request identifier from the upcoming item. It holds only letters, digits, ".", and "-".
     public let id: String
-    /// The day before the due date.
     public let fireDay: FinancialDate
+    public let fireHour: Int
     public let dueDate: FinancialDate
     public let disclosure: Disclosure
     public let link: SystemSurfaceLink?
+    /// Whole days from the fire day to the due date.
+    public var leadDays: Int { fireDay.days(to: dueDate) }
 
     /// The reminders that can still fire on `day` or later, by fire day and then identifier.
     public static func reminders(
         _ content: SystemSurfaceContent?, day: FinancialDate, amountsHidden: Bool, appLocked: Bool,
-        showAmounts: Bool
+        showAmounts: Bool, plan: Plan = .init()
     ) -> [SystemSurfaceDueReminder] {
         guard let content else { return [] }
-        return content.upcoming.items.compactMap { item -> SystemSurfaceDueReminder? in
-            guard let fireDay = try? item.date.adding(days: -1), fireDay >= day else { return nil }
+        let due = content.upcoming.items.compactMap { item -> SystemSurfaceDueReminder? in
+            let isRenewal = item.kind == .subscription
+            guard isRenewal ? plan.renewals : plan.upcoming,
+                let fireDay = try? item.date.adding(days: -(isRenewal ? renewalLeadDays : plan.leadDays)),
+                fireDay >= day
+            else { return nil }
             let disclosure: Disclosure =
                 appLocked || !showAmounts
                 ? .generic
@@ -35,9 +71,25 @@ public struct SystemSurfaceDueReminder: Hashable, Sendable {
                     ? .hidden(title: item.title, accountName: item.accountName)
                     : .shown(title: item.title, amount: item.amount, accountName: item.accountName)
             return .init(
-                id: identifier(item.id), fireDay: fireDay, dueDate: item.date, disclosure: disclosure,
-                link: link(item, spaceID: content.spaceID))
-        }.sorted { ($0.fireDay, $0.id) < ($1.fireDay, $1.id) }
+                id: identifier(item.id), fireDay: fireDay, fireHour: plan.hour, dueDate: item.date,
+                disclosure: disclosure, link: link(item, spaceID: content.spaceID))
+        }
+        let reviews = plan.monthlyReview ? monthlyReviews(day: day, hour: plan.hour, spaceID: content.spaceID) : []
+        return (due + reviews).sorted { ($0.fireDay, $0.id) < ($1.fireDay, $1.id) }
+    }
+
+    /// The next six first days of a month, so a long absence does not lose a review. On a first day this also includes
+    /// today: its hour may still be ahead.
+    private static func monthlyReviews(day: FinancialDate, hour: Int, spaceID: UUID) -> [SystemSurfaceDueReminder] {
+        let upcoming = (0..<6).compactMap { offset -> FinancialDate? in
+            let months = day.year * 12 + day.month + offset
+            return try? FinancialDate(year: months / 12, month: months % 12 + 1, day: 1)
+        }
+        return ((day.day == 1 ? [day] : []) + upcoming).map { first in
+            .init(
+                id: "due.monthly-review.\(first.year).\(first.month)", fireDay: first, fireHour: hour, dueDate: first,
+                disclosure: .monthlyReview, link: .overview(spaceID: spaceID))
+        }
     }
 
     /// Item identifiers such as "subscription:<UUID>:<date>" use ":", which a request identifier does not allow.

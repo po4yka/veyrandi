@@ -78,7 +78,13 @@ with it.
 active, an opaque cover shows the app name only. The hidden flag lives in memory
 and resets at relaunch. The cover uses the timing of the App lock row in
 section 10: it appears at once and fades out over 0.2 s. The first stage
-covers only while amounts are hidden. The lock stage widens the trigger.
+covers only while amounts are hidden. The lock stage widens the trigger, and so
+does the Hide in the app switcher switch, which is off by default. Turning that
+switch off asks for device-owner authentication.
+
+The lock timing choices are Immediately, After 1 minute, After 5 minutes, and After
+15 minutes. Each change asks for device-owner authentication. A delayed lock still
+covers the scene while it is not active, and a restart always locks an enabled app.
 
 Follow [display privacy](../../features/experience/f-077-private-display-lock.md)
 and [fact privacy](../../features/insights/f-149-fact-privacy-controls.md).
