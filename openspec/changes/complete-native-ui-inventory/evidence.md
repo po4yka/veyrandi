@@ -1027,13 +1027,14 @@ Limits:
 - Package, on `4aca1259`: `swift test --filter 'NativeEntrySessionTests|NativeEntryDraftTests|NativePlan'`, exit 0.
 - UI, on `4aca1259`, iOS Simulator, exit 0, 6 of 6: `NativePlansTests` `testRecordPaymentPaysTheFirstUnpaidStageAcrossARelaunch`, `testRecordPaymentKeepsItsValuesAfterAFailedSave`, `testRecordPaymentOpensWithAnEmptyAmountWhileAmountsAreHidden`; `NativeEntryTests` `testPlannedPaymentTypeKeepsItsValuesAfterAFailedSave`, `testPlannedPaymentTypeHasOneDateAndSurvivesRelaunch`; `NativeRepeatingPaymentTests`.
 - Exact values: stages of 120.50 and 200 open the form at `120.50`. After Save, Paid is €120.50 and Still to pay is €200.00 across a relaunch, and the next capsule opens at `200.00`. A refused save keeps `120.50` and pays nothing after a relaunch.
+- On `b16cfd70`, the final code: the same package command, exit 0, and the three `NativePlansTests` methods, exit 0, 3 of 3. The second review found that Keep left an unfunded link; `b16cfd70` removes it.
 - Independent money review found eight defects. All have fixes in `4aca1259`: the plan link saves before the funding use; a discard of an accepted payment keeps its draft; the capsule resumes a waiting draft; the form limits the account currency and the day; waived stages and foreign links do not block the first unpaid stage; a seeded planned amount clears when the currency changes.
 
 Limits:
 
 - A plan link failure in the UI was not observed. Package tests cover retry after a partial save, and a Shell test covers draft retention. `finishPlanLink` itself runs only in the passing UI path.
-- The form limits on currency and day, the resumed draft, and the cleared planned amount have no UI test.
-- If the plan link saves and the funding use then fails, Keep record without plan leaves the link in place and the money held.
+- The form limits on currency and day, the resumed draft, the cleared planned amount, and Keep record without plan have no UI test. `openspec validate --strict` exits 1 here and on `main`; the output read shows requirement-length warnings in other specs.
+- If the plan link saves and the funding use then fails, Done leaves the money held and the stage paid. The plan page does not show this; the draft under Add finishes it. Keep record without plan removes the link.
 - A planned Income or Transfer is not available, because the native rule covers expenses. A one-date plan has Skip and no Delete. The section header stays "Repeating payments". The capsule stays in the Money section, not the lead.
 - The discard rule covers plan payments only. A trip link has the same gap after an unknown outcome.
 - The full gate and the iPad lane did not run for this task.
