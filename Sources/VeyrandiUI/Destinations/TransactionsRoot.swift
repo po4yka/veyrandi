@@ -172,57 +172,63 @@
                         }
                     }
                 } else {
-                    ForEach(records, id: \.id) { event in
-                        Button {
-                            if selecting {
-                                if !shell.transactions.selected.insert(event.id).inserted {
-                                    shell.transactions.selected.remove(event.id)
-                                }
-                            } else {
-                                shell.open(
-                                    .transactionEvent(
-                                        root: .transactions, spaceID: book.spaceID.rawValue, eventID: event.id.rawValue)
-                                )
-                            }
-                        } label: {
-                            HStack {
-                                if selecting {
-                                    Image(systemName: selected.contains(event.id) ? "checkmark.circle.fill" : "circle")
-                                        .accessibilityHidden(true)
-                                }
-                                NativeTransactionRow(event: event)
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .modifier(
-                            NativeTransactionSelectionValue(
-                                selecting: selecting, selected: selected.contains(event.id))
-                        )
-                        .accessibilityIdentifier("native.transaction.\(event.id.rawValue.uuidString)")
-                        .swipeActions(edge: .trailing) { if !selecting { trashAction(event) } }
-                        .swipeActions(edge: .leading) {
-                            if !selecting {
-                                if NativeRecordActions.canEdit(event) { editAction(event) }
-                                selectAction(event)
-                            }
-                        }
-                        .contextMenu {
-                            if !selecting {
-                                if NativeRecordActions.canEdit(event) {
-                                    editAction(event)
-                                    duplicateAction(event)
-                                }
-                                selectAction(event)
-                                trashAction(event)
-                            }
-                        }
-                    }
+                    ForEach(records, id: \.id) { row($0, book: book) }
                 }
             } else if let memo, memo.key == resultsKey {
                 Text.shell("Choose a valid date range and current-space filters.")
             }
+        }
+
+    }
+
+    extension TransactionsRoot {
+        private func row(_ event: LedgerEvent, book: LedgerBook) -> some View {
+            Button {
+                if selecting {
+                    if !shell.transactions.selected.insert(event.id).inserted {
+                        shell.transactions.selected.remove(event.id)
+                    }
+                } else {
+                    shell.open(
+                        .transactionEvent(
+                            root: .transactions, spaceID: book.spaceID.rawValue, eventID: event.id.rawValue)
+                    )
+                }
+            } label: {
+                HStack {
+                    if selecting {
+                        Image(systemName: selected.contains(event.id) ? "checkmark.circle.fill" : "circle")
+                            .accessibilityHidden(true)
+                    }
+                    NativeTransactionRow(event: event)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .modifier(
+                NativeTransactionSelectionValue(
+                    selecting: selecting, selected: selected.contains(event.id))
+            )
+            .accessibilityIdentifier("native.transaction.\(event.id.rawValue.uuidString)")
+            .swipeActions(edge: .trailing) { if !selecting { trashAction(event) } }
+            .swipeActions(edge: .leading) {
+                if !selecting {
+                    if NativeRecordActions.canEdit(event) { editAction(event) }
+                    selectAction(event)
+                }
+            }
+            .contextMenu {
+                if !selecting {
+                    if NativeRecordActions.canEdit(event) {
+                        editAction(event)
+                        duplicateAction(event)
+                    }
+                    selectAction(event)
+                    trashAction(event)
+                }
+            }
+
         }
 
         @ViewBuilder private var selectionActions: some View {

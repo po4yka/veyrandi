@@ -42546,19 +42546,19 @@
         }
       }
     },
-    "Add the missing prices to see adjustment estimates." : {
+    "Add the missing prices." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add the missing prices to see adjustment estimates."
+            "value" : "Add the missing prices."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Добавьте недостающие цены, чтобы увидеть оценки корректировки."
+            "value" : "Добавьте недостающие цены."
           }
         }
       }

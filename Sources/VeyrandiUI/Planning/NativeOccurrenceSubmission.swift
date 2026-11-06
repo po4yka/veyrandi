@@ -1,7 +1,7 @@
 public import Foundation
 public import Observation
 public import VeyrandiApplication
-public import VeyrandiCore
+import VeyrandiCore
 
 /// One sheet owns its prepared command. A retry uses the same command, so it applies the change once.
 @MainActor @Observable

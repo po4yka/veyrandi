@@ -76,7 +76,8 @@ public struct RetainedDebtPayoff: Hashable, Sendable {
         try interest.require(currency: budget.currency)
         for row in rows { try row.principal.require(currency: budget.currency) }
         self.strategy = strategy; self.budget = budget; self.start = start; self.horizonMonths = horizonMonths
-        self.rows = rows; self.remaining = remaining; self.interest = interest; self.completed = completed; self.sourceDigest = sourceDigest
+        self.rows = rows; self.remaining = remaining; self.interest = interest; self.completed = completed
+        self.sourceDigest = sourceDigest
     }
 }
 

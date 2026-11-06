@@ -112,7 +112,8 @@ struct NativeOccurrenceSubmissionTests {
         let read = try #require(fixture.session.financialRead)
         let stale = try NativeOccurrenceCommands.skip(occurrence, read: read, stamp: stamp(fixture, offset: 2))
         let other = try NativeOccurrenceCommands.approve(occurrence, read: read, stamp: stamp(fixture, offset: 3))
-        #expect(await fixture.session.commit(other.command, expectedBasis: other.expectedBasis, at: instant(fixture, 3)))
+        #expect(
+            await fixture.session.commit(other.command, expectedBasis: other.expectedBasis, at: instant(fixture, 3)))
 
         let model = NativeOccurrenceSubmission(ledger: fixture.session)
         #expect(await model.submit(stale, at: instant(fixture, 4)) == false)

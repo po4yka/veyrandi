@@ -25,11 +25,11 @@ class CoverageFloorTests(unittest.TestCase):
     def path(self, relative):
         return str(self.directory / relative)
 
-    def run_check(self, report, floor, options=None):
+    def run_check(self, report, floor, options=None, excluded=()):
         report_path = self.directory / "report.json"
         floor_path = self.directory / "floor.json"
         report_path.write_text(report if isinstance(report, str) else json.dumps(report))
-        floor_path.write_text(json.dumps({"lines": floor}))
+        floor_path.write_text(json.dumps({"lines": floor, "excludedFiles": list(excluded)}))
         options = ["--sources", str(self.sources)] if options is None else options
         return subprocess.run(
             ["python3", str(SCRIPT), str(report_path), "--floor-file", str(floor_path), *options],
@@ -103,6 +103,23 @@ class CoverageFloorTests(unittest.TestCase):
         result = self.run_check(self.report(entry(self.path("link/Sources/Core/A.swift"), 100, 90)), 80.0)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("90.00", result.stdout)
+
+    def test_an_excluded_file_does_not_count_and_its_module_stays_measured(self):
+        (self.sources / "Adapter").mkdir()
+        (self.sources / "Adapter" / "B.swift").write_text("")
+        report = self.report(
+            entry(self.path("Sources/Core/A.swift"), 100, 90),
+            entry(self.path("Sources/Adapter/B.swift"), 100, 0),
+        )
+        result = self.run_check(report, 80.0, excluded=["Adapter/B.swift"])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("90/100", result.stdout)
+
+    def test_an_exclusion_of_an_absent_file_fails_and_names_it(self):
+        report = self.report(entry(self.path("Sources/Core/A.swift"), 100, 90))
+        result = self.run_check(report, 80.0, excluded=["Core/Gone.swift"])
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Core/Gone.swift", result.stderr)
 
     def test_the_tracked_floor_is_a_valid_percentage(self):
         floor = json.loads((ROOT / "config/coverage-floor.json").read_text())["lines"]

@@ -6,10 +6,42 @@ final class NativeDebtInterestTests: XCTestCase {
         let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
         let app = launchShell(args)
         guard await setUpAccount(in: app) else { return }
+        guard await createDebt(in: app) else { return }
+
+        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.debt.row.")).firstMatch
+        lifeReveal(row, in: app)
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
+        assertValue("native.debt.next", includes: "€250.00", in: app)
+        XCTAssertTrue(app.shellElement("native.debt.next.note").waitForExistence(timeout: shellTimeout))
+        assertValue("native.debt.remaining", includes: "€1,000.00", in: app)
+        attach("Interest debt timeline leads the detail", app)
+
+        guard await applyCorrections(in: app) else { return }
+
+        app.terminate(); app.launchArguments = args; app.launch()
+        shellTabButton(.capital, in: app).tap()
+        lifeReveal(row, in: app)
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
+        assertValue("native.debt.remaining", includes: "€900.00", in: app)
+        assertValue("native.debt.fees", includes: "€5.00", in: app)
+        assertValue("native.debt.annualRate", includes: "10", in: app)
+        reveal(app.buttons["native.debt.plan"], in: app); app.buttons["native.debt.plan"].tap()
+        let title = app.descendants(matching: .any).matching(
+            NSPredicate(format: "label BEGINSWITH %@", "Debt-free in")
+        ).firstMatch
+        XCTAssertTrue(title.waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.shellElement("native.debt.story.stale").exists)
+        attach("Payoff story after relaunch", app)
+        app.navigationBars.buttons.firstMatch.tap()
+
+        await repayThenReverse(in: app)
+    }
+
+    private func createDebt(in app: XCUIApplication) async -> Bool {
         shellTabButton(.capital, in: app).tap()
         let create = app.buttons["native.debt.new"]
         lifeReveal(create, in: app)
-        XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); guard create.exists else { return }
+        XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); guard create.exists else { return false }
         create.tap()
         let name = app.textFields["native.debt.name"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout)); name.tap(); name.typeText("Bank loan")
@@ -20,22 +52,17 @@ final class NativeDebtInterestTests: XCTestCase {
         enter("12", in: app.textFields["native.debt.rate"], app: app)
         enter("250", in: app.textFields["native.debt.minimum"], app: app)
         app.swipeDown(velocity: .slow)
-        guard await tapWhenReady(app.buttons["native.debt.save"], in: app) else { return }
+        guard await tapWhenReady(app.buttons["native.debt.save"], in: app) else { return false }
         XCTAssertTrue(app.shellElement("native.debt.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.debt.done"].tap()
+        return true
+    }
 
-        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.debt.row.")).firstMatch
-        lifeReveal(row, in: app)
-        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
-        assertValue("native.debt.next", includes: "€250.00", in: app)
-        XCTAssertTrue(app.shellElement("native.debt.next.note").waitForExistence(timeout: shellTimeout))
-        assertValue("native.debt.remaining", includes: "€1,000.00", in: app)
-        attach("Interest debt timeline leads the detail", app)
-
+    private func applyCorrections(in app: XCUIApplication) async -> Bool {
         openMenu("Change rate", in: app)
         enter("10", in: app.textFields["native.debt.rateChange.rate"], app: app)
-        guard await tapWhenReady(app.buttons["native.debt.rateChange.review"], in: app) else { return }
-        guard await tapWhenReady(app.buttons["native.debt.rateChange.save"], in: app) else { return }
+        guard await tapWhenReady(app.buttons["native.debt.rateChange.review"], in: app) else { return false }
+        guard await tapWhenReady(app.buttons["native.debt.rateChange.save"], in: app) else { return false }
         XCTAssertTrue(app.shellElement("native.debt.rateChange.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.debt.rateChange.done"].tap()
         assertValue("native.debt.annualRate", includes: "10", in: app)
@@ -43,24 +70,24 @@ final class NativeDebtInterestTests: XCTestCase {
         openMenu("Waive amount", in: app)
         enter("100", in: app.textFields["native.debt.waiver.principal"], app: app)
         enter("Agreed", in: app.textFields["native.debt.waiver.reason"], app: app)
-        guard await tapWhenReady(app.buttons["native.debt.waiver.review"], in: app) else { return }
+        guard await tapWhenReady(app.buttons["native.debt.waiver.review"], in: app) else { return false }
         assertValue("native.debt.waiver.review.remaining", includes: "€900.00", in: app)
-        guard await tapWhenReady(app.buttons["native.debt.waiver.save"], in: app) else { return }
+        guard await tapWhenReady(app.buttons["native.debt.waiver.save"], in: app) else { return false }
         XCTAssertTrue(app.shellElement("native.debt.waiver.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.debt.waiver.done"].tap()
         assertValue("native.debt.remaining", includes: "€900.00", in: app)
 
         openMenu("Add fee", in: app)
         enter("5", in: app.textFields["native.debt.fee.amount"], app: app)
-        guard await tapWhenReady(app.buttons["native.debt.fee.review"], in: app) else { return }
-        guard await tapWhenReady(app.buttons["native.debt.fee.save"], in: app) else { return }
+        guard await tapWhenReady(app.buttons["native.debt.fee.review"], in: app) else { return false }
+        guard await tapWhenReady(app.buttons["native.debt.fee.save"], in: app) else { return false }
         XCTAssertTrue(app.shellElement("native.debt.fee.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.debt.fee.done"].tap()
         assertValue("native.debt.fees", includes: "€5.00", in: app)
 
         openMenu("Change rate", in: app)
         enter("9", in: app.textFields["native.debt.rateChange.rate"], app: app)
-        guard await tapWhenReady(app.buttons["native.debt.rateChange.review"], in: app) else { return }
+        guard await tapWhenReady(app.buttons["native.debt.rateChange.review"], in: app) else { return false }
         let refusal = app.shellElement("native.debt.rateChange.notice")
         XCTAssertTrue(refusal.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(refusal.label.contains("after the last settlement"))
@@ -73,28 +100,16 @@ final class NativeDebtInterestTests: XCTestCase {
 
         openMenu("Run a repayment scenario", in: app)
         enter("500", in: app.textFields["native.debt.payoff.budget"], app: app)
-        guard await tapWhenReady(app.buttons["native.debt.payoff.review"], in: app) else { return }
+        guard await tapWhenReady(app.buttons["native.debt.payoff.review"], in: app) else { return false }
         XCTAssertTrue(app.shellElement("native.debt.payoff.review.interest").waitForExistence(timeout: shellTimeout))
         attach("Repayment scenario review keeps balances unchanged", app)
-        guard await tapWhenReady(app.buttons["native.debt.payoff.save"], in: app) else { return }
+        guard await tapWhenReady(app.buttons["native.debt.payoff.save"], in: app) else { return false }
         XCTAssertTrue(app.shellElement("native.debt.payoff.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.debt.payoff.done"].tap()
+        return true
+    }
 
-        app.terminate(); app.launchArguments = args; app.launch()
-        shellTabButton(.capital, in: app).tap()
-        lifeReveal(row, in: app)
-        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
-        assertValue("native.debt.remaining", includes: "€900.00", in: app)
-        assertValue("native.debt.fees", includes: "€5.00", in: app)
-        assertValue("native.debt.annualRate", includes: "10", in: app)
-        reveal(app.buttons["native.debt.plan"], in: app); app.buttons["native.debt.plan"].tap()
-        let title = app.descendants(matching: .any).matching(
-            NSPredicate(format: "label BEGINSWITH %@", "Debt-free in")).firstMatch
-        XCTAssertTrue(title.waitForExistence(timeout: shellTimeout))
-        XCTAssertFalse(app.shellElement("native.debt.story.stale").exists)
-        attach("Payoff story after relaunch", app)
-        app.navigationBars.buttons.firstMatch.tap()
-
+    private func repayThenReverse(in app: XCUIApplication) async {
         let repay = app.buttons["native.debt.repay"]
         reveal(repay, in: app); repay.tap()
         app.shellElement("native.debt.payment.account").tap()

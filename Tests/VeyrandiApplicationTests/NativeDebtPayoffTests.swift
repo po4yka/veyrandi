@@ -15,7 +15,8 @@ struct NativeDebtPayoffTests {
         var scenario = try NativeDebtScenario(fixture: NativeEntryFixture())
         let id = try scenario.debt("Loan", principal: "1000", minimum: "250")
         let timeline = try #require(
-            try NativeDebtPaymentTimeline.evaluate(scenario.plan(id), read: scenario.read, cutoff: scenario.fixture.day))
+            try NativeDebtPaymentTimeline.evaluate(scenario.plan(id), read: scenario.read, cutoff: scenario.fixture.day)
+        )
         #expect(timeline.clears)
         #expect(
             timeline.steps == [
@@ -31,11 +32,13 @@ struct NativeDebtPayoffTests {
         let pause = try FinancialDateRange(start: day(2026, 11, 1), end: day(2026, 12, 31))
         let paused = try scenario.debt("Loan", principal: "500", minimum: "250", pause: pause)
         let timeline = try #require(
-            try NativeDebtPaymentTimeline.evaluate(scenario.plan(paused), read: scenario.read, cutoff: scenario.fixture.day))
+            try NativeDebtPaymentTimeline.evaluate(
+                scenario.plan(paused), read: scenario.read, cutoff: scenario.fixture.day))
         #expect(timeline.steps.map(\.date) == [try day(2026, 10, 24), try day(2027, 1, 24)])
         let none = try scenario.debt("Other", principal: "500")
         #expect(
-            try NativeDebtPaymentTimeline.evaluate(scenario.plan(none), read: scenario.read, cutoff: scenario.fixture.day)
+            try NativeDebtPaymentTimeline.evaluate(
+                scenario.plan(none), read: scenario.read, cutoff: scenario.fixture.day)
                 == nil)
     }
 
@@ -43,7 +46,8 @@ struct NativeDebtPayoffTests {
         var scenario = try NativeDebtScenario(fixture: NativeEntryFixture())
         let id = try scenario.debt("Loan", principal: "1000", rate: "0.12", minimum: "400")
         let timeline = try #require(
-            try NativeDebtPaymentTimeline.evaluate(scenario.plan(id), read: scenario.read, cutoff: scenario.fixture.day))
+            try NativeDebtPaymentTimeline.evaluate(scenario.plan(id), read: scenario.read, cutoff: scenario.fixture.day)
+        )
         #expect(timeline.clears)
         // Each payment posts interest in whole cents: 10.00, then 6.30 on 610, then 2.16 on 216.30.
         let expected = try ["400", "400", "218.46"].map { try scenario.eur($0) }
@@ -91,7 +95,8 @@ struct NativeDebtPayoffTests {
         let pause = try FinancialDateRange(start: day(2026, 11, 1), end: day(2026, 11, 30))
         let id = try scenario.debt("Loan", principal: "1000", rate: "0.12", minimum: "400", pause: pause)
         let timeline = try #require(
-            try NativeDebtPaymentTimeline.evaluate(scenario.plan(id), read: scenario.read, cutoff: scenario.fixture.day))
+            try NativeDebtPaymentTimeline.evaluate(scenario.plan(id), read: scenario.read, cutoff: scenario.fixture.day)
+        )
         #expect(timeline.clears)
         #expect(!timeline.steps.map(\.date).contains(try day(2026, 11, 24)))
     }
@@ -176,7 +181,8 @@ struct NativeDebtPayoffTests {
         let id = try scenario.debt("Loan", principal: "300", minimum: "100")
         let prepared = try NativeDebtPayoffPreparation.prepare(
             .init(
-                debt: id, budget: scenario.eur("100"), start: day(2026, 10, 24), horizonMonths: 12, strategy: .snowball),
+                debt: id, budget: scenario.eur("100"), start: day(2026, 10, 24), horizonMonths: 12,
+                strategy: .snowball),
             read: scenario.read, cutoff: today, deviceID: scenario.fixture.device, at: scenario.clock)
         _ = try scenario.debt("Later", principal: "500", opened: today.adding(days: 10))
         #expect(try NativeDebtPayoffPreparation.isCurrent(prepared.payoff, read: scenario.read, cutoff: today))
@@ -214,9 +220,11 @@ struct NativeDebtPayoffTests {
         let id = try scenario.debt("Loan", principal: "300", minimum: "100", pause: pause)
         let prepared = try NativeDebtPayoffPreparation.prepare(
             .init(
-                debt: id, budget: scenario.eur("100"), start: day(2026, 10, 24), horizonMonths: 12, strategy: .snowball),
+                debt: id, budget: scenario.eur("100"), start: day(2026, 10, 24), horizonMonths: 12,
+                strategy: .snowball),
             read: scenario.read, cutoff: scenario.fixture.day, deviceID: scenario.fixture.device, at: scenario.clock)
-        #expect(prepared.payoff.rows.map(\.date) == [try day(2026, 10, 24), try day(2027, 1, 24), try day(2027, 2, 24)])
+        #expect(
+            prepared.payoff.rows.map(\.date) == [try day(2026, 10, 24), try day(2027, 1, 24), try day(2027, 2, 24)])
         #expect(prepared.payoff.spanMonths == 5)
     }
 
@@ -254,8 +262,9 @@ struct NativeDebtPayoffTests {
         let saved = try #require(try scenario.plan(id).payoff)
         #expect(saved == prepared.payoff)
         #expect(scenario.book.events == events)
-        #expect(try scenario.position(id, on: scenario.fixture.day).principal
-            == MoneyCalculations.quantity(scenario.eur("300")))
+        #expect(
+            try scenario.position(id, on: scenario.fixture.day).principal
+                == MoneyCalculations.quantity(scenario.eur("300")))
         #expect(try NativeDebtPayoffPreparation.isCurrent(saved, read: scenario.read, cutoff: scenario.fixture.day))
         _ = try scenario.repay(id, principal: "10")
         #expect(try scenario.plan(id).payoff == saved)
@@ -275,7 +284,8 @@ struct NativeDebtPayoffTests {
             ).command)
         let prepared = try NativeDebtPayoffPreparation.prepare(
             .init(
-                debt: id, budget: scenario.eur("100"), start: day(2026, 10, 24), horizonMonths: 12, strategy: .snowball),
+                debt: id, budget: scenario.eur("100"), start: day(2026, 10, 24), horizonMonths: 12,
+                strategy: .snowball),
             read: scenario.read, cutoff: scenario.fixture.day, deviceID: scenario.fixture.device, at: scenario.clock)
         #expect(prepared.otherCurrencyDebts == 1)
         #expect(prepared.payoff.rows.allSatisfy { $0.debt.id == id })

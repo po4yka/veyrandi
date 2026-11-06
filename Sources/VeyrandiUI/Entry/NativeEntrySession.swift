@@ -200,6 +200,9 @@ public final class NativeEntrySession {
         }
     }
 
+}
+
+extension NativeEntrySession {
     /// Pause retains the exact current input. Only explicit discard removes a nonaccepted draft.
     public func pause() async -> Bool {
         guard !busy, let value = draft else { return true }

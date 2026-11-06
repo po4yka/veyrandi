@@ -58,6 +58,23 @@ public struct NativeDebtPrepared: Hashable, Sendable {
 }
 
 public enum NativeDebtPreparation {
+    /// An effective settlement was reviewed against these values, so they change only after its reversal.
+    private static func requireUnchangedSettledBasis(
+        of original: DebtPlan, input: NativeDebtInput, principal: Money, direction: DebtDirection,
+        policy: DebtCalculationPolicy
+    ) throws {
+        guard original.lastEffectiveSettlementDate != nil else { return }
+        let definition = original.debt.definition
+        let terms = original.terms.filter { $0.metadata.state.hasFinancialEffect }
+        let sameRate =
+            policy.accrual == .interestFree || input.hasRateHistory
+            || terms.first?.annualRate == input.annualRate
+        guard definition.principal == principal, definition.direction == direction,
+            definition.liabilityAccount == input.linkedUnit, original.opened == input.opened,
+            original.policy == policy, sameRate
+        else { throw DomainValidationError.debtBasisSettled }
+    }
+
     public static func prepare(
         _ input: NativeDebtInput, principal: Money, read: FinancialEngineRead, deviceID: UUID, at instant: Date
     ) throws -> NativeDebtPrepared {
@@ -71,17 +88,8 @@ public enum NativeDebtPreparation {
             guard read.ledger.capital.debts.contains(original), original.debt.metadata.state.isActive,
                 original.debt.id == input.debtID
             else { throw DomainValidationError.conflict }
-            // An effective settlement was reviewed against these values, so they change only after its reversal.
-            if original.lastEffectiveSettlementDate != nil {
-                let definition = original.debt.definition
-                let terms = original.terms.filter { $0.metadata.state.hasFinancialEffect }
-                let sameRate = policy.accrual == .interestFree || input.hasRateHistory
-                    || terms.first?.annualRate == input.annualRate
-                guard definition.principal == principal, definition.direction == direction,
-                    definition.liabilityAccount == input.linkedUnit, original.opened == input.opened,
-                    original.policy == policy, sameRate
-                else { throw DomainValidationError.debtBasisSettled }
-            }
+            try requireUnchangedSettledBasis(
+                of: original, input: input, principal: principal, direction: direction, policy: policy)
         }
         let metadata = try RecordMetadata(
             spaceID: input.spaceID, createdAt: input.original?.debt.metadata.createdAt ?? instant, updatedAt: instant)
@@ -134,15 +142,16 @@ public enum NativeDebtPreparation {
             String(input.repayment.priority), String(describing: input.repayment.pause),
             input.linkedUnit?.id.rawValue.uuidString ?? "",
         ]
-        let values: [String] = terms + [
-            input.spaceID.rawValue.uuidString, input.debtID.rawValue.uuidString, input.name,
-            input.direction?.rawValue ?? "", principal.currency.code, principal.amount.canonicalString,
-            "\(input.opened.year)-\(input.opened.month)-\(input.opened.day)",
-            policy?.dayCount.rawValue ?? "", String(describing: policy?.accrual),
-            policy?.initialFees?.amount.canonicalString ?? "", policy?.initialFees?.currency.code ?? "",
-            input.original.map { String($0.debt.metadata.revision.rawValue) } ?? "new",
-            deviceID.uuidString, String(instant.timeIntervalSinceReferenceDate),
-        ]
+        let values: [String] =
+            terms + [
+                input.spaceID.rawValue.uuidString, input.debtID.rawValue.uuidString, input.name,
+                input.direction?.rawValue ?? "", principal.currency.code, principal.amount.canonicalString,
+                "\(input.opened.year)-\(input.opened.month)-\(input.opened.day)",
+                policy?.dayCount.rawValue ?? "", String(describing: policy?.accrual),
+                policy?.initialFees?.amount.canonicalString ?? "", policy?.initialFees?.currency.code ?? "",
+                input.original.map { String($0.debt.metadata.revision.rawValue) } ?? "new",
+                deviceID.uuidString, String(instant.timeIntervalSinceReferenceDate),
+            ]
         return SHA256.hash(data: try JSONEncoder().encode(values)).map { String(format: "%02x", $0) }.joined()
     }
 

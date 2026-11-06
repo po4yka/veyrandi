@@ -83,7 +83,7 @@ public struct NoncashPosition: DomainEntity, Hashable, Sendable {
 
     public func isStale(asOf day: FinancialDate) throws -> Bool {
         guard let valuation = valuation(asOf: day) else { return false }
-        return try valuation.date.days(to: day) > definition.freshnessDays
+        return valuation.date.days(to: day) > definition.freshnessDays
     }
 }
 

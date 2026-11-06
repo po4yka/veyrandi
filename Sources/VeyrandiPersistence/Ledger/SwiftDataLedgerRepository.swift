@@ -124,6 +124,7 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
         return try .init(application: application, read: engineRead(application.book, identity: identity))
     }
 
+    // swiftlint:disable:next cyclomatic_complexity
     private nonisolated func requireTrustedFundingBasis(
         _ command: LedgerCommand, currentBasis: CalculationReadBasis
     ) throws {

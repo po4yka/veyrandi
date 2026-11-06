@@ -26,7 +26,9 @@
             guard let currency else { return nil }
             return try? LocalizedMoneyInput.parse(amountText, currency: currency, locale: locale)
         }
-        private var rate: ExactDecimal? { try? NativeDebtRateInput.parse(rateText, localeIdentifier: locale.identifier) }
+        private var rate: ExactDecimal? {
+            try? NativeDebtRateInput.parse(rateText, localeIdentifier: locale.identifier)
+        }
         private var canReview: Bool {
             guard NativeFinancialDay.from(date) != nil else { return false }
             return kind == .fee ? amount?.isPositive == true : rate != nil
@@ -37,7 +39,10 @@
                 title: kind == .fee ? "Add fee" : "Change rate", saved: "Debt saved", identifier: identifier,
                 canReview: canReview, prepare: prepare,
                 command: { .init(command: $0.prepared.command, expectedBasis: $0.prepared.expectedBasis) },
-                refusal: refusal, onDiscard: { operationID = UUID(); termID = .init() }, fields: { fields },
+                refusal: refusal,
+                onDiscard: {
+                    operationID = UUID(); termID = .init()
+                }, fields: { fields },
                 review: reviewFacts)
         }
 
