@@ -71,6 +71,8 @@ struct AnalysisWireRequest: Codable {
     let language: String
     let question: String
     let spending: AnalysisWireSpendingRequest?
+    /// The free question of a conversation turn.
+    let conversation: String?
 
     init(_ value: NativeAccountAnalysisRequest) {
         let auth = value.authorization
@@ -97,6 +99,7 @@ struct AnalysisWireRequest: Codable {
         units = value.selectedUnits.map(\.rawValue).sorted { $0.uuidString < $1.uuidString }
         cutoff = .init(value.cutoff); language = value.language.rawValue; question = value.question.rawValue
         spending = value.spending.map(AnalysisWireSpendingRequest.init)
+        conversation = value.conversation?.question
     }
 
     func value() throws -> NativeAccountAnalysisRequest {
@@ -140,7 +143,7 @@ struct AnalysisWireRequest: Codable {
             run: run,
             authorization: .init(consent: consent, conversation: conversation, profile: profile, provider: provider),
             selectedUnits: Set(units.map { .init($0) }), cutoff: cutoff.value(), language: language, question: question,
-            spending: spending?.value())
+            spending: spending?.value(), conversation: self.conversation.map { .init(question: $0) })
     }
 }
 

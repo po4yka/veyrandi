@@ -99,13 +99,20 @@ extension NativeAnalysisService {
 
     func executeModel(_ prepared: NativeAnalysisPrepared) async -> NativeAnalysisRecord {
         let id = prepared.request.run.id
-        let task = Task { try await model.generate(prepared.modelInput) }
+        let task = Task {
+            if let input = prepared.conversationInput { return try await model.converse(input) }
+            return try await model.generate(prepared.modelInput)
+        }
         tasks[id] = task
         do {
             let selection = try await withTaskCancellationHandler(
                 operation: { try await task.value }, onCancel: { task.cancel() })
             try prepared.validate(selection)
             if cancelled.contains(id) || Task.isCancelled { throw CancellationError() }
+            // No amount of a reply is final until the values still match the ledger.
+            if prepared.conversation != nil {
+                try validateFresh(prepared, read: try await repository.read(spaceID: prepared.source.spaceID))
+            }
             return .init(prepared: prepared, state: .validated, selection: selection)
         } catch {
             let failure =
@@ -113,7 +120,8 @@ extension NativeAnalysisService {
                 ? NativeAnalysisFailure.cancelled : (error as? NativeAnalysisFailure ?? .generationFailed)
             return .init(
                 prepared: prepared,
-                state: failure == .cancelled ? .cancelled : (failure == .refused ? .refused : .failed),
+                state: failure == .cancelled
+                    ? .cancelled : (failure == .refused || failure == .unverifiedAmount ? .refused : .failed),
                 failure: failure)
         }
     }

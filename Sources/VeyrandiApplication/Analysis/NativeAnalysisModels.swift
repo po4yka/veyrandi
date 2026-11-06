@@ -20,6 +20,10 @@ public enum NativeAnalysisFailure: String, Error, Hashable, Sendable {
     case modelListOutdated
     /// The spending question needs accounts in one currency.
     case mixedCurrencies
+    /// A reply holds an amount that the app did not calculate, so no sentence of it shows.
+    case unverifiedAmount
+    /// The scope, source or route of the thread changed, so the question starts a new thread.
+    case threadChanged
 }
 
 public struct NativeAnalysisModelInfo: Hashable, Sendable {
@@ -65,12 +69,15 @@ public struct NativeAccountAnalysisRequest: Hashable, Sendable {
     public let question: NativeAnalysisQuestion
     /// The period and the conversion of the spending question; nil for the balance questions.
     public let spending: NativeSpendingRequest?
+    /// The free question of a conversation turn; nil for the fixed questions.
+    public let conversation: NativeConversationRequest?
     public init(
         run: AnalysisRun, authorization: RunAuthorizationRecords, selectedUnits: Set<EntityID<AccountUnit>>,
         cutoff: FinancialDate, language: NativeAnalysisLanguage = .english,
         question: NativeAnalysisQuestion = .overview,
-        spending: NativeSpendingRequest? = nil
+        spending: NativeSpendingRequest? = nil, conversation: NativeConversationRequest? = nil
     ) {
+        self.conversation = conversation
         self.run = run; self.authorization = authorization; self.selectedUnits = selectedUnits
         self.cutoff = cutoff; self.language = language; self.question = question
         self.spending = question == .spending ? spending ?? .init() : nil
@@ -156,14 +163,18 @@ public struct NativeAnalysisSelection: Hashable, Sendable {
     public let blocks: [NativeAnalysisBlock]
     /// The usage that a cloud provider reported. The on-device model reports none.
     public let usage: NativeAIUsage?
-    public init(blocks: [NativeAnalysisBlock], usage: NativeAIUsage? = nil) {
-        self.blocks = blocks; self.usage = usage
+    /// The reply of a conversation turn, exactly as the model wrote it; nil for the fixed questions.
+    public let reply: NativeConversationReply?
+    public init(blocks: [NativeAnalysisBlock], usage: NativeAIUsage? = nil, reply: NativeConversationReply? = nil) {
+        self.blocks = blocks; self.usage = usage; self.reply = reply
     }
 }
 
 public protocol NativeAnalysisModel: Sendable {
     func readiness(language: NativeAnalysisLanguage) async -> NativeAnalysisReadiness
     func generate(_ input: NativeAnalysisModelInput) async throws -> NativeAnalysisSelection
+    /// One conversation turn. The model gets data only and no write seam; its reply is checked before it shows.
+    func converse(_ input: NativeConversationInput) async throws -> NativeAnalysisSelection
     /// The dated prices of a cloud model, for the estimate before a request; nil when none are known.
     func pricing(model: String, provider: NativeAIProvider) async -> NativeAIPricing?
 }
@@ -171,6 +182,9 @@ public protocol NativeAnalysisModel: Sendable {
 extension NativeAnalysisModel {
     /// The on-device model has no price.
     public func pricing(model: String, provider: NativeAIProvider) async -> NativeAIPricing? { nil }
+    public func converse(_ input: NativeConversationInput) async throws -> NativeAnalysisSelection {
+        throw NativeAnalysisFailure.unknownUnavailable
+    }
 }
 
 public struct NativeAnalysisPrepared: Hashable, Sendable {
@@ -182,6 +196,8 @@ public struct NativeAnalysisPrepared: Hashable, Sendable {
     public let model: NativeAnalysisModelInfo
     /// The exact aggregate of the spending question, and nil for the balance questions.
     public let spending: NativeSpendingFacts?
+    /// What a conversation turn sends besides the facts; nil for the fixed questions.
+    public let conversation: NativeConversationContext?
     /// The spending question sends only its category facts; the balance questions send the account facts.
     public var modelInput: NativeAnalysisModelInput {
         .init(
@@ -192,8 +208,9 @@ public struct NativeAnalysisPrepared: Hashable, Sendable {
     public init(
         request: NativeAccountAnalysisRequest, source: CalculationReadBasis, facts: [NativeAnalysisFact],
         capturedAt: Date, manifestID: EntityID<ContextManifest> = .init(), model: NativeAnalysisModelInfo,
-        spending: NativeSpendingFacts? = nil
+        spending: NativeSpendingFacts? = nil, conversation: NativeConversationContext? = nil
     ) {
+        self.conversation = conversation
         self.request = request; self.source = source; self.facts = facts
         self.capturedAt = capturedAt; self.manifestID = manifestID; self.model = model; self.spending = spending
     }

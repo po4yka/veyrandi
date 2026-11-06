@@ -68,6 +68,9 @@ struct AnalysisWireBlock: Codable {
 }
 
 struct AnalysisWireRecord: Codable {
+    /// The conversation turn: what the run sent besides its facts, and the reply as the model wrote it.
+    let conversation: AnalysisWireConversation?
+    let reply: AnalysisWireReply?
     let format: Int
     let request: AnalysisWireRequest
     let source: AnalysisWireBasis
@@ -89,6 +92,8 @@ struct AnalysisWireRecord: Codable {
     let revision: UInt64
     init(_ value: NativeAnalysisRecord) {
         let prepared = value.prepared
+        conversation = prepared.conversation.map(AnalysisWireConversation.init)
+        reply = value.selection?.reply.map(AnalysisWireReply.init)
         format = 1; request = .init(prepared.request); source = .init(prepared.source)
         facts = prepared.facts.map(AnalysisWireFact.init); captured = prepared.capturedAt
         manifest = prepared.manifestID.rawValue; model = prepared.model.modelID
@@ -139,10 +144,13 @@ struct AnalysisWireRecord: Codable {
                 modelID: model, contextSize: contextSize, runtime: runtime, provider: cloud,
                 keyHandle: credential?.handle,
                 keyOrigin: credential.map { $0.authentication == .nativeOAuth ? .signIn : .pasted }),
-            spending: spending.map { try $0.value(request: request, spaceID: basis.spaceID) })
+            spending: spending.map { try $0.value(request: request, spaceID: basis.spaceID) },
+            conversation: try conversation?.value(spaceID: basis.spaceID))
         let record = try NativeAnalysisRecord(
             prepared: prepared, state: AnalysisWireState.value(state),
-            selection: blocks.map { try .init(blocks: $0.map { try $0.value() }, usage: usage) },
+            selection: blocks.map {
+                try .init(blocks: $0.map { try $0.value() }, usage: usage, reply: reply?.value())
+            },
             failure: decodedFailure, revision: .init(revision))
         try record.validate()
         return record

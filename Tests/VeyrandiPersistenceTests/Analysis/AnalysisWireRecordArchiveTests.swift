@@ -113,6 +113,28 @@ struct AnalysisWireRecordArchiveTests {
         #expect(throws: LedgerPersistenceError.invalidArchive) { try section.value() }
     }
 
+    @Test("The records and categories that a question sent return exactly")
+    func conversationContextReturnsExactly() throws {
+        let space = SpaceID()
+        let category = ScopedReference<VeyrandiCore.Category>(spaceID: space, id: .init())
+        let context = NativeConversationContext(
+            thread: [.init(question: "Why?", answer: "Rent rose.")],
+            records: [
+                .init(
+                    id: "r1", event: .init(spaceID: space, id: .init()), revision: .init(3),
+                    date: try FinancialDate(year: 2026, month: 11, day: 5), amount: try Money("12.40", currency: .eur),
+                    counterparty: "Synthetic shop", category: category),
+                .init(
+                    id: "r2", event: .init(spaceID: space, id: .init()), revision: .init(1),
+                    date: try FinancialDate(year: 2026, month: 11, day: 6), amount: try Money("-1", currency: .usd),
+                    counterparty: nil, category: nil),
+            ],
+            categories: [.init(id: "k1", category: category, name: "Food")])
+        let data = try JSONEncoder().encode(AnalysisWireConversation(context))
+        let decoded = try JSONDecoder().decode(AnalysisWireConversation.self, from: data)
+        #expect(try decoded.value(spaceID: space) == context)
+    }
+
     @Test("Each balance basis of an analysis fact returns from the archive")
     func factBalanceBasesReturnExactly() throws {
         let fixture = try NativeLedgerFixture()

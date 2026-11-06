@@ -91,6 +91,31 @@ struct NativeAnalysisHistoryTests {
 }
 
 struct NativeAnalysisSpendingHistoryTests {
+    @Test func conversationTurnKeepsItsQuestionAnswerAndRecheckAfterRestart() async throws {
+        let fixture = try await NativeAnalysisDiskFixture.make(question: .spending, conversation: "How much is left?")
+        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        let url = fixture.directory.appending(path: "analysis.sqlite")
+        let spaceID = fixture.request.run.metadata.spaceID
+        let history = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: spaceID)
+        let service = NativeAnalysisService(
+            repository: fixture.repository, model: HistoryReadinessModel(), history: history)
+        let prepared = try await service.prepare(fixture.request)
+        let value = try #require(prepared.conversationValues.first)
+        let started = try await history.save(.init(prepared: prepared, state: .generating), expectedRevision: nil)
+        let reply = NativeConversationReply(sentences: [.init(text: "You have {\(value.id)}.", evidence: [value.id])])
+        let completed = try await history.save(
+            .init(prepared: prepared, state: .validated, selection: .init(blocks: [], reply: reply)),
+            expectedRevision: started.revision)
+
+        let reopened = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: spaceID)
+        let rows = try await reopened.records(
+            spaceID: prepared.source.spaceID, principal: prepared.source.principal, storeID: prepared.source.storeID)
+        #expect(rows == [completed])
+        let row = try #require(rows.first)
+        #expect(row.prepared.request.conversation?.question == "How much is left?")
+        #expect(row.answer?.sentences.first?.parts.contains(.amount(value.money)) == true)
+    }
+
     @Test func spendingFactsAndTheirSelectionSurviveAReopen() async throws {
         let rate = try ExchangeRateBasis(
             pair: .init(source: .usd, destination: .eur), rate: ExactDecimal("0.92"),
@@ -135,7 +160,8 @@ struct NativeAnalysisDiskFixture {
     let request: NativeAccountAnalysisRequest
 
     static func make(
-        question: NativeAnalysisQuestion = .overview, spending: NativeSpendingRequest? = nil
+        question: NativeAnalysisQuestion = .overview, spending: NativeSpendingRequest? = nil,
+        conversation asked: String? = nil
     ) async throws -> Self {
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -170,7 +196,8 @@ struct NativeAnalysisDiskFixture {
         let request = NativeAccountAnalysisRequest(
             run: run,
             authorization: .init(consent: consent, conversation: conversation, profile: profile, provider: provider),
-            selectedUnits: [unit.id], cutoff: day, question: question, spending: spending)
+            selectedUnits: [unit.id], cutoff: day, question: question, spending: spending,
+            conversation: asked.map { .init(question: $0) })
         return .init(directory: directory, repository: repository, request: request)
     }
 }

@@ -1,8 +1,8 @@
 import Foundation
 import Testing
-import VeyrandiApplication
 import VeyrandiCore
 
+@testable import VeyrandiApplication
 @testable import VeyrandiIntegrations
 
 /// AI choices and catalogs in memory. A read can fail like a store that is not available.
@@ -508,5 +508,73 @@ struct CloudCaptureExtractorBehaviorTests {
             try await extractor(limited).countInputTokens(captureInput())
         }
         #expect(await limited.counted.count == 1)
+    }
+}
+
+private func conversationInput(
+    provider: NativeAIProvider? = .anthropic, model: String = "claude-haiku-5-5"
+) -> NativeConversationInput {
+    .init(
+        question: "Why did I spend more?", language: .english,
+        context: .init(thread: [], records: [], categories: []), values: [], window: nil, modelID: model,
+        provider: provider)
+}
+
+struct OnDeviceAnalysisSectionTests {
+    @Test(arguments: [
+        (OnDeviceAnalysisSection.balances, NativeAnalysisSection.balances), (.needsReview, .needsReview),
+        (.coverage, .coverage), (.drivers, .drivers), (.offsets, .offsets),
+    ])
+    func sectionKeepsItsMeaning(section: OnDeviceAnalysisSection, expected: NativeAnalysisSection) {
+        #expect(section.value == expected)
+    }
+}
+
+struct NativeAIRouterConversationTests {
+    private let ready = preferences(route: .cloud(.anthropic), ready: [.anthropic: "claude-haiku-5-5"])
+
+    @Test func cloudReplyKeepsTheSentencesAndChangesOfTheModel() async throws {
+        let json =
+            #"{"sentences":[{"text":"Rose to {v1}.","evidence":["v1"]}],"#
+            + #""changes":[{"record":"r1","category":"k1"}]}"#
+        let service = RecordingService(answer: .success(response(json)))
+        let selection = try await router(ready, service: service).converse(conversationInput())
+        #expect(selection.blocks.isEmpty)
+        #expect(selection.reply?.sentences == [.init(text: "Rose to {v1}.", evidence: ["v1"])])
+        #expect(selection.reply?.changes == [.init(record: "r1", category: "k1")])
+        #expect(await service.generated.count == 1)
+    }
+
+    @Test func cloudReplyThatIsNotTheSchemaIsInvalidOutput() async {
+        let service = RecordingService(answer: .success(response(#"{"blocks":[]}"#)))
+        await #expect(throws: NativeAnalysisFailure.invalidOutput) {
+            try await router(ready, service: service).converse(conversationInput())
+        }
+    }
+
+    @Test func providerFailureBecomesAnAnalysisFailure() async {
+        let service = RecordingService(answer: .failure(.offline))
+        await #expect(throws: NativeAnalysisFailure.offline) {
+            try await router(ready, service: service).converse(conversationInput())
+        }
+    }
+
+    @Test func questionReviewedForAnotherRouteIsRefusedBeforeSending() async {
+        let service = RecordingService(answer: .success(response(#"{"sentences":[],"changes":[]}"#)))
+        await #expect(throws: NativeAnalysisFailure.routeChanged) {
+            try await router(ready, service: service).converse(conversationInput(model: "claude-sonnet-5-5"))
+        }
+        await #expect(throws: NativeAnalysisFailure.routeChanged) {
+            try await router(preferences(route: .onDevice), service: service).converse(conversationInput())
+        }
+        #expect(await service.generated.isEmpty)
+    }
+
+    @Test func deviceQuestionStaysOnTheDeviceModel() async {
+        let service = RecordingService(answer: .success(response(#"{"sentences":[],"changes":[]}"#)))
+        await #expect(throws: NativeAnalysisFailure.unknownUnavailable) {
+            try await router(ready, service: service).converse(conversationInput(provider: nil))
+        }
+        #expect(await service.generated.isEmpty)
     }
 }
