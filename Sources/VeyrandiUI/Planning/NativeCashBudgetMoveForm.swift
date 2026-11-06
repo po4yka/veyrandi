@@ -6,6 +6,7 @@
 
     /// A move names both periods and both sides. A protected source asks once more before it saves.
     struct NativeCashBudgetMoveForm: View {
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
         @Environment(NativeBudgetUndoNotice.self) private var notice: NativeBudgetUndoNotice?
@@ -327,6 +328,8 @@
             await model.start(content: .cashMove(fresh, amountText: amountText), locale: inputLocale)
         }
 
+        private var clock: Date { NativeFinancialDay.instant(referenceDate) }
+
         private func save() {
             guard !busy else { return }
             do {
@@ -336,7 +339,7 @@
                 if prepared == nil {
                     guard let read = ledger.financialRead, let amount else { invalid = true; return }
                     let review = try NativeCashBudgetMovePreparation.prepare(
-                        input, amount: amount, read: read, deviceID: ledger.deviceID, at: Date())
+                        input, amount: amount, read: read, deviceID: ledger.deviceID, at: clock)
                     guard model.prepare(.init(command: review.command, expectedBasis: review.expectedBasis)) else {
                         invalid = true; return
                     }
@@ -345,10 +348,10 @@
                 Task {
                     guard let recovery, let review = model.pending else { invalid = true; return }
                     if let rawContent { recovery.updateInput(rawContent) }
-                    guard await recovery.stage(review.command, expectedBasis: review.expectedBasis, at: Date()) else {
+                    guard await recovery.stage(review.command, expectedBasis: review.expectedBasis, at: clock) else {
                         invalid = true; return
                     }
-                    await model.submit(at: Date())
+                    await model.submit(at: clock)
                     if model.saved { await recovery.finishAccepted() }
                 }
             } catch { invalid = true }
