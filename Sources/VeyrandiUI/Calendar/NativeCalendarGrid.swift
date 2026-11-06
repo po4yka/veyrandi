@@ -121,6 +121,15 @@
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("native.calendar.record.\(event.id.rawValue.uuidString)")
                 }
+                if !events.isEmpty {
+                    Button {
+                        shell.showRecords(on: day.date)
+                    } label: {
+                        Text.shell("Show in Transactions")
+                    }
+                    .buttonStyle(.actionCapsule)
+                    .accessibilityIdentifier("native.calendar.showRecords")
+                }
                 Button {
                     shell.presentAdd(on: day.date, from: "native.calendar.add")
                 } label: {

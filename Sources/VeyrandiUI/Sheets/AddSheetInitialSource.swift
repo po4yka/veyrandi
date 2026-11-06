@@ -9,6 +9,8 @@
             switch self {
             case .edit(let event):
                 await entry?.beginEdit(event, locale: locale)
+            case .draft(let id):
+                _ = await entry?.resumeSavedDraft(id: id)
             case .template(let template):
                 if let today { await entry?.startTemplate(template, date: today, locale: locale) }
             case .duplicate(let event):
