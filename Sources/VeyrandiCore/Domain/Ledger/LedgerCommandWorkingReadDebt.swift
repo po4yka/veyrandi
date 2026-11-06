@@ -132,7 +132,8 @@ extension LedgerCommandWorkingRead {
         }
         let record = dated.settlement
         let reversed = try DebtSettlement(
-            id: record.id, metadata: rebasedMetadata(record.metadata, previous: record.metadata, at: instant, state: removed),
+            id: record.id,
+            metadata: rebasedMetadata(record.metadata, previous: record.metadata, at: instant, state: removed),
             debt: record.debt, kind: record.kind, amounts: record.amounts)
         return value.source.settlements.map {
             $0.settlement.id == id

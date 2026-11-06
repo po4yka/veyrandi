@@ -204,6 +204,9 @@
                 text, maximumFractionDigits: digits, localeIdentifier: locale.identifier)
         }
 
+    }
+
+    extension NativeInvestmentActionForm {
         /// The typed intent, or nil while a required field is empty or invalid.
         private var kind: NativeInvestmentActionKind? {
             let reasonGiven = !input.reason.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -226,6 +229,7 @@
             }
         }
 
+        // swiftlint:disable:next cyclomatic_complexity
         private func advance() async {
             guard !busy, !ledger.isSaving, !ledger.isLoading else { return }
             busy = true; defer { busy = false }

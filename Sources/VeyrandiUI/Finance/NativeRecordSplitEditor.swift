@@ -40,64 +40,69 @@
 
         var body: some View {
             NavigationStack {
-                Form {
-                    NativeRecordCommitFailure(commit: commit) { Task { await finish(commit.retry(ledger: ledger)) } }
-                    Section {
-                        NativeTransactionRow(event: event)
-                    } header: {
-                        Text.shell("Original")
-                    }
-                    ForEach(Array(parts.enumerated()), id: \.element.id) { index, _ in partSection(index) }
-                    Section {
-                        if parts.count < NativeRecordSplit.maximumParts {
-                            Button {
-                                parts.append(Part())
-                            } label: {
-                                Text.shell("Add part")
-                            }
-                            .accessibilityIdentifier("native.record.split.add")
+                stackContent
+            }
+            .interactiveDismissDisabled()
+        }
+
+        @ViewBuilder private var stackContent: some View {
+            Form {
+                NativeRecordCommitFailure(commit: commit) { Task { await finish(commit.retry(ledger: ledger)) } }
+                Section {
+                    NativeTransactionRow(event: event)
+                } header: {
+                    Text.shell("Original")
+                }
+                ForEach(Array(parts.enumerated()), id: \.element.id) { index, _ in partSection(index) }
+                Section {
+                    if parts.count < NativeRecordSplit.maximumParts {
+                        Button {
+                            parts.append(Part())
+                        } label: {
+                            Text.shell("Add part")
                         }
-                        remainderLine
-                    } footer: {
-                        if let total = event.components.first?.amount {
-                            Text.shell("The account total stays at \(Localizer(locale: locale).money(total)).")
-                        }
+                        .accessibilityIdentifier("native.record.split.add")
                     }
-                    if commit.rejected {
-                        Text.shell("The records changed. Close this review and check the current records.")
+                    remainderLine
+                } footer: {
+                    if let total = event.components.first?.amount {
+                        Text.shell("The account total stays at \(Localizer(locale: locale).money(total)).")
                     }
                 }
-                .navigationTitle(Text.shell("Split purchase"))
-                .toolbarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button {
-                            dismiss()
-                        } label: {
-                            Text.shell("Cancel")
-                        }
-                        .disabled(commit.saving || commit.failure == .unknownOutcome)
+                if commit.rejected {
+                    Text.shell("The records changed. Close this review and check the current records.")
+                }
+            }
+            .navigationTitle(Text.shell("Split purchase"))
+            .toolbarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button {
+                        dismiss()
+                    } label: {
+                        Text.shell("Cancel")
                     }
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button {
-                            confirm()
-                        } label: {
-                            Text.shell("Confirm split")
-                        }
-                        .disabled(!complete || commit.saving)
-                        .accessibilityIdentifier("native.record.split.confirm")
+                    .disabled(commit.saving || commit.failure == .unknownOutcome)
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button {
+                        confirm()
+                    } label: {
+                        Text.shell("Confirm split")
                     }
-                    ToolbarItemGroup(placement: .keyboard) {
-                        Spacer()
-                        Button {
-                            focused = nil
-                        } label: {
-                            Text.shell("Done")
-                        }
+                    .disabled(!complete || commit.saving)
+                    .accessibilityIdentifier("native.record.split.confirm")
+                }
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button {
+                        focused = nil
+                    } label: {
+                        Text.shell("Done")
                     }
                 }
             }
-            .interactiveDismissDisabled()
+
         }
 
         @ViewBuilder private var remainderLine: some View {

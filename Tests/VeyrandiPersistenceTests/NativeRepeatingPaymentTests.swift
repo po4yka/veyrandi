@@ -94,7 +94,8 @@ struct NativeRepeatingPaymentTests {
         let harness = try await Harness()
         _ = try await harness.rule()
         let start = try await harness.read()
-        let first = try #require(try harness.occurrences(start, from: day(10, 1), to: day(10, 31), asOf: day(10, 1)).first)
+        let first = try #require(
+            try harness.occurrences(start, from: day(10, 1), to: day(10, 31), asOf: day(10, 1)).first)
         let prepared = try NativeOccurrenceCommands.approve(first, read: start, stamp: harness.stamp())
         try await harness.commit(prepared)
         // The retained command saves once. A second tap replays it and adds no record.
@@ -146,7 +147,8 @@ struct NativeRepeatingPaymentTests {
         let harness = try await Harness()
         _ = try await harness.rule()
         let start = try await harness.read()
-        let first = try #require(try harness.occurrences(start, from: day(10, 1), to: day(10, 31), asOf: day(9, 30)).first)
+        let first = try #require(
+            try harness.occurrences(start, from: day(10, 1), to: day(10, 31), asOf: day(9, 30)).first)
         let skip = try NativeOccurrenceCommands.skip(first, read: start, stamp: harness.stamp())
         try await harness.commit(skip)
 
@@ -167,7 +169,8 @@ struct NativeRepeatingPaymentTests {
         let harness = try await Harness()
         _ = try await harness.rule()
         let start = try await harness.read()
-        let first = try #require(try harness.occurrences(start, from: day(10, 1), to: day(10, 31), asOf: day(9, 30)).first)
+        let first = try #require(
+            try harness.occurrences(start, from: day(10, 1), to: day(10, 31), asOf: day(9, 30)).first)
         let postpone = try NativeOccurrenceCommands.postpone(first, to: day(11, 5), read: start, stamp: harness.stamp())
         try await harness.commit(postpone)
 
@@ -194,7 +197,8 @@ struct NativeRepeatingPaymentTests {
         let harness = try await Harness()
         _ = try await harness.rule()
         let start = try await harness.read()
-        let first = try #require(try harness.occurrences(start, from: day(10, 1), to: day(10, 31), asOf: day(9, 24)).first)
+        let first = try #require(
+            try harness.occurrences(start, from: day(10, 1), to: day(10, 31), asOf: day(9, 24)).first)
         try await harness.commit(
             try NativeOccurrenceCommands.record(
                 first, amount: Money("40", currency: .eur), on: day(9, 24), read: start, stamp: harness.stamp()))
@@ -213,7 +217,8 @@ struct NativeRepeatingPaymentTests {
             try NativeOccurrenceCommands.record(
                 remaining, amount: Money("60", currency: .eur), on: day(9, 25), read: partial, stamp: harness.stamp()))
         let paid = try await harness.relaunch()
-        let done = try #require(try harness.occurrences(paid, from: day(10, 1), to: day(10, 31), asOf: day(9, 25)).first)
+        let done = try #require(
+            try harness.occurrences(paid, from: day(10, 1), to: day(10, 31), asOf: day(9, 25)).first)
         #expect(done.status == .paid)
         #expect(done.payments.count == 2)
         #expect(paid.ledger.events.count == 2)
@@ -276,12 +281,14 @@ struct NativeRepeatingPaymentTests {
         let harness = try await Harness()
         let id = try await harness.rule()
         var read = try await harness.read()
-        let first = try #require(try harness.occurrences(read, from: day(10, 1), to: day(10, 31), asOf: day(10, 1)).first)
+        let first = try #require(
+            try harness.occurrences(read, from: day(10, 1), to: day(10, 31), asOf: day(10, 1)).first)
         try await harness.commit(try NativeOccurrenceCommands.approve(first, read: read, stamp: harness.stamp()))
 
         read = try await harness.read()
         try await harness.commit(
-            try NativeOccurrenceCommands.pause(id, from: day(11, 1), through: day(12, 31), read: read, stamp: harness.stamp()))
+            try NativeOccurrenceCommands.pause(
+                id, from: day(11, 1), through: day(12, 31), read: read, stamp: harness.stamp()))
         read = try await harness.relaunch()
         #expect(
             try harness.occurrences(read, from: day(10, 1), to: day(1, 31, year: 2027), asOf: day(10, 2)).map(\.dueDate)
@@ -290,7 +297,8 @@ struct NativeRepeatingPaymentTests {
             try NativeOccurrenceAgenda.rules(in: read.ledger, asOf: day(11, 2)).first?.state
                 == .paused(until: try day(12, 31)))
 
-        try await harness.commit(try NativeOccurrenceCommands.resume(id, on: day(12, 1), read: read, stamp: harness.stamp()))
+        try await harness.commit(
+            try NativeOccurrenceCommands.resume(id, on: day(12, 1), read: read, stamp: harness.stamp()))
         read = try await harness.relaunch()
         #expect(
             try harness.occurrences(read, from: day(11, 1), to: day(12, 31), asOf: day(12, 1)).map(\.dueDate)
@@ -308,10 +316,12 @@ struct NativeRepeatingPaymentTests {
         #expect(edited.last?.amount == (try Money("130", currency: .eur)))
         #expect(read.ledger.events.count == 1)
 
-        try await harness.commit(try NativeOccurrenceCommands.end(id, after: day(1, 31, year: 2027), read: read, stamp: harness.stamp()))
+        try await harness.commit(
+            try NativeOccurrenceCommands.end(id, after: day(1, 31, year: 2027), read: read, stamp: harness.stamp()))
         read = try await harness.relaunch()
         #expect(
-            try harness.occurrences(read, from: day(1, 1, year: 2027), to: day(3, 31, year: 2027), asOf: day(12, 1)).count == 1)
+            try harness.occurrences(read, from: day(1, 1, year: 2027), to: day(3, 31, year: 2027), asOf: day(12, 1))
+                .count == 1)
         #expect(
             try NativeOccurrenceAgenda.rules(in: read.ledger, asOf: day(12, 1)).first?.state
                 == .ending(after: try day(1, 31, year: 2027)))
@@ -321,9 +331,11 @@ struct NativeRepeatingPaymentTests {
         let harness = try await Harness()
         _ = try await harness.rule()
         let start = try await harness.read()
-        let first = try #require(try harness.occurrences(start, from: day(10, 1), to: day(10, 31), asOf: day(9, 30)).first)
+        let first = try #require(
+            try harness.occurrences(start, from: day(10, 1), to: day(10, 31), asOf: day(9, 30)).first)
         let stale = try NativeOccurrenceCommands.skip(first, read: start, stamp: harness.stamp())
-        try await harness.commit(try NativeOccurrenceCommands.postpone(first, to: day(10, 9), read: start, stamp: harness.stamp()))
+        try await harness.commit(
+            try NativeOccurrenceCommands.postpone(first, to: day(10, 9), read: start, stamp: harness.stamp()))
         let moved = try await harness.read()
         await #expect(throws: (any Error).self) { try await harness.commit(stale) }
         let after = try await harness.relaunch()
@@ -334,7 +346,8 @@ struct NativeRepeatingPaymentTests {
         let harness = try await Harness()
         _ = try await harness.rule()
         let start = try await harness.read()
-        let first = try #require(try harness.occurrences(start, from: day(10, 1), to: day(10, 31), asOf: day(10, 1)).first)
+        let first = try #require(
+            try harness.occurrences(start, from: day(10, 1), to: day(10, 31), asOf: day(10, 1)).first)
         try await harness.commit(
             try NativeOccurrenceCommands.record(
                 first, amount: Money("100", currency: .eur), on: day(10, 1), read: start, stamp: harness.stamp()))
@@ -391,10 +404,15 @@ struct NativeRepeatingPaymentTests {
         _ = try await harness.repository.commit(command, expectedBasis: read.basis, at: harness.clock)
     }
 
-    private func october(_ harness: Harness, _ read: FinancialEngineRead, asOf: FinancialDate) throws -> NativeOccurrence {
+    private func october(_ harness: Harness, _ read: FinancialEngineRead, asOf: FinancialDate) throws
+        -> NativeOccurrence
+    {
         try #require(try harness.occurrences(read, from: day(10, 1), to: day(10, 31), asOf: asOf).first)
     }
 
+}
+
+extension NativeRepeatingPaymentTests {
     @Test func aTrashedRecordStopsCountingSoThePaymentCanBeRecordedAgain() async throws {
         let harness = try await Harness()
         _ = try await harness.rule()
@@ -439,9 +457,10 @@ struct NativeRepeatingPaymentTests {
         // The earlier link keeps its 50 and the later one gets the 10 that is left.
         let read = try await harness.relaunch()
         let rows = try harness.occurrences(read, from: day(10, 1), to: day(11, 30), asOf: day(10, 3))
-        #expect(rows.map(\.status) == [
-            .remaining(try Money("50", currency: .eur)), .remaining(try Money("90", currency: .eur)),
-        ])
+        #expect(
+            rows.map(\.status) == [
+                .remaining(try Money("50", currency: .eur)), .remaining(try Money("90", currency: .eur)),
+            ])
         try await harness.commit(
             try NativeOccurrenceCommands.record(
                 rows[1], amount: Money("90", currency: .eur), on: day(10, 3), read: read, stamp: harness.stamp()))
@@ -545,7 +564,8 @@ struct NativeRepeatingPaymentTests {
             _ = try NativeOccurrenceCommands.saveThisAndLater(input, read: read, stamp: harness.stamp())
         }
         input.start = try day(10, 2)
-        try await harness.commit(try NativeOccurrenceCommands.saveThisAndLater(input, read: read, stamp: harness.stamp()))
+        try await harness.commit(
+            try NativeOccurrenceCommands.saveThisAndLater(input, read: read, stamp: harness.stamp()))
 
         read = try await harness.relaunch()
         let partly = try october(harness, read, asOf: day(10, 2))
@@ -580,7 +600,8 @@ struct NativeRepeatingPaymentTests {
         var input = try NativeOccurrenceCommands.editInput(id, in: read.ledger)
         input.amount = try Money("130", currency: .eur)
         input.start = try day(11, 5)
-        try await harness.commit(try NativeOccurrenceCommands.saveThisAndLater(input, read: read, stamp: harness.stamp()))
+        try await harness.commit(
+            try NativeOccurrenceCommands.saveThisAndLater(input, read: read, stamp: harness.stamp()))
 
         read = try await harness.relaunch()
         #expect(try harness.occurrences(read, from: day(10, 1), to: day(3, 31, year: 2027), asOf: day(11, 5)).isEmpty)
@@ -596,7 +617,8 @@ struct NativeRepeatingPaymentTests {
         var input = try NativeOccurrenceCommands.editInput(id, in: read.ledger)
         input.amount = try Money("130", currency: .eur)
         input.start = try day(12, 1)
-        try await harness.commit(try NativeOccurrenceCommands.saveThisAndLater(input, read: read, stamp: harness.stamp()))
+        try await harness.commit(
+            try NativeOccurrenceCommands.saveThisAndLater(input, read: read, stamp: harness.stamp()))
 
         read = try await harness.read()
         try await harness.commit(
@@ -607,16 +629,19 @@ struct NativeRepeatingPaymentTests {
                 == .pausedSince(try day(10, 15)))
         #expect(try harness.occurrences(read, from: day(11, 1), to: day(1, 31, year: 2027), asOf: day(10, 20)).isEmpty)
 
-        try await harness.commit(try NativeOccurrenceCommands.resume(id, on: day(10, 20), read: read, stamp: harness.stamp()))
+        try await harness.commit(
+            try NativeOccurrenceCommands.resume(id, on: day(10, 20), read: read, stamp: harness.stamp()))
         read = try await harness.relaunch()
         #expect(
             try harness.occurrences(read, from: day(11, 1), to: day(12, 31), asOf: day(10, 20)).map(\.amount)
                 == [try Money("100", currency: .eur), try Money("130", currency: .eur)])
 
-        try await harness.commit(try NativeOccurrenceCommands.end(id, after: day(11, 15), read: read, stamp: harness.stamp()))
+        try await harness.commit(
+            try NativeOccurrenceCommands.end(id, after: day(11, 15), read: read, stamp: harness.stamp()))
         read = try await harness.relaunch()
         #expect(
-            try harness.occurrences(read, from: day(11, 1), to: day(3, 31, year: 2027), asOf: day(10, 20)).map(\.dueDate)
+            try harness.occurrences(read, from: day(11, 1), to: day(3, 31, year: 2027), asOf: day(10, 20)).map(
+                \.dueDate)
                 == [try day(11, 1)])
     }
 
@@ -627,9 +652,11 @@ struct NativeRepeatingPaymentTests {
         var input = try NativeOccurrenceCommands.editInput(id, in: read.ledger)
         input.amount = try Money("130", currency: .eur)
         input.start = try day(12, 1)
-        try await harness.commit(try NativeOccurrenceCommands.saveThisAndLater(input, read: read, stamp: harness.stamp()))
+        try await harness.commit(
+            try NativeOccurrenceCommands.saveThisAndLater(input, read: read, stamp: harness.stamp()))
         read = try await harness.read()
-        try await harness.commit(try NativeOccurrenceCommands.end(id, after: day(11, 15), read: read, stamp: harness.stamp()))
+        try await harness.commit(
+            try NativeOccurrenceCommands.end(id, after: day(11, 15), read: read, stamp: harness.stamp()))
 
         read = try await harness.relaunch()
         let row = try #require(try NativeOccurrenceAgenda.rules(in: read.ledger, asOf: day(10, 20)).first)
@@ -643,13 +670,15 @@ struct NativeRepeatingPaymentTests {
         #expect(throws: DomainValidationError.self) {
             _ = try NativeOccurrenceCommands.end(id, after: day(3, 31, year: 2027), read: read, stamp: harness.stamp())
         }
-        try await harness.commit(try NativeOccurrenceCommands.end(id, after: day(11, 20), read: read, stamp: harness.stamp()))
+        try await harness.commit(
+            try NativeOccurrenceCommands.end(id, after: day(11, 20), read: read, stamp: harness.stamp()))
         read = try await harness.relaunch()
         #expect(
             try NativeOccurrenceAgenda.rules(in: read.ledger, asOf: day(10, 20)).first?.state
                 == .ending(after: try day(11, 20)))
         #expect(
-            try harness.occurrences(read, from: day(11, 1), to: day(3, 31, year: 2027), asOf: day(10, 20)).map(\.dueDate)
+            try harness.occurrences(read, from: day(11, 1), to: day(3, 31, year: 2027), asOf: day(10, 20)).map(
+                \.dueDate)
                 == [try day(11, 1)])
     }
 
@@ -657,7 +686,8 @@ struct NativeRepeatingPaymentTests {
         let harness = try await Harness()
         let id = try await harness.rule()
         var read = try await harness.read()
-        try await harness.commit(try NativeOccurrenceCommands.end(id, after: day(12, 31), read: read, stamp: harness.stamp()))
+        try await harness.commit(
+            try NativeOccurrenceCommands.end(id, after: day(12, 31), read: read, stamp: harness.stamp()))
         read = try await harness.read()
         try await harness.commit(
             try NativeOccurrenceCommands.end(id, after: day(3, 31, year: 2027), read: read, stamp: harness.stamp()))

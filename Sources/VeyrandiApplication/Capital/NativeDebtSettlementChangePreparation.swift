@@ -27,6 +27,7 @@ public enum NativeDebtSettlementChangePreparation {
         }
     }
 
+    // swiftlint:disable:next function_parameter_count
     public static func waiver(
         debt: EntityID<Debt>, settlementID: EntityID<DebtSettlement>, principal: Money, interest: Money, fees: Money,
         date: FinancialDate, reason: String, context: Context

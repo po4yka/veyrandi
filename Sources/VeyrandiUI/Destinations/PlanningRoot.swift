@@ -32,47 +32,7 @@
 
         var body: some View {
             List {
-                NativeRootHeader()
-                Section {
-                    Button {
-                        notice?.clear()
-                        if let day = NativeFinancialDay.current(referenceDate), let end = try? day.adding(days: 365) {
-                            editor = .init(input: .init(spaceID: ledger.spaceID, anchor: day, horizonEnd: end))
-                        }
-                    } label: {
-                        Text.shell("New budget")
-                    }
-                    .buttonStyle(.actionCapsule)
-                    .disabled(ledger.financialRead == nil)
-                    .accessibilityFocused($newBudgetFocused)
-                    .accessibilityIdentifier("native.budget.new")
-                    newCashBudgetButton
-                    if ledger.book != nil, budgets.isEmpty {
-                        Text.shell("No budget records yet").accessibilityIdentifier("shell.empty.planning")
-                    }
-                    ForEach(budgets, id: \.budget.id) { plan in
-                        NavigationLink(
-                            value: ShellRoute.budget(
-                                root: .planning, spaceID: ledger.spaceID.rawValue, budgetID: plan.budget.id.rawValue)
-                        ) {
-                            budgetLabel(plan)
-                        }
-                        .accessibilityIdentifier(
-                            (plan.budget.definition.mode == .cashAssignment
-                                ? "native.budget.cash.row." : "native.budget.row.") + plan.budget.id.rawValue.uuidString
-                        )
-                    }
-                } header: {
-                    Text.shell("Budgets")
-                }
-                subscriptionsSection
-                NativeRepeatingPaymentsSection(
-                    selected: $repeatingPayment, isCreating: $isCreatingRepeatingPayment)
-                NativePurchaseDecisionsLink()
-                NativePlansLink()
-                NativeLifeToolsLink(root: .planning)
-                goalsSection
-                NativePlanningDraftList(recovery: draftRecovery) { selectedDraft = PlanningDraftRoute(value: $0) }
+                listContent
             }
             .accessibilityIdentifier("shell.root.planning")
             .safeAreaInset(edge: .bottom) {
@@ -106,6 +66,51 @@
             .sheet(item: $cashEditor, onDismiss: refreshDrafts) { route in
                 NativeCashBudgetForm(input: route.input, locale: locale, draft: nil)
             }
+        }
+
+        @ViewBuilder private var listContent: some View {
+            NativeRootHeader()
+            Section {
+                Button {
+                    notice?.clear()
+                    if let day = NativeFinancialDay.current(referenceDate), let end = try? day.adding(days: 365) {
+                        editor = .init(input: .init(spaceID: ledger.spaceID, anchor: day, horizonEnd: end))
+                    }
+                } label: {
+                    Text.shell("New budget")
+                }
+                .buttonStyle(.actionCapsule)
+                .disabled(ledger.financialRead == nil)
+                .accessibilityFocused($newBudgetFocused)
+                .accessibilityIdentifier("native.budget.new")
+                newCashBudgetButton
+                if ledger.book != nil, budgets.isEmpty {
+                    Text.shell("No budget records yet").accessibilityIdentifier("shell.empty.planning")
+                }
+                ForEach(budgets, id: \.budget.id) { plan in
+                    NavigationLink(
+                        value: ShellRoute.budget(
+                            root: .planning, spaceID: ledger.spaceID.rawValue, budgetID: plan.budget.id.rawValue)
+                    ) {
+                        budgetLabel(plan)
+                    }
+                    .accessibilityIdentifier(
+                        (plan.budget.definition.mode == .cashAssignment
+                            ? "native.budget.cash.row." : "native.budget.row.") + plan.budget.id.rawValue.uuidString
+                    )
+                }
+            } header: {
+                Text.shell("Budgets")
+            }
+            subscriptionsSection
+            NativeRepeatingPaymentsSection(
+                selected: $repeatingPayment, isCreating: $isCreatingRepeatingPayment)
+            NativePurchaseDecisionsLink()
+            NativePlansLink()
+            NativeLifeToolsLink(root: .planning)
+            goalsSection
+            NativePlanningDraftList(recovery: draftRecovery) { selectedDraft = PlanningDraftRoute(value: $0) }
+
         }
         private func refreshDrafts() { Task { await reloadDrafts() } }
 

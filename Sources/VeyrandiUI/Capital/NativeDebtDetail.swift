@@ -181,12 +181,17 @@
         }
 
         /// A zero figure is a default and prints no row. Hidden mode keeps the rows, so a row reveals no amount.
-        @ViewBuilder private func optional(_ title: LocalizedStringKey, _ value: ExactQuantity?, id: String) -> some View {
+        @ViewBuilder private func optional(_ title: LocalizedStringKey, _ value: ExactQuantity?, id: String)
+            -> some View
+        {
             if hidden || value?.value.isZero != true {
                 NativeDebtAmountRow(title, exact: value, id: id)
             }
         }
 
+    }
+
+    extension NativeDebtDetail {
         @ViewBuilder private func basis(_ source: DebtPlan) -> some View {
             if source.policy.accrual == .datedTerms, let today,
                 let term = source.terms.first(where: {

@@ -92,7 +92,8 @@ public struct NativeSpaceAccessRecord: Hashable, Sendable, Codable {
 
     public func allows(_ permission: SpacePermission, at instant: Date) -> Bool {
         guard let parts = try? grant() else { return false }
-        return parts.grant.allows(permission, member: parts.member, at: max(instant, issuedAt), accessRevision: parts.revision)
+        return parts.grant.allows(
+            permission, member: parts.member, at: max(instant, issuedAt), accessRevision: parts.revision)
     }
 }
 

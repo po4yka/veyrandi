@@ -54,7 +54,9 @@
                     id: \.date
                 ) { day in
                     if weekly {
-                        NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .dayRecords(day.date))) { dayLabel(day) }
+                        NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .dayRecords(day.date))) {
+                            dayLabel(day)
+                        }
                     } else {
                         // The month list selects the day on the daily chart, which offers the records of the day.
                         Button {

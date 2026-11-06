@@ -259,7 +259,8 @@ extension LedgerCommandWorkingRead {
         guard previous != value else { return value }
         return try .init(
             id: value.id,
-            metadata: rebasedMetadata(value.metadata, previous: previous?.metadata, at: instant, state: value.metadata.state),
+            metadata: rebasedMetadata(
+                value.metadata, previous: previous?.metadata, at: instant, state: value.metadata.state),
             obligation: value.obligation, actualComponent: value.actualComponent, amounts: value.amounts)
     }
 
@@ -285,7 +286,9 @@ extension LedgerCommandWorkingRead {
                 throw DomainValidationError.missingReference("repeating payment obligation")
             }
             let paid = try RepeatingPaymentPlan.paidCoverage(in: repeatingPayments, events: events)
-            let active = plan.coverage.filter { $0.metadata.state.hasFinancialEffect && $0.obligation.id == obligation.id }
+            let active = plan.coverage.filter {
+                $0.metadata.state.hasFinancialEffect && $0.obligation.id == obligation.id
+            }
             let total = try PlanningValidation.total(
                 active.compactMap { value in
                     paid[value.id].map { $0 == value.amounts.actualMoney ? value.amounts.obligationMoney : $0 }

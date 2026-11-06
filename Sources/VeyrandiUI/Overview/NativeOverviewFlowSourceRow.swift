@@ -10,7 +10,8 @@
         @Environment(\.amountsHidden) private var hidden
         var body: some View {
             NavigationLink(
-                value: ledger.spaceID.overviewRoute(in: routeRoot, 
+                value: ledger.spaceID.overviewRoute(
+                    in: routeRoot,
                     .categoryRecords(OverviewRouteResolution.selector(for: category, scope: .month)))
             ) {
                 HStack {

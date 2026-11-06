@@ -148,7 +148,10 @@
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)
-                .disabled(busy || ledger.isLoading || ledger.isSaving || (pending == nil && (principal == nil || composed == nil)))
+                .disabled(
+                    busy || ledger.isLoading || ledger.isSaving
+                        || (pending == nil && (principal == nil || composed == nil))
+                )
                 .accessibilityIdentifier("native.debt.save").padding().background(.background)
             }
         }
@@ -203,6 +206,9 @@
                 })
         }
         private var composed: NativeDebtInput? { terms.applied(to: input, locale: locale) }
+    }
+
+    extension NativeDebtForm {
         /// An effective settlement keeps the amounts and the linked side it was reviewed against.
         private var settled: Bool {
             input.original?.settlements.contains { $0.settlement.metadata.state.hasFinancialEffect } ?? false

@@ -94,10 +94,11 @@ public enum NativeHabitRecords {
             context: .init(basis: read.basis, cutoff: cutoff, reportingCurrency: habit.currency), ledger: read.ledger)
         let metadata = try RecordMetadata(spaceID: read.basis.spaceID, createdAt: habit.createdAt)
         let (rule, schedule, period) = try core(habit, metadata: metadata, cutoff: cutoff)
-        let slots = try LifeCalculationEngine.habit(
-            .init(source: source, rule: rule, schedule: schedule, history: .init(period: period, occurrences: [])),
-            currentReadBasis: read.basis
-        ).value?.slots ?? []
+        let slots =
+            try LifeCalculationEngine.habit(
+                .init(source: source, rule: rule, schedule: schedule, history: .init(period: period, occurrences: [])),
+                currentReadBasis: read.basis
+            ).value?.slots ?? []
         let open = Set(slots)
         let occurrences = try habit.occurrences.filter { open.contains($0.slot) }.map { occurrence in
             try HabitOccurrence(
@@ -169,7 +170,9 @@ public enum NativeHabitRecords {
             let event = ledger.events.first { $0.id == actual && $0.metadata.state.isActive }
             let effective = event.map { event in
                 event.dates.financialDate <= cutoff
-                    && event.components.contains { $0.metadata.state.isActive && [.expense, .fee].contains($0.purpose) }
+                    && event.components.contains {
+                        $0.metadata.state.isActive && [.expense, .fee].contains($0.purpose)
+                    }
             }
             return .consumed(actual: effective == true ? .init(spaceID: space, id: actual) : nil)
         }

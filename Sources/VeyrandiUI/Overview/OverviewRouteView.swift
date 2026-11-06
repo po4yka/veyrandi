@@ -99,44 +99,57 @@
 
         var body: some View {
             List {
-                if !snapshot.report.gaps.isEmpty {
-                    Section {
-                        Text.shell("Review recorded income and expenses, currency rates, and opening balances.")
-                        NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .cashFlowDetail)) { Text.shell("Cash flow") }
-                    }
-                }
-                if !snapshot.capital.gaps.isEmpty {
-                    Section {
-                        Text.shell("Review capital sources and dated values.")
-                        NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .capitalHistory)) { Text.shell("Net worth") }
-                        NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .positions(liabilities: false))) {
-                            Text.shell("Assets")
-                        }
-                        NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .positions(liabilities: true))) {
-                            Text.shell("Liabilities")
-                        }
-                    }
-                }
-                if let goal = snapshot.firstGoal, !goal.progress.gaps.isEmpty {
-                    Section {
-                        Text.shell("Review the goal’s funding and currency rates.")
-                        NavigationLink(
-                            value: ShellRoute.goal(
-                                root: .overview, spaceID: ledger.spaceID.rawValue, goalID: goal.goalID.rawValue)
-                        ) {
-                            Text.shell("Savings goals")
-                        }
-                    }
-                }
-                Button {
-                    reviewRates = true
-                } label: {
-                    Text.shell("Currency and rates")
-                }
+                listContent
             }
             .navigationTitle(Text.shell("Unavailable values")).toolbarTitleDisplayMode(.inline)
             .accessibilityIdentifier("native.overview.unavailable.page")
             .sheet(isPresented: $reviewRates) { NativeOverviewCurrencySheet(addRate: false) }
+        }
+
+        @ViewBuilder private var listContent: some View {
+            if !snapshot.report.gaps.isEmpty {
+                Section {
+                    Text.shell("Review recorded income and expenses, currency rates, and opening balances.")
+                    NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .cashFlowDetail)) {
+                        Text.shell("Cash flow")
+                    }
+                }
+            }
+            if !snapshot.capital.gaps.isEmpty {
+                Section {
+                    Text.shell("Review capital sources and dated values.")
+                    NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .capitalHistory)) {
+                        Text.shell("Net worth")
+                    }
+                    NavigationLink(
+                        value: ledger.spaceID.overviewRoute(in: routeRoot, .positions(liabilities: false))
+                    ) {
+                        Text.shell("Assets")
+                    }
+                    NavigationLink(
+                        value: ledger.spaceID.overviewRoute(in: routeRoot, .positions(liabilities: true))
+                    ) {
+                        Text.shell("Liabilities")
+                    }
+                }
+            }
+            if let goal = snapshot.firstGoal, !goal.progress.gaps.isEmpty {
+                Section {
+                    Text.shell("Review the goal’s funding and currency rates.")
+                    NavigationLink(
+                        value: ShellRoute.goal(
+                            root: .overview, spaceID: ledger.spaceID.rawValue, goalID: goal.goalID.rawValue)
+                    ) {
+                        Text.shell("Savings goals")
+                    }
+                }
+            }
+            Button {
+                reviewRates = true
+            } label: {
+                Text.shell("Currency and rates")
+            }
+
         }
     }
 #endif

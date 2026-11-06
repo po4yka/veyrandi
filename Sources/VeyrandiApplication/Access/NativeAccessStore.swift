@@ -1,4 +1,4 @@
-public import Foundation
+import Foundation
 
 public enum NativeAccessPurchaseOutcome: Hashable, Sendable {
     /// The Store returned a transaction. Its verification decides whether it grants access.

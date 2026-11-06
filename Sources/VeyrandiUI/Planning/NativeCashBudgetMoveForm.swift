@@ -52,52 +52,7 @@
 
         var body: some View {
             NavigationStack {
-                Group {
-                    if saved {
-                        Form {
-                            Section {
-                                Text.shell("Funding moved").accessibilityIdentifier("native.budget.cash.move.saved")
-                            }
-                            Section {
-                                Button {
-                                    dismiss()
-                                } label: {
-                                    Text.shell("Done")
-                                }
-                                .accessibilityIdentifier("native.budget.cash.move.done")
-                            }
-                        }
-                    } else if recovery == nil || (recovery?.busy == true && submission == nil) {
-                        ProgressView()
-                    } else {
-                        editor
-                    }
-                }
-                .navigationTitle(Text.shell("Move assigned money"))
-                .toolbarTitleDisplayMode(.inline)
-                .toolbar {
-                    if !saved {
-                        NativePlanningPauseAction(recovery: recovery, busy: busy) { dismiss() }
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button {
-                                askDiscard = true
-                            } label: {
-                                Text.shell("Cancel")
-                            }
-                            .disabled(busy || failure == .unknownOutcome)
-                        }
-                        if focused {
-                            ToolbarItem(placement: .confirmationAction) {
-                                Button {
-                                    focused = false
-                                } label: {
-                                    Text.shell("Done")
-                                }
-                                .accessibilityIdentifier("native.budget.cash.move.inputDone")
-                            }
-                        }
-                    }
-                }
+                stackContent
             }
             .nativePlanningDraftLifecycle(
                 recovery: $recovery, restoring: restoring, input: rawContent, locale: inputLocale
@@ -137,6 +92,56 @@
                     Text.shell("Keep editing")
                 }
             }
+        }
+
+        @ViewBuilder private var stackContent: some View {
+            Group {
+                if saved {
+                    Form {
+                        Section {
+                            Text.shell("Funding moved").accessibilityIdentifier("native.budget.cash.move.saved")
+                        }
+                        Section {
+                            Button {
+                                dismiss()
+                            } label: {
+                                Text.shell("Done")
+                            }
+                            .accessibilityIdentifier("native.budget.cash.move.done")
+                        }
+                    }
+                } else if recovery == nil || (recovery?.busy == true && submission == nil) {
+                    ProgressView()
+                } else {
+                    editor
+                }
+            }
+            .navigationTitle(Text.shell("Move assigned money"))
+            .toolbarTitleDisplayMode(.inline)
+            .toolbar {
+                if !saved {
+                    NativePlanningPauseAction(recovery: recovery, busy: busy) { dismiss() }
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button {
+                            askDiscard = true
+                        } label: {
+                            Text.shell("Cancel")
+                        }
+                        .disabled(busy || failure == .unknownOutcome)
+                    }
+                    if focused {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button {
+                                focused = false
+                            } label: {
+                                Text.shell("Done")
+                            }
+                            .accessibilityIdentifier("native.budget.cash.move.inputDone")
+                        }
+                    }
+                }
+            }
+
         }
 
         private var editor: some View {
@@ -188,6 +193,9 @@
             }
         }
 
+    }
+
+    extension NativeCashBudgetMoveForm {
         private var destinationPicker: some View {
             Picker(
                 selection: Binding(

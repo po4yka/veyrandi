@@ -20,7 +20,8 @@
             pauseThrough = input.repayment.pause.flatMap { NativeFinancialDay.display($0.end) } ?? today
             pauses = input.repayment.pause != nil
             priority = String(input.repayment.priority)
-            rate = input.annualRate.map { NativeDebtRateInput.percentText($0, localeIdentifier: locale.identifier) } ?? ""
+            rate =
+                input.annualRate.map { NativeDebtRateInput.percentText($0, localeIdentifier: locale.identifier) } ?? ""
             openingFees = input.policy?.initialFees.map { Self.text($0, locale: locale) } ?? ""
             minimum = input.repayment.minimum.map { Self.text($0, locale: locale) } ?? ""
         }
@@ -108,8 +109,10 @@
                         Text.shell("None").tag(ScopedReference<AccountUnit>?.none)
                         ForEach(linkableUnits, id: \.unit.id) { value in
                             Text(verbatim: value.name)
-                                .tag(Optional(ScopedReference<AccountUnit>(
-                                    spaceID: value.unit.metadata.spaceID, id: value.unit.id)))
+                                .tag(
+                                    Optional(
+                                        ScopedReference<AccountUnit>(
+                                            spaceID: value.unit.metadata.spaceID, id: value.unit.id)))
                         }
                     } label: {
                         Text.shell("Linked account")

@@ -188,6 +188,9 @@ struct LedgerCommandWorkingRead {
         counterparties.upsert(updated, id: \.id)
     }
 
+}
+
+extension LedgerCommandWorkingRead {
     func rebasedMetadata(
         _ value: RecordMetadata, previous: RecordMetadata?, at instant: Date, state: LifecycleState? = nil
     ) throws -> RecordMetadata {

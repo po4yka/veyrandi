@@ -1,5 +1,5 @@
 public import Foundation
-public import VeyrandiCore
+import VeyrandiCore
 
 /// What one widget is configured to show. Nil and empty values keep the defaults: the current space, the current
 /// period, the main budget, every account, and the current trip.

@@ -69,6 +69,10 @@
                 }
                 .accessibilityIdentifier("native.noncash.edit")
             }
+            history(position, current: current)
+        }
+
+        private func history(_ position: NoncashPosition, current: NoncashValuation?) -> some View {
             Section {
                 ForEach(
                     position.valuations.sorted {
