@@ -7,7 +7,7 @@
 
     /// Add owns its navigation and close policy so the shared sheet chrome cannot discard raw input.
     struct AddSheet: View {
-        enum InitialSource { case edit(LedgerEvent), template(EntryTemplate), duplicate(LedgerEvent) }
+        enum InitialSource { case edit(LedgerEvent), draft(UUID), template(EntryTemplate), duplicate(LedgerEvent) }
         var initial: InitialSource?
         let close: () -> Void
         let configurePresentation: (NativeAddSheetOptions) -> Void
@@ -150,7 +150,7 @@
                 }
                 parkedReview
                 captureMethods(entry)
-                NativeEntryRetainedDrafts(entry: entry, hidden: hidden, open: openForm)
+                NativeEntryRetainedDrafts(entry: entry, hidden: hidden) { resumeDraft($0, in: entry) }
                 if let date = today { NativeEntryRecentList(entry: entry, date: date, open: openForm) }
                 defaultsRecovery(entry)
             }
@@ -403,6 +403,14 @@
             else { contextLinkFailed = true; return }
             guard let accepted = overview.value else { contextLinkFailed = true; return }
             contextLinkFailed = !(await entry.finishOverviewLink(accepted: accepted))
+        }
+    }
+
+    extension AddSheet {
+        fileprivate func resumeDraft(_ draft: NativeEntryDraft, in entry: NativeEntrySession) {
+            Task {
+                await entry.resume(draft); openForm()
+            }
         }
     }
 #endif

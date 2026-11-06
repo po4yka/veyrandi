@@ -11,14 +11,16 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.verticalSizeClass) private var verticalSizeClass
         @Environment(\.dynamicTypeSize) private var textSize
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @State private var filtersPresented = false
         @State private var reviewingSelection = false
         @State private var batchEditing = false
         @State private var rowTrash: LedgerEvent?
         @State private var rowEditing = false
         @State private var rowAdd: AddSheet.InitialSource?
+        @State private var drafts: NativeEntrySession?
         /// The last search result and its inputs; body evaluations reuse it until an input changes.
-        @State private var memo: (key: ResultsKey, records: [LedgerEvent]?)?
+        @State private var memo: (key: ResultsKey, results: NativeTransactionResults?)?
 
         private struct ResultsKey: Equatable {
             let query: NativeTransactionQuery
@@ -26,12 +28,27 @@
             let generation: Revision
             let locale: Locale
             let hidden: Bool
+            let today: FinancialDate
         }
 
+        private struct DraftsKey: Hashable {
+            let spaceID: SpaceID
+            let generation: Revision?
+            let sheet: ShellSheet?
+            let rowEditing: Bool
+        }
+
+        private var today: FinancialDate? { NativeFinancialDay.current(referenceDate) }
+
         private var resultsKey: ResultsKey? {
-            ledger.book.map {
-                ResultsKey(query: query, spaceID: $0.spaceID, generation: $0.generation, locale: locale, hidden: hidden)
-            }
+            guard let book = ledger.book, let today else { return nil }
+            return ResultsKey(
+                query: query, spaceID: book.spaceID, generation: book.generation, locale: locale, hidden: hidden,
+                today: today)
+        }
+
+        private var recents: [String] {
+            shell.transactions.recentSearches(space: ledger.spaceID, amountsHidden: hidden)
         }
 
         private var query: NativeTransactionQuery { shell.transactions.query }
@@ -50,16 +67,16 @@
                             .font(.footnote).foregroundStyle(Color.primary)
                             .accessibilityIdentifier("native.transactions.hiddenSearch")
                     }
-                    filterAndTrashActions
-                    if query != NativeTransactionQuery() {
-                        Button {
-                            shell.transactions.query = NativeTransactionQuery()
-                        } label: {
-                            Text.shell("Clear search and filters")
-                        }
-                        .buttonStyle(.actionCapsule)
+                    NativeTransactionsActions { filtersPresented = true }
+                    if query != NativeTransactionQuery(), let book = ledger.book {
+                        NativeTransactionFilterTokens(
+                            query: $shell.transactions.query, book: book, openFilters: { filtersPresented = true },
+                            openCalendar: {
+                                shell.open(.calendar(root: .transactions, spaceID: ledger.spaceID.rawValue))
+                            })
                     }
                 }
+                if isSearchPresented, query.text.isEmpty, !recents.isEmpty { recentSearches }
                 if let book = ledger.book {
                     results(book)
                 }
@@ -71,6 +88,9 @@
                 placement: .navigationBarDrawer(displayMode: .automatic), prompt: Text.shell("Search"),
             )
             .searchPresentationToolbarBehavior(.avoidHidingContent)
+            .onSubmit(of: .search) {
+                shell.transactions.rememberSearch(query.text, space: ledger.spaceID, amountsHidden: hidden)
+            }
             .sheet(isPresented: $filtersPresented) { NativeTransactionFilters(query: $shell.transactions.query) }
             .sheet(isPresented: $reviewingSelection) {
                 NativeRecordReviewSheet(action: .trash(selected.map { .init(spaceID: ledger.spaceID, id: $0) })) {
@@ -94,7 +114,11 @@
             .onChange(of: query) { _, _ in shell.transactions.selected.removeAll() }
             .onChange(of: resultsKey, initial: true) { _, key in
                 guard let key, let book = ledger.book else { memo = nil; return }
-                memo = (key, try? key.query.results(in: book, locale: key.locale, amountsHidden: key.hidden))
+                memo = (
+                    key,
+                    try? key.query.investigate(
+                        in: book, locale: key.locale, amountsHidden: key.hidden, today: key.today)
+                )
             }
             .onChange(of: ledger.book?.generation) { _, _ in
                 let current = Set(ledger.book?.events.filter { $0.metadata.state.isActive }.map(\.id) ?? [])
@@ -104,118 +128,48 @@
                 if value, query.isAmountLookup {
                     shell.transactions.query.text = ""
                 }
+                if value { shell.transactions.query.remove(.amount) }
             }
-        }
-
-        @ViewBuilder private var filterAndTrashActions: some View {
-            if verticalSizeClass == .compact {
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        filtersButton(inline: true).fixedSize(horizontal: true, vertical: false)
-                        trashButton(inline: true).fixedSize(horizontal: true, vertical: false)
-                        calendarButton(inline: true).fixedSize(horizontal: true, vertical: false)
-                        NativeTransactionsImportButton(inline: true).fixedSize(horizontal: true, vertical: false)
-                    }
-                    .labelStyle(.titleAndIcon)
-                    .fixedSize(horizontal: true, vertical: false)
-                    VStack(alignment: .leading, spacing: 12) {
-                        filtersButton()
-                        trashButton()
-                        calendarButton()
-                        NativeTransactionsImportButton()
-                    }
-                }
-            } else {
-                filtersButton()
-                trashButton()
-                calendarButton()
-                NativeTransactionsImportButton()
+            .task(
+                id: DraftsKey(
+                    spaceID: ledger.spaceID, generation: ledger.book?.generation, sheet: shell.sheet,
+                    rowEditing: rowEditing)
+            ) {
+                let session = NativeEntrySession(ledger: ledger)
+                await session.loadDrafts()
+                drafts = session
             }
-        }
-
-        private func filtersButton(inline: Bool = false) -> some View {
-            Button {
-                filtersPresented = true
-            } label: {
-                Label {
-                    Text.shell("Filters")
-                        .fixedSize(horizontal: inline, vertical: false)
-                } icon: {
-                    Image(systemName: "line.3.horizontal.decrease")
-                }
-            }
-            .buttonStyle(.actionCapsule)
-            .accessibilityIdentifier("native.transactions.filters")
         }
 
         /// Until the new results arrive, the previous ones stay, so a keystroke does not blank the list for a frame.
         /// Results from another space or privacy mode never stay.
-        private var shownRecords: [LedgerEvent]? {
+        private var shownResults: NativeTransactionResults? {
             guard let memo, let key = resultsKey, memo.key.spaceID == key.spaceID, memo.key.hidden == key.hidden else {
                 return nil
             }
-            return memo.records
+            return memo.results
         }
+    }
 
-        @ViewBuilder private func results(_ book: LedgerBook) -> some View {
-            if let records = shownRecords {
-                if records.isEmpty {
-                    ContentUnavailableView {
-                        if verticalSizeClass == .compact && textSize.isAccessibilitySize {
-                            Text.shell("No matching records")
-                        } else {
-                            Label {
-                                Text.shell("No matching records")
-                            } icon: {
-                                Image(systemName: "magnifyingglass")
-                            }
-                        }
-                    }
-                } else {
-                    ForEach(records, id: \.id) { event in
-                        Button {
-                            if selecting {
-                                if !shell.transactions.selected.insert(event.id).inserted {
-                                    shell.transactions.selected.remove(event.id)
-                                }
-                            } else {
-                                shell.open(
-                                    .transactionEvent(
-                                        root: .transactions, spaceID: book.spaceID.rawValue, eventID: event.id.rawValue)
-                                )
-                            }
-                        } label: {
-                            HStack {
-                                if selecting {
-                                    Image(systemName: selected.contains(event.id) ? "checkmark.circle.fill" : "circle")
-                                        .accessibilityHidden(true)
-                                }
-                                NativeTransactionRow(event: event)
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .modifier(
-                            NativeTransactionSelectionValue(
-                                selecting: selecting, selected: selected.contains(event.id))
-                        )
-                        .accessibilityIdentifier("native.transaction.\(event.id.rawValue.uuidString)")
-                        .swipeActions(edge: .trailing) { if !selecting { trashAction(event) } }
-                        .swipeActions(edge: .leading) {
-                            if !selecting {
-                                if NativeRecordActions.canEdit(event) { editAction(event) }
-                                selectAction(event)
-                            }
-                        }
-                        .contextMenu {
-                            if !selecting {
-                                if NativeRecordActions.canEdit(event) {
-                                    editAction(event)
-                                    duplicateAction(event)
-                                }
-                                selectAction(event)
-                                trashAction(event)
+    extension TransactionsRoot {
+        @ViewBuilder fileprivate func results(_ book: LedgerBook) -> some View {
+            if let results = shownResults {
+                switch query.state {
+                case .planned:
+                    if results.plans.isEmpty { noResults } else { NativeTransactionPlanRows(plans: results.plans) }
+                case .draft:
+                    if drafts?.retained.isEmpty != false { noResults } else { draftsBlock }
+                case .recorded, .future, nil:
+                    if query == NativeTransactionQuery() { draftsBlock }
+                    if results.days.isEmpty {
+                        noResults
+                    } else {
+                        NativeTransactionSummary(count: results.count, totals: results.totals)
+                        ForEach(results.days) { day in
+                            Section {
+                                ForEach(day.records, id: \.id) { recordRow($0, book: book) }
+                            } header: {
+                                NativeTransactionDayHeader(day: day, today: today)
                             }
                         }
                     }
@@ -225,7 +179,101 @@
             }
         }
 
-        @ViewBuilder private var selectionActions: some View {
+        @ViewBuilder fileprivate var draftsBlock: some View {
+            if let drafts {
+                NativeEntryRetainedDrafts(entry: drafts, hidden: hidden) { draft in
+                    rowAdd = .draft(draft.id)
+                    rowEditing = true
+                }
+            }
+        }
+
+        fileprivate var recentSearches: some View {
+            NativeTransactionRecentSearches(
+                searches: recents,
+                run: { search in
+                    shell.transactions.query.text = search
+                    shell.transactions.rememberSearch(search, space: ledger.spaceID, amountsHidden: hidden)
+                },
+                remove: { shell.transactions.removeRecentSearch($0, space: ledger.spaceID) },
+                clear: { shell.transactions.clearRecentSearches(space: ledger.spaceID) })
+        }
+
+        /// One day with no other filter offers a record on that day.
+        @ViewBuilder fileprivate var noResults: some View {
+            if let day = query.day, query.appliedFilters(amountsHidden: hidden) == [.day], query.text.isEmpty {
+                Text.shell("No records on this day")
+                Button {
+                    shell.presentAdd(on: day, from: "native.transactions.dayAdd")
+                } label: {
+                    Text.shell("Add a record")
+                }
+                .buttonStyle(.actionCapsule)
+                .accessibilityIdentifier("native.transactions.dayAdd")
+            } else {
+                ContentUnavailableView {
+                    if verticalSizeClass == .compact && textSize.isAccessibilitySize {
+                        Text.shell("No matching records")
+                    } else {
+                        Label {
+                            Text.shell("No matching records")
+                        } icon: {
+                            Image(systemName: "magnifyingglass")
+                        }
+                    }
+                }
+            }
+        }
+
+        fileprivate func recordRow(_ event: LedgerEvent, book: LedgerBook) -> some View {
+            Button {
+                if selecting {
+                    if !shell.transactions.selected.insert(event.id).inserted {
+                        shell.transactions.selected.remove(event.id)
+                    }
+                } else {
+                    shell.open(
+                        .transactionEvent(
+                            root: .transactions, spaceID: book.spaceID.rawValue, eventID: event.id.rawValue)
+                    )
+                }
+            } label: {
+                HStack {
+                    if selecting {
+                        Image(systemName: selected.contains(event.id) ? "checkmark.circle.fill" : "circle")
+                            .accessibilityHidden(true)
+                    }
+                    NativeTransactionRow(event: event)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .modifier(
+                NativeTransactionSelectionValue(
+                    selecting: selecting, selected: selected.contains(event.id))
+            )
+            .accessibilityIdentifier("native.transaction.\(event.id.rawValue.uuidString)")
+            .swipeActions(edge: .trailing) { if !selecting { trashAction(event) } }
+            .swipeActions(edge: .leading) {
+                if !selecting {
+                    if NativeRecordActions.canEdit(event) { editAction(event) }
+                    selectAction(event)
+                }
+            }
+            .contextMenu {
+                if !selecting {
+                    if NativeRecordActions.canEdit(event) {
+                        editAction(event)
+                        duplicateAction(event)
+                    }
+                    selectAction(event)
+                    trashAction(event)
+                }
+            }
+        }
+
+        @ViewBuilder fileprivate var selectionActions: some View {
             Button {
                 shell.transactions.selecting.toggle()
                 if !selecting { shell.transactions.selected.removeAll() }
@@ -247,7 +295,7 @@
             }
         }
 
-        private var selectionEdit: some View {
+        fileprivate var selectionEdit: some View {
             Button {
                 batchEditing = true
             } label: {
@@ -259,7 +307,7 @@
             .accessibilityIdentifier("native.transactions.editSelection")
         }
 
-        private var selectionTrash: some View {
+        fileprivate var selectionTrash: some View {
             Button(role: .destructive) {
                 reviewingSelection = true
             } label: {
@@ -329,53 +377,6 @@
                 }
             }
             .accessibilityIdentifier("native.transaction.row.trash")
-        }
-    }
-
-    extension TransactionsRoot {
-        fileprivate func calendarButton(inline: Bool = false) -> some View {
-            Button {
-                shell.open(.calendar(root: .transactions, spaceID: ledger.spaceID.rawValue))
-            } label: {
-                Label {
-                    Text.shell("Calendar").fixedSize(horizontal: inline, vertical: false)
-                } icon: {
-                    Image(systemName: "calendar")
-                }
-            }
-            .buttonStyle(.actionCapsule)
-            .accessibilityIdentifier("native.transactions.calendar")
-        }
-
-        fileprivate func trashButton(inline: Bool = false) -> some View {
-            Button {
-                shell.open(.trash(root: .transactions, spaceID: ledger.spaceID.rawValue))
-            } label: {
-                Text.shell("Trash")
-                    .fixedSize(horizontal: inline, vertical: false)
-            }
-            .buttonStyle(.actionCapsule)
-            .accessibilityIdentifier("native.transactions.trash")
-        }
-    }
-
-    /// Opens the bank-file import of the current space (F-023).
-    private struct NativeTransactionsImportButton: View {
-        var inline = false
-        @Environment(NativeLedgerSession.self) private var ledger
-        @State private var importing = false
-
-        var body: some View {
-            Button {
-                importing = true
-            } label: {
-                Text.shell("Import statement")
-                    .fixedSize(horizontal: inline, vertical: false)
-            }
-            .buttonStyle(.actionCapsule)
-            .disabled(ledger.book == nil)
-            .accessibilityIdentifier("native.transactions.import")
-            .sheet(isPresented: $importing) { NativeBankImportSheet() }
         }
     }
 

@@ -10,6 +10,10 @@
         @State private var draft: NativeTransactionQuery
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
+        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var locale
+        @State private var minimumText = ""
+        @State private var maximumText = ""
 
         init(query: Binding<NativeTransactionQuery>) {
             _query = query
@@ -18,44 +22,58 @@
 
         var body: some View {
             NavigationStack {
-                Form {
-                    if let book = ledger.book {
-                        accountPicker(book)
-                        purposePicker
-                        categoryPicker(book)
-                        currencyPicker(book)
+                filterForm
+                    .onAppear {
+                        minimumText = inputText(draft.minimumAmount)
+                        maximumText = inputText(draft.maximumAmount)
                     }
-                    Toggle(isOn: dated) { Text.shell("Date range") }
-                    if draft.start != nil {
-                        DatePicker(selection: date(\.start), displayedComponents: .date) { Text.shell("Start date") }
-                        DatePicker(selection: date(\.end), displayedComponents: .date) { Text.shell("End date") }
-                    }
-                    Button {
-                        draft = NativeTransactionQuery(); draft.text = query.text
-                    } label: {
-                        Text.shell("Clear filters")
-                    }
-                    .buttonStyle(.actionCapsule)
-                }
-                .navigationTitle(Text.shell("Filters"))
-                .toolbarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button {
-                            dismiss()
-                        } label: {
-                            Text.shell("Cancel")
+                    .navigationTitle(Text.shell("Filters"))
+                    .toolbarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button {
+                                dismiss()
+                            } label: {
+                                Text.shell("Cancel")
+                            }
+                        }
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button {
+                                apply()
+                            } label: {
+                                Text.shell("Apply")
+                            }
+                            .disabled(!validDates || !validAmounts).accessibilityIdentifier(
+                                "native.transactions.applyFilters")
                         }
                     }
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button {
-                            query = draft; dismiss()
-                        } label: {
-                            Text.shell("Apply")
-                        }
-                        .disabled(!validDates).accessibilityIdentifier("native.transactions.applyFilters")
-                    }
+            }
+        }
+
+        private var filterForm: some View {
+            Form {
+                if let book = ledger.book {
+                    accountPicker(book)
+                    purposePicker
+                    categoryPicker(book)
+                    currencyPicker(book)
+                    tagPicker(book)
+                    payeePicker(book)
                 }
+                Toggle(isOn: dated) { Text.shell("Date range") }
+                if draft.start != nil {
+                    DatePicker(selection: date(\.start), displayedComponents: .date) { Text.shell("Start date") }
+                    DatePicker(selection: date(\.end), displayedComponents: .date) { Text.shell("End date") }
+                }
+                if !hidden, let currency = amountCurrency { amountFields(currency) }
+                statePicker
+                Button {
+                    draft = NativeTransactionQuery(); draft.text = query.text
+                    minimumText = ""; maximumText = ""
+                } label: {
+                    Text.shell("Clear filters")
+                }
+                .buttonStyle(.actionCapsule)
             }
         }
 
@@ -128,6 +146,105 @@
                     guard let year = parts.year, let month = parts.month, let day = parts.day else { return }
                     draft[keyPath: path] = try? FinancialDate(year: year, month: month, day: day)
                 })
+        }
+    }
+
+    extension NativeTransactionFilters {
+        fileprivate func tagPicker(_ book: LedgerBook) -> some View {
+            Picker(selection: $draft.tag) {
+                Text.shell("Any value").tag(nil as ScopedReference<VeyrandiCore.Tag>?)
+                let tags = book.catalog.tags.filter { $0.metadata.state.isActive || $0.id == draft.tag?.id }
+                ForEach(tags, id: \.id) { tag in
+                    Text(verbatim: tag.name)
+                        .tag(Optional(ScopedReference<VeyrandiCore.Tag>(spaceID: book.spaceID, id: tag.id)))
+                }
+            } label: {
+                Text.shell("Tag")
+            }
+            .accessibilityIdentifier("native.transactions.filter.tag")
+        }
+
+        fileprivate func payeePicker(_ book: LedgerBook) -> some View {
+            let payees = book.catalog.counterparties.filter { $0.metadata.state.isActive || $0.id == draft.payee?.id }
+            return Picker(selection: $draft.payee) {
+                Text.shell("Any value").tag(nil as ScopedReference<Counterparty>?)
+                ForEach(payees, id: \.id) { payee in
+                    Text(verbatim: payee.name)
+                        .tag(Optional(ScopedReference<Counterparty>(spaceID: book.spaceID, id: payee.id)))
+                }
+            } label: {
+                Text.shell("Payee")
+            }
+            .accessibilityIdentifier("native.transactions.filter.payee")
+        }
+
+        fileprivate var statePicker: some View {
+            Picker(selection: $draft.state) {
+                Text.shell("Any value").tag(nil as NativeTransactionQuery.State?)
+                ForEach(NativeTransactionQuery.State.allCases, id: \.self) { state in
+                    if let book = ledger.book {
+                        Text(verbatim: NativeTransactionTokenText(book: book, locale: locale).stateTitle(state))
+                            .tag(Optional(state))
+                    }
+                }
+            } label: {
+                Text.shell("State")
+            }
+            .accessibilityIdentifier("native.transactions.filter.state")
+        }
+
+        /// The bounds are in the chosen currency, or in the first currency of the space. A record never converts.
+        fileprivate var amountCurrency: Currency? { draft.currency ?? ledger.book?.units.first?.currency }
+
+        fileprivate func amountFields(_ currency: Currency) -> some View {
+            Section {
+                TextField(text: $minimumText) { Text.shell("Minimum") }
+                    .keyboardType(.decimalPad)
+                    .accessibilityIdentifier("native.transactions.filter.minimum")
+                TextField(text: $maximumText) { Text.shell("Maximum") }
+                    .keyboardType(.decimalPad)
+                    .accessibilityIdentifier("native.transactions.filter.maximum")
+            } header: {
+                Text(verbatim: Localizer(locale: locale)("Amount") + " · " + currency.code)
+            } footer: {
+                if !validAmounts {
+                    Text.shell("Enter a valid amount range.")
+                        .accessibilityIdentifier("native.transactions.filter.amountError")
+                }
+            }
+        }
+
+        fileprivate func inputText(_ money: Money?) -> String {
+            money?.amount.decimalValue.formatted(.number.locale(locale).grouping(.never)) ?? ""
+        }
+
+        /// Nil for an empty field. A failed read stays visible through `validAmounts`.
+        fileprivate func bound(_ text: String) -> Money? {
+            let value = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !value.isEmpty, let amountCurrency,
+                let money = try? LocalizedMoneyInput.parse(value, currency: amountCurrency, locale: locale),
+                !money.isNegative
+            else { return nil }
+            return money
+        }
+
+        fileprivate var validAmounts: Bool {
+            if hidden { return true }
+            let minimum = bound(minimumText)
+            let maximum = bound(maximumText)
+            let blank = { (text: String) in text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+            guard minimum != nil || blank(minimumText), maximum != nil || blank(maximumText) else { return false }
+            if let minimum, let maximum { return minimum.amount <= maximum.amount }
+            return true
+        }
+
+        fileprivate func apply() {
+            if !hidden {
+                draft.minimumAmount = bound(minimumText)
+                draft.maximumAmount = bound(maximumText)
+            }
+            query = draft
+            dismiss()
         }
     }
 #endif
