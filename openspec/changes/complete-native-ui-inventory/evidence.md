@@ -925,3 +925,20 @@ Not observed: map tiles, pin positions and gestures, card height stability, hidd
 - Change: the test scrolls the second row above the tab bar before the tap. It has no product change.
 
 Check on `a7f5c59f` plus this test change: `./tools/test-ios.sh ui VeyrandiUITests/NativeRecordPageTests`: exit 0, 5/5 tests passed, on a dedicated iPhone 17 iOS 27.0 Simulator.
+
+## Budget contrast and subscription chart routes
+
+All three tests failed on `23c5824b` before any change.
+
+- `NativePlanningContrastTests/testLightBudgetRegularLimitAndMeaningfulCaptionContrast`: the traversal failed on the last List cell, which had no text leaves. That cell is the Remove budget button from `153d2835`. The report gave this as a contrast failure, but the test had not measured the row. The row inventory now leaves out this button by identifier, and the test measures the button at the List end. The first measurement was a real product defect: 3.54:1 against the floor of 4.5, from the system red of the destructive role.
+- Product change: the Remove budget text now uses `OverviewNegative`, which already passes the color gate, and `ShellSecondaryLabel` while the button is disabled. Measured after the change: 6.61:1 on a light row. The threshold did not change.
+- `NativeChartTests/testHiddenAmounts...` and `testSubscriptionCostsPage...`: both stopped at the name field wait, `NativeChartTests.swift:197`. The service picker from `be3f6f6a` is the intended first step, so the test was out of date. The test now taps `native.subscription.custom`, as `NativePlannedCalendarTests` does. It has no product change.
+
+Checks on `23c5824b` plus this change: `./tools/test-ios.sh ui` with these three tests: exit 0, 3/3 passed, on a dedicated iPhone 17 iOS 27.0 Simulator. A line wrap in `NativeBudgetRemoveSection.swift` was edited while that build ran; it changes no behavior. `./tools/lint.sh`: exit 0.
+
+Open limits:
+
+- Only Remove budget changed. `Sources/VeyrandiUI` has 80 `role: .destructive` sites, and they have no color override, so list rows among them can show the same 3.5:1 red. Confirmation dialog buttons are system-drawn. These sites were not measured.
+- `NativeSubscriptionTests` has two routes that tap `native.subscription.new` and expect the name field without the picker (lines 19 and 74).
+
+Not observed: the new color in dark appearance or with Increase Contrast at runtime (the color gate covers those token values), the disabled state, VoiceOver, iPad. The full gate did not run.
