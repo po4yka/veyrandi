@@ -119,7 +119,7 @@ public enum NativeRecordActions {
                 .category(
                     try VeyrandiCore.Category(
                         id: category.id, metadata: active(category.metadata), name: category.name,
-                        parent: category.parent, applicability: category.applicability)))
+                        parent: category.parent, applicability: category.applicability, icon: category.icon)))
             expected.append(
                 .init(
                     target: .category(.init(spaceID: book.spaceID, id: category.id)),

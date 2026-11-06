@@ -17,6 +17,13 @@ public enum CategoryApplicability: String, Hashable, Sendable {
     }
 }
 
+/// The Lucide icon of a category (DESIGN.md section 2). The raw value is the asset name, and `tag` is the icon of a
+/// category that has no choice. Uncategorized has no category, so its dashed icon is not a case here.
+public enum CategoryIcon: String, Hashable, Sendable, CaseIterable {
+    case tag, house, shoppingBasket = "shopping-basket", utensils, bus, calendarSync = "calendar-sync"
+    case heartPulse = "heart-pulse", receiptText = "receipt-text", plane
+}
+
 public struct Category: Hashable, DomainEntity {
     public static let stableTag = "Category"
     public let id: EntityID<Category>
@@ -24,10 +31,12 @@ public struct Category: Hashable, DomainEntity {
     public let name: String
     public let parent: ScopedReference<Category>?
     public let applicability: CategoryApplicability
+    public let icon: CategoryIcon
 
     public init(
         id: EntityID<Category> = .init(), metadata: RecordMetadata, name: String,
-        parent: ScopedReference<Category>? = nil, applicability: CategoryApplicability = .expense
+        parent: ScopedReference<Category>? = nil, applicability: CategoryApplicability = .expense,
+        icon: CategoryIcon = .tag
     ) throws {
         guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             throw DomainValidationError.invalidValue("category name")
@@ -39,6 +48,7 @@ public struct Category: Hashable, DomainEntity {
         self.name = name
         self.parent = parent
         self.applicability = applicability
+        self.icon = icon
     }
 
     public static func validateHierarchy(_ categories: [Self]) throws {
