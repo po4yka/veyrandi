@@ -1009,6 +1009,8 @@ Native checks after the fix (dedicated Simulators, all with exit 0 and the verif
 - `./tools/test-ios.sh ui` with `testLockGateInBothLanguagesAndAppearancesAtLargestTextSize` and `testDarkUnlockUsesTheDarkOnTintInk`, iPhone, after the shape change: 2/2 (`tests-ui-20261106T195707Z-16000`). The largest text test now uses the longest label.
 - `./tools/test-ios.sh unit` with `NativeLockSessionTests`, `NativeLockTimingTests`, `NativeLockLifecycleTests`, and `LocalDeviceAuthenticatorBoundaryTests`: 13/13 (`tests-unit-20261106T192939Z-53350`) and 11/11 (`tests-unit-20261106T193716Z-62727`).
 
+Merged tree `121579ef` (iPhone): `NativeLockTests` 9/10, the app switcher test 1/1 (`tests-e2e-20261106T201442Z-53011`), and the lock unit suites 24/24 (`tests-unit-20261106T201634Z-53670`). The one failure was in `testBackgroundLockKeepsTheUnsavedFirstAccountFields`: `AXVoiceOverAutomationErrorDomain Code=3`, "Failed to send moveForward command". This is the VoiceOver automation service, before any assertion on the app. The same test passed on the same tree when it ran alone (`tests-ui-20261106T201722Z-54598`), and it passed in the earlier 11/11 run.
+
 Privacy review: no protected resource, entitlement, or collected data changes. `NSFaceIDUsageDescription` exists with EN and RU text. LocalAuthentication is not a required-reason API, so the privacy manifest does not change.
 
 Limits:
