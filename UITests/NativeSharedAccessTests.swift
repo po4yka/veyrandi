@@ -2,7 +2,8 @@ import XCTest
 
 @MainActor
 final class NativeSharedAccessTests: XCTestCase {
-    /// The store relaunches as a Viewer of a shared book. iCloud is synthetic: this test observes the local states only.
+    /// The store relaunches as a Viewer of a shared book. iCloud is synthetic: this test observes the local states
+    /// only.
     func testViewerSeesViewOnlyAccessAndCanLeave() async {
         let store = ["-native-test-store", UUID().uuidString]
         let first = launchShell(ShellLaunch.english + store)

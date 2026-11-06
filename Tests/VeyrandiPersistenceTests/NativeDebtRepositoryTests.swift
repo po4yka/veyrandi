@@ -60,7 +60,8 @@ struct NativeInterestDebtRepositoryTests {
         let url = folder.appendingPathComponent("debt-ledger.sqlite")
         let repository = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
         _ = try await repository.commit(
-            fixture.setup(), expectedBasis: try await repository.read(spaceID: fixture.space).basis, at: fixture.instant)
+            fixture.setup(), expectedBasis: try await repository.read(spaceID: fixture.space).basis, at: fixture.instant
+        )
         let source = try await repository.read(spaceID: fixture.space)
         var input = NativeDebtInput(spaceID: fixture.space, opened: fixture.day)
         input.name = "Bank loan"; input.currency = .eur; input.direction = .owed
@@ -71,7 +72,8 @@ struct NativeInterestDebtRepositoryTests {
             minimum: Money("100", currency: .eur), priority: 7,
             pause: .init(start: fixture.day.adding(days: 40), end: fixture.day.adding(days: 70)))
         let prepared = try NativeDebtPreparation.prepare(
-            input, principal: Money("1000", currency: .eur), read: source, deviceID: fixture.device, at: fixture.instant)
+            input, principal: Money("1000", currency: .eur), read: source, deviceID: fixture.device, at: fixture.instant
+        )
         let accepted = try await repository.commit(prepared.command, expectedBasis: source.basis, at: fixture.instant)
         let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
         let retained = try await reopened.read(spaceID: fixture.space)
@@ -80,7 +82,8 @@ struct NativeInterestDebtRepositoryTests {
         #expect(plan.repayment == input.repayment)
         #expect(plan.policy == input.policy)
         #expect(plan.terms.map(\.annualRate) == [try ExactDecimal("0.125")])
-        #expect(try LedgerArchive.decode(LedgerArchive.encode(retained.ledger), spaceID: fixture.space) == retained.ledger)
+        #expect(
+            try LedgerArchive.decode(LedgerArchive.encode(retained.ledger), spaceID: fixture.space) == retained.ledger)
         let restored = try LedgerRestore.rebuild(retained.ledger, destination: SpaceID())
         #expect(try #require(restored.book.capital.debts.first).repayment == input.repayment)
 

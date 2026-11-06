@@ -41,10 +41,15 @@ actor NativeSharingTestCloud: NativeSharingAuthority {
         }
         let id = UUID().uuidString
         people[id] = .init(contact: contact.value, role: role)
-        return (id, URL(string: "https://www.icloud.com/share/\(id)")!)
+        guard let url = URL(string: "https://www.icloud.com/share/\(id)") else {
+            throw NativeSharingError.contactNotFound
+        }
+        return (id, url)
     }
 
-    func setRole(_ role: NativeSpaceRole, participantID: String, spaceID: SpaceID) { people[participantID]?.role = role }
+    func setRole(_ role: NativeSpaceRole, participantID: String, spaceID: SpaceID) {
+        people[participantID]?.role = role
+    }
     func removeParticipant(_ participantID: String, spaceID: SpaceID) { people[participantID] = nil }
 
     func directory(spaceID: SpaceID, zoneOwner: String?) throws -> NativeShareDirectory? {

@@ -152,16 +152,16 @@ struct NativeSharingTests {
         let record = { (role: NativeSpaceRole) in
             NativeSpaceAccessRecord(spaceID: space, role: role, issuedAt: Date(timeIntervalSince1970: 100))
         }
-        let at = Date(timeIntervalSince1970: 200)
-        #expect(record(.owner).allows(.invite, at: at))
-        #expect(record(.editor).allows(.delete, at: at))
-        #expect(!record(.editor).allows(.invite, at: at))
-        #expect(!record(.editor).allows(.export, at: at))
-        #expect(record(.viewer).allows(.read, at: at))
-        #expect(!record(.viewer).allows(.create, at: at))
+        let moment = Date(timeIntervalSince1970: 200)
+        #expect(record(.owner).allows(.invite, at: moment))
+        #expect(record(.editor).allows(.delete, at: moment))
+        #expect(!record(.editor).allows(.invite, at: moment))
+        #expect(!record(.editor).allows(.export, at: moment))
+        #expect(record(.viewer).allows(.read, at: moment))
+        #expect(!record(.viewer).allows(.create, at: moment))
         var removed = record(.editor)
         removed.standing = .removed
-        #expect(!removed.allows(.read, at: at))
+        #expect(!removed.allows(.read, at: moment))
     }
 
     // MARK: Invitations
@@ -190,16 +190,16 @@ struct NativeSharingTests {
     func memberCannotManage() async throws {
         try await ownerBook()
         let editor = try await joined(.editor)
-        let service = editor.service, space = records.space, at = now
+        let service = editor.service, space = records.space, moment = now
         await #expect(throws: NativeSharingError.notAllowed) {
             try await service.invite(
-                try .init("other@example.com"), role: .viewer, bookName: "Synthetic book", spaceID: space, at: at)
+                try .init("other@example.com"), role: .viewer, bookName: "Synthetic book", spaceID: space, at: moment)
         }
         await #expect(throws: NativeSharingError.notAllowed) {
-            try await service.setRole(.editor, participantID: "any", spaceID: space, at: at)
+            try await service.setRole(.editor, participantID: "any", spaceID: space, at: moment)
         }
         await #expect(throws: NativeSharingError.notAllowed) {
-            try await service.remove(participantID: "any", spaceID: space, at: at)
+            try await service.remove(participantID: "any", spaceID: space, at: moment)
         }
         owner.remove(); editor.remove()
     }
@@ -213,7 +213,9 @@ struct NativeSharingTests {
         #expect(!String(describing: link).contains(link.secret.code.base64EncodedString()))
         #expect(!String(reflecting: link).contains(link.secret.code.base64EncodedString()))
         #expect(!String(describing: try NativeSharingContact(Self.person)).contains("person"))
-        for bad in ["", "veyrandi://join", "veyrandi://open#abc", "https://example.com/join#abc", "veyrandi://join#%%%"] {
+        for bad in [
+            "", "veyrandi://join", "veyrandi://open#abc", "https://example.com/join#abc", "veyrandi://join#%%%",
+        ] {
             #expect(throws: NativeSharingError.invalidLink) { try NativeSharingInvitationLink(text: bad) }
         }
         owner.remove(); device.remove()
@@ -453,6 +455,9 @@ struct NativeSharingTests {
         owner.remove(); other.remove(); member.remove()
     }
 
+}
+
+extension NativeSharingTests {
     @Test("An invitation from a stale owner device grants every epoch")
     func staleDeviceInvites() async throws {
         let kit = try await owner.engine.enable()
@@ -484,10 +489,10 @@ struct NativeSharingTests {
     func reinviteRefused() async throws {
         try await ownerBook()
         let member = try await joined(.editor)
-        let space = records.space, at = now, service = owner.service
+        let space = records.space, moment = now, service = owner.service
         await #expect(throws: NativeSharingError.alreadyOnShare) {
             try await service.invite(
-                try .init(Self.person), role: .viewer, bookName: "Synthetic book", spaceID: space, at: at)
+                try .init(Self.person), role: .viewer, bookName: "Synthetic book", spaceID: space, at: moment)
         }
         #expect(await cloud.roleOf(contact: Self.person) == .editor)
         owner.remove(); member.remove()
@@ -506,8 +511,8 @@ struct NativeSharingTests {
         pending.rotationPending = true
         try other.access.save(pending)
         // The other device rotates between this device's read and its save.
-        let otherEngine = other.engine, at = now, cloud = cloud
-        await cloud.beforeNextSave { _ = try? await otherEngine.sync(at: at) }
+        let otherEngine = other.engine, moment = now, cloud = cloud
+        await cloud.beforeNextSave { _ = try? await otherEngine.sync(at: moment) }
         let person = try #require(await cloud.people.first?.key)
         try await owner.service.remove(participantID: person, spaceID: records.space, at: now)
         let mine = await owner.keys.epochKeys(spaceID: records.space)
@@ -556,8 +561,8 @@ struct NativeSharingTests {
         left.standing = .removed
         try device.access.save(left)
         await cloud.replaceDirectory(.init())
-        let service = device.service, at = now
-        await #expect(throws: NativeSharingError.revoked) { try await service.join(link, at: at) }
+        let service = device.service, moment = now
+        await #expect(throws: NativeSharingError.revoked) { try await service.join(link, at: moment) }
         #expect(try device.access.read(spaceID: records.space)?.standing == .removed)
         await #expect(throws: NativeSpaceAccessError.accessEnded) {
             try await device.commit([.event(try records.expense("5"))], at: later)

@@ -78,7 +78,8 @@
                     Section {
                         ForEach(report.rows, id: \.period) { row in
                             NavigationLink(
-                                value: ShellRoute.analytics(.periodRecords(start: row.period.start, end: row.period.end))
+                                value: ShellRoute.analytics(
+                                    .periodRecords(start: row.period.start, end: row.period.end))
                             ) {
                                 periodRow(row)
                             }

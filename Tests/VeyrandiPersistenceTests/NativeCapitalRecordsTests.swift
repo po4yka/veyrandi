@@ -48,20 +48,20 @@ struct NativePortfolioReviewTests {
     }
 
     private func setTargets(
-        _ fixture: NativeLedgerFixture, _ read: FinancialEngineRead, a: String?, b: String?
+        _ fixture: NativeLedgerFixture, _ read: FinancialEngineRead, first: String?, second: String?
     ) throws -> FinancialEngineRead {
         let assets = read.ledger.capital.assets
         let prepared = try NativePortfolioTargetsPreparation.prepare(
             targets: [
-                assets[0].asset.id: try a.map { try ExactDecimal($0) },
-                assets[1].asset.id: try b.map { try ExactDecimal($0) },
+                assets[0].asset.id: try first.map { try ExactDecimal($0) },
+                assets[1].asset.id: try second.map { try ExactDecimal($0) },
             ], operationID: UUID(), read: read, deviceID: fixture.device, at: fixture.instant)
         return try fixture.read(read.ledger.applying(prepared.command, at: fixture.instant).book)
     }
 
     @Test func completeTargetsGiveAdjustmentEstimatesAndKeepCash() throws {
         let fixture = try NativeLedgerFixture()
-        let read = try setTargets(fixture, twoAssets(fixture), a: "0.5", b: "0.5")
+        let read = try setTargets(fixture, twoAssets(fixture), first: "0.5", second: "0.5")
         let review = try NativePortfolioReview.read(read, query: query(fixture))
         #expect(review.state == .ready)
         #expect(review.total == (try Money("400", currency: .eur)))
@@ -79,12 +79,12 @@ struct NativePortfolioReviewTests {
 
     @Test func missingPricesAndIncompleteTargetsGiveNoEstimate() throws {
         let fixture = try NativeLedgerFixture()
-        let unpriced = try setTargets(fixture, twoAssets(fixture, priceB: false), a: "0.5", b: "0.5")
+        let unpriced = try setTargets(fixture, twoAssets(fixture, priceB: false), first: "0.5", second: "0.5")
         let missing = try NativePortfolioReview.read(unpriced, query: query(fixture))
         #expect(missing.state == .missingPrices)
         #expect(missing.total == nil)
         #expect(missing.lines.allSatisfy { $0.adjustment == nil && $0.currentWeight == nil })
-        let partial = try setTargets(fixture, twoAssets(fixture), a: "0.5", b: nil)
+        let partial = try setTargets(fixture, twoAssets(fixture), first: "0.5", second: nil)
         let incomplete = try NativePortfolioReview.read(partial, query: query(fixture))
         #expect(incomplete.state == .incompleteTargets)
         #expect(incomplete.targetTotal == (try ExactDecimal("0.5")))
@@ -101,7 +101,7 @@ struct NativePortfolioReviewTests {
                 targets: [assets[0].asset.id: try ExactDecimal("0.7"), assets[1].asset.id: try ExactDecimal("0.4")],
                 operationID: UUID(), read: read, deviceID: fixture.device, at: fixture.instant)
         }
-        let targeted = try setTargets(fixture, read, a: "0.6", b: "0.4")
+        let targeted = try setTargets(fixture, read, first: "0.6", second: "0.4")
         var input = try NativeInvestmentPriceInput(source: targeted.ledger.capital.assets[0], cutoff: fixture.day)
         input.currency = .eur
         let price = try NativeInvestmentPricePreparation.prepare(
@@ -113,13 +113,13 @@ struct NativePortfolioReviewTests {
 
 struct NativeNoncashTests {
     private func prepare(
-        _ fixture: NativeLedgerFixture, _ read: FinancialEngineRead, _ edit: (inout NativeNoncashInput) -> Void,
+        _ fixture: NativeLedgerFixture, _ read: FinancialEngineRead, _ edit: (inout NativeNoncashInput) throws -> Void,
         value: String?, source: NoncashPosition? = nil, direction: NoncashDirection = .asset
     ) throws -> NativeNoncashPrepared {
         var input = NativeNoncashInput(
             spaceID: fixture.space, cutoff: fixture.day, direction: direction, source: source)
         input.valuationSource = "Manual estimate"
-        edit(&input)
+        try edit(&input)
         return try NativeNoncashPreparation.prepare(
             input, value: value.map { try Money($0, currency: .eur) }, read: read, deviceID: fixture.device,
             at: fixture.instant)
@@ -141,7 +141,7 @@ struct NativeNoncashTests {
         let car = try prepare(
             fixture, fixture.read(book),
             {
-                $0.name = "Car"; $0.ownership = try! .init("0.5")
+                $0.name = "Car"; $0.ownership = try .init("0.5")
             }, value: "1000")
         var next = try book.applying(car.command, at: fixture.instant).book
         let loan = try prepare(
@@ -184,7 +184,7 @@ struct NativeNoncashTests {
         let first = try prepare(
             fixture, fixture.read(book),
             {
-                $0.name = "Flat"; $0.date = try! .init(year: 2026, month: 8, day: 10)
+                $0.name = "Flat"; $0.date = try .init(year: 2026, month: 8, day: 10)
             }, value: "1000")
         let one = try book.applying(first.command, at: fixture.instant).book
         let second = try prepare(
@@ -221,7 +221,7 @@ struct NativeNoncashTests {
         let stale = try prepare(
             fixture, fixture.read(book),
             {
-                $0.name = "Old"; $0.freshnessDays = 10; $0.date = try! .init(year: 2026, month: 8, day: 1)
+                $0.name = "Old"; $0.freshnessDays = 10; $0.date = try .init(year: 2026, month: 8, day: 1)
             }, value: "100")
         let one = try book.applying(stale.command, at: fixture.instant).book
         #expect(try one.capital.noncash[0].isStale(asOf: fixture.day))
@@ -262,7 +262,7 @@ struct NativeNoncashTests {
             try prepare(
                 fixture, fixture.read(book),
                 {
-                    $0.name = "Future"; $0.date = try! fixture.day.adding(days: 1)
+                    $0.name = "Future"; $0.date = try fixture.day.adding(days: 1)
                 },
                 value: "1")
         }

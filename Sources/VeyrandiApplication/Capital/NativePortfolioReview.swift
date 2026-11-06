@@ -20,26 +20,30 @@ public struct NativePortfolioReview: Hashable, Sendable {
     public let lines: [Line]
     public let isEstimated: Bool
 
-    public static func read(_ read: FinancialEngineRead, query: NativeOverviewQuery) throws -> NativePortfolioReview {
-        let context = try FinancialCalculationContext(
-            basis: read.basis, cutoff: query.today, reportingCurrency: query.reportingCurrency, rates: query.rates)
-        let assets = read.ledger.capital.assets
+    private struct Valued {
         var valuations: [AssetValuation] = []
         var unpriced: [ScopedReference<Asset>] = []
         var estimated = false
-        var heldAssets: [EntityID<Asset>] = []
+        var held: [EntityID<Asset>] = []
+    }
+
+    private static func valued(
+        _ read: FinancialEngineRead, query: NativeOverviewQuery, assets: [InvestmentAsset],
+        context: FinancialCalculationContext
+    ) throws -> Valued {
+        var valued = Valued()
         for plan in read.ledger.capital.holdings where plan.position.metadata.state.hasFinancialEffect {
             guard let asset = assets.first(where: { $0.asset.id == plan.position.asset.id }),
                 plan.position.basis.asOf <= query.today
             else { continue }
-            if !heldAssets.contains(asset.asset.id) { heldAssets.append(asset.asset.id) }
+            if !valued.held.contains(asset.asset.id) { valued.held.append(asset.asset.id) }
             let reference = ScopedReference<Asset>(spaceID: read.basis.spaceID, id: asset.asset.id)
             guard
                 let holding = try AssetPositionRun.evaluate(
                     plan.holdingInput(asset: asset, events: read.ledger.events, units: read.ledger.units),
                     context: context, currentBasis: read.basis
                 ).value
-            else { unpriced.append(reference); continue }
+            else { valued.unpriced.append(reference); continue }
             let policy = try ValuationQuotePolicy(
                 asOfInstant: query.valuationInstant, maximumAgeBySource: asset.maximumAgeBySource,
                 explicitQuote: asset.selectedQuote)
@@ -47,14 +51,29 @@ public struct NativePortfolioReview: Hashable, Sendable {
                 holding: holding, quotes: asset.selectedQuote == nil ? [] : asset.quotes, policy: policy,
                 context: context, currentBasis: read.basis)
             guard let result = valuation.value, result.reportingValue != nil else {
-                unpriced.append(reference); continue
+                valued.unpriced.append(reference); continue
             }
-            valuations.append(result)
+            valued.valuations.append(result)
             if case .money(let currency) = result.originalValue.unit, currency != query.reportingCurrency {
-                estimated = true
+                valued.estimated = true
             }
         }
-        let held = heldAssets.compactMap { id in assets.first { $0.asset.id == id } }
+        return valued
+    }
+
+    private static func allocationTargets(
+        _ targets: [(EntityID<Asset>, ExactDecimal)], in spaceID: SpaceID
+    ) throws -> [PortfolioAllocationTarget] {
+        try targets.map { try PortfolioAllocationTarget(asset: .init(spaceID: spaceID, id: $0.0), weight: $0.1) }
+    }
+
+    public static func read(_ read: FinancialEngineRead, query: NativeOverviewQuery) throws -> NativePortfolioReview {
+        let context = try FinancialCalculationContext(
+            basis: read.basis, cutoff: query.today, reportingCurrency: query.reportingCurrency, rates: query.rates)
+        let assets = read.ledger.capital.assets
+        let valued = try valued(read, query: query, assets: assets, context: context)
+        let valuations = valued.valuations, unpriced = valued.unpriced
+        let held = valued.held.compactMap { id in assets.first { $0.asset.id == id } }
         let targets = held.compactMap { asset in
             asset.allocationTarget.map { (asset.asset.id, $0) }
         }
@@ -76,10 +95,8 @@ public struct NativePortfolioReview: Hashable, Sendable {
         var adjustments: [EntityID<Asset>: Money] = [:]
         if state == .ready {
             let allocation = try PortfolioAllocationEngine.evaluate(
-                valuations: valuations,
-                targets: targets.map {
-                    try PortfolioAllocationTarget(asset: .init(spaceID: read.basis.spaceID, id: $0.0), weight: $0.1)
-                }, unpriced: [], context: context, currentBasis: read.basis)
+                valuations: valuations, targets: allocationTargets(targets, in: read.basis.spaceID), unpriced: [],
+                context: context, currentBasis: read.basis)
             for line in allocation.value?.lines ?? [] {
                 adjustments[line.asset.id] = try money(line.rebalanceValue)
             }
@@ -97,7 +114,7 @@ public struct NativePortfolioReview: Hashable, Sendable {
         }
         return .init(
             state: state, total: complete ? try money(total) : nil, targetTotal: targetTotal, lines: lines,
-            isEstimated: estimated)
+            isEstimated: valued.estimated)
     }
 
     private static func money(_ value: ExactQuantity) throws -> Money {

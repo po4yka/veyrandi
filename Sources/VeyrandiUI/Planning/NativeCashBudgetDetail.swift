@@ -186,6 +186,9 @@
                         + allocation.id.rawValue.uuidString)
             }
         }
+    }
+
+    extension NativeCashBudgetDetail {
         private func periodTitle(_ range: FinancialDateRange) -> String? {
             guard let start = NativeFinancialDay.display(range.start), let end = NativeFinancialDay.display(range.end)
             else { return nil }

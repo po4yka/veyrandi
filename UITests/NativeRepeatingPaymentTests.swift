@@ -28,7 +28,8 @@ final class NativeRepeatingPaymentTests: XCTestCase {
         // Skip and Restore on the first payment. The payment is due today, so Approve is on offer.
         row.tap()
         XCTAssertTrue(app.shellElement("native.repeating.sheet").waitForExistence(timeout: shellTimeout))
-        let occurrences = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.occurrence.row."))
+        let occurrences = app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@", "native.occurrence.row."))
         XCTAssertTrue(occurrences.firstMatch.waitForExistence(timeout: shellTimeout))
         occurrences.firstMatch.tap()
         XCTAssertTrue(app.buttons["native.occurrence.skip"].waitForExistence(timeout: shellTimeout))

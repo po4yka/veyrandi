@@ -253,8 +253,15 @@ struct NativeCashBudgetFundingTests {
         #expect(try proposal(book).lines.isEmpty)
     }
 
+    private struct Shortage {
+        let book: LedgerBook
+        let food: NativeCashBudgetSource
+        let allocation: FundingAllocation
+        let rent: NativeCashBudgetSource
+    }
+
     /// 600 is assigned, then a 50 expense leaves 550 of cash behind 600 of holds.
-    private func shortage() throws -> (LedgerBook, NativeCashBudgetSource, FundingAllocation, NativeCashBudgetSource) {
+    private func shortage() throws -> Shortage {
         var (book, food) = try budget("Food", in: opened())
         let rent: NativeCashBudgetSource
         (book, rent) = try budget("Rent", in: book) {
@@ -268,11 +275,13 @@ struct NativeCashBudgetFundingTests {
         let entry = try NativeEntryPreparation.prepare(
             draft, amounts: .init(amount: eur("50")), read: basis(book), deviceID: fixture.device,
             instant: fixture.instant)
-        return (try book.applying(entry.command, at: fixture.instant).book, food, allocation, rent)
+        return Shortage(
+            book: try book.applying(entry.command, at: fixture.instant).book, food: food, allocation: allocation,
+            rent: rent)
     }
 
     @Test func shortageSuggestsNoMoneyAndConfirmationIsRefused() throws {
-        let (book, _, _, _) = try shortage()
+        let book = try shortage().book
         let input = try proposal(book)
         let rows = try NativeCashBudgetProposalPreparation.preview(input, read: basis(book))
         #expect(rows.allSatisfy { $0.suggested.isZero })
@@ -413,7 +422,8 @@ struct NativeCashBudgetFundingTests {
     }
 
     @Test func aMoveIsRefusedDuringShortage() throws {
-        let (book, food, allocation, rent) = try shortage()
+        let shortage = try shortage()
+        let book = shortage.book, food = shortage.food, allocation = shortage.allocation, rent = shortage.rent
         let input = move(food, allocation: allocation, to: rent, period: 0)
         #expect(
             try NativeCashBudgetMovePreparation.preview(input, amount: eur("10"), read: basis(book)).backingShortage

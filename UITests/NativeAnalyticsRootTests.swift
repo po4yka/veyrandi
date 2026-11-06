@@ -92,8 +92,10 @@ final class NativeAnalyticsRootTests: XCTestCase {
         XCTAssertEqual(
             app.shellElement("native.analytics.expense").label, "Amounts are hidden",
             "Hidden mode must hide the expense figure.")
-        XCTAssertFalse(app.descendants(matching: .any).matching(
-            NSPredicate(format: "label CONTAINS %@", "Expense rose")).firstMatch.exists)
+        XCTAssertFalse(
+            app.descendants(matching: .any).matching(
+                NSPredicate(format: "label CONTAINS %@", "Expense rose")
+            ).firstMatch.exists)
     }
 
     func testPurchaseEntriesOpenInsideTheAnalyticsStack() {
