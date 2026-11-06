@@ -230,6 +230,109 @@ struct NativeTransactionQueryTests {
         #expect(days[1].totals.lines.first?.difference == difference)
     }
 
+    @Test("One investigation returns the day groups, the count and the totals of the same records")
+    func investigation() throws {
+        let fixture = try TransactionQueryFixture()
+        let locale = Locale(identifier: "en_US")
+        var query = NativeTransactionQuery()
+        query.state = .recorded
+        let results = try query.investigate(
+            in: fixture.book(), locale: locale, amountsHidden: false, today: fixture.today)
+        #expect(results.days.map(\.id) == [fixture.today])
+        #expect(results.count == 2 && results.plans.isEmpty)
+        #expect(results.totals == results.days[0].totals)
+        query.state = .planned
+        let planned = try query.investigate(
+            in: fixture.plannedBook(), locale: locale, amountsHidden: false, today: fixture.today)
+        #expect(planned.days.isEmpty && !planned.plans.isEmpty)
+    }
+
+    @Test("An amount lookup is known from the text, and a filter is identified by its name")
+    func lookupAndFilterIdentity() {
+        var query = NativeTransactionQuery()
+        query.text = "EUR 12.50"
+        #expect(query.isAmountLookup)
+        query.text = "lunch 12"
+        #expect(!query.isAmountLookup)
+        #expect(NativeTransactionQuery.Filter.amount.id == "amount")
+    }
+
+    @Test("Each filter removes only its own value")
+    func removeEachFilter() throws {
+        let fixture = try TransactionQueryFixture()
+        var full = NativeTransactionQuery()
+        full.account = .init(spaceID: fixture.space, id: fixture.unit.id)
+        full.purpose = .expense
+        full.category = .init(spaceID: fixture.space, id: fixture.category.id)
+        full.currency = .eur
+        full.tag = .init(spaceID: fixture.space, id: fixture.tag.id)
+        full.payee = .init(spaceID: fixture.space, id: fixture.payee.id)
+        full.start = fixture.today
+        full.end = fixture.today
+        full.minimumAmount = try Money("1", currency: .eur)
+        full.state = .recorded
+        full.day = fixture.today
+        let applied = full.appliedFilters(amountsHidden: false)
+        #expect(applied.count == 10)
+        for filter in applied {
+            var query = full
+            query.remove(filter)
+            #expect(query.appliedFilters(amountsHidden: false) == applied.filter { $0 != filter })
+        }
+    }
+
+    @Test("Text finds a payee, an amount lookup takes a currency after the number, and one bound is enough")
+    func payeeSuffixAndOneBound() throws {
+        let fixture = try TransactionQueryFixture()
+        let book = try fixture.book()
+        let locale = Locale(identifier: "en_US")
+        func ids(_ query: NativeTransactionQuery) throws -> [EntityID<LedgerEvent>] {
+            try query.results(in: book, locale: locale, amountsHidden: false, today: fixture.today).map(\.id)
+        }
+        var query = NativeTransactionQuery()
+        query.text = "corner shop"
+        #expect(try ids(query) == [fixture.expense.id])
+        query.text = "12.50 EUR"
+        #expect(try ids(query) == [fixture.expense.id])
+        query.text = ""
+        query.maximumAmount = try Money("13", currency: .eur)
+        #expect(try ids(query) == [fixture.expense.id])
+        query.maximumAmount = nil
+        query.minimumAmount = try Money("1000", currency: .eur)
+        #expect(try ids(query) == [fixture.income.id])
+        query.minimumAmount = nil
+        query.category = .init(spaceID: fixture.space, id: fixture.category.id)
+        #expect(try ids(query).isEmpty, "No record of the fixture has this category.")
+    }
+
+    @Test("Planned rows follow the account, the category and the end date of the query")
+    func plannedRowTerms() throws {
+        let fixture = try TransactionQueryFixture()
+        let book = try fixture.plannedBook()
+        let locale = Locale(identifier: "en_US")
+        func rows(_ query: NativeTransactionQuery) throws -> [NativeOccurrence] {
+            try query.plans(in: book, locale: locale, amountsHidden: false, today: fixture.today)
+        }
+        var query = NativeTransactionQuery()
+        query.state = .planned
+        query.text = "housing"
+        #expect(try !rows(query).isEmpty)
+        query.text = ""
+        query.category = .init(spaceID: fixture.space, id: fixture.category.id)
+        query.account = .init(spaceID: fixture.space, id: fixture.unit.id)
+        #expect(try !rows(query).isEmpty)
+        query.account = .init(spaceID: fixture.space, id: fixture.usdUnit.id)
+        #expect(try rows(query).isEmpty)
+        query.account = nil
+        query.start = fixture.today
+        query.end = fixture.today
+        #expect(try rows(query).isEmpty, "The first payment is after the end of this range.")
+        query.start = nil
+        query.end = nil
+        query.minimumAmount = try Money("1", currency: .eur)
+        #expect(try rows(query).isEmpty, "A planned payment does not answer an amount range.")
+    }
+
     @Test("Planned rows are open payments that match the filters, and only under the Planned state")
     func plannedRows() throws {
         let fixture = try TransactionQueryFixture()
@@ -289,6 +392,7 @@ private struct TransactionQueryFixture {
     let account: Account
     let tag: VeyrandiCore.Tag
     let payee: Counterparty
+    let category: VeyrandiCore.Category
     let expense: LedgerEvent
     let income: LedgerEvent
     let future: LedgerEvent
@@ -307,6 +411,7 @@ private struct TransactionQueryFixture {
         usdUnit = try AccountUnit(metadata: metadata, account: .init(spaceID: space, id: account.id), currency: .usd)
         tag = try VeyrandiCore.Tag(metadata: metadata, name: "Holiday")
         payee = try Counterparty(metadata: metadata, name: "Corner shop")
+        category = try VeyrandiCore.Category(metadata: metadata, name: "Housing")
         let eventSpace = space
         let eventUnit = unit
         let usd = usdUnit
@@ -366,10 +471,12 @@ private struct TransactionQueryFixture {
             terms: [
                 .init(
                     recurrence: .init(terms: terms, anchor: today), amount: Money("900", currency: .eur),
-                    isEstimate: false, account: .init(spaceID: space, id: unit.id), category: nil, note: nil)
+                    isEstimate: false, account: .init(spaceID: space, id: unit.id),
+                    category: .init(spaceID: space, id: category.id), note: nil)
             ])
         return try LedgerBook(
             spaceID: space, accounts: [account], units: [unit, usdUnit], events: [expense],
-            catalog: .init(counterparties: [payee], tags: [tag]), planning: .init(repeatingPayments: [plan]))
+            catalog: .init(categories: [category], counterparties: [payee], tags: [tag]),
+            planning: .init(repeatingPayments: [plan]))
     }
 }

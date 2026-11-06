@@ -2,14 +2,24 @@
     import SwiftUI
     import VeyrandiCore
 
-    /// Filters, Trash, Calendar and Import at the top of Transactions.
+    /// Filters, Calendar, Trash and Import at the top of Transactions.
     struct NativeTransactionsActions: View {
+        let isSearching: Bool
         let openFilters: () -> Void
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
 
         /// One or two lines, so that the actions leave room for the records. A large text size stacks them.
-        var body: some View {
+        /// Search keeps only Filters: the results come first.
+        @ViewBuilder var body: some View {
+            if isSearching {
+                filtersButton()
+            } else {
+                allActions
+            }
+        }
+
+        private var allActions: some View {
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
                     filtersButton(inline: true)

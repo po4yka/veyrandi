@@ -67,7 +67,7 @@
                             .font(.footnote).foregroundStyle(Color.primary)
                             .accessibilityIdentifier("native.transactions.hiddenSearch")
                     }
-                    NativeTransactionsActions { filtersPresented = true }
+                    NativeTransactionsActions(isSearching: isSearchPresented) { filtersPresented = true }
                     if query != NativeTransactionQuery(), let book = ledger.book {
                         NativeTransactionFilterTokens(
                             query: $shell.transactions.query, book: book, openFilters: { filtersPresented = true },
