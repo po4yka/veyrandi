@@ -12,7 +12,8 @@ public struct NativeDepositState: Hashable, Sendable {
 }
 
 /// A refundable deposit leaves cash once and creates exposure. A return brings cash back without income. A retention
-/// moves no cash and becomes cost. Both use the original account, currency and accepted conversion basis.
+/// moves no cash and becomes cost. Both use the original account, currency and accepted conversion basis, which a
+/// missing current rate cannot revalue. `DepositReturnCash` decides the cash of a foreign return.
 public enum NativeDeposit {
     /// The deposit of a deposit record or of one of its settlements.
     public static func source(of event: LedgerEvent, in book: LedgerBook) -> LedgerEvent? {
@@ -66,9 +67,10 @@ public enum NativeDeposit {
         guard try left.subtracting(amount).isNegative == false else {
             throw DomainValidationError.invalidValue("settlement amount")
         }
-        let cash = try cash(amount, of: deposit, unit: unit)
+        var cash = Money(.zero, currency: unit.currency)
         if kind == .returned {
-            try requireCashCovered(of: deposit, adding: cash, in: book, excluding: replacing?.id)
+            cash = try DepositReturnCash.next(amount, of: deposit, among: book.events, excluding: replacing?.id)
+            guard cash.isPositive else { throw DomainValidationError.invalidValue("settlement amount") }
         }
         let event = try settlement(
             kind, of: deposit, amount: amount, cash: cash, unit: unit, day: day, stamp: stamp, replacing: replacing)
@@ -87,35 +89,6 @@ public enum NativeDeposit {
             book: book, deviceID: stamp.deviceID, operationID: operationID, at: stamp.instant)
     }
 
-    /// The money of the original account. A foreign deposit keeps its accepted rate, so a missing current rate cannot
-    /// revalue it.
-    private static func cash(_ amount: Money, of deposit: LedgerEvent, unit: AccountUnit) throws -> Money {
-        guard amount.currency != unit.currency else { return amount }
-        let pair = CurrencyPair(source: amount.currency, destination: unit.currency)
-        guard let basis = deposit.content.conversionRates.first(where: { $0.pair == pair }) else {
-            throw DomainValidationError.missingReference("accepted conversion basis")
-        }
-        return try MoneyCalculations.converted(amount, using: basis).money
-    }
-
-    /// Rounding at the accepted rate cannot return more of the account's money than the deposit took.
-    public static func requireCashCovered(
-        of deposit: LedgerEvent, adding cash: Money? = nil, in book: LedgerBook,
-        excluding excluded: EntityID<LedgerEvent>? = nil
-    ) throws {
-        guard let first = deposit.movements.first else { throw DomainValidationError.invalidState("deposit source") }
-        let linked = book.linkedRecords(of: deposit.id).filter { $0.id != excluded }
-        var left = Money(.zero, currency: first.amount.currency)
-        for movement in deposit.movements where movement.accountUnit == first.accountUnit {
-            left = try left.subtracting(movement.amount)
-        }
-        for movement in linked.flatMap(\.movements) where movement.accountUnit == first.accountUnit {
-            left = try left.subtracting(movement.amount)
-        }
-        if let cash { left = try left.subtracting(cash) }
-        guard !left.isNegative else { throw DomainValidationError.invalidValue("settlement amount") }
-    }
-
     private static func settlement(  // swiftlint:disable:this function_parameter_count
         _ kind: NativeDepositSettlementKind, of deposit: LedgerEvent, amount: Money, cash: Money, unit: AccountUnit,
         day: FinancialDate, stamp: (deviceID: UUID, instant: Date), replacing: LedgerEvent?
@@ -131,7 +104,7 @@ public enum NativeDeposit {
         let movement = try AccountMovement(
             id: replacing?.movements.first?.id ?? .init(), metadata: replacing?.movements.first?.metadata ?? metadata,
             component: .init(spaceID: metadata.spaceID, id: component.id), unit: unit,
-            amount: kind == .returned ? cash : Money(.zero, currency: unit.currency))
+            amount: cash)
         return try LedgerEvent(
             id: replacing?.id ?? .init(), metadata: metadata,
             dates: .init(financialDate: day, recordedAt: stamp.instant),
