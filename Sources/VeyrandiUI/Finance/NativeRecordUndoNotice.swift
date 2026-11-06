@@ -1,6 +1,6 @@
 public import Foundation
 public import Observation
-public import VeyrandiApplication
+import VeyrandiApplication
 public import VeyrandiCore
 
 /// The one notice of the last Trash or in-place edit of a record. It has no timer: it stays until the next such

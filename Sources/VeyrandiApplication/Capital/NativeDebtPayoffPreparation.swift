@@ -151,7 +151,8 @@ public enum NativeDebtPayoffPreparation {
             strategy: input.strategy, budget: input.budget, start: input.start, horizonMonths: input.horizonMonths,
             rows: try rows(outcome, currency: input.budget.currency),
             remaining: try remaining(outcome, currency: input.budget.currency),
-            interest: try addedInterest(outcome, scope: scope, dates: dates, cutoff: cutoff, currency: input.budget.currency),
+            interest: try addedInterest(
+                outcome, scope: scope, dates: dates, cutoff: cutoff, currency: input.budget.currency),
             completed: outcome.completed,
             sourceDigest: try sourceDigest(read: read, currency: input.budget.currency, cutoff: cutoff))
         let plan = try DebtPlan(
@@ -186,7 +187,8 @@ public enum NativeDebtPayoffPreparation {
         }
         .map { plan in
             [
-                plan.debt.id.rawValue.uuidString, plan.debt.definition.principal.amount.canonicalString, String(describing: plan.opened),
+                plan.debt.id.rawValue.uuidString, plan.debt.definition.principal.amount.canonicalString,
+                String(describing: plan.opened),
                 String(describing: plan.policy), String(describing: plan.repayment),
                 plan.terms.filter { $0.metadata.state.hasFinancialEffect }
                     .map { "\($0.effective.start) \($0.effective.end) \($0.annualRate.canonicalString)" }.sorted()
@@ -269,7 +271,8 @@ public enum NativeDebtPayoffPreparation {
             let total = try NativeDebtPayoffDates.total(payment)
             guard total.isPositive else { return nil }
             return try .init(
-                date: payment.date, debt: payment.debt, principal: NativeDebtPayoffDates.rounded(payment.exactPrincipal),
+                date: payment.date, debt: payment.debt,
+                principal: NativeDebtPayoffDates.rounded(payment.exactPrincipal),
                 interest: NativeDebtPayoffDates.rounded(payment.exactInterest),
                 fees: NativeDebtPayoffDates.rounded(payment.exactFees), total: total)
         }

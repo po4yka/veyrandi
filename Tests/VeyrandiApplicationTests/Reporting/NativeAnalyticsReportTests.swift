@@ -28,7 +28,8 @@ struct NativeAnalyticsScopeTests {
 
     @Test func steppingMovesByOneWholePeriodAcrossBoundaries() throws {
         let january = try NativeAnalyticsScope(range: .month, containing: day(1, 15), firstWeekday: 1)
-        #expect(try january.stepped(by: -1).period == .init(start: day(12, 1, year: 2025), end: day(12, 31, year: 2025)))
+        #expect(
+            try january.stepped(by: -1).period == .init(start: day(12, 1, year: 2025), end: day(12, 31, year: 2025)))
         let leap = try NativeAnalyticsScope(range: .month, containing: day(2, 3, year: 2028), firstWeekday: 1)
         #expect(leap.period.end == (try day(2, 29, year: 2028)))
         let year = try NativeAnalyticsScope(range: .year, containing: day(9, 22), firstWeekday: 1)
@@ -46,7 +47,8 @@ struct NativeAnalyticsScopeTests {
         let year = try NativeAnalyticsScope(range: .year, containing: today, firstWeekday: 1)
         #expect(try year.chartPeriod(today: today) == month.period)
         let past = try NativeAnalyticsScope(range: .year, containing: day(3, 1, year: 2025), firstWeekday: 1)
-        #expect(try past.chartPeriod(today: today) == .init(start: day(12, 1, year: 2025), end: day(12, 31, year: 2025)))
+        #expect(
+            try past.chartPeriod(today: today) == .init(start: day(12, 1, year: 2025), end: day(12, 31, year: 2025)))
     }
 
     @Test func stepperStopsAtTheDataBounds() throws {

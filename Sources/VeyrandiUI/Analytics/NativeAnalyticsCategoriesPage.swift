@@ -35,7 +35,8 @@
                                         Text(verbatim: row.name)
                                     }
                                 }
-                                .accessibilityIdentifier("native.analytics.account.\(row.accountID.rawValue.uuidString)")
+                                .accessibilityIdentifier(
+                                    "native.analytics.account.\(row.accountID.rawValue.uuidString)")
                             }
                         } header: {
                             Text.shell("By account")
@@ -59,7 +60,7 @@
                         filtering = true
                     } label: {
                         Label {
-                            if session.filter.count == 0 {
+                            if session.filter.isEmpty {
                                 Text.shell("Filters")
                             } else {
                                 Text.shell("Filters: \(session.filter.count)")
@@ -118,64 +119,75 @@
         private var custom: Binding<Bool> {
             Binding(
                 get: { session.filter.period != nil },
-                set: { on in
-                    session.filter.period = on ? range : nil
+                set: { isCustom in
+                    session.filter.period = isCustom ? range : nil
                 })
         }
 
         private var range: FinancialDateRange? {
-            guard let first = NativeFinancialDay.from(start), let last = NativeFinancialDay.from(end) else { return nil }
+            guard let first = NativeFinancialDay.from(start), let last = NativeFinancialDay.from(end) else {
+                return nil
+            }
             return try? .init(start: first, end: last)
         }
 
         var body: some View {
             NavigationStack {
-                Form {
-                    Section {
-                        Toggle(isOn: custom) { Text.shell("Custom range") }
-                            .accessibilityIdentifier("native.analytics.filter.custom")
-                        if session.filter.period != nil {
-                            DatePicker(selection: $start, displayedComponents: .date) { Text.shell("From date") }
-                            DatePicker(selection: $end, in: start..., displayedComponents: .date) {
-                                Text.shell("Through date")
-                            }
-                        }
-                    }
-                    Section {
-                        Picker(selection: $session.filter.account) {
-                            Text.shell("All accounts").tag(EntityID<Account>?.none)
-                            ForEach(ledger.book?.accounts ?? [], id: \.id) { account in
-                                Text(verbatim: account.name).tag(EntityID<Account>?.some(account.id))
-                            }
-                        } label: {
-                            Text.shell("Account")
-                        }
-                        .accessibilityIdentifier("native.analytics.filter.accountPicker")
-                        Picker(selection: $session.filter.category) {
-                            Text.shell("All categories").tag(EntityID<VeyrandiCore.Category>?.none)
-                            ForEach(ledger.book?.catalog.categories ?? [], id: \.id) { category in
-                                Text(verbatim: category.name).tag(EntityID<VeyrandiCore.Category>?.some(category.id))
-                            }
-                        } label: {
-                            Text.shell("Category")
-                        }
-                        .accessibilityIdentifier("native.analytics.filter.categoryPicker")
-                    }
-                }
-                .navigationTitle(Text.shell("Filters")).toolbarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button { dismiss() } label: { Text.shell("Done") }
-                    }
-                }
-                .onAppear(perform: adoptDates)
-                .onChange(of: start) {
-                    // Through never precedes From, so a later From keeps the custom range on.
-                    if end < start { end = start }
-                    if session.filter.period != nil { session.filter.period = range }
-                }
-                .onChange(of: end) { if session.filter.period != nil { session.filter.period = range } }
+                stackContent
             }
+        }
+
+        @ViewBuilder private var stackContent: some View {
+            Form {
+                Section {
+                    Toggle(isOn: custom) { Text.shell("Custom range") }
+                        .accessibilityIdentifier("native.analytics.filter.custom")
+                    if session.filter.period != nil {
+                        DatePicker(selection: $start, displayedComponents: .date) { Text.shell("From date") }
+                        DatePicker(selection: $end, in: start..., displayedComponents: .date) {
+                            Text.shell("Through date")
+                        }
+                    }
+                }
+                Section {
+                    Picker(selection: $session.filter.account) {
+                        Text.shell("All accounts").tag(EntityID<Account>?.none)
+                        ForEach(ledger.book?.accounts ?? [], id: \.id) { account in
+                            Text(verbatim: account.name).tag(EntityID<Account>?.some(account.id))
+                        }
+                    } label: {
+                        Text.shell("Account")
+                    }
+                    .accessibilityIdentifier("native.analytics.filter.accountPicker")
+                    Picker(selection: $session.filter.category) {
+                        Text.shell("All categories").tag(EntityID<VeyrandiCore.Category>?.none)
+                        ForEach(ledger.book?.catalog.categories ?? [], id: \.id) { category in
+                            Text(verbatim: category.name).tag(EntityID<VeyrandiCore.Category>?.some(category.id))
+                        }
+                    } label: {
+                        Text.shell("Category")
+                    }
+                    .accessibilityIdentifier("native.analytics.filter.categoryPicker")
+                }
+            }
+            .navigationTitle(Text.shell("Filters")).toolbarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button {
+                        dismiss()
+                    } label: {
+                        Text.shell("Done")
+                    }
+                }
+            }
+            .onAppear(perform: adoptDates)
+            .onChange(of: start) {
+                // Through never precedes From, so a later From keeps the custom range on.
+                if end < start { end = start }
+                if session.filter.period != nil { session.filter.period = range }
+            }
+            .onChange(of: end) { if session.filter.period != nil { session.filter.period = range } }
+
         }
 
         private func adoptDates() {

@@ -33,7 +33,7 @@
         private func share(spaceID: SpaceID) async throws -> CKShare? {
             do {
                 return try await container.privateCloudDatabase.record(for: shareID(spaceID, owner: nil)) as? CKShare
-            } catch where CloudKitSyncTransport.isAbsent(error) {
+            } catch  where CloudKitSyncTransport.isAbsent(error) {
                 return nil
             }
         }
@@ -82,7 +82,8 @@
                 current.addParticipant(person)
                 let saved = try await save(current)
                 // The saved share is the one that names this person for later requests.
-                guard let url = saved.url, let added = saved.participants.first(where: { Self.isSamePerson($0, person) })
+                guard let url = saved.url,
+                    let added = saved.participants.first(where: { Self.isSamePerson($0, person) })
                 else { throw NativeSharingError.transport }
                 return (added.participantID, url)
             }
@@ -126,7 +127,7 @@
                     var directory = try JSONDecoder().decode(NativeShareDirectory.self, from: body)
                     directory.serverVersion = Self.version(of: record)
                     return directory
-                } catch where CloudKitSyncTransport.isAbsent(error) {
+                } catch  where CloudKitSyncTransport.isAbsent(error) {
                     return nil
                 }
             }
@@ -135,7 +136,8 @@
         public func saveDirectory(_ directory: NativeShareDirectory, spaceID: SpaceID) async throws {
             let id = CKRecord.ID(recordName: Self.directoryName, zoneID: zone(spaceID, owner: nil))
             try await mapped {
-                let record = try directory.serverVersion.map(Self.record(version:))
+                let record =
+                    try directory.serverVersion.map(Self.record(version:))
                     ?? CKRecord(recordType: Self.directoryType, recordID: id)
                 record["body"] = try JSONEncoder().encode(directory)
                 let result = try await container.privateCloudDatabase.modifyRecords(
@@ -191,7 +193,7 @@
                         person.acceptanceStatus == .accepted
                     else { return nil }
                     return Self.role(person.permission)
-                } catch where CloudKitSyncTransport.isAbsent(error) {
+                } catch  where CloudKitSyncTransport.isAbsent(error) {
                     return nil
                 }
             }
@@ -202,16 +204,19 @@
             try await mapped {
                 do {
                     _ = try await container.sharedCloudDatabase.deleteRecord(withID: shareID(spaceID, owner: zoneOwner))
-                } catch where CloudKitSyncTransport.isAbsent(error) {
+                } catch  where CloudKitSyncTransport.isAbsent(error) {
                     return
                 }
             }
         }
 
+    }
+
+    extension CloudKitSharingAuthority {
         private func metadata(_ url: URL) async throws -> CKShare.Metadata {
             do {
                 return try await container.shareMetadata(for: url)
-            } catch where CloudKitSyncTransport.isAbsent(error) {
+            } catch  where CloudKitSyncTransport.isAbsent(error) {
                 throw NativeSharingError.revoked
             }
         }

@@ -831,3 +831,19 @@ Open limits:
 - This work adds no Core Location, usage description or privacy manifest entry, because the page reads no device position. Use current place, the Location is off state, the Places report and the entry form row belong to task 4.4b.
 
 Not observed: a viewer or shared record at runtime (read-only and the shared notice have code review only), a location correction after replay on a real shared book, Russian, largest text, VoiceOver, iPad and a design review of a render. The full gate did not run.
+||||||| a2cf336f
+
+## Transactions UI tests at the largest text size (2026-11-06)
+
+- Result: `testLargestExactIncomeScrollsWithoutChangingRetainedBalanceOrPrivacy` and `testSavedNoteRetainsEveryExactCompactRecordLeafAndPrivacy` no longer fail. Both defects were in the tests. The app did not change.
+- Cause: the list creates a row only near the window. Commits `ed3b1988` and `76958492` added the Import and Calendar actions above the rows, so the rows moved lower at the largest text size. The income test counted its row before it scrolled, and read Select and the row without scrolling to them. The note test looked for its row toward the start of the list, but after the search closes the list is at its start and the row is below.
+- Second cause in the income test: it required `€499,999` as a complete amount, but the screen shows `€499,999,999` and clips the rest. The check now reads the complete visible line. The record page rendered the amount correctly in the retained screenshots.
+- Check: `./tools/test-ios.sh ui VeyrandiUITests/NativeTransactionsTests`, iOS 26.5 iPhone 17 Pro on a dedicated Simulator, merge `3105279b` of this patch and main, exit 0, 5/5 tests passed. `swiftlint lint --quiet UITests/NativeTransactionsTests.swift` exit 0. The later merge of main adds only deposit return changes, which these tests do not use.
+- Not fixed: `testManualDraftSurvivesPauseAndRelaunch`, `testRepeatRecentRequiresConfirmationBeforeCreatingAnotherRecord`, `testRussianCrossCurrencyTransferRetainsCommaInputAndExactBalances`, `testSpendingThisMonthExplainsTheChangeFromExactValues` and `NativeRecordPageTests/testRowMenuSelectsAndBatchEditWritesEveryRecordOnce` were not part of this work and were not run.
+
+## Foreign deposit return cash
+
+- Red (`swift test --filter "NativeDepositSettlementTests|DepositReturnCashTests"`, exit 1): the last USD 33.34 was refused, USD 30 at 0.5 gave back EUR 14.99, and an exact inverse rate was refused for lack of a basis.
+- Core now keeps the returns of one deposit on the half-even total of their exact shares when a command changes a return or a restore brings one back. Every read keeps active settlements inside the deposit amount and cash.
+- Independent money review found a short close after two restores, unbounded cash on load, and a same-money bypass. All three have regression tests. A random run of 1,500 native sequences then found no short or over balance.
+- Open: a remainder whose total adds no cash closes only by retention. Direct Core commands can still restore a settlement under a trashed deposit or edit a deposit under its returns; no native screen reaches them.

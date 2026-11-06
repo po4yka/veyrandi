@@ -180,6 +180,9 @@ public actor NativeSyncEngine {
         }
     }
 
+}
+
+extension NativeSyncEngine {
     private func download(_ current: NativeSyncState, ring: [Int: NativeSyncKey]) async throws -> NativeSyncState {
         var state = current
         let fetched = try await services.transport.fetch(spaceID: spaceID, after: state.token)

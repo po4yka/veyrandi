@@ -1,4 +1,3 @@
-import Dispatch
 import Synchronization
 import Testing
 
@@ -107,14 +106,15 @@ struct NativeNotificationReadTests {
         #expect(!clock.active)
     }
 
-    @Test func actualDeadlineReturnsBeforeAControlledLateCallback() async {
+    @Test(.timeLimit(.minutes(1))) func actualDeadlineReturnsBeforeAControlledLateCallback() async {
+        let callback = NotificationReadCallbackFixture()
         let deadline = NativeNotificationReadDeadline.after(.milliseconds(10))
         await #expect(throws: NativeNotificationReadError.timedOut) {
-            let value: Int = try await NativeNotificationRead.value(deadline: deadline) { reply in
-                DispatchQueue.global().asyncAfter(deadline: .now() + .seconds(2)) { reply(7) }
-            }
+            let value: Int = try await NativeNotificationRead.value(deadline: deadline, start: callback.start)
             return value
         }
+        // The callback arrives only after the read returned, so only the deadline can end the read.
+        callback.complete(7)
     }
     @Test(arguments: [true, false])
     func blockedRegistrationCannotHoldTheCallerOrStartExpiredQueuedReads(timeoutFirst: Bool) async throws {

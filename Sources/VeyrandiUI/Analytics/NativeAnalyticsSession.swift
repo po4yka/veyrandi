@@ -28,7 +28,7 @@
         /// The report of the Categories page: the filtered result when a filter is set.
         /// The result of an earlier filter is never shown under the chips of the current one.
         var categoriesReport: NativeAnalyticsReport? {
-            filter.count == 0 ? report : (filteredBy == filter ? filtered : nil)
+            filter.isEmpty ? report : (filteredBy == filter ? filtered : nil)
         }
 
         func reload(_ input: NativeAnalyticsInput?, keeping: Bool) async {
@@ -43,7 +43,7 @@
             let calculation = Task.detached(priority: .userInitiated) {
                 try Task.checkCancellation()
                 let lead = try NativeAnalyticsProjection.calculate(input)
-                let narrowed = filter.count == 0 ? nil : try NativeAnalyticsProjection.calculate(filteredInput)
+                let narrowed = filter.isEmpty ? nil : try NativeAnalyticsProjection.calculate(filteredInput)
                 let query = try NativeOverviewQuery(
                     period: input.scope.chartPeriod(today: input.today), today: input.today,
                     firstWeekday: input.scope.firstWeekday, reportingCurrency: input.reportingCurrency,

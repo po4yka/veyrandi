@@ -160,12 +160,15 @@ struct NativeDebtHistoryTests {
                 debt: id, settlement: settlement, reason: "Again", context: scenario.change())
         }
         let group = try #require(scenario.book.trash.last?.group.id)
-        let event = try #require(prepared.projection.event.flatMap { value in scenario.book.events.first { $0.id == value.id } })
+        let event = try #require(
+            prepared.projection.event.flatMap { value in scenario.book.events.first { $0.id == value.id } })
         #expect(throws: DomainValidationError.invalidState("debt cash requires reviewed command")) {
             let identity = try CommandIdentity(
                 payloadDigest: "restore",
                 expectedRevisions: [
-                    .init(target: .event(.init(spaceID: scenario.fixture.space, id: event.id)), revision: event.metadata.revision)
+                    .init(
+                        target: .event(.init(spaceID: scenario.fixture.space, id: event.id)),
+                        revision: event.metadata.revision)
                 ])
             _ = try scenario.book.applying(
                 scenario.fixture.command("restore", [.restore(group)], identity: identity), at: scenario.clock)

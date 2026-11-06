@@ -55,7 +55,8 @@ struct LedgerWireDebtPayoff: Codable {
         }
         return try .init(
             strategy: strategy, budget: budget.value(), start: start.value(), horizonMonths: horizonMonths,
-            rows: rows.map { try $0.value() }, remaining: remaining.value(), interest: interest.value(), completed: completed,
+            rows: rows.map { try $0.value() }, remaining: remaining.value(), interest: interest.value(),
+            completed: completed,
             sourceDigest: sourceDigest)
     }
 }

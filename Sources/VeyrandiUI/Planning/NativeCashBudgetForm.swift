@@ -176,6 +176,9 @@
             .accessibilityIdentifier("native.budget.cash.category")
         }
 
+    }
+
+    extension NativeCashBudgetForm {
         private var scheduleFields: some View {
             Group {
                 Picker(selection: $cycleUnit) {

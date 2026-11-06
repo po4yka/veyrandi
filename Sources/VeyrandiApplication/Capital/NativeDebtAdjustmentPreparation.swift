@@ -4,6 +4,7 @@ public import VeyrandiCore
 
 /// Dated fees and rate changes are noncash changes of the debt plan. Each save uses its own identity.
 public enum NativeDebtAdjustmentPreparation {
+    // swiftlint:disable:next function_parameter_count
     public static func fee(
         _ amount: Money, date: FinancialDate, source: DebtPlan, operationID: UUID, read: FinancialEngineRead,
         deviceID: UUID, at instant: Date
@@ -17,7 +18,7 @@ public enum NativeDebtAdjustmentPreparation {
 
     /// The new rate starts on the date. The rate before it stays, closed on the previous day. A new rate on the date
     /// of a term replaces it. A rate before the last term changes only up to the next term.
-    public static func rate(
+    public static func rate(  // swiftlint:disable:this function_parameter_count
         _ annualRate: ExactDecimal, effective: FinancialDate, termID: EntityID<DebtTerms>, source: DebtPlan,
         operationID: UUID, read: FinancialEngineRead, deviceID: UUID, at instant: Date
     ) throws -> NativeDebtPrepared {

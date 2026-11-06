@@ -148,9 +148,11 @@ struct NativeLifeRecordsTests {
         job.terms = [terms]
         let hourlyResult = try NativeWorkRecords.purchaseHours(for: fixture.money("90.00"), job: job, on: day)
         #expect(
-            hourlyResult == .hours(
-                ExactRational(ExactDecimal(integer: 10)),
-                netPerHour: .init(value: ExactRational(ExactDecimal(integer: 9)), unit: .money(.eur)), terms: terms))
+            hourlyResult
+                == .hours(
+                    ExactRational(ExactDecimal(integer: 10)),
+                    netPerHour: .init(value: ExactRational(ExactDecimal(integer: 9)), unit: .money(.eur)), terms: terms)
+        )
         var fixed = try NativeJobTerms(
             starts: try fixture.day(9, 1),
             definition: .init(basis: .fixed(fixture.money("1600.00")), adjustments: .init()))
@@ -159,8 +161,9 @@ struct NativeLifeRecordsTests {
             try NativeWorkRecords.purchaseHours(for: fixture.money("90.00"), job: job, on: day) == .noReferenceHours)
         fixed.referenceHours = ExactDecimal(integer: 160)
         job.terms = [fixed]
-        guard case .hours(let hours, _, _) = try NativeWorkRecords.purchaseHours(
-            for: fixture.money("90.00"), job: job, on: day)
+        guard
+            case .hours(let hours, _, _) = try NativeWorkRecords.purchaseHours(
+                for: fixture.money("90.00"), job: job, on: day)
         else { Issue.record("Stated reference hours give hours."); return }
         #expect(hours == ExactRational(ExactDecimal(integer: 9)))
     }

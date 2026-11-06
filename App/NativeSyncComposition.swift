@@ -167,7 +167,8 @@ enum NativeSyncComposition {
             return NativeSharingService(
                 services: .init(
                     authority: NativeSharingSyntheticAuthority(), crypto: CryptoKitSyncCrypto(),
-                    keys: NativeSyncKeychain(), state: NativeSyncStateDisk(root: configuration.rootURL), access: access))
+                    keys: NativeSyncKeychain(), state: NativeSyncStateDisk(root: configuration.rootURL), access: access)
+            )
         }
     }
 
@@ -205,3 +206,26 @@ enum NativeSyncComposition {
         func holdsCloudCopy(spaceID: SpaceID) -> Bool { holdsCopy }
     }
 #endif
+
+/// The ledger session and data export services of a mounted book.
+@MainActor
+enum NativeLedgerComposition {
+    static func session(
+        _ repository: NativeLocalServices, preferences: NativePersonServices, configuration: NativeStoreConfiguration
+    ) -> NativeLedgerSession {
+        NativeLedgerSession(
+            repository: repository.ledger,
+            draftStore: NativeEntryDraftReadComposition.store(repository.drafts, configuration: configuration),
+            entryDefaultsStore: preferences.entryDefaults, reviewStore: repository.reviews,
+            planningDraftStore: repository.planningDrafts, executor: repository.executor,
+            spaceID: configuration.activeSpaceID, deviceID: configuration.deviceID)
+    }
+
+    static func exportServices(deliveries: SwiftDataDeferredDeliveryStore) -> NativeDataExportServices {
+        .init(
+            preparation: NativeDataDeliveryPreparation(
+                encoder: NativeDataArchiveEncoder(), protection: CryptoKitNativeBackupProtection(),
+                recordCSV: NativeRecordCSVEncoder()),
+            verification: NativeLocalDataDeliveryVerifier(), deliveryStore: deliveries)
+    }
+}

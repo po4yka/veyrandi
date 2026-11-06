@@ -81,13 +81,13 @@
             switch review.state {
             case .ready: EmptyView()
             case .missingPrices:
-                Text.shell("Add the missing prices to see adjustment estimates.")
+                Text.shell("Add the missing prices.")
                     .accessibilityIdentifier("native.portfolio.state.prices")
             case .zeroTotal: Text.shell("The portfolio value is zero, so it has no weights.")
             case .incompleteTargets:
                 let total = NativePortfolioText.percent(review.targetTotal, locale: locale)
                 Text.shell("Targets total \(total). Estimates need the whole portfolio.")
-                .accessibilityIdentifier("native.portfolio.state.targets")
+                    .accessibilityIdentifier("native.portfolio.state.targets")
             }
         }
 
@@ -144,57 +144,7 @@
 
         var body: some View {
             NavigationStack {
-                Form {
-                    Section {
-                        ForEach(lines, id: \.asset) { line in
-                            LabeledContent {
-                                TextField(
-                                    text: Binding(
-                                        get: { texts[line.asset] ?? "" },
-                                        set: {
-                                            texts[line.asset] = $0; reset()
-                                        })
-                                ) {
-                                    Text.shell("Optional")
-                                }
-                                .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
-                                .disabled(pending != nil)
-                                .accessibilityIdentifier("native.portfolio.target.\(line.asset.rawValue.uuidString)")
-                                .accessibilityLabel(Text(verbatim: line.name))
-                            } label: {
-                                Text(verbatim: line.name)
-                            }
-                        }
-                    } header: {
-                        Text.shell("Allocation target, percent")
-                    }
-                    if over { Text.shell("Targets total more than the whole portfolio.") }
-                    if pending != nil { Text.shell("Account balances stay unchanged.") }
-                    if failed { Text.shell(unknown ? "Save status is unknown" : "Changes were not saved") }
-                }
-                .navigationTitle(Text.shell("Allocation targets")).toolbarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button {
-                            Task { await cancel() }
-                        } label: {
-                            Text.shell("Cancel")
-                        }.disabled(busy || unknown)
-                    }
-                }
-                .safeAreaInset(edge: .bottom) {
-                    Button {
-                        Task { await advance() }
-                    } label: {
-                        Text.shell(pending != nil ? (unknown ? "Check save status" : "Save") : "Review")
-                            .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .disabled(busy || ledger.isSaving || ledger.isLoading || targets == nil)
-                    .accessibilityIdentifier(pending == nil ? "native.portfolio.review" : "native.portfolio.save")
-                    .padding().background(.background)
-                }
+                stackContent
             }
             .interactiveDismissDisabled()
             .onAppear {
@@ -208,6 +158,61 @@
                         } ?? ""
                 }
             }
+        }
+
+        @ViewBuilder private var stackContent: some View {
+            Form {
+                Section {
+                    ForEach(lines, id: \.asset) { line in
+                        LabeledContent {
+                            TextField(
+                                text: Binding(
+                                    get: { texts[line.asset] ?? "" },
+                                    set: {
+                                        texts[line.asset] = $0; reset()
+                                    })
+                            ) {
+                                Text.shell("Optional")
+                            }
+                            .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                            .disabled(pending != nil)
+                            .accessibilityIdentifier("native.portfolio.target.\(line.asset.rawValue.uuidString)")
+                            .accessibilityLabel(Text(verbatim: line.name))
+                        } label: {
+                            Text(verbatim: line.name)
+                        }
+                    }
+                } header: {
+                    Text.shell("Allocation target, percent")
+                }
+                if over { Text.shell("Targets total more than the whole portfolio.") }
+                if pending != nil { Text.shell("Account balances stay unchanged.") }
+                if failed { Text.shell(unknown ? "Save status is unknown" : "Changes were not saved") }
+            }
+            .navigationTitle(Text.shell("Allocation targets")).toolbarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button {
+                        Task { await cancel() }
+                    } label: {
+                        Text.shell("Cancel")
+                    }.disabled(busy || unknown)
+                }
+            }
+            .safeAreaInset(edge: .bottom) {
+                Button {
+                    Task { await advance() }
+                } label: {
+                    Text.shell(pending != nil ? (unknown ? "Check save status" : "Save") : "Review")
+                        .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(busy || ledger.isSaving || ledger.isLoading || targets == nil)
+                .accessibilityIdentifier(pending == nil ? "native.portfolio.review" : "native.portfolio.save")
+                .padding().background(.background)
+            }
+
         }
 
         /// The typed targets as fractions, or nil while a field is invalid.
@@ -243,9 +248,7 @@
                     pending = prepared; failed = false
                 } catch let error as DomainValidationError where error == .portfolioTargetsExceedTotal {
                     over = true
-                } catch let error as DomainValidationError
-                    where error == .invalidValue("portfolio targets without change")
-                {
+                } catch DomainValidationError.invalidValue("portfolio targets without change") {
                     dismiss()
                 } catch {
                     failed = true

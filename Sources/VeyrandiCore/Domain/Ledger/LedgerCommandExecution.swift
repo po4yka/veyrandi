@@ -73,55 +73,57 @@ extension LedgerBook {
         return nextRevisions
     }
 
+    func commandTargets(_ command: LedgerCommand) throws -> [LedgerEntityReference] {
+        try command.operations.flatMap { try targets(of: $0) }
+    }
+
     // Each multi-target operation names its own targets in this one closed switch.
     // swiftlint:disable:next cyclomatic_complexity
-    func commandTargets(_ command: LedgerCommand) throws -> [LedgerEntityReference] {
-        try command.operations.flatMap { operation -> [LedgerEntityReference] in
-            switch operation {
-            case .reviewedInvestmentTrade(let review):
-                let position = LedgerEntityReference.assetPosition(
-                    .init(spaceID: spaceID, id: review.source.position.id))
-                let event = LedgerEntityReference.event(.init(spaceID: spaceID, id: review.event.id))
-                return [position, event]
-            case .reviewedInvestmentReversal(let review):
-                let position = LedgerEntityReference.assetPosition(
-                    .init(spaceID: spaceID, id: review.source.position.id))
-                guard let trade = review.source.records.trades.first(where: { $0.id == review.trade }) else {
-                    throw DomainValidationError.investmentTradeUnavailable
-                }
-                return [position, .event(.init(spaceID: spaceID, id: trade.cashEvent.id))]
-            case .reviewedInvestmentAction(let review):
-                return [
-                    .assetPosition(.init(spaceID: spaceID, id: review.source.position.id)),
-                    .asset(.init(spaceID: spaceID, id: review.asset.asset.id)),
-                ] + (review.event.map { [.event(.init(spaceID: spaceID, id: $0.id))] } ?? [])
-            case .reviewedDebtSettlement(let review):
-                let debt = LedgerEntityReference.debt(.init(spaceID: spaceID, id: review.source.debt.id))
-                let event = LedgerEntityReference.event(.init(spaceID: spaceID, id: review.event.id))
-                return [debt, event]
-            case .reviewedDebtSettlementChange(let review):
-                let debt = LedgerEntityReference.debt(.init(spaceID: spaceID, id: review.source.debt.id))
-                guard let event = try review.cashEvent(in: self) else { return [debt] }
-                return [debt, .event(.init(spaceID: spaceID, id: event.id))]
-            case .reorderCategories(let ids):
-                return ids.map { .category(.init(spaceID: spaceID, id: $0)) }
-            case .trashEvents(let ids):
-                guard !ids.isEmpty else { throw DomainValidationError.invalidValue("empty event removal") }
-                return ids.sorted { $0.rawValue.uuidString < $1.rawValue.uuidString }.map {
-                    .event(.init(spaceID: spaceID, id: $0))
-                }
-            case .restore(let id):
-                guard let entry = trash.first(where: { $0.group.id == id }) else {
-                    throw DomainValidationError.missingReference("trash group")
-                }
-                return entry.priorEvents.map { .event(.init(spaceID: spaceID, id: $0.id)) }
-            default:
-                guard let reference = operation.directTarget else {
-                    throw DomainValidationError.invalidValue("missing command target")
-                }
-                try reference.requireLedgerSpace(spaceID)
-                return [reference]
+    private func targets(of operation: LedgerCommandOperation) throws -> [LedgerEntityReference] {
+        switch operation {
+        case .reviewedInvestmentTrade(let review):
+            let position = LedgerEntityReference.assetPosition(
+                .init(spaceID: spaceID, id: review.source.position.id))
+            let event = LedgerEntityReference.event(.init(spaceID: spaceID, id: review.event.id))
+            return [position, event]
+        case .reviewedInvestmentReversal(let review):
+            let position = LedgerEntityReference.assetPosition(
+                .init(spaceID: spaceID, id: review.source.position.id))
+            guard let trade = review.source.records.trades.first(where: { $0.id == review.trade }) else {
+                throw DomainValidationError.investmentTradeUnavailable
             }
+            return [position, .event(.init(spaceID: spaceID, id: trade.cashEvent.id))]
+        case .reviewedInvestmentAction(let review):
+            return [
+                .assetPosition(.init(spaceID: spaceID, id: review.source.position.id)),
+                .asset(.init(spaceID: spaceID, id: review.asset.asset.id)),
+            ] + (review.event.map { [.event(.init(spaceID: spaceID, id: $0.id))] } ?? [])
+        case .reviewedDebtSettlement(let review):
+            let debt = LedgerEntityReference.debt(.init(spaceID: spaceID, id: review.source.debt.id))
+            let event = LedgerEntityReference.event(.init(spaceID: spaceID, id: review.event.id))
+            return [debt, event]
+        case .reviewedDebtSettlementChange(let review):
+            let debt = LedgerEntityReference.debt(.init(spaceID: spaceID, id: review.source.debt.id))
+            guard let event = try review.cashEvent(in: self) else { return [debt] }
+            return [debt, .event(.init(spaceID: spaceID, id: event.id))]
+        case .reorderCategories(let ids):
+            return ids.map { .category(.init(spaceID: spaceID, id: $0)) }
+        case .trashEvents(let ids):
+            guard !ids.isEmpty else { throw DomainValidationError.invalidValue("empty event removal") }
+            return ids.sorted { $0.rawValue.uuidString < $1.rawValue.uuidString }.map {
+                .event(.init(spaceID: spaceID, id: $0))
+            }
+        case .restore(let id):
+            guard let entry = trash.first(where: { $0.group.id == id }) else {
+                throw DomainValidationError.missingReference("trash group")
+            }
+            return entry.priorEvents.map { .event(.init(spaceID: spaceID, id: $0.id)) }
+        default:
+            guard let reference = operation.directTarget else {
+                throw DomainValidationError.invalidValue("missing command target")
+            }
+            try reference.requireLedgerSpace(spaceID)
+            return [reference]
         }
     }
 

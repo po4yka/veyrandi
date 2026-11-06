@@ -95,7 +95,7 @@
             // then reconcile observable lock state outside that update; scene notifications remain synchronous.
             let initialPhase = phase
             initialLockRequired =
-                phase != .active && lockSession?.preference == .immediate
+                phase != .active && lockSession?.preference.isEnabled == true
                 && lockSession?.isLocked == false && lockSession?.isAuthenticating == false
             initialReconciliation = Task { @MainActor [weak self] in
                 await Task.yield()
@@ -153,13 +153,41 @@
                 })
         }
 
+        private func animateRemoval(of coverWindow: UIWindow, duration: TimeInterval) {
+            generation &+= 1
+            let expectedGeneration = generation
+            // UIKit animator: Motion has no UIKit curve yet, so the cover keeps the UIKit ease-out.
+            // swiftlint:disable:next native_motion_literal
+            let removal = UIViewPropertyAnimator(duration: duration, curve: .easeOut) {
+                coverWindow.alpha = 0
+            }
+            removal.addCompletion { [weak self, weak coverWindow] _ in
+                MainActor.assumeIsolated {
+                    guard let self, self.generation == expectedGeneration,
+                        self.coverWindow === coverWindow,
+                        !PrivacyCoverPolicy.isCovered(
+                            phase: self.phase, amountsHidden: self.state.amountsHidden,
+                            hidesInAppSwitcher: self.lockSession?.hidesInAppSwitcher == true),
+                        self.lockSession?.shouldCover != true, !self.initialLockRequired,
+                        !(self.phase != .active && self.lockSession?.preference.isEnabled == true)
+                    else { return }
+                    self.animator = nil
+                    self.finishRemoval()
+                }
+            }
+            animator = removal
+            removal.startAnimation()
+        }
+
         private func reconcile(amountsHidden: Bool) {
             guard let coverWindow else { return }
             let covered =
-                PrivacyCoverPolicy.isCovered(phase: phase, amountsHidden: amountsHidden)
+                PrivacyCoverPolicy.isCovered(
+                    phase: phase, amountsHidden: amountsHidden,
+                    hidesInAppSwitcher: lockSession?.hidesInAppSwitcher == true)
                 || lockSession?.shouldCover == true
                 || initialLockRequired
-                || (phase != .active && lockSession?.preference == .immediate)
+                || (phase != .active && lockSession?.preference.isEnabled == true)
             if let host = coverWindow.rootViewController as? UIHostingController<NativePrivacyGate> {
                 host.rootView = NativePrivacyGate(
                     lockSession: lockSession, isActive: phase == .active,
@@ -182,28 +210,7 @@
                     cancelRemoval()
                     finishRemoval()
                 } else if animator == nil {
-                    generation &+= 1
-                    let expectedGeneration = generation
-                    // UIKit animator: Motion has no UIKit curve yet, so the cover keeps the UIKit ease-out.
-                    // swiftlint:disable:next native_motion_literal
-                    let removal = UIViewPropertyAnimator(duration: duration, curve: .easeOut) {
-                        coverWindow.alpha = 0
-                    }
-                    removal.addCompletion { [weak self, weak coverWindow] _ in
-                        MainActor.assumeIsolated {
-                            guard let self, self.generation == expectedGeneration,
-                                self.coverWindow === coverWindow,
-                                !PrivacyCoverPolicy.isCovered(
-                                    phase: self.phase, amountsHidden: self.state.amountsHidden),
-                                self.lockSession?.shouldCover != true, !self.initialLockRequired,
-                                !(self.phase != .active && self.lockSession?.preference == .immediate)
-                            else { return }
-                            self.animator = nil
-                            self.finishRemoval()
-                        }
-                    }
-                    animator = removal
-                    removal.startAnimation()
+                    animateRemoval(of: coverWindow, duration: duration)
                 }
             }
         }

@@ -19,7 +19,8 @@
         var body: some View {
             NavigationStack {
                 List {
-                    if let deposit, let book = ledger.book, let state = try? NativeDeposit.state(of: deposit, in: book)
+                    if let deposit, let book = ledger.book,
+                        let state = try? NativeDeposit.state(of: deposit, in: book)
                     {
                         Section {
                             line("Paid", state.paid, id: "paid")

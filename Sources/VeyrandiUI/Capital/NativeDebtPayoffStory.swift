@@ -84,7 +84,10 @@
                 if let total, let first = payoff.rows.first, let last = payoff.rows.last {
                     paragraph(
                         Text(
-                            "The plan pays \(money.money(total)) in \(payoff.spanMonths) months, from \(month(first.date)) to \(month(last.date)).",
+                            """
+                            The plan pays \(money.money(total)) in \(payoff.spanMonths) months, \
+                            from \(month(first.date)) to \(month(last.date)).
+                            """,
                             bundle: VeyrandiTypography.localizationBundle))
                 }
                 if payoff.interest.isPositive {
@@ -107,8 +110,10 @@
                 if let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate),
                     !NativeDebtPayoffPreparation.isCurrent(payoff, read: read, cutoff: today)
                 {
-                    paragraph(Text.shell("Your debts changed after this plan was saved. Run the scenario again to update it."))
-                        .accessibilityIdentifier("native.debt.story.stale")
+                    paragraph(
+                        Text.shell("Your debts changed after this plan was saved. Run the scenario again to update it.")
+                    )
+                    .accessibilityIdentifier("native.debt.story.stale")
                 }
             }
         }

@@ -94,7 +94,8 @@ public struct DebtSettlementChangeProjection: Hashable, Sendable {
         let space = book.spaceID
         let event = try review.cashEvent(in: book)
         let preview = try LedgerCommand(
-            identity: .init(payloadDigest: "debt settlement preview", expectedRevisions: review.expectedRevisions(event)),
+            identity: .init(
+                payloadDigest: "debt settlement preview", expectedRevisions: review.expectedRevisions(event)),
             operations: [.reviewedDebtSettlementChange(review)], authorDeviceID: UUID(), detailedHistory: true,
             reason: review.reason)
         let candidate = try book.applying(preview, at: instant).book
@@ -126,7 +127,8 @@ public struct DebtSettlementChangeProjection: Hashable, Sendable {
         }
         return .init(
             before: first, after: last, settlement: settlement, event: event,
-            beforeBalances: try book.balances(asOf: review.cutoff), balances: try candidate.balances(asOf: review.cutoff))
+            beforeBalances: try book.balances(asOf: review.cutoff),
+            balances: try candidate.balances(asOf: review.cutoff))
     }
 }
 

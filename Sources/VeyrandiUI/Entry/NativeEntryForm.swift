@@ -33,6 +33,8 @@
                 .safeAreaInset(edge: .bottom) {
                     if !usesCompactInputActions { inputActions }
                 }
+                .nativeResultHaptic(.success, when: entry.saved)
+                .nativeResultHaptic(.error, when: entry.saveWasBlocked)
                 .onChange(of: !entry.busy && entry.failure != nil) { _, failed in
                     if failed { proxy.scrollTo("native.entry.failure", anchor: .center) }
                 }

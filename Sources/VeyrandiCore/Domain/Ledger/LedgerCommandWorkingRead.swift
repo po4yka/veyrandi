@@ -128,6 +128,7 @@ struct LedgerCommandWorkingRead {
         {
             throw DomainValidationError.invalidState("distribution cash requires reviewed command")
         }
+        try DepositReturnCash.validate(value, previous: old, events: events)
         let updated = try rebasedEvent(value, previous: old, at: instant)
         events.upsert(updated, id: \.id)
     }
@@ -190,6 +191,9 @@ struct LedgerCommandWorkingRead {
         counterparties.upsert(updated, id: \.id)
     }
 
+}
+
+extension LedgerCommandWorkingRead {
     func rebasedMetadata(
         _ value: RecordMetadata, previous: RecordMetadata?, at instant: Date, state: LifecycleState? = nil
     ) throws -> RecordMetadata {

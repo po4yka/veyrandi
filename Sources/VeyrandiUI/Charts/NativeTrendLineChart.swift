@@ -119,6 +119,7 @@
                 content
                     .scrubLens(at: hidden ? nil : lensCenter)
                     .chartXSelection(value: selectedDate(selection))
+                    .nativeScrubHaptic(lensCenter == nil ? nil : selection.wrappedValue)
                     .chartGesture { proxy in
                         SpatialTapGesture().onEnded { tapped(atX: $0.location.x, proxy: proxy, selection: selection) }
                             .exclusively(

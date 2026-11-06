@@ -3,7 +3,9 @@ public import VeyrandiCore
 
 extension NativePlanningDraftContent {
     /// A raw intent can refer only to its closed owner and original operation, never another valid command.
-    public func requireMatchingReview(_ command: LedgerCommand) throws {
+    public func requireMatchingReview(  // swiftlint:disable:this cyclomatic_complexity
+        _ command: LedgerCommand
+    ) throws {
         guard command.identity.operationID == operationID else { throw DomainValidationError.conflict }
         let matches: Bool
         switch self {

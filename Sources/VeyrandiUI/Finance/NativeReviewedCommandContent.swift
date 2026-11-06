@@ -77,12 +77,7 @@
                 NativeCatalogCommandContent(operation: operation)
             case .reviewedSubscription(let value):
                 subscription(value)
-            case .budget(let value):
-                name(value.budget.definition.name)
-                Text(verbatim: value.budget.definition.currency.code)
-                NativeBudgetCycleLabel(cycle: value.schedule.cycle)
-                date(value.schedule.anchor); date(value.schedule.horizon.end)
-                if let limit = value.schedule.limit { money(limit) }
+            case .budget(let value): budgetFacts(value)
             case .repeatingPayment(let value): name(value.rule.name)
             case .fundingTarget(let value): fundingTarget(value)
             case .goal(let value):
@@ -105,15 +100,25 @@
                 date(value.cutoff)
             case .trashEvents(let ids):
                 Text.shell("Move selected records to Trash")
-                ForEach(ledger.book?.events.filter { ids.contains($0.id) } ?? [], id: \.id) { event in
-                    NativeTransactionRow(event: event)
-                }
+                records(ledger.book?.events.filter { ids.contains($0.id) } ?? [])
             case .restore(let id):
                 Text.shell("Restore records")
-                ForEach(ledger.book?.trash.first { $0.group.id == id }?.priorEvents ?? [], id: \.id) { event in
-                    NativeTransactionRow(event: event)
-                }
+                records(ledger.book?.trash.first { $0.group.id == id }?.priorEvents ?? [])
             }
+        }
+
+        private func records(_ events: [LedgerEvent]) -> some View {
+            ForEach(events, id: \.id) { event in
+                NativeTransactionRow(event: event)
+            }
+        }
+
+        @ViewBuilder private func budgetFacts(_ value: BudgetPlan) -> some View {
+            name(value.budget.definition.name)
+            Text(verbatim: value.budget.definition.currency.code)
+            NativeBudgetCycleLabel(cycle: value.schedule.cycle)
+            date(value.schedule.anchor); date(value.schedule.horizon.end)
+            if let limit = value.schedule.limit { money(limit) }
         }
 
         @ViewBuilder private func fundingTarget(_ value: FundingTarget) -> some View {
@@ -173,6 +178,9 @@
             }
         }
 
+    }
+
+    extension NativeReviewedCommandContent {
         @ViewBuilder private func investmentHolding(_ value: InvestmentHoldingPlan) -> some View {
             LabeledContent {
                 if hidden {

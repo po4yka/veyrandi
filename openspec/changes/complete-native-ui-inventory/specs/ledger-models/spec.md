@@ -26,3 +26,23 @@ A record SHALL refer to at most one saved place of its space. Setting, changing 
 #### Scenario: Remove keeps the saved place
 - **WHEN** the location of a record is removed
 - **THEN** the record has no place, the saved place stays for other records, and the change survives a relaunch, an archive and a restore
+||||||| a2cf336f
+
+### Requirement: Foreign deposit return cash
+A return of a refundable deposit in another currency SHALL move the half-even total of the exact converted shares of the active returns of that deposit, at the cash minor unit, less the cash of the other active returns. The conversion SHALL use the rate that the deposit accepted, direct or as its exact inverse. Core SHALL check this when a command changes the money of a return, and every ledger read SHALL keep active settlements inside the amount and cash of their deposit. A restore SHALL move the restored return to the same difference when that difference is positive.
+
+#### Scenario: Returns close a deposit at an inexact rate
+- **WHEN** USD 100 at 0.915 paid EUR 91.50 and returns of USD 33.33, 33.33 and 33.34 are recorded
+- **THEN** they move EUR 30.50, 30.49 and 30.51, and the account regains EUR 91.50
+
+#### Scenario: Returns close a deposit at an exact inverse
+- **WHEN** USD 100 with an accepted EUR to USD rate of 2 paid EUR 50 and returns of USD 33.33 and 66.67 are recorded
+- **THEN** the account regains EUR 50
+
+#### Scenario: Restore keeps the deposit on its cash
+- **WHEN** USD 30 at 0.5 paid EUR 15, returns of USD 10.01 and 10.01 each moved EUR 5.00 and went to Trash, a return of USD 9.98 moved EUR 4.99, and both trashed returns are restored
+- **THEN** the account regains exactly EUR 15
+
+#### Scenario: Settlements above the deposit
+- **WHEN** a ledger holds a return that moves more cash than its deposit took
+- **THEN** the ledger is rejected

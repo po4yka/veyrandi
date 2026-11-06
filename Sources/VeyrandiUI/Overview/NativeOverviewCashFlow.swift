@@ -71,7 +71,8 @@
                     shell.open(ledger.spaceID.overviewRoute(in: routeRoot, .categoryRecords(selector)))
                 }
             case .conversionBasis: addRate = false; conversion = true
-            case .showAsList: shell.open(ledger.spaceID.overviewRoute(in: routeRoot, mode == .flow ? .flowList : .days(.month)))
+            case .showAsList:
+                shell.open(ledger.spaceID.overviewRoute(in: routeRoot, mode == .flow ? .flowList : .days(.month)))
             case .hideAmounts: shell.setAmountsHidden(true)
             case .showAmounts: shell.setAmountsHidden(false)
             case .addTransaction: shell.present(.add, from: "summary.difference")
