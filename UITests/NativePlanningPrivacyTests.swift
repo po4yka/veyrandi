@@ -7,6 +7,7 @@ final class NativePlanningPrivacyTests: XCTestCase {
         let app = launchShell(args)
         await setup(app)
         shellTabButton(.planning, in: app).tap()
+        lifeReveal(app.buttons["native.goal.new"], in: app)
         app.buttons["native.goal.new"].tap()
         let original = "Goal EUR 900 spent"
         let name = app.textFields["native.goal.name"]
@@ -23,6 +24,7 @@ final class NativePlanningPrivacyTests: XCTestCase {
         await hide(true, in: app)
         shellTabButton(.planning, in: app).tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.goal.row.")).firstMatch
+        lifeReveal(row, in: app)
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(row.label, "Goal"); assertHidden(original, in: app); row.tap()
         XCTAssertTrue(app.shellElement("native.goal.detail").waitForExistence(timeout: shellTimeout))
@@ -34,6 +36,7 @@ final class NativePlanningPrivacyTests: XCTestCase {
         await hide(false, in: app)
         app.terminate(); app.launchArguments = args; app.launch()
         shellTabButton(.planning, in: app).tap()
+        lifeReveal(row, in: app)
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); XCTAssertEqual(row.label, original)
         shellTabButton(.overview, in: app).tap()
         assertCash500(in: app)
@@ -76,6 +79,7 @@ final class NativePlanningPrivacyTests: XCTestCase {
         await hide(false, in: app)
         app.terminate(); app.launchArguments = args; app.launch()
         shellTabButton(.planning, in: app).tap()
+        lifeReveal(row, in: app)
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); XCTAssertEqual(row.label, original)
         shellTabButton(.overview, in: app).tap()
         assertCash500(in: app)

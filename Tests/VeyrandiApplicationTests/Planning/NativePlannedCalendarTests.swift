@@ -58,6 +58,26 @@ struct NativePlannedCalendarTests {
         #expect(monday.days[1].items.map(\.name) == ["Rent"])
     }
 
+    // MARK: Items
+
+    @Test func onlyAChargeBeforeTodayIsHandledAndEachSourceHasItsOwnID() throws {
+        let today = fixture.today
+        let yesterday = try today.adding(days: -1)
+        let plan = EntityID<RepeatingPayment>()
+        let owner = EntityID<Subscription>()
+        let charge = NativePlannedItem(
+            source: .subscription(owner), name: "Video", date: yesterday, amount: nil, isEstimate: false, status: nil)
+        let payment = NativePlannedItem(
+            source: .payment(plan: plan, slot: yesterday), name: "Rent", date: yesterday, amount: nil,
+            isEstimate: false, status: .overdue)
+        #expect(charge.isHandled(asOf: today))
+        #expect(!charge.isHandled(asOf: yesterday))
+        #expect(!payment.isHandled(asOf: today))
+        #expect(charge.id == "subscription/\(owner.rawValue.uuidString)/2026-09-23")
+        #expect(payment.id == "payment/\(plan.rawValue.uuidString)/2026-09-23")
+        #expect(try NativePlannedDay(date: today, items: []).id == today)
+    }
+
     // MARK: Day groups
 
     @Test func dayTotalsStayExactAndNeverAddCurrencies() throws {
@@ -134,16 +154,51 @@ struct NativePlannedCalendarTests {
         #expect(cost.otherCurrency.first?.percent == nil)
     }
 
+    @Test func monthCostOrdersEqualChargesByNameAndOtherCurrenciesByName() throws {
+        let plans = [
+            try fixture.steady("Beta", .monthly(every: 1, day: 3), "5", through: end),
+            try fixture.steady("Alpha", .monthly(every: 1, day: 3), "5", through: end),
+            try fixture.steady("Zulu", .monthly(every: 1, day: 4), "9", through: end, currency: .usd),
+            try fixture.steady("Yankee", .monthly(every: 1, day: 4), "9", through: end, currency: .usd),
+        ]
+        let cost = try NativeSubscriptionMonthCost.make(plans: plans, month: october(), reportingCurrency: .eur)
+        #expect(cost.rows.map(\.name) == ["Alpha", "Beta"])
+        #expect(cost.rows.first?.id == plans[1].subscription.id)
+        #expect(cost.otherCurrency.map(\.name) == ["Yankee", "Zulu"])
+    }
+
+    @Test func monthCostUsesTheCurrencyOfThePlanWhenNoneIsGiven() throws {
+        let plan = try fixture.steady("Local", .monthly(every: 1, day: 3), "10", through: end)
+        let cost = try NativeSubscriptionMonthCost.make(plans: [plan], month: october(), reportingCurrency: nil)
+        #expect(cost.total == (try fixture.money("10")))
+    }
+
+    @Test func subscriptionThatChangesCurrencyInTheMonthHasNoOneAmount() throws {
+        let plan = try fixture.plan(
+            "Moved", .daily(every: 1), anchor: fixture.today, through: end,
+            prices: [
+                .init(first: fixture.today, last: try fixture.day(2026, 10, 15), amount: "1", currency: .eur),
+                .init(first: try fixture.day(2026, 10, 16), last: end, amount: "2", currency: .usd),
+            ])
+        let cost = try NativeSubscriptionMonthCost.make(plans: [plan], month: october(), reportingCurrency: .eur)
+        #expect(cost.rows.isEmpty)
+        #expect(cost.otherCurrency.isEmpty)
+        #expect(cost.total == nil)
+    }
+
     @Test func monthCostWithAGapIsNotComplete() throws {
         let plans = [
             try fixture.steady("Priced", .monthly(every: 1, day: 3), "10", through: end),
             try fixture.plan(
                 "Unpriced", .monthly(every: 1, day: 5), anchor: fixture.today, through: end,
                 prices: [.init(first: fixture.today, last: end, amount: nil)]),
+            try fixture.plan(
+                "Earlier", .monthly(every: 1, day: 2), anchor: fixture.today, through: end,
+                prices: [.init(first: fixture.today, last: end, amount: nil)]),
         ]
         let cost = try NativeSubscriptionMonthCost.make(plans: plans, month: october(), reportingCurrency: .eur)
         #expect(!cost.isComplete)
-        #expect(cost.gaps.map(\.name) == ["Unpriced"])
+        #expect(cost.gaps.map(\.name) == ["Earlier", "Unpriced"])
     }
 
     @Test func yearlyChargeCountsOnlyInItsMonth() throws {

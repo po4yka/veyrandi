@@ -41,10 +41,10 @@
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("native.calendar.cost.row.\(row.subscriptionID.rawValue.uuidString)")
                     }
-                    ForEach(cost.gaps, id: \.date) { gap in
-                        HStack {
+                    ForEach(cost.gaps, id: \.self) { gap in
+                        NativePlannedAmountRow {
                             Text(verbatim: hidden ? Localizer(locale: locale)("Subscription") : gap.name)
-                            Spacer()
+                        } amount: {
                             Text.shell("No price").foregroundStyle(.secondary)
                         }
                         .accessibilityElement(children: .combine)
@@ -55,12 +55,12 @@
         }
 
         private func rowLabel(_ row: NativeSubscriptionMonthCostRow) -> some View {
-            HStack(alignment: .firstTextBaseline) {
+            NativePlannedAmountRow {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: hidden ? Localizer(locale: locale)("Subscription") : row.name)
                     Text(verbatim: rowDetail(row)).font(.footnote).foregroundStyle(.secondary)
                 }
-                Spacer()
+            } amount: {
                 OverviewAmount(money: row.amount)
             }
             .contentShape(.rect)

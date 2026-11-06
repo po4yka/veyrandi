@@ -99,6 +99,26 @@ final class NativePlannedCalendarTests: XCTestCase {
         }
     }
 
+    /// At the largest text size each row of the agenda and of the month keeps its source route.
+    func testLargestTextKeepsTheAgendaAndTheMonthUsable() {
+        let store = ["-native-test-store", UUID().uuidString, "-native-test-demo"]
+        let app = launchShell(ShellLaunch.english + ShellLaunch.largestText + store)
+        XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
+        selectShellRoot(.planning, in: app)
+        let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.planned.row."))
+        lifeReveal(rows.firstMatch, in: app)
+        XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertLessThanOrEqual(rows.firstMatch.frame.maxX, app.windows.firstMatch.frame.maxX)
+        attach(app, "Largest text agenda")
+        let expand = app.buttons["native.planning.agenda.expand"]
+        lifeReveal(expand, in: app)
+        expand.tap()
+        XCTAssertTrue(app.shellElement("native.calendar.planned.grid").waitForExistence(timeout: shellTimeout))
+        lifeReveal(rows.firstMatch, in: app, inSheet: true)
+        XCTAssertTrue(rows.firstMatch.exists)
+        attach(app, "Largest text month")
+    }
+
     private func firstTileWeekday(_ tiles: XCUIElementQuery) -> Int? {
         let key = tiles.element(boundBy: 0).identifier.replacingOccurrences(of: "native.calendar.tile.", with: "")
         let format = DateFormatter()

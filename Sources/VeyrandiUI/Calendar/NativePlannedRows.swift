@@ -74,9 +74,9 @@
                         .accessibilityIdentifier("native.planned.row.\(item.id)")
                     }
                 } header: {
-                    HStack {
+                    NativePlannedAmountRow {
                         Text(verbatim: text.date(group.date))
-                        Spacer()
+                    } amount: {
                         if let total = text.total(group) { Text(verbatim: total).monospacedDigit() }
                     }
                     .accessibilityElement(children: .combine)
@@ -89,14 +89,14 @@
         }
 
         private func row(_ item: NativePlannedItem) -> some View {
-            HStack(alignment: .firstTextBaseline) {
+            NativePlannedAmountRow {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: text.name(item))
                     if let detail = text.detail(item, today: today) {
                         Text(verbatim: detail).font(.footnote).foregroundStyle(.secondary)
                     }
                 }
-                Spacer()
+            } amount: {
                 Text(verbatim: text.amount(item)).monospacedDigit()
             }
             .contentShape(.rect)
@@ -104,6 +104,29 @@
     }
 
     /// The weekday initials over seven columns, in the order of the week start.
+    /// A name with its amount at the end of the line. At an accessibility text size the amount goes under the name,
+    /// so that the digits of the amount stay on one line.
+    struct NativePlannedAmountRow<Name: View, Amount: View>: View {
+        @ViewBuilder let name: Name
+        @ViewBuilder let amount: Amount
+        @Environment(\.dynamicTypeSize) private var textSize
+
+        var body: some View {
+            if textSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 4) {
+                    name
+                    amount
+                }
+            } else {
+                HStack(alignment: .firstTextBaseline) {
+                    name
+                    Spacer()
+                    amount
+                }
+            }
+        }
+    }
+
     struct NativeWeekdayHeader: View {
         let firstWeekday: Int
         @Environment(\.locale) private var locale

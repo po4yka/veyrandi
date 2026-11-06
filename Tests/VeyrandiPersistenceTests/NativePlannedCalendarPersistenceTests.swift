@@ -44,14 +44,24 @@ struct NativePlannedCalendarPersistenceTests {
         }
 
         /// 100 EUR on the first of each month from 1 Oct 2026.
-        func rule() async throws -> EntityID<RepeatingPayment> {
+        func rule(
+            named name: String = "Rent", category: ScopedReference<VeyrandiCore.Category>? = nil
+        ) async throws -> EntityID<RepeatingPayment> {
             let input = try NativeRepeatingPaymentInput(
-                spaceID: fixture.space, name: "Rent", amount: Money("100", currency: .eur), isEstimate: false,
-                account: .init(spaceID: fixture.space, id: fixture.sourceUnit.id), category: nil, note: nil,
+                spaceID: fixture.space, name: name, amount: Money("100", currency: .eur), isEstimate: false,
+                account: .init(spaceID: fixture.space, id: fixture.sourceUnit.id), category: category, note: nil,
                 schedule: .monthly(every: 1, day: 1), missingDay: .lastValidDay,
                 start: FinancialDate(year: 2026, month: 10, day: 1), timeZoneIdentifier: "UTC")
             try await commit(NativeOccurrenceCommands.save(input, read: try await read(), stamp: stamp()))
             return input.id
+        }
+
+        func category(_ name: String) async throws -> ScopedReference<VeyrandiCore.Category> {
+            let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)
+            let category = try VeyrandiCore.Category(metadata: metadata, name: name, applicability: .expense)
+            _ = try await repository.commit(
+                fixture.command("category", [.category(category)]), expectedBasis: read().basis, at: clock)
+            return .init(spaceID: fixture.space, id: category.id)
         }
 
         func subscription() async throws -> SubscriptionPlan {
@@ -86,6 +96,23 @@ struct NativePlannedCalendarPersistenceTests {
         #expect(
             items.first { $0.name == "Rent" }?.source == .payment(plan: rule, slot: try day(10, 1)))
         #expect(items.first { $0.name == "Annual service" }?.source == .subscription(plan.subscription.id))
+    }
+
+    @Test func paymentNamesItsCategoryAndEqualRowsKeepOneOrder() async throws {
+        let harness = try await Harness()
+        let housing = try await harness.category("Housing")
+        let first = try await harness.rule(category: housing)
+        let second = try await harness.rule()
+        _ = try await harness.rule(named: "Bank")
+        let read = try await harness.relaunch()
+        let window = try FinancialDateRange(start: try day(10, 1), end: try day(10, 1))
+        let items = try NativePlannedCalendar.items(in: read.ledger, window: window, asOf: try day(10, 1))
+        #expect(items.map(\.name) == ["Bank", "Rent", "Rent"])
+        let rents = items.filter { $0.name == "Rent" }
+        #expect(rents[0].id < rents[1].id)
+        let slot = try day(10, 1)
+        #expect(items.first { $0.source == .payment(plan: first, slot: slot) }?.category == "Housing")
+        #expect(items.first { $0.source == .payment(plan: second, slot: slot) }?.category == nil)
     }
 
     @Test func skippedPaymentLeavesAndPostponedPaymentMovesAfterRelaunch() async throws {

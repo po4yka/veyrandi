@@ -54,6 +54,7 @@ final class NativeTypedRouteTests: XCTestCase {
         let app = await launchAcceptedShell(ShellLaunch.english)
         shellTabButton(.planning, in: app).tap()
         let newBudget = app.buttons["native.budget.new"]
+        lifeReveal(newBudget, in: app)
         XCTAssertTrue(newBudget.waitForExistence(timeout: shellTimeout))
         newBudget.tap()
         let name = app.textFields["native.budget.name"]
@@ -77,6 +78,7 @@ final class NativeTypedRouteTests: XCTestCase {
         XCTAssertTrue(done.waitForExistence(timeout: shellTimeout), "The form must confirm the saved budget.")
         done.tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.row.")).firstMatch
+        lifeReveal(row, in: app)
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout), "The saved budget must appear on Planning.")
         row.tap()
         let detail = app.shellElement("native.budget.detail")

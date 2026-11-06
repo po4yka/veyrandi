@@ -44,6 +44,7 @@ final class NativePlanningDraftTests: XCTestCase {
         shellTabButton(.planning, in: app).tap()
         let draft = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.planning.draft."))
             .firstMatch
+        lifeReveal(draft, in: app)
         XCTAssertTrue(draft.waitForExistence(timeout: shellTimeout)); guard draft.exists else { return }
         draft.tap()
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
