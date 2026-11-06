@@ -18335,23 +18335,6 @@
         }
       }
     },
-    "Account overview" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Account overview"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Обзор счетов"
-          }
-        }
-      }
-    },
     "History could not be opened. Try again." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -18505,23 +18488,6 @@
         }
       }
     },
-    "Account deficits" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Account deficits"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Недостаток средств на счетах"
-          }
-        }
-      }
-    },
     "Stopping…" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -18569,40 +18535,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Начальный остаток не указан."
-          }
-        }
-      }
-    },
-    "On-device account summary" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "On-device account summary"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Обзор счетов на устройстве"
-          }
-        }
-      }
-    },
-    "Missing balance inputs" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Missing balance inputs"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Недостающие данные остатков"
           }
         }
       }
@@ -39611,23 +39543,6 @@
         }
       }
     },
-    "Spending this month" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spending this month"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Расходы за месяц"
-          }
-        }
-      }
-    },
     "Up the most" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -39713,23 +39628,6 @@
         }
       }
     },
-    "Spending of this period. Amounts are hidden." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spending of this period. Amounts are hidden."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Расходы за этот период. Суммы скрыты."
-          }
-        }
-      }
-    },
     "Spending is %@, up %@ from %@." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -39794,57 +39692,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Некоторых сумм нет или они округлены, поэтому итоги приблизительные."
-          }
-        }
-      }
-    },
-    "I approve this account and spending context." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I approve this account and spending context."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Я разрешаю использовать эти счета и расходы."
-          }
-        }
-      }
-    },
-    "Selected accounts, their spending by category this month and last month, and the date. Notes, attachments, locations and other spaces are excluded." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Selected accounts, their spending by category this month and last month, and the date. Notes, attachments, locations and other spaces are excluded."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Выбранные счета, их расходы по категориям за этот и прошлый месяц и дата. Заметки, вложения, места и другие пространства не используются."
-          }
-        }
-      }
-    },
-    "The request also uses spending by category of these accounts. The model gets no names or amounts." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The request also uses spending by category of these accounts. The model gets no names or amounts."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Запрос также использует расходы по категориям этих счетов. Модель не получает названий и сумм."
           }
         }
       }
@@ -39998,23 +39845,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выберите счета в одной валюте или укажите валюту отчётов в настройках."
-          }
-        }
-      }
-    },
-    "Choose accounts in one currency for Spending this month." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose accounts in one currency for Spending this month."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Для вопроса «Расходы за месяц» выберите счета в одной валюте."
           }
         }
       }

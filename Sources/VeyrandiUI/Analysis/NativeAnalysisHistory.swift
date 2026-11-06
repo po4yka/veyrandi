@@ -13,9 +13,8 @@
                         value: ShellRoute.analytics(.historyRun(runID: record.prepared.request.run.id.rawValue))
                     ) {
                         VStack(alignment: .leading, spacing: 4) {
-                            if let question = record.prepared.request.conversation?.question {
-                                NativeConversationQuestionText(question: question).lineLimit(2)
-                            }
+                            NativeConversationQuestionText(question: record.prepared.request.conversation.question)
+                                .lineLimit(2)
                             Text.shell(LocalizedStringKey(record.statusKey))
                             Text(
                                 record.prepared.capturedAt,
