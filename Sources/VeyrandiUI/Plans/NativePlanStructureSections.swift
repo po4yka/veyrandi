@@ -30,25 +30,18 @@
     }
 
     /// The sections that show what a plan costs, when it is paid, how it is funded, and where it stands. Every
-    /// figure comes from one evaluation of the Core plan engines. Nothing here moves money.
+    /// figure comes from one evaluation of the Core plan engines. Nothing here moves money. The List of the page
+    /// hosts the sheet and the alert: on a Section a modifier applies to its header, rows, and footer, and the sheet
+    /// closes itself.
     struct NativePlanStructureSections: View {
         let plan: NativePlan
+        let figures: NativePlanFigures?
+        @Binding var sheet: NativePlanSheet?
+        @Binding var retry: NativeLifeRetry?
         @Environment(\.nativeLifeSession) private var life
         @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(\.nativeCurrencySession) private var currencySession
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.locale) private var locale
-        @State private var sheet: NativePlanSheet?
-        @State private var retry: NativeLifeRetry?
-
-        private var figures: NativePlanFigures? {
-            guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate),
-                let reporting = plan.currency ?? currencySession?.value?.reportingCurrency
-            else { return nil }
-            return try? NativePlanAnalysis.evaluate(
-                plan, read: read, cutoff: today, rates: currencySession?.value?.activeRates ?? [],
-                reporting: reporting)
-        }
 
         private var completion: NativePlanCompletion? {
             guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate) else {
@@ -60,17 +53,13 @@
         private var writable: Bool { !plan.archived && life?.isSaving == false }
 
         var body: some View {
-            Group {
-                if let figures { nextAction(figures) }
-                costs(figures)
-                stages(figures)
-                if let figures { money(figures) }
-                options
-                scenarios
-                lifecycle
-            }
-            .sheet(item: $sheet) { NativePlanSheetView(sheet: $0, plan: plan, figures: figures) }
-            .nativeLifeWriteFailure($retry, session: life)
+            if let figures { nextAction(figures) }
+            costs(figures)
+            stages(figures)
+            if let figures { money(figures) }
+            options
+            scenarios
+            lifecycle
         }
 
         // MARK: Next action
@@ -332,9 +321,14 @@
                     Button {
                         sheet = .option(option)
                     } label: {
-                        LabeledContent {
-                            if option.id == plan.selectedOption { Text.shell("Selected") }
-                        } label: {
+                        // A LabeledContent with no content removes the button from the accessibility tree.
+                        if option.id == plan.selectedOption {
+                            LabeledContent {
+                                Text.shell("Selected")
+                            } label: {
+                                Text(verbatim: option.name)
+                            }
+                        } else {
                             Text(verbatim: option.name)
                         }
                     }

@@ -47,7 +47,8 @@
                     if let message {
                         Text.shell(message).foregroundStyle(.red).accessibilityIdentifier("native.plan.editor.message")
                     }
-                    if failed {
+                    // A message says what to fix, so the general failure stays hidden while one shows.
+                    if failed && message == nil {
                         Section {
                             Text.shell("Could not save").foregroundStyle(.red)
                             Text.shell("Your entry is kept. Nothing was changed.")
@@ -71,10 +72,11 @@
                             Task {
                                 saving = true
                                 defer { saving = false }
+                                failed = false
                                 if await save() {
                                     dismiss()
                                 } else {
-                                    failed = message == nil
+                                    failed = true
                                 }
                             }
                         } label: {

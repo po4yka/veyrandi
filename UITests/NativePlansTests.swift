@@ -57,11 +57,13 @@ final class NativePlansTests: XCTestCase {
 
         lifeTap(bike, in: app)
         let state = app.shellElement("native.plan.wishlist.state")
+        lifeReveal(state, in: app)
         XCTAssertTrue(state.waitForExistence(timeout: shellTimeout))
         lifeWaitLabel(state, contains: "Wanted", "A new purchase plan is wanted.")
-        lifeTap(app.buttons["native.plan.wishlist.postponed"], in: app)
+        planTap(app.buttons["native.plan.wishlist.postponed"], in: app)
+        lifeReveal(state, in: app)
         lifeWaitLabel(state, contains: "Postponed", "Postpone sets the wishlist state.")
-        lifeTap(app.buttons["native.plan.wishlist.bought"], in: app)
+        planTap(app.buttons["native.plan.wishlist.bought"], in: app)
         let candidate = app.buttons.matching(
             NSPredicate(format: "identifier BEGINSWITH %@", "native.plan.bought.")
         ).firstMatch
@@ -69,6 +71,7 @@ final class NativePlansTests: XCTestCase {
         lifeRetain("Mark bought candidates", in: app)
         candidate.tap()
         XCTAssertTrue(candidate.waitForNonExistence(timeout: shellTimeout), "Choosing a record closes the sheet.")
+        lifeReveal(state, in: app)
         lifeWaitLabel(state, contains: "Bought", "Bought follows the confirmed record.")
         let record = app.shellElement("native.plan.wishlist.record")
         lifeReveal(record, in: app)
@@ -85,13 +88,13 @@ final class NativePlansTests: XCTestCase {
 
         addCost("Transport", price: "400", in: app)
         addCost("Service", price: "250", in: app)
-        lifeTap(app.buttons["native.plan.deposit.add"], in: app)
+        planTap(app.buttons["native.plan.deposit.add"], in: app)
         lifeType("Deposit", into: app.textFields["native.plan.stage.name"], in: app)
         lifeType("600", into: app.textFields["native.plan.stage.amount"], in: app)
         saveEditor(in: app)
         assertFigures(in: app)
 
-        lifeTap(app.buttons["native.plan.funding"], in: app)
+        planTap(app.buttons["native.plan.funding"], in: app)
         lifeType("100", into: app.textFields["native.plan.funding.amount"], in: app)
         saveEditor(in: app)
         figure("assigned", "€100.00", in: app)
@@ -99,13 +102,13 @@ final class NativePlansTests: XCTestCase {
 
         addOption("Repair", cost: "100", in: app)
         addOption("Replace", cost: "200", in: app)
-        lifeTap(app.buttons["native.plan.compare"], in: app)
+        planTap(app.buttons["native.plan.compare"], in: app)
         lifeWaitLabel(
-            app.shellElement("native.plan.compare.difference"), contains: "-€100.00",
+            app.shellElement("native.plan.compare.difference"), contains: "−€100.00",
             "The comparison subtracts the second option from the first.")
         lifeTap(app.buttons["native.plan.compare.done"], in: app, inSheet: true)
 
-        lifeTap(app.buttons["native.plan.status.hold"], in: app)
+        planTap(app.buttons["native.plan.status.hold"], in: app)
         lifeType("Waiting for keys", into: app.textFields["native.plan.status.reason"], in: app)
         saveEditor(in: app)
         lifeRetain("Plan with costs, a deposit, funding and options", in: app)
@@ -123,6 +126,12 @@ final class NativePlansTests: XCTestCase {
         lifeWaitLabel(history, contains: "Waiting for keys", "The reason survives a relaunch.")
     }
 
+    /// Scrolls to a row of the plan page, then taps it. The List builds a row only near the visible area.
+    private func planTap(_ button: XCUIElement, in app: XCUIApplication) {
+        lifeReveal(button, in: app)
+        lifeTap(button, in: app)
+    }
+
     private func assertFigures(in app: XCUIApplication) {
         figure("required", "€650.00", in: app)
         figure("refundable", "€600.00", in: app)
@@ -136,22 +145,28 @@ final class NativePlansTests: XCTestCase {
     }
 
     private func addCost(_ name: String, price: String, in app: XCUIApplication) {
-        lifeTap(app.buttons["native.plan.cost.add"], in: app)
+        planTap(app.buttons["native.plan.cost.add"], in: app)
         lifeType(name, into: app.textFields["native.plan.cost.name"], in: app)
         lifeType(price, into: app.textFields["native.plan.cost.price"], in: app)
         saveEditor(in: app)
     }
 
     private func addOption(_ name: String, cost: String, in app: XCUIApplication) {
-        lifeTap(app.buttons["native.plan.option.add"], in: app)
+        planTap(app.buttons["native.plan.option.add"], in: app)
         lifeType(name, into: app.textFields["native.plan.option.name"], in: app)
         saveEditor(in: app)
-        lifeTap(app.buttons["native.plan.option.\(name)"], in: app)
+        let row = app.shellElement("native.plan.option.\(name)")
+        lifeReveal(row, in: app)
+        lifeTap(row, in: app)
         lifeTap(app.buttons["native.plan.option.cost.add"], in: app, inSheet: true)
         lifeType("Cost", into: app.textFields["native.plan.cost.name"], in: app)
         lifeType(cost, into: app.textFields["native.plan.cost.price"], in: app)
-        saveEditor(in: app)
-        // The option editor is still open under the cost editor.
+        // The option editor stays open under the cost editor and has its own Save. The top sheet is last.
+        let saves = app.buttons.matching(identifier: "native.plan.editor.save")
+        lifeTap(saves.element(boundBy: saves.count - 1), in: app, inSheet: true)
+        XCTAssertTrue(
+            app.textFields["native.plan.cost.price"].waitForNonExistence(timeout: shellTimeout),
+            "The option cost must save. Error: \(app.shellElement("native.plan.editor.failed").label)")
         saveEditor(in: app)
     }
 

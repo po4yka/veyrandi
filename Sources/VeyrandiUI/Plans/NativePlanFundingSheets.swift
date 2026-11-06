@@ -149,19 +149,19 @@
                 do {
                     if !releasing, let read = ledger.financialRead,
                         let owner = try NativePlanFundingPreparation.owner(
-                            plan, read: read, deviceID: ledger.deviceID, at: Date())
+                            plan, read: read, deviceID: ledger.deviceID, at: NativeFinancialDay.instant(referenceDate))
                     {
-                        guard await ledger.commit(owner, expectedBasis: read.basis, at: Date()) else { return false }
+                        guard await ledger.commit(owner, expectedBasis: read.basis, at: NativeFinancialDay.instant(referenceDate)) else { return false }
                     }
                     guard let read = ledger.financialRead else { return false }
                     let prepared =
                         releasing
                         ? try NativePlanFundingPreparation.release(
                             plan, amount: entered, read: read, cutoff: today, timeZoneIdentifier: zone,
-                            deviceID: ledger.deviceID, at: Date())
+                            deviceID: ledger.deviceID, at: NativeFinancialDay.instant(referenceDate))
                         : try NativePlanFundingPreparation.assign(
                             plan, amount: entered, source: .pool, read: read, cutoff: today,
-                            timeZoneIdentifier: zone, deviceID: ledger.deviceID, at: Date())
+                            timeZoneIdentifier: zone, deviceID: ledger.deviceID, at: NativeFinancialDay.instant(referenceDate))
                     model.hold(prepared)
                 } catch DomainValidationError.outOfRange {
                     message = releasing ? "That is more than the plan holds." : "That is more than is available."
@@ -172,7 +172,7 @@
                 }
             }
             message = nil
-            if await model.submit(at: Date()) { return true }
+            if await model.submit(at: NativeFinancialDay.instant(referenceDate)) { return true }
             if model.failure != .unknownOutcome, await model.reviewAgain() {
                 message = "The numbers changed. Check them and save again."
             }
@@ -281,10 +281,10 @@
                 let link = try NativePlanRecords.link(
                     event, amount: money, stage: selectedStage, role: role, plan: plan,
                     plans: life.book?.plans ?? [plan], read: read, cutoff: today,
-                    timeZoneIdentifier: TimeZone.current.identifier, deviceID: ledger.deviceID, at: Date())
+                    timeZoneIdentifier: TimeZone.current.identifier, deviceID: ledger.deviceID, at: NativeFinancialDay.instant(referenceDate))
                 message = nil
                 if let command = link.command {
-                    guard await ledger.commit(command, expectedBasis: read.basis, at: Date()) else { return false }
+                    guard await ledger.commit(command, expectedBasis: read.basis, at: NativeFinancialDay.instant(referenceDate)) else { return false }
                 }
                 pendingLink = link.plan
                 return await write(link.plan)
@@ -374,15 +374,15 @@
                 guard
                     let prepared = try? NativePlanFundingPreparation.release(
                         plan, amount: held, read: read, cutoff: today,
-                        timeZoneIdentifier: TimeZone.current.identifier, deviceID: ledger.deviceID, at: Date()),
-                    await ledger.commit(prepared.command, expectedBasis: prepared.expectedBasis, at: Date())
+                        timeZoneIdentifier: TimeZone.current.identifier, deviceID: ledger.deviceID, at: NativeFinancialDay.instant(referenceDate)),
+                    await ledger.commit(prepared.command, expectedBasis: prepared.expectedBasis, at: NativeFinancialDay.instant(referenceDate))
                 else { return false }
                 released = true
             }
             let status = status
             return await life.updatePlan(plan.id) { value in
                 value = try NativePlanLifecycle.transition(
-                    value, to: status, reason: note.isEmpty ? nil : note, at: Date())
+                    value, to: status, reason: note.isEmpty ? nil : note, at: NativeFinancialDay.instant(referenceDate))
             }
         }
     }
