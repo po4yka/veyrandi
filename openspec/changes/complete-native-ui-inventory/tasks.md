@@ -26,7 +26,7 @@ Status lines dated 2026-11-05 come from static analysis. They do not complete a 
 - [ ] 3.1 Observe red and implement results/search/filters with retained context; verify locale-aware amount and hidden search and commit the behavior.
   Status 2026-11-05 (static): search and filters exist. Tag, payee, amount, state and day filters, day groups and recent searches are absent.
 - [ ] 3.2 Observe red and implement detail/Edit, inline classification/context/note/tags/payee, selection, split, attachments, location and grouped Trash/restore; verify correction/replay/authority and commit each behavior.
-  Status 2026-11-06: split, in-place category and tags, row swipe and menu, batch Edit, linked refund and the deposit sheet have package and Simulator evidence. Open: record location, and the gaps listed in `evidence.md` ("Native record page actions").
+  Status 2026-11-06: split, in-place category and tags, row swipe and menu, batch Edit, linked refund, the deposit sheet and record location have package and Simulator evidence. Open: the gaps listed in `evidence.md` ("Native record page actions" and "Record location and task 3.2 status").
 
 ## 4. Populated roots and integrated components
 

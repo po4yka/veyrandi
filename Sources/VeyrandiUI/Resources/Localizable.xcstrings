@@ -988,6 +988,23 @@
         }
       }
     },
+    "Add location" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add location"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить место"
+          }
+        }
+      }
+    },
     "Add manually" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1605,6 +1622,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ключ API"
+          }
+        }
+      }
+    },
+    "Apple Maps" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Maps"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Карты Apple"
           }
         }
       }
@@ -2393,6 +2427,23 @@
         }
       }
     },
+    "Choose a result to keep its map position. Done without a choice saves the name without a map position." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a result to keep its map position. Done without a choice saves the name without a map position."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите результат, чтобы сохранить его положение на карте. «Готово» без выбора сохранит только название."
+          }
+        }
+      }
+    },
     "Compare periods" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2750,6 +2801,40 @@
         }
       }
     },
+    "Location is not sent for analysis." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Location is not sent for analysis."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Место не отправляется на разбор."
+          }
+        }
+      }
+    },
+    "Members of this space see the place." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Members of this space see the place."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Участники этого пространства видят место."
+          }
+        }
+      }
+    },
     "Moved to the last day of the month" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2869,6 +2954,23 @@
         }
       }
     },
+    "No map position" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No map position"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет положения на карте"
+          }
+        }
+      }
+    },
     "No record to link" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2882,6 +2984,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нет записи для привязки"
+          }
+        }
+      }
+    },
+    "No results. Done saves the name without a map position." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No results. Done saves the name without a map position."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ничего не найдено. «Готово» сохранит только название, без положения на карте."
           }
         }
       }
@@ -3039,6 +3158,40 @@
         }
       }
     },
+    "Place" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Place"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Место"
+          }
+        }
+      }
+    },
+    "Place search and the map use Apple Maps, which receives the search text or the map area." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Place search and the map use Apple Maps, which receives the search text or the map area."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиск места и карта работают через Карты Apple: они получают текст поиска или область карты."
+          }
+        }
+      }
+    },
     "Planned payment" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3175,6 +3328,23 @@
         }
       }
     },
+    "Remove location" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove location"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Убрать место"
+          }
+        }
+      }
+    },
     "Repeating payment" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3256,6 +3426,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Обзоры без ответа"
+          }
+        }
+      }
+    },
+    "Saved places" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved places"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранённые места"
           }
         }
       }

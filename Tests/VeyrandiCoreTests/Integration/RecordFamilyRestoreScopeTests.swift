@@ -36,7 +36,7 @@ struct RecordFamilyRestoreScopeTests {
         Sample(.ledger, Account.self), Sample(.ledger, LedgerEvent.self),
         Sample(.planning, Budget.self), Sample(.planning, Subscription.self),
         Sample(.capital, Asset.self), Sample(.capital, Trade.self), Sample(.capital, DebtSettlement.self),
-        Sample(.life, Place.self), Sample(.life, SplitBill.self),
+        Sample(.ledger, Place.self), Sample(.life, SplitBill.self),
         Sample(.access, SpaceMember.self), Sample(.access, SpaceInvitation.self),
         Sample(.settings, AppSettings.self), Sample(.settings, ReminderDefinition.self),
         Sample(.settings, ReviewCheckpoint.self),

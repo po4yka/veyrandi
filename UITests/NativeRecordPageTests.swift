@@ -9,6 +9,83 @@ final class NativeRecordPageTests: XCTestCase {
         args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
     }
 
+    /// A typed place is set, shown and removed, and each state survives a relaunch.
+    func testLocationIsSetShownAndRemovedAcrossRelaunch() async {
+        let app = launchShell(args)
+        await createAccount(app)
+        await createExpense("60", in: app)
+        openFirstRecord(app)
+
+        let row = app.buttons["native.transaction.location"]
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(row.label.contains("Add location"), row.label)
+        row.tap()
+        let name = app.textFields["native.record.location.name"]
+        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
+        name.tap()
+        guard waitForNativeKeyboard(in: app) else { return }
+        name.typeText("Corner shop")
+        XCTAssertTrue(app.staticTexts["Location is not sent for analysis."].exists)
+        app.buttons["native.record.location.done"].tap()
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(waitForLabel(of: row, containing: "Corner shop"), row.label)
+
+        app.terminate()
+        _ = launchShell(args)
+        openFirstRecord(app)
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(row.label.contains("Corner shop"), row.label)
+
+        row.tap()
+        let remove = app.buttons["native.record.location.remove"]
+        XCTAssertTrue(remove.waitForExistence(timeout: shellTimeout))
+        remove.tap()
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(waitForLabel(of: row, containing: "Add location"), row.label)
+
+        app.terminate()
+        _ = launchShell(args)
+        openFirstRecord(app)
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(row.label.contains("Add location"), row.label)
+    }
+
+    /// The Tags row saves the chosen tags, and they survive a relaunch.
+    func testTagsRowSavesAndSurvivesRelaunch() async {
+        let app = launchShell(args)
+        await createAccount(app)
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("catalog", in: app)
+        await createCoreCatalogItem("Work", button: "native.catalog.tag.new", in: app)
+        app.navigationBars.buttons.firstMatch.tap()
+        closeShellSheet(in: app)
+        await createExpense("60", in: app)
+        openFirstRecord(app)
+
+        let row = app.buttons["native.transaction.tags"]
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(row.label.contains("None"), row.label)
+        row.tap()
+        let work = app.switches["native.record.tag.Work"]
+        XCTAssertTrue(work.waitForExistence(timeout: shellTimeout))
+        setShellSwitch(work, to: "1")
+        app.buttons["native.record.tags.save"].tap()
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(waitForLabel(of: row, containing: "Work"), row.label)
+
+        app.terminate()
+        _ = launchShell(args)
+        openFirstRecord(app)
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(row.label.contains("Work"), row.label)
+    }
+
+    private func waitForLabel(of element: XCUIElement, containing text: String) -> Bool {
+        let found = NSPredicate(format: "label CONTAINS %@", text)
+        let expectation = XCTNSPredicateExpectation(predicate: found, object: element)
+        return XCTWaiter().wait(for: [expectation], timeout: shellTimeout) == .completed
+    }
+
     func testSplitInPlaceCategoryAndUndoSurviveRelaunch() async {
         let app = launchShell(args)
         await createAccount(app)

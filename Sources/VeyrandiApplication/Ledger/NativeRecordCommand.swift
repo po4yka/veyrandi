@@ -5,7 +5,8 @@ import VeyrandiCore
 /// One reviewed correction of current records: the digest covers the intent and each source revision.
 enum NativeRecordCommand {
     static func correcting(  // swiftlint:disable:this function_parameter_count
-        _ events: [LedgerEvent], intent: [String], book: LedgerBook, deviceID: UUID, operationID: UUID, at instant: Date
+        _ events: [LedgerEvent], adding added: [LedgerCommandOperation] = [], intent: [String], book: LedgerBook,
+        deviceID: UUID, operationID: UUID, at instant: Date
     ) throws -> LedgerCommand {
         let sorted = events.sorted { $0.id.rawValue.uuidString < $1.id.rawValue.uuidString }
         let expected = try sorted.map { event -> ExpectedLedgerRevision in
@@ -22,7 +23,7 @@ enum NativeRecordCommand {
             + zip(sorted, expected).flatMap { [$0.id.rawValue.uuidString, String($1.revision.rawValue)] }
         let command = try LedgerCommand(
             identity: .init(operationID: operationID, payloadDigest: digest(values), expectedRevisions: expected),
-            operations: sorted.map { .event($0) }, authorDeviceID: deviceID, detailedHistory: true)
+            operations: added + sorted.map { .event($0) }, authorDeviceID: deviceID, detailedHistory: true)
         _ = try book.applying(command, at: instant)
         return command
     }
@@ -48,11 +49,12 @@ enum NativeRecordCommand {
 
 extension LedgerEventContent {
     func with(
-        movements: [AccountMovement]? = nil, classifications: [ClassificationSplit]? = nil, tagLinks: [TagLink]? = nil
+        movements: [AccountMovement]? = nil, classifications: [ClassificationSplit]? = nil, tagLinks: [TagLink]? = nil,
+        annotations: LedgerEventAnnotations? = nil
     ) -> Self {
         .init(
             components: components, movements: movements ?? self.movements,
             classifications: classifications ?? self.classifications, tagLinks: tagLinks ?? self.tagLinks,
-            annotations: annotations)
+            annotations: annotations ?? self.annotations)
     }
 }

@@ -1,6 +1,6 @@
 # F-017 — Transaction attachments and location
 
-Status: Attachments implemented (OpenSpec change `add-record-attachments-and-ai-usage`); location is still planned.
+Status: Attachments implemented (OpenSpec change `add-record-attachments-and-ai-usage`). Record location is implemented by name and Apple Maps search (`complete-native-ui-inventory`, task 3.2); the current place is planned in task 4.4b.
 
 ## Purpose
 

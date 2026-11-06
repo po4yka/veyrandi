@@ -91,6 +91,7 @@ public enum NativePurchaseRefund {
                 components: [component], movements: [credit], classifications: splits,
                 annotations: .init(
                     note: expense.content.annotations.note, conversionRates: rate.map { [$0] } ?? [],
+                    place: expense.content.annotations.place,
                     settles: .init(spaceID: book.spaceID, id: expense.id))))
         let payload = [
             book.spaceID.rawValue.uuidString, expense.id.rawValue.uuidString, event.id.rawValue.uuidString,

@@ -10,6 +10,7 @@ struct LedgerCommandWorkingRead {
     var trash: [LedgerTrashEntry]
     var categories: [Category]
     var tags: [Tag]
+    var places: [Place]
     var rules: [ClassificationRule]
     var templates: [EntryTemplate]
     var counterparties: [Counterparty]
@@ -37,6 +38,7 @@ struct LedgerCommandWorkingRead {
         events = book.events
         trash = book.trash
         tags = book.catalog.tags
+        places = book.catalog.places
         rules = book.catalog.rules
         templates = book.catalog.templates
         categories = book.catalog.categories
@@ -58,7 +60,7 @@ struct LedgerCommandWorkingRead {
         case .unit(let ref): units.first { $0.id == ref.id }?.metadata
         case .opening(let ref): openings.first { $0.id == ref.id }?.metadata
         case .event(let ref): events.first { $0.id == ref.id }?.metadata
-        case .category, .tag, .rule, .template, .counterparty: catalogMetadata(for: target)
+        case .category, .tag, .place, .rule, .template, .counterparty: catalogMetadata(for: target)
         case .subscription, .repeatingPayment, .budget, .fundingTarget, .goal, .fundingAllocation, .fundingUse:
             planningMetadata(for: target)
         default: nil
@@ -81,6 +83,7 @@ struct LedgerCommandWorkingRead {
         case .reviewedDebtSettlementChange(let value):
             try acceptDebtSettlementChange(value, command: command, at: instant)
         case .tag(let value): try updateTag(value, at: instant)
+        case .place(let value): try updatePlace(value, at: instant)
         case .rule(let value): try updateRule(value, at: instant)
         case .template(let value): try updateTemplate(value, at: instant)
         case .reorderCategories(let ids): try reorderCategories(ids, at: instant)
