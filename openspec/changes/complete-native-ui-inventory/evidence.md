@@ -828,7 +828,7 @@ Open limits:
 
 - A result is matched by name and exact coordinates, because `Place` has no map item identifier. A saved place can also appear in the Apple Maps list.
 - CSV export has no location column.
-- This work adds no Core Location, usage description or privacy manifest entry, because the page reads no device position. Use current place, the Location is off state, the Places report and the entry form row belong to task 4.4b.
+- This work adds no Core Location, usage description or privacy manifest entry. Task 4.4b adds them; see "Places report and record location (task 4.4b)".
 
 Not observed: a viewer or shared record at runtime (read-only and the shared notice have code review only), a location correction after replay on a real shared book, Russian, largest text, VoiceOver, iPad and a design review of a render. The full gate did not run.
 ||||||| a2cf336f
@@ -872,3 +872,35 @@ Not observed: a viewer or shared record at runtime (read-only and the shared not
 - Not observed: VoiceOver, output of a live provider, a rendered design review, the complete `check.sh` gate.
 - Open: microphone in the composer, Data scope for spaces and domains, entry from cards, periodic reviews, run delete, export and Trash, the receipt for an unknown charge, the usage and limits page, proposal types other than category, recomputed totals on saved rows, streaming. The restart of a session on `threadChanged` has no package test; the Application refusal has one. The fixed-question path and `session.retry` remain as unused code. The main Ask AI specification stays stale until archive.
 ||||||| 5d2bb971
+
+## Places report and record location (task 4.4b, 2026-11-06)
+
+Delivered: the Places report from the Analytics Reports row and the More menu, with map pins, place card, list, filters and Not on the map. The record page and the entry form have the Location level with place search, saved places and Use current place. The entry draft keeps the choice, so a new place is added only when the record saves. A transfer has no location. The app asks for when-in-use access only when the person taps Use current place. Denied access removes that action, shows the off line and keeps search and saved places. The demo book holds two mapped places and one place without a position. All test places are synthetic.
+
+Privacy review: `App/PrivacyInfo.xcprivacy` declares precise location, and `project.yml` has the when-in-use usage text. The privacy reviewer reported no findings. Its one note, a time limit that included the consent prompt, is fixed.
+
+Red:
+
+- `NativePlacesReportTests`: compile failure before the report types existed.
+- `test_location_privacy.py`: failed before the declarations and the usage text existed.
+- Independent review of the entry work: three failing tests for an expense changed to a transfer that kept its place, a fresh review that dropped the choice, and a filter chip that lost its name. All three are fixed and green.
+- `NativePlacesTests` first failed on test setup: the row predicate, the account choice, a location answer kept between tests, and the Save bar over the Location row. These runs do not show a product red for denied access at UI level. The access mapping and the privacy test supply that red.
+
+Green on merge `18af2b78`:
+
+- `./tools/lint.sh`: exit 0.
+- `swift test` with coverage and warnings as errors: exit 0, last bundle 975 tests. `tools/verify-coverage.py`: 95.81% against the floor 95.75%.
+- `./tools/test-ios.sh ui VeyrandiUITests/NativePlacesTests VeyrandiUITests/NativeRecordPageTests/testRowMenuSelectsAndBatchEditWritesEveryRecordOnce VeyrandiUITests/NativeRecordPageTests/testLocationIsSetShownAndRemovedAcrossRelaunch`: 6 of 7 passed, including all five `NativePlacesTests` and the location test. The failure is `testRowMenuSelectsAndBatchEditWritesEveryRecordOnce`: the row reads `Not selected` after the row menu action. It passed before commit `240340ee` entered this branch, and it failed twice after that. This branch has no change in `TransactionsRoot.swift`, so it is an open defect of the merged Transactions work.
+- `NativeAnalyticsRootTests` and the other `NativeRecordPageTests`: passed on `d268aa5d`, the previous merge.
+- `./tools/test-ios.sh unit VeyrandiShellTests/NativeLocationAccessMappingTests`: exit 0 before the merges. `python3 -m unittest discover -s tools/tests -p 'test_location_privacy.py'`: OK, 5 tests, before the merges.
+- The accessibility audit of the map and the list passes for element detection, hit regions, descriptions and traits. It ignores the MapKit attribution label. It does not include `.textClipped`, which reported one list row as possibly clipped at larger text.
+
+Open limits:
+
+- Two saved places with one name: the handoff asks for a choice, and Done now creates another place.
+- An inactive place can match a search result.
+- A pin glyph uses `tag` until task 4.6. A pin with an unknown total shows no amount.
+- The records page of a place has the title Places, not the place name.
+- CSV export has no location column. Clustering stays open.
+
+Not observed: map tiles, pin positions and gestures, card height stability, hidden amounts on pins, a granted location at runtime, VoiceOver, largest text, Russian, iPad, performance with many places, Cancel during a pending Done and the 10-second limit (code review only). The screenshots from the runs were not inspected, and no design review of a render ran. The full gate did not run.
