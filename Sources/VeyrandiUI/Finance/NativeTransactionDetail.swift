@@ -246,7 +246,7 @@
             if actions.any {
                 Menu {
                     if actions.category {
-                        menuItem("Change category", symbol: "tag", identifier: "native.transaction.category") {
+                        menuItem("Change category", symbol: "tag", identifier: "native.transaction.more.category") {
                             field = .category
                         }
                     }
