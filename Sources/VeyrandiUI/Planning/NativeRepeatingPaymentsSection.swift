@@ -54,8 +54,10 @@
         var body: some View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: text.name(row.name))
-                Text(verbatim: text.schedule(row.current.recurrence.terms.settings.schedule))
-                    .font(.footnote).foregroundStyle(.secondary)
+                if !row.isOnce {
+                    Text(verbatim: text.schedule(row.current.recurrence.terms.settings.schedule))
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
                 if let next = row.next {
                     Text(verbatim: "\(text.date(next.dueDate)) · \(text.amount(next))")
                         .font(.footnote).foregroundStyle(.secondary)
@@ -71,7 +73,7 @@
         /// An active rule with nothing overdue needs no word.
         private var stateWord: String? {
             if row.next?.status == .overdue { return text.status(.overdue) }
-            return row.state == .active ? nil : text.state(row.state)
+            return row.state == .active || row.isOnce ? nil : text.state(row.state)
         }
     }
 #endif

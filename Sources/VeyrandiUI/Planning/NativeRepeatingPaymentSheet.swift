@@ -54,7 +54,7 @@
                 }
             }
             .accessibilityIdentifier("native.repeating.sheet")
-            .navigationTitle(Text.shell("Repeating payment"))
+            .navigationTitle(Text.shell(row?.isOnce == true ? "Planned payment" : "Repeating payment"))
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -85,11 +85,13 @@
         @ViewBuilder private func facts(_ row: NativeRepeatingPaymentRow) -> some View {
             Section {
                 Text(verbatim: text.name(row.name)).font(.headline)
-                Text(verbatim: text.state(row.state)).accessibilityIdentifier("native.repeating.state")
+                if !row.isOnce {
+                    Text(verbatim: text.state(row.state)).accessibilityIdentifier("native.repeating.state")
+                }
                 cell(
                     "Amount",
                     row.current.isEstimate ? text.estimate(row.current.amount) : text.money(row.current.amount))
-                cell("Repeats", text.schedule(row.current.recurrence.terms.settings.schedule))
+                if !row.isOnce { cell("Repeats", text.schedule(row.current.recurrence.terms.settings.schedule)) }
                 if let next = row.next { cell("Next payment", text.date(next.dueDate)) }
                 if let book = ledger.book,
                     let account = try? NativeAccountUnitLabel.text(
@@ -146,7 +148,7 @@
                         Text.shell("Resume plan")
                     }
                     .accessibilityIdentifier("native.repeating.resume")
-                } else if !isEnded(row.state) {
+                } else if !isEnded(row.state), !row.isOnce {
                     Button {
                         level = .pause
                     } label: {
@@ -154,7 +156,7 @@
                     }
                     .accessibilityIdentifier("native.repeating.pause")
                 }
-                if !isEnded(row.state) {
+                if !isEnded(row.state), !row.isOnce {
                     Button(role: .destructive) {
                         level = .end
                     } label: {

@@ -5,7 +5,7 @@
     import VeyrandiCore
 
     enum NativeRepeatFrequency: String, CaseIterable, Identifiable {
-        case weekly = "Weekly", monthly = "Monthly", yearly = "Yearly"
+        case never = "Does not repeat", weekly = "Weekly", monthly = "Monthly", yearly = "Yearly"
         var id: String { rawValue }
 
         init(_ schedule: RecurrenceSchedule) {
@@ -30,15 +30,27 @@
                 calendar.timeZone = .current
                 let ordinal = calendar.ordinality(of: .weekday, in: .weekOfYear, for: date) ?? 1
                 return .weekly(every: 1, weekdays: [ordinal])
-            case .monthly: return .monthly(every: 1, day: start.day)
+            // A plan with one date keeps a schedule, and its one payment ends the rule.
+            case .monthly, .never: return .monthly(every: 1, day: start.day)
             case .yearly: return .yearly(every: 1, month: start.month, day: start.day)
             }
         }
     }
 
+    /// The values of a record draft that becomes a planned payment.
+    struct NativePlannedPaymentSeed {
+        let amount: Money?
+        let unit: EntityID<AccountUnit>?
+        let category: EntityID<VeyrandiCore.Category>?
+        let note: String
+        let date: FinancialDate
+    }
+
     /// Creates a rule, or changes it from a chosen day. Earlier payments keep what they were.
     struct NativeRepeatingPaymentForm: View {
         let original: EntityID<RepeatingPayment>?
+        var seed: NativePlannedPaymentSeed?
+        var onSaved: () -> Void = {}
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
@@ -78,7 +90,7 @@
                     formContent
                 }
                 .scrollDismissesKeyboard(.interactively)
-                .navigationTitle(Text.shell(original == nil ? "New repeating payment" : "Edit repeating payment"))
+                .navigationTitle(Text.shell(title))
                 .toolbarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
@@ -104,6 +116,19 @@
             .task { load() }
         }
 
+        private var title: LocalizedStringKey {
+            if original != nil { return frequency == .never ? "Edit planned payment" : "Edit repeating payment" }
+            return seed == nil ? "New repeating payment" : "Planned payment"
+        }
+
+        /// Only a form from a record draft can create one date. An existing plan keeps what it is.
+        private var frequencies: [NativeRepeatFrequency] {
+            seed == nil ? NativeRepeatFrequency.allCases.filter { $0 != .never } : NativeRepeatFrequency.allCases
+        }
+
+        /// The date of an existing planned payment moves on its payment, so an edit does not show it.
+        private var showsSchedule: Bool { original == nil || frequency != .never }
+
         @ViewBuilder private var formContent: some View {
             Section {
                 TextField(text: nameText) { Text.shell("Name") }
@@ -117,9 +142,26 @@
                 accountPicker
                 categoryPicker
             }
+            if showsSchedule { scheduleSection }
+            Section {
+                TextField(text: $note, axis: .vertical) { Text.shell("Note") }
+            }
+            if savedEarlier { Text.shell("The earlier save went through. Check the values.") }
+            if invalid || submission?.failure != nil {
+                Text.shell(failureKey).accessibilityIdentifier("native.repeating.failure")
+            }
+
+        }
+
+        private var dateTitle: LocalizedStringKey {
+            if frequency == .never { return "Date" }
+            return original == nil ? "First payment" : "Change from"
+        }
+
+        private var scheduleSection: some View {
             Section {
                 Picker(selection: $frequency) {
-                    ForEach(NativeRepeatFrequency.allCases) { value in
+                    ForEach(frequencies) { value in
                         Text.shell(LocalizedStringKey(value.rawValue)).tag(value)
                     }
                 } label: {
@@ -128,7 +170,7 @@
                 .accessibilityIdentifier("native.repeating.frequency")
                 if let startDay {
                     NativeBudgetDatePicker(
-                        title: original == nil ? "First payment" : "Change from", selection: startBinding,
+                        title: dateTitle, selection: startBinding,
                         day: startDay)
                 }
                 if frequency == .monthly, scheduleDay > 28 {
@@ -140,14 +182,6 @@
                     }
                 }
             }
-            Section {
-                TextField(text: $note, axis: .vertical) { Text.shell("Note") }
-            }
-            if savedEarlier { Text.shell("The earlier save went through. Check the values.") }
-            if invalid || submission?.failure != nil {
-                Text.shell(failureKey).accessibilityIdentifier("native.repeating.failure")
-            }
-
         }
 
         private var failureKey: LocalizedStringKey {
@@ -224,6 +258,7 @@
             submission = NativeOccurrenceSubmission(ledger: ledger)
             start = referenceDate ?? Date()
             unitID = units.first?.id
+            if let seed { apply(seed) }
             guard let original, let book = ledger.book,
                 let input = try? NativeOccurrenceCommands.editInput(original, in: book),
                 let first = NativeFinancialDay.display(input.start)
@@ -234,11 +269,23 @@
             unitID = input.account.id
             categoryID = input.category?.id
             note = input.note ?? ""
-            frequency = .init(input.schedule)
+            frequency = input.repeats ? .init(input.schedule) : .never
             loadedSchedule = input.schedule
             missingDay = input.missingDay
             earliest = first
-            start = max(start, first)
+            start = input.repeats ? max(start, first) : first
+        }
+
+        /// A plan looks ahead, so an earlier date of the draft moves to today. Hidden amounts stay out of the fields.
+        private func apply(_ seed: NativePlannedPaymentSeed) {
+            frequency = .never
+            earliest = start
+            if let date = NativeFinancialDay.display(seed.date) { start = max(start, date) }
+            if units.contains(where: { $0.id == seed.unit }) { unitID = seed.unit }
+            if categories.contains(where: { $0.id == seed.category }) { categoryID = seed.category }
+            guard !hidden else { return }
+            note = seed.note
+            if let amount = seed.amount { amountText = LocalizedMoneyInput.text(amount, locale: locale) }
         }
 
         private func save() async {
@@ -253,7 +300,10 @@
             guard let prepared = prepare() else { invalid = true; return }
             invalid = false
             await submission.submit(prepared, at: Date())
-            if submission.failure == nil { dismiss() }
+            if submission.failure == nil {
+                onSaved()
+                dismiss()
+            }
         }
 
         private func prepare() -> NativeOccurrencePrepared? {
@@ -268,6 +318,7 @@
                 account: .init(spaceID: space, id: unitID), category: categoryID.map { .init(spaceID: space, id: $0) },
                 note: note.isEmpty ? nil : note, schedule: schedule, missingDay: missingDay, start: startDay,
                 timeZoneIdentifier: TimeZone.current.identifier)
+            input.repeats = frequency != .never
             let stamp = NativeOccurrenceStamp(operationID: UUID(), deviceID: ledger.deviceID, instant: Date())
             if let original {
                 input.id = original

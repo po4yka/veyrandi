@@ -2652,6 +2652,23 @@
         }
       }
     },
+    "Edit planned payment" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit planned payment"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить запланированный платёж"
+          }
+        }
+      }
+    },
     "Edit repeating payment" : {
       "extractionState" : "manual",
       "localizations" : {

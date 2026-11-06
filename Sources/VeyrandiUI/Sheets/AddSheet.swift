@@ -52,7 +52,13 @@
                         .onChange(of: capture == nil) { _, closed in if closed { Task { await entry.loadDrafts() } } }
                         .navigationDestination(isPresented: $form) {
                             Group {
-                                if entry.saved { saved(entry) } else { NativeEntryForm(entry: entry) }
+                                if entry.saved {
+                                    saved(entry)
+                                } else {
+                                    NativeEntryForm(entry: entry) {
+                                        Task { if await entry.discard() { close() } }
+                                    }
+                                }
                             }
                             .navigationBarBackButtonHidden()
                             .toolbarTitleDisplayMode(.inline)

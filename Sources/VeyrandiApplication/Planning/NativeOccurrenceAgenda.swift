@@ -66,6 +66,8 @@ public struct NativeRepeatingPaymentRow: Hashable, Sendable, Identifiable {
     public let current: RepeatingPaymentTerms
     public var id: EntityID<RepeatingPayment> { plan.payment.id }
     public var name: String { plan.rule.name }
+    /// A planned payment: its current terms hold one date.
+    public var isOnce: Bool { current.recurrence.terms.effective.start == current.recurrence.terms.effective.end }
 }
 
 public struct NativeOccurrenceLinkCandidate: Hashable, Sendable, Identifiable {
