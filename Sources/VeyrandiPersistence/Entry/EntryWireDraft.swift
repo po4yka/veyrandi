@@ -34,6 +34,32 @@ enum EntryWireCategory: Codable {
     }
 }
 
+struct EntryWirePlaceChoice: Codable {
+    let name: String
+    let saved: LedgerWireReference?
+    let resultName: String?
+    let latitude: Double?
+    let longitude: Double?
+    let accuracyMeters: Double?
+    let address: String?
+
+    init(_ value: NativeRecordPlaceChoice) {
+        name = value.name; saved = value.saved.map(LedgerWireReference.init)
+        resultName = value.result?.name; address = value.result?.address
+        latitude = value.result?.location?.latitude; longitude = value.result?.location?.longitude
+        accuracyMeters = value.result?.location?.accuracyMeters
+    }
+
+    func value() throws -> NativeRecordPlaceChoice {
+        let location = try latitude.flatMap { latitude in
+            try longitude.map { try GeoLocation(latitude: latitude, longitude: $0, accuracyMeters: accuracyMeters) }
+        }
+        return .init(
+            name: name, saved: saved?.value(),
+            result: resultName.map { .init(name: $0, location: location, address: address) })
+    }
+}
+
 struct EntryWireDraft: Codable {
     struct Identity: Codable {
         let draft: UUID, operation: UUID, event: UUID, component: UUID, classification: UUID, fee: UUID
@@ -68,6 +94,7 @@ struct EntryWireDraft: Codable {
     let originalUnits: [LedgerWireUnit]
     let prepared: EntryWirePrepared?
     let overviewTripID: UUID?
+    let place: EntryWirePlaceChoice?
     init(_ value: NativeEntryDraft) {
         format = "veyrandi-local-entry"; identity = .init(value); space = value.spaceID.rawValue
         kind = value.kind.rawValue
@@ -89,6 +116,7 @@ struct EntryWireDraft: Codable {
         originalUnits = value.originalUnits.map(LedgerWireUnit.init)
         prepared = value.prepared.map(EntryWirePrepared.init)
         overviewTripID = value.overviewTripID
+        place = value.place.map(EntryWirePlaceChoice.init)
     }
     func value(spaceID: SpaceID) throws -> NativeEntryDraft {
         guard format == "veyrandi-local-entry", spaceID.rawValue == space, let kind = NativeEntryKind(rawValue: kind)
@@ -109,6 +137,6 @@ struct EntryWireDraft: Codable {
             overviewTripID: overviewTripID, counterparty: counterparty.reference, tags: Set(tags.map { $0.value() }),
             excludedFromReports: excluded, ruleChoiceConfirmed: ruleChoiceConfirmed,
             amountCurrency: amountCurrency.value(), foreignCurrency: foreignCurrency.value(),
-            namedTemplate: namedTemplate.value())
+            namedTemplate: namedTemplate.value(), place: place?.value())
     }
 }

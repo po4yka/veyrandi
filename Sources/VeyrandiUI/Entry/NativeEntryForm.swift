@@ -93,6 +93,7 @@
                 transferTerms
                 DatePicker(selection: dateBinding, displayedComponents: .date) { Text.shell("Date") }
                     .accessibilityIdentifier("native.entry.date")
+                NativeEntryLocationRow(entry: entry)
                 noteRow
             }
             .disabled(entry.busy || entry.draft?.prepared != nil)

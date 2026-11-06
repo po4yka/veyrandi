@@ -3929,6 +3929,23 @@
         }
       }
     },
+    "The current place is not available. Search for the place." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The current place is not available. Search for the place."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текущее место недоступно. Найдите место через поиск."
+          }
+        }
+      }
+    },
     "The earlier save went through. Check the values." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4010,6 +4027,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "До даты"
+          }
+        }
+      }
+    },
+    "Use current place" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use current place"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Использовать текущее место"
           }
         }
       }
