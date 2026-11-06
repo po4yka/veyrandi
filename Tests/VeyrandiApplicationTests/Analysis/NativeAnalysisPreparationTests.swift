@@ -13,7 +13,6 @@ struct NativeAnalysisPreparationTests {
         #expect(prepared.source == fixture.read.basis)
         #expect(prepared.facts.count == 1)
         #expect(prepared.facts.first?.balance == .anchored(try Money("100.25", currency: .eur)))
-        #expect(prepared.modelInput.facts.first?.kind == .balance)
         #expect(await model.calls == 0)
     }
 }
@@ -35,7 +34,7 @@ struct AnalysisPreparationFixture {
             spaceID: space, principal: owner.id, storeID: UUID(), storeGeneration: book.generation,
             accessRevision: .init(spaceID: space, generation: .initial))
         read = try .init(ledger: book, basis: basis)
-        let scope = try AnalysisScope(spaces: [space], domains: [.accounts])
+        let scope = try NativeAccountAnalysisRequest.scope(spaceID: space)
         let consent = ConsentScope(
             owner: owner.id,
             terms: try .init(
@@ -52,7 +51,7 @@ struct AnalysisPreparationFixture {
         request = .init(
             run: run,
             authorization: .init(consent: consent, conversation: conversation, profile: profile, provider: provider),
-            selectedUnits: [unit.id], cutoff: cutoff)
+            selectedUnits: [unit.id], cutoff: cutoff, conversation: .init(question: "How much?"))
     }
 }
 
@@ -72,7 +71,7 @@ private actor PreparationModel: NativeAnalysisModel {
     func readiness(language: NativeAnalysisLanguage) -> NativeAnalysisReadiness {
         .available(.init(contextSize: 4096, runtime: "Controlled test boundary"))
     }
-    func generate(_ input: NativeAnalysisModelInput) throws -> NativeAnalysisSelection {
+    func converse(_ input: NativeConversationInput) throws -> NativeAnalysisSelection {
         calls += 1
         throw NativeAnalysisFailure.generationFailed
     }

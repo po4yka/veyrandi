@@ -169,20 +169,6 @@ public final class NativeAnalysisSession {
     /// The action of the failure already returns to the account context, so New account summary would repeat it.
     public var recoveryReturnsToContext: Bool { recovery == .reviewAgain || recovery == .changeContext }
 
-    /// Runs a new reviewed request after a failure that allows a retry. It never replays the failed run.
-    @discardableResult
-    public func retry(
-        _ request: NativeAccountAnalysisRequest, disclosure: NativeAnalysisAccountDisclosure
-    ) async -> Bool {
-        guard recovery == .tryAgain, !isLoading, !isRunning,
-            request.authorization.profile.modelID == retainedRequest?.authorization.profile.modelID
-        else { return false }
-        let next = attempt + 1
-        guard await review(request, disclosure: disclosure) else { return false }
-        attempt = next
-        return await performReviewed(disclosure: disclosure)
-    }
-
     public func historyRecord(runID: EntityID<AnalysisRun>) async -> NativeAnalysisDelivery {
         guard let scope else { return .withheld(runID, .accessChanged) }
         do { return try await service.openRecord(runID: runID, spaceID: scope) } catch {

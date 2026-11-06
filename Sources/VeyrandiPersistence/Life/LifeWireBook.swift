@@ -181,10 +181,12 @@ struct LifeWirePlan: Codable {
     /// `wanted`, `postponed`, `removed`, `bought`, or nil for a plan without a wishlist state.
     let wishlist: String?
     let boughtEvent: UUID?
+    let structure: LifeWirePlanStructure
     let createdAt: Date
     let updatedAt: Date
 
     init(_ value: NativePlan) {
+        structure = .init(value)
         id = value.id; name = value.name; kind = value.kind.rawValue; status = value.status.rawValue
         archived = value.archived; targetDate = value.targetDate.map(LedgerWireDay.init)
         estimate = value.estimate.map(PurchaseWireMoney.init); category = value.category?.rawValue
@@ -214,7 +216,14 @@ struct LifeWirePlan: Codable {
         return try .init(
             id: id, name: name, kind: kind, status: status, archived: archived, targetDate: targetDate?.value(),
             estimate: estimate?.value(), category: category.map { .init($0) }, note: note, wishlist: state,
-            createdAt: createdAt, updatedAt: updatedAt)
+            costs: structure.costs.map { try $0.value() }, stages: structure.stages.map { try $0.value() },
+            options: structure.options.map { try $0.value() },
+            selectedOption: structure.selectedOption.map { .init($0) },
+            horizonMonths: structure.horizonMonths, payments: structure.payments.map { try $0.value() },
+            fundingTarget: .init(structure.fundingTarget), history: structure.history.map { try $0.value() },
+            fulfilledCosts: Set(structure.fulfilledCosts.map { .init($0) }),
+            waivedStages: Set(structure.waivedStages.map { .init($0) }),
+            scenarios: structure.scenarios.map { try $0.value() }, createdAt: createdAt, updatedAt: updatedAt)
     }
 }
 

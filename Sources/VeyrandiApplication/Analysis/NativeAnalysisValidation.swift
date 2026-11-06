@@ -6,23 +6,14 @@ enum NativeAnalysisValidation {
         _ request: NativeAccountAnalysisRequest, source: CalculationReadBasis, at instant: Date
     ) throws {
         let run = request.run, scope = run.request.scope
-        let expected = try expectedScope(request.question, cutoff: request.cutoff)
-        guard scope.spaces == [source.spaceID], scope.domains == expected.domains, scope.period == expected.period,
+        // Balances have no period, so the run scope has none; the compared periods come from the cutoff.
+        guard scope.spaces == [source.spaceID], scope.domains == [.accounts, .activity], scope.period == nil,
             !scope.includesPrivateDocuments, !request.selectedUnits.isEmpty,
             routeIsConsistent(request, principal: source.principal)
         else { throw NativeAnalysisFailure.invalidScope }
         do { try run.validate(request.authorization, principal: source.principal, at: instant) } catch {
             throw NativeAnalysisFailure.invalidConsent
         }
-    }
-
-    /// The balance questions read accounts at the cutoff. The spending question also reads activity.
-    static func expectedScope(
-        _ question: NativeAnalysisQuestion, cutoff: FinancialDate
-    ) throws -> (domains: Set<FinancialDomain>, period: FinancialDateRange?) {
-        // Balances have no period, so the run scope has none; the compared periods come from the cutoff.
-        _ = cutoff
-        return (question == .spending ? [.accounts, .activity] : [.accounts], nil)
     }
 
     /// The on-device route sends nothing and costs nothing. A cloud route is paid by the person's own account,
@@ -66,12 +57,9 @@ public extension NativeAnalysisPrepared {
         try NativeAnalysisValidation.authorize(request, source: source, at: capturedAt)
         guard Set(facts.map { $0.unit.id }) == request.selectedUnits,
             facts.count == request.selectedUnits.count, Set(facts.map(\.snapshotID)).count == facts.count,
-            capturedAt.timeIntervalSinceReferenceDate.isFinite, (request.question == .spending) == (spending != nil)
+            capturedAt.timeIntervalSinceReferenceDate.isFinite
         else { throw NativeAnalysisFailure.invalidOutput }
-        guard (request.conversation != nil) == (conversation != nil) else {
-            throw NativeAnalysisFailure.invalidOutput
-        }
-        if let spending { try validateSpending(spending) }
+        try validateSpending(spending)
         let scope = try AnalysisScope(spaces: [source.spaceID], domains: [.accounts])
         var resolved = try facts.map { fact in
             try fact.unit.metadata.require(spaceID: source.spaceID)
@@ -81,10 +69,8 @@ public extension NativeAnalysisPrepared {
             let snapshot = try makeSnapshot(fact)
             return try ResolvedContextInput(snapshot: snapshot, disclosure: scope)
         }
-        if let spending {
-            let activity = try AnalysisScope(spaces: [source.spaceID], domains: [.activity])
-            resolved.append(try ResolvedContextInput(snapshot: makeSpendingSnapshot(spending), disclosure: activity))
-        }
+        let activity = try AnalysisScope(spaces: [source.spaceID], domains: [.activity])
+        resolved.append(try ResolvedContextInput(snapshot: makeSpendingSnapshot(spending), disclosure: activity))
         let manifest = try ContextManifest(
             id: manifestID, run: .init(spaceID: source.spaceID, id: request.run.id), cutoff: capturedAt,
             inputs: resolved.map {
@@ -98,7 +84,7 @@ public extension NativeAnalysisPrepared {
 
     private func validateSpending(_ spending: NativeSpendingFacts) throws {
         let ids = spending.categories.map(\.id)
-        let options = request.spending ?? .init()
+        let options = request.spending
         let currencies = Set(facts.map(\.unit.currency))
         let expected = currencies.count == 1 ? currencies.first : options.currency
         guard spending.window == (try NativeSpendingWindow(options.period, cutoff: request.cutoff)),
@@ -158,7 +144,8 @@ public extension NativeAnalysisPrepared {
             value = .money(name: "balance", value: money)
         case .unknownBeforeOpening, .unavailableOpening:
             guard fact.deficit == nil else { throw NativeAnalysisFailure.invalidOutput }
-            value = .missing(name: "balance", reason: fact.kind.rawValue)
+            let reason = if case .unknownBeforeOpening = fact.balance { "beforeOpening" } else { "missingOpening" }
+            value = .missing(name: "balance", reason: reason)
         }
         let pointer = EntityPointer(ScopedReference<AccountUnit>(spaceID: source.spaceID, id: fact.unit.id))
         let provenance = try CalculationProvenance(

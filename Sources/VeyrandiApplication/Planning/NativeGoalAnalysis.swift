@@ -51,7 +51,7 @@ public enum NativeGoalAnalysis {
     }
 
     /// Funding accepts one dated observation per pair. Use Core selection over the retained rate history.
-    private static func selectedRates(
+    static func selectedRates(
         _ rates: [ExchangeRateBasis], cutoff: FinancialDate
     ) throws -> [ExchangeRateBasis] {
         let pairs = Set(rates.map(\.pair)).sorted {

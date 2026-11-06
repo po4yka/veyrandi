@@ -12,6 +12,7 @@
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeCurrencySession) private var currencySession
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @State private var view = NativePlanDiscovery.View.all
         @State private var search = ""
         @State private var filters = NativePlanDiscovery.Filters()
@@ -93,7 +94,8 @@
             } else {
                 if hasFilters { Section { clearButton } }
                 Section {
-                    ForEach(results) { row($0) }
+                    let figures = portfolio(results)?.plans
+                    ForEach(results) { row($0, cash: figures?[$0.id]?.cost.cash) }
                 }
                 createButtons(purchase: view != .expenses, expense: view != .purchases)
             }
@@ -117,7 +119,7 @@
                         .accessibilityHint(Text.shell("Shows the purchases you still want or postponed."))
                         .accessibilityIdentifier("native.plans.wishlist")
                 }
-                if !book.plans.isEmpty { summary(results) }
+                if !book.plans.isEmpty, let portfolio = portfolio(results) { summary(portfolio) }
             }
         }
 
@@ -154,21 +156,30 @@
 
     extension NativePlansPage {
         /// The count and the estimated total. Hidden mode keeps the count in a sentence and shows no total.
-        private func summary(_ plans: [NativePlan]) -> some View {
-            let summary = NativePlanDiscovery.summary(plans, reporting: currencySession?.value?.reportingCurrency)
-            return VStack(alignment: .leading, spacing: 4) {
+        private func portfolio(_ plans: [NativePlan]) -> NativePlanPortfolio? {
+            guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate),
+                let reporting = currencySession?.value?.reportingCurrency ?? plans.lazy.compactMap(\.currency).first
+            else { return nil }
+            return try? NativePlanAnalysis.portfolio(
+                plans, read: read, cutoff: today, rates: currencySession?.value?.activeRates ?? [],
+                reporting: reporting)
+        }
+
+        @ViewBuilder private func summary(_ summary: NativePlanPortfolio) -> some View {
+            VStack(alignment: .leading, spacing: 4) {
                 if hidden {
                     Text.shell("You have \(summary.count) plans.")
                 } else {
                     LabeledContent {
-                        if let total = summary.estimated {
-                            NativePlanAmount(value: total)
-                        } else {
-                            Text.shell("Unavailable")
-                        }
+                        NativePlanAmount(value: summary.estimated)
                     } label: {
                         Text.shell("Estimated total")
                     }
+                    if !summary.paid.amount.isZero { summaryFigure("Paid", summary.paid) }
+                    if !summary.assigned.amount.isZero { summaryFigure("Assigned", summary.assigned) }
+                    if !summary.stillToPay.amount.isZero { summaryFigure("Still to pay", summary.stillToPay) }
+                    if !summary.shortage.amount.isZero { summaryFigure("Shortage", summary.shortage) }
+                    if !summary.exposure.amount.isZero { summaryFigure("Refundable exposure", summary.exposure) }
                     Group {
                         if summary.partial {
                             Text.shell("\(summary.count) plans · Partial")
@@ -188,13 +199,21 @@
             .accessibilityIdentifier("native.plans.summary")
         }
 
-        private func row(_ plan: NativePlan) -> some View {
+        private func summaryFigure(_ title: LocalizedStringKey, _ value: Money) -> some View {
+            LabeledContent {
+                NativePlanAmount(value: value)
+            } label: {
+                Text.shell(title)
+            }
+        }
+
+        private func row(_ plan: NativePlan, cash: Money?) -> some View {
             NavigationLink(value: ShellRoute.plan(root: root, spaceID: ledger.spaceID.rawValue, planID: plan.id)) {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(alignment: .firstTextBaseline) {
                         Text(verbatim: plan.name)
                         Spacer()
-                        if let estimate = plan.estimate { NativePlanAmount(value: estimate) }
+                        if let cash { NativePlanAmount(value: cash) }
                     }
                     details(plan).font(.footnote).foregroundStyle(.secondary)
                 }

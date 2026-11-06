@@ -99,20 +99,15 @@ extension NativeAnalysisService {
 
     func executeModel(_ prepared: NativeAnalysisPrepared) async -> NativeAnalysisRecord {
         let id = prepared.request.run.id
-        let task = Task {
-            if let input = prepared.conversationInput { return try await model.converse(input) }
-            return try await model.generate(prepared.modelInput)
-        }
+        let task = Task { try await model.converse(prepared.conversationInput) }
         tasks[id] = task
         do {
             let selection = try await withTaskCancellationHandler(
                 operation: { try await task.value }, onCancel: { task.cancel() })
-            try prepared.validate(selection)
+            _ = try prepared.answer(selection.reply)
             if cancelled.contains(id) || Task.isCancelled { throw CancellationError() }
             // No amount of a reply is final until the values still match the ledger.
-            if prepared.conversation != nil {
-                try validateFresh(prepared, read: try await repository.read(spaceID: prepared.source.spaceID))
-            }
+            try validateFresh(prepared, read: try await repository.read(spaceID: prepared.source.spaceID))
             return .init(prepared: prepared, state: .validated, selection: selection)
         } catch {
             let failure =
@@ -135,10 +130,8 @@ extension NativeAnalysisService {
                 current.balance == retained.balance, current.deficit == retained.deficit
             else { throw NativeAnalysisFailure.staleReview }
         }
-        if let retained = prepared.spending {
-            let current = try NativeSpendingCalculation.facts(prepared.request, read: read)
-            guard current.sameValues(as: retained) else { throw NativeAnalysisFailure.staleReview }
-        }
+        let current = try NativeSpendingCalculation.facts(prepared.request, read: read)
+        guard current.sameValues(as: prepared.spending) else { throw NativeAnalysisFailure.staleReview }
     }
 
     func retain(_ outcome: NativeAnalysisRecord, started: NativeAnalysisRecord) async -> NativeAnalysisDelivery {

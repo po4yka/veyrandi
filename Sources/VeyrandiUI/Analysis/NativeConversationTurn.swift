@@ -16,15 +16,13 @@
         private var runID: String { record.prepared.request.run.id.rawValue.uuidString }
 
         var body: some View {
-            if let question = record.prepared.request.conversation?.question {
-                NativeConversationQuestionText(question: question)
-                    .padding(.horizontal, 14).padding(.vertical, 10)
-                    .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
-                    .accessibilityIdentifier("native.analysis.turn.question.\(runID)")
-            }
+            NativeConversationQuestionText(question: record.prepared.request.conversation.question)
+                .padding(.horizontal, 14).padding(.vertical, 10)
+                .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
+                .accessibilityIdentifier("native.analysis.turn.question.\(runID)")
             if let answer = record.answer {
                 VStack(alignment: .leading, spacing: 12) {
                     ForEach(Array(answer.sentences.enumerated()), id: \.offset) { index, sentence in
