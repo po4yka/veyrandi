@@ -934,10 +934,12 @@ All three tests failed on `23c5824b` before any change.
 
 Checks on `23c5824b` plus this change: `./tools/test-ios.sh ui` with these three tests: exit 0, 3/3 passed, on a dedicated iPhone 17 iOS 27.0 Simulator. A line wrap in `NativeBudgetRemoveSection.swift` was edited while that build ran; it changes no behavior. `./tools/lint.sh`: exit 0.
 
+Checks after the merge of `dd706001`: the same command with the same three tests: exit 0, 3/3 passed. `./tools/lint.sh`: exit 0.
+
 Open limits:
 
 - Only Remove budget changed. `Sources/VeyrandiUI` has 80 `role: .destructive` sites, and they have no color override, so list rows among them can show the same 3.5:1 red. Confirmation dialog buttons are system-drawn. These sites were not measured.
-- `NativeSubscriptionTests` has two routes that tap `native.subscription.new` and expect the name field without the picker (lines 19 and 74).
+- `NativeSubscriptionTests` still fails, 0/2 passed after the merge of `dd706001`, and this change does not fix it. Both tests tap `native.subscription.new` and then wait for the name field without the picker step (`NativeSubscriptionTests.swift:26` and `:79`).
 
 Not observed: the new color in dark appearance or with Increase Contrast at runtime (the color gate covers those token values), the disabled state, VoiceOver, iPad. The full gate did not run.
 
