@@ -9,6 +9,7 @@
         enum Kind { case waiver, reversal(EntityID<DebtSettlement>) }
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         let kind: Kind
         let debtID: EntityID<Debt>
         let today: FinancialDate
@@ -18,8 +19,15 @@
         @State private var interestText = ""
         @State private var feesText = ""
         @State private var reason = ""
-        @State private var date = Date()
+        @State private var date: Date
         @FocusState private var focused: String?
+
+        init(kind: Kind, debtID: EntityID<Debt>, today: FinancialDate) {
+            self.kind = kind
+            self.debtID = debtID
+            self.today = today
+            _date = State(initialValue: NativeFinancialDay.display(today) ?? Date())
+        }
 
         private var source: DebtPlan? { ledger.book?.capital.debts.first { $0.debt.id == debtID } }
         private var isWaiver: Bool { if case .waiver = kind { true } else { false } }
@@ -57,8 +65,11 @@
                     NativeDebtMoneyField(
                         title: "Interest", text: $interestText, id: "\(identifier).interest", focused: $focused)
                     NativeDebtMoneyField(title: "Fee", text: $feesText, id: "\(identifier).fees", focused: $focused)
-                    DatePicker(selection: $date, in: ...Date(), displayedComponents: .date) { Text.shell("Date") }
-                        .accessibilityIdentifier("\(identifier).date")
+                    DatePicker(
+                        selection: $date, in: ...(NativeFinancialDay.display(today) ?? Date()),
+                        displayedComponents: .date
+                    ) { Text.shell("Date") }
+                    .accessibilityIdentifier("\(identifier).date")
                 }
                 TextField(text: $reason, axis: .vertical) { Text.shell("Reason") }
                     .focused($focused, equals: "\(identifier).reason")
@@ -105,7 +116,8 @@
         private func prepare() throws -> NativeDebtSettlementChangePrepared {
             guard let read = ledger.financialRead else { throw DomainValidationError.conflict }
             let context = NativeDebtSettlementChangePreparation.Context(
-                read: read, deviceID: ledger.deviceID, operationID: operationID, instant: Date(), cutoff: today,
+                read: read, deviceID: ledger.deviceID, operationID: operationID,
+                instant: NativeFinancialDay.instant(referenceDate), cutoff: today,
                 timeZoneIdentifier: TimeZone.current.identifier)
             switch kind {
             case .waiver:

@@ -12,7 +12,7 @@
                 guard let opening = parsed, let read = ledger.financialRead else { return }
                 guard sameAuthority(read.basis) else { failed = true; return }
                 do {
-                    let instant = Date()
+                    let instant = NativeFinancialDay.instant(referenceDate)
                     pending = try NativeInvestmentOpeningPreparation.prepare(
                         input, opening: opening, read: read, deviceID: ledger.deviceID, at: instant)
                     preparedAt = instant
@@ -34,7 +34,8 @@
                 failed = !retained
                 return
             }
-            saved = await ledger.commit(pending.command, expectedBasis: pending.expectedBasis, at: Date())
+            saved = await ledger.commit(
+                pending.command, expectedBasis: pending.expectedBasis, at: NativeFinancialDay.instant(referenceDate))
             failed = !saved; unknown = !saved && ledger.failure == .unknownOutcome
         }
         func discard(close: Bool) async {

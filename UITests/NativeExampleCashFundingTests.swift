@@ -53,6 +53,35 @@ final class NativeExampleCashFundingTests: XCTestCase {
         await confirm("native.budget.cash.use.confirm", saved: "native.budget.cash.use.saved", in: app)
     }
 
+    func testRestoredAssignmentSavesOnTheFixedDay() async {
+        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"]
+        let app = launchShell(args)
+        XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
+        guard await createEnvelope(refillTarget: nil, in: app) else { return }
+        app.terminate()
+        app.launchArguments = args + ["-native-test-review-save-failure"]
+        app.launch()
+        selectShellRoot(.planning, in: app)
+        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.cash.row."))
+            .firstMatch
+        lifeReveal(row, in: app)
+        lifeTap(row, in: app)
+        _ = await assignCash(in: app, expectsFailure: true)
+        app.terminate()
+        app.launchArguments = args
+        app.launch()
+        selectShellRoot(.planning, in: app)
+        let draft = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.planning.draft."))
+            .firstMatch
+        lifeReveal(draft, in: app)
+        lifeTap(draft, in: app)
+        let save = app.buttons["Save reviewed changes"]
+        lifeTap(save, in: app, inSheet: true)
+        XCTAssertTrue(
+            app.shellElement("native.planning.saved").waitForExistence(timeout: shellTimeout),
+            "The restored review must save on the fixed day.")
+    }
+
     private func createEnvelope(refillTarget: String?, in app: XCUIApplication) async -> Bool {
         selectShellRoot(.planning, in: app)
         let new = app.buttons["native.budget.cash.new"]
@@ -89,7 +118,7 @@ final class NativeExampleCashFundingTests: XCTestCase {
         return app.shellElement("native.budget.cash.detail").waitForExistence(timeout: shellTimeout)
     }
 
-    private func assignCash(in app: XCUIApplication) async -> Bool {
+    private func assignCash(in app: XCUIApplication, expectsFailure: Bool = false) async -> Bool {
         let assign = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.cash.assign."))
             .firstMatch
         lifeReveal(assign, in: app)
@@ -102,6 +131,10 @@ final class NativeExampleCashFundingTests: XCTestCase {
         XCTAssertTrue(ready)
         guard ready else { return false }
         confirm.tap()
+        if expectsFailure {
+            XCTAssertFalse(app.shellElement("native.budget.cash.assignment.saved").waitForExistence(timeout: 5))
+            return false
+        }
         let saved = app.shellElement("native.budget.cash.assignment.saved").waitForExistence(timeout: shellTimeout)
         XCTAssertTrue(saved, "The assignment must save on the fixed day.")
         guard saved else { return false }

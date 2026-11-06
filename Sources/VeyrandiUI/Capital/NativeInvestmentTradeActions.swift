@@ -16,7 +16,8 @@
                     var reviewedInput = input
                     reviewedInput.selectedLots = selected
                     pending = try NativeInvestmentTradePreparation.prepare(
-                        reviewedInput, amounts: amounts, read: read, deviceID: ledger.deviceID, at: Date())
+                        reviewedInput, amounts: amounts, read: read, deviceID: ledger.deviceID,
+                        at: NativeFinancialDay.instant(referenceDate))
                     failed = false; focused = nil
                 } catch { failed = true }
             }
@@ -29,7 +30,8 @@
                 failed = !retained
                 return
             }
-            saved = await ledger.commit(pending.command, expectedBasis: pending.expectedBasis, at: Date())
+            saved = await ledger.commit(
+                pending.command, expectedBasis: pending.expectedBasis, at: NativeFinancialDay.instant(referenceDate))
             failed = !saved; unknown = !saved && ledger.failure == .unknownOutcome
         }
         func discard(close: Bool) async {

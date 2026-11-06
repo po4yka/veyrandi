@@ -16,6 +16,7 @@
         @Environment(\.dismiss) private var dismiss
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativePalette) private var palette
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         let title: LocalizedStringKey
         let saved: LocalizedStringKey
         let identifier: String
@@ -140,7 +141,8 @@
                 return
             }
             let pending = command(prepared)
-            let accepted = await ledger.commit(pending.command, expectedBasis: pending.expectedBasis, at: Date())
+            let accepted = await ledger.commit(
+                pending.command, expectedBasis: pending.expectedBasis, at: NativeFinancialDay.instant(referenceDate))
             done = accepted; failed = !accepted; unknown = !accepted && ledger.failure == .unknownOutcome
         }
 

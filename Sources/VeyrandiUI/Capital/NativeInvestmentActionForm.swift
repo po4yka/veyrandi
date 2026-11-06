@@ -18,6 +18,7 @@
         @Environment(\.dismiss) private var dismiss
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativePalette) private var palette
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         let route: NativeInvestmentActionRoute
         let locale: Locale
         @State private var input: NativeInvestmentActionInput
@@ -238,7 +239,8 @@
                 refusal = nil; failed = false
                 do {
                     pending = try NativeInvestmentActionPreparation.prepare(
-                        input, kind: kind, read: read, deviceID: ledger.deviceID, at: Date())
+                        input, kind: kind, read: read, deviceID: ledger.deviceID,
+                        at: NativeFinancialDay.instant(referenceDate))
                     focused = false
                 } catch let error as DomainValidationError {
                     switch error {
@@ -262,7 +264,8 @@
                 failed = !retained
                 return
             }
-            saved = await ledger.commit(pending.command, expectedBasis: pending.expectedBasis, at: Date())
+            saved = await ledger.commit(
+                pending.command, expectedBasis: pending.expectedBasis, at: NativeFinancialDay.instant(referenceDate))
             failed = !saved; unknown = !saved && ledger.failure == .unknownOutcome
         }
 
