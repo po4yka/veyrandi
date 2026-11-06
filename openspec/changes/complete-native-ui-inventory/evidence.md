@@ -605,3 +605,16 @@ The current investment schema opens a fresh development ledger and space identit
 - `tasks.md` gains dated status lines and bounded unchecked tasks for gaps that its broad tasks did not name.
 - Rows that are proposals or need an owner decision did not become tasks.
 - Outside this change, `openspec/specs/app-shell/spec.md:325` and the `Status: Planned` text in `docs/purchase-decisions` also disagree with the code. They are unchanged.
+
+## Native plan structure (2026-11-06)
+
+Covers 4.2f in `5118c883`, `d4c33e78` and `5060e710`. Task 4.2f stays open because of the gap below.
+
+- `./tools/test-ios.sh ui VeyrandiUITests/NativePlansTests` on plans-4-2f, iOS 27.0, on the tree of `5060e710`: exit 0, 2 tests, 0 failures. The run was before the commit, with the same file contents.
+- `testPlanStructureKeepsExactValuesAcrossARelaunch` adds costs, a deposit, funding, two options with costs, the comparison and a hold status. It checks required €650.00, refundable €600.00, estimated €1,250.00, assigned €100.00 and shortage €1,150.00 before and after a relaunch, and the hold reason after the relaunch. It checks the difference −€100.00 before the relaunch only.
+- `testPlansViewsSearchFilterAndWishlistBought` passed in the same run.
+- `swift test --filter NativePlanFundingSubmissionTests`: exit 0, 2 tests. A later-day clock is refused on the example book.
+- Red runs of the UI test found four product defects, fixed in `5060e710`: the structure sheets closed themselves, funding used the clock instead of the fixed day of the example book, the editor showed a stale save failure, and an option row with no value had no button in the accessibility tree.
+- `python3 tools/verify-project.py`: exit 0.
+
+Gap: no UI test opens the scenario sheet or records a stage payment. `NativePlanWorkflowTests` covers scenario values, and `SwiftDataLifeBookStoreTests` includes scenarios in its plan fixture. The UI relaunch does not check options again. The full `check.sh` and the iPad lane were not run. This branch is 136 commits behind `main` and was not tested on a merge.
