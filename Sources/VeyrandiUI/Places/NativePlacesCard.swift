@@ -46,8 +46,11 @@
                     HStack(alignment: .top, spacing: 16) { figures(place) }
                     VStack(alignment: .leading, spacing: 8) { figures(place) }
                 }
-                Text(verbatim: OverviewPresentation.period(report.covered, locale: locale))
-                    .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                Text(
+                    verbatim: NativeAnalyticsText.caption(
+                        status: report.status, covered: report.covered, locale: locale)
+                )
+                .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                 if place.isEstimated { NativePlacesConversionNote() }
                 NavigationLink(value: ShellRoute.analytics(.placesRecords(.place(place.id.rawValue)))) {
                     Text.shell("Show records")
@@ -55,7 +58,7 @@
                 .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.places.card.records")
             }
-            .onAppear { nameFocused = true }
+            .onChange(of: place.id, initial: true) { nameFocused = true }
         }
 
         @ViewBuilder private func figures(_ place: NativePlaceRow) -> some View {
@@ -111,8 +114,11 @@
                     Text.shell("spent at \(report.places.count) places")
                         .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
                 }
-                Text(verbatim: OverviewPresentation.period(report.covered, locale: locale))
-                    .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                Text(
+                    verbatim: NativeAnalyticsText.caption(
+                        status: report.status, covered: report.covered, locale: locale)
+                )
+                .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                 if report.usesConversion { NativePlacesConversionNote() }
                 if access.showsOffNote {
                     Label {
@@ -144,18 +150,22 @@
         let report: NativePlacesReport
         let session: NativePlacesSession
 
+        private var accountName: String? {
+            session.filter.account.flatMap { id in report.filterAccounts.first { $0.id == id }?.name }
+        }
+
+        private var categoryName: String? {
+            session.filter.category.flatMap { id in report.filterCategories.first { $0.id == id }?.name }
+        }
+
         var body: some View {
             if session.filter.account != nil || session.filter.category != nil {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
-                        if let id = session.filter.account,
-                            let name = report.filterAccounts.first(where: { $0.id == id })?.name
-                        {
+                        if let name = accountName {
                             chip(name, id: "account") { session.filter.account = nil }
                         }
-                        if let id = session.filter.category,
-                            let name = report.filterCategories.first(where: { $0.id == id })?.name
-                        {
+                        if let name = categoryName {
                             chip(name, id: "category") { session.filter.category = nil }
                         }
                     }

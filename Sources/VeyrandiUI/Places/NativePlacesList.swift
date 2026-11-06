@@ -57,13 +57,13 @@
 
         var body: some View {
             List {
-                if report.noPlace.count > 0 {
+                if !report.noPlace.isEmpty {
                     section(
                         report.noPlace, source: .noPlace, id: "noPlace",
                         title: Text.shell("No place"),
                         hint: Text.shell("Add a place in the Location field of a record."))
                 }
-                if report.noMapPosition.count > 0 {
+                if !report.noMapPosition.isEmpty {
                     section(
                         report.noMapPosition, source: .noMapPosition, id: "noMapPosition",
                         title: Text.shell("No map position"),
@@ -108,60 +108,64 @@
 
         var body: some View {
             NavigationStack {
-                Form {
-                    Section {
-                        Picker(selection: range) {
-                            Text.shell("Week").tag(NativeAnalyticsRange.week)
-                            Text.shell("Month").tag(NativeAnalyticsRange.month)
-                            Text.shell("Year").tag(NativeAnalyticsRange.year)
-                        } label: {
-                            Text.shell("Period")
-                        }
-                        .pickerStyle(.segmented)
-                        if let scope = analytics.input?.scope {
-                            HStack {
-                                step(scope, by: -1)
-                                Spacer()
-                                step(scope, by: 1)
+                form
+                    .navigationTitle(Text.shell("Filters")).toolbarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button {
+                                dismiss()
+                            } label: {
+                                Text.shell("Done")
                             }
-                            .buttonStyle(.borderless)
                         }
                     }
-                    if let report = session.report {
-                        Section {
-                            Picker(selection: $session.filter.account) {
-                                Text.shell("All accounts").tag(EntityID<Account>?.none)
-                                ForEach(report.filterAccounts) { option in
-                                    Text(verbatim: option.name).tag(EntityID<Account>?.some(option.id))
-                                }
-                            } label: {
-                                Text.shell("Account")
-                            }
-                            .accessibilityIdentifier("native.places.filter.accountPicker")
-                            Picker(selection: $session.filter.category) {
-                                Text.shell("All categories").tag(EntityID<VeyrandiCore.Category>?.none)
-                                ForEach(report.filterCategories) { option in
-                                    Text(verbatim: option.name).tag(EntityID<VeyrandiCore.Category>?.some(option.id))
-                                }
-                            } label: {
-                                Text.shell("Category")
-                            }
-                            .accessibilityIdentifier("native.places.filter.categoryPicker")
+            }
+            .presentationDetents([.medium, .large])
+        }
+
+        private var form: some View {
+            Form {
+                Section {
+                    Picker(selection: range) {
+                        Text.shell("Week").tag(NativeAnalyticsRange.week)
+                        Text.shell("Month").tag(NativeAnalyticsRange.month)
+                        Text.shell("Year").tag(NativeAnalyticsRange.year)
+                    } label: {
+                        Text.shell("Period")
+                    }
+                    .pickerStyle(.segmented)
+                    if let scope = analytics.input?.scope {
+                        HStack {
+                            step(scope, by: -1)
+                            Spacer()
+                            step(scope, by: 1)
                         }
+                        .buttonStyle(.borderless)
                     }
                 }
-                .navigationTitle(Text.shell("Filters")).toolbarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button {
-                            dismiss()
+                if let report = session.report {
+                    Section {
+                        Picker(selection: $session.filter.account) {
+                            Text.shell("All accounts").tag(EntityID<Account>?.none)
+                            ForEach(report.filterAccounts) { option in
+                                Text(verbatim: option.name).tag(EntityID<Account>?.some(option.id))
+                            }
                         } label: {
-                            Text.shell("Done")
+                            Text.shell("Account")
                         }
+                        .accessibilityIdentifier("native.places.filter.accountPicker")
+                        Picker(selection: $session.filter.category) {
+                            Text.shell("All categories").tag(EntityID<VeyrandiCore.Category>?.none)
+                            ForEach(report.filterCategories) { option in
+                                Text(verbatim: option.name).tag(EntityID<VeyrandiCore.Category>?.some(option.id))
+                            }
+                        } label: {
+                            Text.shell("Category")
+                        }
+                        .accessibilityIdentifier("native.places.filter.categoryPicker")
                     }
                 }
             }
-            .presentationDetents([.medium, .large])
         }
 
         private func step(_ scope: NativeAnalyticsScope, by delta: Int) -> some View {

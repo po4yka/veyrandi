@@ -25,6 +25,8 @@ public struct NativePlaceRow: Hashable, Sendable, Identifiable {
 
 /// The expense of one reason why records are not on the map.
 public struct NativePlacesUnmapped: Hashable, Sendable {
+    public var isEmpty: Bool { count < 1 }
+
     public let events: [EntityID<LedgerEvent>]
     public let total: ExactQuantity?
     public let isEstimated: Bool
@@ -48,6 +50,8 @@ public struct NativePlacesReport: Hashable, Sendable {
     /// The expense of the scope: the places and both reasons of Not on the map.
     public let expense: ExactQuantity?
     public let usesConversion: Bool
+    public let status: NativeAnalyticsStatus
+    /// The accounts and categories with expense in the scope, and the selected filter when another period has none.
     public let filterAccounts: [NativePlacesFilterOption<Account>]
     public let filterCategories: [NativePlacesFilterOption<VeyrandiCore.Category>]
     public let gaps: [String]
@@ -63,6 +67,7 @@ public enum NativePlacesProjection {
         let book = input.read.ledger
         let selection = input.filter.selection(in: book.spaceID)
         let scoped = try report(input, covered: covered, selection: selection)
+        // swiftlint:disable:next empty_count
         let whole = input.filter.count == 0 ? scoped : try report(input, covered: covered, selection: .init())
         guard let report = scoped.value, let scope = whole.value else {
             throw DomainValidationError.invalidState("places report")
@@ -83,7 +88,8 @@ public enum NativePlacesProjection {
                 withoutPosition += spending
                 continue
             }
-            rows.append(try row(group, place: place, location: location, names: names, currency: input.reportingCurrency))
+            rows.append(
+                try row(group, place: place, location: location, names: names, currency: input.reportingCurrency))
         }
         let sorted = try rows.sorted(by: order)
         let spending = report.rows.filter(isSpending)
@@ -97,8 +103,9 @@ public enum NativePlacesProjection {
             noMapPosition: unmapped(withoutPosition, unit: unit, currency: input.reportingCurrency),
             expense: netSpending(spending, unit: unit),
             usesConversion: NativeOverviewQualification.usesConversion(spending, currency: input.reportingCurrency),
-            filterAccounts: accountOptions(scope, book: book),
-            filterCategories: categoryOptions(scope, names: names),
+            status: input.scope.status(today: input.today),
+            filterAccounts: accountOptions(scope, selected: input.filter.account, book: book),
+            filterCategories: categoryOptions(scope, selected: input.filter.category, names: names),
             gaps: scoped.gaps)
     }
 
@@ -138,10 +145,10 @@ public enum NativePlacesProjection {
         _ rows: [FinancialReportRow], unit: NumericUnit
     ) throws -> [(id: EntityID<VeyrandiCore.Category>, total: ExactQuantity)] {
         let grouped = Dictionary(grouping: rows.filter { $0.category != nil }) { $0.category?.id }
-        let totals: [(id: EntityID<VeyrandiCore.Category>, total: ExactQuantity)] = try grouped.compactMap {
-            key, rows in
-            guard let key else { return nil }
-            return (key, try knownNet(rows, unit: unit))
+        var totals: [(id: EntityID<VeyrandiCore.Category>, total: ExactQuantity)] = []
+        for (key, rows) in grouped {
+            guard let key else { continue }
+            totals.append((key, try knownNet(rows, unit: unit)))
         }
         return try totals.sorted {
             let order = try $0.total.value.compared(to: $1.total.value)
@@ -191,18 +198,21 @@ public enum NativePlacesProjection {
     }
 
     private static func accountOptions(
-        _ report: FinancialReport, book: LedgerBook
+        _ report: FinancialReport, selected: EntityID<Account>?, book: LedgerBook
     ) -> [NativePlacesFilterOption<Account>] {
-        let used = Set(report.rows.filter(isSpending).flatMap(\.accounts).map(\.id))
+        var used = Set(report.rows.filter(isSpending).flatMap(\.accounts).map(\.id))
+        if let selected { used.insert(selected) }
         return book.accounts.filter { used.contains($0.id) }
             .map { .init(id: $0.id, name: $0.name) }
             .sorted { $0.name < $1.name }
     }
 
     private static func categoryOptions(
-        _ report: FinancialReport, names: [EntityID<VeyrandiCore.Category>: String]
+        _ report: FinancialReport, selected: EntityID<VeyrandiCore.Category>?,
+        names: [EntityID<VeyrandiCore.Category>: String]
     ) -> [NativePlacesFilterOption<VeyrandiCore.Category>] {
-        let used = Set(report.rows.filter(isSpending).compactMap(\.category?.id))
+        var used = Set(report.rows.filter(isSpending).compactMap(\.category?.id))
+        if let selected { used.insert(selected) }
         return used.compactMap { id in names[id].map { .init(id: id, name: $0) } }.sorted { $0.name < $1.name }
     }
 }

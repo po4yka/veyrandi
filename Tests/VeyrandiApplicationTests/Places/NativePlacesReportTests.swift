@@ -8,6 +8,8 @@ struct NativePlacesReportTests {
         let fixture: NativeRecordFixture
         var events: [LedgerEvent] = []
         var places: [Place] = []
+        /// Each place that a record refers to. The book rejects a record whose place is not in its catalog.
+        var catalog: [Place] = []
 
         init() throws { fixture = try NativeRecordFixture() }
 
@@ -24,6 +26,7 @@ struct NativePlacesReportTests {
             unit: AccountUnit? = nil, excluded: Bool = false, on day: FinancialDate? = nil
         ) throws -> LedgerEvent {
             let plain = try fixture.event(purpose, amount, unit: unit, category: category, on: day)
+            if let place, !catalog.contains(where: { $0.id == place.id }) { catalog.append(place) }
             let reference = place.map { ScopedReference<Place>(spaceID: fixture.space, id: $0.id) }
             let event = try LedgerEvent(
                 metadata: plain.metadata, dates: plain.dates,
@@ -36,7 +39,7 @@ struct NativePlacesReportTests {
         }
 
         func report(currency: Currency = .eur, filter: NativeAnalyticsFilter = .init()) throws -> NativePlacesReport {
-            let book = try fixture.book(events)
+            let book = try fixture.book(events, places: catalog)
             let today = fixture.day
             return try NativePlacesProjection.calculate(
                 .init(
@@ -94,7 +97,7 @@ struct NativePlacesReportTests {
         #expect(place.total?.value == (try amount("30")))
         #expect(place.recordCount == 2)
         #expect(place.events.count == 2)
-        #expect(report.noPlace.count == 0)
+        #expect(report.noPlace.isEmpty)
         #expect(report.total?.value == (try amount("30")))
     }
 
@@ -171,7 +174,7 @@ struct NativePlacesReportTests {
     }
 
     /// A reference to a place that the catalog does not hold keeps the amount: it never drops out of the sum.
-    @Test func aRecordWithAnUnknownPlaceStaysUnderNoMapPosition() throws {
+    @Test func aPlaceOutsideTheReportStaysUnderNoMapPosition() throws {
         var ledger = try Ledger()
         let missing = try Place(metadata: ledger.fixture.metadata, name: "Gone")
         try ledger.record(.expense, "10", at: missing)
@@ -179,6 +182,17 @@ struct NativePlacesReportTests {
         #expect(report.places.isEmpty)
         #expect(report.noMapPosition.count == 1)
         #expect(report.expense?.value == (try amount("10")))
+    }
+
+    @Test func aFilterWithNoExpenseInThePeriodKeepsItsName() throws {
+        var ledger = try Ledger()
+        let market = try ledger.place("Central Market")
+        try ledger.record(.expense, "10", at: market)
+        var filter = NativeAnalyticsFilter()
+        filter.account = ledger.fixture.base.destination.id
+        let report = try ledger.report(filter: filter)
+        #expect(report.places.isEmpty)
+        #expect(report.filterAccounts.contains { $0.id == filter.account })
     }
 
     @Test func aMissingConversionLeavesTheTotalsUnknownNotZero() throws {

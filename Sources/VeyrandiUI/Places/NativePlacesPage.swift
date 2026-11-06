@@ -41,7 +41,7 @@
                     }
                     await session.reload(analytics.input)
                 }
-                .animation(reduceMotion ? nil : .snappy, value: session.selection)
+                .animation(reduceMotion ? nil : Motion.settle(), value: session.selection)
         }
 
         @ViewBuilder private var content: some View {
@@ -67,6 +67,7 @@
                     filtering = true
                 } label: {
                     Label {
+                        // swiftlint:disable:next empty_count
                         if session.filter.count == 0 {
                             Text.shell("Filters")
                         } else {
@@ -122,7 +123,11 @@
             .mapControls {
                 if access.showsPosition { MapUserLocationButton() }
             }
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { mapHeight = $0 }
+            .onGeometryChange(for: CGFloat.self) {
+                $0.size.height
+            } action: {
+                mapHeight = $0
+            }
             .safeAreaInset(edge: .bottom) { cardArea }
             .background {
                 Button("") { session.selection = nil }
@@ -167,7 +172,11 @@
             .hidden()
             .accessibilityHidden(true)
             .allowsHitTesting(false)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { cardHeight = $0 }
+            .onGeometryChange(for: CGFloat.self) {
+                $0.size.height
+            } action: {
+                cardHeight = $0
+            }
         }
     }
 
@@ -227,7 +236,8 @@
         }
 
         static func day(_ date: FinancialDate, locale: Locale) -> String {
-            NativeFinancialDay.display(date)?.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: locale))
+            NativeFinancialDay.display(date)?.formatted(
+                Date.FormatStyle(date: .abbreviated, time: .omitted, locale: locale))
                 ?? Localizer(locale: locale)("Unavailable")
         }
     }
