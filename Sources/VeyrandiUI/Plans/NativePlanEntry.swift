@@ -37,6 +37,12 @@
 
     extension NativeEntrySession {
         func startPlanPayment(_ seed: NativePlanEntrySeed, date: FinancialDate, locale: Locale) async {
+            // A draft that still waits for this stage comes first: a second record would pay the stage twice.
+            await loadDrafts()
+            if let waiting = retained.first(where: { $0.planPayment == seed.payment }) {
+                await resume(waiting)
+                return
+            }
             await start(date: date, locale: locale)
             let book = ledger.book
             updateInput { input in
@@ -69,10 +75,10 @@
                 let link = try? NativePlanRecords.linkNewRecord(
                     value.eventID, payment: payment, plans: plans, read: read, context: context)
             else { return false }
+            guard await life.updatePlan(payment.plan, { $0.payments = link.plan.payments }) else { return false }
             if let command = link.command {
                 guard await ledger.commit(command, expectedBasis: read.basis, at: instant) else { return false }
             }
-            guard await life.updatePlan(payment.plan, { $0.payments = link.plan.payments }) else { return false }
             return await abandonOverviewLink()
         }
     }

@@ -206,6 +206,42 @@ struct NativePlanWorkflowTests {
         }
     }
 
+    @Test func firstUnpaidStageSkipsWaivedStagesAndPaymentsInAnotherCurrency() throws {
+        let first = NativePlanStage(name: "Booking", amount: try eur("100"))
+        let second = NativePlanStage(name: "Balance", amount: try eur("200"))
+        var plan = plan(stages: [first, second])
+        plan.payments.append(
+            .init(event: .init(), component: .init(), amount: try Money("50", currency: .usd), stage: first.id))
+        #expect(try NativePlanRecords.firstUnpaid(plan)?.left == eur("100"))
+        plan.waivedStages = [first.id]
+        #expect(try NativePlanRecords.firstUnpaid(plan)?.stage.id == second.id)
+    }
+
+    @Test func aSavedLinkConsumesWhatThePlanHoldsOnceOnARetry() throws {
+        let stage = NativePlanStage(name: "Booking", amount: try eur("300"))
+        let plan = plan(stages: [stage])
+        let funded = try assign(plan, "200", on: book)
+        let (ledger, event) = try expense("300", on: funded)
+        let payment = NativeEntryPlanPayment(plan: plan.id, stage: stage.id)
+
+        let link = try NativePlanRecords.linkNewRecord(
+            event.id, payment: payment, plans: [plan], read: fixture.read(ledger), context: linkContext)
+        let command = try #require(link.command)
+        let retry = try NativePlanRecords.linkNewRecord(
+            event.id, payment: payment, plans: [link.plan], read: fixture.read(ledger), context: linkContext)
+        #expect(retry.command != nil)
+        #expect(retry.plan.payments == link.plan.payments)
+
+        let consumed = try apply([command], to: ledger)
+        let done = try NativePlanRecords.linkNewRecord(
+            event.id, payment: payment, plans: [link.plan], read: fixture.read(consumed), context: linkContext)
+        #expect(done.command == nil)
+        #expect(done.plan.payments == link.plan.payments)
+        let held = try NativePlanFundingPreparation.held(
+            plan, currency: .eur, read: fixture.read(consumed), cutoff: linkContext.cutoff)
+        #expect(held.amount.isZero)
+    }
+
     @Test func aNewIncomeDoesNotPayAStage() throws {
         let stage = NativePlanStage(name: "Booking", amount: try eur("300"))
         let plan = plan(stages: [stage])

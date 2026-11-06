@@ -146,6 +146,20 @@ extension NativeEntrySessionTests {
         #expect(await drafts.read(spaceID: entry.ledger.spaceID).isEmpty)
     }
 
+    @Test func discardingAPlanPaymentThatWasAcceptedKeepsItsDraft() async throws {
+        let (entry, repository, drafts) = try await harness()
+        let payment = NativeEntryPlanPayment(plan: UUID(), stage: .init())
+        await entry.change { $0.planPayment = payment }
+        await repository.setFailures(acknowledgement: true, read: true)
+        await entry.save(amounts: .init(amount: try Money("12.50", currency: .eur)))
+        #expect(entry.failure == .unresolved)
+        await repository.setFailures(acknowledgement: false, read: false)
+        #expect(await entry.discard() == false)
+        #expect(entry.saved)
+        #expect(entry.draft?.planPayment == payment)
+        #expect(await drafts.read(spaceID: entry.ledger.spaceID).first?.planPayment == payment)
+    }
+
     @Test func keepingAcceptedRecordWithoutTripRetriesCleanupAndClearsFailure() async throws {
         let (entry, _, drafts) = try await harness()
         let tripID = UUID()

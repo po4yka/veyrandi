@@ -224,7 +224,11 @@ extension NativeEntrySession {
                 operationID: prepared.command.identity.operationID,
                 payloadDigest: prepared.command.identity.payloadDigest, expectedBasis: prepared.basis)
             guard result != .blocked else { failure = .unresolved; return false }
-            if result == .saved { saved = true }
+            if result == .saved {
+                saved = true
+                // The accepted record still needs its plan link, so the draft stays for the saved view to finish it.
+                if value.planPayment != nil { return false }
+            }
         }
         do {
             try await ledger.draftStore.remove(id: value.id, spaceID: value.spaceID)

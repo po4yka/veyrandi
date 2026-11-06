@@ -18,6 +18,8 @@
         @State private var planning = false
         @State private var planSaved = false
         @Environment(\.nativeCurrencySession) private var currencySession
+        @Environment(\.nativeLifeSession) private var life
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
 
         var body: some View {
             ScrollViewReader { proxy in
@@ -91,7 +93,9 @@
                 if entry.inputMode != .amountFirst {
                     amountField("Amount", keyPath: \.amountText, identifier: "native.entry.amount")
                 }
-                NativeEntryConversionRows(entry: entry, rates: rates, inputLocale: inputLocale)
+                if entry.draft?.planPayment == nil {
+                    NativeEntryConversionRows(entry: entry, rates: rates, inputLocale: inputLocale)
+                }
                 if case .unavailable = entry.defaultSelection {
                     Text.shell("The default account is unavailable. Choose an active account.")
                         .font(.footnote).foregroundStyle(.secondary)
@@ -101,8 +105,7 @@
                 }
                 NativeEntryCatalogFields(entry: entry)
                 transferTerms
-                DatePicker(selection: dateBinding, displayedComponents: .date) { Text.shell("Date") }
-                    .accessibilityIdentifier("native.entry.date")
+                dateRow
                 NativeEntryLocationRow(entry: entry)
                 noteRow
             }
@@ -239,9 +242,30 @@
                     entry.updateInput { $0[keyPath: path] = value }
                 })
         }
+        /// A plan payment is an actual payment in the currency of its stage, so the form offers no later day and no
+        /// other currency.
+        @ViewBuilder private var dateRow: some View {
+            if entry.draft?.planPayment != nil {
+                DatePicker(
+                    selection: dateBinding, in: ...NativeFinancialDay.instant(referenceDate),
+                    displayedComponents: .date
+                ) { Text.shell("Date") }
+                .accessibilityIdentifier("native.entry.date")
+            } else {
+                DatePicker(selection: dateBinding, displayedComponents: .date) { Text.shell("Date") }
+                    .accessibilityIdentifier("native.entry.date")
+            }
+        }
+
+        private var planCurrency: Currency? {
+            guard let payment = entry.draft?.planPayment else { return nil }
+            let plan = life?.book?.plans.first { $0.id == payment.plan }
+            return plan?.stages.first { $0.id == payment.stage }?.amount.currency
+        }
+
         private var units: [AccountUnit] {
             entry.ledger.book?.units.filter { unit in
-                unit.metadata.state.isActive
+                (planCurrency == nil || unit.currency == planCurrency) && unit.metadata.state.isActive
                     && entry.ledger.book?.accounts.contains(where: {
                         $0.id == unit.account.id && $0.metadata.state.isActive
                     }) == true

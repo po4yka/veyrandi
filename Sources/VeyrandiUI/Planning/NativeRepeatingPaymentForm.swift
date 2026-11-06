@@ -199,8 +199,19 @@
                 set: { start = max($0, earliest ?? .distantPast) })
         }
 
+        /// An amount that came from the entry form is cleared, not relabelled, when the currency changes.
+        private var accountBinding: Binding<EntityID<AccountUnit>?> {
+            Binding {
+                unitID
+            } set: { next in
+                let previous = currency
+                unitID = next
+                if seed != nil, currency != previous { amountText = "" }
+            }
+        }
+
         private var accountPicker: some View {
-            Picker(selection: $unitID) {
+            Picker(selection: accountBinding) {
                 ForEach(units, id: \.id) { unit in
                     Text(verbatim: accountName(unit)).tag(Optional(unit.id))
                 }
