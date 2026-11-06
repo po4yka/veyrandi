@@ -820,3 +820,11 @@ Gap: no UI test opens the scenario sheet or records a stage payment. `NativePlan
 - On `410841c8` (merged with `main`): `./tools/test-ios.sh ui VeyrandiUITests/NativePlansTests VeyrandiUITests/NativeExampleAssignmentTests VeyrandiUITests/NativeCashAssignmentTests VeyrandiUITests/NativeGoalFundingTests` exit 0, 7 tests, 0 failures. The latest run before it, on `9440f792` merged with an earlier `main`, failed `NativeCashAssignmentTests` with a Simulator background assertion timeout and `testLargestGoalInputsKeepRawAmountsAndActionsAcrossRotation` with an element count of 0. Both passed on the later run. The cause of the second failure is not known.
 - On `410841c8`: `./tools/check.sh` exit 0. Python tests: 3303 tests, 0 failed workers, 0 import errors. Production line coverage: 95.80%, floor 95.75%.
 - Gap: only the budget and goal assignment forms are covered on the example book. The iPad lane was not run. Task 4.2f stays open for the scenario sheet and stage payment UI gap in the previous section.
+
+## Cash use, move and proposal on the example book (2026-11-06)
+
+- `NativeCashBudgetUseForm`, `NativeCashBudgetMoveForm` and `NativeCashBudgetProposalForm` passed the device clock to reviewed funding commands whose cutoff is the fixed day of the example book. All three now use `NativeFinancialDay.instant(referenceDate)`.
+- Red: `testReleaseSavesOnTheFixedDay`, `testMoveSavesOnTheFixedDay` and `testProposalSavesOnTheFixedDay` failed at the save step before their forms changed.
+- On `0c2153fe`: `./tools/test-ios.sh ui VeyrandiUITests/NativeExampleCashFundingTests VeyrandiUITests/NativeCashUseTests VeyrandiUITests/NativeCashReleaseTests VeyrandiUITests/NativeCashFundingTests` exit 0, 6 tests, 0 failures. `./tools/lint.sh` exit 0.
+- Not changed: the search found no review-day check in the commands of the other Planning forms that use the clock. This result comes from reading the code, except for creating a cash budget, which a UI test ran.
+- Gap: `NativePlanningDraftRestore` commits a restored review with the device clock, and no test runs it on the example book. A consumed use shares its form with the release test but has no example-book test.
