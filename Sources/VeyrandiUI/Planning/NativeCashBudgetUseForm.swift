@@ -385,6 +385,8 @@
                 await model.start(content: rawContent, locale: inputLocale)
             }
         }
+        private var clock: Date { NativeFinancialDay.instant(referenceDate) }
+
         private func save() {
             guard !busy else { return }
             do {
@@ -394,17 +396,17 @@
                 if prepared == nil {
                     guard let read = ledger.financialRead, let amount else { invalid = true; return }
                     let review = try NativeCashBudgetUsePreparation.prepare(
-                        input, amount: amount, read: read, deviceID: ledger.deviceID, at: Date())
+                        input, amount: amount, read: read, deviceID: ledger.deviceID, at: clock)
                     guard model.prepare(review) else { invalid = true; return }
                 }
                 focused = false; invalid = false
                 Task {
                     guard let recovery, let review = model.pending else { invalid = true; return }
                     if let rawContent { recovery.updateInput(rawContent) }
-                    guard await recovery.stage(review.command, expectedBasis: review.expectedBasis, at: Date()) else {
+                    guard await recovery.stage(review.command, expectedBasis: review.expectedBasis, at: clock) else {
                         invalid = true; return
                     }
-                    await model.submit(at: Date())
+                    await model.submit(at: clock)
                     if model.saved { await recovery.finishAccepted() }
                 }
             } catch { invalid = true }

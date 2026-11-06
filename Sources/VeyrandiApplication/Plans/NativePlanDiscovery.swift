@@ -81,21 +81,6 @@ public enum NativePlanDiscovery {
         }
     }
 
-    /// The count of active and on-hold plans and their estimated total.
-    public struct Summary: Hashable, Sendable {
-        public let count: Int
-        /// The exact sum when every counted estimate has one currency; nil when the currencies differ.
-        public let estimated: Money?
-        /// True when a counted plan has no estimate or the currencies differ.
-        public let partial: Bool
-
-        public init(count: Int, estimated: Money?, partial: Bool) {
-            self.count = count
-            self.estimated = estimated
-            self.partial = partial
-        }
-    }
-
     /// The plans of the view that match the search text and the filters: cancelled plans last, then by target
     /// date (plans without one after dated plans), then by name. Invalid filters match nothing.
     public static func plans(
@@ -119,23 +104,6 @@ public enum NativePlanDiscovery {
             let order = lhs.name.compare(rhs.name, locale: locale)
             return order == .orderedSame ? lhs.id.uuidString < rhs.id.uuidString : order == .orderedAscending
         }
-    }
-
-    /// Sums the estimates of the active and on-hold plans exactly, with no conversion. With no estimate at all,
-    /// the total is zero in the reporting currency.
-    public static func summary(_ plans: [NativePlan], reporting: Currency?) -> Summary {
-        let counted = plans.filter { $0.status == .active || $0.status == .onHold }
-        let estimates = counted.compactMap(\.estimate)
-        let missing = estimates.count < counted.count
-        guard let first = estimates.first else {
-            return .init(
-                count: counted.count, estimated: reporting.map { Money(ExactDecimal(integer: 0), currency: $0) },
-                partial: missing)
-        }
-        guard estimates.allSatisfy({ $0.currency == first.currency }),
-            let total = try? estimates.dropFirst().reduce(first, { try $0.adding($1) })
-        else { return .init(count: counted.count, estimated: nil, partial: true) }
-        return .init(count: counted.count, estimated: total, partial: missing)
     }
 
     /// NFKC, then lowercase in the locale: full-width and composed forms match, accents stay distinct.

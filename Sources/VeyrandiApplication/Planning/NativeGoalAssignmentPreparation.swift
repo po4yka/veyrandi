@@ -65,7 +65,7 @@ public enum NativeGoalAssignmentPreparation {
         return .init(command: command, expectedBasis: read.basis, review: review)
     }
 
-    private static func requireSource(_ source: FundingSource, currency: Currency, book: LedgerBook) throws {
+    static func requireSource(_ source: FundingSource, currency: Currency, book: LedgerBook) throws {
         guard case .accountUnit(let reference) = source else { return }
         try reference.require(spaceID: book.spaceID)
         guard let unit = book.units.first(where: { $0.id == reference.id }), unit.metadata.state.isActive,

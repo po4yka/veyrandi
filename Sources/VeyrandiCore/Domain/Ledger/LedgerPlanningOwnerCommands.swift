@@ -1,6 +1,7 @@
 import Foundation
 
 extension LedgerCommandWorkingRead {
+    // swiftlint:disable:next cyclomatic_complexity
     mutating func updatePlanningOwner(_ operation: LedgerCommandOperation, at instant: Date) throws {
         switch operation {
         case .reviewedSubscription(let value):
@@ -11,6 +12,7 @@ extension LedgerCommandWorkingRead {
         case .goal(let value): try updateGoal(value, at: instant)
         case .receivedCashAssignment(let value): try acceptReceivedCash(value, at: instant)
         case .reviewedFundingUse(let value): try acceptFundingUse(value, at: instant)
+        case .reviewedPlanFundingUse(let value): try acceptPlanFundingUse(value, at: instant)
         case .reviewedFundingProposal(let value): try acceptFundingProposal(value, at: instant)
         case .reviewedFundingMove(let value): try acceptFundingMove(value, at: instant)
         default: throw DomainValidationError.invalidValue("planning owner operation")
@@ -29,6 +31,7 @@ extension LedgerCommandOperation {
         case .goal(let value): try value.metadata.require(spaceID: spaceID)
         case .receivedCashAssignment(let value): try value.allocation.metadata.require(spaceID: spaceID)
         case .reviewedFundingUse(let value): try value.use.metadata.require(spaceID: spaceID)
+        case .reviewedPlanFundingUse(let value): try value.use.metadata.require(spaceID: spaceID)
         case .reviewedFundingProposal(let value):
             for allocation in value.allocations { try allocation.metadata.require(spaceID: spaceID) }
         case .reviewedFundingMove(let value): try value.use.metadata.require(spaceID: spaceID)
