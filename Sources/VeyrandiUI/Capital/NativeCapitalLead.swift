@@ -44,7 +44,6 @@
                 }
             }
             .padding(.vertical, 4)
-            .accessibilityIdentifier("native.capital.lead")
             NativeNetWorthHistoryChart(
                 history: .init(points: capital.monthly, today: snapshot.query.today),
                 currency: snapshot.query.reportingCurrency, selection: $selection,

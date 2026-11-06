@@ -9,6 +9,7 @@ final class NativeInvestmentMetadataTests: XCTestCase {
         guard await createHolding(in: app) else { return }
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.investment.row."))
             .firstMatch
+        lifeReveal(row, in: app)
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
         assertValue("native.investment.currentQuantity", includes: "10", in: app)
         assertValue("native.investment.currentOwnership", includes: "50%", in: app)
@@ -92,6 +93,7 @@ final class NativeInvestmentMetadataTests: XCTestCase {
     private func openHolding(in app: XCUIApplication) {
         shellTabButton(.capital, in: app).tap()
         let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.investment.row."))
+        lifeReveal(rows.firstMatch, in: app)
         XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: shellTimeout)); XCTAssertEqual(rows.count, 1)
         rows.firstMatch.tap()
     }
@@ -154,6 +156,7 @@ final class NativeInvestmentMetadataTests: XCTestCase {
     private func createHolding(in app: XCUIApplication) async -> Bool {
         shellTabButton(.capital, in: app).tap()
         let create = app.buttons["native.investment.new"]
+        lifeReveal(create, in: app)
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); guard create.exists else { return false }
         create.tap()
         await enter("Editable asset", field: "native.investment.name", in: app)
@@ -202,7 +205,7 @@ final class NativeInvestmentMetadataTests: XCTestCase {
     }
     private func assertValue(_ id: String, includes expected: String, in app: XCUIApplication) {
         let element = app.shellElement(id)
-        for _ in 0..<4 where !element.exists { app.swipeUp() }
+        lifeReveal(element, in: app)
         XCTAssertTrue(element.waitForExistence(timeout: shellTimeout))
         let text = element.label + " " + (element.value as? String ?? "")
         XCTAssertTrue(text.contains(expected), "Actual investment readout: " + text)

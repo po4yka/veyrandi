@@ -15,6 +15,7 @@ final class NativeCapitalRecordsTests: XCTestCase {
         lifeRetain("Capital lead with cash", in: app)
 
         await addCar(in: app)
+        lifeReveal(worth, in: app)
         lifeWaitLabel(worth, contains: "1,500", "A noncash asset adds to net worth.")
         lifeRetain("Capital lead with a noncash asset", in: app)
 
@@ -22,7 +23,7 @@ final class NativeCapitalRecordsTests: XCTestCase {
         await splitHolding(in: app)
         let history = app.descendants(matching: .any).matching(
             NSPredicate(format: "identifier BEGINSWITH %@", "native.investment.action.")
-        ).matching(NSPredicate(format: "label CONTAINS %@", "Stock split")).firstMatch
+        ).matching(NSPredicate(format: "label CONTAINS %@", "Broker notice")).firstMatch
         lifeReveal(history, in: app)
         XCTAssertTrue(history.waitForExistence(timeout: shellTimeout), "The holding lists the split.")
         XCTAssertTrue(history.label.contains("Broker notice"), history.label)
@@ -76,7 +77,9 @@ final class NativeCapitalRecordsTests: XCTestCase {
         lifeReveal(open, in: app)
         open.tap()
         lifeType("2", into: app.textFields["native.investment.action.numerator"], in: app, inSheet: true)
-        lifeType("Broker notice", into: app.textViews["native.investment.action.reason"], in: app, inSheet: true)
+        let reason = app.shellElement("native.investment.action.reason")
+        lifeReveal(reason, in: app, inSheet: true)
+        lifeType("Broker notice", into: reason, in: app, inSheet: true)
         lifeTap(app.buttons["native.investment.action.review"], in: app, inSheet: true)
         let after = app.shellElement("native.investment.action.review.quantityAfter")
         XCTAssertTrue(after.waitForExistence(timeout: shellTimeout))

@@ -44,6 +44,7 @@ final class NativeFinancialCaptionContrastTests: XCTestCase {
         await createAccount(app)
         app.shellRootControl(.capital).tap()
         let create = app.buttons["native.debt.new"]
+        lifeReveal(create, in: app)
         show(create, in: app); create.tap()
         let name = app.textFields["native.debt.name"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
@@ -60,6 +61,7 @@ final class NativeFinancialCaptionContrastTests: XCTestCase {
         app.buttons["native.debt.done"].tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.debt.row."))
             .firstMatch
+        lifeReveal(row, in: app)
         show(row, in: app); row.tap()
         for (identifier, expected) in [
             ("native.debt.remaining", "€100.00"), ("native.debt.interest", "€0.00"),
