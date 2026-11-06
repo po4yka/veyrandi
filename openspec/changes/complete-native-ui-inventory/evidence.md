@@ -773,3 +773,10 @@ Gaps: the three kept renders were not visually inspected. VoiceOver, Dynamic Typ
 - Known limits: a form-entered refund cannot be edited or duplicated from the form; Trash and metadata edits remain. A foreign template stores no account and no rate. Undo covers Trash, batch Trash and metadata edits, not full Edit-form saves.
 - Failures not caused by this work, on iOS 26.5: `NativeRecordPageTests/testRowMenuSelectsAndBatchEditWritesEveryRecordOnce` fails because the second row is below the fold and is not created; this branch does not change `TransactionsRoot`. On base `8cafac97` these six failed: `testManualDraftSurvivesPauseAndRelaunch`, `testRepeatRecentRequiresConfirmationBeforeCreatingAnotherRecord`, `testRussianCrossCurrencyTransferRetainsCommaInputAndExactBalances`, `testSpendingThisMonthExplainsTheChangeFromExactValues`, `testLargestExactIncomeScrollsWithoutChangingRetainedBalanceOrPrivacy`, `testSavedNoteRetainsEveryExactCompactRecordLeafAndPrivacy`. They were not rerun on the final revision.
 - Not observed: Russian, largest text, VoiceOver, iPad and a rendered design review. The full gate did not run.
+
+## Foreign deposit return cash
+
+- Red (`swift test --filter "NativeDepositSettlementTests|DepositReturnCashTests"`, exit 1): the last USD 33.34 was refused, USD 30 at 0.5 gave back EUR 14.99, and an exact inverse rate was refused for lack of a basis.
+- Core now keeps the returns of one deposit on the half-even total of their exact shares when a command changes a return or a restore brings one back. Every read keeps active settlements inside the deposit amount and cash.
+- Independent money review found a short close after two restores, unbounded cash on load, and a same-money bypass. All three have regression tests. A random run of 1,500 native sequences then found no short or over balance.
+- Open: a remainder whose total adds no cash closes only by retention. Direct Core commands can still restore a settlement under a trashed deposit or edit a deposit under its returns; no native screen reaches them.
