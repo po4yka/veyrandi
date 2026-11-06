@@ -8,6 +8,7 @@ final class NativeDebtInterestTests: XCTestCase {
         guard await setUpAccount(in: app) else { return }
         shellTabButton(.capital, in: app).tap()
         let create = app.buttons["native.debt.new"]
+        lifeReveal(create, in: app)
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); guard create.exists else { return }
         create.tap()
         let name = app.textFields["native.debt.name"]
@@ -24,6 +25,7 @@ final class NativeDebtInterestTests: XCTestCase {
         app.buttons["native.debt.done"].tap()
 
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.debt.row.")).firstMatch
+        lifeReveal(row, in: app)
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
         assertValue("native.debt.next", includes: "€250.00", in: app)
         XCTAssertTrue(app.shellElement("native.debt.next.note").waitForExistence(timeout: shellTimeout))
@@ -80,6 +82,7 @@ final class NativeDebtInterestTests: XCTestCase {
 
         app.terminate(); app.launchArguments = args; app.launch()
         shellTabButton(.capital, in: app).tap()
+        lifeReveal(row, in: app)
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
         assertValue("native.debt.remaining", includes: "€900.00", in: app)
         assertValue("native.debt.fees", includes: "€5.00", in: app)

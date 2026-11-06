@@ -6,7 +6,8 @@ struct LedgerWireEntityReference: Codable {
         case repeatingPayment
         case account, unit, opening, event, component, classification, draft, importBatch, attachment, evidence,
             movement, category, tag, counterparty, template, rule, importRow, reconciliation, refund, budget,
-            fundingTarget, goal, fundingAllocation, fundingUse, debt, asset, assetPosition, subscription
+            fundingTarget, goal, fundingAllocation, fundingUse, debt, asset, assetPosition, subscription,
+            noncashPosition
     }
     let kind: Kind
     let reference: LedgerWireReference
@@ -38,6 +39,7 @@ struct LedgerWireEntityReference: Codable {
         case .fundingTarget(let ref): kind = .fundingTarget; reference = .init(ref)
         case .asset(let ref): kind = .asset; reference = .init(ref)
         case .assetPosition(let ref): kind = .assetPosition; reference = .init(ref)
+        case .noncashPosition(let ref): kind = .noncashPosition; reference = .init(ref)
         case .debt(let ref): kind = .debt; reference = .init(ref)
         case .goal(let ref): kind = .goal; reference = .init(ref)
         case .repeatingPayment(let ref): kind = .repeatingPayment; reference = .init(ref)
@@ -73,6 +75,7 @@ struct LedgerWireEntityReference: Codable {
         case .fundingTarget: .fundingTarget(reference.value())
         case .asset: .asset(reference.value())
         case .assetPosition: .assetPosition(reference.value())
+        case .noncashPosition: .noncashPosition(reference.value())
         case .debt: .debt(reference.value())
         case .goal: .goal(reference.value())
         case .fundingAllocation: .fundingAllocation(reference.value())

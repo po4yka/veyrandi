@@ -104,6 +104,7 @@ final class NativeTypedRouteTests: XCTestCase {
 
         selectShellRoot(.capital, in: app)
         XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
+        lifeReveal(app.buttons["native.debt.new"], in: app)
         XCTAssertTrue(app.buttons["native.debt.new"].waitForExistence(timeout: shellTimeout), "Capital shows its root.")
         XCTAssertFalse(back.exists, "Capital holds no pushed page.")
         selectShellRoot(.overview, in: app)

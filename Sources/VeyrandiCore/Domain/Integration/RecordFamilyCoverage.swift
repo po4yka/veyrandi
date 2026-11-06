@@ -97,6 +97,7 @@ extension EntityPointer {
             isTarget(Asset.self),
             isTarget(AssetMovement.self),
             isTarget(AssetPosition.self),
+            isTarget(NoncashPosition.self),
             isTarget(CardStatement.self),
             isTarget(CorporateAction.self),
             isTarget(CostLot.self),

@@ -1,3 +1,5 @@
+import Foundation
+
 extension LedgerRestoreMapper {
     func investmentAsset(_ value: InvestmentAsset) throws -> InvestmentAsset {
         let asset = try Asset(
@@ -8,7 +10,29 @@ extension LedgerRestoreMapper {
         }
         return try .init(
             asset: asset, quotes: quotes, selectedQuote: value.selectedQuote.map(reference),
-            maximumAgeBySource: value.maximumAgeBySource, actions: value.actions.map(investmentAction))
+            maximumAgeBySource: value.maximumAgeBySource, actions: value.actions.map(investmentAction),
+            allocationTarget: value.allocationTarget)
+    }
+    /// A same-position identity names a row of this space, so it moves with the record it names.
+    func noncash(_ value: NoncashPosition) throws -> NoncashPosition {
+        let old = value.definition
+        let definition = try NoncashDefinition(
+            name: old.name, direction: old.direction, ownership: old.ownership, freshnessDays: old.freshnessDays,
+            includedInNetWorth: old.includedInNetWorth, economicIdentity: old.economicIdentity.map(economicIdentity),
+            note: old.note)
+        return try .init(
+            id: id(value.id), metadata: metadata(value.metadata), definition: definition,
+            valuations: value.valuations)
+    }
+    private func economicIdentity(_ value: String) -> String {
+        let parts = value.split(separator: ":", maxSplits: 1).map(String.init)
+        guard parts.count == 2, let raw = UUID(uuidString: parts[1]) else { return value }
+        switch parts[0] {
+        case "holding": return "holding:\(id(EntityID<AssetPosition>(raw)).rawValue)"
+        case "debt": return "debt:\(id(EntityID<Debt>(raw)).rawValue)"
+        case "unit": return "unit:\(id(EntityID<AccountUnit>(raw)).rawValue)"
+        default: return value
+        }
     }
     func investmentHolding(_ value: InvestmentHoldingPlan) throws -> InvestmentHoldingPlan {
         let position = try AssetPosition(
@@ -62,6 +86,8 @@ extension LedgerRestoreMapper {
         case .conversion(let target, let ratio): kind = try .conversion(target: reference(target), ratio: ratio)
         case .quantityAdjustment(let position, let increase, let quantity):
             kind = try .quantityAdjustment(position: reference(position), increase: increase, quantity: quantity)
+        case .positionDistribution(let position, let amount, let event):
+            kind = try .positionDistribution(position: reference(position), amount: amount, cashEvent: reference(event))
         }
         return try .init(
             id: id(value.id), metadata: metadata(value.metadata), asset: reference(value.asset), date: value.date,
@@ -72,6 +98,7 @@ extension LedgerRestoreMapper {
             try CostInventoryLot(
                 lot: reference(lot.lot), acquired: lot.acquired, quantity: lot.quantity, cost: lot.cost)
         }
-        return try .init(action: reference(value.action), lots: lots, basis: value.basis)
+        return try .init(
+            action: reference(value.action), lots: lots, basis: value.basis, addedLot: value.addedLot.map(id))
     }
 }

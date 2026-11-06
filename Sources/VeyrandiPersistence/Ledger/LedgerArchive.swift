@@ -40,6 +40,7 @@ struct LedgerWireBook: Codable {
     let debts: [LedgerWireDebtPlan]
     let assets: [LedgerWireInvestmentAsset]
     let holdings: [LedgerWireInvestmentHolding]
+    let noncash: [LedgerWireNoncashPosition]
     let subscriptions: [LedgerWireSubscription]
     let repeatingPayments: [LedgerWireRepeatingPayment]
     let budgets: [LedgerWireBudget]
@@ -64,6 +65,7 @@ struct LedgerWireBook: Codable {
         debts = value.capital.debts.map(LedgerWireDebtPlan.init)
         assets = value.capital.assets.map(LedgerWireInvestmentAsset.init)
         holdings = value.capital.holdings.map(LedgerWireInvestmentHolding.init)
+        noncash = value.capital.noncash.map(LedgerWireNoncashPosition.init)
         subscriptions = value.planning.subscriptions.map(LedgerWireSubscription.init)
         repeatingPayments = value.planning.repeatingPayments.map(LedgerWireRepeatingPayment.init)
         budgets = value.planning.budgets.map(LedgerWireBudget.init)
@@ -98,7 +100,7 @@ struct LedgerWireBook: Codable {
                 reassignments: reassignments.map(\.value)),
             capital: .init(
                 debts: debts.map { try $0.value() }, assets: assets.map { try $0.value() },
-                holdings: holdings.map { try $0.value() }),
+                holdings: holdings.map { try $0.value() }, noncash: noncash.map { try $0.value() }),
             execution: .init(
                 journal: journal.map { try $0.value(units: lookup) }, trash: trash.map { try $0.value(units: lookup) },
                 revisions: revisions.map { try $0.value(units: lookup) },

@@ -21,7 +21,8 @@ public struct InvestmentTradeProjection: Hashable, Sendable {
         let book = read.ledger
         let capital = LedgerCapitalCatalog(
             debts: book.capital.debts, assets: book.capital.assets,
-            holdings: book.capital.holdings.map { $0.position.id == holding.position.id ? holding : $0 })
+            holdings: book.capital.holdings.map { $0.position.id == holding.position.id ? holding : $0 },
+            noncash: book.capital.noncash)
         let candidate = try LedgerBook(
             spaceID: book.spaceID, generation: book.generation, accounts: book.accounts, units: book.units,
             openings: book.openings, events: book.events + [review.event], catalog: book.catalog,

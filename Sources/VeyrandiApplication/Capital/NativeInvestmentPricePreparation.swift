@@ -52,7 +52,8 @@ public enum NativeInvestmentPricePreparation {
         }
         let owner = try InvestmentAsset(
             asset: input.source.asset, quotes: quotes, selectedQuote: .init(spaceID: read.basis.spaceID, id: quote.id),
-            maximumAgeBySource: input.source.maximumAgeBySource, actions: input.source.actions)
+            maximumAgeBySource: input.source.maximumAgeBySource, actions: input.source.actions,
+            allocationTarget: input.source.allocationTarget)
         let expected = ExpectedLedgerRevision(
             target: .asset(.init(spaceID: read.basis.spaceID, id: input.source.asset.id)),
             revision: input.source.asset.metadata.revision)

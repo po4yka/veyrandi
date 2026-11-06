@@ -5,10 +5,15 @@ public struct InvestmentAsset: Hashable, Sendable {
     public let selectedQuote: ScopedReference<PriceObservation>?
     public let maximumAgeBySource: [String: Double]
     public let actions: [CorporateAction]
+    /// The stated share of the portfolio. It moves no cash and states no value.
+    public let allocationTarget: ExactDecimal?
     public init(
         asset: Asset, quotes: [PriceObservation] = [], selectedQuote: ScopedReference<PriceObservation>? = nil,
-        maximumAgeBySource: [String: Double] = [:], actions: [CorporateAction] = []
+        maximumAgeBySource: [String: Double] = [:], actions: [CorporateAction] = [],
+        allocationTarget: ExactDecimal? = nil
     ) throws {
+        if let allocationTarget { try PlanningValidation.fraction(allocationTarget) }
+        self.allocationTarget = allocationTarget
         guard quotes.count <= 4096, actions.count <= 4096 else {
             throw DomainValidationError.outOfRange("asset history")
         }
@@ -28,6 +33,22 @@ public struct InvestmentAsset: Hashable, Sendable {
         }
         self.asset = asset; self.quotes = quotes; self.selectedQuote = selectedQuote
         self.maximumAgeBySource = maximumAgeBySource; self.actions = actions
+    }
+}
+
+extension InvestmentAsset {
+    /// The same owner with the changed parts. Every other retained fact stays.
+    func replacing(asset: Asset? = nil, actions: [CorporateAction]) throws -> InvestmentAsset {
+        try .init(
+            asset: asset ?? self.asset, quotes: quotes, selectedQuote: selectedQuote,
+            maximumAgeBySource: maximumAgeBySource, actions: actions, allocationTarget: allocationTarget)
+    }
+
+    /// The same owner with another allocation target.
+    public func replacing(allocationTarget: ExactDecimal?) throws -> InvestmentAsset {
+        try .init(
+            asset: asset, quotes: quotes, selectedQuote: selectedQuote, maximumAgeBySource: maximumAgeBySource,
+            actions: actions, allocationTarget: allocationTarget)
     }
 }
 

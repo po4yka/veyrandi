@@ -45,12 +45,14 @@ struct LedgerWireInvestmentAsset: Codable {
     let selected: LedgerWireReference?
     let freshness: [String: Double]
     let actions: [LedgerWireCorporateAction]
+    let target: String?
     init(_ value: InvestmentAsset) {
         id = value.asset.id.rawValue; metadata = .init(value.asset.metadata); name = value.asset.definition.name
         kind = value.asset.definition.kind.rawValue; symbol = value.asset.definition.symbol
         unit = value.asset.definition.unitName; precision = value.asset.definition.quantityPrecision
         quotes = value.quotes.map(Quote.init); selected = value.selectedQuote.map(LedgerWireReference.init)
         freshness = value.maximumAgeBySource; actions = value.actions.map(LedgerWireCorporateAction.init)
+        target = value.allocationTarget?.canonicalString
     }
     func value() throws -> InvestmentAsset {
         guard let kind = AssetKind(rawValue: kind) else { throw LedgerPersistenceError.invalidArchive }
@@ -59,7 +61,8 @@ struct LedgerWireInvestmentAsset: Codable {
             definition: .init(name: name, kind: kind, symbol: symbol, unitName: unit, quantityPrecision: precision))
         return try .init(
             asset: asset, quotes: quotes.map { try $0.value() }, selectedQuote: selected?.value(),
-            maximumAgeBySource: freshness, actions: actions.map { try $0.value() })
+            maximumAgeBySource: freshness, actions: actions.map { try $0.value() },
+            allocationTarget: target.map { try ExactDecimal($0) })
     }
 }
 

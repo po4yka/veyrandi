@@ -93,6 +93,7 @@ final class NativeTradeReversalTests: XCTestCase {
     private func createHolding(in app: XCUIApplication) async -> Bool {
         shellTabButton(.capital, in: app).tap()
         let create = app.buttons["native.investment.new"]
+        lifeReveal(create, in: app)
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); create.tap()
         let done = "native.investment.inputDone"
         await enter("Reversal holding", field: "native.investment.name", done: done, in: app)
@@ -110,6 +111,7 @@ final class NativeTradeReversalTests: XCTestCase {
         app.buttons["native.investment.done"].tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.investment.row."))
             .firstMatch
+        lifeReveal(row, in: app)
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
         return app.buttons["native.investment.trade.buy"].waitForExistence(timeout: shellTimeout)
     }

@@ -1,6 +1,9 @@
 extension LedgerBook {
     func validateCapital() throws {
         try validateInvestments()
+        guard capital.noncash.count <= 4096 else { throw DomainValidationError.outOfRange("noncash positions") }
+        try PlanningValidation.unique(capital.noncash.map(\.id))
+        for value in capital.noncash { try value.metadata.require(spaceID: spaceID) }
         guard capital.debts.count <= 4096 else { throw DomainValidationError.outOfRange("debt portfolio") }
         try PlanningValidation.unique(capital.debts.map { $0.debt.id })
         try PlanningValidation.unique(capital.debts.flatMap { $0.terms.map(\.id) })
@@ -34,8 +37,13 @@ extension LedgerCommandOperation {
             try value.event.metadata.require(spaceID: spaceID)
         } else if case .reviewedInvestmentReversal(let value) = self {
             try value.source.position.metadata.require(spaceID: spaceID)
+        } else if case .reviewedInvestmentAction(let value) = self {
+            try value.source.position.metadata.require(spaceID: spaceID)
+            try value.asset.asset.metadata.require(spaceID: spaceID)
         } else if case .investmentAsset(let value) = self {
             try value.asset.metadata.require(spaceID: spaceID)
+        } else if case .noncashPosition(let value) = self {
+            try value.metadata.require(spaceID: spaceID)
         } else if case .investmentHolding(let value) = self {
             try value.position.metadata.require(spaceID: spaceID)
         } else if case .debt(let value) = self {
