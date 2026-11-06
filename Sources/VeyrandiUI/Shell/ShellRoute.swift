@@ -21,6 +21,16 @@ public enum AnalyticsRoute: Hashable, Codable, Sendable {
     /// The records of one By week or By day row of the Cash flow report.
     case periodRecords(start: FinancialDate, end: FinancialDate)
     case purchasePatterns
+    /// The Places report of the chosen Analytics scope.
+    case places
+    case placesNotOnMap
+    case placesRecords(PlacesRecordSource)
+}
+
+/// The records that a Places page opens.
+public enum PlacesRecordSource: Hashable, Codable, Sendable {
+    case place(UUID)
+    case noPlace, noMapPosition
 }
 
 /// A page that a destination stack can show. A route holds stable identifiers only, never a copied record. A page

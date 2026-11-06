@@ -4,31 +4,32 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The bounded account-summary route. Model output cannot apply a financial command.
+    /// The free conversation. A reply shows only after the app checks it, and it changes no record until Apply.
     struct AskAIPage: View {
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
         @Environment(\.nativeAnalysisSession) private var session
+        @Environment(\.nativeCurrencySession) private var currencySession
         @Environment(\.scenePhase) private var scenePhase
-        @Environment(\.nativePalette) private var palette
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         /// A choice made on this page; without one, the page keeps the session choice or follows the interface.
         @State private var chosenLanguage: NativeAnalysisLanguage?
-        @State private var question = NativeAnalysisQuestion.overview
+        @State private var draft = ""
         @State private var period = NativeSpendingPeriodChoice.month
         @State private var periodStart = Calendar.current.date(byAdding: .day, value: -13, to: Date()) ?? Date()
-        @Environment(\.nativeCurrencySession) private var currencySession
-        @State private var units: Set<EntityID<AccountUnit>> = []
-        @State private var date = Date()
-        @State private var consent = false
+        /// Nil keeps every active account in scope.
+        @State private var chosenUnits: Set<EntityID<AccountUnit>>?
         @State private var invalid = false
-        /// AI analysis settings, opened from this page and read again when they close.
+        @State private var scopeSheet = false
+        @State private var reviewSheet = false
+        @State private var evidence: NativeConversationEvidenceItem?
+        @State private var previewRun: EntityID<AnalysisRun>?
         @State private var routeSettings = false
+        @FocusState private var composing: Bool
 
         private var language: NativeAnalysisLanguage {
-            chosenLanguage ?? session?.language
-                ?? (locale.language.languageCode == .russian ? .russian : .english)
+            chosenLanguage ?? session?.language ?? (locale.language.languageCode == .russian ? .russian : .english)
         }
 
         private var languageChoice: Binding<NativeAnalysisLanguage> {
@@ -42,67 +43,102 @@
             ledger.financialRead.map { .init(read: $0, hidden: hidden) }
         }
 
-        private var hiddenChoicesNeedReveal: Bool {
-            let allUnits = Set(ledger.financialRead?.ledger.units.map(\.id) ?? [])
-            return disclosure?.requiresReveal(allUnits) ?? false
+        private var activeUnits: Set<EntityID<AccountUnit>> {
+            Set(ledger.financialRead?.ledger.units.filter { $0.metadata.state.isActive }.map(\.id) ?? [])
         }
 
-        private var selectedNeedsReveal: Bool {
-            disclosure?.requiresReveal(session?.prepared?.request.selectedUnits ?? units) ?? true
+        private var units: Set<EntityID<AccountUnit>> { (chosenUnits ?? activeUnits).intersection(activeUnits) }
+        private var unitsBinding: Binding<Set<EntityID<AccountUnit>>> {
+            Binding(get: { units }, set: { chosenUnits = $0 })
+        }
+        private var needsReveal: Bool { disclosure?.requiresReveal(units) ?? true }
+
+        private var canSend: Bool {
+            ready && !busy && !units.isEmpty && !needsReveal
+                && !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         }
 
         var body: some View {
             ScrollViewReader { proxy in
                 content
-                    .onChange(of: session?.delivery == nil) {
-                        if session?.delivery == nil, session?.prepared == nil, session?.isRunning == false {
-                            proxy.scrollTo("native.analysis.context", anchor: .top)
-                        }
+                    .onChange(of: session?.turns.count) {
+                        if let last = session?.turns.last { proxy.scrollTo(last.prepared.request.run.id, anchor: .top) }
                     }
-                    .onChange(of: session?.prepared?.manifestID) {
-                        if let fact = session?.prepared?.facts.first {
-                            proxy.scrollTo(fact.id, anchor: .top)
-                        }
+                    .onChange(of: session?.isRunning) {
+                        if session?.isRunning == true { proxy.scrollTo("native.analysis.progress", anchor: .bottom) }
                     }
             }
             .navigationTitle(Text.shell("Ask AI"))
             .toolbarTitleDisplayMode(.inline)
+            .toolbar {
+                if session?.thread != nil {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button {
+                            session?.startNewThread()
+                        } label: {
+                            Label {
+                                Text.shell("New thread")
+                            } icon: {
+                                Image(systemName: "square.and.pencil")
+                            }
+                        }
+                        .disabled(busy)
+                        .accessibilityIdentifier("native.analysis.newThread")
+                    }
+                }
+            }
+            .safeAreaInset(edge: .bottom) { if session?.readiness != .unavailable(.analysisOff) { composer } }
             .task { await session?.load(spaceID: ledger.spaceID, language: language) }
             .onChange(of: chosenLanguage) {
                 invalidate(); reload()
             }
-            .onChange(of: units) { invalidate() }
-            .onChange(of: date) {
-                periodStart = NativeSpendingPeriodPicker.clamped(periodStart, cutoff: date)
-                invalidate()
-            }
-            .onChange(of: question) { invalidate() }
-            .onChange(of: period) { invalidate() }
-            .onChange(of: periodStart) { invalidate() }
             .onChange(of: scenePhase) { _, phase in if phase != .active { session?.cancel() } }
             .onChange(of: shell.path(for: .analytics)) { _, path in
                 if !path.contains(.analytics(.askAI)) { session?.cancel() }
             }
-            .sheet(isPresented: $routeSettings, onDismiss: routeSettingsClosed) { NativeAIRouteSheet() }
+            .sheet(isPresented: $routeSettings, onDismiss: reload) { NativeAIRouteSheet() }
+            .sheet(isPresented: $scopeSheet) {
+                NativeConversationScopeSheet(
+                    units: unitsBinding, period: $period, start: $periodStart, disclosure: disclosure)
+            }
+            .sheet(isPresented: $reviewSheet) { reviewContent }
+            .sheet(item: $evidence) { NativeConversationEvidenceSheet(item: $0) }
+            .sheet(item: previewBinding) { item in
+                NativeChangePreviewSheet(record: item.record, changes: item.record.answer?.changes ?? [])
+            }
         }
 
         private var content: some View {
             List {
                 if let session {
                     NativeAnalysisReadinessSection(session: session, language: languageChoice, recover: recover)
-                    if session.delivery == nil && !session.isRunning {
-                        if let prepared = session.prepared {
-                            reviewed(prepared, session: session)
-                        } else if session.readiness != .unavailable(.analysisOff) {
-                            context
+                    Section {
+                        scopeCapsule; if needsReveal, !units.isEmpty { revealAccounts }
+                    }
+                    if session.threadRestarted {
+                        Text.shell("New thread. The records, scope or route changed.")
+                            .font(.footnote).accessibilityIdentifier("native.analysis.threadRestarted")
+                    }
+                    ForEach(session.turns, id: \.prepared.request.run.id) { record in
+                        Section {
+                            NativeConversationTurn(
+                                record: record, openEvidence: { evidence = $0 },
+                                openPreview: { previewRun = record.prepared.request.run.id })
+                            if record.prepared.request.run.id == session.turns.last?.prepared.request.run.id,
+                                let recovery = session.recovery, let failure = record.failure
+                            {
+                                NativeAnalysisRecoveryButton(recovery: recovery, failure: failure, action: recover)
+                                    .disabled(busy)
+                            }
                         }
+                        .id(record.prepared.request.run.id)
                     }
                     if session.isRunning { running(session) }
-                    if let delivery = session.delivery {
-                        NativeAnalysisDeliverySection(
-                            delivery: delivery, retry: retryHistory, attempt: session.attempt,
-                            recovery: session.recovery, recover: recover, isBusy: busy)
-                        if session.canBeginNewRequest, !session.recoveryReturnsToContext { newRequest(session) }
+                    if case .withheld = session.delivery, let delivery = session.delivery {
+                        NativeAnalysisDeliverySection(delivery: delivery)
+                    }
+                    if case .historyUnsaved = session.delivery, let delivery = session.delivery {
+                        NativeAnalysisDeliverySection(delivery: delivery, retry: retryHistory)
                     }
                     if session.failure != nil || invalid { failure }
                     NativeAnalysisHistorySection(session: session)
@@ -112,109 +148,102 @@
             }
         }
 
-        private func newRequest(_ session: NativeAnalysisSession) -> some View {
-            Section {
-                Button {
-                    if session.beginNewRequest() { consent = false; invalid = false }
-                } label: {
-                    Text.shell("New account summary")
+        private var scopeCapsule: some View {
+            Button {
+                scopeSheet = true
+            } label: {
+                HStack(spacing: 6) {
+                    Text.shell(period.title)
+                    Text(verbatim: "·").accessibilityHidden(true)
+                    Text.shell("Accounts: \(units.count)")
+                    Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
                 }
-                .accessibilityIdentifier("native.analysis.newRequest")
+                .frame(minHeight: 44)
             }
+            .disabled(busy)
+            .accessibilityIdentifier("native.analysis.scope")
+        }
+
+        private var composer: some View {
+            HStack(alignment: .bottom, spacing: 8) {
+                TextField(text: $draft, axis: .vertical) { Text.shell("Ask about your money") }
+                    .lineLimit(1...5)
+                    .focused($composing)
+                    .textFieldStyle(.plain)
+                    .padding(.horizontal, 14).padding(.vertical, 10)
+                    .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .disabled(session == nil || !ready)
+                    .accessibilityIdentifier("native.analysis.composer")
+                Button(action: send) {
+                    Image(systemName: "arrow.up.circle.fill").font(.largeTitle).symbolRenderingMode(.hierarchical)
+                }
+                .disabled(!canSend)
+                .accessibilityLabel(Text.shell("Send"))
+                .accessibilityIdentifier("native.analysis.send")
+            }
+            .padding(.horizontal, 16).padding(.vertical, 8)
+            .background(.bar)
+        }
+
+        @ViewBuilder private var reviewContent: some View {
+            if let session, let prepared = session.prepared {
+                NativeConversationRequestReview(
+                    prepared: prepared, pricing: session.pricing,
+                    send: {
+                        reviewSheet = false
+                        perform()
+                    },
+                    cancel: {
+                        reviewSheet = false
+                        session.clearReview()
+                    })
+            }
+        }
+
+        private struct PreviewItem: Identifiable {
+            let record: NativeAnalysisRecord
+            var id: EntityID<AnalysisRun> { record.prepared.request.run.id }
+        }
+
+        private var previewBinding: Binding<PreviewItem?> {
+            Binding(
+                get: {
+                    previewRun.flatMap { id in
+                        session?.turns.first { $0.prepared.request.run.id == id }.map(PreviewItem.init)
+                    }
+                },
+                set: { previewRun = $0?.id })
         }
     }
 
     extension AskAIPage {
-        private func reviewed(
-            _ prepared: NativeAnalysisPrepared, session: NativeAnalysisSession
-        ) -> some View {
-            Section {
-                ForEach(prepared.facts, id: \.id) { fact in
-                    NativeAnalysisFactRow(fact: fact)
-                }
-                NativeAnalysisPreparedNotes(prepared: prepared, pricing: session.pricing)
-                Button {
-                    invalidate()
-                } label: {
-                    Text.shell("Change account context")
-                }
-                .buttonStyle(.actionCapsule)
-                .accessibilityIdentifier("native.analysis.changeContext")
-                if selectedNeedsReveal { revealAccounts }
-                primary(
-                    "Generate summary", id: "native.analysis.generate", enabled: !selectedNeedsReveal
-                ) {
-                    guard let disclosure else { return }
-                    Task { await session.performReviewed(disclosure: disclosure) }
-                }
-            } header: {
-                Text.shell("Reviewed account facts").accessibilityIdentifier("native.analysis.prepared")
-            }
-        }
-
         private func running(_ session: NativeAnalysisSession) -> some View {
             Section {
-                ProgressView()
-                if session.attempt > 1 {
-                    Text.shell("Attempt \(session.attempt)").accessibilityIdentifier("native.analysis.attempt")
+                VStack(alignment: .leading, spacing: 4) {
+                    ThinkingOrbStatusRow(
+                        state: .weaving, label: runningLabel(session),
+                        isActive: !session.stopRequested,
+                        onCancel: session.stopRequested ? nil : { session.cancel() }
+                    )
+                    .accessibilityIdentifier("native.analysis.progress")
+                    if session.attempt > 1 {
+                        Text.shell("Attempt \(session.attempt)").font(.footnote)
+                            .accessibilityIdentifier("native.analysis.attempt")
+                    }
                 }
-                if session.stopRequested {
-                    Text.shell("Stopping…")
-                } else if case .available(let info) = session.readiness, let provider = info.provider {
-                    Text.shell("Waiting for \(provider.name)")
-                } else {
-                    Text.shell("Generating on this device")
-                }
-                Button {
-                    session.cancel()
-                } label: {
-                    Text.shell("Cancel")
-                }
-                .buttonStyle(.actionCapsule)
-                .disabled(session.stopRequested)
-                .accessibilityIdentifier("native.analysis.cancel")
+                .id("native.analysis.progress")
             }
         }
 
-        private var context: some View {
-            Section {
-                if let read = ledger.financialRead {
-                    ForEach(read.ledger.units.filter { $0.metadata.state.isActive }, id: \.id) { unit in
-                        Toggle(isOn: selection(unit.id)) {
-                            VStack(alignment: .leading) {
-                                Text(
-                                    verbatim: NativeAnalysisAccountPresentation.name(
-                                        read.ledger.accounts.first(where: { $0.id == unit.account.id })?.name ?? "",
-                                        hidden: hidden, locale: locale))
-                                Text(verbatim: unit.currency.code).font(.caption).foregroundStyle(Color.primary)
-                            }
-                        }
-                        .accessibilityIdentifier("native.analysis.unit.\(unit.id.rawValue)")
-                        .disabled(disclosure?.requiresReveal([unit.id]) ?? true)
-                    }
-                }
-                if hiddenChoicesNeedReveal { revealAccounts }
-                DatePicker(selection: $date, in: ...Date(), displayedComponents: .date) { Text.shell("Balance date") }
-                NativeAnalysisQuestionMenu(question: $question)
-                if question == .spending {
-                    NativeSpendingPeriodPicker(choice: $period, start: $periodStart, cutoff: date)
-                }
-                Toggle(isOn: $consent) { NativeAnalysisConsentLabel(question: question) }
-                    .accessibilityIdentifier("native.analysis.consent")
-                primary(
-                    "Review account context", id: "native.analysis.review",
-                    enabled: consent && !units.isEmpty && ready && !selectedNeedsReveal,
-                    action: review)
-            } header: {
-                Text.shell("Choose account context").accessibilityIdentifier("native.analysis.context")
-                    .id("native.analysis.context")
-            } footer: {
-                VStack(alignment: .leading, spacing: 4) {
-                    if units.isEmpty { Text.shell("Choose at least one account.") }
-                    NativeAnalysisConsentFooter(question: question)
-                }
+        private func runningLabel(_ session: NativeAnalysisSession) -> LocalizedStringResource {
+            let bundle = LocalizedStringResource.BundleDescription.atURL(
+                VeyrandiTypography.localizationBundle.bundleURL)
+            if session.stopRequested { return LocalizedStringResource("Stopping…", bundle: bundle) }
+            if case .available(let info) = session.readiness, let provider = info.provider {
+                return LocalizedStringResource("Waiting for \(provider.name)", bundle: bundle)
             }
-            .disabled(busy)
+            return LocalizedStringResource("Generating on this device", bundle: bundle)
         }
 
         private var revealAccounts: some View {
@@ -257,104 +286,95 @@
                 Text.shell(
                     session?.failure == .historyUnavailable
                         ? "History could not be opened. Try again."
-                        : "Account context could not be reviewed. Check accounts and access.")
+                        : "The question could not be sent. Check the accounts and access.")
             }
         }
 
         private func recover(_ recovery: NativeAnalysisRecovery) {
             switch recovery {
-            case .tryAgain: retry()
+            case .tryAgain: retry(retrying: true)
             case .reviewAgain: reviewAgain()
-            case .changeContext: invalidate()
+            case .changeContext:
+                if let text = session?.retainedRequest?.conversation?.question { draft = text }
+                scopeSheet = true
             case .chooseRoute, .replaceKey: routeSettings = true
             case .checkAgain: reload()
             }
         }
 
-        /// A consent for one route does not carry over to a route that the person just chose.
-        private func routeSettingsClosed() {
-            let before = session?.readiness
+        /// The draft leaves the composer only when the run starts. A failure before the run saved returns it.
+        private func perform() {
+            guard let session, let disclosure else { return }
+            let sent = draft
+            draft = ""
             Task {
-                await session?.load(spaceID: ledger.spaceID, language: language)
-                if session?.readiness != before { consent = false }
+                await session.performReviewed(disclosure: disclosure)
+                if case .request = session.failure, draft.isEmpty { draft = sent }
             }
         }
 
-        /// The retained context as a new run on the current route. The form can be empty after the page opens again.
-        private func repeatedRequest() -> NativeAccountAnalysisRequest? {
-            guard let prior = session?.retainedRequest, let read = ledger.financialRead,
-                case .available(let model) = session?.readiness
-            else { return nil }
-            return try? NativeAnalysisConsent.request(
-                read: read, units: prior.selectedUnits, cutoff: prior.cutoff, language: prior.language,
-                question: prior.question, model: model, spending: prior.spending)
+        private func send() {
+            guard canSend else { return }
+            composing = false
+            submit(draft.trimmingCharacters(in: .whitespacesAndNewlines), retrying: false)
         }
 
-        private func retry() {
-            guard let session, let disclosure, let request = repeatedRequest() else { invalid = true; return }
+        /// Each question, also a retry, is a new run: the device route runs it and a cloud route reviews it first.
+        private func submit(_ text: String, retrying: Bool) {
+            guard let session, let disclosure else { return }
             Task {
-                let finished = await session.retry(request, disclosure: disclosure)
-                if !finished, session.failure == nil { invalid = true }
-            }
-        }
-
-        /// Opens the review of the same context on the current route. Nothing is sent until Generate summary.
-        private func reviewAgain() {
-            Task {
-                guard let session else { return }
-                await session.load(spaceID: ledger.spaceID, language: language)
-                let request = repeatedRequest()
-                if let disclosure, let request, await session.review(request, disclosure: disclosure) { return }
-                if session.failure == nil || session.retainedRequest != nil { invalidate() }
+                let reviewed = await session.ask(disclosure: disclosure, retrying: retrying) { thread in
+                    try request(question: text, thread: thread)
+                }
+                guard reviewed else {
+                    draft = text
+                    if session.failure == nil { invalid = true }
+                    return
+                }
+                draft = text
+                invalid = false
+                if session.prepared?.model.provider == nil { perform() } else { reviewSheet = true }
             }
         }
 
         /// The chosen period, with the reporting currency and the rates of Settings for accounts in several
         /// currencies. The reviewed request keeps these rates.
-        private var spendingRequest: NativeSpendingRequest? {
-            guard question == .spending else { return nil }
+        private func request(
+            question: String, thread: EntityID<AIConversation>?
+        ) throws -> NativeAccountAnalysisRequest {
+            guard let read = ledger.financialRead, let cutoff = NativeAnalysisConsent.day(Date()),
+                let chosen = period.period(start: periodStart), case .available(let model) = session?.readiness
+            else { throw NativeAnalysisFailure.invalidScope }
             let preferences = currencySession?.value
-            // A start day that is not a calendar day gives no request, so the review shows a failure.
-            guard let chosen = period.period(start: periodStart) else { return nil }
-            return .init(
-                period: chosen, currency: preferences?.reportingCurrency,
-                rates: preferences?.activeRates ?? [])
+            return try NativeAnalysisConsent.request(
+                read: read, units: units, cutoff: cutoff, language: language, question: .spending, model: model,
+                spending: .init(
+                    period: chosen, currency: preferences?.reportingCurrency, rates: preferences?.activeRates ?? []),
+                conversation: .init(question: question), thread: thread)
         }
-        private func selection(_ id: EntityID<AccountUnit>) -> Binding<Bool> {
-            .init(
-                get: { units.contains(id) },
-                set: { selected in if selected { units.insert(id) } else { units.remove(id) } })
+
+        /// The question of the failure on screen. A retry reads the current records and has its own review.
+        private func retry(retrying: Bool) {
+            guard
+                let text = session?.retainedRequest?.conversation?.question
+                    ?? session?.turns.last?.prepared.request
+                    .conversation?.question
+            else { invalid = true; return }
+            submit(text, retrying: retrying)
         }
-        private func invalidate() { consent = false; invalid = false; session?.clearReview() }
+
+        /// The route can have changed, so the page reads it again first. Nothing is sent until Send.
+        private func reviewAgain() {
+            let text = session?.retainedRequest?.conversation?.question
+            Task {
+                await session?.load(spaceID: ledger.spaceID, language: language)
+                if let text { submit(text, retrying: false) } else { retry(retrying: false) }
+            }
+        }
+
+        private func invalidate() { invalid = false; session?.clearReview() }
         private func reload() { Task { await session?.load(spaceID: ledger.spaceID, language: language) } }
         private func retryHistory() { Task { await session?.retryHistory() } }
-        private func review() {
-            guard let disclosure, let request = chosenRequest() else { return }
-            Task { await session?.review(request, disclosure: disclosure) }
-        }
-        private func chosenRequest() -> NativeAccountAnalysisRequest? {
-            guard consent, !selectedNeedsReveal, let read = ledger.financialRead,
-                let cutoff = NativeAnalysisConsent.day(date), case .available(let model) = session?.readiness
-            else { return nil }
-            if question == .spending, spendingRequest == nil { invalid = true; return nil }
-            do {
-                return try NativeAnalysisConsent.request(
-                    read: read, units: units, cutoff: cutoff, language: language, question: question, model: model,
-                    spending: spendingRequest)
-            } catch {
-                invalid = true
-                return nil
-            }
-        }
-        private func primary(
-            _ key: String, id: String, enabled: Bool = true, action: @escaping () -> Void
-        ) -> some View {
-            Button(action: action) {
-                Text.shell(LocalizedStringKey(key)).font(.headline.weight(.bold)).foregroundStyle(
-                    ShellTint.ink(for: palette))
-            }
-            .buttonStyle(.borderedProminent).disabled(!enabled || busy).accessibilityIdentifier(id)
-        }
     }
 
     /// AI analysis settings over Ask AI, with the Close control of the settings page.

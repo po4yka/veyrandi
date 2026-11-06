@@ -17,54 +17,22 @@ final class NativeAnalysisAmbiguousAccountTests: XCTestCase {
         app.shellElement("shell.sheet.close").tap()
         app.shellRootControl(.analytics).tap()
         app.shellElement("shell.toolbar.askAI").tap()
-        XCTAssertTrue(app.shellElement("native.analysis.context").waitForExistence(timeout: shellTimeout))
-        let choices = app.switches.matching(
-            NSPredicate(
-                format: "identifier BEGINSWITH %@", "native.analysis.unit."))
-        XCTAssertEqual(choices.count, 2)
-        XCTAssertTrue(choices.allElementsBoundByIndex.allSatisfy { !$0.isEnabled && $0.value as? String == "0" })
-        let hiddenReview = app.buttons["native.analysis.review"]
-        show(hiddenReview, in: app)
-        XCTAssertFalse(hiddenReview.isEnabled)
-        XCTAssertFalse(app.shellElement("native.analysis.completed").exists)
+        XCTAssertTrue(app.shellElement("native.analysis.scope").waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(app.staticTexts["Synthetic Alpha"].exists)
         XCTAssertFalse(app.staticTexts["Synthetic Beta"].exists)
+        let send = app.buttons["native.analysis.send"]
+        XCTAssertFalse(send.isEnabled, "A hidden ambiguous account stops the question.")
         let reveal = app.buttons["native.analysis.revealAccounts"]
         show(reveal, in: app)
         XCTAssertTrue(reveal.waitForExistence(timeout: shellTimeout))
         let ready = await waitForNativeAction(reveal, in: app)
         XCTAssertTrue(ready)
-        let masked = XCTAttachment(screenshot: app.screenshot())
-        masked.name = "Ambiguous hidden EUR choices require explicit reveal"
-        masked.lifetime = .keepAlways; add(masked)
         reveal.tap()
-        let beta = choices.matching(NSPredicate(format: "label CONTAINS %@", "Synthetic Beta")).firstMatch
-        XCTAssertTrue(beta.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(beta.isEnabled)
-        let originalUnit = beta.identifier
-        setShellSwitch(beta, to: "1")
-        XCTAssertEqual(beta.identifier, originalUnit)
-        setShellSwitch(app.switches["native.analysis.consent"], to: "1")
-        let review = app.buttons["native.analysis.review"]
-        for _ in 0..<4 { if review.isHittable { break }; app.swipeUp() }
-        let reviewReady = await waitForNativeAction(review, in: app)
-        XCTAssertTrue(reviewReady)
-        review.tap()
-        XCTAssertTrue(app.shellElement("native.analysis.prepared").waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(
-            app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Synthetic Beta")).firstMatch.exists)
-        XCTAssertFalse(
-            app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Synthetic Alpha")).firstMatch.exists)
-        XCTAssertTrue(app.staticTexts["€200.50"].firstMatch.exists)
-        let reviewed = XCTAttachment(screenshot: app.screenshot())
-        reviewed.name = "Explicitly revealed second EUR account review"
-        reviewed.lifetime = .keepAlways; add(reviewed)
-        let generate = app.buttons["native.analysis.generate"]
-        let generateReady = await waitForNativeAction(generate, in: app)
-        XCTAssertTrue(generateReady)
-        generate.tap()
-        XCTAssertTrue(app.shellElement("native.analysis.completed").waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(app.staticTexts["€200.50"].firstMatch.exists)
+        askNativeQuestion("How much is left?", in: app)
+        let sentence = app.staticTexts.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@", "native.analysis.turn.sentence.")
+        ).firstMatch
+        XCTAssertTrue(sentence.waitForExistence(timeout: shellTimeout))
     }
 
     private func show(_ element: XCUIElement, in app: XCUIApplication) {

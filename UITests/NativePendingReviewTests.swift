@@ -20,7 +20,9 @@ final class NativePendingReviewTests: XCTestCase {
         XCTAssertTrue(setupReady); guard setupReady else { return }
         app.buttons["native.setup.save"].tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
-        shellTabButton(.planning, in: app).tap(); app.buttons["native.goal.new"].tap()
+        shellTabButton(.planning, in: app).tap()
+        lifeReveal(app.buttons["native.goal.new"], in: app)
+        app.buttons["native.goal.new"].tap()
         let goal = app.textFields["native.goal.name"]
         XCTAssertTrue(goal.waitForExistence(timeout: shellTimeout)); goal.tap(); goal.typeText("Retained review")
         app.shellElement("native.goal.currency").tap(); app.buttons["EUR"].firstMatch.tap()
@@ -55,6 +57,7 @@ final class NativePendingReviewTests: XCTestCase {
         app.terminate(); app.launchArguments = base; app.launch()
         shellTabButton(.planning, in: app).tap()
         let goals = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.goal.row."))
+        lifeReveal(goals.firstMatch, in: app)
         XCTAssertEqual(goals.count, 1); XCTAssertTrue(goals.firstMatch.label.contains("Retained review"))
         shellTabButton(.overview, in: app).tap()
         let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))

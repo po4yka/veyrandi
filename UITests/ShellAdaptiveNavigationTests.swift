@@ -162,7 +162,7 @@ final class ShellAdaptiveNavigationTests: XCTestCase {
         let app = await launchAcceptedShell(ShellLaunch.english)
         selectShellRoot(.analytics, in: app)
         shellContextItem(.analytics, in: app).tap()
-        let page = app.shellText("native.analysis.context")
+        let page = app.shellElement("native.analysis.scope")
         XCTAssertTrue(page.waitForExistence(timeout: shellTimeout))
 
         for landscape in [false, true, false] {

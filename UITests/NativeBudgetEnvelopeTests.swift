@@ -190,6 +190,7 @@ final class NativeBudgetEnvelopeTests: XCTestCase {
         total expectedTotal: String = "€370.00", in app: XCUIApplication
     ) async -> Bool {
         let create = app.buttons["native.budget.new"]
+        lifeReveal(create, in: app)
         guard await waitForNativeAction(create, in: app) else {
             XCTFail("The New budget action must be ready.")
             return false

@@ -9,22 +9,12 @@
         let model: NativeCalendarMonth
         @Binding var selected: FinancialDate?
         let firstWeekday: Int
-        @Environment(\.locale) private var locale
 
         private var columns: [GridItem] { Array(repeating: GridItem(.flexible(), spacing: 4), count: 7) }
 
-        private var weekdayNames: [String] {
-            var calendar = Calendar(identifier: .gregorian)
-            calendar.locale = locale
-            let names = calendar.veryShortStandaloneWeekdaySymbols
-            return (0..<7).map { names[(firstWeekday - 1 + $0) % 7] }
-        }
-
         var body: some View {
             LazyVGrid(columns: columns, spacing: 4) {
-                ForEach(Array(weekdayNames.enumerated()), id: \.offset) { _, name in
-                    Text(verbatim: name).font(.caption).foregroundStyle(.secondary).accessibilityHidden(true)
-                }
+                NativeWeekdayHeader(firstWeekday: firstWeekday)
                 ForEach(0..<model.leadingBlanks, id: \.self) { _ in Color.clear.frame(height: 1) }
                 ForEach(model.days, id: \.date) { day in
                     NativeCalendarCell(day: day, isSelected: day.date == selected) { selected = day.date }
@@ -86,6 +76,8 @@
     struct NativeCalendarDaySection: View {
         let day: NativeCalendarDay
         let book: LedgerBook?
+        /// Leaves the sheet that holds this page before a route opens; a pushed page runs the step at once.
+        var leave: (@escaping () -> Void) -> Void = { $0() }
         @Environment(ShellState.self) private var shell
         @Environment(\.locale) private var locale
 
@@ -111,37 +103,43 @@
                 }
                 ForEach(events, id: \.id) { event in
                     Button {
-                        shell.open(
-                            .transactionEvent(
-                                root: .transactions, spaceID: event.metadata.spaceID.rawValue,
-                                eventID: event.id.rawValue))
+                        leave {
+                            shell.open(
+                                .transactionEvent(
+                                    root: .transactions, spaceID: event.metadata.spaceID.rawValue,
+                                    eventID: event.id.rawValue))
+                        }
                     } label: {
                         NativeTransactionRow(event: event).contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("native.calendar.record.\(event.id.rawValue.uuidString)")
                 }
-                if !events.isEmpty {
-                    Button {
-                        shell.showRecords(on: day.date)
-                    } label: {
-                        Text.shell("Show in Transactions")
-                    }
-                    .buttonStyle(.actionCapsule)
-                    .accessibilityIdentifier("native.calendar.showRecords")
-                }
-                Button {
-                    shell.presentAdd(on: day.date, from: "native.calendar.add")
-                } label: {
-                    Text.shell("Add a record")
-                }
-                .buttonStyle(.actionCapsule)
-                .accessibilityIdentifier("native.calendar.add")
+                actions
             } header: {
                 if let date = NativeFinancialDay.display(day.date) {
                     Text(date, format: .dateTime.weekday(.wide).day().month(.wide))
                 }
             }
+        }
+
+        @ViewBuilder private var actions: some View {
+            if !events.isEmpty {
+                Button {
+                    shell.showRecords(on: day.date)
+                } label: {
+                    Text.shell("Show in Transactions")
+                }
+                .buttonStyle(.actionCapsule)
+                .accessibilityIdentifier("native.calendar.showRecords")
+            }
+            Button {
+                leave { shell.presentAdd(on: day.date, from: "native.calendar.add") }
+            } label: {
+                Text.shell("Add a record")
+            }
+            .buttonStyle(.actionCapsule)
+            .accessibilityIdentifier("native.calendar.add")
         }
     }
 #endif

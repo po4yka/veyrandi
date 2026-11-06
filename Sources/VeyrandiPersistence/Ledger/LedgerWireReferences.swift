@@ -3,7 +3,7 @@ import VeyrandiCore
 /// Every persistent reference discriminator is a compiled domain case, never an arbitrary type name.
 struct LedgerWireEntityReference: Codable {
     enum Kind: String, Codable {
-        case repeatingPayment
+        case repeatingPayment, place
         case account, unit, opening, event, component, classification, draft, importBatch, attachment, evidence,
             movement, category, tag, counterparty, template, rule, importRow, reconciliation, refund, budget,
             fundingTarget, goal, fundingAllocation, fundingUse, debt, asset, assetPosition, subscription,
@@ -28,6 +28,7 @@ struct LedgerWireEntityReference: Codable {
         case .movement(let ref): kind = .movement; reference = .init(ref)
         case .category(let ref): kind = .category; reference = .init(ref)
         case .tag(let ref): kind = .tag; reference = .init(ref)
+        case .place(let ref): kind = .place; reference = .init(ref)
         case .counterparty(let ref): kind = .counterparty; reference = .init(ref)
         case .template(let ref): kind = .template; reference = .init(ref)
         case .rule(let ref): kind = .rule; reference = .init(ref)
@@ -64,6 +65,7 @@ struct LedgerWireEntityReference: Codable {
         case .movement: .movement(reference.value())
         case .category: .category(reference.value())
         case .tag: .tag(reference.value())
+        case .place: .place(reference.value())
         case .counterparty: .counterparty(reference.value())
         case .template: .template(reference.value())
         case .rule: .rule(reference.value())

@@ -13,6 +13,11 @@ struct NativeEntryDraftTests {
         var draft = NativeEntryDraft(spaceID: fixture.space, date: fixture.day)
         draft.amountText = "12,"; draft.note = "Retained raw input"; draft.feeText = "incomplete"
         draft.source = .init(spaceID: fixture.space, id: fixture.sourceUnit.id)
+        draft.place = try .init(
+            name: "Central Market",
+            result: .init(
+                name: "Central Market", location: GeoLocation(latitude: 41.7, longitude: 44.8, accuracyMeters: 12),
+                address: "Rustaveli 1"))
         let url = directory.appending(path: "drafts.store")
         let store = try SwiftDataEntryDraftStore(storeURL: url, spaceID: fixture.space)
         try await store.save(draft)

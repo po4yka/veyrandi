@@ -1,0 +1,145 @@
+#if os(iOS)
+    import Foundation
+    import Testing
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    @testable import VeyrandiUI
+
+    /// Hidden mode, the source routes, and the week start of the Planned view and the Planning agenda.
+    struct NativePlannedTextTests {
+        private let locale = Locale(identifier: "en_US")
+        private let today: FinancialDate
+        private let rule = EntityID<RepeatingPayment>()
+        private let owner = EntityID<Subscription>()
+
+        init() throws { today = try FinancialDate(year: 2026, month: 9, day: 24) }
+
+        private func payment(status: NativeOccurrenceStatus = .planned) throws -> NativePlannedItem {
+            .init(
+                source: .payment(plan: rule, slot: today), name: "Rent 900", date: today,
+                amount: try Money("900.50", currency: .eur), isEstimate: false, status: status, category: "Housing")
+        }
+
+        private func charge(on date: FinancialDate) throws -> NativePlannedItem {
+            .init(
+                source: .subscription(owner), name: "Netflix", date: date, amount: try Money("12.99", currency: .eur),
+                isEstimate: false, status: nil)
+        }
+
+        // MARK: Hidden state
+
+        @Test func hiddenRowsShowNoNameCategoryOrAmount() throws {
+            let text = NativePlannedText(locale: locale, hidden: true)
+            let rent = try payment()
+            let netflix = try charge(on: today)
+            #expect(text.name(rent) == "Repeating payment")
+            #expect(text.name(netflix) == "Subscription")
+            #expect(text.detail(rent, today: today) == nil)
+            #expect(!text.amount(rent).contains("900"))
+            for label in [text.accessibilityLabel(rent, today: today), text.accessibilityLabel(netflix, today: today)] {
+                #expect(!label.contains("Rent"))
+                #expect(!label.contains("Housing"))
+                #expect(!label.contains("Netflix"))
+                #expect(!label.contains("900"))
+                #expect(!label.contains("12.99"))
+                #expect(label.contains("Planned, not paid"))
+            }
+        }
+
+        @Test func hiddenDayKeepsTheScheduleAndDropsTheTotal() throws {
+            let text = NativePlannedText(locale: locale, hidden: true)
+            let day = try NativePlannedDay(date: today, items: [try payment(), try charge(on: today)])
+            #expect(text.total(day) == nil)
+            let label = text.tileLabel(day, today: today)
+            #expect(label.contains("2 planned items"))
+            #expect(!label.contains("900"))
+            #expect(!label.contains("€"))
+            #expect(text.figure(day.items, on: today) == "2 planned items")
+        }
+
+        @Test func visibleRowSaysItIsPlannedAndNotPaid() throws {
+            let text = NativePlannedText(locale: locale, hidden: false)
+            let rent = try payment()
+            #expect(text.detail(rent, today: today) == "Housing")
+            let label = text.accessibilityLabel(rent, today: today)
+            #expect(label.hasPrefix("Rent 900, Housing, Planned, not paid, "))
+            #expect(label.contains("900.50"))
+        }
+
+        @Test func aChargeBeforeTodayIsHandledAndOneFromTodayRenews() throws {
+            let text = NativePlannedText(locale: locale, hidden: false)
+            let past = try charge(on: try today.adding(days: -1))
+            #expect(text.detail(past, today: today) == "Handled")
+            #expect(text.accessibilityLabel(past, today: today).contains("Handled"))
+            #expect(!text.accessibilityLabel(past, today: today).contains("not paid"))
+            #expect(text.detail(try charge(on: today), today: today) == "Renews")
+        }
+
+        @Test func anOverduePaymentNamesItsState() throws {
+            let text = NativePlannedText(locale: locale, hidden: false)
+            let overdue = try payment(status: .overdue)
+            #expect(text.detail(overdue, today: today) == "Overdue")
+            #expect(text.accessibilityLabel(overdue, today: today).contains("Overdue"))
+            #expect(!text.accessibilityLabel(overdue, today: today).contains("not paid"))
+        }
+
+        // MARK: Source routes
+
+        @Test func aPaymentOpensItsOccurrenceAndAChargeItsSubscription() throws {
+            let space = UUID()
+            #expect(
+                NativePlannedDestination(source: try payment().source, root: .planning, spaceID: space)
+                    == .occurrence(.init(plan: rule, slot: today)))
+            #expect(
+                NativePlannedDestination(source: try charge(on: today).source, root: .planning, spaceID: space)
+                    == .page(.subscription(root: .planning, spaceID: space, ownerID: owner.rawValue)))
+            #expect(
+                NativePlannedDestination(source: try charge(on: today).source, root: .transactions, spaceID: space)
+                    == .page(.subscription(root: .transactions, spaceID: space, ownerID: owner.rawValue)))
+        }
+
+        // MARK: Week start
+
+        @Test func weekStartComesFromTheRegionAndOrdersTheHeader() {
+            let monday = NativeCalendarWeekStart.firstWeekday(Locale(identifier: "ru_RU"))
+            let sunday = NativeCalendarWeekStart.firstWeekday(Locale(identifier: "en_US"))
+            #expect(monday == 2)
+            #expect(sunday == 1)
+            #expect(NativeWeekdayHeader.names(firstWeekday: 2, locale: locale).first == "M")
+            #expect(NativeWeekdayHeader.names(firstWeekday: 1, locale: locale).first == "S")
+            #expect(NativeWeekdayHeader.names(firstWeekday: 1, locale: locale).last == "S")
+        }
+
+        @Test func theStoredWeekStartOverridesTheRegionAndMovesNoDate() throws {
+            let region = Locale(identifier: "en_US")
+            let chosen = try NativeInterfacePreferences(weekStart: .monday).displayLocale(overriding: region)
+            #expect(NativeCalendarWeekStart.firstWeekday(region) == 1)
+            #expect(NativeCalendarWeekStart.firstWeekday(chosen) == 2)
+            let week = try NativeCalendarWeek(
+                containing: today, firstWeekday: NativeCalendarWeekStart.firstWeekday(chosen))
+            #expect(NativeStoryMonth.weekday(of: try #require(week.days.first)) == 2)
+            #expect(week.days.contains(today))
+        }
+
+        @Test func weekRangeNamesBothEndsInTheLanguageOfTheInterface() throws {
+            let week = try NativeCalendarWeek(containing: today, firstWeekday: 2)
+            let english = NativePlannedText(locale: locale, hidden: false).weekRange(week)
+            #expect(english.contains("21") && english.contains("27") && english.contains("Sep"))
+            let russian = NativePlannedText(locale: Locale(identifier: "ru_RU"), hidden: false).weekRange(week)
+            #expect(russian.contains("21") && russian.contains("27") && russian.contains("сент"))
+            #expect(!russian.contains(" к "))
+        }
+
+        @Test func tileSaysWhatTheDayHolds() throws {
+            let text = NativePlannedText(locale: locale, hidden: false)
+            let empty = try NativePlannedDay(date: try today.adding(days: 1), items: [])
+            #expect(text.tileLabel(empty, today: today).hasSuffix("nothing planned"))
+            let past = try NativePlannedDay(date: try today.adding(days: -1), items: [])
+            #expect(text.tileLabel(past, today: today).hasSuffix("past day"))
+            let current = try NativePlannedDay(date: today, items: [try charge(on: today)])
+            #expect(text.tileLabel(current, today: today).contains("Today"))
+            #expect(text.tileLabel(current, today: today).contains("1 planned item"))
+        }
+    }
+#endif

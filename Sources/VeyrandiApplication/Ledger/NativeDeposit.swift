@@ -113,6 +113,7 @@ public enum NativeDeposit {
                 annotations: .init(
                     note: replacing?.content.note ?? deposit.content.note,
                     conversionRates: amount.currency == unit.currency ? [] : deposit.content.conversionRates,
+                    place: replacing?.content.annotations.place,
                     settles: .init(spaceID: metadata.spaceID, id: deposit.id))))
     }
 

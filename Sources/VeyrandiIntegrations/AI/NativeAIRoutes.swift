@@ -108,6 +108,41 @@ public struct CloudAnalysisModel: Sendable {
     }
 }
 
+extension CloudAnalysisModel {
+    static let conversationSchema = NativeJSONSchema.object([
+        .init(
+            "sentences",
+            .array(.object([.init("text", .string), .init("evidence", .array(.string))]))),
+        .init("changes", .array(.object([.init("record", .string), .init("category", .string)]))),
+    ])
+
+    func converse(
+        _ input: NativeConversationInput, provider: NativeAIProvider
+    ) async throws -> NativeAnalysisSelection {
+        struct Sentence: Decodable { let text: String; let evidence: [String] }
+        struct Change: Decodable { let record: String; let category: String }
+        struct Answer: Decodable { let sentences: [Sentence]; let changes: [Change] }
+        do {
+            let text = String(data: try input.prompt(), encoding: .utf8) ?? ""
+            let response = try await service.generate(
+                .init(
+                    model: input.modelID, instructions: NativeConversationInput.instructions, input: text,
+                    schemaName: "conversation_reply", schema: Self.conversationSchema),
+                provider: provider)
+            guard let answer = try? JSONDecoder().decode(Answer.self, from: response.json) else {
+                throw NativeAnalysisFailure.invalidOutput
+            }
+            return .init(
+                blocks: [], usage: response.usage,
+                reply: .init(
+                    sentences: answer.sentences.map { .init(text: $0.text, evidence: $0.evidence) },
+                    changes: answer.changes.map { .init(record: $0.record, category: $0.category) }))
+        } catch let failure as NativeAIFailure {
+            throw NativeAnalysisFailure(failure)
+        }
+    }
+}
+
 extension NativeAnalysisFailure {
     private static let cloud: [NativeAIFailure: NativeAnalysisFailure] = [
         .missingKey: .cloudNotConfigured, .keyStoreUnavailable: .cloudNotConfigured,
@@ -194,6 +229,15 @@ public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
             throw NativeAnalysisFailure.routeChanged
         }
         return try await CloudAnalysisModel(service: service).generate(input, provider: provider)
+    }
+
+    public func converse(_ input: NativeConversationInput) async throws -> NativeAnalysisSelection {
+        guard let provider = input.provider else { return try await onDevice.converse(input) }
+        let cloud = await read().cloud
+        guard cloud?.provider == provider, cloud?.model == input.modelID else {
+            throw NativeAnalysisFailure.routeChanged
+        }
+        return try await CloudAnalysisModel(service: service).converse(input, provider: provider)
     }
 
     public func pricing(model: String, provider: NativeAIProvider) async -> NativeAIPricing? {

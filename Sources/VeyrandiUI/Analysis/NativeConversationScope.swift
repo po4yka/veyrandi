@@ -1,0 +1,158 @@
+#if os(iOS)
+    import Foundation
+    import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    /// The accounts and the period that the next question reads.
+    struct NativeConversationScopeSheet: View {
+        @Binding var units: Set<EntityID<AccountUnit>>
+        @Binding var period: NativeSpendingPeriodChoice
+        @Binding var start: Date
+        let disclosure: NativeAnalysisAccountDisclosure?
+        @Environment(\.dismiss) private var dismiss
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var locale
+
+        var body: some View {
+            NavigationStack {
+                Form {
+                    Section {
+                        NativeSpendingPeriodPicker(choice: $period, start: $start, cutoff: Date())
+                    }
+                    Section {
+                        if let read = ledger.financialRead {
+                            ForEach(read.ledger.units.filter { $0.metadata.state.isActive }, id: \.id) { unit in
+                                Toggle(isOn: selection(unit.id)) {
+                                    VStack(alignment: .leading) {
+                                        Text(
+                                            verbatim: NativeAnalysisAccountPresentation.name(
+                                                read.ledger.accounts.first(where: { $0.id == unit.account.id })?.name
+                                                    ?? "", hidden: hidden, locale: locale))
+                                        Text(verbatim: unit.currency.code).font(.caption)
+                                            .foregroundStyle(Color.primary)
+                                    }
+                                }
+                                .accessibilityIdentifier("native.analysis.unit.\(unit.id.rawValue)")
+                                .disabled(disclosure?.requiresReveal([unit.id]) ?? true)
+                            }
+                        }
+                    } header: {
+                        Text.shell("Accounts")
+                    } footer: {
+                        if units.isEmpty { Text.shell("Choose at least one account.") }
+                        Text.shell("Notes, attachments, locations, tags and other spaces are not sent.")
+                    }
+                }
+                .navigationTitle(Text.shell("Data scope"))
+                .toolbarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button {
+                            dismiss()
+                        } label: {
+                            Text.shell("Done")
+                        }
+                        .accessibilityIdentifier("native.analysis.scope.done")
+                    }
+                }
+            }
+        }
+
+        private func selection(_ id: EntityID<AccountUnit>) -> Binding<Bool> {
+            .init(
+                get: { units.contains(id) },
+                set: { selected in if selected { units.insert(id) } else { units.remove(id) } })
+        }
+    }
+
+    /// A cloud route sends nothing until Send. The sheet states the real payload of this request.
+    struct NativeConversationRequestReview: View {
+        let prepared: NativeAnalysisPrepared
+        let pricing: NativeAIPricing?
+        let send: () -> Void
+        let cancel: () -> Void
+
+        var body: some View {
+            NavigationStack {
+                Form {
+                    Section {
+                        NativeConversationQuestionText(question: prepared.request.conversation?.question ?? "")
+                    } header: {
+                        Text.shell("Question")
+                    }
+                    sentSection
+                    Section {
+                        Text.shell("Notes, attachments, locations, tags and other spaces")
+                    } header: {
+                        Text.shell("Not sent")
+                    }
+                    recipientSection
+                }
+                .navigationTitle(Text.shell("Review request"))
+                .toolbarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(action: cancel) { Text.shell("Cancel") }
+                            .accessibilityIdentifier("native.analysis.review.cancel")
+                    }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(action: send) { Text.shell("Send") }
+                            .accessibilityIdentifier("native.analysis.review.send")
+                    }
+                }
+            }
+            .interactiveDismissDisabled()
+            .accessibilityIdentifier("native.analysis.prepared")
+        }
+
+        @ViewBuilder private var recipientSection: some View {
+            if let provider = prepared.model.provider {
+                Section {
+                    LabeledContent {
+                        Text(verbatim: provider.name + " · " + prepared.model.modelID)
+                    } label: {
+                        Text.shell("Recipient")
+                    }
+                    LabeledContent {
+                        Text.shell("Your own account")
+                    } label: {
+                        Text.shell("Paid by")
+                    }
+                    NativeAIEstimateText(
+                        pricing: pricing, inputBytes: (try? prepared.conversationInput?.prompt().count) ?? 0)
+                } header: {
+                    Text.shell("Where it goes")
+                }
+            }
+        }
+
+        private var sentSection: some View {
+            Section {
+                LabeledContent {
+                    Text(verbatim: String(prepared.conversationValues.count)).monospacedDigit()
+                } label: {
+                    Text.shell("Account balances and spending by category")
+                }
+                LabeledContent {
+                    Text(verbatim: String(prepared.conversation?.records.count ?? 0)).monospacedDigit()
+                } label: {
+                    Text.shell("Records: date, amount, category and counterparty")
+                }
+                LabeledContent {
+                    Text(verbatim: String(prepared.conversation?.categories.count ?? 0)).monospacedDigit()
+                } label: {
+                    Text.shell("Category names")
+                }
+                LabeledContent {
+                    Text(verbatim: String(prepared.conversation?.thread.count ?? 0)).monospacedDigit()
+                } label: {
+                    Text.shell("Earlier turns of this thread")
+                }
+            } header: {
+                Text.shell("Sent")
+            }
+        }
+    }
+#endif

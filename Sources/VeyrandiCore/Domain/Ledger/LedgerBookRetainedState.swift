@@ -13,9 +13,21 @@ extension LedgerBook {
         try validateRules()
         try validateTemplates()
         try validateEventTags()
+        try validatePlaces()
         let categories = Dictionary(uniqueKeysWithValues: catalog.categories.map { ($0.id, $0) })
         let counterparties = Dictionary(uniqueKeysWithValues: catalog.counterparties.map { ($0.id, $0) })
         for event in events { try validateEventCatalog(event, categories: categories, counterparties: counterparties) }
+    }
+
+    private func validatePlaces() throws {
+        let ids = Set(catalog.places.map(\.id))
+        guard ids.count == catalog.places.count else { throw DomainValidationError.duplicateIdentity }
+        for place in catalog.places { try place.metadata.require(spaceID: spaceID) }
+        for event in events {
+            if let place = event.content.annotations.place, !ids.contains(place.id) {
+                throw DomainValidationError.missingReference("event place")
+            }
+        }
     }
 
     private func validateEventCatalog(
@@ -118,7 +130,7 @@ extension LedgerBook {
             case .unit(let value): try value.metadata.require(spaceID: spaceID)
             case .opening(let value): try value.metadata.require(spaceID: spaceID)
             case .event(let value): try value.metadata.require(spaceID: spaceID)
-            case .category, .tag, .rule, .template, .counterparty: try operation.requireCatalogSpace(spaceID)
+            case .category, .tag, .place, .rule, .template, .counterparty: try operation.requireCatalogSpace(spaceID)
             case .reviewedInvestmentOpening, .reviewedInvestmentTrade, .reviewedInvestmentReversal,
                 .reviewedInvestmentAction, .noncashPosition, .investmentAsset,
                 .investmentHolding,

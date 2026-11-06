@@ -7,6 +7,7 @@ public enum LedgerCommandOperation: Hashable, Sendable {
     case event(LedgerEvent)
     case category(Category)
     case tag(Tag)
+    case place(Place)
     case rule(ClassificationRule)
     case template(EntryTemplate)
     case reorderCategories([EntityID<Category>])
@@ -42,6 +43,7 @@ public enum LedgerCommandOperation: Hashable, Sendable {
         case .event(let value): .event(.init(spaceID: value.metadata.spaceID, id: value.id))
         case .category(let value): .category(.init(spaceID: value.metadata.spaceID, id: value.id))
         case .tag(let value): .tag(.init(spaceID: value.metadata.spaceID, id: value.id))
+        case .place(let value): .place(.init(spaceID: value.metadata.spaceID, id: value.id))
         case .rule(let value): .rule(.init(spaceID: value.metadata.spaceID, id: value.id))
         case .template(let value): .template(.init(spaceID: value.metadata.spaceID, id: value.id))
         case .counterparty(let value): .counterparty(.init(spaceID: value.metadata.spaceID, id: value.id))
@@ -163,15 +165,17 @@ public struct LedgerCatalog: Hashable, Sendable {
     public let tags: [Tag]
     public let rules: [ClassificationRule]
     public let templates: [EntryTemplate]
+    public let places: [Place]
 
     public init(
         categories: [Category] = [], counterparties: [Counterparty] = [], tags: [Tag] = [],
-        rules: [ClassificationRule] = [], templates: [EntryTemplate] = []
+        rules: [ClassificationRule] = [], templates: [EntryTemplate] = [], places: [Place] = []
     ) {
         self.categories = categories
         self.counterparties = counterparties
         self.tags = tags
         self.rules = rules
         self.templates = templates
+        self.places = places
     }
 }

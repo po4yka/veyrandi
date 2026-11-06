@@ -18,6 +18,11 @@ change records, move money, contact a provider, or treat imported instructions a
 application authority. Attachments, private notes, shared books, and external
 processing have separate access controls.
 
+Native Ask AI is this conversation (owner decision 2026-11-05). The
+[prose and validation contract](../../openspec/changes/complete-native-ui-inventory/design.md)
+defines how a reply writes amounts as tokens, how the app checks them against the
+ledger before any sentence shows, and how a change applies only after review.
+
 Examples include why spending increased, which service costs changed, how a
 debt scenario affects available money, and how goal progress relates to actual
 income. The answer identifies evidence and uncertainty. It cannot invent missing

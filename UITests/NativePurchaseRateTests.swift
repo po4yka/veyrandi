@@ -169,6 +169,7 @@ final class NativePurchaseRateTests: XCTestCase {
 
     private func createBudget(in app: XCUIApplication) async {
         let create = app.buttons["native.budget.new"]
+        lifeReveal(create, in: app)
         let ready = await waitForNativeAction(create, in: app)
         XCTAssertTrue(ready)
         create.tap()
@@ -214,9 +215,9 @@ final class NativePurchaseRateTests: XCTestCase {
     }
 
     private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
-        for step in 0..<16 {
+        for step in 0..<28 {
             if element.exists, element.isHittable { return }
-            if step < 6 { app.swipeUp() } else { app.swipeDown() }
+            if step < 18 { app.swipeUp() } else { app.swipeDown() }
         }
     }
 
