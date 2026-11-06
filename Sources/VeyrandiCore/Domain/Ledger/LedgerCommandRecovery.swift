@@ -48,6 +48,9 @@ extension LedgerCommandWorkingRead {
             restored.append(try rebasedEvent(prior, previous: current, at: instant))
         }
         for event in restored { events.upsert(event, id: \.id) }
+        for event in try DepositReturnCash.reconciled(restored, among: events, units: units) {
+            events.upsert(event, id: \.id)
+        }
         trash.removeAll { $0.group.id == id }
     }
 }

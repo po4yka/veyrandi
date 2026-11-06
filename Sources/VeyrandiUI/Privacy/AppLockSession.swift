@@ -5,6 +5,22 @@ public import VeyrandiApplication
 public enum AppLockPreference: String, Codable, Hashable, Sendable {
     case disabled
     case immediate
+    case afterOneMinute
+    case afterFiveMinutes
+    case afterFifteenMinutes
+
+    public var isEnabled: Bool { self != .disabled }
+
+    /// The time away from the app that does not lock it. A restart always locks an enabled app.
+    public var gracePeriod: Duration? {
+        switch self {
+        case .disabled: nil
+        case .immediate: .zero
+        case .afterOneMinute: .seconds(60)
+        case .afterFiveMinutes: .seconds(300)
+        case .afterFifteenMinutes: .seconds(900)
+        }
+    }
 }
 
 /// Presentation protection does not own or discard navigation or financial drafts.
@@ -15,25 +31,36 @@ public final class AppLockSession {
     public private(set) var isAuthenticating = false
     public private(set) var status: DeviceAuthenticationResult?
     public private(set) var isSceneActive = true
+    /// The app switcher shows the cover while the scene is not active, also without a lock or hidden amounts.
+    public private(set) var hidesInAppSwitcher: Bool
     private let authenticator: any DeviceAuthenticator
+    private let now: @MainActor () -> ContinuousClock.Instant
     private var generation: UInt = 0
+    private var leftAt: ContinuousClock.Instant?
 
-    public init(authenticator: any DeviceAuthenticator, preference: AppLockPreference = .disabled) {
+    /// `now` is monotonic, so a change of the device clock cannot shorten the lock delay.
+    public init(
+        authenticator: any DeviceAuthenticator, preference: AppLockPreference = .disabled,
+        hidesInAppSwitcher: Bool = false, now: @escaping @MainActor () -> ContinuousClock.Instant = { .now }
+    ) {
         self.authenticator = authenticator
         self.preference = preference
-        self.isLocked = preference == .immediate
+        self.hidesInAppSwitcher = hidesInAppSwitcher
+        self.now = now
+        self.isLocked = preference.isEnabled
     }
 
     public var shouldCover: Bool {
-        preference == .immediate && (isLocked || !isSceneActive)
+        preference.isEnabled && (isLocked || !isSceneActive)
     }
 
     public func unlock(reason: String) async {
-        guard isLocked, preference == .immediate else { return }
+        guard isLocked, preference.isEnabled else { return }
         guard let attempt = await authenticate(reason: reason), attempt.generation == generation,
             attempt.result == .authenticated
         else { return }
         isLocked = false
+        leftAt = nil
     }
 
     /// A preference change is committed only after fresh device-owner authentication.
@@ -44,34 +71,53 @@ public final class AppLockSession {
         else { return false }
         self.preference = preference
         isLocked = false
+        leftAt = nil
+        return true
+    }
+
+    /// Turning this off discloses more, so it needs device-owner authentication. Only an app with no lock accepts a
+    /// device that cannot authenticate. A success also ends the lock that its own prompt started.
+    public func setHidesInAppSwitcher(_ hides: Bool, reason: String) async -> Bool {
+        guard hides != hidesInAppSwitcher else { return true }
+        if !hides {
+            guard let attempt = await authenticate(reason: reason), attempt.generation == generation,
+                attempt.result == .authenticated || (attempt.result == .unavailable && !preference.isEnabled)
+            else { return false }
+            status = nil
+            if attempt.result == .authenticated {
+                isLocked = false
+                leftAt = nil
+            }
+        }
+        hidesInAppSwitcher = hides
         return true
     }
 
     public func lockNow() {
-        guard preference == .immediate else { return }
+        guard preference.isEnabled else { return }
         isLocked = true
         invalidateAttempt()
     }
 
     /// System authentication can itself make the scene inactive. Cover it without abandoning that request.
     public func sceneWillDeactivate() {
-        isSceneActive = false
-        if preference == .immediate { isLocked = true }
+        leaveScene()
     }
 
     public func sceneDidEnterBackground() {
-        isSceneActive = false
-        if preference == .immediate { isLocked = true }
+        leaveScene()
         invalidateAttempt()
     }
 
     public func sceneDidActivate() {
         isSceneActive = true
+        if let leftAt, let grace = preference.gracePeriod, now() - leftAt >= grace { isLocked = true }
+        leftAt = nil
     }
 
     /// A changed principal or access generation cannot reuse a completion from the previous request.
     public func invalidateAccess() {
-        if preference == .immediate { isLocked = true }
+        if preference.isEnabled { isLocked = true }
         invalidateAttempt()
     }
 
@@ -79,6 +125,11 @@ public final class AppLockSession {
         guard isAuthenticating else { return }
         invalidateAttempt()
         status = .cancelled
+    }
+
+    private func leaveScene() {
+        isSceneActive = false
+        if preference == .immediate { isLocked = true } else if leftAt == nil { leftAt = now() }
     }
 
     private func invalidateAttempt() {

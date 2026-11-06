@@ -3,7 +3,7 @@ import UserNotifications
 public import VeyrandiApplication
 import VeyrandiCore
 
-/// Schedules the upcoming-due reminders. It is separate from the daily logging center: it owns only the requests with
+/// Schedules the upcoming-due, renewal, and monthly review reminders. It is separate from the daily logging center: it owns only the requests with
 /// its own prefix, and the daily logging readback ignores them.
 public protocol NativeUpcomingDueCenter: Sendable {
     /// Replaces every owned request with `reminders`. Without notification permission it removes them all.
@@ -37,8 +37,10 @@ public actor UserNotificationsUpcomingDueCenter: NativeUpcomingDueCenter {
             guard let components = NativeUpcomingDueNotificationCodec.fireDate(reminder, timeZone: timeZone, now: now)
             else { continue }
             let content = UNMutableNotificationContent()
-            content.title = NativeUpcomingDueNotificationCodec.title(reminder.disclosure, language: language)
-            content.body = NativeUpcomingDueNotificationCodec.body(reminder.disclosure, locale: locale)
+            content.title = NativeUpcomingDueNotificationCodec.title(
+                reminder.disclosure, language: language, leadDays: reminder.leadDays)
+            content.body = NativeUpcomingDueNotificationCodec.body(
+                reminder.disclosure, locale: locale, leadDays: reminder.leadDays)
             content.sound = .default
             if let link = reminder.link { content.userInfo = ["link": link.url.absoluteString] }
             let request = UNNotificationRequest(

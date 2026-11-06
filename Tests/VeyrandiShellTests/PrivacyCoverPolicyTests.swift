@@ -21,6 +21,15 @@ struct PrivacyCoverPolicyTests {
     }
 
     @Test(
+        "Hide in the app switcher covers each scene that is not active",
+        arguments: [(ScenePhase.active, false), (.inactive, true), (.background, true)]
+    )
+    func appSwitcher(phase: ScenePhase, expected: Bool) {
+        #expect(
+            PrivacyCoverPolicy.isCovered(phase: phase, amountsHidden: false, hidesInAppSwitcher: true) == expected)
+    }
+
+    @Test(
         "The cover fades out in 0.2 seconds, and Reduce Motion removes it at once",
         arguments: [(false, 0.2), (true, 0.0)]
     )

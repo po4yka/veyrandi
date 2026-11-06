@@ -73,8 +73,10 @@ extension NativeEntrySessionBoundaryTests {
     @Test func saveWithoutAmountsOrInAnotherCurrencyIsInvalidInput() async throws {
         let harness = try await EntryBoundaryHarness.make()
         let entry = harness.entry
+        #expect(!entry.saveWasBlocked)
         await entry.save(amounts: nil)
         #expect(entry.failure == .invalidInput && !entry.saved)
+        #expect(entry.saveWasBlocked)
         await entry.save(amounts: .init(amount: try Money("12.50", currency: .usd)))
         #expect(entry.failure == .invalidInput && !entry.saved && entry.draft?.prepared == nil)
         #expect(await harness.repository.commands.isEmpty)

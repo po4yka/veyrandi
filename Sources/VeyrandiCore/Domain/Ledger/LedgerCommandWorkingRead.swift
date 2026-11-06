@@ -125,6 +125,7 @@ struct LedgerCommandWorkingRead {
         {
             throw DomainValidationError.invalidState("distribution cash requires reviewed command")
         }
+        try DepositReturnCash.validate(value, previous: old, events: events)
         let updated = try rebasedEvent(value, previous: old, at: instant)
         events.upsert(updated, id: \.id)
     }

@@ -17,6 +17,7 @@ extension LedgerBook {
         try validateBalancedDebtAccounts()
         try validateCurrencies()
         try validateRepresentableTotals()
+        try validateDepositSettlements()
     }
 
     /// The sum of magnitudes bounds every partial signed sum of one unit, so a representable bound
