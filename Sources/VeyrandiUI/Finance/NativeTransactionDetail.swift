@@ -173,6 +173,7 @@
                             .accessibilityIdentifier("native.transaction.counterparty")
                         }
                     }
+                    NativeRecordLocationRow(event: event)
                     LabeledContent {
                         Text.shell(
                             event.content.annotations.excludedFromReports

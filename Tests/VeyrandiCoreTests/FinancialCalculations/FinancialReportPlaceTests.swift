@@ -31,9 +31,11 @@ import VeyrandiCore
         }
 
         func report(_ events: [LedgerEvent]) throws -> FinancialReport {
+            let referenced = Set(events.compactMap(\.content.annotations.place))
+            let places = try referenced.map { try Place(id: $0.id, metadata: base.metadata, name: "Place") }
             let ledger = try LedgerBook(
                 spaceID: base.metadata.spaceID, accounts: [base.account], units: [base.unit],
-                openings: [base.opening], events: events)
+                openings: [base.opening], events: events, catalog: .init(places: places))
             let context = try FinancialCalculationContext(
                 basis: base.basis, cutoff: base.day.adding(days: 9), reportingCurrency: .usd)
             return try #require(

@@ -26,7 +26,7 @@ public enum LedgerRestore {
             categories: source.catalog.categories.map(mapper.category),
             counterparties: source.catalog.counterparties.map(mapper.counterparty),
             tags: source.catalog.tags.map(mapper.tag), rules: source.catalog.rules.map(mapper.rule),
-            templates: source.catalog.templates.map(mapper.template))
+            templates: source.catalog.templates.map(mapper.template), places: source.catalog.places.map(mapper.place))
         let capital = try LedgerCapitalCatalog(
             debts: source.capital.debts.map(mapper.debtPlan),
             assets: source.capital.assets.map(mapper.investmentAsset),

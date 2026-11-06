@@ -14,6 +14,7 @@ public enum LedgerEntityReference: Hashable, Sendable {
     case movement(ScopedReference<AccountMovement>)
     case category(ScopedReference<Category>)
     case tag(ScopedReference<Tag>)
+    case place(ScopedReference<Place>)
     case counterparty(ScopedReference<Counterparty>)
     case template(ScopedReference<EntryTemplate>)
     case rule(ScopedReference<ClassificationRule>)
@@ -47,6 +48,7 @@ public enum LedgerEntityReference: Hashable, Sendable {
         case .movement(let reference): reference.spaceID
         case .category(let reference): reference.spaceID
         case .tag(let reference): reference.spaceID
+        case .place(let reference): reference.spaceID
         case .counterparty(let reference): reference.spaceID
         case .template(let reference): reference.spaceID
         case .rule(let reference): reference.spaceID

@@ -28,6 +28,7 @@ Deliver actual native journeys, not a second in-memory mockup. Preserve exact fi
 | Custom SVG financial charts | Swift Charts plus exact accessible lists | Native interaction and accessibility |
 | Provider/file simulations | Real platform adapters and capability checks | A simulated response cannot prove execution |
 | JS locale and arithmetic | String Catalogs, exact Core values and engines | EN/RU and financial correctness |
+- Record Location (`root-screens.html` at `a2e4f371`): the sheet has no Use current place action, because it needs Core Location and belongs to task 4.4b.
 
 ## Risks / Trade-offs
 

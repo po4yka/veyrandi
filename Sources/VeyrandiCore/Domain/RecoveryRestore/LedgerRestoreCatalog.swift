@@ -3,6 +3,12 @@ extension LedgerRestoreMapper {
         try .init(id: id(value.id), metadata: metadata(value.metadata), name: value.name)
     }
 
+    func place(_ value: Place) throws -> Place {
+        try .init(
+            id: id(value.id), metadata: metadata(value.metadata), name: value.name, location: value.location,
+            address: value.address)
+    }
+
     func tagLink(_ value: TagLink) throws -> TagLink {
         let target: ClassificationTarget
         switch value.target {
