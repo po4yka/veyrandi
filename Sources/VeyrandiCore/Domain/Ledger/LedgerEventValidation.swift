@@ -108,7 +108,7 @@ extension LedgerEvent {
             else { throw DomainValidationError.missingReference("accepted conversion basis") }
             let total = try ExactRational(amount.amount).multiplied(by: rate.multiplier)
                 .quantized(using: DecimalQuantization(scale: currency.minorUnits)).value
-            return try Money(total, currency: currency)
+            return Money(total, currency: currency)
         }
         guard let basis = content.conversionRates.first(where: { $0.pair == pair }) else {
             throw DomainValidationError.missingReference("accepted conversion basis")
