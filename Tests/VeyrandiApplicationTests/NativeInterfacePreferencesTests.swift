@@ -28,6 +28,20 @@ struct NativeInterfacePreferencesTests {
         #expect(region.region?.identifier == "US")
     }
 
+    @Test(arguments: [(NativeWeekStart.monday, 2), (.sunday, 1)])
+    func weekStartOverridesTheRegionDefault(start: NativeWeekStart, weekday: Int) throws {
+        for system in ["en_US", "ru_RU"] {
+            let choice = try NativeInterfacePreferences(weekStart: start)
+            #expect(choice.displayLocale(overriding: Locale(identifier: system)).calendar.firstWeekday == weekday)
+        }
+    }
+
+    @Test func systemWeekStartKeepsTheRegionDefault() throws {
+        let original = Locale(identifier: "en_US")
+        #expect(try NativeInterfacePreferences().weekStart == .system)
+        #expect(try NativeInterfacePreferences().displayLocale(overriding: original).calendar.firstWeekday == 1)
+    }
+
     @Test(arguments: ["", "EU", "ZZ", "RUS", "ıe", "123"])
     func invalidRegionsAreRejected(_ code: String) {
         #expect(throws: (any Error).self) { try NativeInterfacePreferences(regionCode: code) }

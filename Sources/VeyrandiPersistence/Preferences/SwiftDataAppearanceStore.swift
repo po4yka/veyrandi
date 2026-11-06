@@ -40,7 +40,7 @@ public actor SwiftDataAppearanceStore: NativeAppearanceStore {
                 throw DomainValidationError.conflict
             }
             let accepted = NativeAppearancePreferences(
-                mode: value.mode, palette: value.palette, revision: try current.value.revision.advanced())
+                mode: value.mode, palette: value.palette, haptics: value.haptics, revision: try current.value.revision.advanced())
             let wire = AppearanceWirePreferences(accepted)
             guard try wire.value() == accepted else { throw LedgerPersistenceError.invalidArchive }
             let bytes = try JSONEncoder().encode(wire)

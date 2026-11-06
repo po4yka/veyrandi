@@ -104,6 +104,7 @@
             .chartYScale(domain: lower...upper)
             .scrubLens(at: hidden ? nil : lensCenter)
             .chartXSelection(value: selectedDate)
+            .nativeScrubHaptic(lensCenter == nil ? nil : selectedDate.wrappedValue)
             .chartGesture { proxy in
                 SpatialTapGesture().onEnded { proxy.selectXValue(at: $0.location.x) }
                     .exclusively(

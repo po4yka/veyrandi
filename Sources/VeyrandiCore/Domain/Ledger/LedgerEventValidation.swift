@@ -13,10 +13,7 @@ extension LedgerEvent {
             // A retained deposit moves no money, so nothing converts it.
             for movement in related
             where movement.amount.currency != component.amount.currency && component.purpose != .retainedDeposit {
-                let pair = CurrencyPair(source: component.amount.currency, destination: movement.amount.currency)
-                guard content.conversionRates.contains(where: { $0.pair == pair }) else {
-                    throw DomainValidationError.missingReference("accepted conversion basis")
-                }
+                _ = try convertedBasis(component, currency: movement.amount.currency)
             }
         }
     }
@@ -40,6 +37,9 @@ extension LedgerEvent {
             throw DomainValidationError.invalidValue("mixed-denomination component needs separate parts")
         }
         try validateDirection(related, purpose: component.purpose)
+        // The return of a deposit needs the other returns of that deposit: see `DepositReturnCash`.
+        let isForeign = groups.keys.contains { $0 != component.amount.currency }
+        if component.purpose == .depositReturn, content.annotations.settles != nil, isForeign { return }
         let isPrincipal = [.transferPrincipal, .debtPrincipal].contains(component.purpose)
         let nets = try unitNets(related)
         if component.purpose == .transferPrincipal, groups.count > 1 {
@@ -47,7 +47,7 @@ extension LedgerEvent {
         }
         // Sorted so that the first reported error does not depend on hash order.
         for currency in groups.keys.sorted(by: { $0.code < $1.code }) {
-            let expected = try convertedBasis(component.amount, currency: currency)
+            let expected = try convertedBasis(component, currency: currency)
             var total = Money(.zero, currency: currency)
             for movement in groups[currency] ?? [] { total = try total.adding(movement.amount) }
             if isPrincipal, total.isZero {
@@ -96,9 +96,20 @@ extension LedgerEvent {
         }
     }
 
-    private func convertedBasis(_ amount: Money, currency: Currency) throws -> Money {
+    /// A deposit keeps the rate that it accepted, also as an exact inverse. Another entry stores its direct rate.
+    private func convertedBasis(_ component: EventComponent, currency: Currency) throws -> Money {
+        let amount = component.amount
         guard amount.currency != currency else { return amount }
         let pair = CurrencyPair(source: amount.currency, destination: currency)
+        if [.depositExposure, .depositReturn].contains(component.purpose) {
+            guard
+                let rate = try ExchangeSelection.select(
+                    pair: pair, asOf: dates.financialDate, rates: content.conversionRates)
+            else { throw DomainValidationError.missingReference("accepted conversion basis") }
+            let total = try ExactRational(amount.amount).multiplied(by: rate.multiplier)
+                .quantized(using: DecimalQuantization(scale: currency.minorUnits)).value
+            return try Money(total, currency: currency)
+        }
         guard let basis = content.conversionRates.first(where: { $0.pair == pair }) else {
             throw DomainValidationError.missingReference("accepted conversion basis")
         }
