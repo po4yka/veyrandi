@@ -33,6 +33,10 @@
                     .disabled(!session.hasLoaded || session.isLoading || session.isSaving)
                     .accessibilityIdentifier("native.settings.palette")
                     .accessibilityValue(Text.shell(LocalizedStringKey(session.value.palette.rawValue.capitalized)))
+                    Toggle(isOn: haptics(session)) { Text.shell("Haptics") }
+                        .disabled(!session.hasLoaded || session.isLoading || session.isSaving)
+                        .accessibilityIdentifier("native.settings.haptics")
+                        .nativeResultHaptic(.success, when: session.value.haptics)
                     if session.isSaving { ProgressView() }
                     if session.failed {
                         Text.shell(
@@ -67,6 +71,14 @@
             Binding(
                 get: { session.value.mode },
                 set: { value in Task { await session.apply(mode: value, palette: session.value.palette) } })
+        }
+
+        private func haptics(_ session: NativeAppearanceSession) -> Binding<Bool> {
+            Binding(
+                get: { session.value.haptics },
+                set: { value in
+                    Task { await session.apply(mode: session.value.mode, palette: session.value.palette, haptics: value) }
+                })
         }
 
         private func palette(_ session: NativeAppearanceSession) -> Binding<NativePalette> {

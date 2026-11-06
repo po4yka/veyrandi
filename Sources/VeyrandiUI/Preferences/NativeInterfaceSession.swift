@@ -22,13 +22,16 @@ public final class NativeInterfaceSession {
     }
 
     @discardableResult
-    public func apply(language: NativeInterfaceLanguage, regionCode: String?) async -> Bool {
+    public func apply(
+        language: NativeInterfaceLanguage, regionCode: String?, weekStart: NativeWeekStart? = nil
+    ) async -> Bool {
         guard let current = value, !isLoading, !isSaving else { return false }
         isSaving = true
         defer { isSaving = false }
         do {
             let proposed = try NativeInterfacePreferences(
-                language: language, regionCode: regionCode, revision: current.revision)
+                language: language, regionCode: regionCode, weekStart: weekStart ?? current.weekStart,
+                revision: current.revision)
             value = try await store.save(proposed, expectedRevision: current.revision)
             failed = false
             return true

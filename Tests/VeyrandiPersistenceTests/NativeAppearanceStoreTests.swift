@@ -5,6 +5,17 @@ import VeyrandiCore
 import VeyrandiPersistence
 
 struct NativeAppearanceStoreTests {
+    @Test func hapticsChoiceSurvivesRealStoreReopen() async throws {
+        let directory = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appending(path: "appearance.sqlite")
+        let writer = try SwiftDataAppearanceStore(storeURL: url)
+        #expect(try await writer.read().haptics)
+        _ = try await writer.save(.init(haptics: false), expectedRevision: .initial)
+        let reopened = try SwiftDataAppearanceStore(storeURL: url)
+        #expect(try await reopened.read().haptics == false)
+    }
+
     @Test func acceptedAppearanceSurvivesStoreReopen() async throws {
         let directory = try temporaryDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }

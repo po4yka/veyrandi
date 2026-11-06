@@ -7,7 +7,7 @@ extension XCTestCase {
         let order = [
             "catalog", "payees", "templates", "trash", "reviews", "account", "appearance", "entryMode",
             "currency", "aiAnalysis", "privacy", "interface", "notifications", "shortcuts", "data", "localBooks",
-            "access",
+            "access", "about",
         ]
         let window = app.windows.firstMatch.frame
         let visible = order.indices.filter { index in

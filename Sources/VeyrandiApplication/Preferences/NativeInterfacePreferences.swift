@@ -5,14 +5,20 @@ public enum NativeInterfaceLanguage: String, CaseIterable, Hashable, Sendable {
     case system, english, russian
 }
 
+public enum NativeWeekStart: String, CaseIterable, Hashable, Sendable {
+    case system, monday, sunday
+}
+
 /// Person-owned display choices. The region does not select a currency, source permission or timezone.
 public struct NativeInterfacePreferences: Hashable, Sendable {
     public let language: NativeInterfaceLanguage
     public let regionCode: String?
+    public let weekStart: NativeWeekStart
     public let revision: Revision
 
     public init(
-        language: NativeInterfaceLanguage = .system, regionCode: String? = nil, revision: Revision = .initial
+        language: NativeInterfaceLanguage = .system, regionCode: String? = nil, weekStart: NativeWeekStart = .system,
+        revision: Revision = .initial
     ) throws {
         let normalized = regionCode?.trimmingCharacters(in: .whitespacesAndNewlines)
         if let normalized {
@@ -23,6 +29,7 @@ public struct NativeInterfacePreferences: Hashable, Sendable {
         }
         self.language = language
         self.regionCode = normalized?.uppercased()
+        self.weekStart = weekStart
         self.revision = revision
     }
 
@@ -31,11 +38,16 @@ public struct NativeInterfacePreferences: Hashable, Sendable {
 
     /// An interface choice changes formatting; billing calendars and display timezone keep their current ownership.
     public func displayLocale(overriding system: Locale) -> Locale {
-        guard language != .system || regionCode != nil else { return system }
+        guard language != .system || regionCode != nil || weekStart != .system else { return system }
         var components = Locale.Components(identifier: system.identifier)
         components.region = regionCode.map { Locale.Region($0) } ?? system.region
         components.calendar = system.calendar.identifier
         components.timeZone = system.timeZone
+        switch weekStart {
+        case .system: break
+        case .monday: components.firstDayOfWeek = .monday
+        case .sunday: components.firstDayOfWeek = .sunday
+        }
         switch language {
         case .system: break
         case .english: components.languageComponents = Locale.Language.Components(languageCode: "en")

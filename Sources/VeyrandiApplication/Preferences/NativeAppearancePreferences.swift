@@ -13,13 +13,17 @@ public enum NativePalette: String, CaseIterable, Hashable, Sendable, Codable {
 public struct NativeAppearancePreferences: Hashable, Sendable {
     public let mode: NativeAppearanceMode
     public let palette: NativePalette
+    /// The results of DESIGN.md section 10 play a haptic. Native controls keep their own feedback.
+    public let haptics: Bool
     public let revision: Revision
 
     public init(
-        mode: NativeAppearanceMode = .system, palette: NativePalette = .slate, revision: Revision = .initial
+        mode: NativeAppearanceMode = .system, palette: NativePalette = .slate, haptics: Bool = true,
+        revision: Revision = .initial
     ) {
         self.mode = mode
         self.palette = palette
+        self.haptics = haptics
         self.revision = revision
     }
 }
