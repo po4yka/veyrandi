@@ -939,9 +939,12 @@ Checks after the merge of `dd706001`: the same command with the same three tests
 Open limits:
 
 - Only Remove budget changed. `Sources/VeyrandiUI` has 80 `role: .destructive` sites, and they have no color override, so list rows among them can show the same 3.5:1 red. Confirmation dialog buttons are system-drawn. These sites were not measured.
-- `NativeSubscriptionTests` still fails, 0/2 passed after the merge of `dd706001`, and this change does not fix it. Both tests tap `native.subscription.new` and then wait for the name field without the picker step (`NativeSubscriptionTests.swift:26` and `:79`).
 
 Not observed: the new color in dark appearance or with Increase Contrast at runtime (the color gate covers those token values), the disabled state, VoiceOver, iPad. The full gate did not run.
+
+`NativeSubscriptionTests` failed 0/2 after the merge of `dd706001`, at the same missing picker step (`NativeSubscriptionTests.swift:26` and `:79`). Both routes now tap `native.subscription.custom`. The annual test then failed at the Cycle unit row: after 12 full swipes the row was not hittable. The test now moves the form with short held drags. The swipe distance as the cause is inferred: the frames were not read, and the test passed after the change. No product change.
+
+Checks on `5221528b` plus this change: `./tools/test-ios.sh ui VeyrandiUITests/NativeSubscriptionTests/testAnnualOwnerDatedEditAndLocalRenewalPausePreserveCashAcrossRelaunch`: exit 0, 1/1 passed. `testSubscriptionOwnerCreationIsReachableFromAcceptedPlanningSpace` passed in the run before the drag change, which does not touch its route. `./tools/lint.sh`: exit 0.
 
 ## Native plan structure (2026-11-06)
 

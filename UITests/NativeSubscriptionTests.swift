@@ -23,6 +23,7 @@ final class NativeSubscriptionTests: XCTestCase {
         hierarchy.name = "Subscription owner route after accepted original cash500"
         hierarchy.lifetime = .keepAlways; add(hierarchy)
         guard create.exists else { return }; create.tap()
+        chooseCustomSubscription(app)
         XCTAssertTrue(app.textFields["native.subscription.name"].waitForExistence(timeout: shellTimeout))
     }
     func testAnnualOwnerDatedEditAndLocalRenewalPausePreserveCashAcrossRelaunch() async throws {
@@ -69,12 +70,18 @@ final class NativeSubscriptionTests: XCTestCase {
         revealNativeOverview(account, in: app)
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout)); XCTAssertTrue(account.label.contains("500.00"))
     }
+    private func chooseCustomSubscription(_ app: XCUIApplication) {
+        let custom = app.buttons["native.subscription.custom"]
+        XCTAssertTrue(custom.waitForExistence(timeout: shellTimeout))
+        custom.tap()
+    }
     private func createAnnualOwner(_ app: XCUIApplication) async throws -> (XCUIElement, XCUIElement) {
         shellTabButton(.planning, in: app).tap()
         let create = app.buttons["native.subscription.new"]
         for _ in 0..<4 where !create.exists || !create.isHittable { app.swipeUp() }
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout))
         guard create.exists else { throw NativeSubscriptionFixtureFailure.annualOwnerUnavailable }; create.tap()
+        chooseCustomSubscription(app)
         let name = app.textFields["native.subscription.name"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout)); name.tap(); name.typeText("Annual service")
         app.shellElement("native.subscription.currency").tap(); app.buttons["EUR"].firstMatch.tap()
@@ -91,8 +98,11 @@ final class NativeSubscriptionTests: XCTestCase {
         let cycle = app.shellElement("native.subscription.cycle")
         let form = app.collectionViews["native.subscription.form"]
         let footer = app.buttons["native.subscription.save"]
-        for _ in 0..<12 where !cycle.exists || !cycle.isHittable || cycle.frame.maxY >= footer.frame.minY {
-            form.swipeUp()
+        // A short held drag: a full swipe can carry the row past the area between the bar and the footer.
+        for _ in 0..<24 where !cycle.exists || !cycle.isHittable || cycle.frame.maxY >= footer.frame.minY {
+            form.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(
+                forDuration: 0.1, thenDragTo: form.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)),
+                withVelocity: .slow, thenHoldForDuration: 0.1)
         }
         XCTAssertTrue(cycle.exists && cycle.isHittable)
         XCTAssertLessThan(cycle.frame.maxY, footer.frame.minY)
