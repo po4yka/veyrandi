@@ -36,6 +36,7 @@
                 .environment(\.nativeAppearanceSession, session)
                 .environment(\.nativePalette, value.palette)
                 .environment(\.nativeAppearanceMode, value.mode)
+                .environment(\.nativeHapticsEnabled, value.haptics)
                 .background {
                     NativeWindowAppearance(mode: value.mode)
                         .frame(width: 0, height: 0)

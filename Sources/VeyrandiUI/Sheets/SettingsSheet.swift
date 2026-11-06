@@ -124,6 +124,7 @@
                     Text.shell("What's new")
                 }
                 .accessibilityIdentifier("native.settings.whatsNew")
+                preferenceLink(.about)
             } header: {
                 Text.shell("You across all spaces").foregroundStyle(Color.primary)
                     .accessibilityIdentifier("native.settings.scope.personAll")

@@ -95,7 +95,7 @@
             // then reconcile observable lock state outside that update; scene notifications remain synchronous.
             let initialPhase = phase
             initialLockRequired =
-                phase != .active && lockSession?.preference == .immediate
+                phase != .active && lockSession?.preference.isEnabled == true
                 && lockSession?.isLocked == false && lockSession?.isAuthenticating == false
             initialReconciliation = Task { @MainActor [weak self] in
                 await Task.yield()
@@ -156,10 +156,12 @@
         private func reconcile(amountsHidden: Bool) {
             guard let coverWindow else { return }
             let covered =
-                PrivacyCoverPolicy.isCovered(phase: phase, amountsHidden: amountsHidden)
+                PrivacyCoverPolicy.isCovered(
+                    phase: phase, amountsHidden: amountsHidden,
+                    hidesInAppSwitcher: lockSession?.hidesInAppSwitcher == true)
                 || lockSession?.shouldCover == true
                 || initialLockRequired
-                || (phase != .active && lockSession?.preference == .immediate)
+                || (phase != .active && lockSession?.preference.isEnabled == true)
             if let host = coverWindow.rootViewController as? UIHostingController<NativePrivacyGate> {
                 host.rootView = NativePrivacyGate(
                     lockSession: lockSession, isActive: phase == .active,
@@ -194,9 +196,10 @@
                             guard let self, self.generation == expectedGeneration,
                                 self.coverWindow === coverWindow,
                                 !PrivacyCoverPolicy.isCovered(
-                                    phase: self.phase, amountsHidden: self.state.amountsHidden),
+                                    phase: self.phase, amountsHidden: self.state.amountsHidden,
+                                    hidesInAppSwitcher: self.lockSession?.hidesInAppSwitcher == true),
                                 self.lockSession?.shouldCover != true, !self.initialLockRequired,
-                                !(self.phase != .active && self.lockSession?.preference == .immediate)
+                                !(self.phase != .active && self.lockSession?.preference.isEnabled == true)
                             else { return }
                             self.animator = nil
                             self.finishRemoval()

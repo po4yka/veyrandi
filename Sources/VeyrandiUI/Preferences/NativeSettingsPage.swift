@@ -3,7 +3,7 @@
 
     struct NativeSettingsPage: View {
         enum Kind: String {
-            case appearance, entryMode, currency, aiAnalysis, privacy, interface, notifications
+            case appearance, entryMode, currency, aiAnalysis, privacy, interface, notifications, about
             var title: LocalizedStringKey {
                 switch self {
                 case .appearance: "Appearance"
@@ -13,6 +13,7 @@
                 case .privacy: "Privacy"
                 case .interface: "Language and region"
                 case .notifications: "Notifications"
+                case .about: "About Veyrandi"
                 }
             }
         }
@@ -32,6 +33,7 @@
                     case .aiAnalysis: NativeAISettings()
                     case .privacy: NativePrivacySettings()
                     case .interface: NativeInterfaceSettings()
+                    case .about: NativeAboutSettings()
                     case .notifications:
                         NativeNotificationSettings()
                         if let surfaces { NativeUpcomingReminderSettings(session: surfaces) }

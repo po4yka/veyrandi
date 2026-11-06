@@ -18,6 +18,40 @@ struct NativeUpcomingDueNotificationCodecTests {
         #expect(NativeUpcomingDueNotificationCodec.body(.generic, locale: russian) == "Срок завтра.")
     }
 
+    @Test("The text follows the lead time", arguments: [
+        (1, "Rent is due tomorrow", "Завтра платёж: Rent", "Due tomorrow.", "Срок завтра."),
+        (2, "Rent is due in 2 days", "Через 2 дня платёж: Rent", "Due in 2 days.", "Срок через 2 дня."),
+        (3, "Rent is due in 3 days", "Через 3 дня платёж: Rent", "Due in 3 days.", "Срок через 3 дня."),
+    ])
+    func leadText(lead: Int, title: String, titleRU: String, body: String, bodyRU: String) {
+        let named = SystemSurfaceDueReminder.Disclosure.shown(title: "Rent", amount: nil, accountName: nil)
+        #expect(NativeUpcomingDueNotificationCodec.title(named, language: .english, leadDays: lead) == title)
+        #expect(NativeUpcomingDueNotificationCodec.title(named, language: .russian, leadDays: lead) == titleRU)
+        #expect(NativeUpcomingDueNotificationCodec.body(.generic, locale: english, leadDays: lead) == body)
+        #expect(NativeUpcomingDueNotificationCodec.body(.generic, locale: russian, leadDays: lead) == bodyRU)
+    }
+
+    @Test("The monthly review has no name and no amount")
+    func monthlyReviewText() {
+        #expect(NativeUpcomingDueNotificationCodec.title(.monthlyReview, language: .english) == "Monthly review")
+        #expect(NativeUpcomingDueNotificationCodec.title(.monthlyReview, language: .russian) == "Обзор месяца")
+        #expect(NativeUpcomingDueNotificationCodec.body(.monthlyReview, locale: english) == "Last month is ready.")
+        #expect(NativeUpcomingDueNotificationCodec.body(.monthlyReview, locale: russian) == "Прошлый месяц готов.")
+    }
+
+    @Test("The fire time uses the chosen hour")
+    func chosenHour() throws {
+        let zone = try #require(TimeZone(identifier: "Asia/Tbilisi"))
+        let reminder = try SystemSurfaceDueReminder.reminders(
+            fixture(), day: FinancialDate(year: 2026, month: 9, day: 24), amountsHidden: false, appLocked: false,
+            showAmounts: false, plan: .init(hour: 18)
+        ).first
+        let due = try #require(reminder)
+        let now = try #require(ISO8601DateFormatter().date(from: "2026-09-25T05:00:00Z"))
+        let components = try #require(NativeUpcomingDueNotificationCodec.fireDate(due, timeZone: zone, now: now))
+        #expect(components.hour == 18 && components.minute == 0)
+    }
+
     @Test("Shown text names the payment, the amount, and the account")
     func shownText() throws {
         let amount = SystemSurfaceAmount(try Money("850.00", currency: Currency(code: "EUR")))
@@ -83,7 +117,7 @@ struct NativeUpcomingDueNotificationCodecTests {
     private func fixture() throws -> SystemSurfaceContent {
         let date = try FinancialDate(year: 2026, month: 9, day: 26)
         let item = SystemSurfaceUpcoming.Item(
-            id: "subscription:1", date: date, title: "Weekly groceries", amount: nil, kind: .subscription,
+            id: "subscription:1", date: date, title: "Weekly groceries", amount: nil, kind: .recorded,
             eventID: nil, subscriptionID: UUID(), accountName: nil)
         return SystemSurfaceContent(
             spaceID: UUID(), spaceName: "Personal", reportingCurrency: "EUR", cashFlow: nil, budgets: [],
