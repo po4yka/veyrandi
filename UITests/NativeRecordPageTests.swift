@@ -219,6 +219,8 @@ final class NativeRecordPageTests: XCTestCase {
         XCTAssertEqual(selected.value as? String, "Selected")
         let second = app.descendants(matching: .any)[identities[1]]
         XCTAssertTrue(second.waitForExistence(timeout: shellTimeout))
+        // The summary, day header and selection actions put this row under the floating tab bar.
+        for _ in 0..<4 where second.frame.maxY >= app.tabBars.firstMatch.frame.minY { app.swipeUp() }
         second.tap()
         XCTAssertEqual(second.value as? String, "Selected")
         let edit = app.buttons["native.transactions.editSelection"]
