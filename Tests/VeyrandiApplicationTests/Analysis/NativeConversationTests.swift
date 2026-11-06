@@ -6,7 +6,6 @@ import VeyrandiCore
 /// Replies with a fixed sentence and change list, and keeps each prompt that it received.
 private actor ConversationModel: NativeAnalysisModel {
     private(set) var prompts: [String] = []
-    private(set) var generated = 0
     private let reply: @Sendable (NativeAnalysisPrepared?) -> NativeConversationReply
     private let onCall: (@Sendable () async -> Void)?
     var prepared: NativeAnalysisPrepared?
@@ -20,11 +19,10 @@ private actor ConversationModel: NativeAnalysisModel {
     func readiness(language: NativeAnalysisLanguage) -> NativeAnalysisReadiness {
         .available(.init(contextSize: 4_096, runtime: "Synthetic"))
     }
-    func generate(_ input: NativeAnalysisModelInput) -> NativeAnalysisSelection { .init(blocks: []) }
     func converse(_ input: NativeConversationInput) async throws -> NativeAnalysisSelection {
         prompts.append(String(bytes: try input.prompt(), encoding: .utf8) ?? "")
         await onCall?()
-        return .init(blocks: [], reply: reply(prepared))
+        return .init(reply: reply(prepared))
     }
 }
 
@@ -142,8 +140,8 @@ struct NativeConversationTests {
 
     @Test func unknownCommitOutcomeClaimsNoResult() async throws {
         let harness = try ConversationHarness { prepared in
-            let record = prepared?.conversation?.records.first { $0.category?.id == harness_groceries(prepared) }
-            let target = prepared?.conversation?.categories.first { $0.name == "Taxi" }
+            let record = prepared?.conversation.records.first { $0.category?.id == harness_groceries(prepared) }
+            let target = prepared?.conversation.categories.first { $0.name == "Taxi" }
             return .init(
                 sentences: [.init(text: "This looks like taxi.", evidence: [record?.id ?? ""])],
                 changes: [.init(record: record?.id ?? "", category: target?.id ?? "")])
@@ -208,7 +206,7 @@ struct NativeConversationTests {
         let second = try await harness.ask("And taxi?", thread: thread)
         #expect(second.prepared.request.run.conversation.id == thread)
         #expect(second.prepared.request.run.id != first.prepared.request.run.id)
-        #expect(second.prepared.conversation?.thread.map(\.question) == ["Why did I spend more?"])
+        #expect(second.prepared.conversation.thread.map(\.question) == ["Why did I spend more?"])
         let prompt = try #require(await harness.model.prompts.last)
         #expect(prompt.contains("Why did I spend more?"))
         #expect(prompt.contains("And taxi?"))
@@ -226,8 +224,8 @@ struct NativeConversationTests {
 
     @Test func replyWithChangesNeverWritesAndApplySavesThroughTheReviewedCommand() async throws {
         let harness = try ConversationHarness { prepared in
-            let record = prepared?.conversation?.records.first { $0.category?.id == harness_groceries(prepared) }
-            let target = prepared?.conversation?.categories.first { $0.name == "Taxi" }
+            let record = prepared?.conversation.records.first { $0.category?.id == harness_groceries(prepared) }
+            let target = prepared?.conversation.categories.first { $0.name == "Taxi" }
             return .init(
                 sentences: [.init(text: "One record looks like taxi.", evidence: [record?.id ?? "missing"])],
                 changes: [.init(record: record?.id ?? "missing", category: target?.id ?? "missing")])
@@ -257,8 +255,8 @@ struct NativeConversationTests {
 
     @Test func changedRecordIsAConflictAndExcludedRowIsNotChanged() async throws {
         let harness = try ConversationHarness { prepared in
-            let records = prepared?.conversation?.records ?? []
-            let target = prepared?.conversation?.categories.first { $0.name == "Taxi" }
+            let records = prepared?.conversation.records ?? []
+            let target = prepared?.conversation.categories.first { $0.name == "Taxi" }
             let groceries = records.filter { $0.category?.id == harness_groceries(prepared) }
             return .init(
                 sentences: [.init(text: "These look like taxi.", evidence: groceries.map(\.id))],
@@ -292,11 +290,11 @@ struct NativeConversationTests {
 
     @Test func aFailedRowDoesNotHideASavedRow() async throws {
         let harness = try ConversationHarness { prepared in
-            let records = prepared?.conversation?.records ?? []
-            let target = prepared?.conversation?.categories.first { $0.name == "Taxi" }
+            let records = prepared?.conversation.records ?? []
+            let target = prepared?.conversation.categories.first { $0.name == "Taxi" }
             let groceries = records.filter { $0.category?.id == harness_groceries(prepared) }
             let taxi = records.filter { $0.category?.id == target?.category.id }
-            let groceriesTarget = prepared?.conversation?.categories.first { $0.name == "Groceries" }
+            let groceriesTarget = prepared?.conversation.categories.first { $0.name == "Groceries" }
             return .init(
                 sentences: [.init(text: "Two records look wrong.", evidence: (groceries + taxi).map(\.id))],
                 changes: groceries.prefix(1).map { .init(record: $0.id, category: target?.id ?? "") }
@@ -323,8 +321,8 @@ struct NativeConversationTests {
 
     @Test func editedCategoryIsTheOneThatIsSaved() async throws {
         let harness = try ConversationHarness { prepared in
-            let record = prepared?.conversation?.records.first { $0.category?.id == harness_groceries(prepared) }
-            let target = prepared?.conversation?.categories.first { $0.name == "Taxi" }
+            let record = prepared?.conversation.records.first { $0.category?.id == harness_groceries(prepared) }
+            let target = prepared?.conversation.categories.first { $0.name == "Taxi" }
             return .init(
                 sentences: [.init(text: "This looks like taxi.", evidence: [record?.id ?? ""])],
                 changes: [.init(record: record?.id ?? "", category: target?.id ?? "")])
@@ -345,5 +343,5 @@ struct NativeConversationTests {
 }
 
 private func harness_groceries(_ prepared: NativeAnalysisPrepared?) -> EntityID<VeyrandiCore.Category>? {
-    prepared?.conversation?.categories.first { $0.name == "Groceries" }?.category.id
+    prepared?.conversation.categories.first { $0.name == "Groceries" }?.category.id
 }

@@ -2,13 +2,6 @@ public import Foundation
 public import VeyrandiCore
 
 public enum NativeAnalysisLanguage: String, Hashable, Sendable { case english = "en_US", russian = "ru_RU" }
-public enum NativeAnalysisQuestion: String, Hashable, Sendable { case overview, missingBalances, deficits, spending }
-public enum NativeAnalysisFactKind: String, Hashable, Sendable {
-    case balance, deficit, beforeOpening, missingOpening
-    /// Spending of a category went up, went down, or stayed the same against the previous period.
-    case increase, decrease, unchanged
-}
-public enum NativeAnalysisSection: String, Hashable, Sendable { case balances, needsReview, coverage, drivers, offsets }
 public enum NativeAnalysisFailure: String, Error, Hashable, Sendable {
     case invalidScope, invalidConsent, staleReview, accessChanged, unsupportedLanguage
     case ineligible, disabled, resourcesNotReady, unknownUnavailable, capacityExceeded
@@ -66,21 +59,23 @@ public struct NativeAccountAnalysisRequest: Hashable, Sendable {
     public let selectedUnits: Set<EntityID<AccountUnit>>
     public let cutoff: FinancialDate
     public let language: NativeAnalysisLanguage
-    public let question: NativeAnalysisQuestion
-    /// The period and the conversion of the spending question; nil for the balance questions.
-    public let spending: NativeSpendingRequest?
-    /// The free question of a conversation turn; nil for the fixed questions.
-    public let conversation: NativeConversationRequest?
+    /// The period and the conversion of the spending facts.
+    public let spending: NativeSpendingRequest
+    /// The free question of the turn.
+    public let conversation: NativeConversationRequest
     public init(
         run: AnalysisRun, authorization: RunAuthorizationRecords, selectedUnits: Set<EntityID<AccountUnit>>,
-        cutoff: FinancialDate, language: NativeAnalysisLanguage = .english,
-        question: NativeAnalysisQuestion = .overview,
-        spending: NativeSpendingRequest? = nil, conversation: NativeConversationRequest? = nil
+        cutoff: FinancialDate, language: NativeAnalysisLanguage = .english, spending: NativeSpendingRequest = .init(),
+        conversation: NativeConversationRequest
     ) {
         self.conversation = conversation
         self.run = run; self.authorization = authorization; self.selectedUnits = selectedUnits
-        self.cutoff = cutoff; self.language = language; self.question = question
-        self.spending = question == .spending ? spending ?? .init() : nil
+        self.cutoff = cutoff; self.language = language; self.spending = spending
+    }
+
+    /// The run scope that a reviewed request must name: accounts at the cutoff and their activity.
+    public static func scope(spaceID: SpaceID) throws -> AnalysisScope {
+        try AnalysisScope(spaces: [spaceID], domains: [.accounts, .activity])
     }
 }
 
@@ -91,13 +86,6 @@ public struct NativeAnalysisFact: Hashable, Sendable {
     public let deficit: Money?
     public let snapshotID: EntityID<CalculationSnapshot>
     public var id: String { unit.id.rawValue.uuidString }
-    public var kind: NativeAnalysisFactKind {
-        switch balance {
-        case .anchored: deficit?.amount.isPositive == true ? .deficit : .balance
-        case .unknownBeforeOpening: .beforeOpening
-        case .unavailableOpening: .missingOpening
-        }
-    }
     public init(
         unit: AccountUnit, accountName: String, balance: BalanceBasis, deficit: Money?,
         snapshotID: EntityID<CalculationSnapshot> = .init()
@@ -107,72 +95,18 @@ public struct NativeAnalysisFact: Hashable, Sendable {
     }
 }
 
-/// The model sees only stable identities and Core-derived kinds, never names, notes, money or raw ledger rows.
-public struct NativeAnalysisFactDescriptor: Hashable, Sendable {
-    public let id: String
-    public let kind: NativeAnalysisFactKind
-    /// The order of a spending fact by the size of its change, 1 for the largest. It is not an amount.
-    public let rank: Int?
-    public init(id: String, kind: NativeAnalysisFactKind, rank: Int? = nil) {
-        self.id = id; self.kind = kind; self.rank = rank
-    }
-}
-
-public struct NativeAnalysisModelInput: Hashable, Sendable {
-    public let facts: [NativeAnalysisFactDescriptor]
-    public let language: NativeAnalysisLanguage
-    public let question: NativeAnalysisQuestion
-    /// The reviewed route. A model that now runs on another route refuses the input.
-    public let modelID: String
-    public let provider: NativeAIProvider?
-    public init(
-        facts: [NativeAnalysisFactDescriptor], language: NativeAnalysisLanguage, question: NativeAnalysisQuestion,
-        modelID: String = NativeAnalysisModelInfo.onDeviceModelID, provider: NativeAIProvider? = nil
-    ) {
-        self.facts = facts; self.language = language; self.question = question
-        self.modelID = modelID; self.provider = provider
-    }
-}
-
-/// One fact of the model prompt. The rank orders spending facts by the size of their change; balance facts have
-/// none.
-private struct NativeAnalysisPromptFact: Encodable { let id: String; let kind: String; let rank: Int? }
-
-extension NativeAnalysisModelInput {
-    private struct Prompt: Encodable {
-        let question: String
-        let facts: [NativeAnalysisPromptFact]
-    }
-
-    /// The JSON text that every model receives: the question and each fact's identifier, kind, and rank.
-    public func prompt() throws -> Data {
-        try JSONEncoder().encode(
-            Prompt(
-                question: question.rawValue,
-                facts: facts.map { .init(id: $0.id, kind: $0.kind.rawValue, rank: $0.rank) }))
-    }
-}
-
-public struct NativeAnalysisBlock: Hashable, Sendable {
-    public let section: NativeAnalysisSection
-    public let factIDs: [String]
-    public init(section: NativeAnalysisSection, factIDs: [String]) { self.section = section; self.factIDs = factIDs }
-}
-
 public struct NativeAnalysisSelection: Hashable, Sendable {
-    public let blocks: [NativeAnalysisBlock]
+    /// The reply of the turn, exactly as the model wrote it.
+    public let reply: NativeConversationReply
     /// The usage that a cloud provider reported. The on-device model reports none.
     public let usage: NativeAIUsage?
-    /// The reply of a conversation turn, exactly as the model wrote it; nil for the fixed questions.
-    public let reply: NativeConversationReply?
-    public init(blocks: [NativeAnalysisBlock], usage: NativeAIUsage? = nil, reply: NativeConversationReply? = nil) {
-        self.blocks = blocks; self.usage = usage; self.reply = reply
+    public init(reply: NativeConversationReply, usage: NativeAIUsage? = nil) {
+        self.reply = reply; self.usage = usage
     }
 }
 
 public protocol NativeAnalysisModel: Sendable {
     func readiness(language: NativeAnalysisLanguage) async -> NativeAnalysisReadiness
-    func generate(_ input: NativeAnalysisModelInput) async throws -> NativeAnalysisSelection
     /// One conversation turn. The model gets data only and no write seam; its reply is checked before it shows.
     func converse(_ input: NativeConversationInput) async throws -> NativeAnalysisSelection
     /// The dated prices of a cloud model, for the estimate before a request; nil when none are known.
@@ -182,9 +116,6 @@ public protocol NativeAnalysisModel: Sendable {
 extension NativeAnalysisModel {
     /// The on-device model has no price.
     public func pricing(model: String, provider: NativeAIProvider) async -> NativeAIPricing? { nil }
-    public func converse(_ input: NativeConversationInput) async throws -> NativeAnalysisSelection {
-        throw NativeAnalysisFailure.unknownUnavailable
-    }
 }
 
 public struct NativeAnalysisPrepared: Hashable, Sendable {
@@ -194,21 +125,14 @@ public struct NativeAnalysisPrepared: Hashable, Sendable {
     public let capturedAt: Date
     public let manifestID: EntityID<ContextManifest>
     public let model: NativeAnalysisModelInfo
-    /// The exact aggregate of the spending question, and nil for the balance questions.
-    public let spending: NativeSpendingFacts?
-    /// What a conversation turn sends besides the facts; nil for the fixed questions.
-    public let conversation: NativeConversationContext?
-    /// The spending question sends only its category facts; the balance questions send the account facts.
-    public var modelInput: NativeAnalysisModelInput {
-        .init(
-            facts: spending?.descriptors ?? facts.map { .init(id: $0.id, kind: $0.kind) },
-            language: request.language, question: request.question, modelID: model.modelID,
-            provider: model.provider)
-    }
+    /// The exact aggregate of the spending of the selected accounts.
+    public let spending: NativeSpendingFacts
+    /// What the turn sends besides the facts.
+    public let conversation: NativeConversationContext
     public init(
         request: NativeAccountAnalysisRequest, source: CalculationReadBasis, facts: [NativeAnalysisFact],
         capturedAt: Date, manifestID: EntityID<ContextManifest> = .init(), model: NativeAnalysisModelInfo,
-        spending: NativeSpendingFacts? = nil, conversation: NativeConversationContext? = nil
+        spending: NativeSpendingFacts, conversation: NativeConversationContext
     ) {
         self.conversation = conversation
         self.request = request; self.source = source; self.facts = facts

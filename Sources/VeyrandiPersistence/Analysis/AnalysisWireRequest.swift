@@ -69,10 +69,9 @@ struct AnalysisWireRequest: Codable {
     let units: [UUID]
     let cutoff: LedgerWireDay
     let language: String
-    let question: String
-    let spending: AnalysisWireSpendingRequest?
-    /// The free question of a conversation turn.
-    let conversation: String?
+    let spending: AnalysisWireSpendingRequest
+    /// The free question of the turn.
+    let conversation: String
 
     init(_ value: NativeAccountAnalysisRequest) {
         let auth = value.authorization
@@ -97,14 +96,13 @@ struct AnalysisWireRequest: Codable {
         }
         profileID = auth.profile.id.rawValue; modelID = auth.profile.modelID
         units = value.selectedUnits.map(\.rawValue).sorted { $0.uuidString < $1.uuidString }
-        cutoff = .init(value.cutoff); language = value.language.rawValue; question = value.question.rawValue
-        spending = value.spending.map(AnalysisWireSpendingRequest.init)
-        conversation = value.conversation?.question
+        cutoff = .init(value.cutoff); language = value.language.rawValue
+        spending = .init(value.spending)
+        conversation = value.conversation.question
     }
 
     func value() throws -> NativeAccountAnalysisRequest {
         guard let language = NativeAnalysisLanguage(rawValue: language),
-            let question = NativeAnalysisQuestion(rawValue: question),
             Set(units).count == units.count
         else { throw LedgerPersistenceError.invalidArchive }
         let owner = EntityID<LocalIdentity>(consentOwner)
@@ -142,8 +140,8 @@ struct AnalysisWireRequest: Codable {
         return try .init(
             run: run,
             authorization: .init(consent: consent, conversation: conversation, profile: profile, provider: provider),
-            selectedUnits: Set(units.map { .init($0) }), cutoff: cutoff.value(), language: language, question: question,
-            spending: spending?.value(), conversation: self.conversation.map { .init(question: $0) })
+            selectedUnits: Set(units.map { .init($0) }), cutoff: cutoff.value(), language: language,
+            spending: spending.value(), conversation: .init(question: self.conversation))
     }
 }
 

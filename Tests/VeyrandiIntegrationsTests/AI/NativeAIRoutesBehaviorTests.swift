@@ -72,13 +72,13 @@ private actor RecordingService: NativeAIService {
     }
 }
 
-/// The on-device model: it is not ready, and it selects every fact into balances.
+/// The on-device model: it is not ready, and it cannot answer.
 private struct OnDeviceModel: NativeAnalysisModel {
     func readiness(language: NativeAnalysisLanguage) async -> NativeAnalysisReadiness {
         .unavailable(.resourcesNotReady)
     }
-    func generate(_ input: NativeAnalysisModelInput) async throws -> NativeAnalysisSelection {
-        .init(blocks: [.init(section: .balances, factIDs: input.facts.map(\.id))])
+    func converse(_ input: NativeConversationInput) async throws -> NativeAnalysisSelection {
+        throw NativeAnalysisFailure.unknownUnavailable
     }
 }
 
@@ -125,16 +125,6 @@ private func response(_ json: String, usage: NativeAIUsage? = nil) -> NativeAISt
 
 private func object(_ text: String) throws -> [String: Any] {
     try #require(try JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any])
-}
-
-private let facts: [NativeAnalysisFactDescriptor] = [
-    .init(id: "fact-1", kind: .balance), .init(id: "fact-2", kind: .deficit),
-]
-
-private func cloudInput(
-    provider: NativeAIProvider? = .anthropic, model: String = "claude-haiku-5-5"
-) -> NativeAnalysisModelInput {
-    .init(facts: facts, language: .english, question: .deficits, modelID: model, provider: provider)
 }
 
 private func captureInput(_ text: String = "coffee at Blue Bottle 4.50") throws -> NativeCaptureInput {
@@ -255,70 +245,8 @@ struct NativeAIRouterModelCheckTests {
     }
 }
 
-struct NativeAIRouterGenerationTests {
+struct NativeAIRouterFailureTests {
     private let ready = preferences(route: .cloud(.anthropic), ready: [.anthropic: "claude-haiku-5-5"])
-
-    @Test func onDeviceInputNeverReachesTheCloud() async throws {
-        let service = RecordingService()
-        let selection = try await router(ready, service: service).generate(cloudInput(provider: nil))
-        #expect(selection.blocks == [.init(section: .balances, factIDs: ["fact-1", "fact-2"])])
-        #expect(await service.generated.isEmpty)
-    }
-
-    @Test func inputReviewedForAnotherRouteIsRefusedBeforeSending() async {
-        let service = RecordingService(answer: .success(response(#"{"blocks":[]}"#)))
-        let routing = router(ready, service: service)
-        await #expect(throws: NativeAnalysisFailure.routeChanged) {
-            try await routing.generate(cloudInput(model: "claude-sonnet-5-5"))
-        }
-        await #expect(throws: NativeAnalysisFailure.routeChanged) {
-            try await routing.generate(cloudInput(provider: .openAI))
-        }
-        await #expect(throws: NativeAnalysisFailure.routeChanged) {
-            try await router(preferences(route: .onDevice), service: service).generate(cloudInput())
-        }
-        #expect(await service.generated.isEmpty)
-    }
-
-    @Test func cloudAnswerBecomesTheSelectionWithItsUsage() async throws {
-        let usage = NativeAIUsage(inputTokens: 40, outputTokens: 9)
-        let answer =
-            #"{"blocks":[{"section":"needsReview","factIDs":["fact-2"]},{"section":"balances","factIDs":["fact-1"]}]}"#
-        let service = RecordingService(answer: .success(response(answer, usage: usage)))
-        let selection = try await router(ready, service: service).generate(cloudInput())
-        #expect(
-            selection
-                == .init(
-                    blocks: [
-                        .init(section: .needsReview, factIDs: ["fact-2"]),
-                        .init(section: .balances, factIDs: ["fact-1"]),
-                    ],
-                    usage: usage))
-        let sent = try #require(await service.generated.first)
-        #expect(sent.provider == .anthropic)
-        #expect(sent.request.model == "claude-haiku-5-5" && sent.request.schemaName == "fact_selection")
-        let prompt = try object(sent.request.input)
-        #expect(prompt["question"] as? String == "deficits")
-        let sentFacts = try #require(prompt["facts"] as? [[String: Any]])
-        #expect(sentFacts.compactMap { $0["id"] as? String } == ["fact-1", "fact-2"])
-        #expect(sentFacts.compactMap { $0["kind"] as? String } == ["balance", "deficit"])
-        let schema = try #require(
-            try JSONSerialization.jsonObject(with: JSONEncoder().encode(sent.request.schema)) as? [String: Any])
-        let block = (schema["properties"] as? [String: Any])?["blocks"] as? [String: Any]
-        let section = ((block?["items"] as? [String: Any])?["properties"] as? [String: Any])?["section"]
-        #expect(
-            (section as? [String: Any])?["enum"] as? [String] == [
-                "balances", "needsReview", "coverage", "drivers", "offsets",
-            ])
-    }
-
-    @Test(arguments: [#"{"blocks":[{"section":"summary","factIDs":["fact-1"]}]}"#, #"{"sections":[]}"#, "[]"])
-    func answerOutsideTheSchemaIsInvalidOutput(answer: String) async {
-        let service = RecordingService(answer: .success(response(answer)))
-        await #expect(throws: NativeAnalysisFailure.invalidOutput) {
-            try await router(ready, service: service).generate(cloudInput())
-        }
-    }
 
     @Test(arguments: [
         (NativeAIFailure.missingKey, NativeAnalysisFailure.cloudNotConfigured),
@@ -330,7 +258,7 @@ struct NativeAIRouterGenerationTests {
     ])
     func providerFailureBecomesAnAskAIFailure(failure: NativeAIFailure, expected: NativeAnalysisFailure) async {
         let service = RecordingService(answer: .failure(failure))
-        await #expect(throws: expected) { try await router(ready, service: service).generate(cloudInput()) }
+        await #expect(throws: expected) { try await router(ready, service: service).converse(conversationInput()) }
         #expect(await service.generated.count == 1)
     }
 }
@@ -513,21 +441,12 @@ struct CloudCaptureExtractorBehaviorTests {
 
 private func conversationInput(
     provider: NativeAIProvider? = .anthropic, model: String = "claude-haiku-5-5"
-) -> NativeConversationInput {
+) throws -> NativeConversationInput {
     .init(
         question: "Why did I spend more?", language: .english,
-        context: .init(thread: [], records: [], categories: []), values: [], window: nil, modelID: model,
+        context: .init(thread: [], records: [], categories: []), values: [],
+        window: try NativeSpendingWindow(cutoff: FinancialDate(year: 2026, month: 9, day: 24)), modelID: model,
         provider: provider)
-}
-
-struct OnDeviceAnalysisSectionTests {
-    @Test(arguments: [
-        (OnDeviceAnalysisSection.balances, NativeAnalysisSection.balances), (.needsReview, .needsReview),
-        (.coverage, .coverage), (.drivers, .drivers), (.offsets, .offsets),
-    ])
-    func sectionKeepsItsMeaning(section: OnDeviceAnalysisSection, expected: NativeAnalysisSection) {
-        #expect(section.value == expected)
-    }
 }
 
 struct NativeAIRouterConversationTests {
@@ -537,16 +456,20 @@ struct NativeAIRouterConversationTests {
         let json =
             #"{"sentences":[{"text":"Rose to {v1}.","evidence":["v1"]}],"#
             + #""changes":[{"record":"r1","category":"k1"}]}"#
-        let service = RecordingService(answer: .success(response(json)))
+        let usage = NativeAIUsage(inputTokens: 40, outputTokens: 9)
+        let service = RecordingService(answer: .success(response(json, usage: usage)))
         let selection = try await router(ready, service: service).converse(conversationInput())
-        #expect(selection.blocks.isEmpty)
-        #expect(selection.reply?.sentences == [.init(text: "Rose to {v1}.", evidence: ["v1"])])
-        #expect(selection.reply?.changes == [.init(record: "r1", category: "k1")])
+        #expect(selection.reply.sentences == [.init(text: "Rose to {v1}.", evidence: ["v1"])])
+        #expect(selection.reply.changes == [.init(record: "r1", category: "k1")])
+        #expect(selection.usage == usage)
+        let sent = try #require(await service.generated.first)
+        #expect(sent.provider == .anthropic && sent.request.schemaName == "conversation_reply")
         #expect(await service.generated.count == 1)
     }
 
-    @Test func cloudReplyThatIsNotTheSchemaIsInvalidOutput() async {
-        let service = RecordingService(answer: .success(response(#"{"blocks":[]}"#)))
+    @Test(arguments: [#"{"sections":[]}"#, "[]"])
+    func cloudReplyThatIsNotTheSchemaIsInvalidOutput(answer: String) async {
+        let service = RecordingService(answer: .success(response(answer)))
         await #expect(throws: NativeAnalysisFailure.invalidOutput) {
             try await router(ready, service: service).converse(conversationInput())
         }
@@ -563,6 +486,9 @@ struct NativeAIRouterConversationTests {
         let service = RecordingService(answer: .success(response(#"{"sentences":[],"changes":[]}"#)))
         await #expect(throws: NativeAnalysisFailure.routeChanged) {
             try await router(ready, service: service).converse(conversationInput(model: "claude-sonnet-5-5"))
+        }
+        await #expect(throws: NativeAnalysisFailure.routeChanged) {
+            try await router(ready, service: service).converse(conversationInput(provider: .openAI))
         }
         await #expect(throws: NativeAnalysisFailure.routeChanged) {
             try await router(preferences(route: .onDevice), service: service).converse(conversationInput())

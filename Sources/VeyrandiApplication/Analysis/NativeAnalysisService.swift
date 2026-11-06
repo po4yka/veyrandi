@@ -38,19 +38,18 @@ public actor NativeAnalysisService {
         else { throw NativeAnalysisFailure.routeChanged }
         guard info.contextSize > 0 else { throw NativeAnalysisFailure.invalidScope }
         let facts = try NativeAnalysisValidation.facts(request, read: read)
-        let spending = request.question == .spending ? try NativeSpendingCalculation.facts(request, read: read) : nil
-        var prepared = NativeAnalysisPrepared(
-            request: request, source: read.basis, facts: facts, capturedAt: Date(), model: info, spending: spending)
-        if let asked = request.conversation {
-            let trimmed = asked.question.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !trimmed.isEmpty, trimmed.count <= NativeConversationRequest.longestQuestion, spending != nil else {
-                throw NativeAnalysisFailure.invalidScope
-            }
-            prepared = NativeAnalysisPrepared(
-                request: request, source: read.basis, facts: facts, capturedAt: prepared.capturedAt, model: info,
-                spending: spending,
-                conversation: try await conversationContext(for: prepared, read: read))
+        let spending = try NativeSpendingCalculation.facts(request, read: read)
+        let trimmed = request.conversation.question.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, trimmed.count <= NativeConversationRequest.longestQuestion else {
+            throw NativeAnalysisFailure.invalidScope
         }
+        let capturedAt = Date()
+        let draft = NativeAnalysisPrepared(
+            request: request, source: read.basis, facts: facts, capturedAt: capturedAt, model: info,
+            spending: spending, conversation: .init(thread: [], records: [], categories: []))
+        let prepared = NativeAnalysisPrepared(
+            request: request, source: read.basis, facts: facts, capturedAt: capturedAt, model: info,
+            spending: spending, conversation: try await conversationContext(for: draft, read: read))
         _ = try prepared.validatedContext()
         return prepared
     }
@@ -77,18 +76,18 @@ public actor NativeAnalysisService {
             guard other.source == read.basis, other.model.sameRoute(as: draft.model),
                 other.request.selectedUnits == request.selectedUnits, other.request.cutoff == request.cutoff,
                 other.request.spending == request.spending, other.request.language == request.language,
-                other.conversationValues == values, other.conversation?.records == records,
-                other.conversation?.categories == categories
+                other.conversationValues == values, other.conversation.records == records,
+                other.conversation.categories == categories
             else { throw NativeAnalysisFailure.threadChanged }
         }
         // Every turn on the page shares one context, also a failed turn; only a checked answer goes to the model.
         let answered = earlier.filter { $0.state == .validated }
         let recent = answered.suffix(NativeConversationContext.threadLimit)
         let thread = recent.compactMap { prior -> NativeConversationTurn? in
-            guard let asked = prior.prepared.request.conversation, let reply = prior.selection?.reply else {
-                return nil
-            }
-            return .init(question: asked.question, answer: reply.sentences.map(\.text).joined(separator: " "))
+            guard let reply = prior.selection?.reply else { return nil }
+            return .init(
+                question: prior.prepared.request.conversation.question,
+                answer: reply.sentences.map(\.text).joined(separator: " "))
         }
         return .init(thread: thread, records: records, categories: categories)
     }
@@ -98,9 +97,8 @@ enum NativeConversationSource {
     /// The newest single-category records of the current period. A record with a split or a transfer has no one
     /// category to propose.
     static func records(
-        _ spending: NativeSpendingFacts?, read: FinancialEngineRead, limit: Int
+        _ spending: NativeSpendingFacts, read: FinancialEngineRead, limit: Int
     ) -> [NativeConversationRecord] {
-        guard let spending else { return [] }
         let references = Set(spending.categories.flatMap(\.events))
         let events = read.ledger.events.filter { event in
             event.metadata.state.isActive && references.contains(.init(spaceID: read.basis.spaceID, id: event.id))

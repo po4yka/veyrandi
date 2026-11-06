@@ -46,27 +46,6 @@ enum NativeAnalysisComposition {
             .available(.init(contextSize: 4096, runtime: "Controlled native UI test model"))
         }
 
-        func generate(_ input: NativeAnalysisModelInput) async throws -> NativeAnalysisSelection {
-            requests += 1
-            if mode == .slow, requests > 1 { try await Task.sleep(for: .seconds(20)) }
-            try Task.checkCancellation()
-            let facts = input.facts.filter {
-                switch input.question {
-                case .overview: true
-                case .deficits: $0.kind == .deficit
-                case .missingBalances: $0.kind == .beforeOpening || $0.kind == .missingOpening
-                case .spending: $0.kind == .increase || $0.kind == .decrease
-                }
-            }
-            let groups = Dictionary(grouping: facts) { Self.section($0.kind) }
-            let sections: [NativeAnalysisSection] = [.balances, .needsReview, .coverage, .drivers, .offsets]
-            return .init(
-                blocks: sections.compactMap { section in
-                    guard let group = groups[section] else { return nil }
-                    return .init(section: section, factIDs: Self.selected(group, question: input.question))
-                })
-        }
-
         /// Names the first value and proposes the first record in another category, so a test can reach the
         /// evidence, the preview and Apply with no provider.
         func converse(_ input: NativeConversationInput) async throws -> NativeAnalysisSelection {
@@ -77,34 +56,14 @@ enum NativeAnalysisComposition {
             let record = input.context.records.first
             let other = input.context.categories.first { $0.category != record?.category }
             if input.question.contains("unchecked") {
-                return .init(blocks: [], reply: .init(sentences: [.init(text: "You spent 70.00.", evidence: [])]))
+                return .init(reply: .init(sentences: [.init(text: "You spent 70.00.", evidence: [])]))
             }
             return .init(
-                blocks: [],
                 reply: .init(
                     sentences: [.init(text: "The first value is {\(value.id)}.", evidence: [value.id])],
                     changes: record.flatMap { record in
                         other.map { [.init(record: record.id, category: $0.id)] }
                     } ?? []))
-        }
-
-        private static func section(_ kind: NativeAnalysisFactKind) -> NativeAnalysisSection {
-            switch kind {
-            case .balance: .balances
-            case .deficit: .needsReview
-            case .beforeOpening, .missingOpening: .coverage
-            case .increase: .drivers
-            case .decrease, .unchanged: .offsets
-            }
-        }
-
-        /// A spending section names at most the five largest changes, in rank order.
-        private static func selected(
-            _ group: [NativeAnalysisFactDescriptor], question: NativeAnalysisQuestion
-        ) -> [String] {
-            guard question == .spending else { return group.map(\.id) }
-            let ordered = group.sorted { ($0.rank ?? 0) < ($1.rank ?? 0) }
-            return ordered.prefix(NativeAnalysisSelection.spendingLimit).map(\.id)
         }
     }
 #endif
