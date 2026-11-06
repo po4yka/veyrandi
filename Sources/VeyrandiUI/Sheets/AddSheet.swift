@@ -373,7 +373,7 @@
                         plan: entry.draft?.planPayment != nil,
                         retry: { await finishContextLink(entry) },
                         keep: {
-                            if await entry.abandonOverviewLink() {
+                            if await entry.keepRecordWithoutPlan(life: life) {
                                 contextLinkFailed = false; overview?.clearPendingEntry()
                             }
                         })

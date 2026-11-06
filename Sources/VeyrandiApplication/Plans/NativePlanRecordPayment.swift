@@ -46,4 +46,17 @@ extension NativePlanRecords {
             plan, amount: part.amount, component: part.id, read: read, context: context)
         return .init(plan: next, command: command)
     }
+
+    /// The plan after the user keeps a new record without its link. A link stays only when the ledger already
+    /// consumed held money for the record: that use has no undo here, and without the link the money has no owner.
+    public static func planWithoutNewRecord(
+        _ event: EntityID<LedgerEvent>, payment: NativeEntryPlanPayment, plan: NativePlan, read: FinancialEngineRead
+    ) -> NativePlan {
+        let part = read.ledger.events.first { $0.id == event }?.components.first { $0.metadata.state.isActive }
+        let used = part.map { FundingUseKind.consumed(.init(spaceID: read.ledger.spaceID, id: $0.id)) }
+        if read.ledger.planning.uses.contains(where: { $0.kind == used }) { return plan }
+        var next = plan
+        next.payments.removeAll { $0.role == .payment && $0.event == event && $0.stage == payment.stage }
+        return next
+    }
 }

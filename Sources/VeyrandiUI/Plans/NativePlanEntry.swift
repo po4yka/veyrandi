@@ -83,6 +83,22 @@
         }
     }
 
+    extension NativeEntrySession {
+        /// Ends the wait for a plan link. A link that saved before its funding use failed is removed with it.
+        func keepRecordWithoutPlan(life: NativeLifeSession?) async -> Bool {
+            if let value = draft, let payment = value.planPayment, let life, let read = ledger.financialRead,
+                let plan = life.book?.plans.first(where: { $0.id == payment.plan })
+            {
+                let next = NativePlanRecords.planWithoutNewRecord(
+                    value.eventID, payment: payment, plan: plan, read: read)
+                if next.payments != plan.payments {
+                    guard await life.updatePlan(plan.id, { $0.payments = next.payments }) else { return false }
+                }
+            }
+            return await abandonOverviewLink()
+        }
+    }
+
     /// The plan and the stage that this record pays.
     struct NativePlanEntryContext: View {
         let payment: NativeEntryPlanPayment?

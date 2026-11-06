@@ -240,6 +240,13 @@ struct NativePlanWorkflowTests {
         let held = try NativePlanFundingPreparation.held(
             plan, currency: .eur, read: fixture.read(consumed), cutoff: linkContext.cutoff)
         #expect(held.amount.isZero)
+
+        let keptBefore = NativePlanRecords.planWithoutNewRecord(
+            event.id, payment: payment, plan: link.plan, read: try fixture.read(ledger))
+        #expect(keptBefore.payments.isEmpty, "No money moved yet, so the link goes.")
+        let keptAfter = NativePlanRecords.planWithoutNewRecord(
+            event.id, payment: payment, plan: link.plan, read: try fixture.read(consumed))
+        #expect(keptAfter.payments == link.plan.payments, "Consumed money keeps its link.")
     }
 
     @Test func aNewIncomeDoesNotPayAStage() throws {
