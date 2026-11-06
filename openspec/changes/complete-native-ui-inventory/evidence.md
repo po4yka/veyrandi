@@ -788,3 +788,14 @@ Gaps: the three kept renders were not visually inspected. VoiceOver, Dynamic Typ
 - Core now keeps the returns of one deposit on the half-even total of their exact shares when a command changes a return or a restore brings one back. Every read keeps active settlements inside the deposit amount and cash.
 - Independent money review found a short close after two restores, unbounded cash on load, and a same-money bypass. All three have regression tests. A random run of 1,500 native sequences then found no short or over balance.
 - Open: a remainder whose total adds no cash closes only by retention. Direct Core commands can still restore a settlement under a trashed deposit or edit a deposit under its returns; no native screen reaches them.
+
+## Transactions filters and day groups (task 3.1, 2026-11-06)
+
+- Red: with the new logic disabled, `swift test --filter NativeTransactionQueryTests` exited 1. The tag search, state, planned row and recent search tests failed.
+- Behavior: Tag, Payee, Amount, State and Day filters with removable tokens; day groups with totals per original currency, with no conversion; a matching summary; a Drafts block on the unfiltered list that resumes the form; plan rows under State Planned that open the payment; recent searches. A calendar day opens Transactions with one Day token.
+- Hidden mode: the Amount filter and amount lookup are inert, the summary shows only the count, and numeric recent searches are not listed or kept.
+- Layout: the actions take one or two lines and stack only at large text sizes. Search keeps only Filters above the results. This also made `testRowMenuSelectsAndBatchEditWritesEveryRecordOnce` pass, which failed before this work.
+- Checks on merge `aa7732f4`, iOS 26.5 iPhone 17 Pro on a dedicated Simulator: `./tools/test-ios.sh ui` with `NativeTransactionsTests`, `ShellSearchTests`, `NativeTransactionFiltersTests`, `NativeSelectionTests`, `NativeRecordRecoveryTests` and the row menu test, exit 0, 14/14 passed. All package tests with coverage, exit 0: 95.78% against the floor of 95.75%. `./tools/lint.sh`, exit 0. `python3 tools/verify-project.py`, exit 0.
+- Decision to review: recent searches last until the app closes, so that search words stay out of storage.
+- Limits: the Amount filter uses the chosen Currency, or else the first currency of the space. State Planned lists open payments from 400 days ago through 92 days ahead. The summary counts future records. A day header changes at midnight only when the view next updates.
+- Open: search does not match converted reporting amounts and has no "Amount" query token (spec 06). The month stepper and the Date filter Today shortcut are absent. The screenshots of the final layout were not inspected by eye; the UI tests checked the elements and their positions.

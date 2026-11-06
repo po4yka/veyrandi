@@ -100,6 +100,13 @@ public final class ShellState {
         }
     }
 
+    /// Shows Transactions at its root with the records of one day.
+    public func showRecords(on day: FinancialDate) {
+        transactions.query.day = day
+        selection = .transactions
+        setPath([], for: .transactions)
+    }
+
     /// Presents a sheet from the control with the accessibility identifier `origin`. The control receives
     /// accessibility focus after the sheet closes, if its page is still on top.
     public func present(_ sheet: ShellSheet, from origin: String) {

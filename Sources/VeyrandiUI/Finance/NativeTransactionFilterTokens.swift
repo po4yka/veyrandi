@@ -1,0 +1,126 @@
+#if os(iOS)
+    import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    /// One removable token for each applied filter, then Clear. The label reopens the choices of that filter.
+    struct NativeTransactionFilterTokens: View {
+        @Binding var query: NativeTransactionQuery
+        let book: LedgerBook
+        let openFilters: () -> Void
+        let openCalendar: () -> Void
+        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var locale
+
+        var body: some View {
+            ScrollView(.horizontal) {
+                HStack(spacing: 8) {
+                    ForEach(query.appliedFilters(amountsHidden: hidden)) { token($0) }
+                    Button {
+                        query = NativeTransactionQuery()
+                    } label: {
+                        Text.shell("Clear")
+                    }
+                    .buttonStyle(.actionCapsule)
+                    .accessibilityLabel(Text.shell("Clear search and filters"))
+                    .accessibilityIdentifier("native.transactions.clear")
+                }
+            }
+            .scrollIndicators(.hidden)
+            .accessibilityIdentifier("native.transactions.tokens")
+        }
+
+        private func token(_ filter: NativeTransactionQuery.Filter) -> some View {
+            let text = NativeTransactionTokenText(book: book, locale: locale)
+            let value = text.value(filter, in: query)
+            let label = text.title(filter) + ": " + value
+            return HStack(spacing: 0) {
+                Button {
+                    if filter == .day { openCalendar() } else { openFilters() }
+                } label: {
+                    Text(verbatim: value).lineLimit(1).padding(.leading, 14)
+                }
+                .accessibilityLabel(Text(verbatim: label))
+                .accessibilityIdentifier("native.transactions.token.\(filter.rawValue)")
+                Button {
+                    query.remove(filter)
+                } label: {
+                    Image(systemName: "xmark").font(.caption2.weight(.semibold))
+                        .frame(minWidth: 44, minHeight: 44)
+                }
+                .accessibilityLabel(Text.shell("Remove filter \(label)"))
+                .accessibilityIdentifier("native.transactions.token.\(filter.rawValue).remove")
+            }
+            .buttonStyle(.plain)
+            .frame(minHeight: 44)
+            .background(Capsule().fill(Color.accentColor.opacity(0.14)))
+        }
+    }
+
+    /// The words of an applied filter. A deleted reference shows Unavailable; the filter can still be removed.
+    struct NativeTransactionTokenText {
+        let book: LedgerBook
+        let locale: Locale
+        private var localizer: Localizer { Localizer(locale: locale) }
+
+        func title(_ filter: NativeTransactionQuery.Filter) -> String {
+            switch filter {
+            case .account: localizer("Account")
+            case .purpose: localizer("Record type")
+            case .category: localizer("Category")
+            case .currency: localizer("Currency")
+            case .tag: localizer("Tag")
+            case .payee: localizer("Payee")
+            case .date: localizer("Date")
+            case .amount: localizer("Amount")
+            case .state: localizer("State")
+            case .day: localizer("Day")
+            }
+        }
+
+        func value(_ filter: NativeTransactionQuery.Filter, in query: NativeTransactionQuery) -> String {
+            let values: [NativeTransactionQuery.Filter: String?] = [
+                .account: accountName(query.account),
+                .purpose: query.purpose.map { localizer(String.LocalizationValue($0.nativeTitle)) },
+                .category: book.catalog.categories.first { $0.id == query.category?.id }?.name,
+                .currency: query.currency?.code,
+                .tag: book.catalog.tags.first { $0.id == query.tag?.id }?.name,
+                .payee: book.catalog.counterparties.first { $0.id == query.payee?.id }?.name,
+                .date: dates(query),
+                .amount: amounts(query),
+                .state: query.state.map(stateTitle),
+                .day: query.day.map {
+                    NativeTransactionDayText(locale: locale).label($0, today: NativeFinancialDay.current())
+                },
+            ]
+            return values[filter].flatMap { $0 } ?? localizer("Unavailable")
+        }
+
+        func stateTitle(_ state: NativeTransactionQuery.State) -> String {
+            switch state {
+            case .recorded: localizer("Recorded")
+            case .future: localizer("Dated after today")
+            case .draft: localizer("Draft")
+            case .planned: localizer(key: "transactions.state.planned", "Planned")
+            }
+        }
+
+        private func accountName(_ reference: ScopedReference<AccountUnit>?) -> String? {
+            guard let unit = book.units.first(where: { $0.id == reference?.id }) else { return nil }
+            let name = book.accounts.first { $0.id == unit.account.id }?.name ?? unit.currency.code
+            return "\(name) · \(unit.currency.code)"
+        }
+
+        private func dates(_ query: NativeTransactionQuery) -> String {
+            let days = [query.start, query.end].compactMap { $0.flatMap(NativeFinancialDay.display) }
+            return days.map { $0.formatted(.dateTime.locale(locale).year().month().day()) }.joined(separator: " – ")
+        }
+
+        private func amounts(_ query: NativeTransactionQuery) -> String {
+            [
+                query.minimumAmount.map { "≥ " + localizer.money($0) },
+                query.maximumAmount.map { "≤ " + localizer.money($0) },
+            ].compactMap { $0 }.joined(separator: " · ")
+        }
+    }
+#endif
