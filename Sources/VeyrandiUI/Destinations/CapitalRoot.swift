@@ -7,44 +7,51 @@
     /// Capital owners use the same accepted ledger and command recovery boundary as accounts.
     struct CapitalRoot: View {
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Environment(\.nativeOverviewValuationInstant) private var valuationInstant
+        @Environment(\.nativeCurrencySession) private var currency
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @State private var creating = false
         @State private var investmentRoute: InvestmentRoute?
+        @State private var noncashRoute: NativeNoncashRoute?
+        @State private var snapshot: NativeOverviewSnapshot?
+        @State private var failed = false
+        @State private var now = Date()
         private struct InvestmentRoute: Identifiable {
             let id = UUID()
             let input: NativeInvestmentInput
         }
+
+        /// The month of today, with the same query as Overview, so both pages state the same figures.
+        private var input: NativeOverviewInput? {
+            let day = referenceDate ?? now
+            guard let read = ledger.financialRead, let currency = currency?.value?.reportingCurrency,
+                let period = OverviewPresentation.month(containing: day),
+                let today = NativeFinancialDay.from(day),
+                let query = try? NativeOverviewQuery(
+                    period: period, today: today,
+                    firstWeekday: referenceDate == nil ? (Calendar.current.firstWeekday + 5) % 7 + 1 : 1,
+                    reportingCurrency: currency, rates: self.currency?.value?.activeRates ?? [],
+                    valuationInstant: valuationInstant ?? now, timeZone: .current)
+            else { return nil }
+            return .init(read: read, query: query)
+        }
+
         var body: some View {
             NativeAccountList(root: .capital) {
-                Section {
-                    Button {
-                        creating = true
-                    } label: {
-                        Text.shell("New debt")
-                    }
-                    .buttonStyle(.actionCapsule)
-                    .disabled(ledger.financialRead == nil).accessibilityIdentifier("native.debt.new")
-                    ForEach(ledger.book?.capital.debts ?? [], id: \.debt.id) { plan in
-                        NavigationLink(
-                            value: ShellRoute.debt(
-                                root: .capital, spaceID: ledger.spaceID.rawValue, debtID: plan.debt.id.rawValue)
-                        ) {
-                            Text(
-                                verbatim: hidden
-                                    ? Localizer(locale: locale)("Debt") : plan.debt.definition.name)
-                        }
-                        .accessibilityIdentifier("native.debt.row.\(plan.debt.id.rawValue.uuidString)")
-                    }
-                } header: {
-                    Text.shell("Personal debts")
-                }
+                NativeCapitalLead(snapshot: snapshot, failed: failed)
+            } supplementary: {
                 investmentSection
+                noncashSection(.asset)
+                debtSection
+                noncashSection(.liability)
                 NativeLifeToolsLink(root: .capital)
             }
             .rootChrome(for: .capital)
+            .task(id: input) { await reload() }
             .sheet(item: $investmentRoute) { route in NativeInvestmentForm(input: route.input, locale: locale) }
+            .sheet(item: $noncashRoute) { route in NativeNoncashForm(route: route, locale: locale) }
             .sheet(isPresented: $creating) {
                 if let opened = NativeFinancialDay.current(referenceDate) {
                     NativeDebtForm(input: .init(spaceID: ledger.spaceID, opened: opened), locale: locale)
@@ -53,6 +60,88 @@
                 }
             }
         }
+
+        private func reload() async {
+            guard let input else { snapshot = nil; return }
+            do {
+                let calculation = Task.detached(priority: .userInitiated) {
+                    try NativeOverviewProjection.calculate(read: input.read, query: input.query)
+                }
+                let result = try await withTaskCancellationHandler {
+                    try await calculation.value
+                } onCancel: {
+                    calculation.cancel()
+                }
+                try Task.checkCancellation()
+                snapshot = result; failed = false
+            } catch {
+                if !Task.isCancelled { snapshot = nil; failed = true }
+            }
+        }
+
+        private func position(_ matching: (NativeOverviewPosition) -> Bool) -> NativeOverviewPosition? {
+            guard let capital = snapshot?.capital else { return nil }
+            return (capital.assets + capital.liabilities).first(where: matching)
+        }
+
+        private func noncashSection(_ direction: NoncashDirection) -> some View {
+            Section {
+                Button {
+                    guard let cutoff = NativeFinancialDay.current(referenceDate) else { return }
+                    noncashRoute = .init(
+                        input: .init(spaceID: ledger.spaceID, cutoff: cutoff, direction: direction), addsValue: true)
+                } label: {
+                    Text.shell(direction == .asset ? "New asset" : "New liability")
+                }
+                .buttonStyle(.actionCapsule)
+                .disabled(ledger.financialRead == nil)
+                .accessibilityIdentifier("native.noncash.new.\(direction.rawValue)")
+                ForEach(
+                    (ledger.book?.capital.noncash ?? []).filter { $0.definition.direction == direction }, id: \.id
+                ) { item in
+                    NavigationLink(
+                        value: ShellRoute.noncash(
+                            root: .capital, spaceID: ledger.spaceID.rawValue, positionID: item.id.rawValue)
+                    ) {
+                        let value = position { $0.noncashID == item.id }
+                        NativePositionRow(
+                            name: hidden ? Localizer(locale: locale)("Account") : item.definition.name,
+                            amount: value?.amount, isEstimated: value?.isEstimated ?? false,
+                            showsShare: direction == .asset, percent: value?.compactPercent)
+                    }
+                    .accessibilityIdentifier("native.noncash.row.\(item.id.rawValue.uuidString)")
+                }
+            } header: {
+                Text.shell(direction == .asset ? "Other assets" : "Other liabilities")
+            }
+        }
+
+        private var debtSection: some View {
+            Section {
+                Button {
+                    creating = true
+                } label: {
+                    Text.shell("New debt")
+                }
+                .buttonStyle(.actionCapsule)
+                .disabled(ledger.financialRead == nil).accessibilityIdentifier("native.debt.new")
+                ForEach(ledger.book?.capital.debts ?? [], id: \.debt.id) { plan in
+                    NavigationLink(
+                        value: ShellRoute.debt(
+                            root: .capital, spaceID: ledger.spaceID.rawValue, debtID: plan.debt.id.rawValue)
+                    ) {
+                        let value = position { $0.debtID == plan.debt.id }
+                        NativePositionRow(
+                            name: hidden ? Localizer(locale: locale)("Debt") : plan.debt.definition.name,
+                            amount: value?.amount, isEstimated: value?.isEstimated ?? false)
+                    }
+                    .accessibilityIdentifier("native.debt.row.\(plan.debt.id.rawValue.uuidString)")
+                }
+            } header: {
+                Text.shell("Debts")
+            }
+        }
+
         private var investmentSection: some View {
             Section {
                 Button {
@@ -69,17 +158,26 @@
                         value: ShellRoute.investment(
                             root: .capital, spaceID: ledger.spaceID.rawValue, positionID: holding.position.id.rawValue)
                     ) {
-                        Text(
-                            verbatim: hidden
+                        let value = position { $0.holdingID == holding.position.id }
+                        NativePositionRow(
+                            name: hidden
                                 ? Localizer(locale: locale)("Investment holding")
                                 : ledger.book?.capital.assets.first { $0.asset.id == holding.position.asset.id }?
                                     .asset.definition.name
-                                    ?? Localizer(locale: locale)("Unavailable"))
+                                    ?? Localizer(locale: locale)("Unavailable"),
+                            amount: value?.amount, isEstimated: value?.isEstimated ?? false, showsShare: true,
+                            percent: value?.compactPercent)
                     }
                     .accessibilityIdentifier("native.investment.row.\(holding.position.id.rawValue.uuidString)")
                 }
+                if ledger.book?.capital.holdings.isEmpty == false {
+                    NavigationLink(value: ShellRoute.portfolio(root: .capital, spaceID: ledger.spaceID.rawValue)) {
+                        Text.shell("Portfolio review")
+                    }
+                    .accessibilityIdentifier("native.portfolio.open")
+                }
             } header: {
-                Text.shell("Investment holdings")
+                Text.shell("Investments")
             }
         }
     }

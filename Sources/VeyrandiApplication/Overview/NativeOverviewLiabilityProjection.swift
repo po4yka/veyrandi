@@ -16,6 +16,8 @@ enum NativeOverviewLiabilityProjection {
                 return read.ledger.openings.first {
                     $0.accountUnit.id == id && $0.metadata.state.hasFinancialEffect
                 }?.date
+            case .noncash(let id):
+                return read.ledger.capital.noncash.first { $0.id == id }?.firstDate
             case .holding: return nil
             }
         }

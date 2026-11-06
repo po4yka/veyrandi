@@ -110,8 +110,9 @@ extension NativeTemplateRepositoryTests {
         draft.receivedText = "11"; draft.feeText = "1"; draft.rateText = "0.9"
         let changed = try draft.selectingSource(selected, in: read.ledger)
         #expect(changed.source == selected)
-        #expect(changed.amountCurrency == .usd)
-        #expect(changed.amountText.isEmpty && changed.receivedText.isEmpty)
+        #expect(changed.amountCurrency == .eur)
+        #expect(changed.foreignCurrency == .eur)
+        #expect(!changed.amountText.isEmpty && changed.receivedText.isEmpty)
         #expect(changed.feeText.isEmpty && changed.rateText.isEmpty)
         #expect(changed.namedTemplate?.candidate.amount == amount)
         let defaults = try NativeEntryDefaults(defaultUnits: [selected])
@@ -119,8 +120,9 @@ extension NativeTemplateRepositoryTests {
             priced, in: read.ledger, date: fixture.day,
             locale: .init(identifier: "en_US"), defaults: defaults)
         #expect(preferred.source == selected)
-        #expect(preferred.amountCurrency == .usd)
-        #expect(preferred.amountText.isEmpty)
+        #expect(preferred.amountCurrency == .eur)
+        #expect(preferred.foreignCurrency == .eur)
+        #expect(!preferred.amountText.isEmpty)
         #expect(preferred.namedTemplate == priced)
         let empty = try NativeTemplateUse.draft(
             blank, in: read.ledger, date: fixture.day, locale: .init(identifier: "ru_RU"))
@@ -131,6 +133,13 @@ extension NativeTemplateRepositoryTests {
         try await drafts.save(preferred)
         let draftRestart = try SwiftDataEntryDraftStore(storeURL: draftURL, spaceID: fixture.space)
         #expect(try await draftRestart.read(spaceID: fixture.space) == [preferred])
+        var foreign = try preferred.selectingCurrency(.eur, in: read.ledger)
+        foreign.amountText = "12.34"; foreign.rateText = "1.1"
+        try await drafts.save(foreign)
+        let foreignRestart = try SwiftDataEntryDraftStore(storeURL: draftURL, spaceID: fixture.space)
+        let restored = try await foreignRestart.read(spaceID: fixture.space).first { $0.id == foreign.id }
+        #expect(restored == foreign)
+        #expect(restored?.foreignCurrency == .eur && restored?.rateText == "1.1")
         #expect(try await reopened.read(spaceID: fixture.space) == read)
         #expect(read.ledger.events.isEmpty)
     }

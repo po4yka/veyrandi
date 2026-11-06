@@ -18,6 +18,7 @@
         private var pending: NativeReviewedLedgerCommand? { submission?.pending }
         private var busy: Bool { submission?.isSubmitting == true }
         private var saved: Bool { submission?.saved == true }
+        @Environment(NativeRecordUndoNotice.self) private var undoNotice: NativeRecordUndoNotice?
         private var failure: NativeLedgerSession.Failure? { submission?.failure }
         @State private var invalid = false
         @State private var discard = false
@@ -40,6 +41,9 @@
                 .toolbar { controls }
             }
             .interactiveDismissDisabled(!saved)
+            .onChange(of: saved) { _, value in
+                if value { undoNotice?.postEdit(prior: input.original, ledger: ledger) }
+            }
             .confirmationDialog(Text.shell("Discard these changes?"), isPresented: $discard) {
                 Button(role: .destructive) {
                     Task { if await abandonReview() { dismiss() } }

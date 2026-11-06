@@ -18,6 +18,17 @@ struct NativeInterfaceStoreTests {
         #expect(try await reopened.read() == accepted)
     }
 
+    @Test func weekStartSurvivesRealStoreReopen() async throws {
+        let directory = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appending(path: "interface.sqlite")
+        let writer = try SwiftDataInterfaceStore(storeURL: url)
+        let accepted = try await writer.save(.init(weekStart: .sunday), expectedRevision: .initial)
+        #expect(accepted.weekStart == .sunday)
+        let reopened = try SwiftDataInterfaceStore(storeURL: url)
+        #expect(try await reopened.read().weekStart == .sunday)
+    }
+
     @Test func readOnlyFailureRetainsAcceptedLanguage() async throws {
         let directory = try temporaryDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }

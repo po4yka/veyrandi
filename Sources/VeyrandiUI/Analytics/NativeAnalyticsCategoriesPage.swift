@@ -1,0 +1,204 @@
+#if os(iOS)
+    import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    /// The Categories report: the filter bar, the share strip and rows of Overview, and the same expense by account.
+    /// An account row applies that account as a filter.
+    struct NativeAnalyticsCategoriesPage: View {
+        @Bindable var session: NativeAnalyticsSession
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.locale) private var locale
+        @State private var filtering = false
+
+        var body: some View {
+            List {
+                Section { filterBar }
+                if let report = session.categoriesReport {
+                    Section {
+                        Text(verbatim: OverviewPresentation.period(report.covered, locale: locale))
+                            .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                        NativeOverviewCategoryBreakdown(categories: report.categories, fullList: true) {
+                            .analytics(.categoryRecords(categoryID: $0.categoryID?.rawValue, filtered: true))
+                        }
+                    }
+                    if !report.accounts.isEmpty {
+                        Section {
+                            ForEach(report.accounts, id: \.accountID) { row in
+                                Button {
+                                    session.filter.account = row.accountID
+                                } label: {
+                                    LabeledContent {
+                                        OverviewAmount(
+                                            money: OverviewPresentation.money(row.expense), estimated: row.isEstimated)
+                                    } label: {
+                                        Text(verbatim: row.name)
+                                    }
+                                }
+                                .accessibilityIdentifier(
+                                    "native.analytics.account.\(row.accountID.rawValue.uuidString)")
+                            }
+                        } header: {
+                            Text.shell("By account")
+                        }
+                    }
+                } else if session.failed {
+                    Text.shell("The report could not be calculated. Check its source and period.")
+                } else {
+                    ProgressView()
+                }
+            }
+            .accessibilityIdentifier("native.analytics.categories")
+            .navigationTitle(Text.shell("Categories")).toolbarTitleDisplayMode(.inline)
+            .sheet(isPresented: $filtering) { NativeAnalyticsFilterSheet(session: session) }
+        }
+
+        private var filterBar: some View {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    Button {
+                        filtering = true
+                    } label: {
+                        Label {
+                            if session.filter.isEmpty {
+                                Text.shell("Filters")
+                            } else {
+                                Text.shell("Filters: \(session.filter.count)")
+                            }
+                        } icon: {
+                            Image(systemName: "line.3.horizontal.decrease")
+                        }
+                    }
+                    .buttonStyle(.actionCapsule)
+                    .accessibilityIdentifier("native.analytics.filters")
+                    if let period = session.filter.period {
+                        chip(OverviewPresentation.period(period, locale: locale), id: "period") {
+                            session.filter.period = nil
+                        }
+                    }
+                    if let name = accountName {
+                        chip(name, id: "account") { session.filter.account = nil }
+                    }
+                    if let name = categoryName {
+                        chip(name, id: "category") { session.filter.category = nil }
+                    }
+                }
+            }
+        }
+
+        private var accountName: String? {
+            session.filter.account.flatMap { id in ledger.book?.accounts.first { $0.id == id }?.name }
+        }
+
+        private var categoryName: String? {
+            session.filter.category.flatMap { id in ledger.book?.catalog.categories.first { $0.id == id }?.name }
+        }
+
+        private func chip(_ name: String, id: String, remove: @escaping () -> Void) -> some View {
+            Button(action: remove) {
+                HStack(spacing: 4) {
+                    Text(verbatim: name)
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary).accessibilityHidden(true)
+                }
+            }
+            .buttonStyle(.actionCapsule)
+            .accessibilityLabel(Text.shell("Remove \(name)"))
+            .accessibilityIdentifier("native.analytics.filter.\(id)")
+        }
+    }
+
+    /// Filters hold the custom range, the account, and the category. Each change applies at once.
+    struct NativeAnalyticsFilterSheet: View {
+        @Bindable var session: NativeAnalyticsSession
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.dismiss) private var dismiss
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @State private var start = Date()
+        @State private var end = Date()
+
+        private var custom: Binding<Bool> {
+            Binding(
+                get: { session.filter.period != nil },
+                set: { isCustom in
+                    session.filter.period = isCustom ? range : nil
+                })
+        }
+
+        private var range: FinancialDateRange? {
+            guard let first = NativeFinancialDay.from(start), let last = NativeFinancialDay.from(end) else {
+                return nil
+            }
+            return try? .init(start: first, end: last)
+        }
+
+        var body: some View {
+            NavigationStack {
+                stackContent
+            }
+        }
+
+        @ViewBuilder private var stackContent: some View {
+            Form {
+                Section {
+                    Toggle(isOn: custom) { Text.shell("Custom range") }
+                        .accessibilityIdentifier("native.analytics.filter.custom")
+                    if session.filter.period != nil {
+                        DatePicker(selection: $start, displayedComponents: .date) { Text.shell("From date") }
+                        DatePicker(selection: $end, in: start..., displayedComponents: .date) {
+                            Text.shell("Through date")
+                        }
+                    }
+                }
+                Section {
+                    Picker(selection: $session.filter.account) {
+                        Text.shell("All accounts").tag(EntityID<Account>?.none)
+                        ForEach(ledger.book?.accounts ?? [], id: \.id) { account in
+                            Text(verbatim: account.name).tag(EntityID<Account>?.some(account.id))
+                        }
+                    } label: {
+                        Text.shell("Account")
+                    }
+                    .accessibilityIdentifier("native.analytics.filter.accountPicker")
+                    Picker(selection: $session.filter.category) {
+                        Text.shell("All categories").tag(EntityID<VeyrandiCore.Category>?.none)
+                        ForEach(ledger.book?.catalog.categories ?? [], id: \.id) { category in
+                            Text(verbatim: category.name).tag(EntityID<VeyrandiCore.Category>?.some(category.id))
+                        }
+                    } label: {
+                        Text.shell("Category")
+                    }
+                    .accessibilityIdentifier("native.analytics.filter.categoryPicker")
+                }
+            }
+            .navigationTitle(Text.shell("Filters")).toolbarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button {
+                        dismiss()
+                    } label: {
+                        Text.shell("Done")
+                    }
+                }
+            }
+            .onAppear(perform: adoptDates)
+            .onChange(of: start) {
+                // Through never precedes From, so a later From keeps the custom range on.
+                if end < start { end = start }
+                if session.filter.period != nil { session.filter.period = range }
+            }
+            .onChange(of: end) { if session.filter.period != nil { session.filter.period = range } }
+
+        }
+
+        private func adoptDates() {
+            let now = referenceDate ?? Date()
+            if let period = session.filter.period ?? session.report?.covered,
+                let first = NativeFinancialDay.display(period.start), let last = NativeFinancialDay.display(period.end)
+            {
+                start = first; end = last
+            } else {
+                start = now; end = now
+            }
+        }
+    }
+#endif

@@ -2,6 +2,7 @@ extension LedgerBook {
     func validateRead() throws {
         try validateCatalog()
         try validateSubscriptions()
+        try validateRepeatingPayments()
         try validateCapital()
         try planning.validate(spaceID: spaceID, accounts: accounts, units: units, categories: catalog.categories)
         try planning.validateUses(spaceID: spaceID, events: events)
@@ -16,6 +17,7 @@ extension LedgerBook {
         try validateBalancedDebtAccounts()
         try validateCurrencies()
         try validateRepresentableTotals()
+        try validateDepositSettlements()
     }
 
     /// The sum of magnitudes bounds every partial signed sum of one unit, so a representable bound

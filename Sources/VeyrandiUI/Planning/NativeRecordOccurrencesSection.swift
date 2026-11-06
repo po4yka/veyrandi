@@ -1,0 +1,78 @@
+#if os(iOS)
+    import Foundation
+    import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    /// The `Plans` section of a record page: the planned payments that this record pays. The section is absent when
+    /// the record pays none.
+    struct NativeRecordOccurrencesSection: View {
+        let event: EntityID<LedgerEvent>
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
+        @State private var submission: NativeOccurrenceSubmission?
+        @State private var notPrepared = false
+
+        private var text: NativeRepeatingPaymentText { .init(locale: locale, hidden: hidden) }
+        private var links: [NativeRecordOccurrenceLink] {
+            guard let book = ledger.book else { return [] }
+            return (try? NativeOccurrenceAgenda.payments(of: event, in: book)) ?? []
+        }
+
+        var body: some View {
+            if !links.isEmpty {
+                Section {
+                    ForEach(links) { link in
+                        VStack(alignment: .leading, spacing: 2) {
+                            LabeledContent {
+                                Text(verbatim: text.money(link.payment.amount))
+                            } label: {
+                                Text(verbatim: text.name(link.occurrence.name))
+                            }
+                            Text(verbatim: text.date(link.occurrence.dueDate))
+                                .font(.footnote).foregroundStyle(.secondary)
+                            if link.payment.coverage != nil {
+                                Button {
+                                    Task { await unlink(link) }
+                                } label: {
+                                    Text.shell("Unlink")
+                                }
+                                .buttonStyle(.borderless)
+                                .disabled(submission?.isSubmitting == true || submission?.pending != nil)
+                                .accessibilityIdentifier("native.record.occurrence.unlink")
+                            }
+                        }
+                    }
+                    if notPrepared { Text.shell("Could not prepare this change. Check the account and the date.") }
+                    if let failure = submission?.failure {
+                        NativeOccurrenceFailure(failure: failure) {
+                            Task { await submission?.retry(at: Date()) }
+                        } discard: {
+                            Task { await submission?.clear() }
+                        }
+                    }
+                } header: {
+                    Text.shell("Plans")
+                }
+                .accessibilityIdentifier("native.record.occurrences")
+            }
+        }
+
+        private func unlink(_ link: NativeRecordOccurrenceLink) async {
+            let model = submission ?? NativeOccurrenceSubmission(ledger: ledger)
+            submission = model
+            guard let read = ledger.financialRead else { return }
+            guard
+                let prepared = try? NativeOccurrenceCommands.unlink(
+                    link.payment, of: link.occurrence, read: read,
+                    stamp: .init(operationID: UUID(), deviceID: ledger.deviceID, instant: Date()))
+            else {
+                notPrepared = true
+                return
+            }
+            notPrepared = false
+            await model.submit(prepared, at: Date())
+        }
+    }
+#endif

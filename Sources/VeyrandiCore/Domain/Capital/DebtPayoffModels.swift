@@ -55,6 +55,13 @@ public struct DebtPayoffPayment: Hashable, Sendable {
     public let exactFees: ExactQuantity
     public let interest: Money
     public let fees: Money
+    public func merging(_ other: Self) throws -> Self {
+        try .init(
+            actualSettlement: nil, debt: debt, date: date, principal: principal.adding(other.principal),
+            exactPrincipal: exactPrincipal.adding(other.exactPrincipal),
+            exactInterest: exactInterest.adding(other.exactInterest), exactFees: exactFees.adding(other.exactFees),
+            interest: interest.adding(other.interest), fees: fees.adding(other.fees))
+    }
 }
 public struct DebtPayoffOutcome: Hashable, Sendable {
     public let request: DebtPayoffRequest
@@ -64,4 +71,6 @@ public struct DebtPayoffOutcome: Hashable, Sendable {
     public let credits: [ScopedReference<Debt>: ExactQuantity]
     public let completed: Bool
     public let negativeAmortization: Set<ScopedReference<Debt>>
+    /// The debts that grew on a payment date outside their pause. A pause keeps accruing by decision.
+    public let paymentShortfall: Set<ScopedReference<Debt>>
 }

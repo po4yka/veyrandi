@@ -37,6 +37,7 @@ final class NativeTransactionsTests: XCTestCase {
         inputDone.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
         let note = app.textFields["native.entry.note"]
+        showCoreControl(note, in: app, completeFrame: true)
         note.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
         note.typeText("Synthetic cafe")
@@ -239,8 +240,7 @@ final class NativeTransactionsTests: XCTestCase {
         submitFallbackQuery("30,80", in: app)
         guard
             retainEveryFallbackLeaf(
-                [note, "Расход", "30,80\u{00A0}€", "24 сент. 2026\u{202F}г."], row: row,
-                towardEndWhenAbsent: true, in: app)
+                [note, "Расход", "30,80\u{00A0}€", "24 сент. 2026\u{202F}г."], row: row, in: app)
         else { return }
         XCTAssertEqual(rows.count, 1)
         XCTAssertEqual(row.label, note + ", Расход, 30,80\u{00A0}€, 24 сент. 2026\u{202F}г.")
@@ -256,8 +256,7 @@ final class NativeTransactionsTests: XCTestCase {
         chooseShellMenuItem(hide, root: .transactions)
         guard
             retainEveryFallbackLeaf(
-                ["Операция", "Суммы скрыты", "24 сент. 2026\u{202F}г."], row: row,
-                towardEndWhenAbsent: false, in: app)
+                ["Операция", "Суммы скрыты", "24 сент. 2026\u{202F}г."], row: row, in: app)
         else { return }
         XCTAssertEqual(rows.count, 1)
         for privateText in [note, "30,80", "Расход"] {
@@ -279,14 +278,12 @@ final class NativeTransactionsTests: XCTestCase {
     }
 
     private func retainEveryFallbackLeaf(
-        _ texts: [String], row: XCUIElement, towardEndWhenAbsent: Bool, in app: XCUIApplication
+        _ texts: [String], row: XCUIElement, in app: XCUIApplication
     ) -> Bool {
         for text in texts {
             let matches = row.staticTexts.matching(NSPredicate(format: "label == %@", text))
             let leaf = matches.firstMatch
-            guard
-                positionNativeRootControl(leaf, root: .transactions, in: app, towardEndWhenAbsent: towardEndWhenAbsent)
-            else {
+            guard positionNativeRootControl(leaf, root: .transactions, in: app, towardEndWhenAbsent: true) else {
                 return false
             }
             XCTAssertEqual(matches.count, 1)
@@ -315,11 +312,12 @@ extension NativeTransactionsTests {
             NSPredicate(
                 format: "identifier BEGINSWITH %@ AND label CONTAINS %@ AND label CONTAINS %@",
                 "native.transaction.", "Income", Self.extremeIncomeText))
+        // At the largest text size the row is below the actions. The list creates a row only near the window.
+        guard positionNativeRootControl(rows.firstMatch, root: .transactions, in: app, towardEndWhenAbsent: true)
+        else { return }
         XCTAssertEqual(rows.count, 1)
         let row = try XCTUnwrap(rows.count == 1 ? rows.firstMatch : nil)
         let identity = row.identifier
-        // At the largest text size the 218-point row starts low in the list; readiness needs it inside the window.
-        guard positionNativeRootControl(row, root: .transactions, in: app, towardEndWhenAbsent: true) else { return }
         let rowReady = await waitForNativeAction(row, in: app)
         XCTAssertTrue(rowReady); row.tap()
         XCTAssertTrue(app.shellElement("native.transaction.summary").waitForExistence(timeout: shellTimeout))
@@ -332,19 +330,26 @@ extension NativeTransactionsTests {
         XCTAssertEqual(cell.frame, originalCellFrame)
         let prefix = try XCTUnwrap(extremeIncomeFragment("€499,999", in: leading.lines))
         XCTAssertNil(extremeIncomeFragment("999.99", in: leading.lines), "The exact value must need scrolling.")
-        _ = try NativeExactValuePixels.exactValue("€499,999", in: leading.image)
-        let original = (cell: originalCellFrame, band: prefix)
+        _ = try NativeExactValuePixels.exactValue(prefix.text, in: leading.image)
+        let original = (cell: originalCellFrame, band: prefix.bounds)
         try scrollExtremeIncome("999.99", left: true, original: original, in: app)
         try scrollExtremeIncome("€499,999", left: false, original: original, in: app)
         app.navigationBars["Record"].buttons.firstMatch.tap()
+        // The row and the Select action do not fit in one window at this text size.
         let select = app.buttons["native.transactions.select"]
+        guard positionNativeRootControl(select, root: .transactions, in: app) else { return }
         let selectReady = await waitForNativeAction(select, in: app)
         XCTAssertTrue(selectReady); select.tap()
         let retained = app.buttons[identity]
+        guard positionNativeRootControl(retained, root: .transactions, in: app, towardEndWhenAbsent: true)
+        else { return }
         XCTAssertEqual(retained.value as? String, "Not selected")
         retained.tap()
         XCTAssertEqual(retained.value as? String, "Selected")
         await setExtremeIncomePrivacy(true, in: app)
+        // A privacy change replaces the results, and the list returns to its start.
+        guard positionNativeRootControl(retained, root: .transactions, in: app, towardEndWhenAbsent: true)
+        else { return }
         XCTAssertEqual(retained.value as? String, "Selected")
         XCTAssertTrue(retained.label.contains("Amounts are hidden"))
         for privateText in [Self.extremeIncomeText, "Income", "499", ".99"] {
@@ -358,9 +363,14 @@ extension NativeTransactionsTests {
         hidden.name = "Original hidden extreme income and retained record selection"
         hidden.lifetime = .keepAlways; add(hidden)
         await setExtremeIncomePrivacy(false, in: app)
+        guard positionNativeRootControl(retained, root: .transactions, in: app, towardEndWhenAbsent: true)
+        else { return }
         XCTAssertEqual(retained.value as? String, "Selected")
         XCTAssertTrue(retained.label.contains(Self.extremeIncomeText))
+        guard positionNativeRootControl(select, root: .transactions, in: app) else { return }
         select.tap()
+        guard positionNativeRootControl(retained, root: .transactions, in: app, towardEndWhenAbsent: true)
+        else { return }
         XCTAssertNotEqual(retained.value as? String, "Selected")
         app.shellRootControl(.overview).tap()
         try verifyExtremeIncomeBalance(in: app)
@@ -474,12 +484,15 @@ extension NativeTransactionsTests {
         return (image, lines)
     }
 
-    private func extremeIncomeFragment(_ fragment: String, in lines: [ShellTextReading.Line]) -> CGRect? {
+    /// The window clips the amount, so the check reads the complete visible line that holds the fragment.
+    private func extremeIncomeFragment(
+        _ fragment: String, in lines: [ShellTextReading.Line]
+    ) -> ShellTextReading.Line? {
         let matches = lines.filter { !$0.text.contains(where: \.isNewline) && $0.text.contains(fragment) }
-        guard matches.count == 1, let box = matches.first?.bounds,
-            !box.isEmpty, CGRect(x: 0, y: 0, width: 1, height: 1).contains(box)
+        guard matches.count == 1, let line = matches.first, !line.bounds.isEmpty,
+            CGRect(x: 0, y: 0, width: 1, height: 1).contains(line.bounds)
         else { return nil }
-        return box
+        return line
     }
 
     private func scrollExtremeIncome(
@@ -493,14 +506,15 @@ extension NativeTransactionsTests {
             XCTAssertEqual(cell.frame, original.cell, "The original cell must also own the captured pixels.")
             guard cell.frame == original.cell else { return }
             if let observed = extremeIncomeFragment(fragment, in: reading.lines) {
-                let facts = XCTAttachment(string: "original line: \(original.band); observed line: \(observed)")
+                let facts = XCTAttachment(
+                    string: "original line: \(original.band); observed line: \(observed.bounds)")
                 facts.name = "Original extreme income line-band binding · " + fragment
                 facts.lifetime = .keepAlways; add(facts)
                 XCTAssertTrue(
-                    extremeIncomeSharesLine(observed, original: original.band),
+                    extremeIncomeSharesLine(observed.bounds, original: original.band),
                     "The exact endpoint glyphs must stay on the original amount line.")
-                guard extremeIncomeSharesLine(observed, original: original.band) else { return }
-                _ = try NativeExactValuePixels.exactValue(fragment, in: reading.image)
+                guard extremeIncomeSharesLine(observed.bounds, original: original.band) else { return }
+                _ = try NativeExactValuePixels.exactValue(observed.text, in: reading.image)
                 return
             }
             guard step < 8 else { break }

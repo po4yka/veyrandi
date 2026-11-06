@@ -73,8 +73,10 @@ extension NativeEntrySessionBoundaryTests {
     @Test func saveWithoutAmountsOrInAnotherCurrencyIsInvalidInput() async throws {
         let harness = try await EntryBoundaryHarness.make()
         let entry = harness.entry
+        #expect(!entry.saveWasBlocked)
         await entry.save(amounts: nil)
         #expect(entry.failure == .invalidInput && !entry.saved)
+        #expect(entry.saveWasBlocked)
         await entry.save(amounts: .init(amount: try Money("12.50", currency: .usd)))
         #expect(entry.failure == .invalidInput && !entry.saved && entry.draft?.prepared == nil)
         #expect(await harness.repository.commands.isEmpty)
@@ -382,5 +384,53 @@ private actor EntryBoundaryDraftStore: NativeEntryDraftStore {
         guard !failing, !removalFails else { throw EntryTestFailure.storage }
         guard values[id]?.spaceID == spaceID else { throw DomainValidationError.scopeMismatch }
         values.removeValue(forKey: id)
+    }
+}
+
+/// A Record action reaches the ledger only through the normal form, and an interruption loses no input.
+@MainActor
+struct NativeAutomationEntryReviewTests {
+    @Test func recordActionDraftSurvivesInterruptionAndWritesOnlyOnSave() async throws {
+        let harness = try await EntryBoundaryHarness.make()
+        let ledger = harness.entry.ledger
+        let book = try #require(ledger.book)
+        let events = book.events.count
+        let formDraft = try #require(harness.entry.draft)
+        let unit = try #require(book.units.first)
+        let request = NativeAutomationEntryRequest(
+            spaceID: book.spaceID.rawValue, kind: .expense, amountText: "7.25", currency: "EUR",
+            date: formDraft.date, sourceUnitID: unit.id.rawValue, destinationUnitID: nil, categoryID: nil,
+            note: "Action")
+        let draft = try request.draft(in: book, locale: Locale(identifier: "en_US"))
+        try await harness.drafts.save(draft)
+
+        // The app closes before review: a new session finds both drafts, and the ledger did not change.
+        let reopened = NativeEntrySession(ledger: ledger)
+        await reopened.loadDrafts()
+        #expect(Set(reopened.retained.map(\.id)) == [formDraft.id, draft.id])
+        #expect(ledger.book?.events.count == events)
+
+        await reopened.resume(draft)
+        #expect(reopened.draft?.amountText == "7.25")
+        #expect(!reopened.saved)
+        #expect(ledger.book?.events.count == events)
+
+        await reopened.save(amounts: .init(amount: try Money("7.25", currency: .eur)))
+        #expect(reopened.saved)
+        #expect(ledger.book?.events.count == events + 1)
+    }
+
+    @Test func entryReviewNeverReplacesAnOpenSheet() {
+        let id = UUID()
+        let closed = makeShellState()
+        closed.openEntryReview(draftID: id)
+        #expect(closed.sheet == .add)
+        #expect(closed.reviewDraftID == id)
+
+        let busy = makeShellState()
+        busy.sheet = .settings
+        busy.openEntryReview(draftID: id)
+        #expect(busy.sheet == .settings)
+        #expect(busy.reviewDraftID == id)
     }
 }

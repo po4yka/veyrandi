@@ -5,6 +5,7 @@ struct LedgerWireCorporateAction: Codable {
     enum Kind: Codable {
         case split(String), distribution(LedgerWireMoney), conversion(LedgerWireReference, String)
         case adjustment(LedgerWireReference, Bool, String)
+        case received(LedgerWireReference, LedgerWireMoney, LedgerWireReference)
         init(_ value: CorporateActionKind) {
             switch value {
             case .split(let ratio): self = .split(ratio.canonicalString)
@@ -12,6 +13,8 @@ struct LedgerWireCorporateAction: Codable {
             case .conversion(let target, let ratio): self = .conversion(.init(target), ratio.canonicalString)
             case .quantityAdjustment(let position, let increase, let quantity):
                 self = .adjustment(.init(position), increase, quantity.canonicalString)
+            case .positionDistribution(let position, let amount, let event):
+                self = .received(.init(position), .init(amount), .init(event))
             }
         }
         func value() throws -> CorporateActionKind {
@@ -22,6 +25,9 @@ struct LedgerWireCorporateAction: Codable {
             case .adjustment(let position, let increase, let quantity):
                 return try .quantityAdjustment(
                     position: position.value(), increase: increase, quantity: .init(quantity))
+            case .received(let position, let amount, let event):
+                return try .positionDistribution(
+                    position: position.value(), amount: amount.value(), cashEvent: event.value())
             }
         }
     }
@@ -77,10 +83,14 @@ struct LedgerWireCorporateLots: Codable {
     let action: LedgerWireReference
     let lots: [Lot]
     let basis: LedgerWireCorporateBasis
+    let added: UUID?
     init(_ value: CorporateLotAdjustment) {
         action = .init(value.action); lots = value.lots.map(Lot.init); basis = .init(value.basis)
+        added = value.addedLot?.rawValue
     }
     func value() throws -> CorporateLotAdjustment {
-        try .init(action: action.value(), lots: lots.map { try $0.value() }, basis: basis.value())
+        try .init(
+            action: action.value(), lots: lots.map { try $0.value() }, basis: basis.value(),
+            addedLot: added.map { .init($0) })
     }
 }

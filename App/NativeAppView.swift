@@ -30,13 +30,15 @@ struct NativeAppView: View {
     @State private var notificationNamespace: UUID?
     @State private var exampleNotifications: [NativeNotificationSession] = []
     @State private var leavingExample = false; @State private var exitFailed = false
-    @State private var localBooks: NativeLocalBooksSession?
+    @State private var localBooks: NativeLocalBooksSession?; @State private var otherSpaces: SystemSurfaceOtherSpaces?
     @State private var dataExport: NativeDataExportSession?
     @State private var dataRestore: NativeDataRestoreSession?
     @State private var dataDeletion: NativeDataDeletionSession?
     @State private var overview: NativeOverviewContentSession?
     @State private var purchases: NativePurchaseSession?; @State private var sync: NativeSyncSession?
+    @State private var sharing: NativeSharingSession?
     @State private var life: NativeLifeSession?
+    @State private var access: NativeAccessSession?
     @State private var overviewSnapshots = NativeOverviewSnapshotSession()
     @State private var emptyLocalRegistry = false
     @Environment(\.locale) private var systemLocale
@@ -103,6 +105,7 @@ struct NativeAppView: View {
         .nativeAppearance(appearance)
         .nativeInterface(interface)
         .nativeCurrency(currencySettings).nativeSync(sync, generation: ledger?.book?.generation.rawValue)
+        .nativeSharing(sharing, syncedAt: sync?.status.lastSync, syncFailure: sync?.failure)
         .nativeAnalysis(analysis)
         .nativeCapture(capture)
         .nativeAISettings(aiSettings)
@@ -115,14 +118,17 @@ struct NativeAppView: View {
         .nativeOverviewContent(overview)
         .nativePurchases(purchases)
         .nativeLife(life)
+        .nativeAccess(access)
         .nativePurchaseReminders(ledger: ledger, purchases: purchases)
+        .nativeWarrantyReminders(life)
         .nativeOverviewSnapshots(overviewSnapshots)
         .systemSurfaces(
             .init(
                 shell: shell, ledger: ledger, currency: currencySettings, overview: overview,
                 notifications: notifications, lock: lock,
                 locale: interface?.value?.displayLocale(overriding: systemLocale) ?? systemLocale,
-                namespace: configurationOverride?.isolatedNamespace, example: demoAction != nil)
+                namespace: configurationOverride?.isolatedNamespace, example: demoAction != nil,
+                palette: appearance?.value.palette ?? .slate, localBooks: localBooks, otherSpaces: otherSpaces)
         )
         .onChange(of: dataDeletion?.unknown) { _, unknown in
             if unknown == true { invalidateFinancialMount() }
@@ -143,6 +149,10 @@ struct NativeAppView: View {
         }
         .onChange(of: lock.preference) {
             NativeLockComposition.persist(lock.preference, namespace: configurationOverride?.isolatedNamespace)
+        }
+        .onChange(of: lock.hidesInAppSwitcher) {
+            NativeLockComposition.persist(
+                hidesInAppSwitcher: lock.hidesInAppSwitcher, namespace: configurationOverride?.isolatedNamespace)
         }
         .onReceive(protectionUnavailable) { _ in protectedDataAvailable = false }
         .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in
@@ -207,6 +217,7 @@ extension NativeAppView {
     ) async throws {
         let preferences = try await configuration.personServices()
         await configure(preferences, namespace: configuration.isolatedNamespace)
+        access = NativeAccessComposition.session(owner: configuration.localOwner.id)
         dataExport = nil
         try configureRestore(registry: registry, configuration: configuration)
         let deliveries = try configuration.deliveryStore()
@@ -236,16 +247,17 @@ extension NativeAppView {
             store: repository.overview, read: acceptedSpaceRead, namespace: selected.isolatedNamespace)
         purchases = await NativePurchaseComposition.session(
             repository.purchases, in: selected, locale: locale, isExample: demoAction != nil)
-        life = await NativeLifeComposition.session(repository.life)
-        ledger = NativeLedgerSession(
-            repository: repository.ledger,
-            draftStore: NativeEntryDraftReadComposition.store(repository.drafts, configuration: selected),
-            entryDefaultsStore: preferences.entryDefaults, reviewStore: repository.reviews,
-            planningDraftStore: repository.planningDrafts, executor: repository.executor,
-            spaceID: selected.activeSpaceID, deviceID: selected.deviceID)
+        life = await NativeLifeComposition.session(repository.life, locale: locale, isExample: demoAction != nil)
+        ledger = NativeLedgerComposition.session(repository, preferences: preferences, configuration: selected)
         sync = NativeSyncComposition.session((ledger, repository), registry, (configuration, selected), demoAction) {
             await select($0, registry: registry, configuration: configuration)
         }
+        sharing = NativeSyncComposition.sharingSession(
+            registry, (configuration, selected), bookName: book.name, demoAction
+        ) {
+            await select($0, registry: registry, configuration: configuration)
+        }
+        otherSpaces = .init(registry: registry, configuration: configuration, mounted: book.spaceID)
         let hidden = shell.amountsHidden
         shell = ShellState(space: acceptedSpace); shell.setAmountsHidden(hidden)
         emptyLocalRegistry = false
@@ -270,12 +282,8 @@ extension NativeAppView {
             registry: registry, books: value.books, preferences: preferences, deliveries: deliveries)
         dataExport = NativeDataExportSession(
             registry: registry, source: { try await capture.resolver.source(spaceID: $0) },
-            services: .init(
-                preparation: NativeDataDeliveryPreparation(
-                    encoder: NativeDataArchiveEncoder(), protection: CryptoKitNativeBackupProtection(),
-                    recordCSV: NativeRecordCSVEncoder()),
-                verification: NativeLocalDataDeliveryVerifier(), deliveryStore: deliveries),
-            capture: { try await capture.service.capture(spaceIDs: $0, at: $1) },
+            services: NativeLedgerComposition.exportServices(deliveries: deliveries),
+            capture: { try await capture.service.capture(spaceIDs: $0, at: $1, format: $2) },
             mayDisclose: { mayDisclose })
     }
 
@@ -299,7 +307,7 @@ extension NativeAppView {
         defer { opening = false }
         ledger = nil; analysis = nil; aiSettings = nil; attachments = nil; attachmentsUnavailable = false
         localBooks = nil; dataExport = nil; dataRestore = nil; overview = nil
-        purchases = nil; sync = nil; life = nil
+        purchases = nil; sync = nil; sharing = nil; life = nil
         overviewSnapshots.publish(nil)
         emptyLocalRegistry = false
         failed = false
@@ -328,7 +336,8 @@ extension NativeAppView {
     }
 
     private func invalidateFinancialMount() {
-        ledger = nil; analysis = nil; aiSettings = nil; attachments = nil; attachmentsUnavailable = false
+        sync = nil; sharing = nil; ledger = nil; analysis = nil; aiSettings = nil; attachments = nil
+        attachmentsUnavailable = false
         localBooks = nil; dataExport = nil; dataRestore = nil; overview = nil
         purchases = nil; life = nil
         overviewSnapshots.publish(nil)
@@ -352,7 +361,8 @@ extension NativeAppView {
                     var selected = configuration
                     selected.selectedBook = descriptor
                     return try await selected.open().ledger.read(spaceID: spaceID)
-                }),
+                },
+                copies: NativeSyncComposition.copyDeletion(configuration, isExample: demoAction != nil)),
             mayDisclose: { mayDisclose },
             onRetired: { _ in invalidateFinancialMount() },
             onContinue: { await select($0, registry: registry, configuration: configuration) })
@@ -414,14 +424,6 @@ private extension NativeAppView {
     /// the next activation or zone change retries.
     func followDeviceTimeZone() async {
         guard let notifications else { return }
-        let key = "native.notifications.device-zone" + (notificationNamespace.map { "." + $0.uuidString } ?? "")
-        NSTimeZone.resetSystemTimeZone()
-        let current = TimeZone.current.identifier
-        let previous = UserDefaults.standard.string(forKey: key) ?? current
-        if previous != current {
-            if notifications.status == nil { await notifications.load() }
-            guard await notifications.followDeviceTimeZone(current, previous: previous) else { return }
-        }
-        UserDefaults.standard.set(current, forKey: key)
+        await NativeNotificationComposition.followDeviceTimeZone(notifications, namespace: notificationNamespace)
     }
 }

@@ -26,7 +26,8 @@ public enum NativeGoalAnalysis {
         let selected = try selectedRates(rates, cutoff: cutoff)
         var records = FundingRecords()
         records.targets = read.ledger.planning.targets; records.allocations = read.ledger.planning.allocations
-        records.uses = read.ledger.planning.uses; records.rates = selected
+        records.uses = read.ledger.planning.uses; records.reassignments = read.ledger.planning.reassignments
+        records.rates = selected
         let captured = try read.fundingRead(cutoff: cutoff, reportingCurrency: currency, records: records)
         let funding = try FundingEngine.evaluate(read: captured, currentReadBasis: read.basis)
         let context = try FinancialCalculationContext(

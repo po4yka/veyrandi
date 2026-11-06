@@ -58,6 +58,7 @@ public enum NativeInvestmentRetainedPreparation {
             let original = read.ledger.capital.assets.first(where: { $0.asset.id == owner.asset.id })
         else { return nil }
         try requireCurrent(retained, read: read)
+        guard owner.allocationTarget == original.allocationTarget else { return nil }
         guard owner.asset.metadata == original.asset.metadata, owner.asset.metadata.state.isActive,
             owner.asset.definition.kind == original.asset.definition.kind,
             owner.actions == original.actions, owner.maximumAgeBySource == original.maximumAgeBySource
@@ -78,7 +79,7 @@ public enum NativeInvestmentRetainedPreparation {
     private static func requireMetadataOwner(_ owner: InvestmentAsset, in book: LedgerBook) throws {
         let capital = LedgerCapitalCatalog(
             debts: book.capital.debts, assets: book.capital.assets.map { $0.asset.id == owner.asset.id ? owner : $0 },
-            holdings: book.capital.holdings)
+            holdings: book.capital.holdings, noncash: book.capital.noncash)
         _ = try LedgerBook(
             spaceID: book.spaceID, generation: book.generation, accounts: book.accounts, units: book.units,
             openings: book.openings, events: book.events, catalog: book.catalog, planning: book.planning,

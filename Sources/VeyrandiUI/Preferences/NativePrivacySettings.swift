@@ -15,9 +15,19 @@
                     Text.shell("Hide amounts")
                 }.accessibilityIdentifier("shell.settings.amounts")
                 if let session {
+                    Toggle(isOn: appSwitcher(session)) { Text.shell("Hide in the app switcher") }
+                        .disabled(session.isAuthenticating).accessibilityIdentifier("native.settings.appSwitcher")
                     Toggle(isOn: authentication(session)) { Text.shell("Require authentication") }
                         .disabled(session.isAuthenticating).accessibilityIdentifier("native.settings.lock")
-                    if session.preference == .immediate {
+                    if session.preference.isEnabled {
+                        Picker(selection: timing(session)) {
+                            ForEach(Self.timings, id: \.self) { timing in timingName(timing).tag(timing) }
+                        } label: {
+                            Text.shell("Lock after leaving the app")
+                        }
+                        .pickerStyle(.menu).disabled(session.isAuthenticating)
+                        .accessibilityIdentifier("native.settings.lockTiming")
+                        .accessibilityValue(timingName(session.preference))
                         Button {
                             session.lockNow()
                         } label: {
@@ -25,8 +35,10 @@
                         }
                         .buttonStyle(.actionCapsule).accessibilityIdentifier("native.settings.lockNow")
                     }
-                    Text.shell("Locks when you leave the app. System authentication restores your page and draft.")
-                        .font(.footnote).foregroundStyle(Color("ShellSecondaryLabel", bundle: .module))
+                    Text.shell(
+                        "Restarting the app always locks it. System authentication restores your page and draft."
+                    )
+                    .font(.footnote).foregroundStyle(Color("ShellSecondaryLabel", bundle: .module))
                     NativeAuthenticationStatus(status: session.status)
                         .accessibilityIdentifier("native.settings.authenticationStatus")
                 }
@@ -37,9 +49,43 @@
             if let surfaces { NativeLockScreenOutputSettings(session: surfaces) }
         }
 
+        private static let timings: [AppLockPreference] = [
+            .immediate, .afterOneMinute, .afterFiveMinutes, .afterFifteenMinutes,
+        ]
+
+        private func timingName(_ value: AppLockPreference) -> Text {
+            switch value {
+            case .disabled, .immediate: Text.shell("Immediately")
+            case .afterOneMinute: Text.shell("After 1 minute")
+            case .afterFiveMinutes: Text.shell("After 5 minutes")
+            case .afterFifteenMinutes: Text.shell("After 15 minutes")
+            }
+        }
+
+        private func appSwitcher(_ session: AppLockSession) -> Binding<Bool> {
+            .init(
+                get: { session.hidesInAppSwitcher },
+                set: { hides in
+                    Task {
+                        _ = await session.setHidesInAppSwitcher(
+                            hides, reason: Localizer(locale: locale)("Unlock Veyrandi"))
+                    }
+                })
+        }
+
+        private func timing(_ session: AppLockSession) -> Binding<AppLockPreference> {
+            .init(
+                get: { session.preference },
+                set: { value in
+                    Task {
+                        _ = await session.setPreference(value, reason: Localizer(locale: locale)("Unlock Veyrandi"))
+                    }
+                })
+        }
+
         private func authentication(_ session: AppLockSession) -> Binding<Bool> {
             .init(
-                get: { session.preference == .immediate },
+                get: { session.preference.isEnabled },
                 set: { enabled in
                     Task {
                         _ = await session.setPreference(

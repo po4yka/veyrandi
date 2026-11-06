@@ -34,7 +34,8 @@ extension LedgerCommandWorkingRead {
         }
         let updated = try InvestmentAsset(
             asset: asset, quotes: quotes, selectedQuote: value.selectedQuote,
-            maximumAgeBySource: value.maximumAgeBySource, actions: value.actions)
+            maximumAgeBySource: value.maximumAgeBySource, actions: value.actions,
+            allocationTarget: value.allocationTarget)
         assets.upsert(updated, id: \.asset.id)
     }
     private mutating func updateInvestmentHolding(_ value: InvestmentHoldingPlan, at instant: Date) throws {

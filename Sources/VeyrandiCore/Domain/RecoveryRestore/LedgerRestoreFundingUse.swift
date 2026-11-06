@@ -1,4 +1,7 @@
 extension LedgerRestoreMapper {
+    func reassignment(_ value: FundingReassignment) throws -> FundingReassignment {
+        .init(use: id(value.use), destination: id(value.destination))
+    }
     func use(_ value: FundingUse) throws -> FundingUse {
         let kind: FundingUseKind
         switch value.kind {

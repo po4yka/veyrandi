@@ -34,6 +34,9 @@ public final class NativeCaptureSession {
     /// The reviewed draft of each card that reached the acceptance boundary. A retry reuses its exact command, so an
     /// unknown outcome cannot save the record twice.
     public private(set) var reviewed: [UUID: NativeEntryDraft] = [:]
+    /// The cards that may repeat a record or an earlier card, and the ones that the person keeps anyway.
+    fileprivate var duplicates: [UUID: NativeCaptureDuplicate] = [:]
+    fileprivate var keptDuplicates: Set<UUID> = []
     @ObservationIgnored private var pendingInput: NativeCaptureInput?
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var generation = 0
@@ -81,7 +84,9 @@ public final class NativeCaptureSession {
     @ObservationIgnored private var resolvedCloud = false
     public var busy: Bool { phase == .reading || phase == .analyzing || saving || ledger.isSaving }
     public var selectedReadyCount: Int {
-        cards.filter { selected.contains($0.id) && NativeCaptureReview.money($0, unit: unit) != nil }.count
+        cards.filter {
+            selected.contains($0.id) && !needsDecision($0) && NativeCaptureReview.money($0, unit: unit) != nil
+        }.count
     }
 
     public func loadDefaults() async {
@@ -175,7 +180,10 @@ public final class NativeCaptureSession {
             self.cards = NativeCaptureReview.cards(result, book: book)
             self.notUnderstood = result.notUnderstood
             self.usage = result.usage
+            self.keptDuplicates = []
+            self.refreshDuplicates()
             self.selected = NativeCaptureReview.initialSelection(self.cards, unit: self.unit)
+                .subtracting(self.duplicates.keys)
             self.reviewed = [:]
             self.phase = .review
         }
@@ -209,6 +217,7 @@ public final class NativeCaptureSession {
     /// Back to the input with the same text, for another try.
     public func editInput() {
         cancel(); phase = .input; cards = []; notUnderstood = []; selected = []; reviewed = [:]
+        duplicates = [:]; keptDuplicates = []
         imageNotKept = false; tripLinkPending = false
     }
 
@@ -216,6 +225,7 @@ public final class NativeCaptureSession {
 
     public func remove(_ card: NativeCaptureCard) {
         cards.removeAll { $0.id == card.id }; selected.remove(card.id); reviewed[card.id] = nil
+        refreshDuplicates()
     }
 
     public func ignore(_ passage: String) { notUnderstood.removeAll { $0 == passage } }
@@ -230,12 +240,46 @@ public final class NativeCaptureSession {
     public func selectUnit(_ id: EntityID<AccountUnit>?) {
         guard reviewed.isEmpty else { return }
         unitID = id
-        let ready = Set(cards.filter { NativeCaptureReview.money($0, unit: unit) != nil }.map(\.id))
+        refreshDuplicates()
+        let ready = Set(
+            cards.filter { NativeCaptureReview.money($0, unit: unit) != nil && !needsDecision($0) }.map(\.id))
         selected = selected.intersection(ready)
     }
 
     public func formDraft(for card: NativeCaptureCard, today: FinancialDate, locale: Locale) -> NativeEntryDraft {
         NativeCaptureReview.formDraft(card, spaceID: ledger.spaceID, unit: unit, today: today, locale: locale)
+    }
+}
+
+extension NativeCaptureSession {
+    /// The record or earlier card that this card may repeat, until the person keeps both.
+    public func duplicate(of card: NativeCaptureCard) -> NativeCaptureDuplicate? {
+        keptDuplicates.contains(card.id) ? nil : duplicates[card.id]
+    }
+
+    /// A possible duplicate and an unanswered invoice stay out of Save selected until the person answers.
+    public func needsDecision(_ card: NativeCaptureCard) -> Bool {
+        duplicate(of: card) != nil || card.item.issues.contains(.invoice)
+    }
+
+    public func keepBoth(_ card: NativeCaptureCard) {
+        keptDuplicates.insert(card.id)
+        if !needsDecision(card), NativeCaptureReview.money(card, unit: unit) != nil { selected.insert(card.id) }
+    }
+
+    /// The Recorded answer of an invoice. The Planned answer needs planned payments in this review.
+    public func recordInvoice(_ card: NativeCaptureCard, today: FinancialDate) {
+        guard reviewed[card.id] == nil, let index = cards.firstIndex(where: { $0.id == card.id }) else { return }
+        cards[index] = NativeCaptureReview.recorded(card, today: today)
+        refreshDuplicates()
+        if !needsDecision(cards[index]), NativeCaptureReview.money(cards[index], unit: unit) != nil {
+            selected.insert(card.id)
+        }
+    }
+
+    fileprivate func refreshDuplicates() {
+        guard let book = ledger.book else { duplicates = [:]; return }
+        duplicates = NativeCaptureReview.duplicates(cards, unit: unit, book: book)
     }
 }
 
@@ -250,7 +294,7 @@ extension NativeCaptureSession {
         defer { saving = false }
         failure = nil; imageNotKept = false; tripLinkPending = false
         for card in cards where selected.contains(card.id) {
-            guard NativeCaptureReview.money(card, unit: unit) != nil else { continue }
+            guard NativeCaptureReview.money(card, unit: unit) != nil, !needsDecision(card) else { continue }
             guard let draft = await reviewedDraft(card, unit: unit, today: today, locale: locale),
                 let prepared = draft.prepared
             else { return }

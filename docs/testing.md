@@ -179,6 +179,12 @@ directory under `Sources/` has no file in the report. Raise the floor in the sam
 change when new tests raise the coverage. Never lower it to make a change pass; add
 the missing tests instead. A fix to the measurement scope, such as a module that the
 report did not measure, records the new measured value with per-module evidence.
+`excludedFiles` in the same file names the platform adapters that package tests
+cannot run because they need a live Apple service (CloudKit, StoreKit, user
+notifications, on-device models, device authentication). Exclude only such an
+adapter, by its exact path under `Sources/`; the check fails when a listed file does
+not exist. Do not exclude a file to make a change pass, and keep financial logic
+out of these adapters so that the floor still measures it.
 The Simulator test action collects no code coverage; the package floor is the
 coverage gate.
 
@@ -225,6 +231,12 @@ dedicated Simulators.
 iOS app execution. Compilation-only Simulator builds remain unsigned. Installed-app
 lanes use the local ad hoc signing settings described above; no paid Apple
 Developer membership is needed.
+
+`./tools/test-storekit.sh` runs the real StoreKit 2 calls against the local
+`Tests/VeyrandiStoreKitTests/VeyrandiLocal.storekit` file. The tests need an app
+host, so the `VeyrandiStoreKit` scheme has its own hosted target. Run it when
+`Sources/VeyrandiIntegrations/Access/` changes. It is not part of `test-ios.sh`
+or CI, and it needs no App Store account, signing team, or network.
 
 ### Real on-device analysis capability lane
 

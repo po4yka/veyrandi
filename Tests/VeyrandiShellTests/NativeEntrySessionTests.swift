@@ -198,7 +198,7 @@ actor EntryTestDefaultsStore: NativeEntryDefaultsStore {
     }
 }
 
-private typealias EntryHarness = (NativeEntrySession, EntryTestRepository, EntryTestDraftStore)
+typealias EntryHarness = (NativeEntrySession, EntryTestRepository, EntryTestDraftStore)
 
 @MainActor
 struct NativeEntrySessionTests {
@@ -387,7 +387,7 @@ struct NativeEntrySessionTests {
             read: read, deviceID: ledger.deviceID, at: Date())
     }
 
-    private func harness(useReadFailureStore: Bool = false) async throws -> EntryHarness {
+    func harness(useReadFailureStore: Bool = false) async throws -> EntryHarness {
         let space = SpaceID(), instant = Date(timeIntervalSince1970: 1_790_208_000)
         let date = try FinancialDate(year: 2026, month: 9, day: 24)
         let setup = NativeAccountSetup()

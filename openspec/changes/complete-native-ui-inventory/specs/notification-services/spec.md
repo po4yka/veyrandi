@@ -40,3 +40,20 @@ ledger data, source permissions or financial execution authority.
 #### Scenario: Protected external text
 - **WHEN** a daily logging notification is pending or presented on a locked device
 - **THEN** its content contains no account, space, amount, direction, note, location or other financial context
+
+### Requirement: Person-chosen reminder kinds and timing
+
+Native Settings SHALL expose separate person-wide switches for upcoming payments, subscription renewals and the monthly review, all off by default. Upcoming payments SHALL fire 1 to 3 days before the due date at the chosen lead time. Renewals SHALL fire three days before the renewal. The monthly review SHALL fire on the first day of each month and SHALL contain no name and no amount. All of them SHALL use the chosen local hour of 08:00, 09:00, 12:00 or 18:00, and the default SHALL be one day before at 09:00.
+
+#### Scenario: A kind stays off
+- **WHEN** the person turns on only one reminder kind
+- **THEN** the app schedules no request of the other kinds
+
+#### Scenario: Lead time and hour
+- **WHEN** the person chooses three days before at 18:00
+- **THEN** an upcoming payment fires at 18:00 three days before its due date and its text names that distance
+
+#### Scenario: Restart
+- **WHEN** the person restarts the app after a change of kind, lead time or hour
+- **THEN** Settings shows the same choices and the next publication uses them
+

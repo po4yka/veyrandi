@@ -8,7 +8,7 @@ import VeyrandiCore
 /// AI choices and catalogs in memory. A read can fail like a store that is not available.
 private actor RoutePreferences: NativeAIPreferencesStore {
     private let value: NativeAIPreferences
-    private let catalogs: [NativeAIProvider: NativeAIModelCatalog]
+    private(set) var catalogs: [NativeAIProvider: NativeAIModelCatalog]
     private let readFails: Bool
     init(_ value: NativeAIPreferences, catalogs: [NativeAIModelCatalog] = [], readFails: Bool = false) {
         self.value = value; self.readFails = readFails
@@ -20,7 +20,7 @@ private actor RoutePreferences: NativeAIPreferencesStore {
     }
     func save(_ next: NativeAIPreferences, expectedRevision: Revision) -> NativeAIPreferences { next }
     func catalog(for provider: NativeAIProvider) -> NativeAIModelCatalog? { catalogs[provider] }
-    func saveCatalog(_ catalog: NativeAIModelCatalog) {}
+    func saveCatalog(_ catalog: NativeAIModelCatalog) { catalogs[catalog.provider] = catalog }
     func usageTotal(for provider: NativeAIProvider, month: NativeAIUsageMonth) -> NativeAIUsageTotal? { nil }
     func recordUsage(_ usage: NativeAIUsage, provider: NativeAIProvider, month: NativeAIUsageMonth) {}
 }
@@ -35,14 +35,17 @@ private struct SentRequest: Hashable {
 private actor RecordingService: NativeAIService {
     private let answer: Result<NativeAIStructuredResponse, NativeAIFailure>
     private let count: Result<Int?, NativeAIFailure>
+    private let list: Result<[NativeAIModelDescriptor], NativeAIFailure>
+    private(set) var catalogReads = 0
     private(set) var generated: [SentRequest] = []
     private(set) var counted: [SentRequest] = []
 
     init(
         answer: Result<NativeAIStructuredResponse, NativeAIFailure> = .failure(.serverError),
-        count: Result<Int?, NativeAIFailure> = .success(nil)
+        count: Result<Int?, NativeAIFailure> = .success(nil),
+        list: Result<[NativeAIModelDescriptor], NativeAIFailure> = .success([])
     ) {
-        self.answer = answer; self.count = count
+        self.answer = answer; self.count = count; self.list = list
     }
 
     func generate(
@@ -60,8 +63,9 @@ private actor RecordingService: NativeAIService {
     }
     func account(_ provider: NativeAIProvider) throws -> NativeAIAccountFacts { throw NativeAIFailure.missingKey }
     func removeKey(_ provider: NativeAIProvider) {}
-    func catalog(_ provider: NativeAIProvider, at instant: Date) -> NativeAIModelCatalog {
-        .init(provider: provider, models: [], fetchedAt: instant)
+    func catalog(_ provider: NativeAIProvider, at instant: Date) throws -> NativeAIModelCatalog {
+        catalogReads += 1
+        return .init(provider: provider, models: try list.get(), fetchedAt: instant)
     }
     func exchangeOpenRouterCode(_ code: String, verifier: String) throws -> NativeAIAccountFacts {
         throw NativeAIFailure.signInFailed
@@ -108,11 +112,11 @@ private func preferences(
 
 private func router(
     _ value: NativeAIPreferences, catalogs: [NativeAIModelCatalog] = [], service: RecordingService = .init(),
-    readFails: Bool = false
+    readFails: Bool = false, now: Date = fetchedAt
 ) -> NativeAIRouter {
     NativeAIRouter(
         preferences: RoutePreferences(value, catalogs: catalogs, readFails: readFails), service: service,
-        onDevice: OnDeviceModel())
+        onDevice: OnDeviceModel(), now: { now })
 }
 
 private func response(_ json: String, usage: NativeAIUsage? = nil) -> NativeAIStructuredResponse {
@@ -170,16 +174,84 @@ struct NativeAIRouterReadinessTests {
         #expect(await router(value, catalogs: [anthropicCatalog]).readiness(language: .english) == .available(expected))
     }
 
-    @Test func unlistedModelHasTheSmallestContext() async {
-        let value = preferences(route: .cloud(.anthropic), ready: [.anthropic: "claude-sonnet-5-5"])
-        guard
-            case .available(let info) = await router(value, catalogs: [anthropicCatalog]).readiness(language: .english)
-        else {
+    @Test func listedModelWithoutAContextHasTheSmallestContext() async {
+        let value = preferences(route: .cloud(.openAI), ready: [.openAI: "gpt-6.1-terra"])
+        let catalog = NativeAIModelCatalog(
+            provider: .openAI, models: [.init(id: "gpt-6.1-terra", displayName: "GPT")], fetchedAt: fetchedAt)
+        guard case .available(let info) = await router(value, catalogs: [catalog]).readiness(language: .english) else {
             Issue.record("A configured cloud route must be available")
             return
         }
         #expect(info.contextSize == 1)
-        #expect(info.recipients == ["anthropic"])
+        #expect(info.recipients == ["openai"])
+    }
+}
+
+/// A chosen model that its provider no longer lists, or that no current list confirms, stops before a review.
+struct NativeAIRouterModelCheckTests {
+    private let chosen = preferences(route: .cloud(.anthropic), ready: [.anthropic: "claude-haiku-5-5"])
+    private let eightDaysLater = fetchedAt.addingTimeInterval(8 * 24 * 60 * 60)
+
+    @Test func retiredModelIsBlockedWithoutARead() async {
+        let value = preferences(route: .cloud(.anthropic), ready: [.anthropic: "claude-sonnet-5-5"])
+        let service = RecordingService()
+        let readiness = await router(value, catalogs: [anthropicCatalog], service: service)
+            .readiness(language: .english)
+        #expect(readiness == .unavailable(.modelUnavailable))
+        #expect(await service.catalogReads == 0)
+    }
+
+    @Test func listThatIsOutOfDateIsReadAgainAndStillConfirmsTheModel() async {
+        let service = RecordingService(list: .success(anthropicCatalog.models))
+        let route = router(chosen, catalogs: [anthropicCatalog], service: service, now: eightDaysLater)
+        guard case .available(let info) = await route.readiness(language: .english) else {
+            Issue.record("A model that the new list confirms must be available")
+            return
+        }
+        #expect(info.modelID == "claude-haiku-5-5" && info.contextSize == 200_000)
+        // The new list is saved, so the next check needs no read.
+        _ = await route.readiness(language: .english)
+        #expect(await service.catalogReads == 1)
+    }
+
+    @Test func modelThatTheNewListDropsIsBlocked() async {
+        let service = RecordingService(list: .success([.init(id: "claude-sonnet-5-5", displayName: "Sonnet")]))
+        let route = router(chosen, catalogs: [anthropicCatalog], service: service, now: eightDaysLater)
+        #expect(await route.readiness(language: .english) == .unavailable(.modelUnavailable))
+    }
+
+    @Test(arguments: [NativeAIFailure.offline, .timedOut, .serverError, .rateLimited])
+    func listThatCannotBeReadBlocksTheOutOfDateModel(_ failure: NativeAIFailure) async {
+        let route = router(
+            chosen, catalogs: [anthropicCatalog], service: .init(list: .failure(failure)), now: eightDaysLater)
+        #expect(await route.readiness(language: .english) == .unavailable(.modelListOutdated))
+    }
+
+    @Test func missingListThatCannotBeReadBlocksTheModel() async {
+        let route = router(chosen, service: .init(list: .failure(.offline)))
+        #expect(await route.readiness(language: .english) == .unavailable(.modelListOutdated))
+    }
+
+    @Test(arguments: [NativeAIFailure.keyRejected, .permissionDenied, .missingKey])
+    func rejectedKeyOfTheListReadAsksForAKey(_ failure: NativeAIFailure) async {
+        let route = router(
+            chosen, catalogs: [anthropicCatalog], service: .init(list: .failure(failure)), now: eightDaysLater)
+        #expect(await route.readiness(language: .english) == .unavailable(.keyRejected))
+    }
+
+    @Test(arguments: [
+        (NativeAIFailure.cancelled, NativeAnalysisFailure.cancelled), (.keyStoreUnavailable, .cloudNotConfigured),
+    ])
+    func stoppedOrLockedListReadKeepsItsMeaning(_ failure: NativeAIFailure, _ reason: NativeAnalysisFailure) async {
+        let route = router(chosen, service: .init(list: .failure(failure)))
+        #expect(await route.readiness(language: .english) == .unavailable(reason))
+    }
+
+    @Test func offRouteAndDeviceRouteReadNoList() async {
+        let service = RecordingService()
+        _ = await router(preferences(route: .off), service: service).readiness(language: .english)
+        _ = await router(preferences(route: .onDevice), service: service).readiness(language: .english)
+        #expect(await service.catalogReads == 0)
     }
 }
 

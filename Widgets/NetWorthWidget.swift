@@ -6,7 +6,9 @@ import WidgetKit
 /// Net worth today, the change since the end of the previous month, and the month-end trend.
 struct NetWorthWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "dev.po4yka.veyrandi.networth", provider: SurfaceProvider()) { entry in
+        AppIntentConfiguration(
+            kind: "dev.po4yka.veyrandi.networth", intent: SpaceWidgetIntent.self, provider: SurfaceProvider()
+        ) { entry in
             SurfaceWidgetView(block: .netWorth, entry: entry) { NetWorthView(page: $0) }
         }
         .configurationDisplayName(Text(verbatim: SystemSurfaceText.current("Net worth")))
@@ -93,6 +95,8 @@ struct NetWorthTrend: View {
     private var ceiling: Double { values.max() ?? 1 }
     private var floor: Double { values.min() ?? 0 }
 
+    @Environment(\.surfacePalette) private var palette
+
     var body: some View {
         if values.count > 1 {
             let earlier = Array(values.dropLast())
@@ -100,7 +104,8 @@ struct NetWorthTrend: View {
                 SurfaceLine(values: values, slots: values.count, ceiling: ceiling, floor: floor, closed: true)
                     .fill(.primary.opacity(0.07))
                 SurfaceLine(values: earlier, slots: values.count, ceiling: ceiling, floor: floor)
-                    .stroke(SystemSurfaceColor.chartNeutral, style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
+                    .stroke(
+                        SystemSurfaceColor.chartNeutral(palette), style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
                 current
             }
             .padding(6)
@@ -119,8 +124,8 @@ struct NetWorthTrend: View {
                     path.move(to: points[points.count - 2])
                     path.addLine(to: end)
                 }
-                .stroke(SystemSurfaceColor.tint, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
-                Circle().fill(SystemSurfaceColor.tint).frame(width: 6, height: 6).position(end)
+                .stroke(SystemSurfaceColor.tint(palette), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                Circle().fill(SystemSurfaceColor.tint(palette)).frame(width: 6, height: 6).position(end)
             }
         }
         .widgetAccentable()

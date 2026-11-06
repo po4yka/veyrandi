@@ -34,6 +34,8 @@ public struct NativeImportCategoryPlan: Hashable, Sendable, Identifiable {
 
 /// The evaluated file: every row with its state, and the accounts, groups, and categories that a commit creates.
 public struct NativeImportPreview: Hashable, Sendable {
+    /// The import of this file that a commit writes. Each Undo import starts a new generation.
+    public let generation: Int
     public let rows: [NativeImportRow]
     public let accounts: [NativeImportAccountPlan]
     public let categories: [NativeImportCategoryPlan]
@@ -82,8 +84,8 @@ enum NativeImportIdentity {
             ))
     }
 
-    static func event(space: SpaceID, digest: String, row: String) -> EntityID<LedgerEvent> {
-        .init(uuid([space.rawValue.uuidString, digest, "event", row]))
+    static func event(space: SpaceID, digest: String, row: String, generation: Int) -> EntityID<LedgerEvent> {
+        .init(uuid([space.rawValue.uuidString, digest, "event", row, String(generation)]))
     }
 }
 

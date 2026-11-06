@@ -6,7 +6,8 @@ extension XCTestCase {
         let link = app.buttons["native.settings.\(identifier)"]
         let order = [
             "catalog", "payees", "templates", "trash", "reviews", "account", "appearance", "entryMode",
-            "currency", "aiAnalysis", "privacy", "interface", "notifications", "data", "localBooks",
+            "currency", "aiAnalysis", "privacy", "interface", "notifications", "shortcuts", "data", "localBooks",
+            "access", "about",
         ]
         let window = app.windows.firstMatch.frame
         let visible = order.indices.filter { index in

@@ -11,7 +11,9 @@ enum NativeOverviewCapitalProjection {
         let baseline = try NativeOverviewCapitalSources.capture(read: read, query: query, cutoff: start)
         let change = try query.period.start > query.today ? nil : difference(selected.netWorth, baseline.netWorth)
         let cash = report.flowTotalsComplete && selectedDay >= query.period.start ? report.totals.savings : nil
-        let stableCapital = selected.quantities == baseline.quantities && selected.debts == baseline.debts
+        let stableCapital =
+            selected.quantities == baseline.quantities && selected.debts == baseline.debts
+            && selected.noncash == baseline.noncash
         let attributionComplete =
             try stableCapital && cash != nil
             && cashBridgeIsComplete(read: read, query: query, report: report, selected: selected, baseline: baseline)

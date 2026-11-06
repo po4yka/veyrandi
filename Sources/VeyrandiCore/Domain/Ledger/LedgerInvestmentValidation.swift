@@ -31,6 +31,7 @@ extension LedgerBook {
         let cutoff = dates.max().map { max($0, plan.position.basis.asOf) } ?? plan.position.basis.asOf
         let input = plan.holdingInput(asset: asset, events: events, units: units)
         try AssetPositionRun.validateInput(input, space: spaceID, cutoff: cutoff)
+        try requireDistributionCash(asset)
         let history = plan.costInput(asset: asset, events: events, units: units)
         try CostBasisHistoryValidation.validate(history, space: spaceID, cutoff: cutoff)
         guard plan.position.metadata.state.hasFinancialEffect else { return }
@@ -39,5 +40,15 @@ extension LedgerBook {
         var cost = try CostBasisHistoryState(records: history, cutoff: cutoff, defaultCurrency: plan.costCurrency)
         try cost.run()
         try CapitalReconciliation.requireMatching(quantity: holding.quantity, inventory: cost.inventory)
+    }
+
+    /// The cash of an effective distribution stays while the distribution does, so Trash cannot remove it alone.
+    private func requireDistributionCash(_ asset: InvestmentAsset) throws {
+        for action in asset.actions where action.metadata.state.hasFinancialEffect {
+            guard case .positionDistribution(_, _, let reference) = action.kind else { continue }
+            guard events.first(where: { $0.id == reference.id })?.metadata.state.hasFinancialEffect == true else {
+                throw DomainValidationError.invalidState("distribution cash requires reviewed command")
+            }
+        }
     }
 }

@@ -3,7 +3,7 @@ import VeyrandiCore
 
 extension NativeDataSnapshotService {
     func readBooks(
-        _ selected: [SpaceID], registry current: NativeLocalRegistryRead
+        _ selected: [SpaceID], registry current: NativeLocalRegistryRead, attachmentContent: Bool
     ) async throws -> [NativeDataBookSnapshot] {
         var books: [NativeDataBookSnapshot] = []
         for space in selected {
@@ -21,9 +21,15 @@ extension NativeDataSnapshotService {
             let connectors = try await source.connectors.provenance(expectedBasis: read.basis)
             try connectors.requireValid(source: read)
             let provenance = try await registry.importedSources(spaceID: space)
+            let attachments =
+                try await source.inputs.local.attachments?.archivedAttachments(
+                    of: read.ledger.attachableEventIDs, includingContent: attachmentContent) ?? []
             let verified = try await source.repository.read(spaceID: space)
             guard read == verified else { throw DomainValidationError.conflict }
-            books.append(try .init(source: read, connectors: connectors, inputs: input, importedSources: provenance))
+            books.append(
+                try .init(
+                    source: read, connectors: connectors, inputs: input, importedSources: provenance,
+                    attachments: attachments))
         }
         return books
     }

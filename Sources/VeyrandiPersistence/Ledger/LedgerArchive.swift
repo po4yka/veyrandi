@@ -40,12 +40,15 @@ struct LedgerWireBook: Codable {
     let debts: [LedgerWireDebtPlan]
     let assets: [LedgerWireInvestmentAsset]
     let holdings: [LedgerWireInvestmentHolding]
+    let noncash: [LedgerWireNoncashPosition]
     let subscriptions: [LedgerWireSubscription]
+    let repeatingPayments: [LedgerWireRepeatingPayment]
     let budgets: [LedgerWireBudget]
     let targets: [LedgerWireFundingTarget]
     let goals: [LedgerWireGoal]
     let allocations: [LedgerWireFundingAllocation]
     let uses: [LedgerWireFundingUse]
+    let reassignments: [LedgerWireFundingReassignment]
     let importedReceipts: [LedgerWireImportedReceipt]
     let journal: [LedgerWireJournal]
     let trash: [LedgerWireTrash]
@@ -62,12 +65,15 @@ struct LedgerWireBook: Codable {
         debts = value.capital.debts.map(LedgerWireDebtPlan.init)
         assets = value.capital.assets.map(LedgerWireInvestmentAsset.init)
         holdings = value.capital.holdings.map(LedgerWireInvestmentHolding.init)
+        noncash = value.capital.noncash.map(LedgerWireNoncashPosition.init)
         subscriptions = value.planning.subscriptions.map(LedgerWireSubscription.init)
+        repeatingPayments = value.planning.repeatingPayments.map(LedgerWireRepeatingPayment.init)
         budgets = value.planning.budgets.map(LedgerWireBudget.init)
         targets = value.planning.targets.map(LedgerWireFundingTarget.init)
         goals = value.planning.goals.map(LedgerWireGoal.init)
         allocations = value.planning.allocations.map(LedgerWireFundingAllocation.init)
         uses = value.planning.uses.map(LedgerWireFundingUse.init)
+        reassignments = value.planning.reassignments.map(LedgerWireFundingReassignment.init)
         importedReceipts = try value.execution.importedReceipts.map(LedgerWireImportedReceipt.init)
         journal = try value.journal.map(LedgerWireJournal.init); trash = value.trash.map(LedgerWireTrash.init)
         revisions = value.revisions.map(LedgerWireRevision.init)
@@ -89,10 +95,12 @@ struct LedgerWireBook: Codable {
             planning: .init(
                 budgets: budgets.map { try $0.value() }, targets: targets.map { try $0.value() },
                 goals: goals.map { try $0.value() }, allocations: allocations.map { try $0.value() },
-                uses: uses.map { try $0.value() }, subscriptions: subscriptions.map { try $0.value() }),
+                uses: uses.map { try $0.value() }, subscriptions: subscriptions.map { try $0.value() },
+                repeatingPayments: repeatingPayments.map { try $0.value() },
+                reassignments: reassignments.map(\.value)),
             capital: .init(
                 debts: debts.map { try $0.value() }, assets: assets.map { try $0.value() },
-                holdings: holdings.map { try $0.value() }),
+                holdings: holdings.map { try $0.value() }, noncash: noncash.map { try $0.value() }),
             execution: .init(
                 journal: journal.map { try $0.value(units: lookup) }, trash: trash.map { try $0.value(units: lookup) },
                 revisions: revisions.map { try $0.value(units: lookup) },

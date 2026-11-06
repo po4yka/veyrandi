@@ -72,13 +72,18 @@ public enum CorporateActionKind: Hashable, Sendable {
     case distribution(perUnit: Money)
     case conversion(target: ScopedReference<Asset>, ratio: ExactDecimal)
     case quantityAdjustment(position: ScopedReference<AssetPosition>, increase: Bool, quantity: ExactDecimal)
+    /// The exact cash one position received. The amount is what the owner received, so ownership does not scale it.
+    case positionDistribution(
+        position: ScopedReference<AssetPosition>, amount: Money, cashEvent: ScopedReference<LedgerEvent>)
 }
 
 extension CorporateActionKind {
     /// Actions that change the held quantity do not commute, so two of them on one date have no defined order.
     var changesQuantity: Bool {
-        if case .distribution = self { return false }
-        return true
+        switch self {
+        case .distribution, .positionDistribution: false
+        case .split, .conversion, .quantityAdjustment: true
+        }
     }
 }
 
@@ -102,6 +107,11 @@ public struct CorporateAction: DomainEntity, Hashable, Sendable {
             try position.require(spaceID: metadata.spaceID)
             guard quantity.isPositive else { throw DomainValidationError.outOfRange("corporate action quantity") }
         case .distribution(let perUnit): try PlanningValidation.nonnegative(perUnit)
+        case .positionDistribution(let position, let amount, let event):
+            try position.require(spaceID: metadata.spaceID)
+            try event.require(spaceID: metadata.spaceID)
+            try PlanningValidation.nonnegative(amount)
+            guard !amount.isZero else { throw DomainValidationError.outOfRange("distribution amount") }
         case .conversion(let target, let ratio):
             try target.require(spaceID: metadata.spaceID)
             guard ratio.isPositive else { throw DomainValidationError.outOfRange("conversion ratio") }
@@ -115,9 +125,12 @@ public struct CorporateAction: DomainEntity, Hashable, Sendable {
 }
 
 extension CorporateAction {
-    /// A quantity adjustment names one position. Every other action applies to all positions of its asset.
-    func applies(to position: ScopedReference<AssetPosition>) -> Bool {
-        if case .quantityAdjustment(let named, _, _) = kind { return named == position }
-        return true
+    /// A quantity adjustment and a received distribution name one position. Every other action applies to all
+    /// positions of its asset.
+    public func applies(to position: ScopedReference<AssetPosition>) -> Bool {
+        switch kind {
+        case .quantityAdjustment(let named, _, _), .positionDistribution(let named, _, _): named == position
+        case .split, .distribution, .conversion: true
+        }
     }
 }

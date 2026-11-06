@@ -9,8 +9,16 @@
         let eventID: UUID
         @Environment(NativeLedgerSession.self) private var ledger
         @State private var editing = false
+        @State private var templateEditor: NativeCatalogEditorRoute?
         @State private var removing = false
         @State private var metadataEditing = false
+        @State private var duplicating = false
+        @State private var field: NativeRecordFieldSheet.Field?
+        @State private var refunding = false
+        @State private var splitting = false
+        @State private var undoingSplit = false
+        @State private var depositOpen: EntityID<LedgerEvent>?
+        @State private var settlementEditing = false
         @State private var removal: NativeAttachmentRemoval?
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
@@ -46,6 +54,8 @@
                     NativeTransactionRow(event: event).accessibilityIdentifier("native.transaction.summary")
                 }
                 recordContext(event)
+                NativeRecordOccurrencesSection(event: event.id)
+                NativeRecordLinksSection(event: event) { depositOpen = $0 }
                 NativeTransactionAttachments(event: event.id) { removal = $0 }
                 Section {
                     ForEach(event.movements, id: \.id) { movement in
@@ -65,14 +75,8 @@
             }
             .accessibilityIdentifier("native.transaction.detail")
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button {
-                        editing = true
-                    } label: {
-                        Text.shell("Edit")
-                    }
-                    .accessibilityIdentifier("native.transaction.edit")
-                }
+                ToolbarItem(placement: .confirmationAction) { editButton(event) }
+                ToolbarItem(placement: .primaryAction) { moreMenu(event) }
             }
             .sheet(isPresented: $removing) {
                 NativeRecordReviewSheet(action: .trash([.init(spaceID: .init(spaceID), id: .init(eventID))])) {
@@ -81,31 +85,18 @@
                 }
             }
             .nativeAddSheet(isPresented: $editing, initial: .edit(event))
+            .nativeAddSheet(isPresented: $duplicating, initial: .duplicate(event))
+            .sheet(item: $templateEditor) { NativeCatalogEditor(route: $0) }
+            .sheet(item: $field) { NativeRecordFieldSheet(event: event, field: $0) }
+            .sheet(isPresented: $refunding) { NativeRecordRefundSheet(purchase: event) }
+            .sheet(isPresented: $splitting) { NativeRecordSplitEditor(event: event) }
+            .sheet(isPresented: $undoingSplit) { NativeRecordUndoSplitSheet(event: event) }
+            .sheet(isPresented: depositPresented) {
+                if let depositOpen { NativeDepositSheet(depositID: depositOpen) }
+            }
+            .sheet(isPresented: $settlementEditing) { settlementSheet(event) }
             .sheet(isPresented: $metadataEditing) { metadataSheet(event) }
             .nativeAttachmentRemovalQuestion($removal)
-        }
-
-        /// The metadata form, or a closable notice when the record has no component or read to edit.
-        @ViewBuilder private func metadataSheet(_ event: LedgerEvent) -> some View {
-            if let read = ledger.financialRead, let component = event.components.first {
-                NativeRecordMetadataForm(event: event, read: read, component: component)
-            } else {
-                NavigationStack {
-                    ContentUnavailableView {
-                        Label {
-                            Text.shell("This record is no longer available.")
-                        } icon: {
-                            Image(systemName: "exclamationmark.circle")
-                        }
-                    }
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button(role: .close) { metadataEditing = false }
-                                .accessibilityIdentifier("native.transaction.metadata.close")
-                        }
-                    }
-                }
-            }
         }
 
         private func counterparty(_ component: EventComponent) -> Counterparty? {
@@ -128,7 +119,21 @@
             let tags = names(
                 event.content.tagLinks.map(\.tag.id.rawValue), in: catalog?.tags.map { ($0.id.rawValue, $0.name) } ?? []
             )
-            if let category {
+            let actions = NativeRecordMoreActions(event: event, hidden: hidden)
+            if actions.category {
+                Button {
+                    field = .category
+                } label: {
+                    LabeledContent {
+                        if let category { Text(verbatim: category) } else { Text.shell("Uncategorized") }
+                    } label: {
+                        Text.shell("Category")
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("native.transaction.category")
+            } else if let category {
                 LabeledContent {
                     Text(verbatim: category)
                 } label: {
@@ -137,13 +142,18 @@
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("native.transaction.category")
             }
-            if let tags {
-                LabeledContent {
-                    Text(verbatim: tags)
+            if tags != nil || catalog?.tags.isEmpty == false {
+                Button {
+                    field = .tags
                 } label: {
-                    Text.shell("Tags")
+                    LabeledContent {
+                        if let tags { Text(verbatim: tags) } else { Text.shell("None") }
+                    } label: {
+                        Text.shell("Tags")
+                    }
+                    .contentShape(Rectangle())
                 }
-                .accessibilityElement(children: .combine)
+                .buttonStyle(.plain)
                 .accessibilityIdentifier("native.transaction.tags")
             }
         }
@@ -183,6 +193,148 @@
             }
         }
 
+    }
+
+    extension NativeTransactionDetail {
+        /// A return or a retention keeps its purpose, deposit, account and currency when it is corrected.
+        private func settlement(_ event: LedgerEvent) -> (kind: NativeDepositSettlementKind, deposit: LedgerEvent)? {
+            guard let book = ledger.book, event.content.annotations.settles != nil,
+                let deposit = NativeDeposit.source(of: event, in: book)
+            else { return nil }
+            return (event.components.contains { $0.purpose == .depositReturn } ? .returned : .retained, deposit)
+        }
+
+        @ViewBuilder private func settlementSheet(_ event: LedgerEvent) -> some View {
+            if let settlement = settlement(event), let money = event.components.first?.amount {
+                NavigationStack {
+                    NativeDepositSettlementForm(
+                        kind: settlement.kind, deposit: settlement.deposit, replacing: event,
+                        amount: hidden ? "" : NativeOverviewInputText.number(money.amount, locale: locale),
+                        date: NativeFinancialDay.display(event.dates.financialDate) ?? Date(),
+                        ownsSheet: true
+                    )
+                }
+            }
+        }
+
+        /// The metadata form, or a closable notice when the record has no component or read to edit.
+        @ViewBuilder private func metadataSheet(_ event: LedgerEvent) -> some View {
+            if let read = ledger.financialRead, let component = event.components.first {
+                NativeRecordMetadataForm(event: event, read: read, component: component)
+            } else {
+                NavigationStack {
+                    ContentUnavailableView {
+                        Label {
+                            Text.shell("This record is no longer available.")
+                        } icon: {
+                            Image(systemName: "exclamationmark.circle")
+                        }
+                    }
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button(role: .close) { metadataEditing = false }
+                                .accessibilityIdentifier("native.transaction.metadata.close")
+                        }
+                    }
+                }
+            }
+        }
+
+        /// A record that the simple form cannot represent offers neither action.
+        @ViewBuilder private func moreMenu(_ event: LedgerEvent) -> some View {
+            let actions = NativeRecordMoreActions(event: event, hidden: hidden)
+            if actions.any {
+                Menu {
+                    if actions.category {
+                        menuItem("Change category", symbol: "tag", identifier: "native.transaction.more.category") {
+                            field = .category
+                        }
+                    }
+                    if actions.duplicate {
+                        menuItem("Duplicate", symbol: "doc.on.doc", identifier: "native.transaction.duplicate") {
+                            duplicating = true
+                        }
+                    }
+                    saveAsTemplateButton(event)
+                    if actions.refund {
+                        menuItem(
+                            "Record a refund", symbol: "arrow.uturn.backward", identifier: "native.transaction.refund"
+                        ) { refunding = true }
+                    }
+                    if actions.split {
+                        menuItem("Split", symbol: "list.bullet", identifier: "native.transaction.split.open") {
+                            splitting = true
+                        }
+                    }
+                    if actions.undoSplit {
+                        menuItem(
+                            "Undo split", symbol: "arrow.uturn.backward", identifier: "native.transaction.split.undo"
+                        ) { undoingSplit = true }
+                    }
+                } label: {
+                    Label {
+                        Text.shell("More")
+                    } icon: {
+                        Image(systemName: "ellipsis")
+                    }
+                }
+                .accessibilityIdentifier("native.transaction.more")
+            }
+        }
+
+        private func menuItem(
+            _ title: LocalizedStringKey, symbol: String, identifier: String, action: @escaping () -> Void
+        ) -> some View {
+            Button(action: action) {
+                Label {
+                    Text.shell(title)
+                } icon: {
+                    Image(systemName: symbol)
+                }
+            }
+            .accessibilityIdentifier(identifier)
+        }
+
+        @ViewBuilder private func editButton(_ event: LedgerEvent) -> some View {
+            if NativeRecordActions.canEdit(event) {
+                Button {
+                    editing = true
+                } label: {
+                    Text.shell("Edit")
+                }
+                .accessibilityIdentifier("native.transaction.edit")
+            } else if settlement(event) != nil {
+                Button {
+                    settlementEditing = true
+                } label: {
+                    Text.shell("Edit")
+                }
+                .accessibilityIdentifier("native.transaction.edit")
+            }
+        }
+
+        private var depositPresented: Binding<Bool> {
+            Binding(get: { depositOpen != nil }, set: { if !$0 { depositOpen = nil } })
+        }
+
+        @ViewBuilder private func saveAsTemplateButton(_ event: LedgerEvent) -> some View {
+            if let seed = templateSeed(event) {
+                Button {
+                    templateEditor = .init(prefill: seed, locale: locale)
+                } label: {
+                    Label {
+                        Text.shell("Save as template")
+                    } icon: {
+                        Image(systemName: "square.on.square")
+                    }
+                }
+                .accessibilityIdentifier("native.transaction.saveTemplate")
+            }
+        }
+
+        private func templateSeed(_ event: LedgerEvent) -> EntryTemplate? {
+            ledger.book.flatMap { try? NativeTemplateSeed.template(from: event, in: $0, at: Date()) }
+        }
     }
 
     private struct NativeTransactionMovement: View {

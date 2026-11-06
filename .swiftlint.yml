@@ -36,6 +36,11 @@ opt_in_rules:
   - weak_delegate
 analyzer_rules:
   - unused_import
+# swift-format owns a brace after a multiline signature, condition or type header; SwiftLint's default conflicts with it.
+opening_brace:
+  ignore_multiline_function_signatures: true
+  ignore_multiline_statement_conditions: true
+  ignore_multiline_type_headers: true
 file_length:
   warning: 400
   error: 600

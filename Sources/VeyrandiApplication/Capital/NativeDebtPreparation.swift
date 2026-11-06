@@ -13,10 +13,15 @@ public struct NativeDebtInput: Hashable, Sendable {
     public var currency: Currency?
     public var opened: FinancialDate
     public var policy: DebtCalculationPolicy?
+    /// The annual fraction of a debt with one rate. A later rate change uses its own dated review.
+    public var annualRate: ExactDecimal?
+    public var repayment: DebtRepaymentTerms = .none
+    public var linkedUnit: ScopedReference<AccountUnit>?
+    private let firstTermID: EntityID<DebtTerms>
 
     public init(spaceID: SpaceID, opened: FinancialDate) {
         self.spaceID = spaceID; self.opened = opened
-        debtID = .init(); operationID = UUID(); original = nil
+        debtID = .init(); operationID = UUID(); original = nil; firstTermID = .init()
         name = ""; direction = nil; currency = nil; policy = nil
     }
     public init(editing source: DebtPlan) throws {
@@ -24,6 +29,22 @@ public struct NativeDebtInput: Hashable, Sendable {
         debtID = source.debt.id; operationID = UUID(); spaceID = source.debt.metadata.spaceID; original = source
         name = source.debt.definition.name; direction = source.debt.definition.direction
         currency = source.debt.definition.principal.currency; opened = source.opened; policy = source.policy
+        repayment = source.repayment; linkedUnit = source.debt.definition.liabilityAccount
+        let terms = source.terms.filter { $0.metadata.state.hasFinancialEffect }
+        annualRate = terms.count == 1 ? terms[0].annualRate : nil
+        firstTermID = terms.first?.id ?? .init()
+    }
+    /// A debt with a rate history changes its rate through the dated review only.
+    public var hasRateHistory: Bool {
+        (original?.terms.filter { $0.metadata.state.hasFinancialEffect }.count ?? 0) > 1
+    }
+    func resolvedTerms(accrual: DebtAccrualPolicy, metadata: RecordMetadata) throws -> [DebtTerms] {
+        guard accrual == .datedTerms, !hasRateHistory else { return original?.terms ?? [] }
+        guard let annualRate else { throw DomainValidationError.invalidValue("debt annual rate") }
+        let term = try DebtTerms(
+            id: firstTermID, metadata: metadata, debt: .init(spaceID: spaceID, id: debtID),
+            effective: .init(start: opened, end: DebtTerms.openEnd), annualRate: annualRate)
+        return (original?.terms ?? []).filter { $0.id != firstTermID } + [term]
     }
 }
 
@@ -37,6 +58,23 @@ public struct NativeDebtPrepared: Hashable, Sendable {
 }
 
 public enum NativeDebtPreparation {
+    /// An effective settlement was reviewed against these values, so they change only after its reversal.
+    private static func requireUnchangedSettledBasis(
+        of original: DebtPlan, input: NativeDebtInput, principal: Money, direction: DebtDirection,
+        policy: DebtCalculationPolicy
+    ) throws {
+        guard original.lastEffectiveSettlementDate != nil else { return }
+        let definition = original.debt.definition
+        let terms = original.terms.filter { $0.metadata.state.hasFinancialEffect }
+        let sameRate =
+            policy.accrual == .interestFree || input.hasRateHistory
+            || terms.first?.annualRate == input.annualRate
+        guard definition.principal == principal, definition.direction == direction,
+            definition.liabilityAccount == input.linkedUnit, original.opened == input.opened,
+            original.policy == policy, sameRate
+        else { throw DomainValidationError.debtBasisSettled }
+    }
+
     public static func prepare(
         _ input: NativeDebtInput, principal: Money, read: FinancialEngineRead, deviceID: UUID, at instant: Date
     ) throws -> NativeDebtPrepared {
@@ -45,10 +83,13 @@ public enum NativeDebtPreparation {
             throw DomainValidationError.invalidValue("incomplete debt")
         }
         try principal.require(currency: currency)
+        try requireLinkedUnit(input, currency: currency, read: read)
         if let original = input.original {
             guard read.ledger.capital.debts.contains(original), original.debt.metadata.state.isActive,
                 original.debt.id == input.debtID
             else { throw DomainValidationError.conflict }
+            try requireUnchangedSettledBasis(
+                of: original, input: input, principal: principal, direction: direction, policy: policy)
         }
         let metadata = try RecordMetadata(
             spaceID: input.spaceID, createdAt: input.original?.debt.metadata.createdAt ?? instant, updatedAt: instant)
@@ -56,11 +97,12 @@ public enum NativeDebtPreparation {
             id: input.debtID, metadata: metadata,
             definition: .init(
                 name: input.name, direction: direction, principal: principal,
-                liabilityAccount: input.original?.debt.definition.liabilityAccount,
+                liabilityAccount: input.linkedUnit,
                 repaymentTarget: input.original?.debt.definition.repaymentTarget))
         let plan = try DebtPlan(
-            debt: debt, opened: input.opened, terms: input.original?.terms ?? [],
-            settlements: input.original?.settlements ?? [], fees: input.original?.fees ?? [], policy: policy)
+            debt: debt, opened: input.opened, terms: input.resolvedTerms(accrual: policy.accrual, metadata: metadata),
+            settlements: input.original?.settlements ?? [], fees: input.original?.fees ?? [], policy: policy,
+            repayment: input.repayment, payoff: input.original?.payoff)
         let expected: [ExpectedLedgerRevision] =
             input.original.map {
                 let target = LedgerEntityReference.debt(.init(spaceID: input.spaceID, id: input.debtID))
@@ -79,20 +121,54 @@ public enum NativeDebtPreparation {
         }
         return .init(command: command, expectedBasis: read.basis, source: accepted)
     }
+    /// The core accepts only a credit account as the balanced side of a linked repayment.
+    private static func requireLinkedUnit(
+        _ input: NativeDebtInput, currency: Currency, read: FinancialEngineRead
+    ) throws {
+        guard let linked = input.linkedUnit, linked != input.original?.debt.definition.liabilityAccount else { return }
+        guard let unit = read.ledger.units.first(where: { $0.id == linked.id }), unit.currency == currency,
+            unit.metadata.state.isActive,
+            read.ledger.accounts.contains(where: {
+                $0.id == unit.account.id && $0.type == .credit && $0.metadata.state.isActive
+            })
+        else { throw DomainValidationError.invalidState("debt linked account unavailable") }
+    }
     private static func digest(
         _ input: NativeDebtInput, principal: Money, deviceID: UUID, at instant: Date
     ) throws -> String {
         let policy = input.policy
-        let values = [
-            input.spaceID.rawValue.uuidString, input.debtID.rawValue.uuidString, input.name,
-            input.direction?.rawValue ?? "", principal.currency.code, principal.amount.canonicalString,
-            "\(input.opened.year)-\(input.opened.month)-\(input.opened.day)",
-            policy?.dayCount.rawValue ?? "", String(describing: policy?.accrual),
-            policy?.initialFees?.amount.canonicalString ?? "", policy?.initialFees?.currency.code ?? "",
-            input.original.map { String($0.debt.metadata.revision.rawValue) } ?? "new",
-            deviceID.uuidString, String(instant.timeIntervalSinceReferenceDate),
+        let terms: [String] = [
+            input.annualRate?.canonicalString ?? "", input.repayment.minimum?.amount.canonicalString ?? "",
+            String(input.repayment.priority), String(describing: input.repayment.pause),
+            input.linkedUnit?.id.rawValue.uuidString ?? "",
         ]
+        let values: [String] =
+            terms + [
+                input.spaceID.rawValue.uuidString, input.debtID.rawValue.uuidString, input.name,
+                input.direction?.rawValue ?? "", principal.currency.code, principal.amount.canonicalString,
+                "\(input.opened.year)-\(input.opened.month)-\(input.opened.day)",
+                policy?.dayCount.rawValue ?? "", String(describing: policy?.accrual),
+                policy?.initialFees?.amount.canonicalString ?? "", policy?.initialFees?.currency.code ?? "",
+                input.original.map { String($0.debt.metadata.revision.rawValue) } ?? "new",
+                deviceID.uuidString, String(instant.timeIntervalSinceReferenceDate),
+            ]
         return SHA256.hash(data: try JSONEncoder().encode(values)).map { String(format: "%02x", $0) }.joined()
     }
 
+}
+
+/// A person enters a percent. The core keeps the exact annual fraction.
+public enum NativeDebtRateInput {
+    public static func parse(_ text: String, localeIdentifier: String) throws -> ExactDecimal {
+        let percent = try NativeLocalizedDecimalInput.parse(
+            text, maximumFractionDigits: 6, localeIdentifier: localeIdentifier)
+        let fraction = NSDecimalNumber(decimal: percent.decimalValue).multiplying(byPowerOf10: -2)
+        let value = try ExactDecimal(fraction.stringValue)
+        guard !value.isNegative else { throw DomainValidationError.outOfRange("debt rate") }
+        return value
+    }
+    public static func percentText(_ value: ExactDecimal, localeIdentifier: String) -> String {
+        NSDecimalNumber(decimal: value.decimalValue).multiplying(byPowerOf10: 2).decimalValue.formatted(
+            .number.locale(Locale(identifier: localeIdentifier)).grouping(.never).precision(.fractionLength(0...6)))
+    }
 }

@@ -4,6 +4,7 @@
     import VeyrandiCore
 
     struct NativeOverviewFlowChart: View {
+        @Environment(\.nativeOverviewRouteRoot) private var routeRoot
         let snapshot: NativeOverviewSnapshot
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.amountsHidden) private var hidden
@@ -69,7 +70,7 @@
 
         private var source: some View {
             VStack(alignment: .leading, spacing: 8) {
-                NavigationLink(value: ledger.spaceID.overviewRoute(.flowRecords(.income))) {
+                NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .flowRecords(.income))) {
                     VStack(alignment: .leading, spacing: 8) {
                         Text.shell("Income").font(.headline)
                         OverviewAmount(
@@ -110,6 +111,7 @@
                 ForEach(Array(categories.enumerated()), id: \.offset) { index, category in
                     NavigationLink(
                         value: ledger.spaceID.overviewRoute(
+                            in: routeRoot,
                             .categoryRecords(OverviewRouteResolution.selector(for: category, scope: .month)))
                     ) {
                         HStack {
@@ -129,7 +131,7 @@
                     .buttonStyle(.plain).frame(minHeight: 44)
                 }
                 if shortfall == nil {
-                    NavigationLink(value: ledger.spaceID.overviewRoute(.flowList)) {
+                    NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .flowList)) {
                         HStack {
                             node(index: categories.count, color: colors.ink)
                             VStack(alignment: .leading) {

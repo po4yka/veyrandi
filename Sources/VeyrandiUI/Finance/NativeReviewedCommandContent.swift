@@ -27,6 +27,22 @@
             }
         }
 
+        @ViewBuilder private func debtChange(_ value: ReviewedDebtSettlementChange) -> some View {
+            switch value.change {
+            case .waiver(let dated):
+                Text.shell("Waive amount")
+                if !hidden { Text(verbatim: value.source.debt.definition.name) }
+                money(dated.settlement.amounts.principal)
+                money(dated.settlement.amounts.interest)
+                money(dated.settlement.amounts.fees)
+                date(dated.date)
+            case .reversal:
+                Text.shell("Reverse settlement")
+                if !hidden { Text(verbatim: value.source.debt.definition.name) }
+            }
+            if !hidden { Text(verbatim: value.reason) }
+        }
+
         @ViewBuilder private func repayment(_ value: ReviewedDebtSettlement) -> some View {
             Text.shell("Record repayment")
             if !hidden { Text(verbatim: value.source.debt.definition.name) }
@@ -43,10 +59,13 @@
             switch operation {
             case .investmentAsset(let value): investmentAsset(value)
             case .investmentHolding(let value): investmentHolding(value)
+            case .noncashPosition(let value): NativeNoncashFacts(value: value, locale: locale)
             case .reviewedInvestmentOpening: opening()
             case .reviewedInvestmentTrade: trade()
             case .reviewedInvestmentReversal: reversal()
+            case .reviewedInvestmentAction: investmentAction()
             case .reviewedDebtSettlement(let value): repayment(value)
+            case .reviewedDebtSettlementChange(let value): debtChange(value)
             case .debt(let value): debt(value)
             case .account(let value): name(value.name)
             case .unit(let value): Text(verbatim: value.currency.code)
@@ -58,12 +77,8 @@
                 NativeCatalogCommandContent(operation: operation)
             case .reviewedSubscription(let value):
                 subscription(value)
-            case .budget(let value):
-                name(value.budget.definition.name)
-                Text(verbatim: value.budget.definition.currency.code)
-                NativeBudgetCycleLabel(cycle: value.schedule.cycle)
-                date(value.schedule.anchor); date(value.schedule.horizon.end)
-                if let limit = value.schedule.limit { money(limit) }
+            case .budget(let value): budgetFacts(value)
+            case .repeatingPayment(let value): name(value.rule.name)
             case .fundingTarget(let value): fundingTarget(value)
             case .goal(let value):
                 Text.shell("Goal")
@@ -75,17 +90,36 @@
                 source(value.allocation.assignment.source)
             case .reviewedFundingUse(let value): fundingUse(value.use, cutoff: value.cutoff)
             case .reviewedPlanFundingUse(let value): fundingUse(value.use, cutoff: value.cutoff)
+            case .reviewedFundingProposal(let value):
+                Text.shell("Assign cash")
+                ForEach(value.allocations, id: \.id) { allocation in
+                    money(allocation.assignment.money)
+                }
+            case .reviewedFundingMove(let value):
+                Text.shell("Reassign funding")
+                money(value.use.money)
+                date(value.cutoff)
             case .trashEvents(let ids):
                 Text.shell("Move selected records to Trash")
-                ForEach(ledger.book?.events.filter { ids.contains($0.id) } ?? [], id: \.id) { event in
-                    NativeTransactionRow(event: event)
-                }
+                records(ledger.book?.events.filter { ids.contains($0.id) } ?? [])
             case .restore(let id):
                 Text.shell("Restore records")
-                ForEach(ledger.book?.trash.first { $0.group.id == id }?.priorEvents ?? [], id: \.id) { event in
-                    NativeTransactionRow(event: event)
-                }
+                records(ledger.book?.trash.first { $0.group.id == id }?.priorEvents ?? [])
             }
+        }
+
+        private func records(_ events: [LedgerEvent]) -> some View {
+            ForEach(events, id: \.id) { event in
+                NativeTransactionRow(event: event)
+            }
+        }
+
+        @ViewBuilder private func budgetFacts(_ value: BudgetPlan) -> some View {
+            name(value.budget.definition.name)
+            Text(verbatim: value.budget.definition.currency.code)
+            NativeBudgetCycleLabel(cycle: value.schedule.cycle)
+            date(value.schedule.anchor); date(value.schedule.horizon.end)
+            if let limit = value.schedule.limit { money(limit) }
         }
 
         @ViewBuilder private func fundingTarget(_ value: FundingTarget) -> some View {
@@ -123,6 +157,13 @@
         @ViewBuilder private func assetQuoteFacts(_ value: InvestmentAsset) -> some View {
             Text.shell("Investment holding")
             if !hidden { Text(verbatim: value.asset.definition.name) }
+            if let target = value.allocationTarget {
+                LabeledContent {
+                    Text(verbatim: NativePortfolioText.percent(target, locale: locale)).monospacedDigit()
+                } label: {
+                    Text.shell("Allocation target")
+                }
+            }
             if let quote = value.quotes.first(where: { $0.id == value.selectedQuote?.id }) {
                 LabeledContent {
                     if hidden {
@@ -138,6 +179,9 @@
             }
         }
 
+    }
+
+    extension NativeReviewedCommandContent {
         @ViewBuilder private func investmentHolding(_ value: InvestmentHoldingPlan) -> some View {
             LabeledContent {
                 if hidden {
@@ -277,6 +321,15 @@
         private var recoveredReversal: NativeInvestmentReversalPrepared? {
             guard let read = ledger.financialRead else { return nil }
             return try? NativeInvestmentReversalPreparation.retained(review, read: read)
+        }
+        @ViewBuilder private func investmentAction() -> some View {
+            if let read = ledger.financialRead,
+                let value = try? NativeInvestmentActionPreparation.retained(review, read: read)
+            {
+                NativeInvestmentActionFacts(value: value, locale: locale)
+            } else {
+                Text.shell("Unavailable")
+            }
         }
         @ViewBuilder private func reversal() -> some View {
             if let value = recoveredReversal {

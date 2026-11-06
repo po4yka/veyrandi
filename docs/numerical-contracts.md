@@ -154,6 +154,24 @@ For EUR 1 divided by 3, retain the exact `1/3 EUR` quantity. Apply a declared
 EUR quantity first would produce a different result. Calculation nodes retain
 the exact operands and disclose any explicit intermediate quantization.
 
+An entry that accepts a saved inverse or cross rate quantizes that rate to 12
+decimal places, because it has no exact decimal. The record retains the quantized
+rate as its accepted rate, and the movement uses that rate.
+
+A refundable deposit keeps the rate that it accepted when it left cash, either
+direct or as the exact inverse of the stored rate (`1/2` for EUR to USD 2), so
+neither the deposit nor a settlement quantizes a new rate. The exact converted
+shares of the active returns of one deposit are summed and quantized once at the
+cash minor unit, half even. A return moves that total less the cash of the other
+active returns (`DepositReturnCash.next`), so USD 100 at 0.915 paid EUR 91.50 and
+USD 33.33, 33.33 and 33.34 return EUR 30.50, 30.49 and 30.51. Core checks this when
+a command changes the money of a return, and also that the return states the rate
+of its deposit. A trashed return takes its rounding with it, so a read checks only
+that active settlements stay inside the deposit amount and cash. A restored return
+moves the same difference from the exact total, so a restore can change its cash by
+a minor unit. A new or edited return whose total adds no cash is refused, because a
+return movement is nonzero; a retention can close that remainder.
+
 ## Verification boundary
 
 Public tests cover fraction equality, signed identities, zero division,

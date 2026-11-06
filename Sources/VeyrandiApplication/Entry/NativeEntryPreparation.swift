@@ -25,12 +25,20 @@ public enum NativeEntryPreparation {
         }
         let source = try activeUnit(draft.source, book: book)
         try NativeEntryCounterparty.requireAvailable(draft, in: book)
-        if let currency = draft.amountCurrency, currency != source.currency {
+        guard draft.kind != .transfer || draft.foreignCurrency == nil else {
             throw DomainValidationError.currencyMismatch
         }
-        guard source.currency == amounts.amount.currency else { throw DomainValidationError.currencyMismatch }
+        let inputCurrency = draft.foreignCurrency ?? source.currency
+        if let currency = draft.amountCurrency, currency != inputCurrency {
+            throw DomainValidationError.currencyMismatch
+        }
+        guard inputCurrency == amounts.amount.currency else { throw DomainValidationError.currencyMismatch }
         try amounts.amount.requirePositive(); try amounts.amount.requireEntryPrecision()
         let original = try checkedOriginal(draft.original, book: book)
+        if let original {
+            try NativePurchaseRefund.requireEdit(
+                of: original, isExpense: draft.kind == .expense, amount: amounts.amount, unit: draft.source, in: book)
+        }
         _ = try checkedOriginal(draft.repeatedEvent, book: book)
         let metadata = try RecordMetadata(
             spaceID: book.spaceID, createdAt: original?.metadata.createdAt ?? instant,
@@ -77,20 +85,15 @@ public enum NativeEntryPreparation {
         _ draft: NativeEntryDraft, amounts: NativeEntryAmounts, source: AccountUnit,
         book: LedgerBook, metadata: RecordMetadata
     ) throws -> LedgerEventContent {
-        let purpose: ComponentPurpose =
-            switch draft.kind {
-            case .expense: .expense
-            case .income: .income
-            case .transfer: .transferPrincipal
-            }
         let component = try EventComponent(
-            id: draft.componentID, metadata: metadata, purpose: purpose, amount: amounts.amount,
+            id: draft.componentID, metadata: metadata, purpose: draft.kind.purpose, amount: amounts.amount,
             counterparty: draft.counterparty)
         let ref = ScopedReference<EventComponent>(spaceID: book.spaceID, id: component.id)
         var components = [component]
+        let moved = try accountAmount(draft, amounts: amounts, source: source)
         let initialMovement = try AccountMovement(
             id: draft.sourceMovementID, metadata: metadata, component: ref, unit: source,
-            amount: draft.kind == .income ? amounts.amount : amounts.amount.negated())
+            amount: draft.kind.isIncoming ? moved : moved.negated())
         var movements = [initialMovement]
         if draft.kind == .transfer {
             let destination = try activeUnit(draft.destination, book: book)
@@ -113,7 +116,7 @@ public enum NativeEntryPreparation {
                         component: .init(spaceID: book.spaceID, id: feeComponent.id), unit: source,
                         amount: fee.negated()))
             }
-        } else if amounts.fee != nil || amounts.received != nil || amounts.rate != nil {
+        } else if amounts.fee != nil || amounts.received != nil {
             throw DomainValidationError.invalidValue("nontransfer terms")
         }
         let prior = (draft.original ?? draft.repeatedEvent)?.content.annotations
@@ -126,6 +129,22 @@ public enum NativeEntryPreparation {
         return .init(
             components: components, movements: movements, classifications: splits, tagLinks: tags,
             annotations: annotations)
+    }
+
+    /// The account moves the exact amount that the accepted rate gives, with the same rounding as the preview.
+    private static func accountAmount(
+        _ draft: NativeEntryDraft, amounts: NativeEntryAmounts, source: AccountUnit
+    ) throws -> Money {
+        guard draft.kind != .transfer else { return amounts.amount }
+        guard amounts.amount.currency != source.currency else {
+            guard amounts.rate == nil else { throw DomainValidationError.invalidValue("nontransfer terms") }
+            return amounts.amount
+        }
+        let pair = CurrencyPair(source: amounts.amount.currency, destination: source.currency)
+        guard let rate = amounts.rate, rate.pair == pair else {
+            throw DomainValidationError.missingReference("accepted conversion basis")
+        }
+        return try MoneyCalculations.converted(amounts.amount, using: rate).money
     }
 
     private static func classifications(
@@ -151,7 +170,7 @@ public enum NativeEntryPreparation {
             owner.metadata.state.isActive
                 || (draft.original?.content.classifications.first?.category == category
                     && owner.metadata.state.hasFinancialEffect),
-            owner.applicability.permits(component.purpose, direction: draft.kind == .income ? .incoming : .outgoing)
+            owner.applicability.permits(component.purpose, direction: draft.kind.isIncoming ? .incoming : .outgoing)
         else { throw DomainValidationError.invalidState("unavailable entry category") }
         let split = try ClassificationSplit(
             id: draft.classificationID, metadata: metadata,

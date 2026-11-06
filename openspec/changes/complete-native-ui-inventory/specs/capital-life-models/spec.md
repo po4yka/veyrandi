@@ -121,3 +121,48 @@ current review.
 - **WHEN** the current basis, the source or the retained unit context differs, or the command is compound
 - **THEN** no current review is produced
 - **AND** reconstruction mints no command, event, movement, trade or lot identity and grants no execution authority
+
+### Requirement: Reviewed corporate actions of a holding
+
+The native boundary SHALL record a stock split, a quantity correction and a received distribution through one reviewed command that keeps the opening, earlier trades and cash as entered. A split SHALL use a finite decimal ratio and keep total basis. A correction SHALL state the quantity at its date, reduce the oldest lots first with exact basis, and make basis unknown when added units have no cost. A distribution SHALL record the exact received cash as income linked to the action, and Trash SHALL NOT remove that cash alone.
+
+#### Scenario: Split with a retained opening
+
+- **WHEN** quantity 10 with basis 100 undergoes a 2-for-1 split
+- **THEN** the review and the accepted holding state quantity 20 and basis 100, the opening still states quantity 10, and account balances do not change
+
+#### Scenario: Endless ratio is refused
+
+- **WHEN** the ratio is 1 for 3
+- **THEN** the review is refused and no quantity is rounded
+
+#### Scenario: Correction before later trades is refused
+
+- **WHEN** an effective trade is dated after the correction date
+- **THEN** the review is refused
+
+### Requirement: Noncash positions and dated valuations
+
+A noncash asset or liability SHALL state dated manual valuations with a source, an ownership share, a freshness limit, an inclusion choice and an optional identity of the same economic position. A new valuation SHALL keep every earlier valuation and move no cash. Net worth SHALL count a position from its first valuation, keep a stale value and mark it stale, skip an excluded position, count one economic position once, and become incomplete when two values of one economic position conflict.
+
+#### Scenario: One economic position counts once
+
+- **GIVEN** an account with balance 500 and a noncash position that names that account
+- **WHEN** the position states 500
+- **THEN** net worth counts 500 once
+- **AND** when the position states 501, net worth is unavailable
+
+### Requirement: Portfolio review with allocation targets
+
+Allocation targets SHALL be saved as one command, SHALL NOT total more than 100 percent, and SHALL move no cash. The review SHALL show adjustment estimates only when every held asset has a price, the total is positive and targets total 100 percent.
+
+#### Scenario: Complete targets
+
+- **GIVEN** A worth 300 and B worth 100 with targets of 50 percent each
+- **WHEN** the review opens
+- **THEN** A shows current 75 percent with adjustment minus 100, B shows current 25 percent with adjustment plus 100, and balances stay unchanged
+
+#### Scenario: Missing price
+
+- **WHEN** a held asset has no price
+- **THEN** the total, weights and adjustments are unavailable and the page names the next step

@@ -5,6 +5,8 @@ public enum ContributionPolicy: Hashable, Sendable {
     case topUp
     case amountByDate(FinancialDate)
     case recurring(ScopedReference<RecurrenceRule>)
+    /// One contribution for each budget cycle count. The caller passes only the due slots.
+    case recurringContribution(Money, everyCycles: Int)
 }
 
 public struct FundingDefinition: Hashable, Sendable {
@@ -30,6 +32,14 @@ public struct FundingDefinition: Hashable, Sendable {
         if case .fixed(let amount) = policy {
             try amount.requirePositive()
             try amount.requireEntryPrecision()
+        }
+        if case .recurringContribution(let amount, let every) = policy {
+            try amount.requirePositive()
+            try amount.requireEntryPrecision()
+            guard every > 0 else { throw DomainValidationError.outOfRange("contribution cycles") }
+            if let currency = target?.currency ?? minimumReserve?.currency, amount.currency != currency {
+                throw DomainValidationError.currencyMismatch
+            }
         }
         if let target, let minimumReserve, target.currency != minimumReserve.currency {
             throw DomainValidationError.currencyMismatch

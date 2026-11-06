@@ -44,6 +44,7 @@ final class NativeFinancialCaptionContrastTests: XCTestCase {
         await createAccount(app)
         app.shellRootControl(.capital).tap()
         let create = app.buttons["native.debt.new"]
+        lifeReveal(create, in: app)
         show(create, in: app); create.tap()
         let name = app.textFields["native.debt.name"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
@@ -60,17 +61,18 @@ final class NativeFinancialCaptionContrastTests: XCTestCase {
         app.buttons["native.debt.done"].tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.debt.row."))
             .firstMatch
+        lifeReveal(row, in: app)
         show(row, in: app); row.tap()
-        for (identifier, expected) in [
-            ("native.debt.remaining", "€100.00"), ("native.debt.interest", "€0.00"),
-            ("native.debt.fees", "€0.00"), ("native.debt.credit", "€0.00"),
-        ] {
-            let value = app.shellElement(identifier)
-            show(value, in: app)
-            XCTAssertTrue((value.label + " " + (value.value as? String ?? "")).contains(expected))
-            let pixels = try image(value)
-            let glyphs = try NativeExactValuePixels.exactValue(expected, in: pixels)
-            try assertContrast(glyphs, name: identifier + " exact readonly value")
+        let identifier = "native.debt.remaining", expected = "€100.00"
+        let value = app.shellElement(identifier)
+        show(value, in: app)
+        XCTAssertTrue((value.label + " " + (value.value as? String ?? "")).contains(expected))
+        let pixels = try image(value)
+        let glyphs = try NativeExactValuePixels.exactValue(expected, in: pixels)
+        try assertContrast(glyphs, name: identifier + " exact readonly value")
+        // A zero figure is a default and prints no row: the other amount rows of this debt do not exist.
+        for zero in ["native.debt.interest", "native.debt.fees", "native.debt.credit"] {
+            XCTAssertFalse(app.shellElement(zero).exists, zero)
         }
         keepScreen(app, name: "Capital debt regular values light")
     }

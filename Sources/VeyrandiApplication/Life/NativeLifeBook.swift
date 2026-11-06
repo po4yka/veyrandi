@@ -274,25 +274,33 @@ public struct NativePlan: Hashable, Sendable, Identifiable {
     }
 }
 
-/// The life tools of one book: shopping lists, weekend windows, businesses, and plans. A save replaces the whole
-/// book with an expected revision. Only a shopping checkout moves money, through a reviewed ledger command.
+/// The life tools of one book: shopping lists, weekend windows, businesses, plans, jobs, habits, and owned items.
+/// A save replaces the whole book with an expected revision. Only a shopping checkout moves money, through a reviewed
+/// ledger command.
 public struct NativeLifeBook: Hashable, Sendable {
     public var shoppingLists: [NativeShoppingList]
     public var weekendWindows: [NativeWeekendWindow]
     public var businesses: [NativeBusiness]
     public var plans: [NativePlan]
+    public var jobs: [NativeJob]
+    public var habits: [NativeHabit]
+    public var ownedItems: [NativeOwnedItem]
     public var revision: Int
 
     public static let empty = Self()
 
     public init(
         shoppingLists: [NativeShoppingList] = [], weekendWindows: [NativeWeekendWindow] = [],
-        businesses: [NativeBusiness] = [], plans: [NativePlan] = [], revision: Int = 0
+        businesses: [NativeBusiness] = [], plans: [NativePlan] = [], jobs: [NativeJob] = [],
+        habits: [NativeHabit] = [], ownedItems: [NativeOwnedItem] = [], revision: Int = 0
     ) {
         self.shoppingLists = shoppingLists
         self.weekendWindows = weekendWindows
         self.businesses = businesses
         self.plans = plans
+        self.jobs = jobs
+        self.habits = habits
+        self.ownedItems = ownedItems
         self.revision = revision
     }
 
@@ -321,6 +329,12 @@ public struct NativeLifeBook: Hashable, Sendable {
         }
         for business in businesses { try NativeLifeRules.validate(business) }
         for plan in plans { try NativeLifeRules.validate(plan) }
+        try NativeLifeRules.unique(jobs.map(\.id))
+        try NativeLifeRules.unique(habits.map(\.id))
+        try NativeLifeRules.unique(ownedItems.map(\.id))
+        for job in jobs { try NativeLifeRules.validate(job) }
+        for habit in habits { try NativeLifeRules.validate(habit) }
+        for item in ownedItems { try NativeLifeRules.validate(item) }
     }
 }
 

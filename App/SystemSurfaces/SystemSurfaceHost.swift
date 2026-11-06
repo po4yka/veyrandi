@@ -20,6 +20,10 @@ struct SystemSurfaceHostInput {
     let namespace: UUID?
     /// True while the example book is mounted. Its data is never published as personal data.
     let example: Bool
+    let palette: NativePalette
+    let localBooks: NativeLocalBooksSession?
+    /// The spaces that are not open.
+    let otherSpaces: SystemSurfaceOtherSpaces?
 }
 
 /// Publishes the snapshot, the trip Live Activity, and the upcoming-due reminders when an input changes, and opens
@@ -38,12 +42,19 @@ struct SystemSurfaceHost: ViewModifier {
         let locale: String
         let authorization: NativeNotificationAuthorization?
         let example: Bool
+        let palette: NativePalette
     }
 
     let input: SystemSurfaceHostInput
     @State private var session: NativeSystemSurfaceSession
     @State private var publisher: SystemSurfacePublisher
     @State private var inbox = SystemSurfaceLinkInbox.shared
+    @State private var entryRequests = NativeAutomationEntryInbox.shared
+    @State private var entryRequestFailed = false
+    @State private var mountedBook = false
+    @State private var others: [SystemSurfaceSnapshotBuilder.OtherSpace] = []
+    @State private var activations = 0
+    @State private var switchingSpace = false
     @Environment(\.scenePhase) private var scenePhase
 
     init(_ input: SystemSurfaceHostInput) {
@@ -61,7 +72,12 @@ struct SystemSurfaceHost: ViewModifier {
             currency: input.currency?.value, overview: input.overview?.value, hidden: input.shell.amountsHidden,
             lockPreference: input.lock.preference, locked: input.lock.isLocked, preferences: session.preferences,
             locale: input.locale.identifier, authorization: input.notifications?.status?.authorization,
-            example: input.example)
+            example: input.example, palette: input.palette)
+    }
+
+    private struct OtherSpacesKey: Hashable {
+        let mounted: UUID?
+        let activations: Int
     }
 
     private static let timeChange = NotificationCenter.default.publisher(
@@ -78,17 +94,85 @@ struct SystemSurfaceHost: ViewModifier {
             .onChange(of: session.preferences) {
                 SystemSurfacePreferenceStore.persist(session.preferences, namespace: input.namespace)
             }
-            .onChange(of: scenePhase) { if scenePhase == .active { publish() } }
+            .onChange(of: scenePhase) {
+                if scenePhase == .active {
+                    activations += 1
+                    publish()
+                }
+            }
+            // Only the open space changes while the app runs, so the other spaces are read once for each activation.
+            .task(id: OtherSpacesKey(mounted: input.ledger?.spaceID.rawValue, activations: activations)) {
+                let read = input.example ? [] : await input.otherSpaces?.read() ?? []
+                guard !Task.isCancelled else { return }
+                others = read
+                publish()
+            }
             .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in publish() }
             // Fires at midnight too, so the day, the month, and the reminders move on while the app stays open.
             .onReceive(Self.timeChange) { _ in publish() }
             .onChange(of: inbox.pending, initial: true) { openPendingLink() }
             .onChange(of: mountedShell) { openPendingLink() }
+            .onChange(of: entryRequests.pending, initial: true) { openEntryRequests() }
+            .alert(
+                Text("This record could not be prepared. Nothing was saved.", tableName: "AppIntents"),
+                isPresented: $entryRequestFailed
+            ) {}
+            .onChange(of: input.localBooks?.value) { openPendingLink() }
+            .onChange(of: input.ledger?.financialRead?.basis) {
+                openPendingLink()
+                openEntryRequests()
+            }
     }
 
+    /// Saves each validated Record request as an unsaved draft, then opens the last one in the normal form. Only the
+    /// form's Save writes to the ledger. The draft survives a lock, a background move, or a closed app.
+    private func openEntryRequests() {
+        guard !input.example, let ledger = input.ledger, let book = ledger.book else { return }
+        #if DEBUG
+            NativeAutomationTesting.submitOnce(book: book, namespace: input.namespace)
+        #endif
+        let requests = entryRequests.take(spaceID: book.spaceID.rawValue)
+        guard !requests.isEmpty else { return }
+        let shell = input.shell
+        let locale = input.locale
+        Task {
+            var last: UUID?
+            for request in requests {
+                do {
+                    let draft = try request.draft(in: book, locale: locale)
+                    try await ledger.draftStore.save(draft)
+                    last = draft.id
+                } catch {
+                    entryRequestFailed = true
+                }
+            }
+            if let last { shell.openEntryReview(draftID: last) }
+        }
+    }
+
+    /// A link for another space waits until the spaces and the open ledger are known, then opens that space. The
+    /// link stays in the inbox and opens when the new space is mounted.
     private func openPendingLink() {
-        guard let ledger = input.ledger, inbox.pending != nil, let link = inbox.take() else { return }
-        input.shell.open(link, mountedSpaceID: ledger.spaceID.rawValue)
+        guard let ledger = input.ledger, let link = inbox.pending, !switchingSpace else { return }
+        let mounted = ledger.spaceID.rawValue
+        if let space = link.spaceID, space != mounted, ledger.financialRead == nil || input.localBooks?.value == nil {
+            return
+        }
+        let spaces = Set((input.localBooks?.value?.books ?? []).map(\.spaceID.rawValue)).subtracting([mounted])
+        let target = SystemSurfaceLinkTarget.resolve(
+            link, mountedSpaceID: mounted, otherSpaces: spaces, keepsSpace: input.shell.sheet != nil || input.example)
+        if case .space(let space) = target, let books = input.localBooks {
+            switchingSpace = true
+            Task {
+                await books.prepare(spaceID: SpaceID(space))
+                let opened = await books.acceptSelection()
+                switchingSpace = false
+                if !opened { _ = inbox.take() }
+            }
+            return
+        }
+        _ = inbox.take()
+        input.shell.open(link, mountedSpaceID: mounted, book: ledger.book)
     }
 
     private func publish() {
@@ -97,23 +181,27 @@ struct SystemSurfaceHost: ViewModifier {
         let timeZone = TimeZone.current
         guard let today = SystemSurfaceDisplay.financialDay(now, timeZone: timeZone) else { return }
         let preferences = session.preferences
-        let appLocked = input.lock.preference == .immediate
+        let appLocked = input.lock.preference.isEnabled
         let hidden = input.shell.amountsHidden
+        if input.ledger != nil { mountedBook = true }
         let publication: SystemSurfacePublication
         if !input.example, let read = input.ledger?.financialRead, let currency = input.currency?.value {
             publication = .space(
                 .init(
                     read: read, spaceName: input.shell.capturedSpace.name, currency: currency,
-                    overview: input.overview?.value, today: today, firstWeekday: Calendar.current.firstWeekday,
+                    overview: input.overview?.value, today: today, firstWeekday: input.locale.calendar.firstWeekday,
                     timeZone: timeZone, now: now, localeIdentifier: input.locale.identifier, amountsHidden: hidden,
-                    appLocked: appLocked, lockScreenOutput: preferences.lockScreenOutput))
+                    appLocked: appLocked, lockScreenOutput: preferences.lockScreenOutput, palette: input.palette,
+                    otherSpaces: others.filter { $0.read.basis.spaceID != read.basis.spaceID }))
         } else {
             publication = .unavailable(
                 .noSpace,
                 .init(
                     appLocked: appLocked, day: today, timeZone: timeZone, now: now,
                     localeIdentifier: input.locale.identifier, amountsHidden: hidden,
-                    lockScreenOutput: preferences.lockScreenOutput))
+                    lockScreenOutput: preferences.lockScreenOutput,
+                    keepsCatalog: !appLocked && !input.example && (input.ledger != nil || !mountedBook),
+                    palette: input.palette))
         }
         publisher.publish(publication, preferences: preferences, locale: input.locale)
     }
@@ -147,7 +235,7 @@ final class SystemSurfacePublisher {
             let activity = SystemSurfaceTripActivity.content(
                 published.content, day: snapshot.day, now: snapshot.generatedAt,
                 amountsHidden: snapshot.amountsHidden, appLocked: appLocked,
-                lockScreenOutput: snapshot.lockScreenOutput)
+                lockScreenOutput: snapshot.lockScreenOutput, palette: snapshot.palette)
             var trip: SystemSurfaceLiveActivity.Trip?
             if let content = published.content, let activity, let value = content.trip {
                 trip = .init(tripID: value.tripID, spaceID: content.spaceID, content: activity)
@@ -159,15 +247,10 @@ final class SystemSurfacePublisher {
             // The category phrases offer the categories of the new snapshot.
             VeyrandiShortcuts.updateAppShortcutParameters()
             guard !Task.isCancelled else { return }
-            if preferences.upcomingReminders {
-                let due = SystemSurfaceDueReminder.reminders(
-                    published.content, day: snapshot.day, amountsHidden: snapshot.amountsHidden,
-                    appLocked: appLocked, showAmounts: preferences.notificationAmounts)
-                try? await reminders.replaceUpcomingDue(
-                    due, locale: locale, timeZone: timeZone, now: snapshot.generatedAt)
-            } else {
-                try? await reminders.removeUpcomingDue()
-            }
+            let due = SystemSurfaceDueReminder.reminders(
+                published.content, day: snapshot.day, amountsHidden: snapshot.amountsHidden,
+                appLocked: appLocked, showAmounts: preferences.notificationAmounts, plan: .init(preferences))
+            try? await reminders.replaceUpcomingDue(due, locale: locale, timeZone: timeZone, now: snapshot.generatedAt)
         }
     }
 }

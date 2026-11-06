@@ -1,0 +1,111 @@
+#if os(iOS)
+    import Foundation
+    import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    /// The links of a record: the parts of a split, the refunds of a purchase with its net, the purchase of a refund,
+    /// and the deposit of a deposit record.
+    struct NativeRecordLinksSection: View {
+        let event: LedgerEvent
+        let openDeposit: (EntityID<LedgerEvent>) -> Void
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(ShellState.self) private var shell
+        @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
+
+        var body: some View {
+            if let book = ledger.book {
+                if NativeRecordSplit.isSplit(event), !hidden { parts(book) }
+                refunds(book)
+                purchase(book)
+                if let deposit = NativeDeposit.source(of: event, in: book) {
+                    Section {
+                        Button {
+                            openDeposit(deposit.id)
+                        } label: {
+                            Text.shell("Refundable deposit")
+                        }
+                        .accessibilityIdentifier("native.transaction.deposit")
+                    }
+                }
+            }
+        }
+
+        private func parts(_ book: LedgerBook) -> some View {
+            Section {
+                ForEach(event.content.classifications, id: \.id) { part in
+                    LabeledContent {
+                        Text(verbatim: Localizer(locale: locale).money(part.amount)).monospacedDigit()
+                    } label: {
+                        if let name = book.catalog.categories.first(where: { $0.id == part.category?.id })?.name {
+                            Text(verbatim: name)
+                        } else {
+                            Text.shell("Uncategorized")
+                        }
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            } header: {
+                Text.shell("Parts")
+            } footer: {
+                Text.shell("To change a part, undo the split first.")
+            }
+            .accessibilityIdentifier("native.transaction.split")
+        }
+
+        @ViewBuilder private func refunds(_ book: LedgerBook) -> some View {
+            let linked = book.linkedRecords(of: event.id).filter { record in
+                record.components.contains { $0.purpose == .refund }
+            }
+            if !linked.isEmpty {
+                Section {
+                    ForEach(linked, id: \.id) { refund in
+                        Button {
+                            open(refund)
+                        } label: {
+                            NativeTransactionRow(event: refund)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    if !hidden, let net = try? NativePurchaseRefund.remaining(of: event, in: book) {
+                        LabeledContent {
+                            Text(verbatim: Localizer(locale: locale).money(net)).monospacedDigit()
+                        } label: {
+                            Text.shell("Net")
+                        }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityIdentifier("native.transaction.refundNet")
+                    }
+                } header: {
+                    Text.shell("Refunds")
+                }
+            }
+        }
+
+        @ViewBuilder private func purchase(_ book: LedgerBook) -> some View {
+            if event.components.contains(where: { $0.purpose == .refund }),
+                let source = event.content.annotations.settles,
+                let purchase = book.events.first(where: { $0.id == source.id && $0.metadata.state.isActive })
+            {
+                Section {
+                    Button {
+                        open(purchase)
+                    } label: {
+                        NativeTransactionRow(event: purchase)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("native.transaction.purchase")
+                } header: {
+                    Text.shell("Refund of")
+                }
+            }
+        }
+
+        private func open(_ record: LedgerEvent) {
+            shell.open(
+                .transactionEvent(
+                    root: shell.selection, spaceID: record.metadata.spaceID.rawValue, eventID: record.id.rawValue))
+        }
+    }
+#endif

@@ -5,6 +5,7 @@
     import VeyrandiCore
 
     struct NativeOverviewSourceRecords: View {
+        @Environment(\.nativeOverviewRouteRoot) private var routeRoot
         let eventIDs: Set<EntityID<LedgerEvent>>
         let title: String
         @Environment(NativeLedgerSession.self) private var ledger
@@ -21,7 +22,7 @@
                 ForEach(events, id: \.id) { event in
                     NavigationLink(
                         value: ShellRoute.transactionEvent(
-                            root: .overview, spaceID: ledger.spaceID.rawValue, eventID: event.id.rawValue)
+                            root: routeRoot, spaceID: ledger.spaceID.rawValue, eventID: event.id.rawValue)
                     ) {
                         NativeTransactionRow(event: event)
                     }
@@ -34,6 +35,7 @@
     }
 
     struct NativeOverviewDaysList: View {
+        @Environment(\.nativeOverviewRouteRoot) private var routeRoot
         let snapshot: NativeOverviewSnapshot
         let weekly: Bool
         @Environment(NativeLedgerSession.self) private var ledger
@@ -52,7 +54,9 @@
                     id: \.date
                 ) { day in
                     if weekly {
-                        NavigationLink(value: ledger.spaceID.overviewRoute(.dayRecords(day.date))) { dayLabel(day) }
+                        NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .dayRecords(day.date))) {
+                            dayLabel(day)
+                        }
                     } else {
                         // The month list selects the day on the daily chart, which offers the records of the day.
                         Button {
@@ -125,12 +129,13 @@
     }
 
     struct NativeOverviewUpcomingSection: View {
+        @Environment(\.nativeOverviewRouteRoot) private var routeRoot
         let snapshot: NativeOverviewSnapshot
         @Environment(ShellState.self) private var shell
         @Environment(NativeLedgerSession.self) private var ledger
         var body: some View {
             VStack(alignment: .leading, spacing: 12) {
-                NavigationLink(value: ledger.spaceID.overviewRoute(.upcoming)) {
+                NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .upcoming)) {
                     OverviewSectionTitle(key: "Upcoming")
                 }
                 Text.shell("Next 14 days").font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
@@ -179,6 +184,7 @@
     }
 
     struct NativeOverviewUpcomingRow: View {
+        @Environment(\.nativeOverviewRouteRoot) private var routeRoot
         let item: NativeOverviewUpcoming
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.amountsHidden) private var hidden
@@ -193,10 +199,10 @@
 
         private var route: ShellRoute? {
             if let id = item.subscriptionID {
-                return .subscription(root: .overview, spaceID: ledger.spaceID.rawValue, ownerID: id.rawValue)
+                return .subscription(root: routeRoot, spaceID: ledger.spaceID.rawValue, ownerID: id.rawValue)
             }
             if let id = item.eventID {
-                return .transactionEvent(root: .overview, spaceID: ledger.spaceID.rawValue, eventID: id.rawValue)
+                return .transactionEvent(root: routeRoot, spaceID: ledger.spaceID.rawValue, eventID: id.rawValue)
             }
             return nil
         }

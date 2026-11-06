@@ -286,7 +286,8 @@ a subset of refundable exposure, without a second subtraction. Native foreign
 settlement uses the linked actual event conversion, including an exact inverse.
 The exact converted shares of one exposure and kind are summed and quantized once
 to the exposure currency minor unit (half even); that total is compared with the
-declared amount and is the native settled amount in the projection. A missing
+declared amount and is the native settled amount in the projection. The cash
+movements of the returns follow the same rule (`docs/numerical-contracts.md`). A missing
 accepted rate stays a gap; later market FX cannot change that principal. Only a
 settlement dated on or before the cutoff of a selected cost adds that gap; the
 undated consistency check skips the comparison without a gap. A settlement without

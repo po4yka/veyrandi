@@ -21,7 +21,7 @@
                         ForEach(preview.rows.prefix(Self.shownRows)) { row in
                             NativeBankImportRowView(
                                 row: row, accountName: accountName(row, preview: preview), hidden: hidden,
-                                locale: locale, included: included(row))
+                                locale: locale, included: included(row), keepBoth: keepBoth(row))
                         }
                     } header: {
                         Text.shell("Rows")
@@ -46,9 +46,17 @@
                 Text.shell("\(preview.readyRows.count) records are ready.")
                 if preview.failedCount > 0 { Text.shell("\(preview.failedCount) rows failed.") }
                 if preview.duplicateCount > 0 { Text.shell("\(preview.duplicateCount) rows are already imported.") }
+                if preview.possibleDuplicateCount > 0 {
+                    Text.shell("Possible duplicates: \(preview.possibleDuplicateCount)")
+                }
                 if preview.skippedCount > 0 { Text.shell("\(preview.skippedCount) rows are skipped.") }
                 if !preview.createdAccounts.isEmpty {
                     Text.shell("\(preview.createdAccounts.count) new accounts will be created.")
+                }
+                if !hidden {
+                    ForEach(session.balanceLines) { line in
+                        NativeBankImportBalanceText(line: line, phase: .review, locale: locale)
+                    }
                 }
             }
             .accessibilityIdentifier("native.import.summary")
@@ -103,6 +111,11 @@
                         session.settings.excluded.insert(row.id)
                     }
                 })
+        }
+
+        private func keepBoth(_ row: NativeImportRow) -> (() -> Void)? {
+            guard case .possibleDuplicate = row.state, session.submission == nil else { return nil }
+            return { session.settings.keptDuplicates.insert(row.id) }
         }
 
         private func accountName(_ row: NativeImportRow, preview: NativeImportPreview) -> String {

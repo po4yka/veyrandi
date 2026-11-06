@@ -1,1 +1,15 @@
-{"lines": 95.48}
+{
+  "lines": 95.75,
+  "excludedFiles": [
+    "VeyrandiIntegrations/Access/StoreKitAccessStore.swift",
+    "VeyrandiIntegrations/Analysis/FoundationModelsAnalysisModel.swift",
+    "VeyrandiIntegrations/Capture/FoundationModelsCaptureExtractor.swift",
+    "VeyrandiIntegrations/Notifications/UserNotificationsDailyLoggingCenter.swift",
+    "VeyrandiIntegrations/Notifications/UserNotificationsPurchaseReminderCenter.swift",
+    "VeyrandiIntegrations/Notifications/UserNotificationsUpcomingDueCenter.swift",
+    "VeyrandiIntegrations/Notifications/UserNotificationsWarrantyReminderCenter.swift",
+    "VeyrandiIntegrations/Privacy/LocalDeviceAuthenticator.swift",
+    "VeyrandiIntegrations/Sync/CloudKitSharingAuthority.swift",
+    "VeyrandiIntegrations/Sync/CloudKitSyncTransport.swift"
+  ]
+}

@@ -1,6 +1,6 @@
 # F-221 — Scoped finance query actions
 
-Status: Planned.
+Status: Partly implemented (OpenSpec change `complete-native-ui-inventory`): the Find action reads a protected catalog of bounded items; actual Siri and Shortcuts execution is not verified.
 
 ## Purpose
 

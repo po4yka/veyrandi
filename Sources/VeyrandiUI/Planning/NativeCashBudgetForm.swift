@@ -18,6 +18,8 @@
         @State private var horizonDate: Date
         @State private var cycleUnit: BudgetCycleUnit
         @State private var interval: Int
+        @State private var dueDate: Date
+        @State private var typedFields: Set<String> = []
         @State private var submission: NativeCashBudgetSubmission?
         @State private var invalid = false
         @State private var askDiscard = false
@@ -32,14 +34,25 @@
         private var failure: NativeLedgerSession.Failure? { submission?.failure }
 
         init(input: NativeCashBudgetInput, locale: Locale, draft: NativePlanningDraft?) {
-            _input = State(initialValue: input); inputLocale = locale; restoring = draft
+            inputLocale = locale; restoring = draft
             _anchorDate = State(initialValue: NativeFinancialDay.display(input.anchor) ?? Date())
             _horizonDate = State(initialValue: NativeFinancialDay.display(input.horizonEnd) ?? Date())
+            _dueDate = State(initialValue: input.rule.dueDate.flatMap(NativeFinancialDay.display) ?? Date())
             let cycle = BudgetCycleUnit.split(input.cycle)
             _cycleUnit = State(initialValue: cycle.0); _interval = State(initialValue: cycle.1)
             if case .existing(let category) = input.category {
                 _categoryKey = State(initialValue: category.id.rawValue.uuidString)
             }
+            var rule = input.rule
+            if rule.targetText.isEmpty, let value = rule.target { rule.targetText = Self.text(value, locale) }
+            if rule.contributionText.isEmpty, let value = rule.contribution {
+                rule.contributionText = Self.text(value, locale)
+            }
+            if rule.minimumText.isEmpty, let value = rule.minimumReserve {
+                rule.minimumText = Self.text(value, locale)
+            }
+            var seeded = input; seeded.rule = rule
+            _input = State(initialValue: seeded)
             if case .cashBudget(_, let key, let name) = draft?.content {
                 _categoryKey = State(initialValue: key); _categoryName = State(initialValue: name)
             }
@@ -128,6 +141,9 @@
                     }
                     scheduleFields
                 }.disabled(busy || prepared != nil)
+                NativeCashBudgetRuleSection(
+                    rule: $input.rule, dueDate: $dueDate, focused: $focused, typedFields: $typedFields
+                ).disabled(busy || prepared != nil)
                 NativePlanningDraftFailure(recovery: recovery)
                 if invalid || failure != nil { failureSection }
             }
@@ -160,6 +176,9 @@
             .accessibilityIdentifier("native.budget.cash.category")
         }
 
+    }
+
+    extension NativeCashBudgetForm {
         private var scheduleFields: some View {
             Group {
                 Picker(selection: $cycleUnit) {
@@ -259,6 +278,7 @@
         private var rawContent: NativePlanningDraftContent? {
             guard let anchor = day(anchorDate), let end = day(horizonDate) else { return nil }
             var value = input; value.anchor = anchor; value.horizonEnd = end; value.cycle = cycleUnit.cycle(interval)
+            value.rule = parsedRule(value.rule)
             if categoryKey == "new" {
                 value.category = .named(categoryName)
             } else if let category = categories.first(where: { $0.id.rawValue.uuidString == categoryKey }) {
@@ -267,6 +287,32 @@
                 value.category = nil
             }
             return .cashBudget(value, categoryKey: categoryKey, categoryName: categoryName)
+        }
+
+        private static func text(_ value: Money, _ locale: Locale) -> String {
+            value.amount.decimalValue.formatted(
+                .number.locale(locale).precision(.fractionLength(value.currency.minorUnits)))
+        }
+        /// Text in a field the chosen rule uses must read as money. An empty optional field means no value.
+        private var ruleTextIsReadable: Bool {
+            guard let currency = input.currency else { return true }
+            var texts = [input.rule.targetText, input.rule.minimumText]
+            if input.rule.kind == .fixed || input.rule.kind == .recurring { texts.append(input.rule.contributionText) }
+            return texts.allSatisfy {
+                $0.isEmpty || (try? LocalizedMoneyInput.parse($0, currency: currency, locale: inputLocale)) != nil
+            }
+        }
+        private func parsedRule(_ raw: NativeCashBudgetRule) -> NativeCashBudgetRule {
+            var rule = raw
+            func money(_ text: String) -> Money? {
+                guard let currency = input.currency else { return nil }
+                return try? LocalizedMoneyInput.parse(text, currency: currency, locale: inputLocale)
+            }
+            rule.target = money(rule.targetText)
+            rule.minimumReserve = money(rule.minimumText)
+            rule.contribution = rule.kind == .fixed || rule.kind == .recurring ? money(rule.contributionText) : nil
+            rule.dueDate = rule.kind == .byDate ? day(dueDate) : nil
+            return rule
         }
 
         private func reviewAgain() async {
@@ -288,7 +334,7 @@
                 guard model.ledger === ledger else { invalid = true; return }
                 submission = model
                 if prepared == nil {
-                    guard let read = ledger.financialRead,
+                    guard let read = ledger.financialRead, ruleTextIsReadable,
                         case .cashBudget(let value, _, _) = rawContent
                     else { invalid = true; return }
                     input = value

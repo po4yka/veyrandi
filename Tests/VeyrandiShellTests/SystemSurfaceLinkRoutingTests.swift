@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 import VeyrandiApplication
+import VeyrandiCore
 
 @testable import VeyrandiUI
 
@@ -41,7 +42,41 @@ struct SystemSurfaceLinkRoutingTests {
         }
     }
 
-    @Test("A link for another space is ignored")
+    @Test("A link for another known space switches the space, unless the app holds it")
+    func knownSpaceSwitches() {
+        let link = SystemSurfaceLink.budget(spaceID: other, budgetID: item)
+        #expect(SystemSurfaceLinkTarget.resolve(link, mountedSpaceID: space, otherSpaces: [other]) == .space(other))
+        #expect(
+            SystemSurfaceLinkTarget.resolve(link, mountedSpaceID: space, otherSpaces: [other], keepsSpace: true)
+                == .none)
+        #expect(SystemSurfaceLinkTarget.resolve(link, mountedSpaceID: space, otherSpaces: [UUID()]) == .none)
+    }
+
+    @Test("An Overview link with a month returns to the root of Overview in that month")
+    func overviewMonth() throws {
+        let state = makeShellState()
+        let now = Calendar.current.dateComponents([.year, .month], from: Date())
+        let month = try FinancialDate(year: try #require(now.year), month: try #require(now.month), day: 1)
+        state.overviewMonth = try #require(Calendar.current.date(byAdding: .year, value: -1, to: Date()))
+        state.selection = .capital
+        state.open(.upcoming(spaceID: space), mountedSpaceID: space)
+        state.open(.overview(spaceID: space, month: month), mountedSpaceID: space)
+        #expect(state.selection == .overview)
+        #expect(state.path(for: .overview).isEmpty)
+        #expect(Calendar.current.isDate(state.overviewMonth, equalTo: Date(), toGranularity: .month))
+    }
+
+    @Test("A month outside the book keeps the shown month")
+    func overviewMonthOutsideTheBook() throws {
+        let state = makeShellState()
+        let shown = state.overviewMonth
+        let far = try FinancialDate(year: 2099, month: 1, day: 1)
+        state.open(.overview(spaceID: space, month: far), mountedSpaceID: space)
+        #expect(state.selection == .overview)
+        #expect(state.overviewMonth == shown)
+    }
+
+    @Test("A link for an unknown space is ignored")
     func otherSpaceIsIgnored() {
         let links: [SystemSurfaceLink] = [
             .overview(spaceID: other), .planning(spaceID: other), .budget(spaceID: other, budgetID: item),
@@ -81,5 +116,23 @@ struct SystemSurfaceLinkRoutingTests {
         state.sheet = .settings
         state.open(.add(spaceID: space), mountedSpaceID: space)
         #expect(state.sheet == .settings)
+    }
+}
+
+@Suite("System surface palette")
+struct SystemSurfacePaletteAssetTests {
+    @Test("Each palette color of a system surface has an asset, and palettes differ")
+    func everyAssetExists() throws {
+        let catalog = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Sources/VeyrandiUI/Resources/Colors.xcassets")
+        for asset in SystemSurfacePaletteAsset.allCases {
+            let names = NativePalette.allCases.map { asset.name($0) }
+            #expect(Set(names).count == NativePalette.allCases.count)
+            for name in names {
+                let path = catalog.appendingPathComponent(name + ".colorset").path
+                #expect(FileManager.default.fileExists(atPath: path), "\(name)")
+            }
+        }
     }
 }

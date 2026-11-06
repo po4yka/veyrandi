@@ -1,0 +1,175 @@
+#if os(iOS)
+    import Foundation
+    import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    /// The lead of Analytics: the named period stepper, the Week, Month, and Year control, the expense, and its scope.
+    struct NativeAnalyticsLead: View {
+        let session: NativeAnalyticsSession
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Environment(\.locale) private var locale
+        @Environment(\.nativeCurrencySession) private var currency
+        @Environment(ShellState.self) private var shell
+
+        private var today: FinancialDate? { NativeFinancialDay.from(referenceDate ?? Date()) }
+        private var firstWeekday: Int { referenceDate == nil ? (Calendar.current.firstWeekday + 5) % 7 + 1 : 1 }
+
+        private var scope: NativeAnalyticsScope? {
+            guard let today else { return nil }
+            return try? .init(range: session.range, containing: session.anchor ?? today, firstWeekday: firstWeekday)
+        }
+
+        private var bounds: NativeAnalyticsBounds? {
+            guard let read = ledger.financialRead, let today else { return nil }
+            return try? .init(read: read, today: today)
+        }
+
+        var body: some View {
+            Section {
+                if let scope, let today {
+                    stepper(scope)
+                    Picker(selection: rangeBinding) {
+                        Text.shell("Week").tag(NativeAnalyticsRange.week)
+                        Text.shell("Month").tag(NativeAnalyticsRange.month)
+                        Text.shell("Year").tag(NativeAnalyticsRange.year)
+                    } label: {
+                        Text.shell("Period")
+                    }
+                    .pickerStyle(.segmented)
+                    .accessibilityIdentifier("native.analytics.range")
+                    figures(scope, today: today)
+                }
+            }
+        }
+
+        private var rangeBinding: Binding<NativeAnalyticsRange> {
+            Binding(get: { session.range }, set: { session.range = $0 })
+        }
+
+        private func stepper(_ scope: NativeAnalyticsScope) -> some View {
+            HStack {
+                step(scope, by: -1, enabled: bounds?.canStepBack(from: scope) ?? false)
+                Spacer()
+                Menu {
+                    ForEach(menuScopes, id: \.self) { item in
+                        Button {
+                            session.anchor = item.period.start
+                        } label: {
+                            Text(verbatim: NativeAnalyticsText.name(of: item, locale: locale))
+                        }
+                    }
+                } label: {
+                    Text(verbatim: NativeAnalyticsText.name(of: scope, locale: locale))
+                        .font(.headline).monospacedDigit()
+                }
+                .accessibilityIdentifier("native.analytics.period")
+                Spacer()
+                step(scope, by: 1, enabled: bounds?.canStepForward(from: scope) ?? false)
+            }
+            .buttonStyle(.borderless)
+        }
+
+        private var menuScopes: [NativeAnalyticsScope] {
+            (try? bounds?.scopes(range: session.range, firstWeekday: firstWeekday)) ?? []
+        }
+
+        private func step(_ scope: NativeAnalyticsScope, by delta: Int, enabled: Bool) -> some View {
+            Button {
+                if let next = try? scope.stepped(by: delta) { session.anchor = next.period.start }
+            } label: {
+                Image(systemName: delta < 0 ? "chevron.backward" : "chevron.forward").frame(minWidth: 44, minHeight: 44)
+            }
+            .disabled(!enabled)
+            .accessibilityLabel(stepLabel(delta: delta, enabled: enabled))
+            .accessibilityIdentifier(delta < 0 ? "native.analytics.previous" : "native.analytics.next")
+        }
+
+        private func stepLabel(delta: Int, enabled: Bool) -> Text {
+            if enabled { return delta < 0 ? Text.shell("Previous period") : Text.shell("Next period") }
+            return delta < 0 ? Text.shell("No earlier records") : Text.shell("No later records")
+        }
+
+        @ViewBuilder private func figures(_ scope: NativeAnalyticsScope, today: FinancialDate) -> some View {
+            if let report = session.report {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text.shell("Expense").font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                    OverviewAmount(
+                        money: OverviewPresentation.money(report.expense), prominent: true,
+                        estimated: report.estimate.expense
+                    )
+                    .accessibilityIdentifier("native.analytics.expense")
+                    Text(
+                        verbatim: NativeAnalyticsText.caption(
+                            status: scope.status(today: today), covered: report.covered, locale: locale)
+                    )
+                    .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                    .accessibilityIdentifier("native.analytics.caption")
+                }
+            } else if session.failed {
+                Text.shell("The report could not be calculated. Check its source and period.")
+            } else if currency?.value?.reportingCurrency == nil {
+                Text.shell("Choose a reporting currency and a valid report period.")
+                Button {
+                    shell.present(.settings, from: "native.report.currencySettings")
+                } label: {
+                    Text.shell("Currency and rates")
+                }
+                .buttonStyle(.actionCapsule)
+                .accessibilityIdentifier("native.report.currencySettings")
+            } else if ledger.financialRead != nil {
+                ProgressView().accessibilityIdentifier("native.analytics.loading")
+            }
+        }
+    }
+
+    enum NativeAnalyticsText {
+        static func name(of scope: NativeAnalyticsScope, locale: Locale) -> String {
+            guard let first = NativeFinancialDay.display(scope.period.start) else { return "" }
+            switch scope.range {
+            case .week: return OverviewPresentation.period(scope.period, locale: locale)
+            case .month: return first.formatted(Date.FormatStyle(locale: locale).year().month(.wide))
+            case .year: return first.formatted(Date.FormatStyle(locale: locale).year())
+            }
+        }
+
+        static func caption(
+            status: NativeAnalyticsStatus, covered: FinancialDateRange, locale: Locale
+        ) -> String {
+            let localizer = Localizer(locale: locale)
+            let dates = OverviewPresentation.period(covered, locale: locale)
+            switch status {
+            case .inProgress:
+                let status = localizer("in progress")
+                return status.prefix(1).localizedUppercase + status.dropFirst() + " · " + dates
+            case .ended: return dates
+            case .upcoming: return localizer("Upcoming") + " · " + dates
+            }
+        }
+
+        /// The summary sentence of the comparison. It names the two weeks once, with no line break inside a figure.
+        /// A converted or rounded figure inside a sentence or a caption keeps its mark.
+        static func amount(_ money: Money, estimated: Bool, signed: Bool = false, locale: Locale) -> String {
+            (estimated ? "≈\u{00A0}" : "") + Localizer(locale: locale).money(money, signed: signed)
+        }
+
+        static func sentence(_ comparison: NativeAnalyticsWeekComparison, locale: Locale) -> String {
+            let localizer = Localizer(locale: locale)
+            let first = OverviewPresentation.period(comparison.first, locale: locale)
+            let second = OverviewPresentation.period(comparison.second, locale: locale)
+            guard !comparison.change.value.isZero else {
+                return localizer("Expense did not change from \(first) to \(second).")
+            }
+            let rose = comparison.change.value.isPositive
+            let magnitude = try? ExactQuantity(value: .zero, unit: comparison.change.unit).subtracting(
+                comparison.change)
+            let money = OverviewPresentation.money(rose ? comparison.change : magnitude)
+            let amount =
+                (comparison.isEstimated ? "≈\u{00A0}" : "") + (money.map { localizer.money($0, signed: false) } ?? "")
+            return rose
+                ? localizer("Expense rose \(amount) from \(first) to \(second).")
+                : localizer("Expense fell \(amount) from \(first) to \(second).")
+        }
+    }
+#endif

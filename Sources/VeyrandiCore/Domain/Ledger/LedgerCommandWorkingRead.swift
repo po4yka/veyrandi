@@ -16,12 +16,15 @@ struct LedgerCommandWorkingRead {
     var debts: [DebtPlan]
     var assets: [InvestmentAsset]
     var holdings: [InvestmentHoldingPlan]
+    var noncash: [NoncashPosition]
     var budgets: [BudgetPlan]
     var subscriptions: [SubscriptionPlan]
+    var repeatingPayments: [RepeatingPaymentPlan]
     var targets: [FundingTarget]
     var goals: [SavingsGoal]
     var allocations: [FundingAllocation]
     var uses: [FundingUse]
+    var reassignments: [FundingReassignment]
     let sourceBook: LedgerBook
 
     init(book: LedgerBook) {
@@ -39,21 +42,24 @@ struct LedgerCommandWorkingRead {
         categories = book.catalog.categories
         counterparties = book.catalog.counterparties
         debts = book.capital.debts; assets = book.capital.assets; holdings = book.capital.holdings
+        noncash = book.capital.noncash
         subscriptions = book.planning.subscriptions
+        repeatingPayments = book.planning.repeatingPayments
         budgets = book.planning.budgets
         targets = book.planning.targets; goals = book.planning.goals
-        allocations = book.planning.allocations; uses = book.planning.uses; sourceBook = book
+        allocations = book.planning.allocations; uses = book.planning.uses
+        reassignments = book.planning.reassignments; sourceBook = book
     }
 
     func metadata(for target: LedgerEntityReference) -> RecordMetadata? {
         switch target {
-        case .asset, .assetPosition, .debt: capitalMetadata(for: target)
+        case .asset, .assetPosition, .debt, .noncashPosition: capitalMetadata(for: target)
         case .account(let ref): accounts.first { $0.id == ref.id }?.metadata
         case .unit(let ref): units.first { $0.id == ref.id }?.metadata
         case .opening(let ref): openings.first { $0.id == ref.id }?.metadata
         case .event(let ref): events.first { $0.id == ref.id }?.metadata
         case .category, .tag, .rule, .template, .counterparty: catalogMetadata(for: target)
-        case .subscription, .budget, .fundingTarget, .goal, .fundingAllocation, .fundingUse:
+        case .subscription, .repeatingPayment, .budget, .fundingTarget, .goal, .fundingAllocation, .fundingUse:
             planningMetadata(for: target)
         default: nil
         }
@@ -69,14 +75,19 @@ struct LedgerCommandWorkingRead {
             try updateInvestmentOwner(operation, at: instant)
         case .reviewedInvestmentReversal(let value):
             try acceptInvestmentReversal(value, command: command, at: instant)
+        case .reviewedInvestmentAction(let value): try acceptInvestmentAction(value, at: instant)
+        case .noncashPosition(let value): try updateNoncash(value, at: instant)
         case .debt, .reviewedDebtSettlement: try updateCapitalOwner(operation, at: instant)
+        case .reviewedDebtSettlementChange(let value):
+            try acceptDebtSettlementChange(value, command: command, at: instant)
         case .tag(let value): try updateTag(value, at: instant)
         case .rule(let value): try updateRule(value, at: instant)
         case .template(let value): try updateTemplate(value, at: instant)
         case .reorderCategories(let ids): try reorderCategories(ids, at: instant)
         case .account, .unit, .opening, .event, .category, .counterparty:
             try updateLedgerOwner(operation, at: instant)
-        case .reviewedSubscription, .budget, .fundingTarget, .goal, .receivedCashAssignment, .reviewedFundingUse, .reviewedPlanFundingUse:
+        case .reviewedSubscription, .repeatingPayment, .budget, .fundingTarget, .goal, .receivedCashAssignment,
+            .reviewedFundingUse, .reviewedPlanFundingUse, .reviewedFundingProposal, .reviewedFundingMove:
             try updatePlanningOwner(operation, at: instant)
         case .trashEvents(let ids):
             try removeEvents(ids, command: command, at: instant)
@@ -107,8 +118,26 @@ struct LedgerCommandWorkingRead {
         if old?.isBilateralSide == true || (old != nil && value.isBilateralSide) {
             throw DomainValidationError.bilateralSideRequiresPairedCommand
         }
+        if let old, isDistributionCash(old.id),
+            old.movements != value.movements || old.dates.financialDate != value.dates.financialDate
+                || old.components.map(\.purpose) != value.components.map(\.purpose)
+                || old.components.map(\.amount) != value.components.map(\.amount)
+        {
+            throw DomainValidationError.invalidState("distribution cash requires reviewed command")
+        }
+        try DepositReturnCash.validate(value, previous: old, events: events)
         let updated = try rebasedEvent(value, previous: old, at: instant)
         events.upsert(updated, id: \.id)
+    }
+
+    /// A distribution states its received cash, so a plain edit may not change the money of that event.
+    private func isDistributionCash(_ event: EntityID<LedgerEvent>) -> Bool {
+        assets.contains { asset in
+            asset.actions.contains { action in
+                guard case .positionDistribution(_, _, let cash) = action.kind else { return false }
+                return action.metadata.state.hasFinancialEffect && cash.id == event
+            }
+        }
     }
 
     mutating func updateUnit(_ value: AccountUnit, at instant: Date) throws {
@@ -159,6 +188,9 @@ struct LedgerCommandWorkingRead {
         counterparties.upsert(updated, id: \.id)
     }
 
+}
+
+extension LedgerCommandWorkingRead {
     func rebasedMetadata(
         _ value: RecordMetadata, previous: RecordMetadata?, at instant: Date, state: LifecycleState? = nil
     ) throws -> RecordMetadata {

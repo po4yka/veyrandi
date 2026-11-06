@@ -1,6 +1,6 @@
 # F-071 — Shared quotas, owner expiry, and offline access
 
-Status: Planned.
+Status: In progress. Fakes test the application boundary; real CloudKit sharing is not observed.
 
 ## Purpose
 

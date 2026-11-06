@@ -232,11 +232,13 @@
                     "CSV contains current opening and account-movement rows."
                 )
                 Text.shell("CSV cannot restore drafts, settings or financial history.")
+                Text.shell("Attachment files are not in this file. Use an encrypted backup to keep them.")
             } else {
                 Text.shell("Accepted records and financial history")
                 Text.shell("Entry and Planning drafts")
                 Text.shell("Pending changes and cancelled actions")
                 Text.shell("Analysis history and personal settings")
+                NativeDataExportAttachments(delivery: delivery)
                 LabeledContent {
                     Text(delivery.prepared.archive.protectedRestores.count, format: .number)
                 } label: {
@@ -252,11 +254,9 @@
                     Text.shell("Prepared file history")
                 }
                 .accessibilityIdentifier("native.data.export.evidence")
-                Text.shell(
-                    "Prepared file history retains original facts and output bytes."
-                )
+                Text.shell("Prepared file history retains original facts, file sizes and checksums.")
                 Text.shell("Recovery codes and delivery keys are excluded.")
-                Text.shell("Attachment files, credentials and cloud or provider delivery are excluded.")
+                Text.shell("Credentials and cloud or provider delivery are excluded.")
             }
 
         }

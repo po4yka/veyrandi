@@ -12,6 +12,8 @@
         @Environment(\.amountsHidden) private var hidden
         @FocusState private var focusedField: String?
         @State private var typedFields: Set<String> = []
+        @State private var templateEditor: NativeCatalogEditorRoute?
+        @Environment(\.nativeCurrencySession) private var currencySession
 
         var body: some View {
             ScrollViewReader { proxy in
@@ -23,6 +25,7 @@
                         Section { Text.shell("Entry defaults could not be opened. Your entries remain available.") }
                     }
                     NativeEntryConflictSection(entry: entry, amounts: parsedAmounts)
+                    saveAsTemplate
                     reviewSection
                     failureSection
                 }
@@ -30,6 +33,8 @@
                 .safeAreaInset(edge: .bottom) {
                     if !usesCompactInputActions { inputActions }
                 }
+                .nativeResultHaptic(.success, when: entry.saved)
+                .nativeResultHaptic(.error, when: entry.saveWasBlocked)
                 .onChange(of: !entry.busy && entry.failure != nil) { _, failed in
                     if failed { proxy.scrollTo("native.entry.failure", anchor: .center) }
                 }
@@ -48,6 +53,8 @@
                 }
             }
             .navigationTitle(Text.shell(entry.draft?.original == nil ? "New record" : "Edit record"))
+            .sheet(item: $templateEditor) { NativeCatalogEditor(route: $0) }
+            .task { if currencySession?.hasLoaded == false { await currencySession?.load() } }
             .onAppear {
                 if entry.inputMode == .amountFirst, entry.draft?.amountText.isEmpty == true {
                     focusedField = "native.entry.amount"
@@ -76,6 +83,7 @@
                 if entry.inputMode != .amountFirst {
                     amountField("Amount", keyPath: \.amountText, identifier: "native.entry.amount")
                 }
+                NativeEntryConversionRows(entry: entry, rates: rates, inputLocale: inputLocale)
                 if case .unavailable = entry.defaultSelection {
                     Text.shell("The default account is unavailable. Choose an active account.")
                         .font(.footnote).foregroundStyle(.secondary)
@@ -87,22 +95,54 @@
                 transferTerms
                 DatePicker(selection: dateBinding, displayedComponents: .date) { Text.shell("Date") }
                     .accessibilityIdentifier("native.entry.date")
-                if hidden {
-                    LabeledContent {
-                        Text.shell("Amounts are hidden")
-                    } label: {
-                        Text.shell("Note")
-                    }
-                } else {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text.shell("Note").accessibilityHidden(true)
-                        TextField(text: binding(\.note, fallback: ""), axis: .vertical) { Text.shell("Note") }
-                            .focused($focusedField, equals: "native.entry.note")
-                            .accessibilityIdentifier("native.entry.note").id("native.entry.note")
-                    }
-                }
+                noteRow
             }
             .disabled(entry.busy || entry.draft?.prepared != nil)
+        }
+
+        @ViewBuilder private var noteRow: some View {
+            if hidden {
+                LabeledContent {
+                    Text.shell("Amounts are hidden")
+                } label: {
+                    Text.shell("Note")
+                }
+            } else {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text.shell("Note").accessibilityHidden(true)
+                    TextField(text: binding(\.note, fallback: ""), axis: .vertical) { Text.shell("Note") }
+                        .focused($focusedField, equals: "native.entry.note")
+                        .accessibilityIdentifier("native.entry.note").id("native.entry.note")
+                }
+            }
+        }
+
+        /// The draft stays open under the editor, and the editor stores only the template.
+        @ViewBuilder private var saveAsTemplate: some View {
+            if let draft = templatableDraft {
+                Section {
+                    Button {
+                        openTemplateEditor(draft)
+                    } label: {
+                        Text.shell("Save as template")
+                    }
+                    .disabled(entry.busy || draft.source == nil)
+                    .accessibilityIdentifier("native.entry.saveTemplate")
+                }
+            }
+        }
+
+        private var templatableDraft: NativeEntryDraft? {
+            guard let draft = entry.draft, draft.original == nil, draft.prepared == nil else { return nil }
+            return draft.kind == .expense || draft.kind == .income ? draft : nil
+        }
+
+        private func openTemplateEditor(_ draft: NativeEntryDraft) {
+            guard let book = entry.ledger.book,
+                let seed = try? NativeTemplateSeed.template(
+                    from: draft, amount: parsedInputAmount, in: book, at: Date())
+            else { return }
+            templateEditor = .init(prefill: seed, locale: inputLocale)
         }
 
         @ViewBuilder private var reviewSection: some View {
@@ -167,10 +207,15 @@
             Task { await entry.save(amounts: amounts) }
         }
 
+        /// An edit does not turn a record into a refund.
+        private var kinds: [NativeEntryKind] {
+            entry.draft?.original == nil ? NativeEntryKind.allCases : NativeEntryKind.allCases.filter { $0 != .refund }
+        }
+
         @ViewBuilder private var kindPicker: some View {
             if hidden {
                 Menu {
-                    ForEach(NativeEntryKind.allCases, id: \.self) { kind in
+                    ForEach(kinds, id: \.self) { kind in
                         Button {
                             entry.updateInput { $0.kind = kind }
                         } label: {
@@ -185,7 +230,7 @@
                 .accessibilityIdentifier("native.entry.kind")
             } else {
                 Picker(selection: binding(\.kind, fallback: .expense)) {
-                    ForEach(NativeEntryKind.allCases, id: \.self) { kind in
+                    ForEach(kinds, id: \.self) { kind in
                         Text.shell(LocalizedStringKey(kind.rawValue.capitalized)).tag(kind)
                     }
                 } label: {
@@ -227,13 +272,30 @@
             return source.currency != destination.currency
         }
         private var inputLocale: Locale { .init(identifier: entry.draft?.inputLocaleIdentifier ?? locale.identifier) }
-        private var parsedAmounts: NativeEntryAmounts? {
+        private var rates: [ExchangeRateBasis] { currencySession?.value?.activeRates ?? [] }
+        /// The typed amount in its own currency, also when the rate is still missing.
+        private var parsedInputAmount: Money? {
             guard let draft = entry.draft, let source = unit(draft.source) else { return nil }
+            guard
+                let amount = try? LocalizedMoneyInput.parse(
+                    draft.amountText, currency: draft.foreignCurrency ?? source.currency, locale: inputLocale),
+                amount.isPositive
+            else { return nil }
+            return amount
+        }
+        private var parsedAmounts: NativeEntryAmounts? {
+            guard let draft = entry.draft, let source = unit(draft.source), let amount = parsedInputAmount else {
+                return nil
+            }
             do {
-                let amount = try LocalizedMoneyInput.parse(
-                    draft.amountText, currency: source.currency, locale: inputLocale)
-                try amount.requirePositive()
-                guard draft.kind == .transfer else { return .init(amount: amount) }
+                guard draft.kind == .transfer else {
+                    guard amount.currency != source.currency else { return .init(amount: amount) }
+                    return .init(
+                        amount: amount,
+                        rate: try NativeEntryRate.basis(
+                            for: draft, source: amount.currency, destination: source.currency, rates: rates,
+                            locale: inputLocale))
+                }
                 guard let destination = unit(draft.destination) else { return nil }
                 let received =
                     crossCurrency
@@ -243,23 +305,13 @@
                 let fee =
                     draft.feeText.isEmpty
                     ? nil : try LocalizedMoneyInput.parse(draft.feeText, currency: source.currency, locale: inputLocale)
-                let rate = crossCurrency ? try transferRate(draft, source: source, destination: destination) : nil
+                let rate =
+                    crossCurrency
+                    ? try NativeEntryRate.basis(
+                        for: draft, source: source.currency, destination: destination.currency, rates: [],
+                        locale: inputLocale) : nil
                 return .init(amount: amount, received: received, fee: fee, rate: rate)
             } catch { return nil }
-        }
-
-        private func transferRate(
-            _ draft: NativeEntryDraft, source: AccountUnit, destination: AccountUnit
-        ) throws -> ExchangeRateBasis {
-            let value = try NativeEntryRateInput.parse(draft.rateText, locale: inputLocale)
-            let pair = CurrencyPair(source: source.currency, destination: destination.currency)
-            let captured = (draft.original ?? draft.repeatedEvent)?.content.conversionRates.first {
-                $0.pair == pair && $0.rate == value
-            }
-            if let captured { return captured }
-            return try .init(
-                pair: pair, rate: value,
-                provenance: .init(source: "Manual entry", date: draft.date, manualOverride: true))
         }
 
         private func binding<Value>(_ keyPath: WritableKeyPath<NativeEntryDraft, Value>, fallback: Value) -> Binding<
@@ -314,7 +366,8 @@
                         .accessibilityIdentifier(identifier)
                         .focused($focusedField, equals: identifier).id(identifier)
                     Text(
-                        verbatim: unit(keyPath == \.receivedText ? entry.draft?.destination : entry.draft?.source)?
+                        verbatim: (keyPath == \.amountText ? entry.draft?.foreignCurrency?.code : nil)
+                            ?? unit(keyPath == \.receivedText ? entry.draft?.destination : entry.draft?.source)?
                             .currency.code ?? (keyPath == \.amountText ? entry.draft?.amountCurrency?.code : nil) ?? ""
                     )
                     .foregroundStyle(Color.primary)

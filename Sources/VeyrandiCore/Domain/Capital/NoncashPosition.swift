@@ -1,0 +1,105 @@
+public import Foundation
+
+public enum NoncashDirection: String, Hashable, Sendable, CaseIterable { case asset, liability }
+
+public struct NoncashValuation: Hashable, Sendable, Identifiable {
+    public let id: UUID
+    public let date: FinancialDate
+    public let value: Money
+    public let source: String
+    public let recordedAt: Date
+
+    public init(id: UUID = UUID(), date: FinancialDate, value: Money, source: String, recordedAt: Date) throws {
+        try PlanningValidation.nonnegative(value)
+        try PlanningValidation.name(source)
+        guard recordedAt.timeIntervalSinceReferenceDate.isFinite else {
+            throw DomainValidationError.outOfRange("valuation time")
+        }
+        self.id = id; self.date = date; self.value = value; self.source = source; self.recordedAt = recordedAt
+    }
+}
+
+public struct NoncashDefinition: Hashable, Sendable {
+    public let name: String
+    public let direction: NoncashDirection
+    public let ownership: ExactDecimal
+    /// A valuation older than this many days stays in the total and is marked stale.
+    public let freshnessDays: Int
+    public let includedInNetWorth: Bool
+    /// The row identity of the capital position that already states this economic value, so it counts once.
+    public let economicIdentity: String?
+    public let note: String?
+
+    public init(
+        name: String, direction: NoncashDirection, ownership: ExactDecimal = .one, freshnessDays: Int = 365,
+        includedInNetWorth: Bool = true, economicIdentity: String? = nil, note: String? = nil
+    ) throws {
+        try PlanningValidation.name(name)
+        try PlanningValidation.fraction(ownership)
+        guard ownership.isPositive, (0...36_500).contains(freshnessDays) else {
+            throw DomainValidationError.outOfRange("noncash position")
+        }
+        if let economicIdentity { try PlanningValidation.name(economicIdentity) }
+        self.name = name; self.direction = direction; self.ownership = ownership
+        self.freshnessDays = freshnessDays; self.includedInNetWorth = includedInNetWorth
+        self.economicIdentity = economicIdentity; self.note = note
+    }
+}
+
+/// An owned asset or an owed amount that has no account, stated by dated manual valuations. Every valuation stays,
+/// so a new value never replaces an earlier one, and no valuation moves cash.
+public struct NoncashPosition: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "NoncashPosition"
+    public let id: EntityID<Self>
+    public let metadata: RecordMetadata
+    public let definition: NoncashDefinition
+    public let valuations: [NoncashValuation]
+
+    public init(
+        id: EntityID<Self> = EntityID(), metadata: RecordMetadata, definition: NoncashDefinition,
+        valuations: [NoncashValuation]
+    ) throws {
+        guard !valuations.isEmpty, valuations.count <= 4096, Set(valuations.map(\.id)).count == valuations.count else {
+            throw DomainValidationError.invalidValue("noncash valuations")
+        }
+        self.id = id; self.metadata = metadata; self.definition = definition; self.valuations = valuations
+    }
+
+    public var firstDate: FinancialDate? { valuations.map(\.date).min() }
+
+    /// The latest valuation on or before the day. A later record of one date replaces an earlier one of that date.
+    public func valuation(asOf day: FinancialDate) -> NoncashValuation? {
+        valuations.filter { $0.date <= day }.max {
+            $0.date == $1.date ? $0.recordedAt < $1.recordedAt : $0.date < $1.date
+        }
+    }
+
+    /// The value times the owned share, in the currency of the valuation, on or before the day.
+    public func ownedValue(asOf day: FinancialDate) throws -> ExactQuantity? {
+        try valuation(asOf: day).map {
+            try MoneyCalculations.quantity($0.value).scaled(by: ExactRational(definition.ownership))
+        }
+    }
+
+    public func isStale(asOf day: FinancialDate) throws -> Bool {
+        guard let valuation = valuation(asOf: day) else { return false }
+        return valuation.date.days(to: day) > definition.freshnessDays
+    }
+}
+
+extension LedgerCommandWorkingRead {
+    /// A valuation is retained history: a command may add valuations but it may not change or remove one.
+    mutating func updateNoncash(_ value: NoncashPosition, at instant: Date) throws {
+        let old = noncash.first { $0.id == value.id }
+        if let old {
+            guard old.valuations.allSatisfy({ value.valuations.contains($0) }) else {
+                throw DomainValidationError.invalidState("noncash valuation history")
+            }
+        }
+        noncash.upsert(
+            try .init(
+                id: value.id, metadata: rebasedMetadata(value.metadata, previous: old?.metadata, at: instant),
+                definition: value.definition, valuations: value.valuations),
+            id: \.id)
+    }
+}

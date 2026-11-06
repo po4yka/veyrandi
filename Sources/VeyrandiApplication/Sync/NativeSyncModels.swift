@@ -19,6 +19,10 @@ public enum NativeSyncError: Error, Equatable, Sendable {
     case bookOnThisDevice
     /// The book holds records that its command history cannot rebuild, for example a restored archive.
     case notRebuildable
+    /// The signed-in iCloud account has no zone for a book that was syncing. The records on this device stay.
+    case cloudCopyRemoved
+    /// The owner removed this person from a shared book, or this person left it.
+    case accessEnded
     case transport
 }
 
@@ -71,7 +75,7 @@ extension NativeSyncRecoveryKit: CustomStringConvertible, CustomDebugStringConve
 }
 
 /// The book key, sealed under a key derived from the recovery kit. This is the only key material in iCloud.
-public struct NativeSyncKeyRecord: Hashable, Sendable {
+public struct NativeSyncKeyRecord: Hashable, Sendable, Codable {
     public let salt: Data
     public let sealed: Data
     public init(salt: Data, sealed: Data) {
@@ -201,6 +205,9 @@ public protocol NativeSyncKeyStore: Sendable {
     func key(spaceID: SpaceID) async throws -> NativeSyncKey?
     func kit(spaceID: SpaceID) async throws -> NativeSyncRecoveryKit?
     func save(_ key: NativeSyncKey, kit: NativeSyncRecoveryKit) async throws
+    /// Book keys after a rotation. Epoch 1 is the key of `key(spaceID:)`.
+    func epochKeys(spaceID: SpaceID) async throws -> [Int: NativeSyncKey]
+    func saveEpochKey(_ key: NativeSyncKey, epoch: Int, spaceID: SpaceID) async throws
     func remove(spaceID: SpaceID) async throws
 }
 
@@ -273,6 +280,8 @@ public struct NativeSyncStatus: Hashable, Sendable {
 /// The cloud store: one private zone per book that holds the key record and one envelope per command.
 public protocol NativeSyncTransport: Sendable {
     func accountAvailable() async throws -> Bool
+    /// A stable identity of the signed-in account, or nil when no account is available.
+    func accountIdentity() async throws -> String?
     /// Nil when the book has no key record yet.
     func keyRecord(spaceID: SpaceID) async throws -> NativeSyncKeyRecord?
     /// Creates the zone and the key record. Throws `alreadyEnabled` when a key record exists.
@@ -281,4 +290,9 @@ public protocol NativeSyncTransport: Sendable {
     func upload(_ envelopes: [NativeSyncEnvelope], spaceID: SpaceID) async throws -> Set<UUID>
     /// Changed envelopes after `token`, and the token to use next time.
     func fetch(spaceID: SpaceID, after token: Data?) async throws -> (envelopes: [NativeSyncEnvelope], token: Data?)
+    /// Deletes the zone with its key and envelopes for all devices. A zone that is already gone counts as success.
+    /// Throws `NativeSyncCopyFailure`.
+    func deleteCloudCopy(spaceID: SpaceID) async throws
+    /// True when iCloud holds the zone of the book.
+    func holdsCloudCopy(spaceID: SpaceID) async throws -> Bool
 }

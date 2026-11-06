@@ -119,12 +119,13 @@ extension LedgerBook {
             case .opening(let value): try value.metadata.require(spaceID: spaceID)
             case .event(let value): try value.metadata.require(spaceID: spaceID)
             case .category, .tag, .rule, .template, .counterparty: try operation.requireCatalogSpace(spaceID)
-            case .reviewedInvestmentOpening, .reviewedInvestmentTrade, .reviewedInvestmentReversal, .investmentAsset,
+            case .reviewedInvestmentOpening, .reviewedInvestmentTrade, .reviewedInvestmentReversal,
+                .reviewedInvestmentAction, .noncashPosition, .investmentAsset,
                 .investmentHolding,
-                .reviewedDebtSettlement, .debt,
-                .reviewedSubscription, .budget, .fundingTarget, .goal,
+                .reviewedDebtSettlement, .reviewedDebtSettlementChange, .debt,
+                .reviewedSubscription, .repeatingPayment, .budget, .fundingTarget, .goal,
                 .receivedCashAssignment,
-                .reviewedFundingUse, .reviewedPlanFundingUse:
+                .reviewedFundingUse, .reviewedPlanFundingUse, .reviewedFundingProposal, .reviewedFundingMove:
                 try operation.requireFinancialOwnerSpace(spaceID)
             case .trashEvents, .restore, .reorderCategories: break
             }
