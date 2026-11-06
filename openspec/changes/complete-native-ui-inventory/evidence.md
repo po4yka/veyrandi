@@ -954,3 +954,9 @@ Gap: no UI test opens the scenario sheet or records a stage payment. `NativePlan
 - On `0c2153fe`: `./tools/test-ios.sh ui VeyrandiUITests/NativeExampleCashFundingTests VeyrandiUITests/NativeCashUseTests VeyrandiUITests/NativeCashReleaseTests VeyrandiUITests/NativeCashFundingTests` exit 0, 6 tests, 0 failures. `./tools/lint.sh` exit 0.
 - Not changed: the search found no review-day check in the commands of the other Planning forms that use the clock. This result comes from reading the code, except for creating a cash budget, which a UI test ran.
 - Gap: `NativePlanningDraftRestore` commits a restored review with the device clock, and no test runs it on the example book. A consumed use shares its form with the release test but has no example-book test.
+
+## Plan and Planning form landing checks (2026-11-06)
+
+- On `2fe4578d`: `./tools/test-ios.sh ui` with `NativePlansTests`, `NativeExampleAssignmentTests`, `NativeExampleCashFundingTests`, `NativeCashAssignmentTests`, `NativeGoalFundingTests`, `NativeCashUseTests`, `NativeCashReleaseTests` and `NativeCashFundingTests`: exit 0, 13 tests, 0 failures. The merges after it, up to `f941e7e0`, change no plan, Planning form or related UI test file, so this result is reused.
+- On `f941e7e0`: lint, package tests and coverage passed. Production line coverage: 95.86%, floor 95.75%.
+- Gap: `./tools/check.sh` did not pass as a whole. `tools/verify-skills.py` and 8 tests in `test_skill_integrity` fail because `.agents/skills/ios-mapkit` differs from `skills-lock.json`. The same 8 tests also fail on `main` at `23c5824b`. They are the only Python test failures, and the Python tests ran outside the normal sequence of `check.sh`.
