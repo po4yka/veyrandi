@@ -1,6 +1,6 @@
 # F-220 — Typed finance action contracts
 
-Status: Planned.
+Status: Partly implemented (OpenSpec change `complete-native-ui-inventory`): record expense, income, and transfer actions open a draft for review; actual Siri and Shortcuts execution is not verified.
 
 ## Purpose
 

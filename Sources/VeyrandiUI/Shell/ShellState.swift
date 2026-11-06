@@ -26,6 +26,8 @@ public final class ShellState {
     }
     /// The day that the open Add sheet starts with. Nil means today. It clears when Add closes.
     public private(set) var addDate: FinancialDate?
+    /// The saved draft that the next Add sheet opens for review, after a Record action.
+    public internal(set) var reviewDraftID: UUID?
     /// The month that Overview shows. A relaunch returns to the current month.
     public var overviewMonth: Date
     /// The query, filters, search presentation, and selection of Transactions.

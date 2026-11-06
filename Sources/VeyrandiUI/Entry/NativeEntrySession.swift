@@ -103,6 +103,14 @@ public final class NativeEntrySession {
         }
     }
 
+    /// Resumes one saved draft, after a Record action saved it outside this session. False when it no longer exists.
+    public func resumeSavedDraft(id: UUID) async -> Bool {
+        await loadDrafts()
+        guard let value = retained.first(where: { $0.id == id }) else { return false }
+        await resume(value)
+        return true
+    }
+
     /// A native Binding must publish each edit synchronously before its next getter is evaluated.
     public func updateInput(confirmingRules: Bool = false, _ edit: (inout NativeEntryDraft) -> Void) {
         guard !busy, !saved, var value = draft, value.prepared == nil else { return }

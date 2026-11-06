@@ -2079,6 +2079,23 @@
         }
       }
     },
+    "Budget left" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budget left"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остаток бюджета"
+          }
+        }
+      }
+    },
     "Budget limit" : {
       "comment" : "Read-only total of the envelope limits of a budget.",
       "extractionState" : "manual",
@@ -4963,6 +4980,23 @@
         }
       }
     },
+    "Category spending" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Category spending"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расходы по категории"
+          }
+        }
+      }
+    },
     "Category · optional" : {
       "comment" : "Life tools: Shopping checkout category picker.",
       "extractionState" : "manual",
@@ -6250,6 +6284,40 @@
         }
       }
     },
+    "Find" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиск"
+          }
+        }
+      }
+    },
+    "Find finance items" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find finance items"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Найти финансовые записи"
+          }
+        }
+      }
+    },
     "From envelope" : {
       "comment" : "Picker of the source envelope of a Cover.",
       "extractionState" : "manual",
@@ -6333,6 +6401,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Общие сведения"
+          }
+        }
+      }
+    },
+    "Hidden amounts stay hidden. The app lock closes these actions." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hidden amounts stay hidden. The app lock closes these actions."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скрытые суммы остаются скрытыми. Блокировка приложения закрывает эти действия."
           }
         }
       }
@@ -8327,6 +8412,23 @@
         }
       }
     },
+    "Record a Wallet payment" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record a Wallet payment"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записать платёж Wallet"
+          }
+        }
+      }
+    },
     "Record again" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -8358,6 +8460,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Записать покупку"
+          }
+        }
+      }
+    },
+    "Record expense" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record expense"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записать расход"
+          }
+        }
+      }
+    },
+    "Record income" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record income"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записать доход"
+          }
+        }
+      }
+    },
+    "Record transfer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record transfer"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записать перевод"
           }
         }
       }
@@ -9516,6 +9669,23 @@
         }
       }
     },
+    "Shortcuts and Siri" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shortcuts and Siri"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Быстрые команды и Siri"
+          }
+        }
+      }
+    },
     "Show all plans" : {
       "comment" : "Plans page and plan wishlist.",
       "extractionState" : "manual",
@@ -9842,6 +10012,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Более строгие изменения действуют сразу. Повышение, более короткое ожидание, пауза или удаление — через 48 часов."
+          }
+        }
+      }
+    },
+    "Subscription count" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subscription count"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Число подписок"
           }
         }
       }
@@ -13477,6 +13664,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Доходов не учтено; вы потратили примерно %@."
+          }
+        }
+      }
+    },
+    "You review and save each record. The app lock closes expense, income, and transfer." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You review and save each record. The app lock closes expense, income, and transfer."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждую запись вы проверяете и сохраняете сами. Блокировка приложения закрывает расход, доход и перевод."
           }
         }
       }
