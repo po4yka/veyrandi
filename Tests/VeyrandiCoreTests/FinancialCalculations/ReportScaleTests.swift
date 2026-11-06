@@ -1,11 +1,20 @@
+import Darwin
 import Testing
 import VeyrandiCore
 
-/// Report validation and row selection stay linear in events, links, rows and categories at the
-/// documented limits. The `.timeLimit` trait is the only guard: it is far above the linear cost and far below the
-/// quadratic cost, and no absolute wall-clock bound can fail on a slow machine.
+/// Report validation and row selection stay linear in events, links, rows and categories at the documented limits.
+/// The guard reads the CPU time of the calling thread, because machine load adds wall-clock time but almost no CPU
+/// time. The calculations are synchronous, so one thread does all the work. The 30 s limit is above the linear cost
+/// (9 s) and below the cost of rebuilding the category lookup for each row (43 s).
 @Suite struct ReportScaleTests {
     private let eventCount = 20_000
+
+    private func expectLinear(_ work: () throws -> Void) rethrows {
+        let start = clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)
+        try work()
+        let used = Double(clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID) - start) / 1e9
+        #expect(used < 30, "CPU seconds: \(used)")
+    }
 
     private func calculate(
         _ base: FinancialEngineFixture, events: [LedgerEvent], categories: [VeyrandiCore.Category] = [],
@@ -22,7 +31,7 @@ import VeyrandiCore
         return try #require(try FinancialReportEngine.calculate(read, currentReadBasis: base.basis).value)
     }
 
-    @Test(.timeLimit(.minutes(1))) func selectingOneTagAmongManyTagLinksIsLinear() throws {
+    @Test(.timeLimit(.minutes(15))) func selectingOneTagAmongManyTagLinksIsLinear() throws {
         let base = try FinancialEngineFixture()
         let space = base.metadata.spaceID
         let tags = try ["Even", "Odd"].map { try VeyrandiCore.Tag(metadata: base.metadata, name: $0) }
@@ -33,13 +42,15 @@ import VeyrandiCore
         }
         var selection = FinancialReportSelection()
         selection.tags = [.init(spaceID: space, id: tags[0].id)]
-        let result = try calculate(
-            base, events: events, selection: selection, associations: .init(tags: tags, tagLinks: links))
-        #expect(result.rows.count == eventCount / 2)
-        #expect(result.totals.netSpending.value == (try ExactRational(ExactDecimal("10000"))))
+        try expectLinear {
+            let result = try calculate(
+                base, events: events, selection: selection, associations: .init(tags: tags, tagLinks: links))
+            #expect(result.rows.count == eventCount / 2)
+            #expect(result.totals.netSpending.value == (try ExactRational(ExactDecimal("10000"))))
+        }
     }
 
-    @Test(.timeLimit(.minutes(1))) func descendantMatchingOverADeepCategoryChainIsLinear() throws {
+    @Test(.timeLimit(.minutes(15))) func descendantMatchingOverADeepCategoryChainIsLinear() throws {
         let base = try FinancialEngineFixture()
         let space = base.metadata.spaceID
         var categories: [VeyrandiCore.Category] = [try VeyrandiCore.Category(metadata: base.metadata, name: "Root")]
@@ -61,14 +72,16 @@ import VeyrandiCore
                 content: .init(
                     components: event.components, movements: event.movements, classifications: [split]))
         }
-        var selection = FinancialReportSelection()
-        selection.categories = [.init(spaceID: space, id: categories[0].id)]
-        let inherited = try calculate(base, events: events, categories: categories, selection: selection)
-        #expect(inherited.rows.count == eventCount)
-
-        selection.includeDescendants = false
-        let exact = try calculate(base, events: events, categories: categories, selection: selection)
-        #expect(exact.rows.isEmpty)
+        var inheritedSelection = FinancialReportSelection()
+        inheritedSelection.categories = [.init(spaceID: space, id: categories[0].id)]
+        var exactSelection = inheritedSelection
+        exactSelection.includeDescendants = false
+        try expectLinear {
+            let inherited = try calculate(base, events: events, categories: categories, selection: inheritedSelection)
+            #expect(inherited.rows.count == eventCount)
+            let exact = try calculate(base, events: events, categories: categories, selection: exactSelection)
+            #expect(exact.rows.isEmpty)
+        }
     }
 
     @Test func aCancelledTaskStopsTheCalculation() async throws {
