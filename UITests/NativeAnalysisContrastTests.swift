@@ -131,7 +131,10 @@ final class NativeAnalysisContrastTests: XCTestCase {
         capture.name = "Read-only analysis contrast · \(text.identifier)"
         capture.lifetime = .keepAlways
         add(capture)
-        let ratio = try NativeAnalysisTextPixels.contrast(try XCTUnwrap(screenshot.image.cgImage))
+        // A list row screenshot ends with its separator, which is not text.
+        let image = try XCTUnwrap(screenshot.image.cgImage)
+        let glyphs = try XCTUnwrap(image.cropping(to: CGRect(x: 0, y: 0, width: image.width, height: image.height - 8)))
+        let ratio = try NativeAnalysisTextPixels.contrast(glyphs)
         XCTAssertGreaterThanOrEqual(ratio, 4.5, "Regular read-only text must meet the DESIGN.md floor.")
     }
 

@@ -41,9 +41,7 @@
                     ProgressView()
                 }
             } footer: {
-                Text.shell(
-                    "Answers change no records. A proposed change applies only after you review it. "
-                        + "Notes, attachments, locations, tags and other spaces are not sent.")
+                Text.shell("Answers change no records. A proposed change applies only after you review it.")
                     .foregroundStyle(Color.primary)
                     .accessibilityIdentifier("native.analysis.authorityCaption")
             }

@@ -46785,23 +46785,6 @@
         }
       }
     },
-    "Answers change no records. A proposed change applies only after you review it. Notes, attachments, locations, tags and other spaces are not sent." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Answers change no records. A proposed change applies only after you review it. Notes, attachments, locations, tags and other spaces are not sent."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ответы не меняют записи. Предложенное изменение применяется только после вашей проверки. Заметки, вложения, места, теги и другие пространства не отправляются."
-          }
-        }
-      }
-    },
     "The save could not be confirmed. Check this record." : {
       "extractionState" : "manual",
       "localizations" : {

@@ -150,7 +150,7 @@
             } label: {
                 HStack(spacing: 6) {
                     Text.shell(period.title)
-                    Text(verbatim: "·")
+                    Text(verbatim: "·").accessibilityHidden(true)
                     Text.shell("Accounts: \(units.count)")
                     Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                         .accessibilityHidden(true)
@@ -307,6 +307,7 @@
 
         private func send() {
             guard canSend else { return }
+            composing = false
             submit(draft.trimmingCharacters(in: .whitespacesAndNewlines), retrying: false)
         }
 

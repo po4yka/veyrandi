@@ -36,7 +36,6 @@
                 .navigationTitle(Text.shell("Review changes"))
                 .toolbarTitleDisplayMode(.inline)
                 .safeAreaInset(edge: .bottom) { footer }
-                .accessibilityIdentifier("native.analysis.preview")
             }
             .presentationDetents([.large])
             .interactiveDismissDisabled(applying)
@@ -119,7 +118,11 @@
                     .disabled(locked || blocker != nil)
                     .accessibilityIdentifier("\(identifier).include")
                 LabeledContent {
-                    Text(verbatim: name(row.change.before) ?? "")
+                    if let before = name(row.change.before) {
+                        Text(verbatim: before)
+                    } else {
+                        Text.shell("No category")
+                    }
                 } label: {
                     Text.shell("Before")
                 }

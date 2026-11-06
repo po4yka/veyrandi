@@ -74,7 +74,7 @@ final class NativeOverviewRouteTests: XCTestCase {
         app.navigationBars.buttons.matching(identifier: "BackButton").firstMatch.tap()
 
         let finished = NSPredicate(format: "count == 2")
-        wait(for: [expectation(for: finished, evaluatedWith: sentences)], timeout: 40)
+        await fulfillment(of: [expectation(for: finished, evaluatedWith: sentences)], timeout: 40)
     }
 
     private func reveal(_ element: XCUIElement, in app: XCUIApplication) {

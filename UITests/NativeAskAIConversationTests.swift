@@ -68,10 +68,10 @@ extension NativeEntryTests {
         // The second turn keeps the thread and its own distinct, precise history time.
         askNativeQuestion("And last month?", in: app)
         let count = NSPredicate(format: "count == 2")
-        wait(for: [expectation(for: count, evaluatedWith: sentences(app))], timeout: shellTimeout)
+        await fulfillment(of: [expectation(for: count, evaluatedWith: sentences(app))], timeout: shellTimeout)
         let times = app.staticTexts.matching(
             NSPredicate(format: "identifier BEGINSWITH %@", "native.analysis.history.capturedAt."))
-        wait(for: [expectation(for: count, evaluatedWith: times)], timeout: shellTimeout)
+        await fulfillment(of: [expectation(for: count, evaluatedWith: times)], timeout: shellTimeout)
         XCTAssertNotEqual(times.element(boundBy: 0).label, times.element(boundBy: 1).label)
 
         app.terminate(); app.launch()
@@ -101,6 +101,12 @@ extension NativeEntryTests {
 
     func testAReviewedChangeAppliesOnlyAfterApply() async {
         let app = await launchWithRecord()
+        // The example records have no category, so a change needs one to propose.
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("catalog", in: app)
+        await createCoreCatalogItem("Food", button: "native.catalog.category.new", in: app)
+        app.navigationBars.buttons.firstMatch.tap()
+        closeShellSheet(in: app)
         openAskAI(app)
         askNativeQuestion("Fix my categories", in: app)
         let review = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.analysis.turn.review."))

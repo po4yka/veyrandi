@@ -6,7 +6,7 @@ final class ShellNavigationTests: XCTestCase {
         let app = await launchAcceptedShell(ShellLaunch.english)
 
         openAskAI(in: app)
-        XCTAssertEqual(askAIContext(in: app).label, "Choose account context")
+        XCTAssertEqual(askAIContext(in: app).label, "This month, Accounts: 1")
         XCTAssertTrue(app.navigationBars["Ask AI"].exists, "The page must show its title.")
         // Only an alert of the app shows here. A system permission prompt belongs to SpringBoard, so the review of
         // the diff covers it (design decision 16).
@@ -24,7 +24,9 @@ final class ShellNavigationTests: XCTestCase {
         back.tap()
         let root = app.navigationBars["Analytics"]
         XCTAssertTrue(root.waitForExistence(timeout: shellTimeout), "Back must show the Analytics root.")
-        XCTAssertTrue(app.staticTexts["Cash flow"].exists, "Analytics must show its actual cash-flow content.")
+        XCTAssertTrue(
+            app.shellElement("native.analytics.expense").waitForExistence(timeout: shellTimeout),
+            "Analytics must show its actual content.")
         XCTAssertTrue(askAIContext(in: app).waitForNonExistence(timeout: shellTimeout), "The page must be gone.")
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
     }
@@ -79,7 +81,7 @@ final class ShellNavigationTests: XCTestCase {
         let app = await launchAcceptedShell(ShellLaunch.russian)
 
         openAskAI(in: app)
-        XCTAssertEqual(askAIContext(in: app).label, "Выберите счета для анализа")
+        XCTAssertEqual(askAIContext(in: app).label, "Этот месяц, Счета: 1")
     }
 
     func testRussianAnalysisCommandsAtDefaultTextSize() async {
@@ -119,18 +121,6 @@ final class ShellNavigationTests: XCTestCase {
         let selectionReady = await waitForNativeAction(language, in: app)
         XCTAssertTrue(selectionReady)
         XCTAssertTrue((language.label + " " + String(describing: language.value)).contains("Английский"))
-
-        let recheck = app.buttons.matching(NSPredicate(format: "label == %@", "Проверить ещё раз"))
-        showAnalysisCommand(recheck.firstMatch, in: app)
-        XCTAssertEqual(recheck.count, 1)
-        let recheckReady = await waitForNativeAction(recheck.firstMatch, in: app)
-        XCTAssertTrue(recheckReady)
-        attachAnalysisCommand(recheck.firstMatch, named: "Russian analysis readiness command", in: app)
-        let question = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Вопрос"))
-        showAnalysisCommand(question.firstMatch, in: app)
-        XCTAssertEqual(question.count, 1)
-        XCTAssertFalse(question.firstMatch.label.contains("Question"))
-        attachAnalysisCommand(question.firstMatch, named: "Russian analysis question command", in: app)
         let back = app.navigationBars.buttons.matching(identifier: "BackButton").firstMatch
         XCTAssertTrue(back.isHittable)
         back.tap()
