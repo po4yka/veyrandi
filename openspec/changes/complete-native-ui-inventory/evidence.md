@@ -811,4 +811,12 @@ Covers 4.2f in `5118c883`, `d4c33e78` and `5060e710`. Task 4.2f stays open becau
 - Red runs of the UI test found four product defects, fixed in `5060e710`: the structure sheets closed themselves, funding used the clock instead of the fixed day of the example book, the editor showed a stale save failure, and an option row with no value had no button in the accessibility tree.
 - `python3 tools/verify-project.py`: exit 0.
 
-Gap: no UI test opens the scenario sheet or records a stage payment. `NativePlanWorkflowTests` covers scenario values, and `SwiftDataLifeBookStoreTests` includes scenarios in its plan fixture. The UI relaunch does not check options again. The full `check.sh` and the iPad lane were not run. This branch is 136 commits behind `main` and was not tested on a merge.
+Gap: no UI test opens the scenario sheet or records a stage payment. `NativePlanWorkflowTests` covers scenario values, and `SwiftDataLifeBookStoreTests` includes scenarios in its plan fixture. The UI relaunch does not check options again. The iPad lane was not run. The checks on the merged tree are in the next section.
+
+## Goal and budget assignment on the example book (2026-11-06)
+
+- `NativeGoalAssignmentForm` and `NativeCashBudgetAssignmentForm` passed the device clock to a reviewed assignment whose cutoff is the fixed day of the example book, so the save failed. Both forms now use `NativeFinancialDay.instant(referenceDate)`.
+- Red: `testBudgetAssignmentSavesOnTheFixedDay` failed before its form changed. `testGoalAssignmentSavesOnTheFixedDay` failed on the merged tree while the budget test, with its form fixed, passed.
+- On `410841c8` (merged with `main`): `./tools/test-ios.sh ui VeyrandiUITests/NativePlansTests VeyrandiUITests/NativeExampleAssignmentTests VeyrandiUITests/NativeCashAssignmentTests VeyrandiUITests/NativeGoalFundingTests` exit 0, 7 tests, 0 failures. The latest run before it, on `9440f792` merged with an earlier `main`, failed `NativeCashAssignmentTests` with a Simulator background assertion timeout and `testLargestGoalInputsKeepRawAmountsAndActionsAcrossRotation` with an element count of 0. Both passed on the later run. The cause of the second failure is not known.
+- On `410841c8`: `./tools/check.sh` exit 0. Python tests: 3303 tests, 0 failed workers, 0 import errors. Production line coverage: 95.80%, floor 95.75%.
+- Gap: only the budget and goal assignment forms are covered on the example book. The iPad lane was not run. Task 4.2f stays open for the scenario sheet and stage payment UI gap in the previous section.
