@@ -84,6 +84,8 @@ public struct NativeReviewedLedgerCommand: Hashable, Sendable {
             guard value.basis == basis else { throw DomainValidationError.conflict }
         case .reviewedFundingUse(let value):
             guard value.basis == basis else { throw DomainValidationError.conflict }
+        case .reviewedPlanFundingUse(let value):
+            guard value.basis == basis else { throw DomainValidationError.conflict }
         case .reviewedFundingProposal(let value):
             guard value.basis == basis else { throw DomainValidationError.conflict }
         case .reviewedFundingMove(let value):

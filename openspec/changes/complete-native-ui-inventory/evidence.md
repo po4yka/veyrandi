@@ -831,7 +831,6 @@ Open limits:
 - This work adds no Core Location, usage description or privacy manifest entry. Task 4.4b adds them; see "Places report and record location (task 4.4b)".
 
 Not observed: a viewer or shared record at runtime (read-only and the shared notice have code review only), a location correction after replay on a real shared book, Russian, largest text, VoiceOver, iPad and a design review of a render. The full gate did not run.
-||||||| a2cf336f
 
 ## Transactions UI tests at the largest text size (2026-11-06)
 
@@ -882,7 +881,6 @@ Not observed: a viewer or shared record at runtime (read-only and the shared not
 - Earlier failure not reproduced: `ShellAddInkTests/testAddInkInLightAppearance` failed once because Simulator Settings did not open. It passed in the rerun.
 - Not observed: VoiceOver, output of a live provider, a rendered design review, the complete `check.sh` gate.
 - Open: microphone in the composer, Data scope for spaces and domains, entry from cards, periodic reviews, run delete, export and Trash, the receipt for an unknown charge, the usage and limits page, proposal types other than category, recomputed totals on saved rows, streaming. The restart of a session on `threadChanged` has no package test; the Application refusal has one. The fixed-question path and `session.retry` remain as unused code. The main Ask AI specification stays stale until archive.
-||||||| 5d2bb971
 
 ## Places report and record location (task 4.4b, 2026-11-06)
 
@@ -925,3 +923,57 @@ Not observed: map tiles, pin positions and gestures, card height stability, hidd
 - Change: the test scrolls the second row above the tab bar before the tap. It has no product change.
 
 Check on `a7f5c59f` plus this test change: `./tools/test-ios.sh ui VeyrandiUITests/NativeRecordPageTests`: exit 0, 5/5 tests passed, on a dedicated iPhone 17 iOS 27.0 Simulator.
+
+## Budget contrast and subscription chart routes
+
+All three tests failed on `23c5824b` before any change.
+
+- `NativePlanningContrastTests/testLightBudgetRegularLimitAndMeaningfulCaptionContrast`: the traversal failed on the last List cell, which had no text leaves. That cell is the Remove budget button from `153d2835`. The report gave this as a contrast failure, but the test had not measured the row. The row inventory now leaves out this button by identifier, and the test measures the button at the List end. The first measurement was a real product defect: 3.54:1 against the floor of 4.5, from the system red of the destructive role.
+- Product change: the Remove budget text now uses `OverviewNegative`, which already passes the color gate, and `ShellSecondaryLabel` while the button is disabled. Measured after the change: 6.61:1 on a light row. The threshold did not change.
+- `NativeChartTests/testHiddenAmounts...` and `testSubscriptionCostsPage...`: both stopped at the name field wait, `NativeChartTests.swift:197`. The service picker from `be3f6f6a` is the intended first step, so the test was out of date. The test now taps `native.subscription.custom`, as `NativePlannedCalendarTests` does. It has no product change.
+
+Checks on `23c5824b` plus this change: `./tools/test-ios.sh ui` with these three tests: exit 0, 3/3 passed, on a dedicated iPhone 17 iOS 27.0 Simulator. A line wrap in `NativeBudgetRemoveSection.swift` was edited while that build ran; it changes no behavior. `./tools/lint.sh`: exit 0.
+
+Checks after the merge of `dd706001`: the same command with the same three tests: exit 0, 3/3 passed. `./tools/lint.sh`: exit 0.
+
+Open limits:
+
+- Only Remove budget changed. `Sources/VeyrandiUI` has 80 `role: .destructive` sites, and they have no color override, so list rows among them can show the same 3.5:1 red. Confirmation dialog buttons are system-drawn. These sites were not measured.
+- `NativeSubscriptionTests` still fails, 0/2 passed after the merge of `dd706001`, and this change does not fix it. Both tests tap `native.subscription.new` and then wait for the name field without the picker step (`NativeSubscriptionTests.swift:26` and `:79`).
+
+Not observed: the new color in dark appearance or with Increase Contrast at runtime (the color gate covers those token values), the disabled state, VoiceOver, iPad. The full gate did not run.
+
+## Native plan structure (2026-11-06)
+
+Covers 4.2f in `5118c883`, `d4c33e78` and `5060e710`. Task 4.2f stays open because of the gap below.
+
+- `./tools/test-ios.sh ui VeyrandiUITests/NativePlansTests` on plans-4-2f, iOS 27.0, on the tree of `5060e710`: exit 0, 2 tests, 0 failures. The run was before the commit, with the same file contents.
+- `testPlanStructureKeepsExactValuesAcrossARelaunch` adds costs, a deposit, funding, two options with costs, the comparison and a hold status. It checks required €650.00, refundable €600.00, estimated €1,250.00, assigned €100.00 and shortage €1,150.00 before and after a relaunch, and the hold reason after the relaunch. It checks the difference −€100.00 before the relaunch only.
+- `testPlansViewsSearchFilterAndWishlistBought` passed in the same run.
+- `swift test --filter NativePlanFundingSubmissionTests`: exit 0, 2 tests. A later-day clock is refused on the example book.
+- Red runs of the UI test found four product defects, fixed in `5060e710`: the structure sheets closed themselves, funding used the clock instead of the fixed day of the example book, the editor showed a stale save failure, and an option row with no value had no button in the accessibility tree.
+- `python3 tools/verify-project.py`: exit 0.
+
+Gap: no UI test opens the scenario sheet or records a stage payment. `NativePlanWorkflowTests` covers scenario values, and `SwiftDataLifeBookStoreTests` includes scenarios in its plan fixture. The UI relaunch does not check options again. The iPad lane was not run. The checks on the merged tree are in the next section.
+
+## Goal and budget assignment on the example book (2026-11-06)
+
+- `NativeGoalAssignmentForm` and `NativeCashBudgetAssignmentForm` passed the device clock to a reviewed assignment whose cutoff is the fixed day of the example book, so the save failed. Both forms now use `NativeFinancialDay.instant(referenceDate)`.
+- Red: `testBudgetAssignmentSavesOnTheFixedDay` failed before its form changed. `testGoalAssignmentSavesOnTheFixedDay` failed on the merged tree while the budget test, with its form fixed, passed.
+- On `410841c8` (merged with `main`): `./tools/test-ios.sh ui VeyrandiUITests/NativePlansTests VeyrandiUITests/NativeExampleAssignmentTests VeyrandiUITests/NativeCashAssignmentTests VeyrandiUITests/NativeGoalFundingTests` exit 0, 7 tests, 0 failures. The latest run before it, on `9440f792` merged with an earlier `main`, failed `NativeCashAssignmentTests` with a Simulator background assertion timeout and `testLargestGoalInputsKeepRawAmountsAndActionsAcrossRotation` with an element count of 0. Both passed on the later run. The cause of the second failure is not known.
+- On `410841c8`: `./tools/check.sh` exit 0. Python tests: 3303 tests, 0 failed workers, 0 import errors. Production line coverage: 95.80%, floor 95.75%.
+- Gap: only the budget and goal assignment forms are covered on the example book. The iPad lane was not run. Task 4.2f stays open for the scenario sheet and stage payment UI gap in the previous section.
+
+## Cash use, move and proposal on the example book (2026-11-06)
+
+- `NativeCashBudgetUseForm`, `NativeCashBudgetMoveForm` and `NativeCashBudgetProposalForm` passed the device clock to reviewed funding commands whose cutoff is the fixed day of the example book. All three now use `NativeFinancialDay.instant(referenceDate)`.
+- Red: `testReleaseSavesOnTheFixedDay`, `testMoveSavesOnTheFixedDay` and `testProposalSavesOnTheFixedDay` failed at the save step before their forms changed.
+- On `0c2153fe`: `./tools/test-ios.sh ui VeyrandiUITests/NativeExampleCashFundingTests VeyrandiUITests/NativeCashUseTests VeyrandiUITests/NativeCashReleaseTests VeyrandiUITests/NativeCashFundingTests` exit 0, 6 tests, 0 failures. `./tools/lint.sh` exit 0.
+- Not changed: the search found no review-day check in the commands of the other Planning forms that use the clock. This result comes from reading the code, except for creating a cash budget, which a UI test ran.
+- Gap: `NativePlanningDraftRestore` commits a restored review with the device clock, and no test runs it on the example book. A consumed use shares its form with the release test but has no example-book test.
+
+## Plan and Planning form landing checks (2026-11-06)
+
+- On `2fe4578d`: `./tools/test-ios.sh ui` with `NativePlansTests`, `NativeExampleAssignmentTests`, `NativeExampleCashFundingTests`, `NativeCashAssignmentTests`, `NativeGoalFundingTests`, `NativeCashUseTests`, `NativeCashReleaseTests` and `NativeCashFundingTests`: exit 0, 13 tests, 0 failures. The merges after it, up to `f941e7e0`, change no plan, Planning form or related UI test file, so this result is reused.
+- On `f941e7e0`: lint, package tests and coverage passed. Production line coverage: 95.86%, floor 95.75%.
+- Gap: `./tools/check.sh` did not pass as a whole. `tools/verify-skills.py` and 8 tests in `test_skill_integrity` fail because `.agents/skills/ios-mapkit` differs from `skills-lock.json`. The same 8 tests also fail on `main` at `23c5824b`. They are the only Python test failures, and the Python tests ran outside the normal sequence of `check.sh`.

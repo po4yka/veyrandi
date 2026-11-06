@@ -188,6 +188,12 @@
             from(reference ?? Date())
         }
 
+        /// The clock of a reviewed command. It always falls on the day that `current` returns: a reviewed command
+        /// must be saved on its cutoff day, and the example data has a fixed day.
+        static func instant(_ reference: Date? = nil) -> Date {
+            reference ?? Date()
+        }
+
         static func from(_ date: Date) -> FinancialDate? {
             var calendar = Calendar(identifier: .gregorian)
             calendar.timeZone = .current

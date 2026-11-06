@@ -28,7 +28,7 @@ struct NativeOnDeviceAnalysisTests {
         }
         #expect(completed.state == .validated)
         #expect(completed.failure == nil)
-        #expect(completed.selection == .init(blocks: [.init(section: .balances, factIDs: prepared.facts.map(\.id))]))
+        #expect(completed.answer != nil)
         let reopened = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: fixture.request.run.metadata.spaceID)
         #expect(
             try await reopened.records(
@@ -61,7 +61,7 @@ struct OnDeviceDiskFixture {
             operations: [.account(account), .unit(unit), .opening(opening)], authorDeviceID: UUID())
         let initial = try await repository.read(spaceID: space)
         _ = try await repository.commit(command, expectedBasis: initial.basis, at: now)
-        let scope = try AnalysisScope(spaces: [space], domains: [.accounts])
+        let scope = try NativeAccountAnalysisRequest.scope(spaceID: space)
         let consent = ConsentScope(
             owner: owner.id,
             terms: try .init(
@@ -78,7 +78,8 @@ struct OnDeviceDiskFixture {
         let request = NativeAccountAnalysisRequest(
             run: run,
             authorization: .init(consent: consent, conversation: conversation, profile: profile, provider: provider),
-            selectedUnits: [unit.id], cutoff: day)
+            selectedUnits: [unit.id], cutoff: day,
+            conversation: .init(question: "How much is in the account?"))
         return .init(directory: directory, repository: repository, request: request)
     }
 }

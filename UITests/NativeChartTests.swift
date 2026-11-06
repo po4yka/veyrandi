@@ -193,6 +193,9 @@ extension NativeChartTests {
         for _ in 0..<4 where !create.exists || !create.isHittable { app.swipeUp() }
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout))
         create.tap()
+        let custom = app.buttons["native.subscription.custom"]
+        XCTAssertTrue(custom.waitForExistence(timeout: shellTimeout))
+        custom.tap()
         let field = app.textFields["native.subscription.name"]
         XCTAssertTrue(field.waitForExistence(timeout: shellTimeout))
         field.tap(); field.typeText(name)

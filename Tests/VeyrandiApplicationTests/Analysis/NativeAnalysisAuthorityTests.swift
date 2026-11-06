@@ -30,7 +30,8 @@ struct NativeAnalysisAuthorityTests {
             authorization: .init(
                 consent: replacement, conversation: original.authorization.conversation,
                 profile: original.authorization.profile, provider: original.authorization.provider),
-            selectedUnits: original.selectedUnits, cutoff: original.cutoff)
+            selectedUnits: original.selectedUnits, cutoff: original.cutoff,
+            conversation: original.conversation)
         let service = NativeAnalysisService(
             repository: ExecutionRepository(fixture.read), model: model, history: ExecutionHistory())
         await #expect(throws: NativeAnalysisFailure.invalidConsent) { try await service.prepare(request) }
@@ -49,7 +50,8 @@ struct NativeAnalysisAuthorityTests {
             snapshotID: fact.snapshotID)
         let forged = NativeAnalysisPrepared(
             request: prepared.request, source: prepared.source, facts: [forgedFact],
-            capturedAt: prepared.capturedAt, manifestID: prepared.manifestID, model: prepared.model)
+            capturedAt: prepared.capturedAt, manifestID: prepared.manifestID, model: prepared.model,
+            spending: prepared.spending, conversation: prepared.conversation)
         _ = try forged.validatedContext()
         await #expect(throws: NativeAnalysisFailure.staleReview) { try await service.perform(forged) }
         #expect(await model.calls == 0)
@@ -76,7 +78,7 @@ private actor UnavailableAnalysisModel: NativeAnalysisModel {
     private(set) var calls = 0
     init(_ reason: NativeAnalysisFailure) { self.reason = reason }
     func readiness(language: NativeAnalysisLanguage) -> NativeAnalysisReadiness { .unavailable(reason) }
-    func generate(_ input: NativeAnalysisModelInput) throws -> NativeAnalysisSelection {
+    func converse(_ input: NativeConversationInput) throws -> NativeAnalysisSelection {
         calls += 1; throw NativeAnalysisFailure.generationFailed
     }
 }
@@ -86,8 +88,8 @@ private actor InvalidAnalysisModel: NativeAnalysisModel {
     func readiness(language: NativeAnalysisLanguage) -> NativeAnalysisReadiness {
         .available(.init(contextSize: 4096, runtime: "Controlled invalid output"))
     }
-    func generate(_ input: NativeAnalysisModelInput) -> NativeAnalysisSelection {
+    func converse(_ input: NativeConversationInput) -> NativeAnalysisSelection {
         calls += 1
-        return .init(blocks: [.init(section: .needsReview, factIDs: input.facts.map(\.id))])
+        return .init(reply: .init(sentences: []))
     }
 }

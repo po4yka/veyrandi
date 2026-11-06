@@ -74,6 +74,15 @@ struct NativeLifeRestoreMap {
         if case .bought(let event) = value.wishlist {
             copy.wishlist = id(event).map { .bought(event: $0) } ?? .wanted
         }
+        // A funding owner that the restore did not keep has no ledger record, so its identity stays free to create.
+        copy.fundingTarget = id(value.fundingTarget) ?? value.fundingTarget
+        // A payment link needs its record; a link without one leaves the plan.
+        copy.payments = value.payments.compactMap { payment in
+            guard let event = id(payment.event), let component = id(payment.component) else { return nil }
+            return .init(
+                id: payment.id, event: event, component: component, amount: payment.amount, stage: payment.stage,
+                role: payment.role)
+        }
         return copy
     }
 

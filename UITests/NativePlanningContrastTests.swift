@@ -387,6 +387,10 @@ extension NativePlanningContrastTests {
         }
         XCTAssertTrue(reachedBottom, "A bounded native traversal must reach the actual stable List end.")
         XCTAssertEqual(measured, Set(expected.indices), "Every original term, period and fact must be measured.")
+        let remove = list.buttons["native.budget.remove"]
+        XCTAssertEqual(remove.label, "Remove budget")
+        XCTAssertTrue(try budgetViewport(in: app).contains(remove.frame), "Measure the whole row clear of chrome.")
+        try measure(remove, expected: "Remove budget", name: "Budget Remove budget button")
         let report = XCTAttachment(
             string: "Measured row indices: \(measured.sorted()); expected rows: \(expected.count); "
                 + "stable native bottom: \(reachedBottom)\n"
@@ -445,14 +449,17 @@ extension NativePlanningContrastTests {
             let leaves = try budgetLeaves(in: cell)
             return BudgetCellContext(leaves: leaves, labels: leaves.map(\.label), frame: cell.frame)
         }
-        let paceFrames =
+        let descendants =
             cells.isEmpty
             ? []
             : try XCUIApplication().collectionViews["native.budget.detail"].snapshot().allDescendants
-                .filter { $0.identifier.hasPrefix("native.chart.budgetPace") }.map(\.frame)
+        let paceFrames = descendants.filter { $0.identifier.hasPrefix("native.chart.budgetPace") }.map(\.frame)
+        // The Remove budget row is a button with no text leaf; the traversal measures it at the List end.
+        let removeFrames = descendants.filter { $0.identifier == "native.budget.remove" }.map(\.frame)
         let captured = all.filter { context in
             context.labels != ["Cumulative spending"]
                 && !paceFrames.contains { !$0.isEmpty && context.frame.intersects($0) }
+                && !removeFrames.contains { !$0.isEmpty && context.frame.intersects($0) }
         }
         let rows = try XCTUnwrap(
             ShellBudgetRowContext.resolve(captured.map(\.labels), expected: expected),

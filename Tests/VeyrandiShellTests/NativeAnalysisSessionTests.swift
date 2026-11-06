@@ -135,7 +135,7 @@ struct NativeAnalysisSessionFixture {
             spaceID: space, principal: owner.id, storeID: UUID(), storeGeneration: book.generation,
             accessRevision: .init(spaceID: space, generation: .initial))
         read = try .init(ledger: book, basis: basis)
-        let scope = try AnalysisScope(spaces: [space], domains: [.accounts])
+        let scope = try NativeAccountAnalysisRequest.scope(spaceID: space)
         let consent = ConsentScope(
             owner: owner.id,
             terms: try .init(
@@ -152,7 +152,7 @@ struct NativeAnalysisSessionFixture {
         request = .init(
             run: run,
             authorization: .init(consent: consent, conversation: conversation, profile: profile, provider: provider),
-            selectedUnits: [unitIDs[selectedIndex]], cutoff: cutoff)
+            selectedUnits: [unitIDs[selectedIndex]], cutoff: cutoff, conversation: .init(question: "How much?"))
     }
 
     /// The same reviewed context as a new run, as a retry builds it.
@@ -167,7 +167,7 @@ struct NativeAnalysisSessionFixture {
             run: run,
             authorization: .init(
                 consent: parts.consent, conversation: conversation, profile: parts.profile, provider: parts.provider),
-            selectedUnits: request.selectedUnits, cutoff: request.cutoff)
+            selectedUnits: request.selectedUnits, cutoff: request.cutoff, conversation: request.conversation)
     }
 }
 
@@ -199,10 +199,10 @@ private actor AnalysisSessionModel: NativeAnalysisModel {
         }
         return .available(.init(contextSize: 4096, runtime: "Controlled session model"))
     }
-    func generate(_ input: NativeAnalysisModelInput) async -> NativeAnalysisSelection {
+    func converse(_ input: NativeConversationInput) async -> NativeAnalysisSelection {
         calls += 1
         if pause { await withCheckedContinuation { continuation = $0 } }
-        return .init(blocks: [.init(section: .balances, factIDs: input.facts.map(\.id))])
+        return .init(reply: .init(sentences: [.init(text: "The first value is {v1}.", evidence: ["v1"])]))
     }
 }
 private actor AnalysisSessionHistory: NativeAnalysisHistoryStore {
@@ -373,6 +373,6 @@ private extension NativeAnalysisSessionFixture {
             run: .init(
                 metadata: request.run.metadata, conversation: request.run.conversation, request: request.run.request),
             authorization: request.authorization, selectedUnits: request.selectedUnits,
-            cutoff: request.cutoff, language: request.language, question: request.question)
+            cutoff: request.cutoff, language: request.language, conversation: request.conversation)
     }
 }

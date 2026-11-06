@@ -23,48 +23,37 @@ import VeyrandiApplication
             return (provider, model, key)
         }
 
-        /// Synthetic spending: two increases, two decreases, and one unchanged category.
-        static let facts: [NativeAnalysisFactDescriptor] = [
-            .init(id: UUID().uuidString, kind: .increase, rank: 1),
-            .init(id: UUID().uuidString, kind: .decrease, rank: 2),
-            .init(id: UUID().uuidString, kind: .increase, rank: 3),
-            .init(id: UUID().uuidString, kind: .unchanged, rank: 4),
-            .init(id: UUID().uuidString, kind: .decrease, rank: 5),
-        ]
-
-        static func input(modelID: String, provider: NativeAIProvider?) -> NativeAnalysisModelInput {
-            .init(facts: facts, language: .english, question: .spending, modelID: modelID, provider: provider)
+        /// Synthetic spending totals. The question and the values are the only input.
+        static func input(modelID: String, provider: NativeAIProvider?) throws -> NativeConversationInput {
+            .init(
+                question: "Why did I spend more this month?", language: .english,
+                context: .init(thread: [], records: [], categories: []),
+                values: [
+                    .init(id: "v1", kind: .totalCurrent, name: "", money: try Money("80.00", currency: .eur)),
+                    .init(id: "v2", kind: .totalPrevious, name: "", money: try Money("70.00", currency: .eur)),
+                ],
+                window: try NativeSpendingWindow(cutoff: FinancialDate(year: 2026, month: 9, day: 24)),
+                modelID: modelID, provider: provider)
         }
 
-        /// The same rules as the app validation: drivers are increases, offsets are decreases, five at most, each once.
+        /// A reply names only the supplied values, so the app check can accept it.
         static func check(_ selection: NativeAnalysisSelection) {
-            let kinds = Dictionary(uniqueKeysWithValues: facts.map { ($0.id, $0.kind) })
-            let identifiers = selection.blocks.flatMap(\.factIDs)
-            #expect(!selection.blocks.isEmpty, "Categories changed, so the answer must select some")
-            #expect(Set(identifiers).count == identifiers.count)
-            for block in selection.blocks {
-                #expect((1...5).contains(block.factIDs.count))
-                let expected: NativeAnalysisFactKind? =
-                    switch block.section {
-                    case .drivers: .increase
-                    case .offsets: .decrease
-                    default: nil
-                    }
-                #expect(expected != nil, "Unexpected section \(block.section)")
-                for id in block.factIDs { #expect(kinds[id] == expected, "\(id) in \(block.section)") }
+            #expect(!selection.reply.sentences.isEmpty, "The question has an answer in the input")
+            for sentence in selection.reply.sentences {
+                #expect(Set(sentence.evidence).isSubset(of: ["v1", "v2"]), "\(sentence.evidence)")
             }
         }
     }
 
     struct NativeAILiveTests {
         @Test(.enabled(if: NativeAILive.onDevice, "Set VEYRANDI_LIVE_ON_DEVICE=1 on a Mac with Apple Intelligence"))
-        func appleModelSelectsValidDriversAndOffsets() async throws {
+        func appleModelRepliesWithTheSuppliedValues() async throws {
             let model = FoundationModelsAnalysisModel()
             guard case .available(let info) = await model.readiness(language: .english) else {
                 Issue.record("The Apple model is not ready: \(await model.readiness(language: .english))")
                 return
             }
-            NativeAILive.check(try await model.generate(NativeAILive.input(modelID: info.modelID, provider: nil)))
+            NativeAILive.check(try await model.converse(NativeAILive.input(modelID: info.modelID, provider: nil)))
         }
 
         @Test(
@@ -72,11 +61,11 @@ import VeyrandiApplication
                 if: NativeAILive.cloud != nil,
                 "Set VEYRANDI_LIVE_AI_PROVIDER, VEYRANDI_LIVE_AI_MODEL, VEYRANDI_LIVE_AI_KEY"
             ))
-        func cloudModelCountsAndSelectsValidDriversAndOffsets() async throws {
+        func cloudModelCountsAndRepliesWithTheSuppliedValues() async throws {
             let live = try #require(NativeAILive.cloud)
             let client = try NativeAIClient.live(keys: NativeAIMemoryKeys([live.provider: live.key]))
             let selection = try await CloudAnalysisModel(service: client)
-                .generate(NativeAILive.input(modelID: live.model, provider: live.provider), provider: live.provider)
+                .converse(NativeAILive.input(modelID: live.model, provider: live.provider), provider: live.provider)
             NativeAILive.check(selection)
             let usage = try #require(selection.usage, "The provider reported no usage")
             #expect((usage.inputTokens ?? 0) > 0 && (usage.outputTokens ?? 0) > 0)
@@ -84,8 +73,8 @@ import VeyrandiApplication
             #expect(catalog.models.contains { $0.id == live.model }, "The live catalog lists the model")
             if live.provider.countsTokens {
                 let request = NativeAIStructuredRequest(
-                    model: live.model, instructions: CloudAnalysisModel.instructions, input: #"{"facts":[]}"#,
-                    schemaName: "fact_selection", schema: CloudAnalysisModel.schema)
+                    model: live.model, instructions: NativeConversationInput.instructions, input: #"{"values":[]}"#,
+                    schemaName: "conversation_reply", schema: CloudAnalysisModel.conversationSchema)
                 let counted = try await client.countInputTokens(request, provider: live.provider)
                 #expect((counted ?? 0) > 0, "The count endpoint accepted the request")
             }

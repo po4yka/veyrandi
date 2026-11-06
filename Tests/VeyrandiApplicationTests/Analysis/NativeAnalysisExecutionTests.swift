@@ -15,7 +15,7 @@ struct NativeAnalysisExecutionTests {
             Issue.record("Completed result was not saved"); return
         }
         #expect(record.state == .validated)
-        #expect(record.selection?.blocks.first?.factIDs == prepared.facts.map(\.id))
+        #expect(record.answer != nil)
         #expect(await history.rows.count == 1)
         #expect(try await service.perform(prepared) == delivery)
         #expect(await model.calls == 1)
@@ -39,9 +39,9 @@ actor ExecutionModel: NativeAnalysisModel {
     func readiness(language: NativeAnalysisLanguage) -> NativeAnalysisReadiness {
         .available(.init(contextSize: 4096, runtime: "Controlled execution boundary"))
     }
-    func generate(_ input: NativeAnalysisModelInput) -> NativeAnalysisSelection {
+    func converse(_ input: NativeConversationInput) -> NativeAnalysisSelection {
         calls += 1
-        return .init(blocks: [.init(section: .balances, factIDs: input.facts.map(\.id))])
+        return .init(reply: .init(sentences: [.init(text: "The first value is {v1}.", evidence: ["v1"])]))
     }
 }
 
