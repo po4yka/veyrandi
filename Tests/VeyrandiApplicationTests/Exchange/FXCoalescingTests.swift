@@ -3,6 +3,13 @@ import Testing
 @testable import VeyrandiApplication
 import VeyrandiCore
 
+/// A missing event fails after this time. A wait ends as soon as its event arrives, so only a defect pays this cost,
+/// and a loaded machine does not fail a test.
+let fxEventDeadline: Duration = .seconds(30)
+
+/// Sleeps between polls. A sleep frees the worker thread for the task that the poll waits for.
+func fxPollPause() async { try? await Task.sleep(for: .milliseconds(1)) }
+
 /// A provider whose fetch waits until the test opens the gate. It counts calls and observes cancellation.
 actor GatedProvider: FXRateProvider {
     nonisolated let source: FXSource
@@ -46,15 +53,15 @@ actor GatedProvider: FXRateProvider {
     var sawCancellation: Bool { cancelled }
 
     /// Waits until the provider has `count` calls, or the deadline passes. Returns the observed count.
-    func waitForCalls(_ count: Int, deadline: Duration = .milliseconds(300)) async -> Int {
+    func waitForCalls(_ count: Int, deadline: Duration = fxEventDeadline) async -> Int {
         let end = ContinuousClock.now.advanced(by: deadline)
-        while calls < count, ContinuousClock.now < end { await Task.yield() }
+        while calls < count, ContinuousClock.now < end { await fxPollPause() }
         return calls
     }
 
-    func waitForCancellation(deadline: Duration = .seconds(2)) async -> Bool {
+    func waitForCancellation(deadline: Duration = fxEventDeadline) async -> Bool {
         let end = ContinuousClock.now.advanced(by: deadline)
-        while !cancelled, ContinuousClock.now < end { await Task.yield() }
+        while !cancelled, ContinuousClock.now < end { await fxPollPause() }
         return cancelled
     }
 }
@@ -63,9 +70,9 @@ actor GatedProvider: FXRateProvider {
 actor Signal {
     private var raised = false
     func raise() { raised = true }
-    func wait(deadline: Duration = .seconds(2)) async -> Bool {
+    func wait(deadline: Duration = fxEventDeadline) async -> Bool {
         let end = ContinuousClock.now.advanced(by: deadline)
-        while !raised, ContinuousClock.now < end { await Task.yield() }
+        while !raised, ContinuousClock.now < end { await fxPollPause() }
         return raised
     }
 }
@@ -73,10 +80,10 @@ actor Signal {
 struct FXCoalescingTests {
     /// Waits until `count` readers wait on the shared fetch for `query`. The deadline is only a backstop.
     func waitForWaiters(
-        _ service: FXRateService, _ query: FXQuery, count: Int, deadline: Duration = .seconds(2)
+        _ service: FXRateService, _ query: FXQuery, count: Int, deadline: Duration = fxEventDeadline
     ) async -> Int {
         let end = ContinuousClock.now.advanced(by: deadline)
-        while await service.waiterCount(for: query) < count, ContinuousClock.now < end { await Task.yield() }
+        while await service.waiterCount(for: query) < count, ContinuousClock.now < end { await fxPollPause() }
         return await service.waiterCount(for: query)
     }
 

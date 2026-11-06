@@ -75,7 +75,7 @@ struct SystemSurfaceProjectionTests {
         let shown = SystemSurfaceDueReminder.reminders(
             try content(), day: today, amountsHidden: false, appLocked: false, showAmounts: true)
         #expect(shown.map(\.dueDate) == [try day(9, 25), try day(9, 28)])
-        #expect(shown.map(\.fireDay) == [try day(9, 24), try day(9, 27)])
+        #expect(shown.map(\.fireDay) == [try day(9, 24), try day(9, 25)])
         #expect(
             shown.first?.disclosure
                 == .shown(title: "Rent", amount: .init(try Money("700", currency: .eur)), accountName: "Bank"))
@@ -96,6 +96,65 @@ struct SystemSurfaceProjectionTests {
             SystemSurfaceDueReminder.reminders(
                 nil, day: today, amountsHidden: false, appLocked: false, showAmounts: true
             ).isEmpty)
+    }
+
+    @Test func theLeadTimeAndTheHourMoveOnlyUpcomingPayments() throws {
+        let today = try day(9, 22)
+        let plan = SystemSurfaceDueReminder.Plan(leadDays: 3, hour: 18)
+        let due = SystemSurfaceDueReminder.reminders(
+            try content(), day: today, amountsHidden: false, appLocked: false, showAmounts: false, plan: plan)
+        #expect(due.map(\.fireDay) == [try day(9, 22), try day(9, 25)])
+        #expect(due.map(\.leadDays) == [3, 3])
+        #expect(due.allSatisfy { $0.fireHour == 18 })
+    }
+
+    @Test func eachKindHasItsOwnSwitch() throws {
+        let today = try day(9, 20)
+        func ids(_ plan: SystemSurfaceDueReminder.Plan) throws -> [UUID?] {
+            SystemSurfaceDueReminder.reminders(
+                try content(), day: today, amountsHidden: false, appLocked: false, showAmounts: false, plan: plan
+            ).compactMap { reminder in
+                switch reminder.link {
+                case .record(_, let id), .subscription(_, let id): id
+                default: nil
+                }
+            }
+        }
+        #expect(try ids(.init(upcoming: true, renewals: false)) == [event])
+        #expect(try ids(.init(upcoming: false, renewals: true)) == [subscription])
+        #expect(try ids(.init(upcoming: false, renewals: false)).isEmpty)
+    }
+
+    @Test func monthlyReviewFiresOnTheFirstDayWithNoFinancialText() throws {
+        let plan = SystemSurfaceDueReminder.Plan(upcoming: false, renewals: false, monthlyReview: true, hour: 8)
+        let due = SystemSurfaceDueReminder.reminders(
+            try content(), day: try day(9, 24), amountsHidden: false, appLocked: false, showAmounts: true, plan: plan)
+        #expect(due.first?.fireDay == (try day(10, 1)))
+        #expect(due.count == 6, "A person away for months still gets the next reviews.")
+        #expect(due.last?.fireDay == (try FinancialDate(year: 2027, month: 3, day: 1)))
+        #expect(due.first?.disclosure == .monthlyReview)
+        #expect(due.first?.fireHour == 8)
+        #expect(due.first?.link == .overview(spaceID: space))
+        let firstDay = SystemSurfaceDueReminder.reminders(
+            try content(), day: try day(9, 1), amountsHidden: false, appLocked: false, showAmounts: true, plan: plan)
+        #expect(firstDay.prefix(2).map(\.fireDay) == [try day(9, 1), try day(10, 1)])
+    }
+
+    @Test func thePlanFollowsThePersonsChoices() {
+        let plan = SystemSurfaceDueReminder.Plan(
+            SystemSurfacePreferences(
+                upcomingReminders: true, renewalReminders: false, monthlyReview: true, upcomingLeadDays: 2,
+                upcomingHour: 12))
+        #expect(plan == .init(upcoming: true, renewals: false, monthlyReview: true, leadDays: 2, hour: 12))
+        let fresh = SystemSurfaceDueReminder.Plan(SystemSurfacePreferences.fresh)
+        #expect(fresh == .init(upcoming: false, renewals: false, monthlyReview: false, leadDays: 1, hour: 9))
+    }
+
+    @Test func reminderChoicesSurviveTheStoredFormat() throws {
+        let value = SystemSurfacePreferences(
+            upcomingReminders: true, renewalReminders: true, monthlyReview: true, upcomingLeadDays: 3, upcomingHour: 18)
+        let stored = try JSONEncoder().encode(value)
+        #expect(try JSONDecoder().decode(SystemSurfacePreferences.self, from: stored) == value)
     }
 
     @Test func reminderIdentifiersAreSafeAndStable() throws {

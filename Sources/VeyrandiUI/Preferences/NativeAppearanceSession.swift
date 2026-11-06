@@ -22,12 +22,13 @@ public final class NativeAppearanceSession {
     }
 
     @discardableResult
-    public func apply(mode: NativeAppearanceMode, palette: NativePalette) async -> Bool {
+    public func apply(mode: NativeAppearanceMode, palette: NativePalette, haptics: Bool? = nil) async -> Bool {
         guard hasLoaded, !isLoading, !isSaving else { return false }
         isSaving = true
         defer { isSaving = false }
         do {
-            let proposed = NativeAppearancePreferences(mode: mode, palette: palette, revision: value.revision)
+            let proposed = NativeAppearancePreferences(
+                mode: mode, palette: palette, haptics: haptics ?? value.haptics, revision: value.revision)
             value = try await store.save(proposed, expectedRevision: value.revision)
             failed = false
             return true
