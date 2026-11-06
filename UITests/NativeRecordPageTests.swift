@@ -22,10 +22,11 @@ final class NativeRecordPageTests: XCTestCase {
         row.tap()
         let name = app.textFields["native.record.location.name"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
+        // Search rows move the disclosure below the keyboard after typing.
+        XCTAssertTrue(app.staticTexts["Location is not sent for analysis."].exists)
         name.tap()
         guard waitForNativeKeyboard(in: app) else { return }
         name.typeText("Corner shop")
-        XCTAssertTrue(app.staticTexts["Location is not sent for analysis."].exists)
         app.buttons["native.record.location.done"].tap()
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(waitForLabel(of: row, containing: "Corner shop"), row.label)

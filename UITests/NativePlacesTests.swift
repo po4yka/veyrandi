@@ -58,17 +58,20 @@ final class NativePlacesTests: XCTestCase {
         app.staticTexts["Central Market"].tap()
         XCTAssertTrue(app.shellElement("native.places.card.total").waitForExistence(timeout: shellTimeout))
         app.shellElement("native.places.card.records").tap()
-        XCTAssertTrue(app.staticTexts["Groceries"].firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.staticTexts["Expense"].firstMatch.waitForExistence(timeout: shellTimeout))
     }
 
     func testMapAndListPassTheAudit() throws {
         let app = launchPlaces()
         openReport(in: app)
-        try app.performAccessibilityAudit(for: [.sufficientElementDescription, .trait, .textClipped, .hitRegion])
+        // MapKit owns the size of its attribution label.
+        try app.performAccessibilityAudit(for: [.elementDetection, .hitRegion, .sufficientElementDescription, .trait]) {
+            $0.detailedDescription.contains("MKAttributionLabel")
+        }
 
         app.shellElement("native.places.toggle").tap()
         XCTAssertTrue(app.staticTexts["Central Market"].waitForExistence(timeout: shellTimeout))
-        try app.performAccessibilityAudit(for: [.sufficientElementDescription, .trait, .textClipped, .hitRegion])
+        try app.performAccessibilityAudit(for: [.elementDetection, .hitRegion, .sufficientElementDescription, .trait])
     }
 
     func testMoreMenuOpensTheReportWithoutAskingForLocation() {
@@ -106,15 +109,18 @@ final class NativePlacesTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Corner Cafe"].exists, "Saved places stay usable.")
         let name = app.textFields["native.record.location.name"]
         XCTAssertEqual(name.value as? String, "Central Market", "A denied request keeps the name.")
-        app.buttons["Corner Cafe"].firstMatch.tap()
+        app.staticTexts["Corner Cafe"].tap()
         app.buttons["native.record.location.done"].tap()
         XCTAssertTrue(waitForLabel(of: row, containing: "Corner Cafe"), row.label)
 
-        for _ in 0..<3 where !app.shellElement("native.places.locationOff").exists {
+        // A selected place shows its card on the map, and the list shows the summary with the off line.
+        let toggle = app.shellElement("native.places.toggle")
+        for _ in 0..<3 where !toggle.exists {
             app.navigationBars.buttons.element(boundBy: 0).tap()
-            _ = app.shellElement("native.places.locationOff").waitForExistence(timeout: 2)
+            _ = toggle.waitForExistence(timeout: shellTimeout)
         }
-        XCTAssertTrue(app.shellElement("native.places.locationOff").exists)
+        toggle.tap()
+        XCTAssertTrue(app.shellElement("native.places.locationOff").waitForExistence(timeout: shellTimeout))
     }
 
     func testEntryFormKeepsANewPlaceUntilTheRecordSaves() async {

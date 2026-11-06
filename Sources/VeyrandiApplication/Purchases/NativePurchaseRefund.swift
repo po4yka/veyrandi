@@ -93,16 +93,23 @@ public enum NativePurchaseRefund {
                     note: expense.content.annotations.note, conversionRates: rate.map { [$0] } ?? [],
                     place: expense.content.annotations.place,
                     settles: .init(spaceID: book.spaceID, id: expense.id))))
-        let payload = [
-            book.spaceID.rawValue.uuidString, expense.id.rawValue.uuidString, event.id.rawValue.uuidString,
-            amount.amount.canonicalString, amount.currency.code, "\(day.year)-\(day.month)-\(day.day)",
-            stamp.deviceID.uuidString, String(stamp.instant.timeIntervalSinceReferenceDate),
-        ]
-        let digest = SHA256.hash(data: try JSONEncoder().encode(payload)).map { String(format: "%02x", $0) }.joined()
+        let digest = try digest(of: event, refunding: expense, amount: amount, day: day, stamp: stamp)
         let command = try LedgerCommand(
             identity: .init(payloadDigest: digest), operations: [.event(event)], authorDeviceID: stamp.deviceID,
             detailedHistory: true)
         _ = try book.applying(command, at: stamp.instant)
         return command
+    }
+
+    private static func digest(
+        of event: LedgerEvent, refunding expense: LedgerEvent, amount: Money, day: FinancialDate,
+        stamp: (deviceID: UUID, instant: Date)
+    ) throws -> String {
+        let payload = [
+            event.metadata.spaceID.rawValue.uuidString, expense.id.rawValue.uuidString, event.id.rawValue.uuidString,
+            amount.amount.canonicalString, amount.currency.code, "\(day.year)-\(day.month)-\(day.day)",
+            stamp.deviceID.uuidString, String(stamp.instant.timeIntervalSinceReferenceDate),
+        ]
+        return SHA256.hash(data: try JSONEncoder().encode(payload)).map { String(format: "%02x", $0) }.joined()
     }
 }
