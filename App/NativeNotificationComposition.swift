@@ -17,6 +17,7 @@ enum NativeNotificationComposition {
         )
     }
 
+    @MainActor
     static func followDeviceTimeZone(_ notifications: NativeNotificationSession, namespace: UUID?) async {
         let key = "native.notifications.device-zone" + (namespace.map { "." + $0.uuidString } ?? "")
         NSTimeZone.resetSystemTimeZone()

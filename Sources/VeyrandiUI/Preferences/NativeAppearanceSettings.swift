@@ -11,7 +11,7 @@
         public var body: some View {
             if let session {
                 Section {
-                    sectionContent
+                    sectionContent(session)
                 } header: {
                     Text.shell("Appearance").foregroundStyle(Color.primary)
                         .accessibilityIdentifier("native.settings.appearance.header")
@@ -19,7 +19,7 @@
             }
         }
 
-        @ViewBuilder private var sectionContent: some View {
+        @ViewBuilder private func sectionContent(_ session: NativeAppearanceSession) -> some View {
             Picker(selection: mode(session)) {
                 Text.shell("System setting").tag(NativeAppearanceMode.system)
                 Text.shell("Light").tag(NativeAppearanceMode.light)
@@ -61,7 +61,6 @@
                 .buttonStyle(.actionCapsule)
                 .disabled(session.isLoading || session.isSaving)
             }
-
         }
 
         private func modeText(_ mode: NativeAppearanceMode) -> Text {
