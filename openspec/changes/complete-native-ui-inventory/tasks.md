@@ -18,8 +18,8 @@ Status lines dated 2026-11-05 come from static analysis. They do not complete a 
   Status 2026-11-05 (static): Expense, Income and Transfer, drafts and Repeat recent exist. Foreign-currency expense or income, planned payment and refund types, and the full chooser are absent; see 2.4.
 - [ ] 2.3 Observe red and implement voice, receipt/photo, file mapping/import, uncertainty/duplicate review and attachment protection; verify positive and denied/retry paths and commit each behavior.
   Status 2026-11-05: repeat words, wider dates, duplicate review, the invoice Recorded answer, method availability, balance lines and Undo import pass package checks. Open: the Planned card and invoice Planned answer and the repeat column to plans need 4.2e; statement rows from File import; cloud offline state; attachment protection and native Simulator operation are not rerun.
-- [ ] 2.4 Observe red and implement foreign-currency expense and income, planned payment and refund types, Record payment, Save as template and the Undo notice; verify exact values, failure retention and relaunch and commit each behavior.
-  Status 2026-11-06: Foreign-currency expense and income, the Refund type, Save as template, Duplicate and the Undo notice are done. Open: planned payment type and Record payment, which were excluded until 4.2e landed. Undo covers Trash and metadata edits, not full Edit-form saves.
+- [x] 2.4 Observe red and implement foreign-currency expense and income, planned payment and refund types, Record payment, Save as template and the Undo notice; verify exact values, failure retention and relaunch and commit each behavior.
+  Status 2026-11-07: Done, with the planned payment type and plan-page Record payment. Limits are in `evidence.md`. Undo covers Trash and metadata edits, not full Edit-form saves.
 
 ## 3. Native transactions investigation
 
