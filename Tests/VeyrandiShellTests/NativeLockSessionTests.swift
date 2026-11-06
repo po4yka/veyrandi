@@ -38,6 +38,7 @@ private final class ImmediateLockAuthenticator: DeviceAuthenticator {
     }
 
     func cancel() {}
+    var method: DeviceAuthenticationMethod = .passcode
 }
 
 @MainActor
@@ -71,6 +72,25 @@ struct NativeLockLifecycleTests {
         #expect(session.status == nil)
         #expect(shell.path(for: .analytics) == [.analytics(.askAI)])
         #expect(shell.sheet == .add)
+    }
+
+    @Test("The gate names the method that the device offers now")
+    func gateMethodFollowsTheDevice() async {
+        let authenticator = ImmediateLockAuthenticator(result: .authenticated)
+        authenticator.method = .faceID
+        let session = AppLockSession(authenticator: authenticator, preference: .immediate)
+        #expect(session.authenticationMethod == .faceID)
+        authenticator.method = .touchID
+        session.sceneWillDeactivate()
+        session.sceneDidActivate()
+        #expect(session.authenticationMethod == .touchID)
+
+        let disabled = ImmediateLockAuthenticator(result: .authenticated)
+        disabled.method = .faceID
+        let enabling = AppLockSession(authenticator: disabled)
+        #expect(enabling.authenticationMethod == .passcode)
+        #expect(await enabling.setPreference(.immediate, reason: "Enable"))
+        #expect(enabling.authenticationMethod == .faceID)
     }
 
     @Test("The enabled lock covers immediately on scene deactivation")
@@ -197,6 +217,7 @@ struct NativeLockLifecycleTests {
 
 @MainActor
 private final class ControlledLockAuthenticator: DeviceAuthenticator {
+    var method: DeviceAuthenticationMethod = .passcode
     private(set) var requests = 0
     private(set) var cancellations = 0
     private var replies: [CheckedContinuation<DeviceAuthenticationResult, Never>] = []

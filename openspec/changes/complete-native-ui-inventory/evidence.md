@@ -925,3 +925,41 @@ Not observed: map tiles, pin positions and gestures, card height stability, hidd
 - Change: the test scrolls the second row above the tab bar before the tap. It has no product change.
 
 Check on `a7f5c59f` plus this test change: `./tools/test-ios.sh ui VeyrandiUITests/NativeRecordPageTests`: exit 0, 5/5 tests passed, on a dedicated iPhone 17 iOS 27.0 Simulator.
+
+## Task 7.1: native lock, real prompt and retained place
+
+Baseline: the seven existing `NativeLockTests` methods passed before this change.
+
+Red, on the unchanged product (`tests-ui-20261106T183607Z-38213`): `testUnlockControlNamesTheEnrolledBiometry` failed with `("Unlock") is not equal to ("Unlock with Face ID")`. The handoff names a Face ID button. The new retention test `testCancelledAndFailedUnlockKeepTheUnsavedEntryBehindTheGate` passed in the same run, and the record detail test passed after a correction to its own setup. They did not find a product defect; they close a coverage gap for the spec scenarios.
+
+Second red, by inspection of the first fix: at the largest text size in Russian, the long label overflowed the capsule, so the icon and "ID" were outside the control. The frame assertion did not detect this. At accessibility sizes the control now has a rounded rectangle and no icon. The screenshot after the fix shows the complete label inside the control (RU, dark).
+
+Changes:
+
+- `DeviceAuthenticator.method` reports Face ID, Touch ID, or passcode without a prompt. `AppLockSession` reads it on start, on each activation, and after a preference change. The gate shows "Unlock with Face ID", "Unlock with Touch ID", or "Unlock".
+- A refused authentication status now posts a VoiceOver announcement on the gate and in Privacy settings.
+- The DEBUG test boundary accepts a reply sequence and `-native-test-biometry`. It stays limited to the isolated test store.
+
+Real LocalAuthentication, not the DEBUG boundary, on a dedicated iPhone 17 Pro Simulator with iOS 27.0 (`tests-ui-20261106T193747Z-63169`, `testRealPrompt` passed). This was a temporary, uncommitted XCUITest. It launched with `-native-test-store <id>` and `-native.space.<id>.app-lock immediate`. A host loop sent `notifyutil -s com.apple.BiometricKit.enrollmentChanged 1`, `notifyutil -p com.apple.BiometricKit.enrollmentChanged`, and `notifyutil -p com.apple.BiometricKit_Sim.pearl.match` or `.nomatch`:
+
+- No enrolment: the gate shows "Unlock" and Authenticating with the in-app Cancel. Cancel gives "Authentication cancelled" and the gate stays.
+- Enrolled: the system Face ID prompt shows over the opaque cover, with no app content behind it. No match shows "Face Not Recognised" with Try Face ID Again and Cancel. Cancel gives "Authentication cancelled" and the gate stays. Match opens the app.
+- After leaving and returning, the gate shows "Unlock with Face ID". After a real match, the unsaved first account name is intact.
+
+Native checks after the fix (dedicated Simulators, all with exit 0 and the verified result count):
+
+- `./tools/test-ios.sh ui VeyrandiUITests/NativeLockTests` plus `testRealPrompt`, iPhone: 11/11 (`tests-ui-20261106T191514Z-42936`). This includes a cancelled then failed unlock with an open unsaved entry, and a cancelled unlock with an open record detail. Both hide the content while locked and restore it after unlock with the same amount.
+- `./tools/test-ios.sh e2e VeyrandiE2ETests/ShellPrivacyCoverTests/testLockCoverReplacesTheUnsavedEntryInTheAppSwitcherAndUnlockRestoresIt`, iPhone: 1/1 (`tests-e2e-20261106T193509Z-59040`). The actual app switcher card shows only the app name over an unsaved entry, and unlock restores the amount.
+- `./tools/test-ios.sh ui` with the three new methods, iPad Pro 11-inch (M5): 3/3 (`tests-ui-20261106T194654Z-5538`). This run was before the accessibility-size shape change, which does not affect standard sizes.
+- `./tools/test-ios.sh ui` with `testLockGateInBothLanguagesAndAppearancesAtLargestTextSize` and `testDarkUnlockUsesTheDarkOnTintInk`, iPhone, after the shape change: 2/2 (`tests-ui-20261106T195707Z-16000`). The largest text test now uses the longest label.
+- `./tools/test-ios.sh unit` with `NativeLockSessionTests`, `NativeLockTimingTests`, `NativeLockLifecycleTests`, and `LocalDeviceAuthenticatorBoundaryTests`: 13/13 (`tests-unit-20261106T192939Z-53350`) and 11/11 (`tests-unit-20261106T193716Z-62727`).
+
+Privacy review: no protected resource, entitlement, or collected data changes. `NSFaceIDUsageDescription` exists with EN and RU text. LocalAuthentication is not a required-reason API, so the privacy manifest does not change.
+
+Limits:
+
+- The system passcode entry was not observed. The Simulator has no device passcode, so its prompt offers only Try Face ID Again and Cancel. The device-owner policy declares this fallback. Proof on a physical device needs an explicit request.
+- A `failed` reply from the system was not observed; the failed status was checked through the DEBUG boundary. A real no-match stayed in the system prompt.
+- The system Face ID permission alert did not appear on the Simulator, so its usage text was not seen rendered.
+- The VoiceOver announcement was not heard. The test only reads the status text and the spoken gate order.
+- The handoff says that the cover names the destination screen and offers a separate Use passcode control with an in-app keypad. The gate keeps the spec rule that it reveals no private context, and the passcode stays in the system prompt. This difference was not changed.

@@ -95,7 +95,7 @@ final class NativeLockTests: XCTestCase {
                 language + ShellLaunch.largestText
                     + [
                         "-native-test-store", UUID().uuidString, "-native-test-auth", "unavailable",
-                        "-native-test-lock-enabled",
+                        "-native-test-lock-enabled", "-native-test-biometry", "faceID",
                     ])
             let title = app.shellText("native.lock.title")
             XCTAssertTrue(title.waitForExistence(timeout: shellTimeout))
@@ -114,6 +114,7 @@ final class NativeLockTests: XCTestCase {
                 XCTAssertTrue(canvasReady)
                 XCTAssertTrue(button.isHittable)
                 XCTAssertGreaterThanOrEqual(button.frame.height, 44)
+                XCTAssertTrue(app.frame.contains(button.frame), "The longest unlock name must fit at the largest size.")
                 XCTAssertTrue(app.frame.contains(title.frame))
                 let initial = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
                 initial.name = "Native lock \(language[1]) \(appearance) largest text initial"
@@ -232,27 +233,27 @@ final class NativeLockTests: XCTestCase {
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
     }
 
-    private func launchLock(result: String, enabled: Bool) -> XCUIApplication {
+    func launchLock(result: String, enabled: Bool) -> XCUIApplication {
         var args = ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-auth", result]
         if enabled { args.append("-native-test-lock-enabled") }
         return launchShell(args)
     }
 
-    private func unlock(_ app: XCUIApplication) {
+    func unlock(_ app: XCUIApplication) {
         let unlock = app.shellElement("native.lock.unlock")
         XCTAssertTrue(unlock.waitForExistence(timeout: shellTimeout))
         unlock.tap()
         XCTAssertTrue(unlock.waitForNonExistence(timeout: shellTimeout))
     }
 
-    private func beginAccount(_ app: XCUIApplication) {
+    func beginAccount(_ app: XCUIApplication) {
         XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
         app.buttons["EUR"].firstMatch.tap()
         app.shellElement("native.setup.continue").tap()
         XCTAssertTrue(app.shellElement("native.setup.account").waitForExistence(timeout: shellTimeout))
     }
 
-    private func createAccount(_ app: XCUIApplication) async {
+    func createAccount(_ app: XCUIApplication) async {
         beginAccount(app)
         let name = app.shellElement("native.setup.account")
         name.tap()

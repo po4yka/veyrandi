@@ -154,6 +154,40 @@ final class ShellPrivacyCoverTests: XCTestCase {
         XCTAssertTrue(waitForShell(amounts, property: "label", equals: "Hide amounts"))
     }
 
+    func testLockCoverReplacesTheUnsavedEntryInTheAppSwitcherAndUnlockRestoresIt() async throws {
+        let app = await launchAcceptedShell(ShellLaunch.english + ["-native-test-auth", "authenticated"])
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        let privacy = app.buttons["native.settings.privacy"]
+        // The settings list creates a row only when it scrolls into view.
+        for _ in 0..<8 where !(privacy.exists && privacy.isHittable) { app.swipeUp() }
+        XCTAssertTrue(privacy.waitForExistence(timeout: shellTimeout))
+        privacy.tap()
+        let lock = app.shellElement("native.settings.lock")
+        XCTAssertTrue(lock.waitForExistence(timeout: shellTimeout))
+        setShellSwitch(lock, to: "1")
+        XCTAssertTrue(waitForShell(lock, property: "value", equals: "1"))
+        closeShellSheet(in: app)
+        openShellSheet(from: "shell.toolbar.add", in: app)
+        let manual = app.shellElement("native.entry.manual")
+        XCTAssertTrue(manual.waitForExistence(timeout: shellTimeout))
+        manual.tap()
+        let amount = app.textFields["native.entry.amount"]
+        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
+        amount.tap()
+        amount.typeText("12.50")
+
+        try captureCard(in: app, checkpoint: "Locked unsaved entry in the app switcher").assertCover()
+        restore(app)
+        let unlock = app.shellElement("native.lock.unlock")
+        XCTAssertTrue(unlock.waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(amount.exists)
+        attach(XCUIScreen.main.screenshot(), name: "Lock gate after the app switcher")
+        unlock.tap()
+        XCTAssertTrue(unlock.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(amount.value as? String, "12.50")
+    }
+
     func testAddPrivacyCoverRetainsIncompleteDraftInTheAppSwitcher() async throws {
         let app = await launchAcceptedShell(ShellLaunch.english)
         openShellSheet(from: "shell.toolbar.add", in: app)

@@ -39,6 +39,7 @@
                         "Restarting the app always locks it. System authentication restores your page and draft."
                     )
                     .font(.footnote).foregroundStyle(Color("ShellSecondaryLabel", bundle: .module))
+                    .announcesAuthenticationStatus(session.status)
                     NativeAuthenticationStatus(status: session.status)
                         .accessibilityIdentifier("native.settings.authenticationStatus")
                 }
