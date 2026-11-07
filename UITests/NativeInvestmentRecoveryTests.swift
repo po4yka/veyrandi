@@ -16,6 +16,10 @@ final class NativeInvestmentRecoveryTests: XCTestCase {
         await assertRetainedTrade(ShellLaunch.english)
     }
 
+    func testRetainedSaleRecoversItsGainFromUnfinishedChanges() async {
+        await assertRetainedTrade(ShellLaunch.english, .sale)
+    }
+
     func testRetainedTradeRecoversInRussianAtTheLargestTextSize() async {
         await assertRetainedTrade(ShellLaunch.russian + ShellLaunch.largestText)
     }
@@ -103,54 +107,67 @@ final class NativeInvestmentRecoveryTests: XCTestCase {
         attach(app, named: "Reopened accepted asset details")
     }
 
-    private func assertRetainedTrade(_ language: [String]) async {
+    /// Typed trade input and the exact projection that the review shows for it, from 10 shares with a
+    /// €100 FIFO cost and €500 cash.
+    private struct TradeCase {
+        let side: String, quantity: String, gross: String, fee: String
+        let afterQuantity: String, afterCost: String, afterCash: String, gain: String?
+        static let purchase = TradeCase(
+            side: "buy", quantity: "5", gross: "60", fee: "2", afterQuantity: "15", afterCost: "162",
+            afterCash: "438", gain: nil)
+        static let sale = TradeCase(
+            side: "sell", quantity: "3", gross: "45", fee: "1", afterQuantity: "7", afterCost: "70",
+            afterCash: "544", gain: "14")
+    }
+
+    private func assertRetainedTrade(_ language: [String], _ trade: TradeCase = .purchase) async {
         let store = ["-native-test-store", UUID().uuidString]
         let app = launchShell(ShellLaunch.english + store)
         await createCash(in: app)
         guard await createHolding(in: app) else { return }
         app.terminate(); app.launchArguments = language + store + ["-native-test-review-save-failure"]; app.launch()
         openHolding(in: app)
-        let buy = app.buttons["native.investment.trade.buy"]
-        reach(buy, in: app); buy.tap()
+        let open = app.buttons["native.investment.trade." + trade.side]
+        reach(open, in: app); open.tap()
         let account = app.shellElement("native.investment.trade.account")
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout)); account.tap()
         app.buttons["Investment cash · EUR"].firstMatch.tap()
         let done = "native.investment.trade.inputDone"
-        await type("5", into: "native.investment.trade.quantity", done: done, in: app)
-        await type("60", into: "native.investment.trade.gross", done: done, in: app)
-        await type("2", into: "native.investment.trade.fee", done: done, in: app)
+        await type(trade.quantity, into: "native.investment.trade.quantity", done: done, in: app)
+        await type(trade.gross, into: "native.investment.trade.gross", done: done, in: app)
+        await type(trade.fee, into: "native.investment.trade.fee", done: done, in: app)
         guard await tap("native.investment.trade.review", in: app) else { return }
         guard await tap("native.investment.trade.save", in: app) else { return }
         assertVisibleFailure("native.investment.trade.failure", save: "native.investment.trade.save", in: app)
         XCTAssertFalse(app.shellElement("native.investment.trade.saved").waitForExistence(timeout: 3))
-        assertValue("native.investment.trade.review.afterCash", includes: "438", in: app)
+        assertValue("native.investment.trade.review.afterCash", includes: trade.afterCash, in: app)
         attach(app, named: "Trade save failure keeps the reviewed trade")
 
-        let tradeRows = [
-            "native.investment.trade.review.gross", "native.investment.trade.review.afterCost",
-            "native.investment.trade.review.afterCash",
-        ]
+        let tradeRows =
+            ["gross", "afterCost", "afterCash"] + (trade.gain == nil ? [] : ["gain"])
         app.terminate(); app.launchArguments = language + store; app.launch()
         openRetainedReview(hidden: true, in: app)
-        for id in tradeRows { assertHidden(id, original: ["60", "162", "438"], in: app) }
+        let values = [trade.gross, trade.afterCost, trade.afterCash] + (trade.gain.map { [$0] } ?? [])
+        for row in tradeRows { assertHidden("native.investment.trade.review." + row, original: values, in: app) }
         attach(app, named: "Hidden retained trade review")
 
         app.terminate(); app.launchArguments = language + store; app.launch()
         openRetainedReview(hidden: false, in: app)
-        assertValue("native.investment.trade.review.quantity", includes: "5", in: app)
-        assertValue("native.investment.trade.review.gross", includes: "60", in: app)
-        assertValue("native.investment.trade.review.fee", includes: "2", in: app)
-        assertValue("native.investment.trade.review.afterQuantity", includes: "15", in: app)
-        assertValue("native.investment.trade.review.afterCost", includes: "162", in: app)
-        assertValue("native.investment.trade.review.afterCash", includes: "438", in: app)
+        for (row, value) in [
+            ("quantity", trade.quantity), ("gross", trade.gross), ("fee", trade.fee),
+            ("afterQuantity", trade.afterQuantity), ("afterCost", trade.afterCost), ("afterCash", trade.afterCash),
+        ] {
+            assertValue("native.investment.trade.review." + row, includes: value, in: app)
+        }
+        if let gain = trade.gain { assertValue("native.investment.trade.review.gain", includes: gain, in: app) }
         attach(app, named: "Recovered original trade review")
         guard confirmRetainedReview(in: app) else { return }
 
         app.terminate(); app.launchArguments = language + store; app.launch()
-        assertCash("438", in: app)
+        assertCash(trade.afterCash, in: app)
         openHolding(in: app)
-        assertValue("native.investment.currentQuantity", includes: "15", in: app)
-        assertValue("native.investment.currentCost", includes: "162", in: app)
+        assertValue("native.investment.currentQuantity", includes: trade.afterQuantity, in: app)
+        assertValue("native.investment.currentCost", includes: trade.afterCost, in: app)
         let rows = app.descendants(matching: .any).matching(
             NSPredicate(format: "identifier BEGINSWITH %@", "native.investment.trade.row."))
         reach(rows.firstMatch, in: app)
