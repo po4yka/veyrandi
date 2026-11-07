@@ -1339,3 +1339,77 @@ Limits:
 - Selected-lot and average-cost sales were not recovered natively; the public tests cover their reconstruction.
 - VoiceOver was checked through the accessibility labels of the combined rows, not with VoiceOver running.
 - The full gate did not run.
+
+## Entry and setup: evidence map and regression on current main (task 2.2, 2026-11-08)
+
+Task 2.2 is closed by work recorded earlier and by one regression run on the current app code. Each part of its wording maps to evidence:
+
+- Account setup: task 1.3 and "Native first account and scoped account detail"; "Additional native accounts".
+- Manual Expense, Income and Transfer: "Durable manual command and raw draft boundary", "Native first-create and correction journey", "Exact native amount entry".
+- Chooser and defaults: "Durable scoped entry preferences" and "Native interface language and region"; the full chooser, foreign amounts, planned payment and refund types came with task 2.4.
+- Scoped draft review and cancellation: "Confirmed Entry discard and fresh review", "Native durable reviewed-command recovery and complete write basis".
+
+Regression, iPhone 17, iOS 26.5, dedicated Simulator, app code of `main` `bc7bcdfa` (`db5003a5` changes only `tasks.md`):
+
+- `./tools/test-ios.sh ui VeyrandiUITests/NativeEntryTests VeyrandiUITests/NativeSetupTests VeyrandiUITests/NativeEntrySettingsTests` (`tests-ui-20261107T202808Z-99944`): 25 `NativeEntryTests` and 1 `NativeEntrySettingsTests` passed, no failure; the shared build slot then stopped the run at its 45-minute limit (exit 137).
+- The tests that did not run, by method filter (`tests-ui-20261107T211346Z-2393`): exit 0; 5 more `NativeEntryTests` (Russian largest failed save and discard, Russian largest rotation, Save as template, text card review, unreadable drafts) and 2 `NativeSetupTests` passed.
+- `./tools/test-ios.sh ui VeyrandiUITests/NativeAdditionalAccountTests` (`tests-ui-20261107T213846Z-38532`): exit 0, 1 of 1.
+- The six `NativeEntryTests` failures that the 2.4 entry records on base `8cafac97` do not occur on this code: `testManualDraftSurvivesPauseAndRelaunch`, `testRepeatRecentRequiresConfirmationBeforeCreatingAnotherRecord` and `testRussianCrossCurrencyTransferRetainsCommaInputAndExactBalances` passed in the first run.
+
+Limits: no iPad run for Entry in this pass (4.5 covers the iPad panes); the full gate did not run.
+
+## Widget links to the Planning agenda and to another real space (task 8.1, 2026-11-08)
+
+- Red, routing: `swift test --filter SystemSurfaceLinkRouting` with the new expectations failed 3 issues in 10 tests. The Upcoming link resolved to the Overview Upcoming route, and Planning was not selected.
+- Red, native: `./tools/test-ios.sh ui VeyrandiUITests/NativeSurfaceLinkTests` on a dedicated iPhone 17 Pro Simulator, iOS 27. After `veyrandi://open/upcoming?space=...`, the app showed Overview with "This Overview page is no longer available." and no agenda.
+- Fix: `SystemSurfaceLinkTarget.planningAgenda`. The Upcoming link selects Planning and clears its stack, so Planning shows its root, where the agenda section (task 4.2h) comes first.
+- Green, routing: the same command passed 10 tests in 2 suites.
+- Green, native: `./tools/test-ios.sh ui VeyrandiUITests/NativeSurfaceLinkTests VeyrandiUITests/NativeBackupTests/testSurfaceLinkOpensAnotherRestoredSpace` passed 2 of 2.
+  - The Upcoming link opened from Capital shows Planning with the Upcoming week strip and "No upcoming payments".
+  - Another real space: the test creates and verifies an encrypted local backup, restores it as "Second space", and opens that space. A link `veyrandi://open/accounts?space=<first space>` then switches to Personal and opens Capital, Accounts with the restored account. The first space identifier is the test store identity.
+- The other-space link needed no code change; it passed natively on its first run. Earlier, only routing tests covered it.
+- Lint: `./tools/lint.sh` exit 0.
+
+Limits:
+
+- The links were opened with `XCUIApplication.open(_:)`, not with a tap on a Home Screen widget. The widget writes the same URL (`SurfaceBlock.upcoming.link`).
+- The Upcoming link does not scroll Planning. When the person has scrolled the Planning root, the agenda can be above the visible area.
+- Still open in 8.1: even pace waits for an owner decision.
+
+## Overview: incomplete Difference, hidden state, iPhone and iPad (task 4.1, end, 2026-11-08)
+
+Task 4.1's listed gap (iPad block columns and tile states) moved to 4.5, which is done. This pass adds the missing native incomplete state and repeats the Overview checks on current code.
+
+- Earlier evidence: "Native cash flow and Difference source navigation" (exact values, sources, Back, hidden projection), "Actual Difference card renderer regressions" (incomplete, hidden and Russian renders on macOS only), and the Overview block columns in the 4.5 entries.
+- New UI test `NativeReportTests/testDifferenceIsIncompleteWithoutARateAndExactAfterAManualRate`: an expense of 12.40 EUR, then reporting currency USD with no rate. Difference shows "Incomplete", "no current rate for 1 record in EUR" and Add rate, with no 0.00 and no EUR total. After a manual rate 1 EUR = 1.25 USD, Difference shows the exact 15.50 and no "Incomplete". The behavior existed; the test passed on its first run, so there is no feature red.
+- `testDifferenceOpensAcceptedSourcesAndHiddenProjection` failed on iPad at its own amount correction step: the iPad edit menu has no "Select All" item (`tests-ui-20261107T212734Z-26259`). The test now uses Command-A on iPad; the iPhone path is unchanged.
+- Green, iPhone 17, iOS 26.5, on `f369fa37` (`main` `c367821a` plus the two test commits): `./tools/test-ios.sh ui VeyrandiUITests/NativeReportTests` with `NativeOverviewTests` `testPopulatedDemoSourcesTilesAndContextRoutes`, `testDemoRussianLargestTextAndHiddenAmounts` and `testOverviewChartModeAndCustomizationSurviveRelaunch`, and the two 2.1 tests (`tests-ui-20261107T214908Z-49100`): exit 0, 7 of 7.
+- Green, iPad Air 11-inch (M4), iOS 26.5: `./tools/test-ios.sh ui VeyrandiUITests/NativeReportTests` (`tests-ui-20261107T214128Z-42973`): exit 0, 2 of 2, including sources, correction and hidden projection.
+- Lint: `./tools/lint.sh`, exit 0, on `bd5f4e74`'s tree.
+
+Observations, not changed:
+
+- `ShellIPadWorkspaceTests/testOverviewBlocksFlowInColumnsAndLargestTextKeepsOneColumn` fails on the iPad Air 11-inch in portrait (`Blocks flow row by row`). The rule needs 2 × 380 + 28 = 788 pt; this iPad has 820 − 40 = 780 pt, so Overview keeps one column. 4.5 observed two columns on an iPad Pro 11-inch (794 pt). The test assumes the wider iPad; the layout follows the width rule.
+- In the incomplete state the chart panel shows Income "Unavailable" although there is no income, and an axis label "$1" with no bars.
+
+Limits: the full gate did not run.
+
+## First account and manual Add: failure retention, recovery and relaunch (task 2.1, end, 2026-11-08)
+
+- Earlier reds on this path: "Durable local ledger acceptance" (repository unavailable, lost-update race), "Durable manual command and raw draft boundary" (preparation and draft reopen), "Native first-create and correction journey" (rapid input lost 12.50 as 12.), task 1.3 setup, and "Confirmed Entry discard and fresh review".
+- Covered before this pass: setup to Saved and relaunch (`NativeSetupTests`), Saved and Add another (`testManualExpenseReachesSavedAndAddAnother`), draft relaunch (`testManualDraftSurvivesPauseAndRelaunch`), and a real failed save with visible feedback and confirmed discard in English and in Russian at the largest text size (`NativeEntryTests` in `NativeRecordRecoveryTests.swift`).
+- Missing before this pass: recovery of a failed save. New UI test `testFailedManualSaveRecoversFromItsDraftAfterRelaunchAndSavesOnce`, with `-native-test-review-save-failure` (a real read-only store): the 12.50 expense fails with visible feedback and no Saved. After a relaunch the cash is still 500.00 and Add lists one draft. The draft reopens with 12.50 and saves. After another relaunch the cash is 487.50, Add has no draft, and Transactions has one 12.50 record.
+- The behavior existed; the new test passed on its first run (`tests-ui-20261107T202808Z-99944`, 118.396 s), so there is no feature red for it.
+- Green, iPhone 17, iOS 26.5, on `f369fa37`: `tests-ui-20261107T214908Z-49100`, exit 0, with `testKnownFailedPreparedSaveCanBeExplicitlyDiscardedAndStaysDiscarded` (7 of 7 in that run).
+
+Limits: no iPad or Russian run of the new recovery test; the full gate did not run.
+
+## Task 4.3 open parts (2026-11-08)
+
+### Capital debt row text
+
+- Defect: a Capital debt row showed only the name and the remaining amount. The mockup row (`debtNext`) states the next minimum payment and the count left.
+- Red, iPhone 17, iOS 26.5, before the change: `./tools/test-ios.sh ui VeyrandiUITests/NativeDebtInterestTests/testDebtRowStatesTheNextPaymentAndPaymentsLeft` (`tests-ui-20261107T220632Z-99362`) failed with `The row names the next minimum payment. Label: Bank loan, 1,000.00 euros.`
+- Change: the row has a second line from `NativeDebtPaymentTimeline`, "Next €250.00 on Dec 8 · 5 payments left", computed once per accepted read and day. Hidden mode drops the amount ("Next payment on Dec 8 · 5 payments left"). The count shows only when the minimum payments clear the debt. EN and RU plural strings are in the String Catalog.
+- Green on the same Simulator: `./tools/test-ios.sh ui VeyrandiUITests/NativeDebtInterestTests VeyrandiUITests/NativeDebtPrivacyTests VeyrandiUITests/NativeDebtTests VeyrandiUITests/NativeExampleCapitalTests` (`tests-ui-20261107T221908Z-16564`), exit 0, 13 of 13. The new test also checks hidden mode and a relaunch. Lint: `./tools/lint.sh`, exit 0.
+- Not observed: the Russian line at runtime and the largest text size.

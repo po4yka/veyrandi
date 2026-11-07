@@ -88,6 +88,79 @@ final class NativeReportTests: XCTestCase {
         XCTAssertFalse(difference.label.contains("12.50"))
     }
 
+    /// A reporting currency without a rate makes Difference Incomplete, never a claimed zero; a manual
+    /// rate then gives the exact converted total.
+    func testDifferenceIsIncompleteWithoutARateAndExactAfterAManualRate() async {
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
+        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
+        app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
+        let name = app.textFields["native.setup.account"]
+        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
+        name.tap(); name.typeText("Report source")
+        app.textFields["native.setup.opening"].tap()
+        guard waitForNativeKeyboard(in: app) else { return }
+        app.textFields["native.setup.opening"].typeText("500")
+        let setup = app.buttons["native.setup.save"]
+        let setupReady = await waitForNativeAction(setup, in: app, requiresVisibleKeyboard: true)
+        XCTAssertTrue(setupReady); setup.tap()
+        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
+        app.shellElement("shell.toolbar.add").tap()
+        app.shellElement("native.entry.manual").tap()
+        app.shellElement("native.entry.account").tap(); app.buttons["Report source · EUR"].tap()
+        let amount = app.textFields["native.entry.amount"]
+        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
+        amount.tap(); amount.typeText("12.40")
+        app.buttons["native.entry.inputDone"].tap()
+        let save = app.buttons["native.entry.save"]
+        let saveReady = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(saveReady); save.tap()
+        XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
+        app.buttons["native.entry.done"].tap()
+        XCTAssertTrue(app.shellElement("native.entry.form").waitForNonExistence(timeout: shellTimeout))
+        let difference = app.buttons["summary.difference"]
+        XCTAssertTrue(difference.waitForExistence(timeout: shellTimeout))
+        await assertAmount("12.40", on: difference)
+
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("currency", in: app)
+        let currency = app.shellElement("native.settings.reportingCurrency")
+        for _ in 0..<4 where !(currency.exists && currency.isHittable) { app.swipeUp() }
+        XCTAssertTrue(currency.waitForExistence(timeout: shellTimeout)); guard currency.exists else { return }
+        currency.tap()
+        app.buttons["native.settings.reportingCurrency.USD"].tap()
+        XCTAssertTrue(waitForShell(currency, property: "value", equals: "USD"))
+        app.shellElement("shell.sheet.close").tap()
+        revealNativeOverview(difference, in: app)
+        await assertAmount("Incomplete", on: difference)
+        XCTAssertFalse(difference.label.contains("0.00"), "Incomplete must not claim a zero: \(difference.label)")
+        XCTAssertFalse(difference.label.contains("12.40"), "A EUR total is not a USD total: \(difference.label)")
+        let incomplete = XCTAttachment(screenshot: app.screenshot())
+        incomplete.name = "Difference incomplete without a USD rate"; incomplete.lifetime = .keepAlways; add(incomplete)
+
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("currency", in: app)
+        let addRate = app.buttons["native.settings.addManualRate"]
+        for _ in 0..<4 where !(addRate.exists && addRate.isHittable) { app.swipeUp() }
+        addRate.tap()
+        XCTAssertTrue(app.shellElement("native.settings.manualRate.source").waitForExistence(timeout: shellTimeout))
+        app.shellElement("native.settings.manualRate.source").tap()
+        app.buttons["native.settings.manualRate.source.EUR"].tap()
+        app.shellElement("native.settings.manualRate.destination").tap()
+        app.buttons["native.settings.manualRate.destination.USD"].tap()
+        let rate = app.textFields["native.settings.manualRate.value"]
+        rate.tap(); rate.typeText("1.25")
+        let saveRate = app.buttons["native.settings.manualRate.save"]
+        let rateReady = await waitForNativeAction(saveRate, in: app)
+        XCTAssertTrue(rateReady); saveRate.tap()
+        XCTAssertTrue(rate.waitForNonExistence(timeout: shellTimeout))
+        app.shellElement("shell.sheet.close").tap()
+        revealNativeOverview(difference, in: app)
+        await assertAmount("15.50", on: difference)
+        XCTAssertFalse(difference.label.contains("Incomplete"))
+        let complete = XCTAttachment(screenshot: app.screenshot())
+        complete.name = "Difference exact after a manual USD rate"; complete.lifetime = .keepAlways; add(complete)
+    }
+
     private func openSources(from difference: XCUIElement, in app: XCUIApplication) {
         difference.press(forDuration: 1)
         let list = app.buttons["Show as list"]
@@ -107,9 +180,14 @@ final class NativeReportTests: XCTestCase {
         let amount = app.textFields["native.entry.amount"]
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout)); amount.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
-        amount.press(forDuration: 1)
-        let selectAll = app.menuItems["Select All"]
-        XCTAssertTrue(selectAll.waitForExistence(timeout: shellTimeout)); selectAll.tap()
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            // The iPad edit menu has no Select All item; the keyboard command selects the same text.
+            amount.typeKey("a", modifierFlags: .command)
+        } else {
+            amount.press(forDuration: 1)
+            let selectAll = app.menuItems["Select All"]
+            XCTAssertTrue(selectAll.waitForExistence(timeout: shellTimeout)); selectAll.tap()
+        }
         amount.typeText("20.00")
         XCTAssertEqual(amount.value as? String, "20.00")
         let inputDone = app.buttons["native.entry.inputDone"]
