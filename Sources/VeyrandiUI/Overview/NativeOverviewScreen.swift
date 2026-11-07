@@ -38,8 +38,6 @@
         @State private var addingAccount = false
         @State private var chartMotion = NativeOverviewChartMotion()
 
-        private var minimumTileWidth: CGFloat { widthClass == .regular ? 220 : 160 }
-
         private var input: NativeOverviewInput? {
             guard let read = ledger.financialRead, let currency = currency?.value?.reportingCurrency,
                 let period = OverviewPresentation.month(containing: shell.overviewMonth),
@@ -162,16 +160,22 @@
             if visible.isEmpty {
                 Text.shell("All blocks are hidden. Add a block in Customize Overview.")
             }
-            ForEach(sectionStarts, id: \.element.kind) { index, block in
-                if block.kind.isOverviewTile {
-                    let run = Array(visible.dropFirst(index).prefix(while: { $0.kind.isOverviewTile }))
-                    NativeOverviewTileLayout(
-                        minimumWidth: minimumTileWidth, singleColumn: textSize.isAccessibilitySize
-                    ) {
-                        ForEach(run, id: \.kind) { tile in NativeOverviewTile(kind: tile.kind, snapshot: snapshot) }
+            NativeOverviewBlockLayout(
+                minimumColumn: textSize.isAccessibilitySize ? .infinity : minimumColumnWidth, spacing: 28
+            ) {
+                ForEach(sectionStarts, id: \.element.kind) { index, block in
+                    if block.kind.isOverviewTile {
+                        let run = Array(visible.dropFirst(index).prefix(while: { $0.kind.isOverviewTile }))
+                        NativeOverviewTileLayout(
+                            minimumWidth: minimumTileWidth, maximumColumns: isRegularWidth ? 3 : .max,
+                            singleColumn: textSize.isAccessibilitySize
+                        ) {
+                            ForEach(run, id: \.kind) { tile in NativeOverviewTile(kind: tile.kind, snapshot: snapshot) }
+                        }
+                        .layoutValue(key: NativeOverviewBlockSpans.self, value: true)
+                    } else {
+                        blockCell(block.kind, snapshot: snapshot, lead: index == 0)
                     }
-                } else {
-                    blockView(block.kind, snapshot: snapshot, lead: index == 0)
                 }
             }
         }
@@ -225,8 +229,64 @@
         }
     }
 
+    extension NativeOverviewScreen {
+        fileprivate var isRegularWidth: Bool { widthClass == .regular }
+        fileprivate var isExtraLargeText: Bool { textSize >= .xxLarge }
+        /// A phone keeps its tiles as they fit. A regular width shows one strip of three by two, or wider tiles at xxL.
+        fileprivate var minimumTileWidth: CGFloat { isRegularWidth ? (isExtraLargeText ? 440 : 180) : 160 }
+        fileprivate var minimumColumnWidth: CGFloat { isRegularWidth ? (isExtraLargeText ? 456 : 380) : .infinity }
+
+        /// One stack per block, so that a block with several parts keeps one cell. The lead spans the row.
+        fileprivate func blockCell(
+            _ kind: DashboardBlockKind, snapshot: NativeOverviewSnapshot, lead: Bool
+        ) -> some View {
+            VStack(alignment: .leading, spacing: 28) {
+                blockView(kind, snapshot: snapshot, lead: lead)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("native.overview.block.\(String(describing: kind))")
+            .layoutValue(key: NativeOverviewBlockSpans.self, value: lead)
+        }
+    }
+
+    nonisolated private struct NativeOverviewBlockSpans: LayoutValueKey {
+        static let defaultValue = false
+    }
+
+    /// The dashboard blocks. They flow row by row in the Customize order, and the lead and a tile strip span the row.
+    private struct NativeOverviewBlockLayout: Layout {
+        let minimumColumn: CGFloat
+        let spacing: CGFloat
+
+        private func flow(width: CGFloat, subviews: Subviews) -> (frames: [CGRect?], height: CGFloat) {
+            NativeBlockFlow.frames(
+                width: width, minimumColumn: minimumColumn, spacing: spacing,
+                blocks: subviews.map { subview in
+                    .init(spans: subview[NativeOverviewBlockSpans.self]) { width in
+                        subview.sizeThatFits(ProposedViewSize(width: width, height: nil)).height
+                    }
+                })
+        }
+
+        func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+            let width = proposal.replacingUnspecifiedDimensions().width
+            return CGSize(width: width, height: flow(width: width, subviews: subviews).height)
+        }
+
+        func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+            for (subview, frame) in zip(subviews, flow(width: bounds.width, subviews: subviews).frames) {
+                guard let frame else { continue }
+                subview.place(
+                    at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
+                    anchor: .topLeading, proposal: ProposedViewSize(frame.size))
+            }
+        }
+    }
+
     private struct NativeOverviewTileLayout: Layout {
         let minimumWidth: CGFloat
+        var maximumColumns = Int.max
         let singleColumn: Bool
         private let spacing: CGFloat = 12
 
@@ -246,8 +306,9 @@
         private func arrangement(width proposed: CGFloat?, subviews: Subviews) -> (size: CGSize, frames: [CGRect]) {
             guard !subviews.isEmpty else { return (.zero, []) }
             let width = proposed.flatMap { $0.isFinite ? max(0, $0) : nil } ?? minimumWidth
-            let fitting = min(CGFloat(subviews.count), ((width + spacing) / (minimumWidth + spacing)).rounded(.down))
-            let columns = singleColumn ? 1 : max(1, Int(fitting))
+            let fitting = NativeBlockFlow.columns(
+                width: width, minimum: minimumWidth, spacing: spacing, limit: min(subviews.count, maximumColumns))
+            let columns = singleColumn ? 1 : fitting
             let cellWidth = max(0, (width - CGFloat(columns - 1) * spacing) / CGFloat(columns))
             let sizes = subviews.map { $0.sizeThatFits(ProposedViewSize(width: cellWidth, height: nil)) }
             var frames: [CGRect] = []

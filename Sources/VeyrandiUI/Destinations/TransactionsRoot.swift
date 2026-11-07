@@ -10,6 +10,9 @@
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.verticalSizeClass) private var verticalSizeClass
+        /// True beside the detail pane. The list column of a split view has a compact width class, so the panes
+        /// say it.
+        var besideRecordPane = false
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @State private var filtersPresented = false
@@ -58,7 +61,7 @@
 
         var body: some View {
             @Bindable var shell = shell
-            List {
+            List(selection: besideRecordPane ? openRecord : nil) {
                 NativeRootHeader(isSearchPresented: isSearchPresented)
                 Section {
                     selectionActions
@@ -113,12 +116,15 @@
             .nativeAddSheet(isPresented: $rowEditing, initial: rowAdd)
             .onChange(of: query) { _, _ in shell.transactions.selected.removeAll() }
             .onChange(of: resultsKey, initial: true) { _, key in
-                guard let key, let book = ledger.book else { memo = nil; return }
-                memo = (
-                    key,
-                    try? key.query.investigate(
-                        in: book, locale: key.locale, amountsHidden: key.hidden, today: key.today)
-                )
+                guard let key, let book = ledger.book else {
+                    memo = nil
+                    shell.transactions.firstRecord = nil
+                    return
+                }
+                let results = try? key.query.investigate(
+                    in: book, locale: key.locale, amountsHidden: key.hidden, today: key.today)
+                memo = (key, results)
+                shell.transactions.firstRecord = firstRecord(of: results, query: key.query)
             }
             .onChange(of: ledger.book?.generation) { _, _ in
                 let current = Set(ledger.book?.events.filter { $0.metadata.state.isActive }.map(\.id) ?? [])
@@ -138,6 +144,26 @@
                 let session = NativeEntrySession(ledger: ledger)
                 await session.loadDrafts()
                 drafts = session
+            }
+        }
+
+        /// The row of the record that the detail pane shows, and the arrow keys that move it. Select mode has its own
+        /// choice of rows.
+        private var openRecord: Binding<EntityID<LedgerEvent>?> {
+            Binding(
+                get: { selecting ? nil : shell.shownRecordID.map { .init($0) } },
+                set: { id in
+                    guard !selecting, let id else { return }
+                    shell.openRecord(spaceID: ledger.spaceID.rawValue, eventID: id.rawValue)
+                })
+        }
+
+        private func firstRecord(
+            of results: NativeTransactionResults?, query: NativeTransactionQuery
+        ) -> EntityID<LedgerEvent>? {
+            switch query.state {
+            case .planned, .draft: nil
+            case .recorded, .future, nil: results?.days.first?.records.first?.id
             }
         }
 
@@ -232,10 +258,7 @@
                         shell.transactions.selected.remove(event.id)
                     }
                 } else {
-                    shell.open(
-                        .transactionEvent(
-                            root: .transactions, spaceID: book.spaceID.rawValue, eventID: event.id.rawValue)
-                    )
+                    shell.openRecord(spaceID: book.spaceID.rawValue, eventID: event.id.rawValue)
                 }
             } label: {
                 HStack {
@@ -249,9 +272,11 @@
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .tag(event.id)
             .modifier(
                 NativeTransactionSelectionValue(
-                    selecting: selecting, selected: selected.contains(event.id))
+                    selecting: selecting, selected: selected.contains(event.id),
+                    open: besideRecordPane && shell.shownRecordID == event.id.rawValue)
             )
             .accessibilityIdentifier("native.transaction.\(event.id.rawValue.uuidString)")
             .swipeActions(edge: .trailing) { if !selecting { trashAction(event) } }
@@ -383,9 +408,13 @@
     private struct NativeTransactionSelectionValue: ViewModifier {
         let selecting: Bool
         let selected: Bool
+        /// The record that the detail pane shows. The row is a button, so it states the list selection itself.
+        let open: Bool
         @ViewBuilder func body(content: Content) -> some View {
             if selecting {
                 content.accessibilityValue(Text.shell(selected ? "Selected" : "Not selected"))
+            } else if open {
+                content.accessibilityAddTraits(.isSelected)
             } else {
                 content
             }

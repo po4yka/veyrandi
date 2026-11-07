@@ -29,20 +29,24 @@ final class ShellAccessibilityTests: XCTestCase {
         try await auditSheetsAndMenus(launching: ShellLaunch.english)
     }
 
-    /// The populated chooser retains native grabber expansion and all enforced audit types.
+    /// The populated chooser opens at medium, expands with the native grabber, and passes all enforced audit types.
     func testPopulatedAddCanExpandUsingTheNativeGrabber() async throws {
         let app = launchShell(ShellLaunch.english)
         XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
         openShellSheet(from: "shell.toolbar.add", in: app)
+        XCTAssertTrue(
+            app.buttons["native.entry.manual"].waitForExistence(timeout: shellTimeout), "The actual chooser must open.")
+        try await expandAddSheet(in: app)
         let recent = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.recent."))
             .firstMatch
         XCTAssertTrue(
-            recent.waitForExistence(timeout: shellTimeout), "The actual populated chooser must remain present.")
-        try await expandAddSheet(in: app)
+            recent.waitForExistence(timeout: shellTimeout), "The large chooser must show its populated recent records.")
         try auditPresentedSurface(in: app)
     }
 
-    func testPopulatedMediumAddShowsAllRecentRowsAndPassesTheAudit() async throws {
+    /// The With AI methods make the populated chooser longer than the medium detent, so the recent records are
+    /// checked after the native grabber expands it to large.
+    func testPopulatedLargeAddShowsAllRecentRowsAndPassesTheAudit() async throws {
         let systemAppearance = try ShellSystemAppearance()
         defer { systemAppearance.restore() }
         try systemAppearance.set(.light)
@@ -54,6 +58,13 @@ final class ShellAccessibilityTests: XCTestCase {
         let navigation = app.navigationBars["Add"]
         XCTAssertTrue(chooser.exists && grabber.exists && navigation.exists)
         XCTAssertEqual(grabber.value as? String, "Half screen", "Retain the original native medium detent.")
+        XCTAssertTrue(app.buttons["shell.sheet.close"].isHittable)
+        XCTAssertFalse(app.buttons["shell.toolbar.add"].isHittable)
+        XCTAssertFalse(app.buttons["shell.space.menu"].isHittable)
+        for root in ShellRoot.allCases {
+            XCTAssertFalse(shellTabButton(root, in: app).isHittable, "Keep the presenting tabs inactive.")
+        }
+        try await expandAddSheet(in: app)
         let viewport = CGRect(
             x: chooser.frame.minX, y: navigation.frame.maxY, width: chooser.frame.width,
             height: chooser.frame.maxY - navigation.frame.maxY)
@@ -65,23 +76,17 @@ final class ShellAccessibilityTests: XCTestCase {
                 "Expense, Everyday · EUR, €30.80", "Expense, Everyday · EUR, €12.47",
                 "Expense, Everyday · EUR, €16.42",
             ]), "Keep the original complete account descriptions and exact amounts accessible.")
-        XCTAssertTrue(app.buttons["shell.sheet.close"].isHittable)
-        XCTAssertFalse(app.buttons["shell.toolbar.add"].isHittable)
-        XCTAssertFalse(app.buttons["shell.space.menu"].isHittable)
-        for root in ShellRoot.allCases {
-            XCTAssertFalse(shellTabButton(root, in: app).isHittable, "Keep the presenting tabs inactive.")
-        }
         for row in recent.allElementsBoundByIndex + [chooser.buttons["native.entry.manual"]] {
             XCTAssertTrue(
                 row.exists && row.isHittable && viewport.contains(row.frame),
-                "Every original action must fit in the medium content viewport: \(row.frame).")
+                "Every original action must fit in the large content viewport: \(row.frame).")
         }
         let space = chooser.staticTexts["Personal"].firstMatch
         XCTAssertTrue(space.exists && viewport.contains(space.frame), "Keep the complete current-space text.")
-        attachAddDetent(in: app, grabber: grabber, phase: "Complete populated medium chooser")
+        attachAddDetent(in: app, grabber: grabber, phase: "Complete populated large chooser")
         let light = try await waitForShellCanvas(in: space, appearance: .light)
-        XCTAssertTrue(light, "Measure the actual light medium chooser canvas.")
-        try assertMediumAddCaptionContrast(in: chooser, viewport: viewport)
+        XCTAssertTrue(light, "Measure the actual light large chooser canvas.")
+        try assertAddCaptionContrast(in: chooser, viewport: viewport)
         try auditPresentedSurface(in: app)
         closeShellSheet(in: app)
         let menu = app.shellElement("shell.space.menu")
@@ -97,7 +102,7 @@ final class ShellAccessibilityTests: XCTestCase {
         XCTAssertTrue(app.buttons["shell.toolbar.add"].isHittable)
     }
 
-    private func assertMediumAddCaptionContrast(in chooser: XCUIElement, viewport: CGRect) throws {
+    private func assertAddCaptionContrast(in chooser: XCUIElement, viewport: CGRect) throws {
         let recent = chooser.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.recent."))
         XCTAssertEqual(recent.count, 3, "Measure the account caption in every original recent operation.")
         var ratios: [Double] = []
@@ -107,30 +112,30 @@ final class ShellAccessibilityTests: XCTestCase {
                 captions.count == 1 ? captions.firstMatch : nil,
                 "Each original operation must expose exactly one complete native account caption.")
             ratios.append(
-                try mediumAddCaptionContrast(
+                try addCaptionContrast(
                     caption, expected: "Everyday · EUR", viewport: viewport,
-                    name: "Medium Add account caption \(index + 1)"))
+                    name: "Add account caption \(index + 1)"))
         }
         let headers = chooser.staticTexts.matching(NSPredicate(format: "label == %@", "Repeat recent"))
         let header = try XCTUnwrap(
             headers.count == 1 ? headers.firstMatch : nil,
             "The meaningful native Repeat recent header must occur exactly once.")
         ratios.append(
-            try mediumAddCaptionContrast(
-                header, expected: "Repeat recent", viewport: viewport, name: "Medium Add Repeat recent header"))
+            try addCaptionContrast(
+                header, expected: "Repeat recent", viewport: viewport, name: "Add Repeat recent header"))
         XCTAssertEqual(ratios.count, 4, "Retain three original captions and the meaningful section header.")
         XCTAssertTrue(
             ratios.allSatisfy { $0 >= 4.5 },
             "Every complete account caption and meaningful header must meet DESIGN.md 4.5:1: \(ratios)")
     }
 
-    private func mediumAddCaptionContrast(
+    private func addCaptionContrast(
         _ caption: XCUIElement, expected: String, viewport: CGRect, name: String
     ) throws -> Double {
         XCTAssertEqual(caption.label, expected, "Measure the exact complete native caption leaf.")
         _ = try XCTUnwrap(
             caption.exists && viewport.contains(caption.frame) ? caption : nil,
-            "The whole native caption must fit below the medium NavigationBar and inside the chooser.")
+            "The whole native caption must fit below the NavigationBar and inside the chooser.")
         let screenshot = caption.screenshot()
         let original = XCTAttachment(screenshot: screenshot)
         original.name = name + " complete native leaf before OCR"

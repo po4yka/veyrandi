@@ -120,6 +120,8 @@ struct DifferenceCardText: View {
                     Text("\($0) \($1.text(spans, chip: chip))")
                 }
             }
+            // A lead sentence stops at the readable width of a regular window.
+            .frame(maxWidth: 720, alignment: .leading)
             // The same forms with new values keep their words in place; a new form, chip, sign, currency, or state
             // crossfades the whole text.
             .contentTransition(.numericText())
