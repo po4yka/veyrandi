@@ -74,8 +74,9 @@ struct NativeRepeatingPaymentTests {
         let harness = try await Harness()
         var input = try NativeRepeatingPaymentInput(
             spaceID: harness.fixture.space, name: "Dentist", amount: Money("80.25", currency: .eur), isEstimate: false,
-            account: .init(spaceID: harness.fixture.space, id: harness.fixture.sourceUnit.id), category: nil, note: "Crown",
-            schedule: .monthly(every: 1, day: 15), missingDay: .lastValidDay, start: day(10, 15), timeZoneIdentifier: "UTC")
+            account: .init(spaceID: harness.fixture.space, id: harness.fixture.sourceUnit.id), category: nil,
+            note: "Crown", schedule: .monthly(every: 1, day: 15), missingDay: .lastValidDay, start: day(10, 15),
+            timeZoneIdentifier: "UTC")
         input.repeats = false
         try await harness.commit(
             NativeOccurrenceCommands.save(input, read: try await harness.read(), stamp: harness.stamp()))

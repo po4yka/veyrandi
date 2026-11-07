@@ -21,6 +21,7 @@ enum NativeOverviewReportProjection {
         let total = try weights.reduce(ExactRational.zero) { try $0.adding($1) }
         let canShare = compact != nil && total.isPositive
         let names = Dictionary(uniqueKeysWithValues: book.catalog.categories.map { ($0.id, $0.name) })
+        let icons = Dictionary(uniqueKeysWithValues: book.catalog.categories.map { ($0.id, $0.icon) })
         return try groups.indices.map { index in
             let group = groups[index]
             let category: EntityID<VeyrandiCore.Category>?
@@ -33,7 +34,8 @@ enum NativeOverviewReportProjection {
                 complete: group.rows.allSatisfy { !($0.expense || $0.refund) || $0.value != nil },
                 isEstimated: NativeOverviewQualification.usesConversion(
                     group.rows, currency: report.read.source.context.reportingCurrency)
-                    || NativeOverviewQualification.wasRounded(group.netSpending))
+                    || NativeOverviewQualification.wasRounded(group.netSpending),
+                icon: category.flatMap { icons[$0] })
         }
     }
 

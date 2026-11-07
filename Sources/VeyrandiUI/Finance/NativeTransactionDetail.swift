@@ -51,7 +51,8 @@
             // DESIGN.md section 6: the record and its classification first; the destructive action last.
             List {
                 Section {
-                    NativeTransactionRow(event: event).accessibilityIdentifier("native.transaction.summary")
+                    NativeTransactionRow(event: event, markForm: .lead)
+                        .accessibilityIdentifier("native.transaction.summary")
                 }
                 recordContext(event)
                 NativeRecordOccurrencesSection(event: event.id)

@@ -126,3 +126,10 @@ A refused reply can still cost money on a cloud route. `mayStillCharge` applies 
 ### Not in this slice
 
 The microphone in the composer, the Data scope choice of spaces and domains, entry from a card, periodic review, run deletion and export, and proposals other than a category. Live provider output stays in `verify-ai-entry-and-providers`.
+
+## Card system beyond Overview (task 4.6)
+
+Read for this work: `DESIGN.md` sections 2, 4, 5, 9, and 12, and, at commit `a0f0b6ce`, `docs/design/mockups/card-use-cases.html`, `difference-card.html`, `upcoming-calendar.html`, and `upcoming-calendar.handoff.md`. The design and the specifications have priority over the mockups.
+
+Deviations: a subscription keeps the neutral `calendar-sync` mark, because Core gives it no category and no merchant source exists. Transfer and income use `wallet`, because no arrow glyph is bundled. Tile text stays at xLarge or smaller, because the plus count and the day number overlapped at AX3. A category icon is not part of the history snapshot.
+

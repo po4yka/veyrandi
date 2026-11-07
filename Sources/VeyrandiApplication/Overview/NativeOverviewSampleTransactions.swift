@@ -1,10 +1,15 @@
 import VeyrandiCore
 
 extension NativeOverviewSampleLedger {
+    private static let sampleCategories: [(String, CategoryIcon)] = [
+        ("Housing", .house), ("Groceries", .shoppingBasket), ("Eating out", .utensils), ("Transport", .bus),
+        ("Travel", .plane), ("Health", .heartPulse), ("Subscriptions", .calendarSync),
+    ]
+
     func transactionOperations() throws -> [LedgerCommandOperation] {
-        let names = ["Housing", "Groceries", "Eating out", "Transport", "Travel", "Health", "Subscriptions"]
-        let categories = try names.enumerated().map { index, name in
-            try VeyrandiCore.Category(id: .init(id(10 + index)), metadata: metadata, name: name)
+        let categories = try Self.sampleCategories.enumerated().map { index, category in
+            try VeyrandiCore.Category(
+                id: .init(id(10 + index)), metadata: metadata, name: category.0, icon: category.1)
         }
         let entries: [(Int, String, Int?)] = [
             (1, "2200", nil), (19, "1210", nil),

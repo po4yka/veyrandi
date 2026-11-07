@@ -73,6 +73,7 @@ class ColorAssetParityTests(unittest.TestCase):
         }
         for name, (section, role) in color_tokens.OVERVIEW_COLORSET_SOURCES.items():
             expected[name] = TOKENS[section][role]
+        expected['OverviewOnIdentity'] = TOKENS['onIdentity']
         self.assertEqual(names, sorted(expected), "a color set without a source role, or a missing source color set")
         self.assertIn("ShellTint", expected, "the default palette keeps the plain shell names")
         for name, want in expected.items():
