@@ -1038,3 +1038,20 @@ Limits:
 - A planned Income or Transfer is not available, because the native rule covers expenses. A one-date plan has Skip and no Delete. The section header stays "Repeating payments". The capsule stays in the Money section, not the lead.
 - The discard rule covers plan payments only. A trip link has the same gap after an unknown outcome.
 - The full gate and the iPad lane did not run for this task.
+
+## Debt and investment reviews on the example book (2026-11-07)
+
+Forms that reach a review-day check and used the device clock: debt repayment, debt waiver and settlement reversal, investment trade, trade reversal, action, opening correction, and the restored planning review. The other forms in `Sources/VeyrandiUI/Capital/` reach no check and stay unchanged.
+
+- Red, iOS Simulator: each new test failed on the unfixed form. `NativeExampleCapitalTests` failed with `The review must prepare on the fixed day.` for repayment, waiver, settlement reversal, buy, trade reversal, split, and opening correction. `testRestoredAssignmentSavesOnTheFixedDay` failed with `The restored review must save on the fixed day.`. `testDebtFeeSavesOnTheFixedDay` passed before and after; it guards the shared review sheet.
+- Package, on merged tree `5c35c0a1` (local main `e81c9b43` merged): `swift test --jobs 4 --experimental-maximum-parallelization-width 4 --enable-code-coverage -Xswiftc -Xllvm -Xswiftc -instrprof-atomic-counter-update-all -Xswiftc -warnings-as-errors`, exit 0; `python3 tools/verify-coverage.py`: production line coverage 95.87% (64655/67440 lines), floor 95.75%.
+- UI, on `5c35c0a1`, iPhone 17 Pro, iOS 27.0: `./tools/test-ios.sh ui` with `NativeExampleCapitalTests`, `NativeExampleCashFundingTests`, `NativeExampleAssignmentTests`, `NativePlanningDraftTests`, `NativeTradeReversalTests`, `NativeDebtTests`, `NativeDebtInterestTests`, `NativeCapitalRecordsTests`, exit 0, 19 of 19; `NativeInvestmentOpeningTests`, exit 0, 15 of 15.
+- Lint, on `5c35c0a1`: `mise exec -- ./tools/lint.sh`, exit 2. All five errors are in files this change does not touch: `Tests/VeyrandiPersistenceTests/NativeRepeatingPaymentTests.swift:77` and `:78`, `Sources/VeyrandiUI/Privacy/NativeLockView.swift:54`, `Sources/VeyrandiUI/Sheets/AddSheet.swift:9` and `:52`. The same command on local main `e81c9b43` exits 2 with the same five errors. Before the merge, on `30b262c9`, lint exited 0.
+
+Limits:
+
+- `NativeDebtPayoffForm` has no example-book test. It prepares with the device clock and commits through the shared sheet at the example clock, so a timestamp refusal there is not excluded.
+- Forms without a review still stamp the device clock on the example book. A later reviewed command on the same record can fail with `command timestamp precedes record update`.
+- In time zones of UTC+12 and later, the example clock still precedes the seed.
+- `at: Date()` outside `Sources/VeyrandiUI/Capital/` and the restored planning review was not examined.
+- The full gate and the iPad lane did not run for this task.
