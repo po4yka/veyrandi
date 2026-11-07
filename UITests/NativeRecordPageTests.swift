@@ -140,6 +140,59 @@ final class NativeRecordPageTests: XCTestCase {
         XCTAssertTrue(app.buttons["native.transaction.edit"].waitForExistence(timeout: shellTimeout))
     }
 
+    /// A part note shows on the record. With amounts hidden, Split and Record a refund still open, and their amount
+    /// fields show no stored amount until the person types one.
+    func testPartNoteShowsAndHiddenAmountsKeepSplitAndRefund() async {
+        let app = launchShell(args)
+        await createAccount(app)
+        await createExpense("60", in: app)
+        openFirstRecord(app)
+
+        openMore(app, action: "native.transaction.split.open")
+        let first = app.textFields["native.record.split.amount.0"]
+        XCTAssertTrue(first.waitForExistence(timeout: shellTimeout))
+        first.tap()
+        guard waitForNativeKeyboard(in: app) else { return }
+        first.typeText("35")
+        let note = app.textFields["native.record.split.note.0"]
+        XCTAssertTrue(note.waitForExistence(timeout: shellTimeout))
+        note.tap(); note.typeText("Groceries")
+        app.buttons["native.record.split.remainder.1"].tap()
+        app.buttons["native.record.split.confirm"].tap()
+        XCTAssertTrue(app.staticTexts["Parts"].waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.staticTexts["Groceries"].exists)
+        openMore(app, action: "native.transaction.split.undo")
+        app.buttons["native.record.split.undoConfirm"].tap()
+        XCTAssertTrue(app.buttons["native.transaction.edit"].waitForExistence(timeout: shellTimeout))
+        app.navigationBars.buttons.firstMatch.tap()
+
+        await setPrivacy(true, in: app)
+        openFirstRecord(app)
+        openMore(app, action: "native.transaction.refund")
+        let refund = app.textFields["native.record.linked.amount"]
+        XCTAssertTrue(refund.waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse((refund.value as? String ?? "").contains("60"), String(describing: refund.value))
+        app.navigationBars.buttons["Cancel"].tap()
+
+        openMore(app, action: "native.transaction.split.open")
+        XCTAssertTrue(first.waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.textFields["native.record.split.note.0"].exists)
+        first.tap()
+        guard waitForNativeKeyboard(in: app) else { return }
+        first.typeText("35")
+        XCTAssertEqual(first.value as? String, "35")
+        XCTAssertFalse(app.staticTexts["€25.00 left"].exists)
+        app.buttons["native.record.split.remainder.1"].tap()
+        XCTAssertFalse((app.textFields["native.record.split.amount.1"].value as? String ?? "").contains("25"))
+        XCTAssertTrue(app.staticTexts["Fully split"].waitForExistence(timeout: shellTimeout))
+        app.buttons["native.record.split.confirm"].tap()
+        XCTAssertTrue(app.buttons["native.transaction.more"].waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.buttons["native.transaction.edit"].exists)
+        XCTAssertFalse(app.staticTexts["€35.00"].exists)
+        app.navigationBars.buttons.firstMatch.tap()
+        await setPrivacy(false, in: app)
+    }
+
     func testRefundListsNetAndTrashMovesItWithThePurchase() async {
         let app = launchShell(args)
         await createAccount(app)
@@ -268,6 +321,18 @@ final class NativeRecordPageTests: XCTestCase {
         let button = app.buttons[action]
         XCTAssertTrue(button.waitForExistence(timeout: shellTimeout))
         button.tap()
+    }
+
+    private func setPrivacy(_ hidden: Bool, in app: XCUIApplication) async {
+        let avatar = app.buttons["shell.toolbar.avatar"]
+        let ready = await waitForNativeAction(avatar, in: app)
+        XCTAssertTrue(ready)
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        let control = app.switches["shell.settings.amounts"]
+        XCTAssertTrue(control.waitForExistence(timeout: shellTimeout))
+        setShellSwitch(control, to: hidden ? "1" : "0")
+        app.buttons["shell.sheet.close"].tap()
+        XCTAssertTrue(app.shellElement("native.transactions.results").waitForExistence(timeout: shellTimeout))
     }
 
     private func scrollTo(_ element: XCUIElement, in app: XCUIApplication) {

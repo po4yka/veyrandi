@@ -840,6 +840,51 @@ Not observed: a viewer or shared record at runtime (read-only and the shared not
 - Check: `./tools/test-ios.sh ui VeyrandiUITests/NativeTransactionsTests`, iOS 26.5 iPhone 17 Pro on a dedicated Simulator, merge `3105279b` of this patch and main, exit 0, 5/5 tests passed. `swiftlint lint --quiet UITests/NativeTransactionsTests.swift` exit 0. The later merge of main adds only deposit return changes, which these tests do not use.
 - Not fixed: `testManualDraftSurvivesPauseAndRelaunch`, `testRepeatRecentRequiresConfirmationBeforeCreatingAnotherRecord`, `testRussianCrossCurrencyTransferRetainsCommaInputAndExactBalances`, `testSpendingThisMonthExplainsTheChangeFromExactValues` and `NativeRecordPageTests/testRowMenuSelectsAndBatchEditWritesEveryRecordOnce` were not part of this work and were not run.
 
+## Split part notes, hidden Split and Refund, and record screen checks (task 3.2, 2026-11-08)
+
+Delivered in `e5cfbfd7` and the commit that adds this section:
+
+- A split part can have its own note. `ClassificationSplit.note` is the new stored field, with no migration. The archive, restore and command replay keep it. The record page shows the note under its part. `docs/data-model.md` lists the field.
+- While amounts are hidden, the record menu offers Split and Record a refund. Their amount fields show only what the person types now; a stored or prefilled amount stays. The remainder and account total lines show the masked amount, and VoiceOver reads "Amounts are hidden" for them. Part notes are closed. The in-place category list stays closed, as before.
+- The amount and note fields of a part have the VoiceOver labels "Amount, part N" and "Note, part N" (RU "Сумма, часть N", "Заметка, часть N"). Before, the amount fields of all parts read only "Сумма".
+
+Red:
+
+- `swift test --skip-build --filter 'NativeRecordSplitTests|NativeRecordLinkArchiveTests'`, with the new parameters and no behavior: exit 1, 2 tests failed. The part note was not stored, and the archive and restore did not keep it.
+- `./tools/test-ios.sh ui VeyrandiUITests/NativeRecordPageTests/testPartNoteShowsAndHiddenAmountsKeepSplitAndRefund`: exit 1 at the part note field, which did not exist. The hidden steps of this test did not run in red. In the old code, `NativeRecordMoreActions` removed Split and Refund while hidden (`!hidden &&`).
+- The VoiceOver labels have no red test. Before the change, the accessibility tree showed `placeholderValue: 'Сумма'` and no label on both amount fields.
+
+Checks on iOS 26.5, dedicated Simulators "Veyrandi 3.2 iPhone" (iPhone 17 Pro) and "Veyrandi 3.2 iPad" (iPad Air 11-inch M4), through the shared slot script:
+
+- `swift build --build-tests`: exit 0. `swift test --skip-build --filter 'NativeRecord|Classification|LedgerArchive|LedgerRestore|LedgerWire|NativeEntry|NativeImport|NativePurchase'`: exit 0, 317 tests.
+- `./tools/test-ios.sh ui VeyrandiUITests/NativeRecordPageTests` on the iPhone: exit 0, 6/6 at `e5cfbfd7`, and exit 0, 6/6 again after the VoiceOver label change.
+- `swift format lint --strict` and `swiftlint lint` on the changed Swift files: exit 0.
+- One temporary UI test, not kept, in Russian at the largest text size (AccessibilityXXXL), on the iPhone and the iPad: open Split, type an amount and a note, Use remainder, Confirm split, Undo split, open Record a refund. It passed on both. Observed in the screenshots and the accessibility tree:
+  - Text wraps. The only clipped text is the Category picker value on the iPhone, "Без к…ории" ("Без категории" on the iPad). On the iPad the sheet title shows "Разделен…", because Cancel and Confirm split take the bar.
+  - On the iPhone, the system moves Confirm split into the overflow menu of the bar ("Еще"). The menu item shows the full name and has no accessibility identifier.
+  - On the iPad, Use remainder fills part 2 and "Разделено полностью" shows. The refund sheet shows the prefilled 60, the date and Save.
+- VoiceOver itself did not run. The accessibility tree gives these names: "Сумма, часть 1", "Заметка, часть 1", "Взять остаток, часть 2", "Категория, Без категории", "Добавить часть", and the headers "Часть 1" and "Часть 2".
+
+iPad suite: `./tools/test-ios.sh ui VeyrandiUITests/NativeRecordPageTests` on the iPad Simulator: exit 1. The location and tags tests passed; four tests failed. These tests target the iPhone stack and are not in the ipad lane:
+
+- Line 117, Split: Use remainder left part 2 empty. This also failed at base `0a6607c4` (task 4.5 hand-over). The temporary test scrolled to Use remainder first, and there it filled part 2 on the iPad. So the tap position near the keyboard is the likely cause, but this is not proven.
+- Line 268, refund: the `BEGINSWITH "native.transaction."` query also matches the buttons of the record pane (8, not 2).
+- Line 307, row menu: the record pane always shows a Move to Trash button.
+- Line 375, part note test: the toolbar avatar was not ready after the Back tap, because on the iPad the record shows in a pane.
+
+Largest text in `NativeTransactionsTests`:
+
+- `testSavedNoteRetainsEveryExactCompactRecordLeafAndPrivacy`: passed at `e5cfbfd7` with no change, 1/1.
+- `testLargestExactIncomeScrollsWithoutChangingRetainedBalanceOrPrivacy`: fails again, now at line 448 (`extremeIncomeSummaryCell` finds no window with the record page). Observed: after the drags toward the trailing end show "999.99", the first drag back toward the leading end leaves the record page and shows Transactions. A slow drag gives the same result. A temporary UIKit change that made `interactiveContentPopGestureRecognizer` wait for the pan of the amount scroll view did not change the result, so the iOS 26 swipe back from the content is not proven as the cause. Not fixed. A person at the largest text size can lose the record page when they scroll a long amount back. This needs its own investigation.
+
+Still open for task 3.2, which stays unticked:
+
+- The Transfer to account split part needs an owner decision. `docs/data-model.md` says that a `ClassificationSplit` moves no money, but the part in the mockup moves money to another account as a transfer.
+- A refund of a foreign purchase: no accepted rule converts it.
+- The category of a refund of a split purchase starts as uncategorized. This is a default, not a contract rule.
+- Shared records at runtime (viewer and shared notice) need a second account.
+- The authority checks listed under "Not observed" and the foreign deposit gap in "Native record page actions".
+
 ## Foreign deposit return cash
 
 - Red (`swift test --filter "NativeDepositSettlementTests|DepositReturnCashTests"`, exit 1): the last USD 33.34 was refused, USD 30 at 0.5 gave back EUR 14.99, and an exact inverse rate was refused for lack of a basis.
@@ -1368,3 +1413,18 @@ Limits: no iPad or Russian run of the new recovery test; the full gate did not r
 - Change: the row has a second line from `NativeDebtPaymentTimeline`, "Next €250.00 on Dec 8 · 5 payments left", computed once per accepted read and day. Hidden mode drops the amount ("Next payment on Dec 8 · 5 payments left"). The count shows only when the minimum payments clear the debt. EN and RU plural strings are in the String Catalog.
 - Green on the same Simulator: `./tools/test-ios.sh ui VeyrandiUITests/NativeDebtInterestTests VeyrandiUITests/NativeDebtPrivacyTests VeyrandiUITests/NativeDebtTests VeyrandiUITests/NativeExampleCapitalTests` (`tests-ui-20261107T221908Z-16564`), exit 0, 13 of 13. The new test also checks hidden mode and a relaunch. Lint: `./tools/lint.sh`, exit 0.
 - Not observed: the Russian line at runtime and the largest text size.
+
+## Durable Settings, scope and restart (task 5.1, 2026-11-08)
+
+Native, dedicated iPhone 17 Pro Simulator, iOS 27, tree at `c4c97f79` with the new test.
+
+- Restart, existing tests: `./tools/test-ios.sh ui` with `NativePreferenceRestartTests`, `NativeInterfaceTests/testRussianRegionSurvivesRelaunchAndPreservesPausedEnglishInput`, `NativeEntrySettingsTests`, `NativeCurrencyTests/testReportingChoiceAndManualRateSurviveRelaunchWithoutChangingOriginalBalance`, and `NativeAppearanceTests/testSelectedAppearanceSurvivesRelaunchAndReachesLockWindow` passed 5 of 5 (`tests-ui-20261107T220750Z-3933`). These cover lock timing (After 5 minutes; a restart still locks), Hide in the app switcher, week start, haptics, upcoming reminders with a 3-day lead time, the monthly review, About, the Russian region, entry mode, the default account, the reporting currency with a manual rate, and the selected appearance.
+- Scope, new test: `NativeBackupTests/testPersonChoicesFollowEverySpaceAndDefaultAccountStaysInItsSpace` restores a verified backup as a second real space. In that space it chooses the Sage palette, Sunday as week start, Amount first, and its own default account. A link then opens the first space. There, Settings shows Sage, Sunday and Amount first, and the default account is "No default account". After a restart the first space opens with the same values. Passed 1 of 1 (`tests-ui-20261107T224605Z-48987`).
+- Red: none. Commit `ba5c8cd8` (2026-11-05) had already added lock timing, week start, and the reminder kinds and timing of the notification-services requirement. The first scope run failed only in the test: the entry mode and default account pickers state their choice in the label ("Entry mode, Amount first"), not in the value. The test now accepts either form; no app code changed.
+- Lint: `./tools/lint.sh` exit 0.
+
+Limits:
+
+- Open, owner decision: the exchange-rate source. The adapters exist (`docs/currency-rate-integrations.md`), but Settings offers the reporting currency and manual rates only. The owner must choose which source or sources Settings offers, and whether a rate request needs an explicit opt-in. No source was chosen here.
+- Not observed natively: that the next notification publication uses the changed kind, lead time and hour. Package tests cover the request schedule (`SystemSurfaceProjectionTests`, `NativeUpcomingDueNotificationCodecTests`); the UI test reads Settings only.
+- The scope test does not change the language, the lock, or the notifications in the second space. Those choices use the same person store as the palette and week start.

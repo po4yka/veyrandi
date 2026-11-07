@@ -27,7 +27,7 @@ Status lines dated 2026-11-05 come from static analysis. They do not complete a 
 - [x] 3.1 Observe red and implement results/search/filters with retained context; verify locale-aware amount and hidden search and commit the behavior.
   Status 2026-11-06: Tag, Payee, Amount, State and Day filters with tokens, day groups, summary, Drafts block, plan rows and recent searches have package and Simulator evidence. Remaining gaps are in `evidence.md` ("Transactions filters and day groups").
 - [ ] 3.2 Observe red and implement detail/Edit, inline classification/context/note/tags/payee, selection, split, attachments, location and grouped Trash/restore; verify correction/replay/authority and commit each behavior.
-  Status 2026-11-06: split, in-place category and tags, row swipe and menu, batch Edit, linked refund, the deposit sheet and record location have package and Simulator evidence. Open: the gaps listed in `evidence.md` ("Native record page actions" and "Record location and task 3.2 status"). The entry form Location row and Use current place landed with 4.4b, so the location part of this task is closed.
+  Status 2026-11-06: split, in-place category and tags, row swipe and menu, batch Edit, linked refund, the deposit sheet and record location have package and Simulator evidence. Open: the gaps listed in `evidence.md` ("Native record page actions" and "Record location and task 3.2 status"). The entry form Location row and Use current place landed with 4.4b, so the location part of this task is closed. Status 2026-11-08: split part notes, Split and Refund while hidden, and the Russian, largest text and iPad checks of the record screens are done; see "Split part notes, hidden Split and Refund, and record screen checks". Open: the Transfer to account part (owner decision), a refund of a foreign purchase, the split refund category default, shared records at runtime, and the largest text income test.
 
 ## 4. Populated roots and integrated components
 
@@ -67,7 +67,7 @@ Status lines dated 2026-11-05 come from static analysis. They do not complete a 
 ## 5. Scoped native Settings
 
 - [ ] 5.1 Observe red and implement durable appearance/palette, entry defaults/default account, language/region, currency/rates and notification commands; verify scope and restart and commit each behavior.
-  Status 2026-11-05 (static): these settings exist. Lock timing, week start, rate sources and more notification kinds are absent.
+  Status 2026-11-08: lock timing, week start, and reminder kinds and timing exist. Restart and scope across two real spaces are observed natively (evidence). Open: the exchange-rate source waits for an owner decision, so this task stays open.
 - [ ] 5.2 Observe red and implement data export/backup/restore/deletion, membership, sync, connections and entitlement routes with actual positive delivery and authority/unknown recovery; verify private scope and protected data and commit each behavior.
   Status 2026-11-05 (static): export, backup, restore, local deletion and iCloud sync exist. Membership, connections and entitlements have no reachable route. See 5.2a and 5.2b.
 - [x] 5.2a Owner decision 2026-11-05: encrypted backups include attachment content. Observe red and include the content, restore it to the same restored records in the new private space, refuse tampered or partial data, and state the actual contents in export and restore reviews; verify restore without silent loss and commit.

@@ -4,9 +4,13 @@ public import VeyrandiCore
 public struct NativeRecordSplitPart: Hashable, Sendable {
     public let amount: Money
     public let category: ScopedReference<VeyrandiCore.Category>?
-    public init(amount: Money, category: ScopedReference<VeyrandiCore.Category>?) {
+    /// The trimmed note of the part, or nil when it is empty.
+    public let note: String?
+    public init(amount: Money, category: ScopedReference<VeyrandiCore.Category>?, note: String? = nil) {
         self.amount = amount
         self.category = category
+        let trimmed = note?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        self.note = trimmed.isEmpty ? nil : trimmed
     }
 }
 
@@ -58,12 +62,14 @@ public enum NativeRecordSplit {
             try ClassificationSplit(
                 id: index == 0 ? original?.id ?? .init() : .init(),
                 metadata: index == 0 ? original?.metadata ?? component.metadata : component.metadata,
-                component: reference, amount: part.amount, category: part.category)
+                component: reference, amount: part.amount, category: part.category, note: part.note)
         }
         let corrected = try NativeRecordCommand.event(event) { $0.with(classifications: splits) }
         let intent =
             ["split", event.id.rawValue.uuidString]
-            + parts.flatMap { [$0.amount.amount.canonicalString, $0.category?.id.rawValue.uuidString ?? ""] }
+            + parts.flatMap {
+                [$0.amount.amount.canonicalString, $0.category?.id.rawValue.uuidString ?? "", $0.note ?? ""]
+            }
         return try NativeRecordCommand.correcting(
             [corrected], intent: intent, book: book, deviceID: deviceID, operationID: operationID, at: instant)
     }

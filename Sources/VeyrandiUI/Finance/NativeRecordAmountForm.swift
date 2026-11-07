@@ -4,7 +4,8 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The amount and date of a linked refund or a deposit settlement. A rule failure keeps both fields.
+    /// The amount and date of a linked refund or a deposit settlement. A rule failure keeps both fields. While amounts are
+    /// hidden, the amount field shows only what the person types into it now; the stored amount stays.
     struct NativeRecordAmountForm: View {
         let title: LocalizedStringKey
         let help: LocalizedStringKey?
@@ -16,8 +17,10 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.dismiss) private var dismiss
+        @Environment(\.amountsHidden) private var hidden
         @State private var commit = NativeRecordCommit()
         @State private var amount: String
+        @State private var typed = false
         @State private var date: Date
         @FocusState private var focused: Bool
 
@@ -40,7 +43,7 @@
             Form {
                 NativeRecordCommitFailure(commit: commit) { Task { await finish(commit.retry(ledger: ledger)) } }
                 Section {
-                    TextField(text: $amount) { Text.shell("Amount") }
+                    TextField(text: shownAmount) { Text.shell("Amount") }
                         .keyboardType(.decimalPad)
                         .focused($focused)
                         .monospacedDigit()
@@ -54,6 +57,10 @@
                         Text.shell(help)
                     }
                 }
+            }
+            .onChange(of: focused) { _, _ in typed = false }
+            .onChange(of: hidden) { _, _ in
+                focused = false; typed = false
             }
             .navigationTitle(Text.shell(title))
             .toolbarTitleDisplayMode(.inline)
@@ -88,6 +95,16 @@
                     }
                 }
             }
+        }
+
+        private var shownAmount: Binding<String> {
+            Binding(
+                get: { !hidden || (focused && typed) ? amount : "" },
+                set: { value in
+                    guard !hidden || focused else { return }
+                    typed = true
+                    amount = value
+                })
         }
 
         private func save() {
