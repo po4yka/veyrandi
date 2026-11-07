@@ -202,7 +202,7 @@ struct NativePlanWorkflowTests {
         #expect(throws: DomainValidationError.conflict) {
             _ = try NativePlanRecords.linkNewRecord(
                 event.id, payment: .init(plan: plan.id, stage: stage.id), plans: [plan], read: fixture.read(ledger),
-            context: linkContext)
+                context: linkContext)
         }
     }
 

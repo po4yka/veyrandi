@@ -51,7 +51,8 @@
                             reason: Localizer(locale: locale)("Unlock Veyrandi"))
                     }
                 } label: {
-                    // An accessibility size wraps the name to several lines: the icon takes no width, and no capsule clips it.
+                    // An accessibility size wraps the name to several lines: the icon takes no width,
+                    // and no capsule clips it.
                     Group {
                         if dynamicTypeSize.isAccessibilitySize {
                             unlockTitle
