@@ -158,6 +158,7 @@
                     .keyboardType(.decimalPad)
                     .focused($focused, equals: .amount(parts[index].id))
                     .monospacedDigit()
+                    .accessibilityLabel(Text.shell("Amount, part \(index + 1)"))
                     .accessibilityIdentifier("native.record.split.amount.\(index)")
                 Button {
                     useRemainder(index)
@@ -184,6 +185,7 @@
                 } else {
                     TextField(text: $parts[index].note, axis: .vertical) { Text.shell("Note") }
                         .focused($focused, equals: .note(parts[index].id))
+                        .accessibilityLabel(Text.shell("Note, part \(index + 1)"))
                         .accessibilityIdentifier("native.record.split.note.\(index)")
                 }
                 if parts.count > 2 {
