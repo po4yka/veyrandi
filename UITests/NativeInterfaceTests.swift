@@ -88,7 +88,8 @@ final class NativeInterfaceTests: XCTestCase {
         app.shellElement("shell.toolbar.add").tap()
         let draft = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.draft."))
             .firstMatch
-        XCTAssertTrue(draft.waitForExistence(timeout: shellTimeout))
+        // Add opens at a partial height, and its lazy list creates the row only when it scrolls into view.
+        showCoreControl(draft, in: app)
         draft.tap()
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(amount.value as? String, "12.50")

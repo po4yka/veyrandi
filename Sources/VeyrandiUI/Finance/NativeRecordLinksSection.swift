@@ -13,6 +13,7 @@
         @Environment(ShellState.self) private var shell
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.inRecordPane) private var inRecordPane
 
         var body: some View {
             if let book = ledger.book {
@@ -103,9 +104,10 @@
         }
 
         private func open(_ record: LedgerEvent) {
-            shell.open(
+            shell.openLinkedRecord(
                 .transactionEvent(
-                    root: shell.selection, spaceID: record.metadata.spaceID.rawValue, eventID: record.id.rawValue))
+                    root: shell.selection, spaceID: record.metadata.spaceID.rawValue, eventID: record.id.rawValue),
+                inRecordPane: inRecordPane)
         }
     }
 #endif

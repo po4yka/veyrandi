@@ -53,8 +53,10 @@ final class NativeTransactionsTests: XCTestCase {
         let search = app.searchFields.firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: shellTimeout))
         search.tap(); search.typeText("Synthetic cafe")
-        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.transaction."))
-            .firstMatch
+        // The record id keeps the query off the buttons of the record pane on an iPad.
+        let row = app.buttons.matching(
+            NSPredicate(format: "identifier MATCHES %@", #"native\.transaction\.[0-9A-Fa-f-]{36}"#)
+        ).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
         XCTAssertFalse((row.value as? String ?? "").contains("Not selected"))
         row.tap()
@@ -80,7 +82,8 @@ final class NativeTransactionsTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.entry.done"].tap()
         XCTAssertTrue(app.staticTexts["€20.00"].firstMatch.waitForExistence(timeout: shellTimeout))
-        app.navigationBars.buttons.firstMatch.tap()
+        // An iPad shows the record beside the list, so only a phone goes back to the results.
+        if UIDevice.current.userInterfaceIdiom != .pad { app.navigationBars.buttons.firstMatch.tap() }
         XCTAssertEqual(app.searchFields.firstMatch.value as? String, "Synthetic cafe")
         XCTAssertTrue(row.label.contains("€20.00"))
         app.shellRootControl(.overview).tap()
