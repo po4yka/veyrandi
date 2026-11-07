@@ -57,8 +57,8 @@ final class NativeEntryTests: XCTestCase {
         app.shellElement("shell.toolbar.add").tap()
         let draft = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.draft."))
             .firstMatch
-        XCTAssertTrue(draft.waitForExistence(timeout: shellTimeout))
-        guard draft.exists else { return }
+        // Add opens at a partial height, and its lazy list creates the row only when it scrolls into view.
+        showCoreControl(draft, in: app)
         draft.tap()
         XCTAssertTrue(app.textFields["native.entry.amount"].waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(app.textFields["native.entry.amount"].value as? String, "12.")
@@ -109,13 +109,14 @@ final class NativeEntryTests: XCTestCase {
         app.shellElement("shell.toolbar.add").tap()
         let recent = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.recent."))
             .firstMatch
-        XCTAssertTrue(recent.waitForExistence(timeout: shellTimeout))
+        // Add opens at a partial height, and its lazy list creates the row only when it scrolls into view.
+        showCoreControl(recent, in: app)
         recent.tap()
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(amount.value as? String, "12.50")
         XCTAssertTrue(app.shellElement("native.entry.account").label.contains("Entry source"))
         let currency = app.shellElement("native.entry.originalCurrency")
-        XCTAssertTrue(currency.waitForExistence(timeout: shellTimeout))
+        showCoreControl(currency, in: app)
         XCTAssertTrue(currency.label.contains("EUR"))
         capture(app, name: "Native Repeat recent original values EN")
         app.buttons["native.entry.cancel"].tap()
@@ -129,7 +130,7 @@ final class NativeEntryTests: XCTestCase {
         let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.transaction."))
         XCTAssertEqual(rows.count, 1)
         app.shellElement("shell.toolbar.add").tap()
-        XCTAssertTrue(recent.waitForExistence(timeout: shellTimeout))
+        showCoreControl(recent, in: app)
         recent.tap()
         let save = app.shellElement("native.entry.save")
         let ready = await waitForNativeAction(save, in: app)
@@ -457,7 +458,8 @@ extension NativeEntryTests {
         app.terminate(); app.launchArguments = args; app.launch()
         openShellSheet(from: "shell.toolbar.add", in: app)
         let drafts = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.draft."))
-        XCTAssertTrue(drafts.firstMatch.waitForExistence(timeout: shellTimeout))
+        // Add opens at a partial height, and its lazy list creates the row only when it scrolls into view.
+        showCoreControl(drafts.firstMatch, in: app)
         XCTAssertEqual(drafts.count, 1)
         drafts.firstMatch.tap()
         XCTAssertTrue(app.shellElement("native.entry.form").waitForExistence(timeout: shellTimeout))
