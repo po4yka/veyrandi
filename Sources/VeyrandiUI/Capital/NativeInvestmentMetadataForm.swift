@@ -15,6 +15,7 @@
         @Environment(\.dismiss) var dismiss
         @Environment(\.amountsHidden) var hidden
         @Environment(\.nativePalette) var palette
+        @Environment(\.dynamicTypeSize) private var textSize
         let locale: Locale
         let sourceBasis: CalculationReadBasis
         let spaceName: String?
@@ -96,42 +97,67 @@
             }
         }
         private var editor: some View {
-            Form {
-                if let pending {
-                    NativeInvestmentMetadataFacts(value: pending, locale: locale, spaceName: spaceName, accepted: false)
-                } else {
-                    fields
-                }
-                if incompatiblePrecision {
-                    Text.shell("Quantity precision does not fit existing holdings.")
-                        .accessibilityIdentifier("native.investment.asset.incompatiblePrecision")
-                } else if failed {
-                    Text.shell(unknown ? "Save status is unknown" : "Changes were not saved")
-                }
-                if failed && !unknown && pending != nil {
-                    Button {
-                        Task { await discard(close: false) }
-                    } label: {
-                        Text.shell("Review again")
+            ScrollViewReader { proxy in
+                Form {
+                    if inlineFeedback {
+                        Section { feedback }.id(Self.feedbackID)
                     }
-                    .buttonStyle(.actionCapsule)
+                    if let pending {
+                        NativeInvestmentMetadataFacts(
+                            value: pending, locale: locale, spaceName: spaceName, accepted: false)
+                    } else {
+                        fields
+                    }
+                }
+                .accessibilityIdentifier("native.investment.asset.form")
+                .safeAreaInset(edge: .bottom) {
+                    VStack(spacing: 8) {
+                        if !inlineFeedback {
+                            VStack(alignment: .leading, spacing: 12) { feedback }.padding(.horizontal)
+                        }
+                        Button {
+                            Task { await advance() }
+                        } label: {
+                            Text.shell(
+                                retained
+                                    ? (unknown ? "Check save status" : "Save asset details") : "Review asset details"
+                            )
+                            .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .disabled(busy || ledger.isSaving || ledger.isLoading || (pending == nil && !hasInput))
+                        .accessibilityIdentifier(
+                            retained ? "native.investment.asset.save" : "native.investment.asset.review")
+                    }
+                    .padding().background(.background)
+                }
+                .onChange(of: inlineFeedback) { _, shown in
+                    if shown { proxy.scrollTo(Self.feedbackID, anchor: .top) }
                 }
             }
-            .accessibilityIdentifier("native.investment.asset.form")
-            .safeAreaInset(edge: .bottom) {
+        }
+        private static let feedbackID = "native.investment.asset.feedback"
+        // A pinned failure covers about half the screen at accessibility sizes,
+        // so there it scrolls with the Form, above the facts it asks to review.
+        private var inlineFeedback: Bool { failed && textSize.isAccessibilitySize }
+        @ViewBuilder private var feedback: some View {
+            if incompatiblePrecision {
+                Text.shell("Quantity precision does not fit existing holdings.")
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("native.investment.asset.incompatiblePrecision")
+            } else if failed {
+                Text.shell(unknown ? "Save status is unknown" : "Changes were not saved")
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("native.investment.asset.failure")
+            }
+            if failed && !unknown && pending != nil {
                 Button {
-                    Task { await advance() }
+                    Task { await discard(close: false) }
                 } label: {
-                    Text.shell(
-                        retained ? (unknown ? "Check save status" : "Save asset details") : "Review asset details"
-                    )
-                    .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
-                    .frame(maxWidth: .infinity, minHeight: 44)
+                    Text.shell("Review again")
                 }
-                .buttonStyle(.borderedProminent)
-                .disabled(busy || ledger.isSaving || ledger.isLoading || (pending == nil && !hasInput))
-                .accessibilityIdentifier(retained ? "native.investment.asset.save" : "native.investment.asset.review")
-                .padding().background(.background)
+                .buttonStyle(.actionCapsule)
             }
         }
         private var completion: some View {

@@ -10,6 +10,7 @@
         @Environment(\.dismiss) var dismiss
         @Environment(\.amountsHidden) var hidden
         @Environment(\.nativePalette) var palette
+        @Environment(\.dynamicTypeSize) private var textSize
         let locale: Locale
         let spaceName: String?
         @State var input: NativeInvestmentTradeInput
@@ -71,45 +72,69 @@
             }
         }
         private var editor: some View {
-            Form {
-                if let pending {
-                    NativeInvestmentTradeFacts(value: pending, locale: locale, spaceName: spaceName)
-                } else {
-                    fields
-                }
-                if failed {
-                    Text.shell(unknown ? "Save status is unknown" : "Changes were not saved")
-                    if !unknown {
-                        Button {
-                            Task { await discard(close: false) }
-                        } label: {
-                            Text.shell("Review again")
-                        }
-                        .buttonStyle(.actionCapsule)
+            ScrollViewReader { proxy in
+                Form {
+                    if inlineFeedback {
+                        Section { feedback }.id(Self.feedbackID)
+                    }
+                    if let pending {
+                        NativeInvestmentTradeFacts(value: pending, locale: locale, spaceName: spaceName)
+                    } else {
+                        fields
                     }
                 }
-            }
-            .accessibilityIdentifier("native.investment.trade.form")
-            .safeAreaInset(edge: .bottom) {
-                Button {
-                    Task { await advance() }
-                } label: {
-                    Text.shell(retained ? (unknown ? "Check save status" : "Save trade") : "Review trade")
-                        .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
-                        .frame(maxWidth: .infinity, minHeight: 44)
+                .accessibilityIdentifier("native.investment.trade.form")
+                .safeAreaInset(edge: .bottom) {
+                    VStack(spacing: 8) {
+                        if !inlineFeedback {
+                            VStack(alignment: .leading, spacing: 12) { feedback }.padding(.horizontal)
+                        }
+                        saveButton
+                    }
+                    .padding().background(.background)
                 }
-                .buttonStyle(.borderedProminent)
-                .disabled(
-                    busy || ledger.isSaving || ledger.isLoading
-                        || (pending == nil
-                            && (parsed == nil || input.unit == nil || input.date <= input.source.position.basis.asOf
-                                || input.date > input.cutoff))
-                )
-                .accessibilityIdentifier(
-                    retained ? "native.investment.trade.save" : "native.investment.trade.review"
-                )
-                .padding().background(.background)
+                .onChange(of: inlineFeedback) { _, shown in
+                    if shown { proxy.scrollTo(Self.feedbackID, anchor: .top) }
+                }
             }
+        }
+        private static let feedbackID = "native.investment.trade.feedback"
+        // A pinned failure covers about half the screen at accessibility sizes,
+        // so there it scrolls with the Form, above the facts it asks to review.
+        private var inlineFeedback: Bool { failed && textSize.isAccessibilitySize }
+        @ViewBuilder private var feedback: some View {
+            if failed {
+                Text.shell(unknown ? "Save status is unknown" : "Changes were not saved")
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("native.investment.trade.failure")
+                if !unknown {
+                    Button {
+                        Task { await discard(close: false) }
+                    } label: {
+                        Text.shell("Review again")
+                    }
+                    .buttonStyle(.actionCapsule)
+                }
+            }
+        }
+        private var saveButton: some View {
+            Button {
+                Task { await advance() }
+            } label: {
+                Text.shell(retained ? (unknown ? "Check save status" : "Save trade") : "Review trade")
+                    .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
+                    .frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .buttonStyle(.borderedProminent)
+            .disabled(
+                busy || ledger.isSaving || ledger.isLoading
+                    || (pending == nil
+                        && (parsed == nil || input.unit == nil || input.date <= input.source.position.basis.asOf
+                            || input.date > input.cutoff))
+            )
+            .accessibilityIdentifier(
+                retained ? "native.investment.trade.save" : "native.investment.trade.review"
+            )
         }
         private var completion: some View {
             Form {
