@@ -248,6 +248,8 @@
         let palette: NativePalette
         let overview: NativeOverviewContentSession?
         let life: NativeLifeSession?
+        let purchases: NativePurchaseSession?
+        let currency: NativeCurrencySession?
         let referenceDate: Date?
         let capture: NativeCaptureServices?
         let attachments: (any NativeAttachmentStore)?
@@ -261,6 +263,8 @@
             palette = values.nativePalette
             overview = values.nativeOverviewContentSession
             life = values.nativeLifeSession
+            purchases = values.nativePurchases
+            currency = values.nativeCurrencySession
             referenceDate = values.nativeOverviewReferenceDate
             capture = values.nativeCaptureServices
             attachments = values.nativeAttachmentStore
@@ -275,6 +279,8 @@
                     .environment(\.nativePalette, palette)
                     .environment(\.nativeOverviewContentSession, overview)
                     .environment(\.nativeLifeSession, life)
+                    .environment(\.nativePurchases, purchases)
+                    .environment(\.nativeCurrencySession, currency)
                     .environment(\.nativeOverviewReferenceDate, referenceDate)
                     .environment(\.nativeCaptureServices, capture)
                     .environment(\.nativeAttachmentStore, attachments)

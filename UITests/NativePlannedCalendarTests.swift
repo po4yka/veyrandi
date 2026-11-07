@@ -112,6 +112,8 @@ final class NativePlannedCalendarTests: XCTestCase {
         attach(app, "Largest text agenda")
         let expand = app.buttons["native.planning.agenda.expand"]
         lifeReveal(expand, in: app)
+        // The rows can leave Expand under the floating toolbar, where a tap reaches the toolbar and not the button.
+        for _ in 0..<4 where expand.frame.minY < 160 { app.swipeDown() }
         // One line of text: this button was 348 points tall when its word broke between the letters.
         XCTAssertLessThan(expand.frame.height, 120)
         expand.tap()

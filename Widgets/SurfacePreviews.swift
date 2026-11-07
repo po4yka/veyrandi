@@ -80,7 +80,7 @@
             return SystemSurfaceCashFlow(
                 period: month, difference: value("2031.78", true), income: value("3410.00"),
                 expense: value("1378.22", true), weeks: weeks,
-                categories: names.map { .init(categoryID: UUID(), name: $0.0, amount: value($0.1)) })
+                categories: hidden ? [] : names.map { .init(categoryID: UUID(), name: $0.0, amount: value($0.1)) })
         }
 
         func budget(_ month: FinancialDateRange) -> SystemSurfaceBudget {
@@ -130,6 +130,8 @@
     #Preview("Cash flow S", as: .systemSmall) { CashFlowWidget() } timeline: { Fixture.shown }
     #Preview("Cash flow M", as: .systemMedium) { CashFlowWidget() } timeline: { Fixture.shown }
     #Preview("Cash flow L", as: .systemLarge) { CashFlowWidget() } timeline: { Fixture.shown }
+    #Preview("Cash flow L hidden", as: .systemLarge) { CashFlowWidget() } timeline: { Fixture.hiddenEntry }
+    #Preview("Accounts M hidden", as: .systemMedium) { AccountsWidget() } timeline: { Fixture.hiddenEntry }
     #Preview("Budget S", as: .systemSmall) { BudgetWidget() } timeline: { Fixture.shown }
     #Preview("Budget M hidden", as: .systemMedium) { BudgetWidget() } timeline: { Fixture.hiddenEntry }
     #Preview("Budget L", as: .systemLarge) { BudgetWidget() } timeline: { Fixture.shown }

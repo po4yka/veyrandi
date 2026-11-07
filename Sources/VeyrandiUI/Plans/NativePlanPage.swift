@@ -19,6 +19,8 @@
         @State private var choosing = false
         @State private var retry: NativeLifeRetry?
         @State private var recording: NativePlanEntrySeed?
+        @State private var decisionSheet: NativePlanDecisionSheet?
+        @Environment(\.nativePurchases) private var purchases
         @AccessibilityFocusState private var editFocused: Bool
         @AccessibilityFocusState private var wishlistFocused: Bool
 
@@ -40,7 +42,7 @@
                     NativePlanStructureSections(
                         plan: plan, figures: figures(plan), sheet: $structureSheet, retry: $retry,
                         recording: $recording)
-                    if plan.kind == .purchase { wishlist(plan) }
+                    if plan.kind == .purchase { purchaseSections(plan) }
                     actions(plan)
                 } else if life?.book != nil {
                     Text.shell("Unavailable")
@@ -55,11 +57,29 @@
             .sheet(item: $structureSheet) { sheet in
                 if let plan { NativePlanSheetView(sheet: sheet, plan: plan, figures: figures(plan)) }
             }
+            .sheet(item: $decisionSheet) { sheet in
+                if let purchases {
+                    switch sheet {
+                    case .check: NativePurchaseCheckForm(session: purchases, plan: plan)
+                    case .decide(let wait): NativeWaitDecisionSheet(session: purchases, wait: wait)
+                    }
+                }
+            }
             .nativeAddSheet(
                 isPresented: Binding(get: { recording != nil }, set: { if !$0 { recording = nil } }),
                 initial: recording.map { .planPayment($0) }
             )
             .nativeLifeWriteFailure($retry, session: life)
+        }
+
+        /// A decision owns the bought state of its plan, so a plan with one shows the decision in place of the
+        /// wishlist actions.
+        @ViewBuilder private func purchaseSections(_ plan: NativePlan) -> some View {
+            let wait = purchases.flatMap { NativePurchasePlans.decision(for: plan.id, in: $0.book) }
+            if purchases?.loaded == true {
+                NativePlanDecisionSection(plan: plan, wait: wait, sheet: $decisionSheet)
+            }
+            if wait == nil { wishlist(plan) }
         }
 
         private func facts(_ plan: NativePlan) -> some View {

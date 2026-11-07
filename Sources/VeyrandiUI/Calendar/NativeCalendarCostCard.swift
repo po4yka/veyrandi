@@ -4,6 +4,30 @@
     import VeyrandiApplication
     import VeyrandiCore
 
+    /// One row of solid segments in rank order. The parts are not categories, so they use ink strengths by rank; the
+    /// rows below name the parts (DESIGN.md section 5). It says nothing that the rows do not say.
+    struct NativeRankShareStrip: View {
+        let percents: [Int]
+        @Environment(\.nativePalette) private var palette
+
+        var body: some View {
+            let colors = OverviewColors(palette: palette)
+            GeometryReader { geometry in
+                let gaps = NativeChartStyle.segmentGap * CGFloat(max(percents.count - 1, 0))
+                HStack(spacing: NativeChartStyle.segmentGap) {
+                    ForEach(Array(percents.enumerated()), id: \.offset) { index, percent in
+                        Rectangle().fill(index == 0 ? colors.ink : colors.neutral)
+                            .frame(width: max(0, (geometry.size.width - gaps) * CGFloat(percent) / 100))
+                    }
+                }
+                .clipShape(Capsule())
+            }
+            .frame(height: 10)
+            .accessibilityHidden(true)
+            .accessibilityIdentifier("native.calendar.cost.strip")
+        }
+    }
+
     /// The subscriptions of the shown month: the total, the ranked rows, and the plan for the next 12 months. A row
     /// opens the page of its subscription. Hidden mode orders by date, so the order does not describe the amounts.
     struct NativeCalendarCostCard: View {
@@ -32,6 +56,9 @@
                             .accessibilityIdentifier("native.calendar.cost.total")
                     }
                     .accessibilityElement(children: .combine)
+                    if !hidden, cost.rows.contains(where: { $0.percent != nil }) {
+                        NativeRankShareStrip(percents: cost.rows.compactMap(\.percent))
+                    }
                     ForEach(rows) { row in
                         Button {
                             open(row.subscriptionID)

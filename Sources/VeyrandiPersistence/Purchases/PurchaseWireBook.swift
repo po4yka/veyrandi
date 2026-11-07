@@ -11,6 +11,7 @@ struct PurchaseWireMoney: Codable {
 
 struct PurchaseWireWait: Codable {
     let id: UUID
+    let plan: UUID
     let name: String
     let price: PurchaseWireMoney
     let category: UUID?
@@ -30,17 +31,22 @@ struct PurchaseWireWait: Codable {
     let partsFirst: LedgerWireDay?
     let partsFees: PurchaseWireMoney?
     let partsInterest: PurchaseWireMoney?
+    let partsEvery: String?
+    let rejected: [UUID]
     let movedAllocation: UUID?
     let movedAmount: PurchaseWireMoney?
 
     init(_ value: NativePurchaseWait) {
-        id = value.id; name = value.name; price = .init(value.price); category = value.category?.rawValue
+        id = value.id; plan = value.plan; name = value.name; price = .init(value.price)
+        category = value.category?.rawValue
         payee = value.payee; startedAt = value.startedAt; endsAt = value.endsAt; tierDays = value.tierDays
         timeZone = value.timeZoneIdentifier; desireAtStart = value.desireAtStart
         desireAtDecision = value.desireAtDecision; note = value.note; decidedAt = value.decidedAt
         partsCount = value.parts?.count; partsFirst = value.parts.map { LedgerWireDay($0.firstPayment) }
         partsFees = value.parts?.fees.map(PurchaseWireMoney.init)
         partsInterest = value.parts?.interest.map(PurchaseWireMoney.init)
+        partsEvery = value.parts?.every.rawValue
+        rejected = value.rejected.map(\.rawValue).sorted { $0.uuidString < $1.uuidString }
         movedAllocation = value.movedToGoal?.allocation.rawValue
         movedAmount = value.movedToGoal.map { PurchaseWireMoney($0.amount) }
         switch value.outcome {
@@ -53,14 +59,18 @@ struct PurchaseWireWait: Codable {
 
     func value() throws -> NativePurchaseWait {
         var start = try NativePurchaseWait(
-            id: id, name: name, price: price.value(), category: category.map { .init($0) }, payee: payee,
+            id: id, plan: plan, name: name, price: price.value(), category: category.map { .init($0) }, payee: payee,
             startedAt: startedAt, tierDays: tierDays, timeZoneIdentifier: timeZone, desireAtStart: desireAtStart,
             note: note)
         if let partsCount, let partsFirst {
+            guard let every = NativePartsInterval(rawValue: partsEvery ?? "") else {
+                throw LedgerPersistenceError.invalidArchive
+            }
             start.parts = try NativePayInParts(
                 count: partsCount, firstPayment: partsFirst.value(), fees: partsFees?.value(),
-                interest: partsInterest?.value())
+                interest: partsInterest?.value(), every: every)
         }
+        start.rejected = Set(rejected.map { .init($0) })
         if let movedAllocation, let movedAmount {
             start.movedToGoal = .init(allocation: .init(movedAllocation), amount: try movedAmount.value())
         }

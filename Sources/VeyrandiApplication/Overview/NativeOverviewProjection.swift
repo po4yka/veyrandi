@@ -63,7 +63,7 @@ public enum NativeOverviewProjection {
                 categoryID: item.categoryID, isOther: item.isOther, name: item.name, amount: item.amount,
                 share: compact == nil ? nil : item.amount.value.divided(by: total),
                 percent: full?[index], compactPercent: compact?[index], eventIDs: item.eventIDs,
-                complete: item.complete, isEstimated: item.isEstimated)
+                complete: item.complete, isEstimated: item.isEstimated, icon: item.icon)
         }
     }
 

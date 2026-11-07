@@ -6,6 +6,7 @@
     /// The typed "Pay in parts" terms. An empty fee or interest field is not entered; 0 is a valid value.
     struct NativePartsFields: Equatable {
         var count = 4
+        var every = NativePartsInterval.month
         var first = Date()
         var fees = ""
         var interest = ""
@@ -16,7 +17,8 @@
                 text.trimmingCharacters(in: .whitespaces).isEmpty
                     ? nil : try? LocalizedMoneyInput.parse(text, currency: currency, locale: locale)
             }
-            return try? NativePayInParts(count: count, firstPayment: day, fees: money(fees), interest: money(interest))
+            return try? NativePayInParts(
+                count: count, firstPayment: day, fees: money(fees), interest: money(interest), every: every)
         }
     }
 
@@ -28,10 +30,26 @@
             Section {
                 Toggle(isOn: $enabled) { Text.shell("Pay in parts") }
                 if enabled {
-                    Stepper(value: $fields.count, in: 2...120) { Text.shell("\(fields.count) monthly payments") }
+                    Stepper(value: $fields.count, in: 2...120) {
+                        switch fields.every {
+                        case .month: Text.shell("\(fields.count) monthly payments")
+                        case .week: Text.shell("\(fields.count) weekly payments")
+                        }
+                    }
+                    Picker(selection: $fields.every) {
+                        Text.shell("Every month").tag(NativePartsInterval.month)
+                        Text.shell("Every week").tag(NativePartsInterval.week)
+                    } label: {
+                        Text.shell("Repeats")
+                    }
+                    .accessibilityIdentifier("native.purchases.check.partsEvery")
                     DatePicker(selection: $fields.first, displayedComponents: .date) { Text.shell("First payment") }
-                    TextField(text: $fields.fees) { Text.shell("Fees in total") }.keyboardType(.decimalPad)
-                    TextField(text: $fields.interest) { Text.shell("Interest in total") }.keyboardType(.decimalPad)
+                    TextField(text: $fields.fees) { Text.shell("Fees in total") }
+                        .keyboardType(.decimalPad)
+                        .accessibilityIdentifier("native.purchases.check.fees")
+                    TextField(text: $fields.interest) { Text.shell("Interest in total") }
+                        .keyboardType(.decimalPad)
+                        .accessibilityIdentifier("native.purchases.check.interest")
                 }
             } footer: {
                 if enabled {

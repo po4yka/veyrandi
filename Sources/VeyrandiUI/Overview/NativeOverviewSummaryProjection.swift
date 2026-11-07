@@ -56,7 +56,8 @@
                     return .init(
                         chip: .init(
                             kind: kind,
-                            name: category.name ?? Localizer(locale: locale)("Uncategorized")
+                            name: category.name ?? Localizer(locale: locale)("Uncategorized"),
+                            glyph: category.icon?.rawValue
                         ),
                         amount: money
                     )

@@ -80,6 +80,27 @@ struct NativePlacesReportTests {
         #expect(report.expense?.value == (try amount("110")))
     }
 
+    @Test func hiddenReportNamesNoPlaceAndDoesNotRankBySpending() throws {
+        var ledger = try Ledger()
+        let market = try ledger.place("Central Market", latitude: 41.7, address: "Rustaveli 1")
+        let bakery = try ledger.place("Bakery", latitude: 41.8)
+        try ledger.record(.expense, "70", at: market)
+        try ledger.record(.expense, "30", at: bakery)
+
+        let report = try ledger.report()
+        let hidden = report.hidingPlaces(named: "Place")
+
+        #expect(report.filterAccounts.isEmpty == false)
+        #expect(hidden.filterAccounts.isEmpty)
+        #expect(hidden.filterCategories.isEmpty)
+        #expect(hidden.places.map(\.name) == ["Place", "Place"])
+        #expect(hidden.places.allSatisfy { $0.address == nil && $0.category == nil && !$0.hasOtherCategories })
+        // One day for both records: the order comes from the identity, not from the 70 and the 30.
+        let newestFirst = [market, bakery].map(\.id.rawValue.uuidString).sorted(by: >)
+        #expect(hidden.places.map(\.id.rawValue.uuidString) == newestFirst)
+        #expect(Set(hidden.places.map(\.location)) == Set(report.places.map(\.location)))
+    }
+
     @Test func aRefundLowersItsPlaceAndAnExcludedRecordCountsNowhere() throws {
         var ledger = try Ledger()
         let market = try ledger.place("Central Market")

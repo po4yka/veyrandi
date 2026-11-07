@@ -1,5 +1,7 @@
 public import VeyrandiCore
 
+public enum NativePartsInterval: String, Hashable, Sendable, CaseIterable { case month, week }
+
 /// "Pay in parts" terms that the person states (F-269). Fees and interest are totals; nil means not entered yet, and
 /// zero is a valid value. The app never estimates them.
 public struct NativePayInParts: Hashable, Sendable {
@@ -7,8 +9,11 @@ public struct NativePayInParts: Hashable, Sendable {
     public let firstPayment: FinancialDate
     public let fees: Money?
     public let interest: Money?
+    public let every: NativePartsInterval
 
-    public init(count: Int, firstPayment: FinancialDate, fees: Money?, interest: Money?) throws {
+    public init(
+        count: Int, firstPayment: FinancialDate, fees: Money?, interest: Money?, every: NativePartsInterval = .month
+    ) throws {
         guard (2...120).contains(count), fees.map({ !$0.isNegative }) ?? true,
             interest.map({ !$0.isNegative }) ?? true
         else { throw DomainValidationError.invalidValue("pay in parts") }
@@ -16,6 +21,7 @@ public struct NativePayInParts: Hashable, Sendable {
         self.firstPayment = firstPayment
         self.fees = fees
         self.interest = interest
+        self.every = every
     }
 }
 
@@ -30,7 +36,7 @@ public struct NativeMovedToGoal: Hashable, Sendable {
     }
 }
 
-/// One monthly payment: the principal, the fee, and the interest parts.
+/// One payment: the principal, the fee, and the interest parts.
 public struct NativePartPayment: Hashable, Sendable {
     public let day: FinancialDate
     public let principal: Money
@@ -51,8 +57,8 @@ public struct NativePayInPartsPreview: Hashable, Sendable {
 }
 
 public enum NativePayInPartsSchedule {
-    /// Monthly payments from the first day. Each part is split into whole minor units; the last payment takes the
-    /// remainder, so the principal parts add up to the price and the purchase cost counts once.
+    /// Payments from the first day, at the stated interval. Each part is split into whole minor units; the last
+    /// payment takes the remainder, so the principal parts add up to the price and the purchase cost counts once.
     public static func preview(
         price: Money, terms: NativePayInParts
     ) throws -> Result<NativePayInPartsPreview, NativePayInPartsGap> {
@@ -68,11 +74,18 @@ public enum NativePayInPartsSchedule {
         for index in 0..<terms.count {
             payments.append(
                 .init(
-                    day: try month(terms.firstPayment, plus: index), principal: principal[index], fee: feeParts[index],
+                    day: try day(terms, index: index), principal: principal[index], fee: feeParts[index],
                     interest: interestParts[index]))
         }
         let total = try price.adding(fees).adding(interest)
         return .success(.init(payments: payments, totalPaid: total, extraCost: try total.subtracting(price)))
+    }
+
+    private static func day(_ terms: NativePayInParts, index: Int) throws -> FinancialDate {
+        switch terms.every {
+        case .month: try month(terms.firstPayment, plus: index)
+        case .week: try terms.firstPayment.adding(days: index * 7)
+        }
     }
 
     /// Equal parts in whole minor units, with the remainder in the last part: 100.00 in 3 is 33.33, 33.33, 33.34.

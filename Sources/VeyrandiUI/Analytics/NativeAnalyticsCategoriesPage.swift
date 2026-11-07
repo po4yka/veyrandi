@@ -9,11 +9,13 @@
         @Bindable var session: NativeAnalyticsSession
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
         @State private var filtering = false
 
         var body: some View {
             List {
-                Section { filterBar }
+                // Filters and the accounts name where the money went, and without amounts they change nothing here.
+                if !hidden { Section { filterBar } }
                 if let report = session.categoriesReport {
                     Section {
                         Text(verbatim: OverviewPresentation.period(report.covered, locale: locale))
@@ -22,7 +24,7 @@
                             .analytics(.categoryRecords(categoryID: $0.categoryID?.rawValue, filtered: true))
                         }
                     }
-                    if !report.accounts.isEmpty {
+                    if !hidden, !report.accounts.isEmpty {
                         Section {
                             ForEach(report.accounts, id: \.accountID) { row in
                                 Button {

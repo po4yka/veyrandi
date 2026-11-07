@@ -11,13 +11,13 @@ public enum NativePlanDiscoveryError: Error, Hashable, Sendable {
 /// summary. It reads the life book only; it never changes a plan or money.
 public enum NativePlanDiscovery {
     public enum View: String, Hashable, Sendable, CaseIterable {
-        case all, purchases, expenses
+        case all, purchases, expenses, waiting
 
-        /// Expenses are every kind except a purchase.
+        /// Expenses are every kind except a purchase. Waiting is purchases; the page narrows it to open waits.
         public func contains(_ kind: PlanKind) -> Bool {
             switch self {
             case .all: true
-            case .purchases: kind == .purchase
+            case .purchases, .waiting: kind == .purchase
             case .expenses: kind != .purchase
             }
         }

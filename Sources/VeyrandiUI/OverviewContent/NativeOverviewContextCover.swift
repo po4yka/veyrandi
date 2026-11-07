@@ -33,16 +33,14 @@
                     Text.shell("View trip or event").font(.headline)
                 }
             }
-            .padding(.trailing, dynamicTypeSize.isAccessibilitySize ? 0 : 88)
+            .padding(.trailing, dynamicTypeSize.isAccessibilitySize ? 0 : 52)
             .padding(16)
             .frame(maxWidth: .infinity, minHeight: 132, alignment: .topLeading)
             .foregroundStyle(pale)
             .background(Color(prefix + "CoverDeep", bundle: .module))
-            .overlay(alignment: .bottomTrailing) {
+            .overlay(alignment: .topTrailing) {
                 if !dynamicTypeSize.isAccessibilitySize {
-                    Image("plane", bundle: SummaryChip.glyphBundle)
-                        .font(.system(size: 104)).foregroundStyle(pale)
-                        .offset(x: 12, y: 24).accessibilityHidden(true)
+                    NativeCoverSticker(mid: Color(prefix + "CoverMid", bundle: .module))
                 }
             }
             .clipShape(RoundedRectangle(cornerRadius: 18))

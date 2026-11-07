@@ -3,8 +3,8 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Decide a wait: Buy (confirm a matching record, or bought without one), Skip, Remove, or Extend. Ready to
-    /// decide stays until the person acts; nothing is decided automatically.
+    /// Decide a wait: Buy (confirm a matching record, add a new one, or bought without one), Skip, Remove, or Extend.
+    /// Ready to decide stays until the person acts; nothing is decided automatically.
     struct NativeWaitDecisionSheet: View {
         let session: NativePurchaseSession
         let wait: NativePurchaseWait
@@ -12,7 +12,10 @@
         @Environment(\.dismiss) private var dismiss
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.nativeLifeSession) private var life
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @State private var desire = 0
+        @State private var adding = false
 
         var body: some View {
             NavigationStack {
@@ -41,6 +44,7 @@
                         decisions
                     }
                     if current.outcome == .skipped { NativeMoveToGoalSection(session: session, wait: current) }
+                    reopen
                 }
                 .navigationTitle(Text.shell("Decide"))
                 .toolbarTitleDisplayMode(.inline)
@@ -52,6 +56,33 @@
                             Text.shell("Done")
                         }
                     }
+                }
+                .nativeAddSheet(isPresented: $adding, initial: .purchase(seed))
+            }
+        }
+
+        private var seed: NativePurchaseEntrySeed {
+            .init(
+                amount: hidden ? nil : current.price, currency: current.price.currency, note: current.name,
+                category: current.category)
+        }
+
+        /// A decision that left no record and moved no money can be taken back.
+        @ViewBuilder private var reopen: some View {
+            var open = current
+            if current.outcome != nil, (try? open.reopen()) != nil {
+                Section {
+                    Button {
+                        Task {
+                            _ = await session.change(
+                                wait.id, life: life, ledger: ledger, referenceDate: referenceDate
+                            ) { try $0.reopen() }
+                        }
+                    } label: {
+                        Text.shell("Reopen")
+                    }
+                    .disabled(session.isSaving)
+                    .accessibilityIdentifier("native.purchases.decide.reopen")
                 }
             }
         }
@@ -114,6 +145,12 @@
                         }
                     }
                 }
+                Button {
+                    adding = true
+                } label: {
+                    Text.shell("Add new")
+                }
+                .accessibilityIdentifier("native.purchases.decide.addNew")
                 if current.outcome != .bought(event: nil) {
                     Button {
                         decide(.bought(event: nil))
@@ -124,7 +161,8 @@
             } header: {
                 Text.shell("Bought")
             } footer: {
-                Text.shell("Records from the start of the wait, within 10% of the price, with its category or shop.")
+                Text.shell(
+                    "Records from the start of the wait, within 10% of the price, with its category, shop, or name.")
             }
             if current.outcome == nil {
                 Section {
@@ -150,20 +188,15 @@
         private func decide(_ outcome: NativeWaitOutcome) {
             let rating = desire == 0 ? nil : desire
             Task {
-                let saved = await session.update { try $0.decide(wait.id, outcome, desire: rating, at: Date()) }
+                let saved = await session.change(wait.id, life: life, ledger: ledger, referenceDate: referenceDate) {
+                    try $0.decide(outcome, desire: rating, at: Date())
+                }
                 if saved, outcome != .skipped { dismiss() }
             }
         }
     }
 
     extension NativePurchaseBook {
-        mutating func decide(_ id: UUID, _ outcome: NativeWaitOutcome, desire: Int?, at instant: Date) throws {
-            guard let index = waits.firstIndex(where: { $0.id == id }) else {
-                throw DomainValidationError.missingReference("wait")
-            }
-            try waits[index].decide(outcome, desire: desire, at: instant)
-        }
-
         mutating func extend(_ id: UUID, days: Int) throws {
             guard let index = waits.firstIndex(where: { $0.id == id }) else {
                 throw DomainValidationError.missingReference("wait")

@@ -38,7 +38,8 @@ public struct NativeWaitCandidate: Hashable, Sendable, Identifiable {
 
 public enum NativeWaitDecisions {
     /// Expenses on or after the start day, in the same currency, within 10 percent of the last price, with the
-    /// category or the payee of the wait (F-262). Records that another wait already confirmed are left out.
+    /// category, the payee, or the name of the wait in the note (F-262). Records that another wait already confirmed
+    /// are left out.
     public static func candidates(
         for wait: NativePurchaseWait, ledger: LedgerBook, taken: Set<EntityID<LedgerEvent>>
     ) throws -> [NativeWaitCandidate] {
@@ -58,12 +59,30 @@ public enum NativeWaitDecisions {
                 let payee = component.counterparty.flatMap { payees[$0.id] }
                 let category = event.content.classifications.first { $0.component.id == component.id }?.category?.id
                 let samePayee = !wait.payee.isEmpty && payee?.lowercased() == wait.payee.lowercased()
-                guard (wait.category != nil && category == wait.category) || samePayee else { continue }
+                let sameName = event.content.annotations.note?.lowercased() == wait.name.lowercased()
+                guard (wait.category != nil && category == wait.category) || samePayee || sameName else { continue }
                 result.append(
                     .init(event: event.id, day: event.dates.financialDate, amount: component.amount, payee: payee))
             }
         }
         return result.sorted { $0.day < $1.day }
+    }
+
+    /// The decisions that this record could confirm, for the match cards of the record page. A candidate is never
+    /// proof, so each stays a question until the person answers it. A record that a wait confirmed matches no other.
+    public static func matches(
+        for event: EntityID<LedgerEvent>, book: NativePurchaseBook, ledger: LedgerBook
+    ) throws -> [NativePurchaseWait] {
+        guard confirmed(event, in: book) == nil else { return [] }
+        return try book.waits.filter { wait in
+            guard wait.outcome != .removed, !wait.rejected.contains(event) else { return false }
+            return try candidates(for: wait, ledger: ledger, taken: []).contains { $0.event == event }
+        }
+    }
+
+    /// The decision that names this record.
+    public static func confirmed(_ event: EntityID<LedgerEvent>, in book: NativePurchaseBook) -> NativePurchaseWait? {
+        book.waits.first { $0.outcome == .bought(event: event) }
     }
 
     /// Actual minus the last price, after a confirmation.

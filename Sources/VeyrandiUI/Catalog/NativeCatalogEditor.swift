@@ -168,6 +168,19 @@
 
         private var categoryFields: some View {
             Group {
+                Picker(selection: $input.icon) {
+                    ForEach(CategoryIcon.allCases, id: \.self) { icon in
+                        Label {
+                            Text.shell(icon.nativeTitle)
+                        } icon: {
+                            Image(icon.rawValue, bundle: .module)
+                        }
+                        .tag(icon)
+                    }
+                } label: {
+                    Text.shell("Icon")
+                }
+                .accessibilityIdentifier("native.catalog.icon")
                 Picker(selection: $input.applicability) {
                     Text.shell("Expense").tag(CategoryApplicability.expense)
                     Text.shell("Income").tag(CategoryApplicability.income)

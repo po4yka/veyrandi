@@ -89,15 +89,18 @@
         }
 
         private func row(_ item: NativePlannedItem) -> some View {
-            NativePlannedAmountRow {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: text.name(item))
-                    if let detail = text.detail(item, today: today) {
-                        Text(verbatim: detail).font(.footnote).foregroundStyle(.secondary)
+            HStack(spacing: 12) {
+                NativeEntityMark(identity: item.identity, form: .ring)
+                NativePlannedAmountRow {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: text.name(item))
+                        if let detail = text.detail(item, today: today) {
+                            Text(verbatim: detail).font(.footnote).foregroundStyle(.secondary)
+                        }
                     }
+                } amount: {
+                    Text(verbatim: text.amount(item)).monospacedDigit()
                 }
-            } amount: {
-                Text(verbatim: text.amount(item)).monospacedDigit()
             }
             .contentShape(.rect)
         }
@@ -147,8 +150,9 @@
         }
     }
 
-    /// One day of the Planned grid and the week strip. A day with an item holds one disc and a `+N` count; the number
-    /// sits small in the corner. The disc keeps the schedule in hidden mode and drops the initial of the name.
+    /// One day of the Planned grid and the week strip. A day with an item takes the tile color of its first item and
+    /// holds one disc and a `+N` count; the number sits small in the corner. In hidden mode the fill and the disc are
+    /// neutral, so the schedule stays and the category does not show.
     struct NativeCalendarDayTile: View {
         let day: NativePlannedDay
         let today: FinancialDate
@@ -165,8 +169,10 @@
             Button(action: select) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(isDisabled ? AnyShapeStyle(.clear) : AnyShapeStyle(.fill.tertiary))
-                    if let first = day.items.first { disc(first) }
+                        .fill(fill)
+                    if let first = day.items.first {
+                        NativeEntityMark(identity: first.identity, form: .disc).padding(.bottom, 8)
+                    }
                     VStack {
                         Spacer(minLength: 0)
                         HStack(alignment: .bottom) {
@@ -186,6 +192,8 @@
                 }
                 .frame(maxWidth: .infinity, minHeight: 56)
                 .contentShape(.rect)
+                // The seven columns keep their width at any text size; the label carries the day, count, and sum.
+                .dynamicTypeSize(...DynamicTypeSize.xLarge)
             }
             .buttonStyle(.plain)
             .disabled(isDisabled)
@@ -194,6 +202,12 @@
             )
             .accessibilityAddTraits(isSelected ? .isSelected : [])
             .accessibilityIdentifier("native.calendar.tile.\(NativeSubscriptionPlan.dayKey(day.date))")
+        }
+
+        private var fill: AnyShapeStyle {
+            if isDisabled { return AnyShapeStyle(.clear) }
+            guard !hidden, let first = day.items.first else { return AnyShapeStyle(.fill.tertiary) }
+            return NativeEntityStyle(first.identity).tile
         }
 
         private var number: some View {
@@ -205,20 +219,6 @@
                 )
                 .padding(.horizontal, isToday ? 4 : 0)
                 .background { if isToday { Capsule().fill(.tint) } }
-        }
-
-        private func disc(_ item: NativePlannedItem) -> some View {
-            ZStack {
-                Circle().fill(.fill.secondary)
-                if hidden {
-                    Image(systemName: "calendar").font(.caption)
-                } else {
-                    Text(verbatim: String(item.name.prefix(1)).uppercased()).font(.subheadline.weight(.semibold))
-                }
-            }
-            .frame(width: 30, height: 30)
-            .padding(.bottom, 8)
-            .accessibilityHidden(true)
         }
     }
 #endif

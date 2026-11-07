@@ -10,6 +10,7 @@
         enum InitialSource {
             case edit(LedgerEvent), draft(UUID), template(EntryTemplate), duplicate(LedgerEvent)
             case planPayment(NativePlanEntrySeed)
+            case purchase(NativePurchaseEntrySeed)
         }
         var initial: InitialSource?
         let close: () -> Void
@@ -157,6 +158,7 @@
                 captureMethods(entry)
                 NativeEntryRetainedDrafts(entry: entry, hidden: hidden) { resumeDraft($0, in: entry) }
                 if let date = today { NativeEntryRecentList(entry: entry, date: date, open: openForm) }
+                NativePurchaseCheckEntry()
                 defaultsRecovery(entry)
             }
             .listSectionSpacing(.compact)
