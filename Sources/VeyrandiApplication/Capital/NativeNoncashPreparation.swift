@@ -18,6 +18,13 @@ public struct NativeNoncashInput: Hashable, Sendable {
     public var note: String
     public var date: FinancialDate
     public var valuationSource: String
+    /// The current valuation that a correction replaces. Its date stays, and the original stays in history.
+    public var corrects: NoncashValuation? {
+        didSet {
+            guard let corrects else { return }
+            date = corrects.date; valuationSource = corrects.source
+        }
+    }
     public init(spaceID: SpaceID, cutoff: FinancialDate, direction: NoncashDirection, source: NoncashPosition? = nil) {
         self.source = source; self.spaceID = spaceID; self.cutoff = cutoff
         operationID = UUID(); positionID = source?.id ?? .init(); valuationID = UUID(); date = cutoff
@@ -31,6 +38,8 @@ public struct NativeNoncashInput: Hashable, Sendable {
 
 public struct NativeNoncashPrepared: Hashable, Sendable {
     public let original: NoncashPosition?
+    /// The valuation that a correction replaces.
+    public let corrected: NoncashValuation?
     public let owner: NoncashPosition
     public let command: LedgerCommand
     public let expectedBasis: CalculationReadBasis
@@ -49,6 +58,9 @@ public enum NativeNoncashPreparation {
             }
         }
         var valuations = input.source?.valuations ?? []
+        if let corrects = input.corrects {
+            try requireCorrection(corrects, of: input, value: value, at: instant)
+        }
         if let value {
             guard input.date <= input.cutoff else { throw DomainValidationError.outOfRange("future valuation") }
             valuations.append(
@@ -77,7 +89,20 @@ public enum NativeNoncashPreparation {
             operations: [.noncashPosition(owner)], authorDeviceID: deviceID, detailedHistory: true)
         _ = try read.ledger.applying(command, at: instant)
         return .init(
-            original: input.source, owner: owner, command: command, expectedBasis: read.basis, preparedAt: instant)
+            original: input.source, corrected: input.corrects, owner: owner, command: command,
+            expectedBasis: read.basis, preparedAt: instant)
+    }
+
+    /// A correction names the current record of its date, keeps that date, and states another value later.
+    private static func requireCorrection(
+        _ corrects: NoncashValuation, of input: NativeNoncashInput, value: Money?, at instant: Date
+    ) throws {
+        guard let source = input.source, source.valuations.contains(corrects), !source.replaced(corrects) else {
+            throw DomainValidationError.conflict
+        }
+        guard let value, value != corrects.value, input.date == corrects.date, instant > corrects.recordedAt else {
+            throw DomainValidationError.invalidValue("noncash valuation correction")
+        }
     }
 
     private static func digest(
@@ -87,7 +112,8 @@ public enum NativeNoncashPreparation {
         let values = [
             input.operationID.uuidString, owner.id.rawValue.uuidString, String(owner.metadata.revision.rawValue),
             String(describing: owner.definition), String(describing: owner.valuations),
-            String(describing: input.cutoff), basis.spaceID.rawValue.uuidString, basis.storeID.uuidString,
+            String(describing: input.cutoff), input.corrects?.id.uuidString ?? "", basis.spaceID.rawValue.uuidString,
+            basis.storeID.uuidString,
             basis.principal.rawValue.uuidString, String(basis.storeGeneration.rawValue),
             String(basis.accessRevision.generation.rawValue), deviceID.uuidString,
             String(instant.timeIntervalSinceReferenceDate),
