@@ -96,6 +96,70 @@ extension NativeEntryTests {
         try await assertFailedPreparedSaveCanBeDiscarded(arguments: ShellLaunch.russian + ShellLaunch.largestText)
     }
 
+    /// A failed save keeps the prepared draft. After a relaunch the draft reopens and saves the same
+    /// record once, and the cash changes once.
+    func testFailedManualSaveRecoversFromItsDraftAfterRelaunchAndSavesOnce() async throws {
+        let base = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
+        let app = launchShell(base + ["-native-test-review-save-failure"])
+        await createFirstAccount(app)
+        app.shellElement("shell.toolbar.add").tap()
+        app.buttons["native.entry.manual"].tap()
+        chooseAccount(app)
+        let amount = app.textFields["native.entry.amount"]
+        showCoreControl(amount, in: app, completeFrame: true)
+        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
+        amount.tap(); amount.typeText("12.50")
+        await finishAmountInput(in: app)
+        let save = app.buttons["native.entry.save"]
+        let ready = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(ready); guard ready else { return }
+        save.tap()
+        try await assertEntryFailureFeedback(in: app, retryLabel: "Retry")
+        XCTAssertFalse(app.shellElement("native.entry.saved").exists)
+
+        app.terminate(); app.launchArguments = base; app.launch()
+        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
+        assertCash("500.00", in: app)
+        app.shellElement("shell.toolbar.add").tap()
+        let drafts = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.draft."))
+        showCoreControl(drafts.firstMatch, in: app)
+        XCTAssertEqual(drafts.count, 1, "The failed save keeps one draft.")
+        drafts.firstMatch.tap()
+        XCTAssertTrue(app.textFields["native.entry.amount"].waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(app.textFields["native.entry.amount"].value as? String, "12.50")
+        capture(app, name: "Recovered failed manual save draft")
+        let retry = app.buttons["native.entry.save"]
+        let retryReady = await waitForNativeAction(retry, in: app)
+        XCTAssertTrue(retryReady); guard retryReady else { return }
+        retry.tap()
+        XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
+        app.buttons["native.entry.done"].tap()
+        XCTAssertTrue(app.shellElement("native.entry.form").waitForNonExistence(timeout: shellTimeout))
+
+        app.terminate(); app.launchArguments = base; app.launch()
+        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
+        assertCash("487.50", in: app)
+        app.shellElement("shell.toolbar.add").tap()
+        XCTAssertTrue(app.shellElement("native.entry.chooser").waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(drafts.count, 0, "A saved draft is removed.")
+        app.buttons["shell.sheet.close"].tap()
+        shellTabButton(.transactions, in: app).tap()
+        let records = app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@ AND label CONTAINS %@", "native.transaction.", "12.50"))
+        XCTAssertTrue(records.firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(records.count, 1, "The recovered draft saves one record.")
+        capture(app, name: "One recovered manual record after relaunch")
+    }
+
+    private func assertCash(_ amount: String, in app: XCUIApplication) {
+        shellTabButton(.overview, in: app).tap()
+        let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
+            .firstMatch
+        revealNativeOverview(account, in: app)
+        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(account.label.contains(amount), "Cash: " + account.label)
+    }
+
     private func assertFailedPreparedSaveCanBeDiscarded(arguments: [String]) async throws {
         let russian = arguments.contains("ru_RU")
         let base = arguments + ["-native-test-store", UUID().uuidString]
