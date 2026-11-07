@@ -20,6 +20,8 @@
         @State private var depositOpen: EntityID<LedgerEvent>?
         @State private var settlementEditing = false
         @State private var removal: NativeAttachmentRemoval?
+        @State private var reviewing: NativeReviewablePurchase?
+        @Environment(\.nativePurchases) private var purchases
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Environment(\.dismiss) private var dismiss
@@ -54,6 +56,7 @@
                     NativeTransactionRow(event: event).accessibilityIdentifier("native.transaction.summary")
                 }
                 recordContext(event)
+                NativeRecordPurchaseSection(event: event, reviewing: $reviewing)
                 NativeRecordOccurrencesSection(event: event.id)
                 NativeRecordLinksSection(event: event) { depositOpen = $0 }
                 NativeTransactionAttachments(event: event.id) { removal = $0 }
@@ -64,16 +67,12 @@
                 } header: {
                     Text.shell("Account movements")
                 }
-                Section {
-                    Button(role: .destructive) {
-                        removing = true
-                    } label: {
-                        Text.shell("Move to Trash")
-                    }
-                    .accessibilityIdentifier("native.transaction.trash")
-                }
+                trashSection
             }
             .accessibilityIdentifier("native.transaction.detail")
+            .sheet(item: $reviewing) { purchase in
+                if let purchases { NativePurchaseReviewSheet(session: purchases, purchase: purchase) }
+            }
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { editButton(event) }
                 ToolbarItem(placement: .primaryAction) { moreMenu(event) }
@@ -97,6 +96,17 @@
             .sheet(isPresented: $settlementEditing) { settlementSheet(event) }
             .sheet(isPresented: $metadataEditing) { metadataSheet(event) }
             .nativeAttachmentRemovalQuestion($removal)
+        }
+
+        private var trashSection: some View {
+            Section {
+                Button(role: .destructive) {
+                    removing = true
+                } label: {
+                    Text.shell("Move to Trash")
+                }
+                .accessibilityIdentifier("native.transaction.trash")
+            }
         }
 
         private func counterparty(_ component: EventComponent) -> Counterparty? {

@@ -3,9 +3,39 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Check a purchase (F-260, F-269). The check is read-only; only Buy now, Wait, or Skip writes a record.
+    /// The Add chooser's way into a purchase check: a section that opens the check over the chooser.
+    struct NativePurchaseCheckEntry: View {
+        @Environment(\.nativePurchases) private var purchases
+        @State private var checking = false
+
+        var body: some View {
+            if let purchases {
+                Section {
+                    Button {
+                        checking = true
+                    } label: {
+                        Label {
+                            Text.shell("Check a purchase")
+                        } icon: {
+                            Image(systemName: "cart")
+                        }
+                    }
+                    .accessibilityIdentifier("native.entry.checkPurchase")
+                    .sheet(isPresented: $checking) { NativePurchaseCheckForm(session: purchases) }
+                } header: {
+                    Text.shell("Plan ahead")
+                }
+            }
+        }
+    }
+
+    /// Check a purchase (F-260, F-269). The check is read-only; only Buy now, Wait, Skip, or Save installment plan
+    /// writes a decision and its purchase plan. Checking from a plan page decides for that plan.
     struct NativePurchaseCheckForm: View {
         let session: NativePurchaseSession
+        var plan: NativePlan?
+        @Environment(\.nativeLifeSession) private var life
+        @Environment(\.amountsHidden) private var hidden
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
         @Environment(\.locale) private var locale
@@ -20,6 +50,10 @@
         @State private var parts = NativePartsFields()
         @State private var failed = false
         @State private var rateEditor: NativeManualRateEditorSelection?
+        /// One decision for each open form, so a retry after a failed save writes the same plan and wait.
+        @State private var waitID = UUID()
+        @State private var newPlan = UUID()
+        @State private var buying: NativePurchaseWait?
 
         var body: some View {
             let check = self.check
@@ -44,8 +78,12 @@
                         }
                     }
                 }
-                .onAppear { currency = currency ?? currencies.first }
+                .onAppear(perform: fill)
             }
+            .sheet(
+                item: $buying, onDismiss: { dismiss() },
+                content: { NativeWaitDecisionSheet(session: session, wait: $0) }
+            )
             .sheet(item: $rateEditor) { selection in
                 if let currencySession {
                     NativeCurrencyRateEditor(session: currencySession, selection: selection, inputLocale: locale)
@@ -88,6 +126,17 @@
 
         @ViewBuilder private func decisions(_ check: NativePurchaseCheck?) -> some View {
             if let check {
+                if let parts = check.parts, case .value = parts, canSaveParts {
+                    Section {
+                        Button {
+                            Task { await saveInstallment(check) }
+                        } label: {
+                            Text.shell("Save installment plan")
+                        }
+                        .disabled(session.isSaving || name.trimmingCharacters(in: .whitespaces).isEmpty)
+                        .accessibilityIdentifier("native.purchases.check.saveParts")
+                    }
+                }
                 Section {
                     HStack(spacing: 12) {
                         decision("Buy now") { await decide(check, outcome: .bought(event: nil), days: 0) }
@@ -147,18 +196,63 @@
                 input, read: read, rates: currencySession?.value?.activeRates, book: session.book, today: today,
                 commitments: Date())
         }
+    }
+
+    extension NativePurchaseCheckForm {
+        private var planID: UUID { plan?.id ?? newPlan }
+
+        /// A plan with its own costs or stages keeps them; its payments are edited on the plan page.
+        private var canSaveParts: Bool { plan.map { $0.costs.isEmpty && $0.stages.isEmpty } ?? true }
+
+        private func fill() {
+            currency = currency ?? plan?.currency ?? currencies.first
+            guard let plan, name.isEmpty else { return }
+            name = plan.name
+            category = plan.category
+            if !hidden, let estimate = plan.estimate { amount = LocalizedMoneyInput.text(estimate, locale: locale) }
+        }
+
+        private func wait(_ check: NativePurchaseCheck, outcome: NativeWaitOutcome?, days: Int) throws
+            -> NativePurchaseWait
+        {
+            let now = Date()
+            var wait = try NativePurchaseWait(
+                id: waitID, plan: planID, name: name, price: check.price, category: category, startedAt: now,
+                tierDays: days, timeZoneIdentifier: TimeZone.current.identifier)
+            wait.parts = terms
+            if let outcome { try wait.decide(outcome, desire: nil, at: now) }
+            return wait
+        }
 
         private func decide(_ check: NativePurchaseCheck, outcome: NativeWaitOutcome?, days: Int) async {
-            let now = Date()
-            let saved = await session.update { book in
-                var wait = try NativePurchaseWait(
-                    name: name, price: check.price, category: category, startedAt: now, tierDays: days,
-                    timeZoneIdentifier: TimeZone.current.identifier)
-                wait.parts = terms
-                if let outcome { try wait.decide(outcome, desire: nil, at: now) }
-                book.waits.append(wait)
+            guard let wait = try? wait(check, outcome: outcome, days: days),
+                await session.save(wait, life: life, ledger: ledger, referenceDate: referenceDate)
+            else {
+                failed = true
+                return
             }
-            if saved { dismiss() } else { failed = true }
+            // Buy now shows the matching records before anything else; the sheet closes this form with it.
+            if outcome == .bought(event: nil) { buying = wait } else { dismiss() }
+        }
+
+        private func saveInstallment(_ check: NativePurchaseCheck) async {
+            guard let terms, let wait = try? wait(check, outcome: .bought(event: nil), days: 0),
+                let plan = try? NativePurchasePlans.installmentPlan(
+                    for: wait, terms: terms, names: names, at: Date()),
+                await session.save(wait, installment: plan, life: life, ledger: ledger, referenceDate: referenceDate)
+            else {
+                failed = true
+                return
+            }
+            dismiss()
+        }
+
+        private var names: NativeInstallmentNames {
+            let (bundle, locale) = (VeyrandiTypography.localizationBundle, locale)
+            return .init(
+                fees: String(localized: "Fees", bundle: bundle, locale: locale),
+                interest: String(localized: "Interest", bundle: bundle, locale: locale),
+                payment: { String(localized: "Payment \($0) of \($1)", bundle: bundle, locale: locale) })
         }
     }
 #endif

@@ -17,6 +17,8 @@
                 if let today { await entry?.duplicate(event, date: today, locale: locale) }
             case .planPayment(let seed):
                 if let today { await entry?.startPlanPayment(seed, date: today, locale: locale) }
+            case .purchase(let seed):
+                if let today { await entry?.startFilled(seed, date: today, locale: locale) }
             }
         }
     }
