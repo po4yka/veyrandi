@@ -60,6 +60,26 @@ public struct NativePlacesReport: Hashable, Sendable {
     public var notOnMapEvents: [EntityID<LedgerEvent>] { noPlace.events + noMapPosition.events }
 }
 
+extension NativePlacesReport {
+    /// The report for hidden mode: every place has one neutral name and no address or category, and the newest record
+    /// comes first, because the usual order ranks the places by spending. The positions stay on the map.
+    public func hidingPlaces(named name: String) -> NativePlacesReport {
+        let neutral = places.map {
+            NativePlaceRow(
+                id: $0.id, name: name, address: nil, location: $0.location, total: $0.total,
+                isEstimated: $0.isEstimated, recordCount: $0.recordCount, latestRecord: $0.latestRecord,
+                category: nil, hasOtherCategories: false, events: $0.events)
+        }
+        return .init(
+            covered: covered,
+            places: neutral.sorted {
+                ($0.latestRecord, $0.id.rawValue.uuidString) > ($1.latestRecord, $1.id.rawValue.uuidString)
+            },
+            total: total, isEstimated: isEstimated, noPlace: noPlace, noMapPosition: noMapPosition, expense: expense,
+            usesConversion: usesConversion, status: status, filterAccounts: [], filterCategories: [], gaps: gaps)
+    }
+}
+
 public enum NativePlacesProjection {
     /// `places` is the place store of the space. A record of a place that it does not hold counts as No map position.
     public static func calculate(_ input: NativeAnalyticsInput, places: [Place]) throws -> NativePlacesReport {

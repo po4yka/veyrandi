@@ -73,7 +73,7 @@
             VStack(alignment: .leading, spacing: 8) {
                 layout {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: row.name)
+                        if hidden { Text.shell("Subscription") } else { Text(verbatim: row.name) }
                         Text(verbatim: subtitle).font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                     }
                     if !textSize.isAccessibilitySize { Spacer(minLength: 12) }
@@ -134,7 +134,7 @@
                 NavigationLink(value: scope.route(to: row.subscriptionID)) {
                     layout {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: row.name)
+                            if hidden { Text.shell("Subscription") } else { Text(verbatim: row.name) }
                             Text(verbatim: NativeSubscriptionPlanText(locale: locale).charges(row.chargeCount))
                                 .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                         }

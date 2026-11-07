@@ -18,10 +18,11 @@ public struct NativePlannedItem: Hashable, Sendable, Identifiable {
     /// The state of a payment. A subscription charge has none: a schedule does not confirm payment.
     public let status: NativeOccurrenceStatus?
     public let category: String?
+    public let identity: NativeEntityIdentity
 
     public init(
         source: Source, name: String, date: FinancialDate, amount: Money?, isEstimate: Bool,
-        status: NativeOccurrenceStatus?, category: String? = nil
+        status: NativeOccurrenceStatus?, category: String? = nil, identity: NativeEntityIdentity? = nil
     ) {
         self.source = source
         self.name = name
@@ -30,6 +31,13 @@ public struct NativePlannedItem: Hashable, Sendable, Identifiable {
         self.isEstimate = isEstimate
         self.status = status
         self.category = category
+        if let identity {
+            self.identity = identity
+        } else if case .subscription = source {
+            self.identity = .subscription
+        } else {
+            self.identity = .uncategorized
+        }
     }
 
     /// A subscription charge before today. An open payment before today is overdue, not handled.
@@ -116,7 +124,8 @@ public enum NativePlannedCalendar {
                 NativePlannedItem(
                     source: .payment(plan: occurrence.plan, slot: occurrence.slot), name: occurrence.name,
                     date: occurrence.dueDate, amount: occurrence.remaining, isEstimate: occurrence.isEstimate,
-                    status: occurrence.status, category: categoryName(of: occurrence.plan, in: book))
+                    status: occurrence.status, category: category(of: occurrence.plan, in: book)?.name,
+                    identity: category(of: occurrence.plan, in: book).map { .category($0.id, $0.icon) })
             }
         let charges = try subscriptionItems(plans: book.planning.subscriptions, window: window)
         return (payments + charges).sorted {
@@ -124,11 +133,11 @@ public enum NativePlannedCalendar {
         }
     }
 
-    private static func categoryName(of id: EntityID<RepeatingPayment>, in book: LedgerBook) -> String? {
+    private static func category(of id: EntityID<RepeatingPayment>, in book: LedgerBook) -> VeyrandiCore.Category? {
         guard let plan = book.planning.repeatingPayments.first(where: { $0.payment.id == id }),
             let category = plan.currentTerms?.category?.id
         else { return nil }
-        return book.catalog.categories.first { $0.id == category }?.name
+        return book.catalog.categories.first { $0.id == category }
     }
 
     /// A date with no price stays a row with no amount, so an incomplete schedule does not disappear.

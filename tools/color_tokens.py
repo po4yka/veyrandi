@@ -36,7 +36,7 @@ BASE = {'light': 'light', 'dark': 'dark', 'icl': 'light', 'icd': 'dark'}  # appe
 IC_OF = {'icl': 'light', 'icd': 'dark'}
 REQUIRED = ('modes', 'defaultPalette', 'palettes', 'status', 'categories', 'onIdentity', 'system',
             'trackAlpha', 'tileMix', 'surfaces', 'floors')
-COVER_COLORSET_ROLES = ('Deep', 'Pale')
+COVER_COLORSET_ROLES = ('Deep', 'Mid', 'Pale')
 COLORSET_ROLES = {'Tint': 'tint', 'TintInk': 'onTint', 'ChartInk': 'ink', 'ChartNeutral': 'neutral'}
 OVERVIEW_COLORSET_SOURCES = {
     **{'OverviewCategory' + role.title(): ('categories', role) for role in (
@@ -45,7 +45,7 @@ OVERVIEW_COLORSET_SOURCES = {
     'OverviewNegative': ('status', 'neg'),
     'OverviewWarning': ('status', 'warn'),
 }
-SHELL_SET = re.compile(r'^(?:Shell(?:[A-Za-z]*(?:Tint(?:Ink)?|ChartInk|ChartNeutral|Cover(?:Deep|Pale))|SecondaryLabel)|' + '|'.join(OVERVIEW_COLORSET_SOURCES) + r')\.colorset$')
+SHELL_SET = re.compile(r'^(?:Shell(?:[A-Za-z]*(?:Tint(?:Ink)?|ChartInk|ChartNeutral|Cover(?:Deep|Mid|Pale))|SecondaryLabel)|' + '|'.join((*OVERVIEW_COLORSET_SOURCES, 'OverviewOnIdentity')) + r')\.colorset$')
 CSS = re.compile(r'(/\* color-tokens:begin css (?P<args>[^*]*)\*/\n)(?P<body>.*?)(/\* color-tokens:end css \*/)', re.S)
 JS = re.compile(r'(/\* color-tokens:begin js \*/\n)(?P<body>.*?)(/\* color-tokens:end js \*/)', re.S)
 
@@ -253,6 +253,7 @@ def colorset_files(d, directory):
         {mode: d['system']['labelBase'][BASE[mode]] for mode in MODES}, d['system']['label2Alpha'])
     for name, (section, role) in OVERVIEW_COLORSET_SOURCES.items():
         files[Path(directory) / f'{name}.colorset/Contents.json'] = colorset(d[section][role])
+    files[Path(directory) / 'OverviewOnIdentity.colorset/Contents.json'] = colorset(d['onIdentity'])
     return files
 
 

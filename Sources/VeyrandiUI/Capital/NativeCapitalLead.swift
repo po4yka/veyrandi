@@ -53,7 +53,11 @@
 
         @ViewBuilder private func hero(_ capital: NativeOverviewCapital, currency: Currency) -> some View {
             if hidden {
+                // The figure has no value to read, so VoiceOver says why instead of the symbol and the dots.
                 HeroFigure(.hidden(currency))
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text.shell("Amounts are hidden"))
+                    .accessibilityIdentifier("native.capital.netWorth")
             } else if let worth = capital.netWorth {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     if capital.isEstimated { Text(verbatim: "≈").font(.title).accessibilityHidden(true) }

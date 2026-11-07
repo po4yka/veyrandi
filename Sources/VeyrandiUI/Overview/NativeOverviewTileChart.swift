@@ -91,7 +91,8 @@
                             }
                         }
                     }
-                    Image("tag", bundle: .module).resizable().scaledToFit().frame(width: 24, height: 24)
+                    Image(snapshot.week.categories.first?.icon?.rawValue ?? "tag", bundle: .module)
+                        .resizable().scaledToFit().frame(width: 24, height: 24)
                         .foregroundStyle(snapshot.week.categories.first.map(OverviewColors.category) ?? colors.ink)
                 }
             }

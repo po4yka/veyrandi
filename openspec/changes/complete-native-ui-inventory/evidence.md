@@ -1055,3 +1055,79 @@ Limits:
 - In time zones of UTC+12 and later, the example clock still precedes the seed.
 - `at: Date()` outside `Sources/VeyrandiUI/Capital/` and the restored planning review was not examined.
 - The full gate and the iPad lane did not run for this task.
+
+## Card system beyond Overview (task 4.6, part, 2026-11-07)
+
+Task 4.6 stays open. The list under Open names what remains.
+
+- Done: a category stores its Lucide icon. Records, Overview categories, planned rows, and the record page lead with one entity mark family: tile, lead, ring, and disc. Calendar day tiles have a category tile color and a disc. The month cost card has the subscription share strip. The sentence chip and the trip cover use the restrained sticker. An overspent envelope has one summary sentence. The example book uses its own category icons.
+- Red, compile: `swift test --filter NativeCategoryIconPersistence` failed before the field existed (`extra argument 'icon'`). `NativeBudgetOverSentence` failed before the type existed (`cannot find ... in scope`).
+- Red, behavior: with the glyph forced to `tag`, `./tools/test-ios.sh unit VeyrandiShellTests/NativeEntityMarkTests` exit 1, because `aCategoryUsesItsOwnGlyphAndNotTheGenericOne` failed `style.glyph == "bus"`.
+- UI on the Simulator, iPhone 17 Pro, iOS 27: `testLargestTextKeepsTheAgendaAndTheMonthUsable` failed at the Expand tap in two full suite runs. Screenshots around the tap showed the cause: after the rows were revealed, Expand sat under the floating toolbar, so the tap reached the toolbar and the page scrolled to the top. The test now moves Expand below the toolbar before the tap. The new tile heights changed the scroll positions and exposed this.
+- Screens inspected in the real app with the example book, through temporary tests that are not committed: Overview, Transactions rows, Planning, and Calendar in EN light and EN dark and in RU dark at Accessibility L. Overview and Transactions rows also in RU light. The mark gallery from `NativeEntityMarkTests` (6 of 6): light EN, light RU xxL, dark EN, dark RU AX3. The sticker glyph stays in its tile, tile text does not overlap, and marks stay readable in both appearances.
+- Hidden mode, inspected on screens in EN light only: Overview has no chip; Transactions rows, planned rows, and Calendar tiles use the neutral tag mark and no category color or icon; the month has no share strip. The strip is hidden from accessibility, so no UI test asserts it.
+- Checks on the merge of `main` at `f8ea4e17`, with the test fix: `./tools/lint.sh` exit 0; `swift test --enable-code-coverage` exit 0; `tools/verify-coverage.py` on all test bundles 95.86% against the floor of 95.75%; `tools/verify-project.py` exit 0; `./tools/test-ios.sh ui` `NativePlannedCalendarTests` 4 of 4. On the first merge at `0a6607c4`: `NativeBudgetEnvelopeTests` 3 of 3, `NativeRecordPageTests` 5 of 5, and `./tools/test-ios.sh unit` `NativeEntityMarkTests` and `NativePlannedTextTests` 16 of 16.
+- Earlier checks on `7c66ccba`, before the merge of `main`: `./tools/lint.sh` exit 0; `swift test --enable-code-coverage` exit 0; `tools/verify-coverage.py` on all test bundles 95.84% against the floor of 95.75%; `tools/color_tokens.py --check --gate` exit 0; `tools/screen_text_lint.py --check` exit 0; `tools/verify-project.py` exit 0.
+- Open:
+  - Summary sentence on the net worth block, trip page, and insight detail. Planning lead: hero, caption row, figures row, Cover capsule. Entity chip as a title mark on account, category, and subscription pages.
+  - Subscriptions have no category in Core. Their mark and ring stay neutral with `calendar-sync`; no category is invented. Veyrandi has no merchant logo or brand color source, so no merchant mark exists.
+  - Category color is still the identifier mapping `OverviewColors.category(id:)`, not the stored, first unused, person-chosen color of section 9.
+  - The matched geometry move from strip to grid is absent. The Recorded cell of `NativeCalendarGrid`, the Places pin, widget rows, and the widget trip sticker are unchanged. Transfer and income use the `wallet` glyph because no arrow glyph is bundled.
+  - Snapshot baselines are not verified or recorded. Both local Simulators fail with "Unsupported snapshot environment", because Xcode 27.2 build 27B52 is not a registered profile. `DifferenceCard` chip baselines will differ, because the sticker is the default, and Shell Overview and Planning baselines can differ too. Run `./tools/record-snapshots.sh` on a registered profile and inspect the candidates.
+
+## Hidden mode, spoken values, and external surfaces (task 7.2, 2026-11-07)
+
+A walk of the populated example book with amounts hidden found leaks that the
+static audit did not show:
+
+- The Analytics Categories filter bar showed the account name.
+- Places showed the name, address, and category of each place, and it ranked the
+  places by spending. The Filters item listed the names.
+- Subscription costs showed the subscription name in each row.
+- Portfolio review showed the target shares in its targets form.
+- VoiceOver said "€ ••••" for the Capital hero.
+- The widget and Siri snapshot kept the categories that have spending, in rank
+  order. `CategorySpendingQuery` offered them, and the snippet said the category
+  name.
+
+Fixes: the hidden snapshot holds no category, the category query offers the
+catalog, and the snippet and dialog name no category. The Places report has a
+hidden projection (`hidingPlaces(named:)`): each place is named "Place", has no
+address or category, and the newest record is first. The filters and the target
+form are not shown in hidden mode. Subscription rows say "Subscription". The
+Capital hero says "Amounts are hidden".
+
+- Red, package: `swift test --jobs 4 --filter SystemSurface`, exit 1.
+  `hiddenSnapshotHoldsNoSpendingCategory` failed.
+- Red, UI: `./tools/test-ios.sh ui VeyrandiUITests/NativeHiddenBookTests` on the
+  unfixed tree, 4 of 4 failed (`tests-ui-20261107T083056Z-85626`). The first
+  VoiceOver walk recorded "€ ••••" for the Capital hero.
+- Green, package: `swift test --jobs 4 --filter "SystemSurface|NativePlacesReport"`,
+  exit 0, 54 tests, with `hiddenSnapshotHoldsNoSpendingCategory` and
+  `hiddenReportNamesNoPlaceAndDoesNotRankBySpending`.
+- Green, UI, iPhone 17 Pro, iOS 27.0, dark appearance: `NativeHiddenBookTests`,
+  5 of 5, plus the Russian largest-text crawl, 6 of 6, exit 0
+  (`tests-ui-20261107T093640Z-54197`). The VoiceOver test moves 30 steps on each of
+  the 5 roots with `XCUIDevice.shared.voiceOverService` and asserts that no
+  utterance has a currency amount, a percent, a fixture name, or "••••".
+- Crawl, temporary test, not committed: 54 pages in English with light appearance
+  and default text, and 43 pages in Russian with dark appearance and the largest
+  text. The visible and spoken text of each page had no amount, percent, or
+  fixture name. The masks fit at the largest text size.
+- Lint: `swift format lint --strict` and `swiftlint lint` on the changed files,
+  no findings.
+
+Limits:
+
+- The hidden widgets, the Siri snippet, and the trip Live Activity were not
+  rendered on a device or in Xcode Previews. The package test proves the snapshot
+  that they read. `Widgets/SurfacePreviews.swift` has hidden previews for a later
+  render. A real Siri run belongs to task 8.2.
+- The Places map keeps the true positions of the places in hidden mode. The
+  owner must decide whether the positions are a disclosure.
+- Some tab bar images have the symbol name as the label, for example
+  `building.classical.columns.fill`. VoiceOver did not say these names in the walk.
+- At the largest text size, some date ranges truncate ("1—30 сен…"). The masks do
+  not truncate.
+- The iPad lane and the full gate did not run for this task.
+||||||| 0a6607c4

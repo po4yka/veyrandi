@@ -17,6 +17,7 @@ public struct SummarySentence: View {
     let size: Size
     let sentence: (Text) -> Text
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.summaryChipTreatment) private var treatment
     @ScaledMetric(relativeTo: .title2) private var padding = 1.4
     @ScaledMetric(relativeTo: .title2) private var leadScale: CGFloat = 1
     @ScaledMetric(relativeTo: .title3) private var cardScale: CGFloat = 1
@@ -32,7 +33,7 @@ public struct SummarySentence: View {
         if let chip {
             ViewThatFits(in: .horizontal) {
                 ChipFitLayout {
-                    paragraph(capsule(chip)).textRenderer(ChipRenderer(colorScheme: colorScheme))
+                    paragraph(capsule(chip)).textRenderer(ChipRenderer(colorScheme: colorScheme, treatment: treatment))
                     Text("\(capsule(chip))\(trailing)").tracking(tracking).font(font).fixedSize().hidden()
                 }
                 paragraph(plain(chip))
@@ -70,7 +71,13 @@ public struct SummarySentence: View {
         let glued = SummaryChip.capsuleName(chip.name)
         let edge = Text(verbatim: "\u{00A0}").kerning(padding)
         let name = Text(verbatim: glued).foregroundStyle(.primary)
-        return Text("\(edge)\(glyph(chip))\u{00A0}\(name)\(edge)").tracking(0).font(chipFont)
+        let mark =
+            treatment == .sticker
+            ? Text(Image(decorative: chip.style.glyph, bundle: SummaryChip.glyphBundle))
+                .foregroundStyle(Color("OverviewOnIdentity", bundle: SummaryChip.glyphBundle))
+                .customAttribute(ChipGlyphMark())
+            : glyph(chip)
+        return Text("\(edge)\(mark)\u{00A0}\(name)\(edge)").tracking(0).font(chipFont)
             .customAttribute(ChipMark(tone: chip.style.tone))
     }
 
@@ -84,15 +91,33 @@ struct ChipMark: TextAttribute {
     let tone: SummaryChip.Tone
 }
 
-/// Draws one capsule behind the chip runs of a line, never taller than the line. Layout stays native.
+/// Marks the glyph of a capsule, so that the renderer can draw the sticker tile under it.
+struct ChipGlyphMark: TextAttribute {}
+
+/// The decorative treatment of a sentence chip (DESIGN.md section 9). The sticker is the default; the flat capsule
+/// stays available.
+public enum SummaryChipTreatment: Hashable, Sendable {
+    case sticker, flat
+}
+
+extension EnvironmentValues {
+    @Entry public var summaryChipTreatment: SummaryChipTreatment = .sticker
+}
+
+/// Draws one capsule behind the chip runs of a line, never taller than the line. Layout stays native. The sticker
+/// tile tilts over the glyph; it adds no height to the line, so it can only extend into the display padding.
 struct ChipRenderer: TextRenderer {
     let colorScheme: ColorScheme
+    var treatment = SummaryChipTreatment.sticker
+
+    var displayPadding: EdgeInsets { .init(top: 6, leading: 6, bottom: 8, trailing: 6) }
 
     func draw(layout: Text.Layout, in context: inout GraphicsContext) {
         let chipLines = layout.filter { line in line.contains { $0[ChipMark.self] != nil } }.count
         for line in layout {
             let runs = line.filter { $0[ChipMark.self] != nil }
-            if chipLines == 1, let first = runs.first, let tone = first[ChipMark.self]?.tone {
+            let drawn = chipLines == 1 ? runs.first?[ChipMark.self]?.tone : nil
+            if let tone = drawn, let first = runs.first {
                 let union = runs.dropFirst().reduce(first.typographicBounds.rect) {
                     $0.union($1.typographicBounds.rect)
                 }
@@ -105,9 +130,62 @@ struct ChipRenderer: TextRenderer {
                     context.fill(capsule, with: .style(.fill.tertiary))
                 }
             }
-            context.draw(line)
+            for run in line {
+                if treatment == .sticker, let tone = drawn, run[ChipGlyphMark.self] != nil {
+                    drawSticker(run, tone: tone, in: context)
+                } else {
+                    context.draw(run)
+                }
+            }
         }
     }
+
+    private func drawSticker(_ run: Text.Layout.Run, tone: SummaryChip.Tone, in context: GraphicsContext) {
+        let box = run.typographicBounds.rect
+        let side = box.height * 0.92
+        let tile = CGRect(x: box.midX - side / 2, y: box.midY - side / 2, width: side, height: side)
+        let shape = Path(roundedRect: tile, cornerRadius: side * 0.34, style: .continuous)
+        var tilted = context
+        tilted.translateBy(x: tile.midX, y: tile.midY)
+        tilted.rotate(by: .degrees(NativeStickerStyle.tilt))
+        tilted.translateBy(x: -tile.midX, y: -tile.midY)
+        let color: Color =
+            switch tone {
+            case .category(let color): color
+            case .label: Color("OverviewCategoryUncat", bundle: SummaryChip.glyphBundle)
+            }
+        var shadowed = tilted
+        if colorScheme == .light {
+            shadowed.addFilter(
+                // swiftlint:disable:next native_shadow
+                .shadow(
+                    color: .black.opacity(NativeStickerStyle.shadowOpacity), radius: NativeStickerStyle.shadowRadius,
+                    y: NativeStickerStyle.shadowOffset))
+        }
+        shadowed.fill(shape, with: .color(color))
+        tilted.stroke(
+            shape, with: .color(NativeStickerStyle.keyline), lineWidth: NativeStickerStyle.keylineWidth)
+        // The glyph has the size of the line; the tile holds it with a margin.
+        tilted.translateBy(x: tile.midX, y: tile.midY)
+        tilted.scaleBy(x: NativeStickerStyle.glyphScale, y: NativeStickerStyle.glyphScale)
+        tilted.translateBy(x: -tile.midX, y: -tile.midY)
+        tilted.draw(run)
+    }
+}
+
+/// The restrained sticker of DESIGN.md section 9: a solid tile, a keyline, a tilt of 6 degrees, and a soft shadow.
+/// A dark surface has a keyline in the surface color and no shadow, because a black shadow does not show there.
+enum NativeStickerStyle {
+    static let tilt = -6.0
+    static let shadowOpacity = 0.28
+    static let shadowOffset: CGFloat = 3
+    /// The prototype blur of 6 pt. SwiftUI measures a shadow by radius, which is half of the blur.
+    static let shadowRadius: CGFloat = 3
+    static let keylineWidth: CGFloat = 1.5
+    static let glyphScale: CGFloat = 0.68
+
+    /// White on a light surface and the dark surface color in dark appearance, which is the on-identity value.
+    static var keyline: Color { Color("OverviewOnIdentity", bundle: SummaryChip.glyphBundle) }
 }
 
 /// Reports the width of the chip and its punctuation as the ideal width, so `ViewThatFits` keeps the capsule form

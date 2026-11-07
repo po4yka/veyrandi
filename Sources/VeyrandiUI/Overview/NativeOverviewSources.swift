@@ -218,9 +218,18 @@
             .buttonStyle(.plain)
         }
 
+        /// A scheduled charge shows the ring; a future-dated record keeps the filled tile (DESIGN.md section 5).
+        @ViewBuilder private var mark: some View {
+            if let id = item.eventID, let book = ledger.book, let event = book.events.first(where: { $0.id == id }) {
+                NativeEntityMark(identity: .record(event, in: book))
+            } else {
+                NativeEntityMark(identity: .subscription, form: .ring)
+            }
+        }
+
         private var row: some View {
             HStack(alignment: textSize.isAccessibilitySize ? .top : .center) {
-                Image(systemName: "calendar").frame(width: 32, height: 32)
+                mark
                 rowLayout {
                     descriptiveText
                     if !textSize.isAccessibilitySize { Spacer() }

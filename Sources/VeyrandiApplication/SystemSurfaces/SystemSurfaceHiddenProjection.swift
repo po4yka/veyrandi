@@ -1,5 +1,6 @@
 extension SystemSurfaceContent {
-    /// The content for hidden mode: no amount and no financial mark. Names, dates, and counts stay.
+    /// The content for hidden mode: no amount and no financial mark. Names, dates, and counts stay, except
+    /// spending categories: only a category with spending has a row, and the row order is its rank.
     func hidingAmounts() -> SystemSurfaceContent {
         .init(
             spaceID: spaceID, spaceName: spaceName, reportingCurrency: reportingCurrency,
@@ -41,6 +42,6 @@ extension SystemSurfaceCashFlow {
         .init(
             period: period, difference: nil, income: nil, expense: nil,
             weeks: weeks.map { .init(dates: $0.dates, expense: nil, hasIncome: false, isCurrent: $0.isCurrent) },
-            categories: categories.map { .init(categoryID: $0.categoryID, name: $0.name, amount: nil) })
+            categories: [])
     }
 }
