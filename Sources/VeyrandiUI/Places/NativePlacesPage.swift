@@ -8,6 +8,7 @@
     struct NativePlacesPage: View {
         let analytics: NativeAnalyticsSession
         @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @State private var opened = false
         @State private var monitor = NativeLocationAccessMonitor()
@@ -20,8 +21,8 @@
 
         private var session: NativePlacesSession { analytics.places }
 
-        private var selected: NativePlaceRow? {
-            session.selection.flatMap { id in session.report?.places.first { $0.id == id } }
+        private var report: NativePlacesReport? {
+            hidden ? session.report?.hidingPlaces(named: Localizer(locale: locale)("Place")) : session.report
         }
 
         var body: some View {
@@ -45,12 +46,14 @@
         }
 
         @ViewBuilder private var content: some View {
-            if let report = session.report {
+            if let report {
                 if session.showsList {
                     NativePlacesList(
                         report: report, access: monitor.access, session: session, analytics: analytics)
                 } else {
-                    NativePlacesMap(report: report, access: monitor.access, session: session, selected: selected)
+                    NativePlacesMap(
+                        report: report, access: monitor.access, session: session,
+                        selected: session.selection.flatMap { id in report.places.first { $0.id == id } })
                 }
             } else if session.failed {
                 ContentUnavailableView {
@@ -62,22 +65,25 @@
         }
 
         @ToolbarContentBuilder private var toolbar: some ToolbarContent {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    filtering = true
-                } label: {
-                    Label {
-                        // swiftlint:disable:next empty_count
-                        if session.filter.count == 0 {
-                            Text.shell("Filters")
-                        } else {
-                            Text.shell("Filters: \(session.filter.count)")
+            // The filter choices name accounts and categories with expense.
+            if !hidden {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        filtering = true
+                    } label: {
+                        Label {
+                            // swiftlint:disable:next empty_count
+                            if session.filter.count == 0 {
+                                Text.shell("Filters")
+                            } else {
+                                Text.shell("Filters: \(session.filter.count)")
+                            }
+                        } icon: {
+                            Image(systemName: "line.3.horizontal.decrease")
                         }
-                    } icon: {
-                        Image(systemName: "line.3.horizontal.decrease")
                     }
+                    .accessibilityIdentifier("native.places.filters")
                 }
-                .accessibilityIdentifier("native.places.filters")
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {

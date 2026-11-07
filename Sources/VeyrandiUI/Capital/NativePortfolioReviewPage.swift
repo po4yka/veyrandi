@@ -57,13 +57,16 @@
                     Section {
                         ForEach(review.lines, id: \.asset) { line in row(line, estimated: review.isEstimated) }
                     }
-                    Section {
-                        Button {
-                            editing = true
-                        } label: {
-                            Text.shell("Allocation targets")
+                    // The targets form shows the names and the target shares.
+                    if !hidden {
+                        Section {
+                            Button {
+                                editing = true
+                            } label: {
+                                Text.shell("Allocation targets")
+                            }
+                            .accessibilityIdentifier("native.portfolio.targets")
                         }
-                        .accessibilityIdentifier("native.portfolio.targets")
                     }
                 } else {
                     Text.shell("Add a holding to compare it with a target.")
@@ -84,6 +87,7 @@
                 Text.shell("Add the missing prices.")
                     .accessibilityIdentifier("native.portfolio.state.prices")
             case .zeroTotal: Text.shell("The portfolio value is zero, so it has no weights.")
+            case .incompleteTargets where hidden: EmptyView()
             case .incompleteTargets:
                 let total = NativePortfolioText.percent(review.targetTotal, locale: locale)
                 Text.shell("Targets total \(total). Estimates need the whole portfolio.")

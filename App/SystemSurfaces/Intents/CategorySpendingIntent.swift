@@ -27,12 +27,18 @@ struct CategorySpendingEntity: AppEntity {
         name = category.name
     }
 
+    init(_ item: NativeAutomationCatalog.Item) {
+        id = item.id
+        name = item.name
+    }
+
     func matches(_ category: SystemSurfaceCashFlow.Category) -> Bool {
         id == (category.categoryID?.uuidString ?? Self.uncategorized)
     }
 }
 
-/// Offers only the categories of an open snapshot. A locked or unavailable snapshot offers none.
+/// Offers only the categories of an open snapshot. A locked or unavailable snapshot offers none. While amounts
+/// are hidden it offers every category of the book, so the choices do not show which ones have spending.
 struct CategorySpendingQuery: EntityQuery {
     func entities(for identifiers: [String]) async throws -> [CategorySpendingEntity] {
         Self.categories().filter { identifiers.contains($0.id) }
@@ -43,8 +49,9 @@ struct CategorySpendingQuery: EntityQuery {
     }
 
     private static func categories() -> [CategorySpendingEntity] {
-        guard case .open(let content, _) = SystemSurfaceIntentAnswer.gate(SystemSurfaceSnapshotReader.read())
+        guard case .open(let content, let snapshot) = SystemSurfaceIntentAnswer.gate(SystemSurfaceSnapshotReader.read())
         else { return [] }
+        if snapshot.amountsHidden { return FinanceEntityCatalog.items(.category).map(CategorySpendingEntity.init) }
         return (content.cashFlow?.categories ?? []).map(CategorySpendingEntity.init)
     }
 }
@@ -75,12 +82,12 @@ struct CategorySpendingIntent: AppIntent {
         case .closed(let dialog): return dialog
         case .open(let value, let read): (content, snapshot) = (value, read)
         }
+        if snapshot.amountsHidden { return SystemSurfaceIntentAnswer.hidden }
         let name = category.name ?? String(localized: LocalizedStringResource("Uncategorized", table: "AppIntents"))
         guard let row = content.cashFlow?.categories.first(where: category.matches) else {
             return IntentDialog(
                 LocalizedStringResource("You spent nothing on \(name) this month.", table: "AppIntents"))
         }
-        if snapshot.amountsHidden { return SystemSurfaceIntentAnswer.hidden }
         guard let amount = row.amount else { return SystemSurfaceIntentAnswer.incomplete }
         if amount.money.isNegative, let excess = try? amount.money.negated() {
             let value = SystemSurfaceIntentAnswer.money(.init(excess, isEstimated: amount.isEstimated), in: snapshot)

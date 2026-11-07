@@ -1055,3 +1055,59 @@ Limits:
 - In time zones of UTC+12 and later, the example clock still precedes the seed.
 - `at: Date()` outside `Sources/VeyrandiUI/Capital/` and the restored planning review was not examined.
 - The full gate and the iPad lane did not run for this task.
+
+## Hidden mode, spoken values, and external surfaces (task 7.2, 2026-11-07)
+
+A walk of the populated example book with amounts hidden found leaks that the
+static audit did not show:
+
+- The Analytics Categories filter bar showed the account name.
+- Places showed the name, address, and category of each place, and it ranked the
+  places by spending. The Filters item listed the names.
+- Subscription costs showed the subscription name in each row.
+- Portfolio review showed the target shares in its targets form.
+- VoiceOver said "€ ••••" for the Capital hero.
+- The widget and Siri snapshot kept the categories that have spending, in rank
+  order. `CategorySpendingQuery` offered them, and the snippet said the category
+  name.
+
+Fixes: the hidden snapshot holds no category, the category query offers the
+catalog, and the snippet and dialog name no category. The Places report has a
+hidden projection (`hidingPlaces(named:)`): each place is named "Place", has no
+address or category, and the newest record is first. The filters and the target
+form are not shown in hidden mode. Subscription rows say "Subscription". The
+Capital hero says "Amounts are hidden".
+
+- Red, package: `swift test --jobs 4 --filter SystemSurface`, exit 1.
+  `hiddenSnapshotHoldsNoSpendingCategory` failed.
+- Red, UI: `./tools/test-ios.sh ui VeyrandiUITests/NativeHiddenBookTests` on the
+  unfixed tree, 4 of 4 failed (`tests-ui-20261107T083056Z-85626`). The first
+  VoiceOver walk recorded "€ ••••" for the Capital hero.
+- Green, package: `swift test --jobs 4 --filter "SystemSurface|NativePlacesReport"`,
+  exit 0, 54 tests, with `hiddenSnapshotHoldsNoSpendingCategory` and
+  `hiddenReportNamesNoPlaceAndDoesNotRankBySpending`.
+- Green, UI, iPhone 17 Pro, iOS 27.0, dark appearance: `NativeHiddenBookTests`,
+  5 of 5, plus the Russian largest-text crawl, 6 of 6, exit 0
+  (`tests-ui-20261107T093640Z-54197`). The VoiceOver test moves 30 steps on each of
+  the 5 roots with `XCUIDevice.shared.voiceOverService` and asserts that no
+  utterance has a currency amount, a percent, a fixture name, or "••••".
+- Crawl, temporary test, not committed: 54 pages in English with light appearance
+  and default text, and 43 pages in Russian with dark appearance and the largest
+  text. The visible and spoken text of each page had no amount, percent, or
+  fixture name. The masks fit at the largest text size.
+- Lint: `swift format lint --strict` and `swiftlint lint` on the changed files,
+  no findings.
+
+Limits:
+
+- The hidden widgets, the Siri snippet, and the trip Live Activity were not
+  rendered on a device or in Xcode Previews. The package test proves the snapshot
+  that they read. `Widgets/SurfacePreviews.swift` has hidden previews for a later
+  render. A real Siri run belongs to task 8.2.
+- The Places map keeps the true positions of the places in hidden mode. The
+  owner must decide whether the positions are a disclosure.
+- Some tab bar images have the symbol name as the label, for example
+  `building.classical.columns.fill`. VoiceOver did not say these names in the walk.
+- At the largest text size, some date ranges truncate ("1—30 сен…"). The masks do
+  not truncate.
+- The iPad lane and the full gate did not run for this task.
