@@ -27,6 +27,14 @@
         var body: some View {
             if let figures {
                 Section {
+                    if let sentence = mostOver(figures.rows).flatMap(sentence) {
+                        SummarySentence(chip: sentence.chip, trailing: ".", size: .card) { chip in
+                            let amount = Text(verbatim: Localizer(locale: locale).money(sentence.over))
+                                .foregroundStyle(.primary)
+                            return Text("Over by \(amount) in \(chip).", bundle: VeyrandiTypography.localizationBundle)
+                        }
+                        .accessibilityIdentifier("native.budget.sentence")
+                    }
                     if !hidden, let worst = mostOver(figures.rows) {
                         Button {
                             open(worst, figures)
@@ -42,7 +50,8 @@
                         .accessibilityIdentifier("native.budget.cover.overspend")
                     }
                     ForEach(figures.rows, id: \.ruleID) { row in
-                        HStack {
+                        HStack(spacing: 12) {
+                            NativeEntityMark(identity: identity(row))
                             status(row).frame(maxWidth: .infinity, alignment: .leading)
                             if !hidden, row.isOver {
                                 Button {
@@ -60,6 +69,21 @@
                     Text.shell("Envelopes")
                 }
             }
+        }
+
+        private func icon(_ id: EntityID<VeyrandiCore.Category>) -> CategoryIcon {
+            ledger.book?.catalog.categories.first { $0.id == id }?.icon ?? .tag
+        }
+
+        private func identity(_ row: NativeBudgetEnvelopeFigures) -> NativeEntityIdentity {
+            .category(row.categoryID, icon(row.categoryID))
+        }
+
+        private func sentence(_ row: NativeBudgetEnvelopeFigures) -> NativeBudgetOverSentence? {
+            guard let over = try? row.remaining?.negated() else { return nil }
+            return .init(
+                categoryID: row.categoryID, name: row.name, icon: icon(row.categoryID), over: over,
+                color: OverviewColors.category(id: row.categoryID), hidden: hidden)
         }
 
         private func status(_ row: NativeBudgetEnvelopeFigures) -> some View {

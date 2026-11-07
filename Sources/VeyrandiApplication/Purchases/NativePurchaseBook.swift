@@ -14,6 +14,8 @@ public enum NativeWaitStatus: Hashable, Sendable { case waiting, readyToDecide, 
 /// shorten the wait, and only an extension moves the end.
 public struct NativePurchaseWait: Hashable, Sendable, Identifiable {
     public let id: UUID
+    /// The purchase plan of this decision. The life book owns the plan; `NativePurchasePlans.sync` keeps it current.
+    public let plan: UUID
     public var name: String
     /// The last price. Variance and a skip estimate use it.
     public var price: Money
@@ -31,11 +33,14 @@ public struct NativePurchaseWait: Hashable, Sendable, Identifiable {
     public var parts: NativePayInParts?
     /// The goal funding that a skipped purchase moved, with its amount. It is funding, not an estimate.
     public var movedToGoal: NativeMovedToGoal?
+    /// Records that the person answered "Not this" for. They are not offered again for this wait.
+    public var rejected: Set<EntityID<LedgerEvent>> = []
     public private(set) var outcome: NativeWaitOutcome?
     public private(set) var decidedAt: Date?
 
     public init(
-        id: UUID = UUID(), name: String, price: Money, category: EntityID<VeyrandiCore.Category>? = nil,
+        id: UUID = UUID(), plan: UUID = UUID(), name: String, price: Money,
+        category: EntityID<VeyrandiCore.Category>? = nil,
         payee: String = "", startedAt: Date, tierDays: Int, timeZoneIdentifier: String, desireAtStart: Int? = nil,
         note: String = ""
     ) throws {
@@ -44,6 +49,7 @@ public struct NativePurchaseWait: Hashable, Sendable, Identifiable {
         else { throw DomainValidationError.invalidValue("purchase wait") }
         try price.requirePositive()
         self.id = id
+        self.plan = plan
         self.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
         self.price = price
         self.category = category
@@ -85,6 +91,23 @@ public struct NativePurchaseWait: Hashable, Sendable, Identifiable {
             throw DomainValidationError.invalidState("wait extension")
         }
         endsAt = try NativeWaitTiers.end(of: endsAt, days: days, timeZoneIdentifier: timeZoneIdentifier)
+    }
+
+    /// The whole days until the end, rounded up; zero once the wait has ended.
+    public func daysLeft(at now: Date) -> Int {
+        max(0, Int((endsAt.timeIntervalSince(now) / 86_400).rounded(.up)))
+    }
+
+    /// Takes back a skip, a removal, or a purchase without a record. Moved funding or a confirmed record keeps the
+    /// decision: those facts live in the ledger, and a reopened wait would hide them.
+    public mutating func reopen() throws {
+        guard movedToGoal == nil else { throw DomainValidationError.invalidState("wait reopen") }
+        switch outcome {
+        case .skipped, .removed, .bought(event: nil): break
+        case .bought, nil: throw DomainValidationError.invalidState("wait reopen")
+        }
+        outcome = nil
+        decidedAt = nil
     }
 
     public mutating func decide(_ outcome: NativeWaitOutcome, desire: Int?, at instant: Date) throws {

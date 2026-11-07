@@ -53,6 +53,7 @@
         var name: String
         var parent: ScopedReference<VeyrandiCore.Category>?
         var applicability: CategoryApplicability
+        var icon: CategoryIcon
         var archived: Bool
         var roles: Set<CounterpartyRole>
         var template: NativeTemplateEditorValues
@@ -60,6 +61,7 @@
             name = route.category?.name ?? route.tag?.name ?? route.counterparty?.name ?? route.template?.name ?? ""
             parent = route.category?.parent
             applicability = route.category?.applicability ?? .expense
+            icon = route.category?.icon ?? .tag
             archived = route.metadata?.state == .archived
             roles = route.counterparty?.roles ?? []
             template = .init(route.template ?? route.prefill, locale: .init(identifier: route.inputLocaleIdentifier))
@@ -81,7 +83,7 @@
                     .category(
                         .init(
                             id: route.category?.id ?? .init(route.id), metadata: metadata, name: label, parent: parent,
-                            applicability: applicability)))
+                            applicability: applicability, icon: icon)))
             case .tag:
                 return try catalog(.tag(.init(id: route.tag?.id ?? .init(route.id), metadata: metadata, name: label)))
             case .payee:

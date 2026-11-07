@@ -7,6 +7,7 @@
     struct NativeWaitForm: View {
         let session: NativePurchaseSession
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.nativeLifeSession) private var life
         @Environment(\.dismiss) private var dismiss
         @Environment(\.locale) private var locale
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
@@ -20,6 +21,9 @@
         @State private var note = ""
         @State private var failed = false
         @State private var rateEditor: NativeManualRateEditorSelection?
+        /// One wait for each open form, so a retry after a failed save writes the same plan and wait.
+        @State private var id = UUID()
+        @State private var plan = UUID()
 
         var body: some View {
             NavigationStack {
@@ -142,14 +146,17 @@
         private func save() async {
             let days = days
             guard let price, days > 0 else { failed = true; return }
-            let saved = await session.update { book in
-                book.waits.append(
-                    try NativePurchaseWait(
-                        name: name, price: price, category: category, payee: payee, startedAt: Date(),
-                        tierDays: days, timeZoneIdentifier: TimeZone.current.identifier,
-                        desireAtStart: desire == 0 ? nil : desire, note: note))
+            guard
+                let wait = try? NativePurchaseWait(
+                    id: id, plan: plan, name: name, price: price, category: category, payee: payee, startedAt: Date(),
+                    tierDays: days, timeZoneIdentifier: TimeZone.current.identifier,
+                    desireAtStart: desire == 0 ? nil : desire, note: note),
+                await session.save(wait, life: life, ledger: ledger, referenceDate: referenceDate)
+            else {
+                failed = true
+                return
             }
-            if saved { dismiss() } else { failed = true }
+            dismiss()
         }
     }
 #endif

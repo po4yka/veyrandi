@@ -47,6 +47,8 @@ public struct NativeOverviewCategory: Hashable, Sendable {
     public let eventIDs: [EntityID<LedgerEvent>]
     public let complete: Bool
     public let isEstimated: Bool
+    /// The stored icon of the category; `nil` for Uncategorized and Other.
+    public var icon: CategoryIcon?
 }
 
 public struct NativeOverviewWeek: Hashable, Sendable {

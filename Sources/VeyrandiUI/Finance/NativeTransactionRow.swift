@@ -1,6 +1,7 @@
 #if os(iOS)
     import Foundation
     import SwiftUI
+    import VeyrandiApplication
     import VeyrandiCore
 
     /// A record that is saved on this device and waits for the shared book to confirm it.
@@ -19,12 +20,21 @@
 
     struct NativeTransactionRow: View {
         let event: LedgerEvent
+        var markForm = NativeEntityMark.Form.tile
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.verticalSizeClass) private var verticalSizeClass
         @Environment(NativeLedgerSession.self) private var ledger: NativeLedgerSession?
 
         var body: some View {
+            HStack(alignment: .top, spacing: 12) {
+                if let book = ledger?.book { NativeEntityMark(identity: .record(event, in: book), form: markForm) }
+                content.frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .accessibilityElement(children: .combine)
+        }
+
+        private var content: some View {
             Group {
                 if verticalSizeClass == .compact {
                     ViewThatFits(in: .horizontal) {
@@ -39,7 +49,6 @@
                     stackedContent
                 }
             }
-            .accessibilityElement(children: .combine)
         }
 
         private var stackedContent: some View {

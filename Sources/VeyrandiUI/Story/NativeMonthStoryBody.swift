@@ -41,7 +41,8 @@
         private func category(_ top: NativeOverviewCategory, percent: Int) -> some View {
             let kind: SummaryChip.Kind =
                 top.categoryID.map { .category($0, color: OverviewColors.category(top)) } ?? .uncategorized
-            let chip = SummaryChip(kind: kind, name: top.name ?? localizer("Uncategorized"))
+            let chip = SummaryChip(
+                kind: kind, name: top.name ?? localizer("Uncategorized"), glyph: top.icon?.rawValue)
             return VStack(alignment: .leading, spacing: 12) {
                 SummarySentence(chip: chip, trailing: ".", size: .lead) { chipText in
                     let share = Text(verbatim: "\(percent)%").foregroundStyle(.primary)

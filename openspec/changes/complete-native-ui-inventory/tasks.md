@@ -59,7 +59,7 @@ Status lines dated 2026-11-05 come from static analysis. They do not complete a 
 - [ ] 4.4a Observe red and implement the Analytics lead and report routes, week over week, insights and purchase review entries; verify source navigation, hidden state and iPhone/iPad and commit each behavior.
   Status 2026-11-06: the lead, the Cash flow and Categories reports, filter chips, week over week, Compare periods, Subscriptions a year and the purchase entries are in. Open: the Personal facts row (no destination before 4.4) and New marks on insights (no saved opened state).
 - [x] 4.4b Observe red and implement the Places report with location entry through MapKit and when-in-use location; verify denied access, privacy and places that are not on the map and commit each behavior.
-- [ ] 4.4c Observe red and connect purchase decisions to plans, record detail, the Add chooser and pay-in-parts saving; verify plan and forecast effects and commit each behavior.
+- [x] 4.4c Observe red and connect purchase decisions to plans, record detail, the Add chooser and pay-in-parts saving; verify plan and forecast effects and commit each behavior.
 - [ ] 4.5 Observe red and implement the iPad list and detail panes, keyboard commands, readable columns and block columns; verify resizable windows, hidden state and larger text and commit each behavior.
 - [ ] 4.6 Observe red and implement the accepted card system beyond Overview, entity marks, category glyphs, calendar tiles and restrained stickers; compare with `DESIGN.md`, inspect both appearances, RU and larger text and commit each behavior.
 
@@ -86,7 +86,7 @@ Status lines dated 2026-11-05 come from static analysis. They do not complete a 
 
 - [x] 7.1 Observe red and implement system authentication with fallback, retained destination/draft and immediate background cover; verify cancelled/failed unlock and actual native projection and commit.
   Status 2026-11-07: done; see evidence "Task 7.1". Limits: the system passcode entry and a `failed` reply from the system were not observed on the Simulator.
-- [ ] 7.2 Observe red and implement populated hidden/accessibility and external-surface privacy; inspect both appearances, RU, larger text and spoken values and commit.
+- [x] 7.2 Observe red and implement populated hidden/accessibility and external-surface privacy; inspect both appearances, RU, larger text and spoken values and commit.
   Status 2026-11-05 (static): hidden mode and external projections exist. This audit did not check rendered or spoken output.
 
 ## 8. Native system surfaces

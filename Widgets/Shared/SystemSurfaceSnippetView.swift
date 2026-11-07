@@ -160,7 +160,10 @@ struct SystemSurfaceSnippetAnswer {
     private func sentence(_ content: SystemSurfaceContent) -> Sentence? {
         guard case .categorySpending(let id) = kind, let flow = content.cashFlow else { return nil }
         let sentence: Sentence?
-        if let id {
+        if isHidden {
+            // A hidden snapshot has no category rows, and the answer does not say which ones have spending.
+            sentence = Sentence(amount: nil, category: nil)
+        } else if let id {
             let category = flow.categories.first { $0.categoryID == id }
             sentence = category.map { Sentence(amount: $0.amount, category: $0.name ?? text("Uncategorized")) }
         } else {

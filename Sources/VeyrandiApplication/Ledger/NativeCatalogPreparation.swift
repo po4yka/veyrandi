@@ -49,7 +49,7 @@ public enum NativeCatalogPreparation {
             operation: .category(value),
             fields: [
                 "category", value.id.rawValue.uuidString, value.name, value.parent?.id.rawValue.uuidString ?? "",
-                value.applicability.rawValue,
+                value.applicability.rawValue, value.icon.rawValue,
             ]
                 + NativeCatalogCommandContext.fields(value.metadata),
             expected: NativeCatalogCommandContext.revision(

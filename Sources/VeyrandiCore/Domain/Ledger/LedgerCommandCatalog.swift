@@ -25,7 +25,7 @@ extension LedgerCommandWorkingRead {
             guard let value = lookup[id] else { throw DomainValidationError.missingReference("ordered category") }
             return try Category(
                 id: id, metadata: rebasedMetadata(value.metadata, previous: value.metadata, at: instant),
-                name: value.name, parent: value.parent, applicability: value.applicability)
+                name: value.name, parent: value.parent, applicability: value.applicability, icon: value.icon)
         }
     }
 }

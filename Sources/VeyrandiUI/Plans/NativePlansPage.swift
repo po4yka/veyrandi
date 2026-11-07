@@ -8,6 +8,7 @@
     struct NativePlansPage: View {
         let root: RootDestination
         @Environment(\.nativeLifeSession) private var life
+        @Environment(\.nativePurchases) private var purchases
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
@@ -19,6 +20,7 @@
         @State private var wishlistOnly = false
         @State private var filtering = false
         @State private var form: NativePlanFormRoute?
+        @State private var checking = false
         @AccessibilityFocusState private var filtersFocused: Bool
 
         var body: some View {
@@ -57,6 +59,16 @@
                     .accessibilityFocused($filtersFocused)
                     .accessibilityIdentifier("native.plans.filters")
                 }
+                if purchases != nil {
+                    ToolbarItem(placement: .secondaryAction) {
+                        Button {
+                            checking = true
+                        } label: {
+                            Text.shell("Check a purchase")
+                        }
+                        .accessibilityIdentifier("native.plans.check")
+                    }
+                }
                 ToolbarItem(placement: .secondaryAction) {
                     Toggle(isOn: $filters.showCancelled) { Text.shell("Show cancelled plans") }
                         .accessibilityIdentifier("native.plans.showCancelled")
@@ -64,6 +76,9 @@
             }
             .sheet(isPresented: $filtering, onDismiss: focusFilters) { NativePlanFilterSheet(filters: $filters) }
             .sheet(item: $form) { NativePlanForm(route: $0, locale: locale) }
+            .sheet(isPresented: $checking) {
+                if let purchases { NativePurchaseCheckForm(session: purchases) }
+            }
             .onChange(of: ledger.spaceID) { _, _ in clear() }
         }
 
@@ -72,11 +87,17 @@
             header(book, results: results)
             if book.plans.isEmpty {
                 empty("No plans yet", detail: "Plan a purchase before you pay for it.", id: "native.plans.empty")
+                checkButton
                 createButtons(purchase: true, expense: true)
             } else if results.isEmpty, hasFilters {
                 empty("No matching plans", detail: nil, id: "native.plans.empty.filtered")
                 Section { clearButton.buttonStyle(.actionCapsule) }
                 createButtons(purchase: true, expense: true)
+            } else if results.isEmpty, view == .waiting {
+                empty(
+                    "Nothing is waiting. Check a purchase before you buy.", detail: nil,
+                    id: "native.plans.empty.waiting")
+                checkButton
             } else if results.isEmpty {
                 empty(
                     view == .purchases ? "No purchases yet." : "No expenses yet.", detail: nil,
@@ -107,6 +128,7 @@
                     Text.shell("All plans").tag(NativePlanDiscovery.View.all)
                     Text.shell("Purchases").tag(NativePlanDiscovery.View.purchases)
                     Text.shell("Expenses").tag(NativePlanDiscovery.View.expenses)
+                    Text.shell("Waiting").tag(NativePlanDiscovery.View.waiting)
                 } label: {
                     Text.shell("Plans")
                 }
@@ -137,8 +159,32 @@
         private var results: [NativePlan] {
             guard let book = life?.book else { return [] }
             let found = NativePlanDiscovery.plans(book, view: view, search: search, filters: filters, locale: locale)
+            if view == .waiting {
+                let open = Set(waits.keys)
+                return found.filter { open.contains($0.id) }
+            }
             guard wishlistOnly, view == .purchases else { return found }
             return found.filter { $0.wishlist == .wanted || $0.wishlist == .postponed }
+        }
+
+        /// The open waits by plan.
+        private var waits: [UUID: NativePurchaseWait] {
+            let open = purchases.map { NativePurchasePlans.waiting($0.book) } ?? []
+            return Dictionary(open.map { ($0.plan, $0) }, uniquingKeysWith: { _, last in last })
+        }
+
+        @ViewBuilder private var checkButton: some View {
+            if purchases != nil {
+                Section {
+                    Button {
+                        checking = true
+                    } label: {
+                        Text.shell("Check a purchase")
+                    }
+                    .buttonStyle(.actionCapsule)
+                    .accessibilityIdentifier("native.plans.checkEmpty")
+                }
+            }
         }
 
         private var hasFilters: Bool {
@@ -215,7 +261,14 @@
                         Spacer()
                         if let cash { NativePlanAmount(value: cash) }
                     }
-                    details(plan).font(.footnote).foregroundStyle(.secondary)
+                    Group {
+                        if view == .waiting, let wait = waits[plan.id] {
+                            NativeWaitStatusText(wait: wait)
+                        } else {
+                            details(plan)
+                        }
+                    }
+                    .font(.footnote).foregroundStyle(.secondary)
                 }
                 .accessibilityElement(children: .combine)
             }

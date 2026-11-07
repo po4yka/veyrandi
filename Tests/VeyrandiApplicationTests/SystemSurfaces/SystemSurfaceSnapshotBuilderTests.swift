@@ -106,6 +106,18 @@ struct SystemSurfaceSnapshotBuilderTests {
         #expect(json.contains("\"trend\":[]"))
     }
 
+    /// A category exists in the snapshot only when it has spending, and its order is its rank.
+    @Test func hiddenSnapshotHoldsNoSpendingCategory() throws {
+        let fixture = try SystemSurfaceFixture()
+        func categories(hidden: Bool) throws -> [SystemSurfaceCashFlow.Category]? {
+            let snapshot = SystemSurfaceSnapshotBuilder.snapshot(try fixture.input(hidden: hidden))
+            guard case .ready(let content) = snapshot.state else { return nil }
+            return content.cashFlow?.categories
+        }
+        #expect(try categories(hidden: false)?.isEmpty == false)
+        #expect(try categories(hidden: true)?.isEmpty == true)
+    }
+
     @Test func lockedSnapshotHoldsNoContent() throws {
         let fixture = try SystemSurfaceFixture()
         let snapshot = SystemSurfaceSnapshotBuilder.snapshot(try fixture.input(locked: true))

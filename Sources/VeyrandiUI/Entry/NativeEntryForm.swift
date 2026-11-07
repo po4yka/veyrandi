@@ -64,7 +64,8 @@
             .sheet(item: $templateEditor) { NativeCatalogEditor(route: $0) }
             .sheet(
                 isPresented: $planning, onDismiss: { if planSaved { finishPlanned() } },
-                content: { NativeRepeatingPaymentForm(original: nil, seed: plannedSeed) { planSaved = true } })
+                content: { NativeRepeatingPaymentForm(original: nil, seed: plannedSeed) { planSaved = true } }
+            )
             .task { if currencySession?.hasLoaded == false { await currencySession?.load() } }
             .onAppear {
                 if entry.inputMode == .amountFirst, entry.draft?.amountText.isEmpty == true {

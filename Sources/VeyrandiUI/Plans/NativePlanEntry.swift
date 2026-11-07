@@ -35,6 +35,14 @@
         }
     }
 
+    /// What the Expense form opens with for a purchase. Hidden amounts leave the amount empty.
+    struct NativePurchaseEntrySeed: Hashable {
+        let amount: Money?
+        let currency: Currency
+        let note: String
+        let category: EntityID<VeyrandiCore.Category>?
+    }
+
     extension NativeEntrySession {
         func startPlanPayment(_ seed: NativePlanEntrySeed, date: FinancialDate, locale: Locale) async {
             // A draft that still waits for this stage comes first: a second record would pay the stage twice.
@@ -43,6 +51,16 @@
                 await resume(waiting)
                 return
             }
+            await startFilled(
+                .init(amount: seed.amount, currency: seed.currency, note: seed.note, category: seed.category),
+                payment: seed.payment, date: date, locale: locale)
+        }
+
+        /// Opens the Expense form with what a purchase decision knows. It links nothing: the saved record gets a
+        /// match card on its page, and the person confirms it there.
+        func startFilled(
+            _ seed: NativePurchaseEntrySeed, payment: NativeEntryPlanPayment? = nil, date: FinancialDate, locale: Locale
+        ) async {
             await start(date: date, locale: locale)
             let book = ledger.book
             updateInput { input in
@@ -56,7 +74,7 @@
                 {
                     input.category = .init(spaceID: book.spaceID, id: category)
                 }
-                input.planPayment = seed.payment
+                input.planPayment = payment
             }
         }
 
