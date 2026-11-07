@@ -30,8 +30,8 @@ Status lines dated 2026-11-05 come from static analysis. They do not complete a 
 
 ## 4. Populated roots and integrated components
 
-- [ ] 4.1 Observe red and implement Overview with accepted accounts/cash flow and Difference card source navigation; verify exact values, incomplete/hidden states, iPhone/iPad and commit.
-  Status 2026-11-05 (static): Overview tiles, Customize, cash flow and the Difference card exist. iPad block columns and some tile states are absent; see 4.5.
+- [x] 4.1 Observe red and implement Overview with accepted accounts/cash flow and Difference card source navigation; verify exact values, incomplete/hidden states, iPhone/iPad and commit.
+  Done 2026-11-08: the native incomplete Difference, hidden state, iPhone and iPad are observed; 4.5 closed the block columns. See evidence.
 - [ ] 4.2 Observe red and implement Planning owner commands for budgets/funding, subscriptions/recurrence, goals and plans; verify positive, held/completed/archive, affordability and recovery and commit each behavior.
   Status 2026-11-05 (static): budgets, goals and subscriptions exist. See 4.2e to 4.2h for the remaining work.
 - [x] 4.2a Observe repository and native boundary red for expense-limit budget create/edit/relaunch; retain custom cycle, anchor, explicit horizon, exact period identities and rollover, use accepted same-generation Core calculations, verify save failure/stale correction/replay and hidden presentation, then commit this bounded behavior. Cash funding, goals, subscriptions and plans remain separate open work. Done (bookkeeping 2026-11-02): see evidence "Native expense-limit budgets"; `NativeBudgetDetail.swift` and `NativeCashBudgetForm.swift` exist.

@@ -1330,3 +1330,21 @@ Limits:
 - The links were opened with `XCUIApplication.open(_:)`, not with a tap on a Home Screen widget. The widget writes the same URL (`SurfaceBlock.upcoming.link`).
 - The Upcoming link does not scroll Planning. When the person has scrolled the Planning root, the agenda can be above the visible area.
 - Still open in 8.1: even pace waits for an owner decision.
+
+## Overview: incomplete Difference, hidden state, iPhone and iPad (task 4.1, end, 2026-11-08)
+
+Task 4.1's listed gap (iPad block columns and tile states) moved to 4.5, which is done. This pass adds the missing native incomplete state and repeats the Overview checks on current code.
+
+- Earlier evidence: "Native cash flow and Difference source navigation" (exact values, sources, Back, hidden projection), "Actual Difference card renderer regressions" (incomplete, hidden and Russian renders on macOS only), and the Overview block columns in the 4.5 entries.
+- New UI test `NativeReportTests/testDifferenceIsIncompleteWithoutARateAndExactAfterAManualRate`: an expense of 12.40 EUR, then reporting currency USD with no rate. Difference shows "Incomplete", "no current rate for 1 record in EUR" and Add rate, with no 0.00 and no EUR total. After a manual rate 1 EUR = 1.25 USD, Difference shows the exact 15.50 and no "Incomplete". The behavior existed; the test passed on its first run, so there is no feature red.
+- `testDifferenceOpensAcceptedSourcesAndHiddenProjection` failed on iPad at its own amount correction step: the iPad edit menu has no "Select All" item (`tests-ui-20261107T212734Z-26259`). The test now uses Command-A on iPad; the iPhone path is unchanged.
+- Green, iPhone 17, iOS 26.5, on `f369fa37` (`main` `c367821a` plus the two test commits): `./tools/test-ios.sh ui VeyrandiUITests/NativeReportTests` with `NativeOverviewTests` `testPopulatedDemoSourcesTilesAndContextRoutes`, `testDemoRussianLargestTextAndHiddenAmounts` and `testOverviewChartModeAndCustomizationSurviveRelaunch`, and the two 2.1 tests (`tests-ui-20261107T214908Z-49100`): exit 0, 7 of 7.
+- Green, iPad Air 11-inch (M4), iOS 26.5: `./tools/test-ios.sh ui VeyrandiUITests/NativeReportTests` (`tests-ui-20261107T214128Z-42973`): exit 0, 2 of 2, including sources, correction and hidden projection.
+- Lint: `./tools/lint.sh`, exit 0, on `bd5f4e74`'s tree.
+
+Observations, not changed:
+
+- `ShellIPadWorkspaceTests/testOverviewBlocksFlowInColumnsAndLargestTextKeepsOneColumn` fails on the iPad Air 11-inch in portrait (`Blocks flow row by row`). The rule needs 2 × 380 + 28 = 788 pt; this iPad has 820 − 40 = 780 pt, so Overview keeps one column. 4.5 observed two columns on an iPad Pro 11-inch (794 pt). The test assumes the wider iPad; the layout follows the width rule.
+- In the incomplete state the chart panel shows Income "Unavailable" although there is no income, and an axis label "$1" with no bars.
+
+Limits: the full gate did not run.
