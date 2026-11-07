@@ -1312,3 +1312,22 @@ Regression, iPhone 17, iOS 26.5, dedicated Simulator, app code of `main` `bc7bcd
 - The six `NativeEntryTests` failures that the 2.4 entry records on base `8cafac97` do not occur on this code: `testManualDraftSurvivesPauseAndRelaunch`, `testRepeatRecentRequiresConfirmationBeforeCreatingAnotherRecord` and `testRussianCrossCurrencyTransferRetainsCommaInputAndExactBalances` passed in the first run.
 
 Limits: no iPad run for Entry in this pass (4.5 covers the iPad panes); the full gate did not run.
+||||||| db5003a5
+
+## Widget links to the Planning agenda and to another real space (task 8.1, 2026-11-08)
+
+- Red, routing: `swift test --filter SystemSurfaceLinkRouting` with the new expectations failed 3 issues in 10 tests. The Upcoming link resolved to the Overview Upcoming route, and Planning was not selected.
+- Red, native: `./tools/test-ios.sh ui VeyrandiUITests/NativeSurfaceLinkTests` on a dedicated iPhone 17 Pro Simulator, iOS 27. After `veyrandi://open/upcoming?space=...`, the app showed Overview with "This Overview page is no longer available." and no agenda.
+- Fix: `SystemSurfaceLinkTarget.planningAgenda`. The Upcoming link selects Planning and clears its stack, so Planning shows its root, where the agenda section (task 4.2h) comes first.
+- Green, routing: the same command passed 10 tests in 2 suites.
+- Green, native: `./tools/test-ios.sh ui VeyrandiUITests/NativeSurfaceLinkTests VeyrandiUITests/NativeBackupTests/testSurfaceLinkOpensAnotherRestoredSpace` passed 2 of 2.
+  - The Upcoming link opened from Capital shows Planning with the Upcoming week strip and "No upcoming payments".
+  - Another real space: the test creates and verifies an encrypted local backup, restores it as "Second space", and opens that space. A link `veyrandi://open/accounts?space=<first space>` then switches to Personal and opens Capital, Accounts with the restored account. The first space identifier is the test store identity.
+- The other-space link needed no code change; it passed natively on its first run. Earlier, only routing tests covered it.
+- Lint: `./tools/lint.sh` exit 0.
+
+Limits:
+
+- The links were opened with `XCUIApplication.open(_:)`, not with a tap on a Home Screen widget. The widget writes the same URL (`SurfaceBlock.upcoming.link`).
+- The Upcoming link does not scroll Planning. When the person has scrolled the Planning root, the agenda can be above the visible area.
+- Still open in 8.1: even pace waits for an owner decision.
