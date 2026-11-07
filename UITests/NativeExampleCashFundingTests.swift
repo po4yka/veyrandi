@@ -82,6 +82,69 @@ final class NativeExampleCashFundingTests: XCTestCase {
             "The restored review must save on the fixed day.")
     }
 
+    /// A release that the store cannot save changes nothing. The kept review saves after a relaunch.
+    func testFailedReleaseSaveKeepsTheReservationUntilTheKeptReviewSaves() async {
+        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"]
+        let app = launchShell(args)
+        XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
+        guard await createEnvelope(refillTarget: nil, in: app), await assignCash(in: app) else { return }
+        app.terminate()
+        app.launchArguments = args + ["-native-test-review-save-failure"]
+        app.launch()
+        openEnvelope(in: app)
+        assigned("20.00", in: app)
+        let release = app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.cash.release.")
+        ).firstMatch
+        lifeReveal(release, in: app)
+        lifeTap(release, in: app)
+        lifeType("5", into: app.textFields["native.budget.cash.use.amount"], in: app)
+        app.buttons["native.budget.cash.use.inputDone"].tap()
+        let confirm = app.buttons["native.budget.cash.use.confirm"]
+        let ready = await waitForNativeAction(confirm, in: app)
+        XCTAssertTrue(ready)
+        guard ready else { return }
+        confirm.tap()
+        let failure = app.shellElement("native.budget.cash.use.failure")
+        lifeReveal(failure, in: app, inSheet: true)
+        XCTAssertTrue(failure.waitForExistence(timeout: shellTimeout), "The form reports the failed save.")
+        XCTAssertFalse(app.shellElement("native.budget.cash.use.saved").exists, "Nothing is released.")
+
+        app.terminate()
+        app.launchArguments = args
+        app.launch()
+        openEnvelope(in: app)
+        assigned("20.00", in: app)
+        selectShellRoot(.planning, in: app)
+        let draft = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.planning.draft."))
+            .firstMatch
+        lifeReveal(draft, in: app)
+        lifeTap(draft, in: app)
+        lifeTap(app.buttons["Save reviewed changes"], in: app, inSheet: true)
+        XCTAssertTrue(
+            app.shellElement("native.planning.saved").waitForExistence(timeout: shellTimeout),
+            "The kept release review saves once.")
+        app.terminate()
+        app.launch()
+        openEnvelope(in: app)
+        assigned("15.00", in: app)
+    }
+
+    private func openEnvelope(in app: XCUIApplication) {
+        selectShellRoot(.planning, in: app)
+        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.cash.row."))
+            .firstMatch
+        lifeReveal(row, in: app)
+        lifeTap(row, in: app)
+        XCTAssertTrue(app.shellElement("native.budget.cash.detail").waitForExistence(timeout: shellTimeout))
+    }
+
+    private func assigned(_ value: String, in app: XCUIApplication) {
+        let element = app.shellElement("native.budget.cash.period.assigned.0")
+        lifeReveal(element, in: app)
+        lifeWaitLabel(element, contains: value, "The first period must hold \(value).")
+    }
+
     private func createEnvelope(refillTarget: String?, in app: XCUIApplication) async -> Bool {
         selectShellRoot(.planning, in: app)
         let new = app.buttons["native.budget.cash.new"]
