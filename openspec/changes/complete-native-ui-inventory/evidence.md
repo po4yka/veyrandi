@@ -1253,3 +1253,24 @@ Limits:
 - The test does not record a Lock Screen with a passcode or a Dynamic Island expanded presentation. The system can redact a permitted banner while the device is locked with a passcode; the Simulator has no passcode.
 - Not observed: a removal followed by suspension before the host publishes. The test gives the host 3 seconds. The activity content goes stale at the next midnight.
 - The full gate and the iPad lane did not run for this task.
+
+## Native asset details correction: fault, recovery, hidden, Russian, largest text and iPad (task 4.3d, end, 2026-11-07)
+
+- Scope: the native open parts of 4.3d. Public preparation, shared precision, stale-basis and Core rejection are in "Investment asset metadata correction preparation" and "Exact retained investment review presentation".
+- Defect: after a real failed Save, the asset details editor kept "Changes were not saved" and Review again at the end of a long lazy Form. The screen looked unchanged. The feedback now sits above the docked Save, and at accessibility text sizes it moves inline to the top of the Form and the Form scrolls to it (the same rule as the opening editor).
+- Red, iPhone 17, iOS 26.5, before the fix: `tests-ui-20261107T182238Z-64719` failed with `native.investment.asset.failure must exist.` right after the failed Save, in English and in Russian at the largest text size.
+- New tests in `UITests/NativeInvestmentRecoveryTests.swift`, with `-native-test-review-save-failure` (a real read-only store, no mocked branch):
+  - Retained recovery: the failed Save shows its message between the bar and Save without a scroll. After a relaunch, Unfinished changes lists one review. With Hide amounts on, the original name and the proposed symbol show "Amounts are hidden" and keep their titles for VoiceOver. With amounts shown, the original name "Editable asset" and the proposed symbol CORR and unit "shares" show. Save reviewed changes saves once. After a relaunch, cash €500.00, quantity 10, ownership 50% and full cost €100.00 are unchanged, and the editor reopens with CORR.
+  - The same test in Russian at the largest text size (AX XXXL).
+  - Discard: Review again after the failed Save returns to the editor with CORR kept; after a relaunch Unfinished changes lists no review and the symbol is not saved.
+- Test-only reds, not app defects: in Russian at the largest text size a tap on the name field selected the word "asset", so the typed text replaced it (`tests-ui-20261107T172607Z-17439`); the test now edits only the empty symbol. Sixteen short drags did not reach the lower lazy rows (`tests-ui-20261107T174852Z-22921`); the helper now drags further in each direction. On iPad the form sheet is smaller than the window, so a field under the docked actions counted as visible (`tests-ui-20261107T185507Z-98257`); the helper now uses the open form, its docked actions and the keyboard as the clear area.
+- Green, iPhone 17, iOS 26.5, on the branch merged with `main` (`e1d201ca`): `./tools/test-ios.sh ui VeyrandiUITests/NativeInvestmentRecoveryTests VeyrandiUITests/NativeInvestmentMetadataTests`, exit 0, 5 of 5 (`tests-ui-20261107T191420Z-84641`, recovery 209.964 s, Russian largest 373.809 s, discard 125.255 s).
+- Green, iPad Air 11-inch (M4), iOS 26.5, before the merge with the same app code: `./tools/test-ios.sh ui VeyrandiUITests/NativeInvestmentRecoveryTests/testRetainedAssetDetailsRecoverFromUnfinishedChanges ...`, exit 0 (`tests-ui-20261107T190036Z-9250`, 217.185 s).
+- Captures inspected: the hidden review masks each user value; the Russian largest-text failure shows "Изменения не сохранены" and "Проверить снова" at the top above the facts.
+- Lint: `./tools/lint.sh`, exit 0, on `e1d201ca`.
+
+Limits:
+
+- The iPad run used English at the default text size only. No Russian or largest-text run on iPad.
+- VoiceOver was checked through the accessibility labels of the combined rows, not with VoiceOver running.
+- The full gate did not run.
