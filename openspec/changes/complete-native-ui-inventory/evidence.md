@@ -1294,3 +1294,21 @@ Limits:
 - Selected-lot and average-cost sales were not recovered natively; the public tests cover their reconstruction.
 - VoiceOver was checked through the accessibility labels of the combined rows, not with VoiceOver running.
 - The full gate did not run.
+
+## Entry and setup: evidence map and regression on current main (task 2.2, 2026-11-08)
+
+Task 2.2 is closed by work recorded earlier and by one regression run on the current app code. Each part of its wording maps to evidence:
+
+- Account setup: task 1.3 and "Native first account and scoped account detail"; "Additional native accounts".
+- Manual Expense, Income and Transfer: "Durable manual command and raw draft boundary", "Native first-create and correction journey", "Exact native amount entry".
+- Chooser and defaults: "Durable scoped entry preferences" and "Native interface language and region"; the full chooser, foreign amounts, planned payment and refund types came with task 2.4.
+- Scoped draft review and cancellation: "Confirmed Entry discard and fresh review", "Native durable reviewed-command recovery and complete write basis".
+
+Regression, iPhone 17, iOS 26.5, dedicated Simulator, app code of `main` `bc7bcdfa` (`db5003a5` changes only `tasks.md`):
+
+- `./tools/test-ios.sh ui VeyrandiUITests/NativeEntryTests VeyrandiUITests/NativeSetupTests VeyrandiUITests/NativeEntrySettingsTests` (`tests-ui-20261107T202808Z-99944`): 25 `NativeEntryTests` and 1 `NativeEntrySettingsTests` passed, no failure; the shared build slot then stopped the run at its 45-minute limit (exit 137).
+- The tests that did not run, by method filter (`tests-ui-20261107T211346Z-2393`): exit 0; 5 more `NativeEntryTests` (Russian largest failed save and discard, Russian largest rotation, Save as template, text card review, unreadable drafts) and 2 `NativeSetupTests` passed.
+- `./tools/test-ios.sh ui VeyrandiUITests/NativeAdditionalAccountTests` (`tests-ui-20261107T213846Z-38532`): exit 0, 1 of 1.
+- The six `NativeEntryTests` failures that the 2.4 entry records on base `8cafac97` do not occur on this code: `testManualDraftSurvivesPauseAndRelaunch`, `testRepeatRecentRequiresConfirmationBeforeCreatingAnotherRecord` and `testRussianCrossCurrencyTransferRetainsCommaInputAndExactBalances` passed in the first run.
+
+Limits: no iPad run for Entry in this pass (4.5 covers the iPad panes); the full gate did not run.
