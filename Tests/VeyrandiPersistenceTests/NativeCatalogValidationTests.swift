@@ -8,8 +8,8 @@ struct NativeCatalogValidationTests {
     @Test func orderCycleDuplicateNameAndForeignScopeAreCheckedBeforeAcceptance() throws {
         let fixture = try NativeLedgerFixture()
         let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)
-        let first = try VeyrandiCore.Category(metadata: metadata, name: "Food")
-        let second = try VeyrandiCore.Category(metadata: metadata, name: "Travel")
+        let first = try VeyrandiCore.Category(metadata: metadata, name: "Food", color: .housing)
+        let second = try VeyrandiCore.Category(metadata: metadata, name: "Travel", color: .housing)
         let book = try LedgerBook(spaceID: fixture.space, catalog: .init(categories: [first, second]))
         let command = try NativeCatalogPreparation.prepare(
             .categoryOrder([second.id, first.id]), read: fixture.read(book), deviceID: fixture.device,
@@ -23,7 +23,7 @@ struct NativeCatalogValidationTests {
                 .categoryOrder([first.id]), read: fixture.read(book), deviceID: fixture.device,
                 at: fixture.instant, operationID: UUID())
         }
-        let duplicate = try VeyrandiCore.Category(metadata: metadata, name: "food")
+        let duplicate = try VeyrandiCore.Category(metadata: metadata, name: "food", color: .housing)
         #expect(throws: DomainValidationError.conflict) {
             try NativeCatalogPreparation.prepare(
                 .category(duplicate), read: fixture.read(book), deviceID: fixture.device,
@@ -36,10 +36,16 @@ struct NativeCatalogValidationTests {
                 at: fixture.instant, operationID: UUID())
         }
         let child = try VeyrandiCore.Category(
-            id: second.id, metadata: metadata, name: second.name, parent: .init(spaceID: fixture.space, id: first.id))
+            id: second.id, metadata: metadata, name: second.name,
+            parent: .init(
+                spaceID: fixture.space,
+                id: first.id), color: .housing)
         let hierarchy = try LedgerBook(spaceID: fixture.space, catalog: .init(categories: [first, child]))
         let cycle = try VeyrandiCore.Category(
-            id: first.id, metadata: metadata, name: first.name, parent: .init(spaceID: fixture.space, id: second.id))
+            id: first.id, metadata: metadata, name: first.name,
+            parent: .init(
+                spaceID: fixture.space,
+                id: second.id), color: .housing)
         #expect(throws: (any Error).self) {
             try NativeCatalogPreparation.prepare(
                 .category(cycle), read: fixture.read(hierarchy), deviceID: fixture.device,
@@ -50,7 +56,7 @@ struct NativeCatalogValidationTests {
     @Test func archiveKeepsExistingClassificationButRejectsANewUse() throws {
         let fixture = try NativeLedgerFixture()
         let category = try VeyrandiCore.Category(
-            metadata: .init(spaceID: fixture.space, createdAt: fixture.instant), name: "Food")
+            metadata: .init(spaceID: fixture.space, createdAt: fixture.instant), name: "Food", color: .housing)
         var book = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
         let command = try NativeCatalogPreparation.prepare(
             .category(category), read: fixture.read(book), deviceID: fixture.device,
@@ -65,7 +71,7 @@ struct NativeCatalogValidationTests {
         book = try book.applying(prepared.command, at: fixture.instant).book
         let archived = try VeyrandiCore.Category(
             id: category.id, metadata: .init(spaceID: fixture.space, createdAt: fixture.instant, state: .archived),
-            name: category.name)
+            name: category.name, color: .housing)
         let archive = try NativeCatalogPreparation.prepare(
             .category(archived), read: fixture.read(book), deviceID: fixture.device,
             at: fixture.instant, operationID: UUID())

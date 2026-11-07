@@ -8,6 +8,8 @@ public struct TransactionsPresentation: Hashable, Sendable {
     public var isSearchPresented = false
     public var selecting = false
     public var selected: Set<EntityID<LedgerEvent>> = []
+    /// The first record row of the current results: the record that the detail pane opens on.
+    public var firstRecord: EntityID<LedgerEvent>?
     private var recents: [SpaceID: [String]] = [:]
 
     public init() {}

@@ -34,7 +34,7 @@ struct RemainingBudgetSelectionTests {
 
     @Test func exclusionOnlyRulesRetainDefaultInclusion() throws {
         let fixture = try FinancialEngineFixture()
-        let excluded = try Category(metadata: fixture.metadata, name: "Excluded")
+        let excluded = try Category(metadata: fixture.metadata, name: "Excluded", color: .housing)
         let event = try fixture.expense("100")
         let ledger = try LedgerBook(
             spaceID: fixture.metadata.spaceID, accounts: [fixture.account], units: [fixture.unit],
@@ -63,10 +63,10 @@ struct RemainingBudgetSelectionTests {
     }
     @Test func parentCategoryIncludesDescendantsWithoutDuplicateSplit() throws {
         let fixture = try FinancialEngineFixture()
-        let parent = try Category(metadata: fixture.metadata, name: "Food")
+        let parent = try Category(metadata: fixture.metadata, name: "Food", color: .housing)
         let child = try Category(
             metadata: fixture.metadata, name: "Groceries",
-            parent: .init(spaceID: fixture.metadata.spaceID, id: parent.id))
+            parent: .init(spaceID: fixture.metadata.spaceID, id: parent.id), color: .housing)
         let event = try fixture.expense("100")
         let part = try #require(event.components.first)
         let split = try ClassificationSplit(

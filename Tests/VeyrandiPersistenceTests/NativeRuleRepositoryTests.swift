@@ -47,7 +47,7 @@ struct NativeRuleRepositoryTests {
         let store = try SwiftDataLedgerRepository(
             storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
         let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)
-        let category = try VeyrandiCore.Category(metadata: metadata, name: "Food")
+        let category = try VeyrandiCore.Category(metadata: metadata, name: "Food", color: .housing)
         let payee = try Counterparty(metadata: metadata, name: "Exact shop", roles: [.merchant])
         let tag = try Tag(metadata: metadata, name: "Rule work")
         let tagRef = ScopedReference<VeyrandiCore.Tag>(spaceID: fixture.space, id: tag.id)

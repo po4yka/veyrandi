@@ -18,8 +18,8 @@ struct NativeStoryFixture {
 
     init() throws {
         base = try NativeEntryFixture()
-        let groceries = try VeyrandiCore.Category(metadata: base.source.metadata, name: "Groceries")
-        let transport = try VeyrandiCore.Category(metadata: base.source.metadata, name: "Transport")
+        let groceries = try VeyrandiCore.Category(metadata: base.source.metadata, name: "Groceries", color: .housing)
+        let transport = try VeyrandiCore.Category(metadata: base.source.metadata, name: "Transport", color: .housing)
         var current = try LedgerBook(spaceID: base.space).applying(base.setup(), at: base.instant).book
         let categories = try base.command("categories", [.category(groceries), .category(transport)])
         current = try current.applying(categories, at: base.instant).book

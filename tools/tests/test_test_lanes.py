@@ -25,6 +25,10 @@ IPAD_CASES = [
     "ShellSheetTests/testManualChooserTextStaysInsideTheSheetAtTheLargestTextSize()",
     "ShellSheetTests/testRussianManualChooserTextStaysInsideTheSheetAtTheLargestTextSize()",
     "ShellOrientationTests/testRotationFixturesReturnToPortraitAfterEverySupportedPose()",
+    "ShellIPadWorkspaceTests/testRecordPanesOpenOnTheNewestRecordAndKeepTheChoiceAcrossWidthsAndHiddenAmounts()",
+    "ShellIPadWorkspaceTests/testMovingTheOpenRecordToTrashOpensTheNextNewestRecord()",
+    "ShellIPadWorkspaceTests/testPushedPagesKeepTheirReadableColumn()",
+    "ShellIPadWorkspaceTests/testOverviewBlocksFlowInColumnsAndLargestTextKeepsOneColumn()",
 ]
 
 
@@ -341,7 +345,7 @@ done
         self.assertEqual(result.returncode, 0, result.stderr)
         arguments = self.arguments.read_text(encoding="utf-8").splitlines()
         selections = [argument for argument in arguments if argument.startswith("-only-testing:")]
-        self.assertEqual(len(IPAD_CASES), 12)
+        self.assertEqual(len(IPAD_CASES), 16)
         self.assertEqual(selections, ["-only-testing:VeyrandiUITests/" + identifier.removesuffix("()")
                                      for identifier in sorted(IPAD_CASES)])
         self.assertIn("platform=iOS Simulator,id=dedicated-device", arguments)
@@ -376,7 +380,7 @@ done
 
     def test_ipad_lane_rejects_missing_or_extra_passed_cases(self):
         original = [identifier for identifier in IPAD_CASES if "/testEntryMethodInk" not in identifier]
-        self.assertEqual(len(original), 10)
+        self.assertEqual(len(original), 14)
         for identifiers in (original, IPAD_CASES[:-1], IPAD_CASES + ["UnknownTests/testOther()"]):
             with self.subTest(identifiers=identifiers):
                 result = self.run_lane(

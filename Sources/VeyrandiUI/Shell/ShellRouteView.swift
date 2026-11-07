@@ -10,6 +10,14 @@
         @Environment(\.nativeOverviewSnapshotSession) private var snapshots
 
         var body: some View {
+            if let width = route.readableWidth {
+                page.modifier(NativeReadableColumn(width: width))
+            } else {
+                page
+            }
+        }
+
+        @ViewBuilder private var page: some View {
             switch route {
             case .analytics(.askAI): AskAIPage()
             case let .analytics(.historyRun(runID)): NativeAnalysisHistoryDetail(runID: .init(runID))

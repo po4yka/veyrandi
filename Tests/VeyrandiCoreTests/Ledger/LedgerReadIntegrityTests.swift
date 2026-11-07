@@ -84,7 +84,7 @@ struct LedgerReadIntegrityTests {
     @Test("An effective classification on a removed category fails the read")
     func removedCategory() throws {
         let metadata = fixture.ledger.metadata
-        let category = try Category(id: .init(), metadata: trashedMetadata, name: "Synthetic category")
+        let category = try Category(id: .init(), metadata: trashedMetadata, name: "Synthetic category", color: .housing)
         let original = try fixture.ledger.expense("10", date: fixture.day)
         let split = try ClassificationSplit(
             metadata: metadata, component: .init(spaceID: spaceID, id: original.components[0].id),

@@ -29,7 +29,7 @@ struct NativeRecordLinkArchiveTests {
     @Test func refundLinkAndUndoableSplitSurviveTheArchiveAndRestore() throws {
         let fixture = try NativeLedgerFixture()
         let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)
-        let food = try VeyrandiCore.Category(metadata: metadata, name: "Food", applicability: .expense)
+        let food = try VeyrandiCore.Category(metadata: metadata, name: "Food", applicability: .expense, color: .housing)
         let event = try expense(fixture, food)
         var book = try LedgerBook(spaceID: fixture.space)
             .applying(fixture.setup(), at: fixture.instant).book

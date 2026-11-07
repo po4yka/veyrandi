@@ -1,5 +1,6 @@
 import Testing
 import VeyrandiApplication
+import VeyrandiCore
 
 /// The widths of the parts of a budget bar in a 300 pt track with the 8 pt cap of the round ends and the 2 pt gap:
 /// the part up to the limit, then (over a limit) a gap and the overflow at the trailing end. Each part takes half
@@ -69,8 +70,11 @@ struct NativeBudgetBarSegmentsTests {
         let incomplete = try fixture.bar(limit: nil, expenses: ["10"]).segments(width: width, cap: cap, gap: gap)
         #expect(incomplete.limit == nil)
         #expect(incomplete.overflow == nil)
-        let unavailable = NativeBudgetBarShares.make(plan: try fixture.plan(limit: "250"), calculation: nil)
-            .segments(width: width, cap: cap, gap: gap)
+        let plan = try fixture.plan(limit: "250")
+        let unavailable = NativeBudgetBarShares.make(
+            plan: plan, calculation: nil, catalog: try fixture.read(plan, []).ledger.catalog
+        )
+        .segments(width: width, cap: cap, gap: gap)
         #expect(unavailable.limit == nil)
         #expect(unavailable.overflow == nil)
     }

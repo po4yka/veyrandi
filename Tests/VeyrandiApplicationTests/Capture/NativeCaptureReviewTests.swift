@@ -10,7 +10,7 @@ private struct ReviewFixture {
 
     init() throws {
         entry = try NativeEntryFixture()
-        eatingOut = try VeyrandiCore.Category(metadata: entry.source.metadata, name: "Eating out")
+        eatingOut = try VeyrandiCore.Category(metadata: entry.source.metadata, name: "Eating out", color: .housing)
         let cash = try LedgerBook(spaceID: entry.space).applying(entry.setup(), at: entry.instant).book
         book = try cash.applying(entry.command("category", [.category(eatingOut)]), at: entry.instant).book
     }

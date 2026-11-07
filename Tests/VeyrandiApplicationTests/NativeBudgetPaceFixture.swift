@@ -37,7 +37,10 @@ struct NativeBudgetPaceFixture {
     }
 
     func category(_ name: String) throws -> Named {
-        Named(record: try VeyrandiCore.Category(metadata: metadata, name: name, applicability: .expense))
+        Named(
+            record: try VeyrandiCore.Category(
+                metadata: metadata, name: name, applicability: .expense,
+                color: .housing))
     }
 
     /// The budget with its periods; `rules` are selections that get the ranks 0, 1, and so on.
@@ -172,7 +175,8 @@ struct NativeBudgetPaceFixture {
         let evaluation = try NativeBudgetAnalysis.evaluate(plan, read: source, cutoff: day(9, 24))
         let september = try period(plan, 9)
         return NativeBudgetBarShares.make(
-            plan: plan, calculation: evaluation.calculation.value?.first { $0.period == september.id })
+            plan: plan, calculation: evaluation.calculation.value?.first { $0.period == september.id },
+            catalog: source.ledger.catalog)
     }
 
     /// EUR `amount` as money, for exact comparisons.

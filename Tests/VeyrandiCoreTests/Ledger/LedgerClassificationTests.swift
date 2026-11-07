@@ -50,12 +50,10 @@ struct LedgerClassificationTests {
         let secondID = EntityID<VeyrandiCore.Category>()
         let first = try Category(
             id: firstID, metadata: fixture.metadata, name: "A",
-            parent: .init(spaceID: fixture.metadata.spaceID, id: secondID)
-        )
+            parent: .init(spaceID: fixture.metadata.spaceID, id: secondID), color: .housing)
         let second = try Category(
             id: secondID, metadata: fixture.metadata, name: "B",
-            parent: .init(spaceID: fixture.metadata.spaceID, id: firstID)
-        )
+            parent: .init(spaceID: fixture.metadata.spaceID, id: firstID), color: .housing)
         #expect(throws: DomainValidationError.invalidValue("category cycle")) {
             try Category.validateHierarchy([first, second])
         }
@@ -73,11 +71,13 @@ struct LedgerClassificationTests {
             state: .trashed(removedAt: Date(timeIntervalSince1970: 100)))
         let archived = try RecordMetadata(spaceID: space, createdAt: fixture.metadata.createdAt, state: .archived)
         let parentID = EntityID<VeyrandiCore.Category>()
-        let removedParent = try Category(id: parentID, metadata: trashed, name: "Parent")
-        let archivedParent = try Category(id: parentID, metadata: archived, name: "Parent")
+        let removedParent = try Category(id: parentID, metadata: trashed, name: "Parent", color: .housing)
+        let archivedParent = try Category(id: parentID, metadata: archived, name: "Parent", color: .housing)
         let parentReference = ScopedReference<VeyrandiCore.Category>(spaceID: space, id: parentID)
-        let activeChild = try Category(metadata: fixture.metadata, name: "Child", parent: parentReference)
-        let removedChild = try Category(metadata: trashed, name: "Child", parent: parentReference)
+        let activeChild = try Category(
+            metadata: fixture.metadata, name: "Child", parent: parentReference,
+            color: .housing)
+        let removedChild = try Category(metadata: trashed, name: "Child", parent: parentReference, color: .housing)
         #expect(throws: DomainValidationError.invalidState("removed category parent")) {
             try Category.validateHierarchy([removedParent, activeChild])
         }
@@ -174,7 +174,7 @@ struct LedgerClassificationTests {
     fileprivate func categoryApplicabilityIsEnforced(_ scenario: ApplicabilityCase) throws {
         let fixture = try LedgerFixture()
         let category = try Category(
-            metadata: fixture.metadata, name: "Synthetic", applicability: scenario.applicability)
+            metadata: fixture.metadata, name: "Synthetic", applicability: scenario.applicability, color: .housing)
         let signed = try Money(scenario.signed, currency: .eur)
         let magnitude = signed.isNegative ? try signed.negated() : signed
         let component = try EventComponent(metadata: fixture.metadata, purpose: scenario.purpose, amount: magnitude)

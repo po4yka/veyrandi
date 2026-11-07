@@ -122,9 +122,13 @@ struct BudgetEnvelopeCommandTests {
     @Test func envelopeCategoryCannotBeAnAncestorOfAnotherEnvelopeCategory() throws {
         let fixture = try BudgetEnvelopeFixture()
         let bakery = try VeyrandiCore.Category(
-            metadata: fixture.metadata, name: "Bakery", parent: .init(spaceID: fixture.space, id: fixture.groceries.id))
+            metadata: fixture.metadata, name: "Bakery",
+            parent: .init(
+                spaceID: fixture.space,
+                id: fixture.groceries.id), color: .housing)
         let bread = try VeyrandiCore.Category(
-            metadata: fixture.metadata, name: "Bread", parent: .init(spaceID: fixture.space, id: bakery.id))
+            metadata: fixture.metadata, name: "Bread", parent: .init(spaceID: fixture.space, id: bakery.id),
+            color: .housing)
         let categories = fixture.categories + [bakery, bread]
         for (parent, child) in [(fixture.groceries, bakery), (fixture.groceries, bread)] {
             let plan = try fixture.plan(rules: [

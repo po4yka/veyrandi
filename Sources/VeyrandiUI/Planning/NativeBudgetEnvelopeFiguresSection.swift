@@ -71,19 +71,19 @@
             }
         }
 
-        private func icon(_ id: EntityID<VeyrandiCore.Category>) -> CategoryIcon {
-            ledger.book?.catalog.categories.first { $0.id == id }?.icon ?? .tag
+        private func stored(_ id: EntityID<VeyrandiCore.Category>) -> VeyrandiCore.Category? {
+            ledger.book?.catalog.categories.first { $0.id == id }
         }
 
         private func identity(_ row: NativeBudgetEnvelopeFigures) -> NativeEntityIdentity {
-            .category(row.categoryID, icon(row.categoryID))
+            stored(row.categoryID).map(NativeEntityIdentity.of) ?? .uncategorized
         }
 
         private func sentence(_ row: NativeBudgetEnvelopeFigures) -> NativeBudgetOverSentence? {
             guard let over = try? row.remaining?.negated() else { return nil }
             return .init(
-                categoryID: row.categoryID, name: row.name, icon: icon(row.categoryID), over: over,
-                color: OverviewColors.category(id: row.categoryID), hidden: hidden)
+                categoryID: row.categoryID, name: row.name, icon: stored(row.categoryID)?.icon ?? .tag, over: over,
+                color: OverviewColors.category(stored(row.categoryID)?.color), hidden: hidden)
         }
 
         private func status(_ row: NativeBudgetEnvelopeFigures) -> some View {

@@ -8,6 +8,8 @@ public struct SummaryChip: Hashable, Sendable {
         case uncategorized
         case account
         case trip
+        /// A subscription has no category and no merchant mark, so its chip is neutral.
+        case subscription
     }
 
     /// A category tone colors the glyph and tints the capsule; the label tone draws the glyph in the label color
@@ -64,6 +66,7 @@ public struct SummaryChip: Hashable, Sendable {
         case .uncategorized: return Style(glyph: "circle-dashed", tone: .label)
         case .account: return Style(glyph: "wallet", tone: .label)
         case .trip: return Style(glyph: "plane", tone: .label)
+        case .subscription: return Style(glyph: "calendar-sync", tone: .label)
         }
     }
 }

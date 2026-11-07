@@ -21,7 +21,8 @@ extension LedgerRestoreMapper {
     func category(_ value: Category) throws -> Category {
         try .init(
             id: id(value.id), metadata: metadata(value.metadata), name: value.name,
-            parent: value.parent.map(reference), applicability: value.applicability)
+            parent: value.parent.map(reference), applicability: value.applicability, icon: value.icon,
+            color: value.color)
     }
     func counterparty(_ value: Counterparty) throws -> Counterparty {
         try .init(id: id(value.id), metadata: metadata(value.metadata), name: value.name, roles: value.roles)

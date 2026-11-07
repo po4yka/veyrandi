@@ -32,5 +32,6 @@ struct VeyrandiApp: App {
                 }
             }
         }
+        .commands { ShellCommands() }
     }
 }

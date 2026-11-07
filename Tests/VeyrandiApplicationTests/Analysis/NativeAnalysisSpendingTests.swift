@@ -22,8 +22,8 @@ struct SpendingFixture {
     init() throws {
         entry = try NativeEntryFixture()
         let metadata = entry.source.metadata
-        groceries = try VeyrandiCore.Category(metadata: metadata, name: "Groceries")
-        taxi = try VeyrandiCore.Category(metadata: metadata, name: "Taxi")
+        groceries = try VeyrandiCore.Category(metadata: metadata, name: "Groceries", color: .housing)
+        taxi = try VeyrandiCore.Category(metadata: metadata, name: "Taxi", color: .housing)
         let wallet = try Account(metadata: metadata, name: "Dollars", type: .cash)
         dollars = try AccountUnit(
             metadata: metadata, account: .init(spaceID: entry.space, id: wallet.id), currency: .usd)

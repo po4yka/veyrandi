@@ -125,7 +125,7 @@ public enum NativePlannedCalendar {
                     source: .payment(plan: occurrence.plan, slot: occurrence.slot), name: occurrence.name,
                     date: occurrence.dueDate, amount: occurrence.remaining, isEstimate: occurrence.isEstimate,
                     status: occurrence.status, category: category(of: occurrence.plan, in: book)?.name,
-                    identity: category(of: occurrence.plan, in: book).map { .category($0.id, $0.icon) })
+                    identity: category(of: occurrence.plan, in: book).map(NativeEntityIdentity.of))
             }
         let charges = try subscriptionItems(plans: book.planning.subscriptions, window: window)
         return (payments + charges).sorted {

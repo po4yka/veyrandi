@@ -30,7 +30,11 @@ struct LedgerEditOrderTests {
             try AccountOpening(metadata: metadata, unit: unit, amount: Money(amount, currency: .eur), date: day)
         }
         let events = try ["20", "5"].map { try ledger.expense($0, date: day) }
-        let categories = try ["First", "Second"].map { try VeyrandiCore.Category(metadata: metadata, name: $0) }
+        let categories = try ["First", "Second"].map {
+            try VeyrandiCore.Category(
+                metadata: metadata, name: $0,
+                color: .housing)
+        }
         let counterparties = try ["First", "Second"].map { try Counterparty(metadata: metadata, name: $0) }
         let accounts = [ledger.account, second]
         let operations: [LedgerCommandOperation] =
@@ -79,7 +83,9 @@ struct LedgerEditOrderTests {
         let opening = try AccountOpening(
             id: openings[0].id, metadata: openings[0].metadata, unit: units[0],
             amount: Money("120", currency: .eur), date: day)
-        let category = try Category(id: categories[0].id, metadata: categories[0].metadata, name: "Renamed")
+        let category = try Category(
+            id: categories[0].id, metadata: categories[0].metadata, name: "Renamed",
+            color: .housing)
         let counterparty = try Counterparty(
             id: counterparties[0].id, metadata: counterparties[0].metadata, name: "Renamed")
         let edited = try edit(

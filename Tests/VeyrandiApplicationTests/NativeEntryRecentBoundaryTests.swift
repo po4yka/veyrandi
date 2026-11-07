@@ -50,7 +50,7 @@ struct NativeEntryRecentBoundaryTests {
     @Test func aTagOnTheSplitAndATagOnTheAmountAreDifferentOperations() throws {
         let fixture = try NativeEntryFixture()
         let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)
-        let category = try VeyrandiCore.Category(metadata: metadata, name: "Groceries")
+        let category = try VeyrandiCore.Category(metadata: metadata, name: "Groceries", color: .housing)
         let tag = try Tag(metadata: metadata, name: "Trip")
         func tagged(onSplit: Bool, second: Double) throws -> LedgerEvent {
             let base = try simple(fixture, purpose: .expense, unit: fixture.sourceUnit, amount: "9", second: second)

@@ -52,7 +52,7 @@ struct LedgerWireHistoryArchiveTests {
         let fixture = try NativeLedgerFixture()
         let space = fixture.space
         let metadata = try RecordMetadata(spaceID: space, createdAt: fixture.instant)
-        let groceries = try VeyrandiCore.Category(metadata: metadata, name: "Groceries")
+        let groceries = try VeyrandiCore.Category(metadata: metadata, name: "Groceries", color: .housing)
         let parent = ScopedReference<VeyrandiCore.Category>(spaceID: space, id: groceries.id)
         let target = try FundingTarget(
             metadata: metadata, name: "Trip", definition: .init(purpose: .goal, target: Money("300", currency: .eur)))

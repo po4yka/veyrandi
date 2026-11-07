@@ -139,7 +139,7 @@ extension NativeEntryPreparationTests {
         let fixture = try NativeEntryFixture()
         let transfer = try fixture.transfer()
         let fee = try #require(transfer.components.first { $0.purpose == .fee })
-        let category = try VeyrandiCore.Category(metadata: transfer.metadata, name: "Fees")
+        let category = try VeyrandiCore.Category(metadata: transfer.metadata, name: "Fees", color: .housing)
         let split = try ClassificationSplit(
             metadata: transfer.metadata,
             component: .init(spaceID: fixture.space, id: fee.id), amount: fee.amount,

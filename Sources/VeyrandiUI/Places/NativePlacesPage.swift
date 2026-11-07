@@ -199,7 +199,7 @@
                 Image("tag", bundle: .module)
                     .foregroundStyle(.white)
                     .frame(width: 32, height: 32)
-                    .background(OverviewColors.category(id: place.category?.id), in: .circle)
+                    .background(OverviewColors.category(place.category?.color), in: .circle)
                     .overlay { if selected { Circle().stroke(Color.primary, lineWidth: 2) } }
                     .scaleEffect(selected ? 1.15 : 1)
                 if !hidden, let total = amount {

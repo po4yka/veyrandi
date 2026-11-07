@@ -194,7 +194,12 @@ struct NativeBudgetBarTests {
         #expect(noLimit.status == .incomplete)
         #expect(noLimit.spent == nil)
         let plan = try fixture.plan(limit: "250")
-        let missing = NativeBudgetBarShares.make(plan: plan, calculation: nil)
+        let missing = NativeBudgetBarShares.make(
+            plan: plan, calculation: nil,
+            catalog: try fixture.read(
+                plan,
+                []
+            ).ledger.catalog)
         #expect(missing.status == .unavailable)
         #expect(missing.overBy == nil)
     }

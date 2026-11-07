@@ -6,8 +6,8 @@ struct NativeRuleSuggestionTests {
     @Test func lowestRankConflictAndArchiveAreVisibleAndOrderIndependent() throws {
         let fixture = try NativeLedgerFixture()
         let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)
-        let first = try VeyrandiCore.Category(metadata: metadata, name: "Food")
-        let second = try VeyrandiCore.Category(metadata: metadata, name: "Travel")
+        let first = try VeyrandiCore.Category(metadata: metadata, name: "Food", color: .housing)
+        let second = try VeyrandiCore.Category(metadata: metadata, name: "Travel", color: .housing)
         let payee = try Counterparty(metadata: metadata, name: "Exact shop")
         let payeeRef = ScopedReference<Counterparty>(spaceID: fixture.space, id: payee.id)
         let conditions: [RuleCondition] = [
@@ -99,7 +99,7 @@ struct NativeRuleSuggestionTests {
         let fixture = try NativeLedgerFixture()
         let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)
         let payee = try Counterparty(metadata: metadata, name: "Café ÉTÉ")
-        let category = try VeyrandiCore.Category(metadata: metadata, name: "Food")
+        let category = try VeyrandiCore.Category(metadata: metadata, name: "Food", color: .housing)
         let reference = ScopedReference<VeyrandiCore.Category>(spaceID: fixture.space, id: category.id)
         let rule = try ClassificationRule(
             metadata: metadata, rank: 1, conditions: [.textContains("cafe ete")], action: .init(category: reference))
@@ -115,7 +115,8 @@ struct NativeRuleSuggestionTests {
         #expect(try NativeRuleSuggestion.resolve(draft, in: book(category)) == .suggested(rule.action))
         let archived = try VeyrandiCore.Category(
             id: category.id,
-            metadata: .init(spaceID: fixture.space, createdAt: fixture.instant, state: .archived), name: category.name)
+            metadata: .init(spaceID: fixture.space, createdAt: fixture.instant, state: .archived),
+            name: category.name, color: .housing)
         #expect(try NativeRuleSuggestion.resolve(draft, in: book(archived)) == .unavailable)
         draft.counterparty = nil
         #expect(try NativeRuleSuggestion.resolve(draft, in: book(category)) == .none)

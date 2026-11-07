@@ -21,7 +21,7 @@
                 NativeRankShareStrip(percents: [52, 30, 18])
                 SummarySentence(
                     chip: .init(
-                        kind: .category(Self.category, color: OverviewColors.category(id: Self.category)),
+                        kind: .category(Self.category, color: OverviewColors.category(.groceries)),
                         name: "Groceries", glyph: "shopping-basket"),
                     trailing: ".", size: .card
                 ) { chip in
@@ -38,7 +38,8 @@
 
         private static let category = EntityID<VeyrandiCore.Category>()
         private static let identities: [NativeEntityIdentity] = [
-            .category(category, .shoppingBasket), .category(.init(), .bus), .uncategorized, .income, .transfer,
+            .category(category, .shoppingBasket, .groceries), .category(.init(), .bus, .transport), .uncategorized,
+            .income, .transfer,
             .subscription,
         ]
         private static var today: FinancialDate {
@@ -60,7 +61,7 @@
                 .init(
                     date: .init(year: 2026, month: 10, day: 3),
                     items: [
-                        item("Rent", "12.00", .category(category, .house), day: 3),
+                        item("Rent", "12.00", .category(category, .house, .housing), day: 3),
                         item("Service", "8.00", nil, day: 3),
                     ]),
                 .init(date: .init(year: 2026, month: 10, day: 4), items: [item("Service", "8.00", nil, day: 4)]),

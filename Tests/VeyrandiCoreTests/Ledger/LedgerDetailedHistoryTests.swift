@@ -37,10 +37,12 @@ struct LedgerDetailedHistoryTests {
 
     @Test("A category edit records the name, parent and applicability before and after")
     func categoryEdit() throws {
-        let category = try Category(metadata: fixture.ledger.metadata, name: "Synthetic", applicability: .expense)
+        let category = try Category(
+            metadata: fixture.ledger.metadata, name: "Synthetic", applicability: .expense,
+            color: .housing)
         let book = try LedgerBook(spaceID: fixture.book.spaceID, catalog: .init(categories: [category]))
         let updated = try Category(
-            id: category.id, metadata: category.metadata, name: "Renamed", applicability: .both)
+            id: category.id, metadata: category.metadata, name: "Renamed", applicability: .both, color: .housing)
         let result = try edit(
             book, label: "category", target: .category(.init(spaceID: book.spaceID, id: category.id)),
             operation: .category(updated))

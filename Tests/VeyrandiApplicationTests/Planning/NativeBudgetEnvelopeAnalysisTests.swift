@@ -54,7 +54,10 @@ struct NativeBudgetEnvelopeAnalysisTests {
     @Test func aParentAndItsChildCannotBothBeEnvelopes() throws {
         let fixture = try NativeBudgetEnvelopeFixture()
         let bakery = try VeyrandiCore.Category(
-            metadata: fixture.metadata, name: "Bakery", parent: .init(spaceID: fixture.space, id: fixture.groceries.id))
+            metadata: fixture.metadata, name: "Bakery",
+            parent: .init(
+                spaceID: fixture.space,
+                id: fixture.groceries.id), color: .housing)
         let start = try AccountOpening(
             metadata: fixture.metadata, unit: fixture.unit, amount: fixture.eur("1000"), date: fixture.day(8, 1))
         let book = try LedgerBook(

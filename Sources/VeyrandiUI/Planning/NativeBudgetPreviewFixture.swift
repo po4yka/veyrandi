@@ -66,7 +66,8 @@
                 let evaluation = try? NativeBudgetAnalysis.evaluate(built.plan, read: built.read, cutoff: cutoff)
             else { return nil }
             return NativeBudgetBarShares.make(
-                plan: built.plan, calculation: evaluation.calculation.value?.first { $0.period == period.id })
+                plan: built.plan, calculation: evaluation.calculation.value?.first { $0.period == period.id },
+                catalog: built.read.ledger.catalog)
         }
 
         /// A budget with four monthly periods, September to December 2026, for the period stepper.
@@ -93,7 +94,9 @@
             let account = try Account(metadata: metadata, name: "Bank", type: .bank)
             let unit = try AccountUnit(
                 metadata: metadata, account: .init(spaceID: space, id: account.id), currency: .eur)
-            let groceries = try VeyrandiCore.Category(metadata: metadata, name: "Groceries", applicability: .expense)
+            let groceries = try VeyrandiCore.Category(
+                metadata: metadata, name: "Groceries", applicability: .expense,
+                color: .groceries)
             let budget = Budget(
                 metadata: budgetMetadata, definition: try .init(name: "Food", mode: .expenseLimit, currency: .eur))
             let schedule = try BudgetSchedule(

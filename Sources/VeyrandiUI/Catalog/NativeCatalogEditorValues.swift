@@ -54,6 +54,8 @@
         var parent: ScopedReference<VeyrandiCore.Category>?
         var applicability: CategoryApplicability
         var icon: CategoryIcon
+        /// `nil` until the editor reads the catalog; a new category then takes the next color of the space.
+        var color: CategoryColor?
         var archived: Bool
         var roles: Set<CounterpartyRole>
         var template: NativeTemplateEditorValues
@@ -62,6 +64,7 @@
             parent = route.category?.parent
             applicability = route.category?.applicability ?? .expense
             icon = route.category?.icon ?? .tag
+            color = route.category?.color
             archived = route.metadata?.state == .archived
             roles = route.counterparty?.roles ?? []
             template = .init(route.template ?? route.prefill, locale: .init(identifier: route.inputLocaleIdentifier))
@@ -83,7 +86,8 @@
                     .category(
                         .init(
                             id: route.category?.id ?? .init(route.id), metadata: metadata, name: label, parent: parent,
-                            applicability: applicability, icon: icon)))
+                            applicability: applicability, icon: icon,
+                            color: color ?? source.ledger.catalog.nextCategoryColor)))
             case .tag:
                 return try catalog(.tag(.init(id: route.tag?.id ?? .init(route.id), metadata: metadata, name: label)))
             case .payee:

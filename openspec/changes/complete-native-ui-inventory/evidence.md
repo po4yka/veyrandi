@@ -1075,6 +1075,28 @@ Task 4.6 stays open. The list under Open names what remains.
   - The matched geometry move from strip to grid is absent. The Recorded cell of `NativeCalendarGrid`, the Places pin, widget rows, and the widget trip sticker are unchanged. Transfer and income use the `wallet` glyph because no arrow glyph is bundled.
   - Snapshot baselines are not verified or recorded. Both local Simulators fail with "Unsupported snapshot environment", because Xcode 27.2 build 27B52 is not a registered profile. `DifferenceCard` chip baselines will differ, because the sticker is the default, and Shell Overview and Planning baselines can differ too. Run `./tools/record-snapshots.sh` on a registered profile and inspect the candidates.
 
+## Card system beyond Overview, second part (task 4.6, 2026-11-07)
+
+Task 4.6 stays open: four parts need a source or an owner decision. They are listed under Open.
+
+Commits: `1fe7b417` stores the person-chosen category color; `f3bb754a` adds the summary sentences and the title chips; `21005712` records the design. Merged with `origin/main` at `be358524` in `1d32f7fe`.
+
+- Done, category color: a category stores one color of the category color set (DESIGN.md section 9). A new category takes the first color that no active category uses, else the least used one, first in table order: in the editor, in import (each new category in turn), and for a named budget category. The editor offers the eight colors with swatches. Marks, bars, strip segments, chips, and the Places pin read the stored color; `OverviewColors.category(id:)` is gone. Restore now keeps the icon and the color; before, it dropped the icon. The store format changed directly, without a migration.
+- Done, summary sentences: the Planning lead states the first active expense-limit budget, for example "You spent €30.80 of your €250.00 limit through Sep 24, with 29 days left." for a budget created on 24 Sep (period 24 Sep to 23 Oct). Capital states "Your net worth grew by €2,075.78 since Aug 31: +€2,031.78 from cash flow and +€44.00 from valuation." on the example book, the values of the card use cases mockup. A trip or event page states "€851.97 of the plan is left." (€900.00 planned, €48.03 recorded). The work insight detail states "Buying Laptop plan for €1,600.00 takes 50% of your net pay." Hidden mode names the subject only, for example "Net worth: amounts as of Sep 24 are hidden."
+- Done, title chips: account, category, and subscription pages show the entity chip as the title mark: "Savings · EUR" with the wallet glyph, "Housing" in its stored color, "Music streaming" with the neutral renewal glyph. Hidden mode uses the neutral account label and "Subscription".
+- Red: not observed before the code for this part. The tests were written with the implementation. `NativeCategoryIconPersistenceTests` now also checks the color through relaunch, rename, and reorder.
+- Package: `CategoryColorTests` 3 of 3, `NativePlanningLeadTests` 2 of 2, `NativeCategoryIconPersistenceTests` 2 of 2.
+- UI on the Simulator, iPhone 17 Pro, iOS 27.0: `NativeCardSystemTests` opens each surface on the example book in EN light and in RU dark at xxxL, checks hidden mode, and creates a budget for the Planning lead. Accessibility L made the Overview too long to reach the category row in the test, so the Russian case uses xxxL.
+- Screens inspected in the attachments: EN light category, trip, insight, net worth, account, subscription, and Planning lead; EN hidden net worth and trip; RU dark xxxL category, net worth, and insight. Inspection found one defect: the date of the net worth sentence broke between "31" and "авг.". The date now uses a no-break space. That fix was checked by the final UI run, not in a new screenshot.
+- Checks on the merge `1d32f7fe`: `./tools/lint.sh` exit 0; `tools/verify-project.py` exit 0; `swift test --enable-code-coverage` (the command of `tools/check.sh`) exit 0, 1043 tests; `tools/verify-coverage.py` 95.86% (65216/68031 lines) against the floor of 95.75%; `./tools/test-ios.sh unit` `NativeEntityMarkTests` and `ShellCatalogTests` 17 of 17; `./tools/test-ios.sh ui` `NativeCardSystemTests`, `NativeBudgetEnvelopeTests`, and `NativePlannedCalendarTests` 11 of 11. `tools/screen_text_lint.py --check` exit 0 before the merge.
+- Deviations: the net worth sentence names no account that grew the most, and the trip sentence names no largest category or booked item; the projections have neither. The Planning lead is the sentence above the budget rows, without the hero, caption, figures row, or Cover action of the mockup. The title chip uses the lead sentence chip (0.86 of Title 2); the mockup calls the title mark size an open decision.
+- Open:
+  - Subscriptions have no category in Core, so their mark, ring, and title chip stay neutral with `calendar-sync`. No category is invented.
+  - Veyrandi has no source of merchant logos or brand colors, so no merchant mark exists.
+  - The matched geometry move from the strip to the grid is absent.
+  - Snapshot baselines are not verified or recorded. Xcode 27.2 build 27B52 is not a registered snapshot profile. `DifferenceCard`, Shell Overview, Planning, and Capital baselines can differ; run `./tools/record-snapshots.sh` on a registered profile and inspect the candidates.
+  - Unchanged from the first part: the Recorded cell of `NativeCalendarGrid`, the widget rows, and the widget trip sticker. Transfer and income use the `wallet` glyph.
+
 ## Hidden mode, spoken values, and external surfaces (task 7.2, 2026-11-07)
 
 A walk of the populated example book with amounts hidden found leaks that the
@@ -1130,7 +1152,6 @@ Limits:
 - At the largest text size, some date ranges truncate ("1—30 сен…"). The masks do
   not truncate.
 - The iPad lane and the full gate did not run for this task.
-||||||| 0a6607c4
 
 ## Purchase decisions with plans, records, Add, and pay in parts (task 4.4c, 2026-11-07)
 
@@ -1152,6 +1173,47 @@ Limits:
 - These parts of the gap audit stay open: the Waiting lead in the Planning block, the Share sheet entry, the App Intent entry, and reason chips.
 - Buy later with parts does not make stages. An edit of a plan estimate does not change the wait price.
 - `670229b3` was not built by itself. The full gate and the iPad lane did not run for this task.
+
+## iPad panes, keyboard commands, readable columns and block columns (task 4.5, part, 2026-11-07)
+
+Covers 4.5 in `78482f95` (readable columns), `4d924fb8` (record panes), `e2224912` (menu bar commands), `78675017` (Overview block columns), `2d75aab1` (ipad lane), the review fixes `bfb9dd86`, `99def691` and `8bcf2d1c`, and the test fixes `58ac449f`. Task 4.5 stays open because of the gaps below.
+
+- Red, on base `0a6607c4` plus the new UI tests, iPad Pro 11-inch (M5), iOS 27.0: `./tools/test-ios.sh ui VeyrandiUITests/ShellIPadWorkspaceTests`, 5 of 5 failed. Panes: `The detail pane must open on the newest record.` Trash: the pane did not exist. Keyboard: `Command-2 must open transactions.` Readable column: Ask AI was 890 pt wide, not at most 640 pt. Block columns: `native.overview.block.accounts` did not exist.
+- Keyboard commands, once, iPad, on the code before the review fixes: the keyboard case passed with the other four, 5 of 5. Command-1 to Command-5, Command-N, Command-comma, Command-F, the wait for an open shell sheet, the wait for the Filters sheet, and Command-[ all did what the case asserts. The case is not in the suite: a key event that XCUITest synthesizes sets `HardwareKeyboardLastSeen` in the Simulator's `com.apple.keyboard.preferences`, which hides the software keyboard from every later test on that Simulator, also after a reboot. On that Simulator `launchAcceptedShell` failed in `ShellAdaptiveNavigationTests` and `ShellIPadTests`. On a new Simulator the same cases passed, 2 of 2.
+- Package, on the merged tree `8bcf2d1c` (local main `1bb01ce1` merged): `swift test --jobs 4 --experimental-maximum-parallelization-width 4 --enable-code-coverage -Xswiftc -Xllvm -Xswiftc -instrprof-atomic-counter-update-all -Xswiftc -warnings-as-errors`, exit 0; `python3 tools/verify-coverage.py`: production line coverage 95.86% (65144/67955 lines), floor 95.75%. New host suites: `ShellIPadWorkspaceStateTests`, `ShellCommandTests`, `NativeBlockFlowTests`, 16 tests.
+- UI, on `58ac449f`, iPad Pro 11-inch (M5), iOS 27.0: `./tools/test-ios.sh ui VeyrandiUITests/ShellIPadWorkspaceTests`, exit 0, 4 of 4, two runs in a row; `ShellIPadTests/testNativeChromeAndSheetsAtLargestRussianTextSize`, exit 0, 1 of 1.
+- UI, on the merged tree, iPad Pro 11-inch (M5), iOS 27.0, exit 0: `ShellIPadTests` `testEveryNativeDestinationAndItsChromeSurviveRotation` and `testAnalyticsStackSurvivesNativeNavigationRotationAndSheets`, `ShellAdaptiveNavigationTests/testSearchKeepsOneCloseAcrossWidthChangesAndClearsTheQuery`, and `NativeTransactionsTests/testSavedExpenseIsSearchableAndCorrectableWithoutLosingQuery`.
+- UI, iPhone 17 Pro, iOS 27.0: `ShellIPadWorkspaceTests`, exit 0, 4 of 4, and the search test above, passed. The phone cases check the one-column layout.
+- Tools: `mise exec -- python3 -m unittest test_test_lanes` and `test_verify_test_results` in `tools/tests`, exit 0. The ipad lane now has sixteen cases. Lint: `swiftlint lint --strict` and `swift-format lint --strict` show no error in the changed files; the five errors on main are in files this task does not touch.
+- Screenshots kept and inspected: the list beside the record pane in portrait and landscape, the hidden-amounts pane, the Ask AI and cash flow columns, the Overview block columns, and one column at the largest text size.
+- Independent review found six defects. Fixed: a link from the default pane record replaced the pane and dimmed Back; the hidden pane kept a row marked; a command blocked by a screen sheet was not dimmed; an active search controller counted as a sheet; the readable column test still sent Command-[. Not fixed: the column padding starts at zero for one frame, and the default record comes from the list's results, so a removed record or a space switch can show the old default for one frame.
+- Before the stack stayed at accessibility sizes, `testNativeChromeAndSheetsAtLargestRussianTextSize` failed: the space menu was not reachable in the 320 pt list column.
+- Design choices: block columns are on Overview only, because DESIGN.md section 11 says the other root screens keep one column that grows to the readable width; Planning, Capital and Analytics get a 720 pt column. Accessibility text sizes keep the Transactions stack, as Overview keeps one column. An empty pane shows no text, because "Select a record" only explained the layout. Up and Down move focus between rows, which is the system behavior; they do not open records.
+- Other iPad failures seen: `NativeRecordPageTests/testSplitInPlaceCategoryAndUndoSurviveRelaunch` fails at line 117 on the iPad on base `0a6607c4` too. `NativeRecordPageTests/testRowMenuSelectsAndBatchEditWritesEveryRecordOnce` expects no "Move to Trash" button after a swipe, but the record pane has one. Neither class is in the ipad lane.
+
+Gaps:
+
+- Resizable windows: rotation and the width change from portrait to landscape were checked on the iPad. A compact-width window on the iPad, which must show the list and push the record, was not driven; the phone checks the same code path.
+- By code reading, not observed: row-level sheets in `TransactionsRoot`, such as row edit, can lose their state when the width class swaps the stack and the panes. Add and Settings live on the shell and stay.
+- Command-[ does not close one sheet level. iPad sheet kinds and sizes (audit row 15) are not in this task.
+- The keyboard commands have host tests only; see above.
+- The full gate and the full ipad lane did not run.
+
+## Plan scenarios in the UI (task 4.2f, end, 2026-11-07)
+
+This closes the gaps of "Native plan structure": the stage payment UI test came with task 2.4 (`testRecordPaymentPaysTheFirstUnpaidStageAcrossARelaunch`). This change adds `testScenarioKeepsItsInputsAcrossARelaunchAndAppliesItsOption`.
+
+- Defect: the expected money of a scenario took its first date from the device clock, also in the example book. It now starts on the read day (`nativeOverviewReferenceDate` when it is set).
+- Red, iPhone 17 Pro, iOS 27.0, on the code without the fix: the new test failed with `New expected money starts on the example day, 24 September 2026.`.
+- Exact values, example book, a plan with an undated stage of 120.50, an option Repair and expected money Bonus of 500: Now €11,855.00, Lowest balance €11,855.00, At the end €12,175.33, and the Partial note for the undated stage. The same values show before Save and after a relaunch. These values were read from the app; no separate calculation made them.
+- After the relaunch, the scenario keeps its name and its expected money. Apply, after its confirmation, makes Repair the selected option of the plan.
+- UI, on the final code (branch head merged with `main` `034f6bf6`): `./tools/test-ios.sh ui VeyrandiUITests/NativePlansTests`, exit 0, 6 of 6.
+- Lint: `./tools/lint.sh`, exit 0.
+
+Limits:
+
+- The scenario stage date pickers and the removal of a scenario have no UI test. Package tests cover the scenario values (`NativePlanWorkflowTests`).
+- The full gate and the iPad lane did not run for this task.
 
 ## Trip Live Activity on the native system surfaces (task 8.3, 2026-11-07)
 

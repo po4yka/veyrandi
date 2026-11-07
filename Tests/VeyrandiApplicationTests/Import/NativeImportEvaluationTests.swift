@@ -26,8 +26,10 @@ struct NativeImportEvaluationTests {
     static func context() throws -> Context {
         let fixture = try NativeEntryFixture()
         let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)
-        let food = try VeyrandiCore.Category(metadata: metadata, name: "Food")
-        let salary = try VeyrandiCore.Category(metadata: metadata, name: "Salary", applicability: .income)
+        let food = try VeyrandiCore.Category(metadata: metadata, name: "Food", color: .housing)
+        let salary = try VeyrandiCore.Category(
+            metadata: metadata, name: "Salary", applicability: .income,
+            color: .housing)
         let book = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
             .applying(fixture.command("catalog", [.category(food), .category(salary)]), at: fixture.instant).book
         let file = try NativeImportFile.open(Data(text.utf8), fileName: "Bank-export.tsv")

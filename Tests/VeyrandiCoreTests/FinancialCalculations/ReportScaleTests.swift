@@ -53,12 +53,16 @@ import VeyrandiCore
     @Test(.timeLimit(.minutes(15))) func descendantMatchingOverADeepCategoryChainIsLinear() throws {
         let base = try FinancialEngineFixture()
         let space = base.metadata.spaceID
-        var categories: [VeyrandiCore.Category] = [try VeyrandiCore.Category(metadata: base.metadata, name: "Root")]
+        var categories: [VeyrandiCore.Category] = [
+            try VeyrandiCore.Category(
+                metadata: base.metadata, name: "Root",
+                color: .housing)
+        ]
         for depth in 1..<2_000 {
             categories.append(
                 try VeyrandiCore.Category(
                     metadata: base.metadata, name: "Level \(depth)",
-                    parent: .init(spaceID: space, id: categories[depth - 1].id)))
+                    parent: .init(spaceID: space, id: categories[depth - 1].id), color: .housing))
         }
         let leaf = try #require(categories.last)
         let events = try (0..<eventCount).map { _ in

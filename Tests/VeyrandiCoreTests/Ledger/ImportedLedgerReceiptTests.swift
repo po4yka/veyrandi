@@ -22,7 +22,9 @@ struct ImportedLedgerReceiptTests {
         #expect(
             try book.balance(for: fixture.destination.opening.accountUnit, asOf: fixture.destination.day).basis
                 == .anchored(Money("100", currency: .eur)))
-        let category = try Category(metadata: fixture.destination.ledger.metadata, name: "Restored book category")
+        let category = try Category(
+            metadata: fixture.destination.ledger.metadata, name: "Restored book category",
+            color: .housing)
         let command = try LedgerCommand(
             identity: CommandIdentity(
                 operationID: fixture.receipt.source.command.identity.operationID,

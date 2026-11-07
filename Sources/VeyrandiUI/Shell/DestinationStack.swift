@@ -6,14 +6,20 @@
     struct DestinationStack: View {
         let destination: RootDestination
         @Environment(ShellState.self) private var state
+        @Environment(\.horizontalSizeClass) private var widthClass
+        @Environment(\.dynamicTypeSize) private var textSize
 
         var body: some View {
             if destination == .analytics {
                 NativeAnalyticsStackScope { stack }
+            } else if destination == .transactions, showsRecordPanes {
+                TransactionsPanesView()
             } else {
                 stack
             }
         }
+
+        private var showsRecordPanes: Bool { TransactionsRecordPane.shown(widthClass: widthClass, textSize: textSize) }
 
         private var stack: some View {
             NavigationStack(path: path) {
@@ -36,9 +42,9 @@
             switch destination {
             case .overview: OverviewRoot()
             case .transactions: TransactionsRoot()
-            case .planning: PlanningRoot()
-            case .capital: CapitalRoot()
-            case .analytics: AnalyticsRoot()
+            case .planning: PlanningRoot().modifier(NativeReadableColumn(width: NativeReadableColumn.pageWidth))
+            case .capital: CapitalRoot().modifier(NativeReadableColumn(width: NativeReadableColumn.pageWidth))
+            case .analytics: AnalyticsRoot().modifier(NativeReadableColumn(width: NativeReadableColumn.pageWidth))
             }
         }
     }

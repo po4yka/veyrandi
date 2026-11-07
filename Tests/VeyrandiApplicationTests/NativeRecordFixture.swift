@@ -22,9 +22,9 @@ struct NativeRecordFixture {
         let base = try NativeEntryFixture()
         self.base = base
         let metadata = try RecordMetadata(spaceID: base.space, createdAt: base.instant)
-        food = try .init(metadata: metadata, name: "Food", applicability: .expense)
-        home = try .init(metadata: metadata, name: "Home", applicability: .expense)
-        salary = try .init(metadata: metadata, name: "Salary", applicability: .income)
+        food = try .init(metadata: metadata, name: "Food", applicability: .expense, color: .housing)
+        home = try .init(metadata: metadata, name: "Home", applicability: .expense, color: .housing)
+        salary = try .init(metadata: metadata, name: "Salary", applicability: .income, color: .housing)
         trips = try .init(metadata: metadata, name: "Trips")
         work = try .init(metadata: metadata, name: "Work")
     }

@@ -120,8 +120,10 @@ struct NativeBudgetFormAmountsBehaviorTests {
         let ids = value.envelopes.map(\.ruleID)
         let metadata = try RecordMetadata(spaceID: value.spaceID, createdAt: Date(timeIntervalSince1970: 0))
         let groceries = try VeyrandiCore.Category(
-            id: value.envelopes[0].categoryID, metadata: metadata, name: "Groceries")
-        let cafe = try VeyrandiCore.Category(id: value.envelopes[1].categoryID, metadata: metadata, name: "Cafe")
+            id: value.envelopes[0].categoryID, metadata: metadata, name: "Groceries", color: .housing)
+        let cafe = try VeyrandiCore.Category(
+            id: value.envelopes[1].categoryID, metadata: metadata, name: "Cafe",
+            color: .housing)
         let texts = NativeBudgetFormAmounts.Texts(
             limit: "", cap: "", envelopes: [ids[0]: "10", ids[1]: "ab", ids[2]: ""])
         let minimums = [ids[0]: try eur("25")]

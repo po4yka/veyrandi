@@ -12,7 +12,7 @@ struct NativeEntryCategoryDraftTests {
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appendingPathComponent("category-drafts.store")
         let store = try SwiftDataEntryDraftStore(storeURL: url, spaceID: fixture.space)
-        let category = try VeyrandiCore.Category(metadata: fixture.source.metadata, name: "Groceries")
+        let category = try VeyrandiCore.Category(metadata: fixture.source.metadata, name: "Groceries", color: .housing)
         let ledger = try SwiftDataLedgerRepository(
             storeURL: folder.appendingPathComponent("ledger.store"),
             spaceID: fixture.space, localOwner: fixture.owner)

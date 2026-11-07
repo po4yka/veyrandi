@@ -23,11 +23,11 @@ struct NativePurchaseFixture {
     init() throws {
         entry = try NativeEntryFixture()
         let metadata = try RecordMetadata(spaceID: entry.space, createdAt: entry.instant)
-        shopping = try VeyrandiCore.Category(metadata: metadata, name: "Shopping")
+        shopping = try VeyrandiCore.Category(metadata: metadata, name: "Shopping", color: .housing)
         clothes = try VeyrandiCore.Category(
-            metadata: metadata, name: "Clothes", parent: .init(spaceID: entry.space, id: shopping.id))
-        eatingOut = try VeyrandiCore.Category(metadata: metadata, name: "Eating out")
-        salary = try VeyrandiCore.Category(metadata: metadata, name: "Salary", applicability: .income)
+            metadata: metadata, name: "Clothes", parent: .init(spaceID: entry.space, id: shopping.id), color: .housing)
+        eatingOut = try VeyrandiCore.Category(metadata: metadata, name: "Eating out", color: .housing)
+        salary = try VeyrandiCore.Category(metadata: metadata, name: "Salary", applicability: .income, color: .housing)
         store = try Counterparty(metadata: metadata, name: "Store")
         cafe = try Counterparty(metadata: metadata, name: "Cafe")
         dollarUnit = try AccountUnit(metadata: metadata, account: entry.destinationUnit.account, currency: .usd)

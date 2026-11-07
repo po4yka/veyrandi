@@ -16,7 +16,7 @@
         }
 
         @Test func aCategoryUsesItsOwnGlyphAndNotTheGenericOne() {
-            let style = NativeEntityStyle(.category(.init(), .bus))
+            let style = NativeEntityStyle(.category(.init(), .bus, .transport))
             #expect(style.glyph == "bus")
         }
 

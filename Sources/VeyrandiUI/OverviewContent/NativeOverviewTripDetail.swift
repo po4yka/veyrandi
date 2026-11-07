@@ -79,10 +79,9 @@
             _ trip: NativeOverviewTrip, projection: NativeOverviewTripProjection?, loading: Bool
         ) -> some View {
             Section {
+                if !loading { NativeTripSentence(trip: trip, projection: projection) }
                 NativeOverviewDateRange(period: trip.definition.dates)
-                if hidden {
-                    Text.shell("Amounts are hidden")
-                } else {
+                if !hidden {
                     LabeledContent {
                         Text(verbatim: Localizer(locale: locale).money(trip.definition.budget))
                     } label: {

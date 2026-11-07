@@ -21,17 +21,18 @@ import VeyrandiCore
         var children: [VeyrandiCore.Category] = []
         var leaves: [VeyrandiCore.Category] = []
         for root in ["Food", "Other"] {
-            let parent = try VeyrandiCore.Category(metadata: metadata, name: root)
+            let parent = try VeyrandiCore.Category(metadata: metadata, name: root, color: .housing)
             roots.append(parent)
             for child in 0..<10 {
                 let middle = try VeyrandiCore.Category(
-                    metadata: metadata, name: "\(root) \(child)", parent: .init(spaceID: space, id: parent.id))
+                    metadata: metadata, name: "\(root) \(child)", parent: .init(spaceID: space, id: parent.id),
+                    color: .housing)
                 children.append(middle)
                 for leaf in 0..<10 {
                     leaves.append(
                         try VeyrandiCore.Category(
                             metadata: metadata, name: "\(root) \(child).\(leaf)",
-                            parent: .init(spaceID: space, id: middle.id)))
+                            parent: .init(spaceID: space, id: middle.id), color: .housing))
                 }
             }
         }

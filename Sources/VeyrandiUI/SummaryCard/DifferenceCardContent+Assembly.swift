@@ -177,7 +177,7 @@ extension SummaryChip {
         switch kind {
         case .category(let id, _): .openCategory(id)
         case .uncategorized: .openCategory(nil)
-        case .account, .trip: nil
+        case .account, .trip, .subscription: nil
         }
     }
 }

@@ -57,6 +57,8 @@
 
     struct NativeOverviewWorkValues: View {
         let work: NativeOverviewWorkInsight
+        /// The detail states the share of the net pay as its summary sentence; the Overview card keeps the line.
+        var sentence = false
         @Environment(\.dynamicTypeSize) private var textSize
         @ScaledMetric(relativeTo: .body) private var bodyPointSize: CGFloat = 17
         @ScaledMetric(relativeTo: .largeTitle) private var heroPointSize: CGFloat =
@@ -105,11 +107,19 @@
             VStack(alignment: .leading, spacing: 12) {
                 if hidden {
                     NativeOverviewHoursBar(fraction: nil, paidHours: paidHours)
-                    Text.shell("Amounts are hidden")
+                    if sentence {
+                        NativeWorkSentence(name: work.name, cost: work.cost, share: nil)
+                    } else {
+                        Text.shell("Amounts are hidden")
+                    }
                 } else if let shown = shownHours {
                     hoursReadout(shown)
                     NativeOverviewHoursBar(fraction: progress, paidHours: paidHours)
-                    if let incomeEquivalent {
+                    if sentence {
+                        NativeWorkSentence(
+                            name: work.name, cost: work.cost,
+                            share: incomeEquivalent.map { formatted($0, percent: true) })
+                    } else if let incomeEquivalent {
                         let spoken = formatted(incomeEquivalent, spoken: true, percent: true)
                         Text.shell("\(formatted(incomeEquivalent, percent: true)) of your net pay")
                             .foregroundStyle(OverviewColors.secondaryLabel)
@@ -173,7 +183,7 @@
         var body: some View {
             List {
                 if let value = content?.value, let work = value.workInsight {
-                    Section { NativeOverviewWorkValues(work: work) }
+                    Section { NativeOverviewWorkValues(work: work, sentence: true) }
                     basis(work)
                     Button(role: .destructive) {
                         removalRevision = value.revision

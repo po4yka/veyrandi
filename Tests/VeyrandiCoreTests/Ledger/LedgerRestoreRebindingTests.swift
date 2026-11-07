@@ -24,7 +24,7 @@ struct LedgerRestoreRebindingTests {
         let metadata = try metadata()
         let account = try Account(metadata: metadata, name: "Everyday", type: .bank)
         let unit = try AccountUnit(metadata: metadata, account: reference(account.id), currency: .eur)
-        let category = try VeyrandiCore.Category(metadata: metadata, name: "Lunch")
+        let category = try VeyrandiCore.Category(metadata: metadata, name: "Lunch", color: .housing)
         let payee = try Counterparty(metadata: metadata, name: "Cafe")
         let tag = try VeyrandiCore.Tag(metadata: metadata, name: "Work")
         let attachment: ScopedReference<VeyrandiCore.Attachment> = reference()

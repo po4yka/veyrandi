@@ -261,7 +261,7 @@
                     }
                 }
             }
-            .navigationTitle(Text(verbatim: title))
+            .navigationTitle(Text(verbatim: title)).toolbarTitleDisplayMode(.inline)
             .accessibilityIdentifier("native.account.detail")
             .toolbar {
                 if correctionSource != nil {
@@ -288,6 +288,7 @@
                 basis: ledger.financialRead?.basis, unit: unitID, today: cutoff, locale: locale,
                 isWide: isWideEnoughForHistory)
             return List {
+                NativeTitleChip(chip: .init(kind: .account, name: accountName(book: book, unit: unit)))
                 Section {
                     NativeAccountRow(book: book, unit: unit, cutoff: cutoff)
                 } footer: {
@@ -319,6 +320,13 @@
                     Text(date, format: .dateTime.year().month().day())
                 }
             }
+        }
+
+        /// The name of the title chip; hidden mode uses the neutral label of the unit.
+        private func accountName(book: LedgerBook, unit: AccountUnit) -> String {
+            (try? NativeAccountUnitLabel.text(
+                for: .init(spaceID: book.spaceID, id: unit.id), in: book, hidden: hidden, locale: locale))
+                ?? Localizer(locale: locale)("Account")
         }
 
         private var title: String {
