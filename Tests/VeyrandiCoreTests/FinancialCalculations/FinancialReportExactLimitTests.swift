@@ -28,7 +28,7 @@ import VeyrandiCore
         let secondUnit = try AccountUnit(
             metadata: base.metadata, account: .init(spaceID: base.metadata.spaceID, id: second.id), currency: .usd)
         let space = base.metadata.spaceID
-        let groceries = try Category(metadata: base.metadata, name: "Groceries")
+        let groceries = try Category(metadata: base.metadata, name: "Groceries", color: .housing)
         let events = try primes(count: count).map { prime -> LedgerEvent in
             let total = try Money(cents(prime), currency: .usd)
             let component = try EventComponent(metadata: base.metadata, purpose: .expense, amount: total)

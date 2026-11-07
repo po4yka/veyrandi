@@ -30,7 +30,7 @@ import VeyrandiCore
         let original = try base.expense("100")
         let component = try #require(original.components.first)
         let ref = ScopedReference<EventComponent>(spaceID: space, id: component.id)
-        let category = try Category(metadata: base.metadata, name: "Selected")
+        let category = try Category(metadata: base.metadata, name: "Selected", color: .housing)
         let selected = try ClassificationSplit(
             metadata: base.metadata, component: ref, amount: Money("40", currency: .usd),
             category: .init(spaceID: space, id: category.id))

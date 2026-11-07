@@ -263,17 +263,22 @@ public struct NativeBudgetBarShares: Hashable, Sendable {
     public let overBy: NativeBudgetFigure?
     /// The category of the budget when its rules select exactly one, for the identity color of the fill.
     public let category: ScopedReference<VeyrandiCore.Category>?
+    /// The stored color of that category.
+    public let color: CategoryColor?
 
     /// The share of the track that the part up to the limit takes when the bar draws the overflow after it: the
     /// whole track represents the spending, so the limit takes its share of it.
     public var limitShare: Double { status == .over ? 1 / (1 + overflow) : 1 }
 
     /// The bar of one period of `plan`; `nil` means that the period has no calculation.
-    public static func make(plan: BudgetPlan, calculation: BudgetPeriodCalculation?) -> NativeBudgetBarShares {
+    public static func make(
+        plan: BudgetPlan, calculation: BudgetPeriodCalculation?, catalog: LedgerCatalog
+    ) -> NativeBudgetBarShares {
         let category = singleCategory(of: plan.rules)
-        guard let calculation else { return .state(.unavailable, category: category) }
+        let color = category.flatMap { reference in catalog.categories.first { $0.id == reference.id }?.color }
+        guard let calculation else { return .state(.unavailable, category: category, color: color) }
         guard calculation.isComplete, let capacity = calculation.capacity, let remaining = calculation.remaining else {
-            return .state(.incomplete, category: category)
+            return .state(.incomplete, category: category, color: color)
         }
         do {
             let positive = capacity.value.isPositive
@@ -284,9 +289,9 @@ public struct NativeBudgetBarShares: Hashable, Sendable {
                 status: over ? .over : .within, fill: try fillShare(ratio, over: over, positive: positive),
                 overflow: try overflowShare(ratio, over: over, positive: positive),
                 spent: NativeBudgetFigure(calculation.spending), remaining: over ? nil : NativeBudgetFigure(remaining),
-                overBy: overBy, category: category)
+                overBy: overBy, category: category, color: color)
         } catch {
-            return .state(.unavailable, category: category)
+            return .state(.unavailable, category: category, color: color)
         }
     }
 
@@ -300,14 +305,18 @@ public struct NativeBudgetBarShares: Hashable, Sendable {
         where plan.budget.definition.mode == .expenseLimit && plan.budget.metadata.state.isActive {
             let calculations = (try? NativeBudgetAnalysis.evaluate(plan, read: read, cutoff: today))?.calculation.value
             let period = NativeBudgetPace.currentPeriod(in: plan, today: today)
-            result[plan.budget.id] = make(plan: plan, calculation: calculations?.first { $0.period == period?.id })
+            result[plan.budget.id] = make(
+                plan: plan, calculation: calculations?.first { $0.period == period?.id }, catalog: read.ledger.catalog)
         }
         return result
     }
 
-    private static func state(_ status: Status, category: ScopedReference<VeyrandiCore.Category>?) -> Self {
+    private static func state(
+        _ status: Status, category: ScopedReference<VeyrandiCore.Category>?, color: CategoryColor?
+    ) -> Self {
         NativeBudgetBarShares(
-            status: status, fill: 0, overflow: 0, spent: nil, remaining: nil, overBy: nil, category: category)
+            status: status, fill: 0, overflow: 0, spent: nil, remaining: nil, overBy: nil, category: category,
+            color: color)
     }
 
     private static func fillShare(_ ratio: ExactRational?, over: Bool, positive: Bool) throws -> Double {

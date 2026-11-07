@@ -19,9 +19,9 @@ struct BudgetEnvelopeFixture {
         metadata = try RecordMetadata(spaceID: space, createdAt: instant)
         budget = try Budget(
             metadata: metadata, definition: .init(name: "Household", mode: mode, currency: .eur))
-        groceries = try .init(metadata: metadata, name: "Groceries")
-        eatingOut = try .init(metadata: metadata, name: "Eating out")
-        transport = try .init(metadata: metadata, name: "Transport")
+        groceries = try .init(metadata: metadata, name: "Groceries", color: .housing)
+        eatingOut = try .init(metadata: metadata, name: "Eating out", color: .housing)
+        transport = try .init(metadata: metadata, name: "Transport", color: .housing)
         day = try FinancialDate(year: 2026, month: 9, day: 24)
     }
 

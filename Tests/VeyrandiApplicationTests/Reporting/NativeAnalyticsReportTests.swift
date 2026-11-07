@@ -84,8 +84,8 @@ struct NativeAnalyticsReportTests {
         init() throws {
             fixture = try NativeEntryFixture()
             let metadata = fixture.source.metadata
-            food = try .init(metadata: metadata, name: "Food")
-            travel = try .init(metadata: metadata, name: "Travel")
+            food = try .init(metadata: metadata, name: "Food", color: .housing)
+            travel = try .init(metadata: metadata, name: "Travel", color: .housing)
             var book = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
             book = try book.applying(
                 fixture.command("categories", [.category(food), .category(travel)]), at: fixture.instant

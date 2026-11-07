@@ -411,7 +411,7 @@ private struct TransactionQueryFixture {
         usdUnit = try AccountUnit(metadata: metadata, account: .init(spaceID: space, id: account.id), currency: .usd)
         tag = try VeyrandiCore.Tag(metadata: metadata, name: "Holiday")
         payee = try Counterparty(metadata: metadata, name: "Corner shop")
-        category = try VeyrandiCore.Category(metadata: metadata, name: "Housing")
+        category = try VeyrandiCore.Category(metadata: metadata, name: "Housing", color: .housing)
         let eventSpace = space
         let eventUnit = unit
         let usd = usdUnit

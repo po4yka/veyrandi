@@ -58,7 +58,9 @@ struct NativePlannedCalendarPersistenceTests {
 
         func category(_ name: String) async throws -> ScopedReference<VeyrandiCore.Category> {
             let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)
-            let category = try VeyrandiCore.Category(metadata: metadata, name: name, applicability: .expense)
+            let category = try VeyrandiCore.Category(
+                metadata: metadata, name: name, applicability: .expense,
+                color: .housing)
             _ = try await repository.commit(
                 fixture.command("category", [.category(category)]), expectedBasis: read().basis, at: clock)
             return .init(spaceID: fixture.space, id: category.id)

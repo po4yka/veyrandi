@@ -59,6 +59,7 @@
             }
             .task {
                 if submission == nil { submission = .init(ledger: ledger); source = ledger.financialRead }
+                if route.isCategory, input.color == nil { input.color = source?.ledger.catalog.nextCategoryColor }
             }
             .onChange(of: hidden) { focused = nil }
         }
@@ -168,19 +169,7 @@
 
         private var categoryFields: some View {
             Group {
-                Picker(selection: $input.icon) {
-                    ForEach(CategoryIcon.allCases, id: \.self) { icon in
-                        Label {
-                            Text.shell(icon.nativeTitle)
-                        } icon: {
-                            Image(icon.rawValue, bundle: .module)
-                        }
-                        .tag(icon)
-                    }
-                } label: {
-                    Text.shell("Icon")
-                }
-                .accessibilityIdentifier("native.catalog.icon")
+                NativeCategoryIdentityPickers(icon: $input.icon, color: $input.color)
                 Picker(selection: $input.applicability) {
                     Text.shell("Expense").tag(CategoryApplicability.expense)
                     Text.shell("Income").tag(CategoryApplicability.income)

@@ -24,6 +24,27 @@ public enum CategoryIcon: String, Hashable, Sendable, CaseIterable {
     case heartPulse = "heart-pulse", receiptText = "receipt-text", plane
 }
 
+/// The identity color of a category, from the category color set of DESIGN.md section 9, in table order. A person
+/// chooses one of these only; Uncategorized has no category, so its grey is not a case here.
+public enum CategoryColor: String, Hashable, Sendable, CaseIterable {
+    case housing, eating, fees, groceries, transport, travel, subscriptions, health
+
+    /// The color of a new category: the first color in table order that no category uses, else the color that the
+    /// fewest categories use, first in table order on a tie.
+    public static func next(after used: some Sequence<Self>) -> Self {
+        var counts = Dictionary(uniqueKeysWithValues: allCases.map { ($0, 0) })
+        for color in used { counts[color, default: 0] += 1 }
+        return allCases.min { counts[$0, default: 0] < counts[$1, default: 0] } ?? .housing
+    }
+}
+
+extension LedgerCatalog {
+    /// The color of the next new category of this space; removed categories do not hold a color.
+    public var nextCategoryColor: CategoryColor {
+        CategoryColor.next(after: categories.filter(\.metadata.state.isActive).map(\.color))
+    }
+}
+
 public struct Category: Hashable, DomainEntity {
     public static let stableTag = "Category"
     public let id: EntityID<Category>
@@ -32,11 +53,12 @@ public struct Category: Hashable, DomainEntity {
     public let parent: ScopedReference<Category>?
     public let applicability: CategoryApplicability
     public let icon: CategoryIcon
+    public let color: CategoryColor
 
     public init(
         id: EntityID<Category> = .init(), metadata: RecordMetadata, name: String,
         parent: ScopedReference<Category>? = nil, applicability: CategoryApplicability = .expense,
-        icon: CategoryIcon = .tag
+        icon: CategoryIcon = .tag, color: CategoryColor
     ) throws {
         guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             throw DomainValidationError.invalidValue("category name")
@@ -49,6 +71,7 @@ public struct Category: Hashable, DomainEntity {
         self.parent = parent
         self.applicability = applicability
         self.icon = icon
+        self.color = color
     }
 
     public static func validateHierarchy(_ categories: [Self]) throws {

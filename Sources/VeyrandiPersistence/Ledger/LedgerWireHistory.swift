@@ -119,8 +119,10 @@ enum LedgerWireRevisionSnapshot: Codable {
             guard let kind = CategoryApplicability(rawValue: applicability) else {
                 throw LedgerPersistenceError.invalidArchive
             }
+            // The category only checks the name and the parent; a history snapshot keeps no color.
             let record = try VeyrandiCore.Category(
-                metadata: RecordMetadata(spaceID: space), name: name, parent: parent?.value(), applicability: kind)
+                metadata: RecordMetadata(spaceID: space), name: name, parent: parent?.value(), applicability: kind,
+                color: .housing)
             return .category(name: record.name, parent: record.parent, applicability: record.applicability)
         case .counterparty(let name, let roles):
             return try decodedCounterparty(name: name, roles: roles, space: space)

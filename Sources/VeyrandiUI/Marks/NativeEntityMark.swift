@@ -72,8 +72,8 @@
 
         init(_ identity: NativeEntityIdentity, hideCategory: Bool = false) {
             switch identity {
-            case .category(let id, let icon):
-                self.init(colored: icon.rawValue, OverviewColors.category(id: id))
+            case .category(_, let icon, let color):
+                self.init(colored: icon.rawValue, OverviewColors.category(color))
             case .income: self.init(colored: "wallet", Color("OverviewPositive", bundle: .module))
             case .uncategorized: self.init(neutral: hideCategory ? "tag" : "circle-dashed")
             case .transfer: self.init(neutral: "wallet")
@@ -134,8 +134,24 @@
     extension NativeOverviewCategory {
         /// The Other group and Uncategorized have no category, so they use the neutral tile.
         var identity: NativeEntityIdentity {
-            if let categoryID, let icon { return .category(categoryID, icon) }
+            if let categoryID, let icon, let color { return .category(categoryID, icon, color) }
             return .uncategorized
+        }
+    }
+
+    extension CategoryColor {
+        /// The name of the color in the category editor. It names the hue, not the category of the token.
+        var nativeTitle: LocalizedStringKey {
+            switch self {
+            case .housing: "Red"
+            case .eating: "Yellow"
+            case .fees: "Green"
+            case .groceries: "Teal"
+            case .transport: "Cyan"
+            case .travel: "Blue"
+            case .subscriptions: "Purple"
+            case .health: "Magenta"
+            }
         }
     }
 

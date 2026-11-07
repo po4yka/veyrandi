@@ -88,7 +88,7 @@ import VeyrandiCore
         let base = fixture.base
         let original = try base.expense("100")
         let component = try #require(original.components.first)
-        let category = try Category(metadata: base.metadata, name: "Selected category")
+        let category = try Category(metadata: base.metadata, name: "Selected category", color: .housing)
         let split = try ClassificationSplit(
             metadata: base.metadata, component: .init(spaceID: base.metadata.spaceID, id: component.id),
             amount: Money("40", currency: .usd), category: .init(spaceID: base.metadata.spaceID, id: category.id))

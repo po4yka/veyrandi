@@ -154,7 +154,9 @@ public enum NativeCashBudgetPreparation {
             else { throw DomainValidationError.conflict }
             return value
         case .named(let name):
-            return try .init(id: input.categoryID, metadata: metadata, name: name, applicability: .expense)
+            return try .init(
+                id: input.categoryID, metadata: metadata, name: name, applicability: .expense,
+                color: read.ledger.catalog.nextCategoryColor)
         }
     }
     private static func expected(_ input: NativeCashBudgetInput) -> [ExpectedLedgerRevision] {

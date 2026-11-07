@@ -62,18 +62,21 @@ struct LedgerWireCategory: Codable {
     let parent: LedgerWireReference?
     let applicability: String
     let icon: String
+    let color: String
     init(_ value: VeyrandiCore.Category) {
         id = value.id.rawValue; metadata = .init(value.metadata); name = value.name
         parent = value.parent.map(LedgerWireReference.init); applicability = value.applicability.rawValue
-        icon = value.icon.rawValue
+        icon = value.icon.rawValue; color = value.color.rawValue
     }
     func value() throws -> VeyrandiCore.Category {
-        guard let kind = CategoryApplicability(rawValue: applicability), let icon = CategoryIcon(rawValue: icon) else {
+        guard let kind = CategoryApplicability(rawValue: applicability), let icon = CategoryIcon(rawValue: icon),
+            let color = CategoryColor(rawValue: color)
+        else {
             throw LedgerPersistenceError.invalidArchive
         }
         return try .init(
             id: .init(id), metadata: metadata.value(), name: name, parent: parent?.value(), applicability: kind,
-            icon: icon)
+            icon: icon, color: color)
     }
 }
 

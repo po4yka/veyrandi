@@ -5,7 +5,7 @@ import VeyrandiCore
 struct NativeEntryCategoryTests {
     @Test func explicitCurrentCategoryClassifiesExpenseAndRemainsAvailableForCorrection() throws {
         let fixture = try NativeEntryFixture()
-        let category = try VeyrandiCore.Category(metadata: fixture.source.metadata, name: "Groceries")
+        let category = try VeyrandiCore.Category(metadata: fixture.source.metadata, name: "Groceries", color: .housing)
         let cash = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
         let book = try cash.applying(fixture.command("category", [.category(category)]), at: fixture.instant).book
         var draft = NativeEntryDraft(spaceID: fixture.space, date: fixture.day)

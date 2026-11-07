@@ -78,7 +78,9 @@ struct OverviewProjectionFixture {
     }
     func read(expenses: [String]) throws -> FinancialEngineRead {
         let categories = try expenses.indices.map {
-            try VeyrandiCore.Category(metadata: metadata, name: "Category \($0)", applicability: .expense)
+            try VeyrandiCore.Category(
+                metadata: metadata, name: "Category \($0)", applicability: .expense,
+                color: .housing)
         }
         let events = try expenses.enumerated().map { index, amount in
             let component = try EventComponent(

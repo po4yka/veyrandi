@@ -152,19 +152,25 @@
         }
 
         static func category(_ category: NativeOverviewCategory) -> Color {
-            self.category(id: category.categoryID)
+            self.category(category.color)
         }
 
-        /// The identity color of a category by id; `nil` is Uncategorized. One mapping serves the Overview rows,
-        /// the charts, and the budget bars, so one category keeps one color on every surface.
-        static func category(id: EntityID<VeyrandiCore.Category>?) -> Color {
-            guard let id else {
-                return Color("OverviewCategoryUncat", bundle: .module)
+        /// The stored identity color of a category; `nil` is Uncategorized or the Other group. One mapping serves the
+        /// rows, the charts, the marks, and the budget bars, so one category keeps one color on every surface.
+        static func category(_ color: CategoryColor?) -> Color {
+            let role: String
+            switch color {
+            case .housing: role = "Housing"
+            case .eating: role = "Eating"
+            case .fees: role = "Fees"
+            case .groceries: role = "Groceries"
+            case .transport: role = "Transport"
+            case .travel: role = "Travel"
+            case .subscriptions: role = "Subs"
+            case .health: role = "Health"
+            case nil: role = "Uncat"
             }
-            let roles = ["Housing", "Groceries", "Eating", "Transport", "Health", "Subs", "Travel", "Fees"]
-            // Stable across periods, ordering, processes, and locale changes.
-            let index = id.rawValue.uuidString.utf8.reduce(0) { ($0 * 31 + Int($1)) % roles.count }
-            return Color("OverviewCategory" + roles[index], bundle: .module)
+            return Color("OverviewCategory" + role, bundle: .module)
         }
     }
 

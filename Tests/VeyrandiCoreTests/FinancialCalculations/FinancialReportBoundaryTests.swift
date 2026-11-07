@@ -43,9 +43,10 @@ import VeyrandiCore
         let base = try FinancialEngineFixture()
         let original = try base.expense("100")
         let component = try #require(original.components.first)
-        let parent = try Category(metadata: base.metadata, name: "Parent")
+        let parent = try Category(metadata: base.metadata, name: "Parent", color: .housing)
         let child = try Category(
-            metadata: base.metadata, name: "Child", parent: .init(spaceID: base.metadata.spaceID, id: parent.id))
+            metadata: base.metadata, name: "Child", parent: .init(spaceID: base.metadata.spaceID, id: parent.id),
+            color: .housing)
         let selected = try ClassificationSplit(
             metadata: base.metadata, component: .init(spaceID: base.metadata.spaceID, id: component.id),
             amount: Money("40", currency: .usd), category: .init(spaceID: base.metadata.spaceID, id: child.id))
@@ -250,9 +251,9 @@ extension FinancialReportBoundaryTests {
         let space = base.metadata.spaceID
         let original = try base.expense("100")
         let component = try #require(original.components.first)
-        let parent = try Category(metadata: base.metadata, name: "Parent")
+        let parent = try Category(metadata: base.metadata, name: "Parent", color: .housing)
         let child = try Category(
-            metadata: base.metadata, name: "Child", parent: .init(spaceID: space, id: parent.id))
+            metadata: base.metadata, name: "Child", parent: .init(spaceID: space, id: parent.id), color: .housing)
         let split = try ClassificationSplit(
             metadata: base.metadata, component: .init(spaceID: space, id: component.id),
             amount: Money("100", currency: .usd), category: .init(spaceID: space, id: child.id))

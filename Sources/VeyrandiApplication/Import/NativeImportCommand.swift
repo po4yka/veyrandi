@@ -74,10 +74,18 @@ public struct NativeImportCommand {
     ) {
         var operations: [LedgerCommandOperation] = []
         var groups: [String: ScopedReference<VeyrandiCore.Category>] = [:]
+        // Each new category takes the next color after the ones before it in this import.
+        var colors = book.catalog.categories.filter(\.metadata.state.isActive).map(\.color)
+        func nextColor() -> CategoryColor {
+            let color = CategoryColor.next(after: colors)
+            colors.append(color)
+            return color
+        }
         for name in preview.createdGroups {
             let key = NativeImportValues.key(name)
             let group = try VeyrandiCore.Category(
-                id: id("group", key), metadata: metadata, name: name, applicability: .both)
+                id: id("group", key), metadata: metadata, name: name, applicability: .both,
+                color: nextColor())
             operations.append(.category(group))
             groups[key] = .init(spaceID: book.spaceID, id: group.id)
         }
@@ -90,7 +98,7 @@ public struct NativeImportCommand {
             let parent = plan.existingGroup ?? plan.group.flatMap { groups[NativeImportValues.key($0)] }
             let category = try VeyrandiCore.Category(
                 id: id("category", plan.key), metadata: metadata, name: plan.name, parent: parent,
-                applicability: plan.applicability)
+                applicability: plan.applicability, color: nextColor())
             operations.append(.category(category))
             references[plan.key] = .init(spaceID: book.spaceID, id: category.id)
         }

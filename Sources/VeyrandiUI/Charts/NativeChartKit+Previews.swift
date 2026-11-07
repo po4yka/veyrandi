@@ -28,7 +28,7 @@
                             NativeShareTrack(fraction: track.fraction)
                         }
                     }
-                    NativeShareTrack(fraction: 2.0 / 3.0, color: OverviewColors.category(id: nil), height: 8)
+                    NativeShareTrack(fraction: 2.0 / 3.0, color: OverviewColors.category(nil), height: 8)
                 } header: {
                     Text(verbatim: "Share track")
                 }

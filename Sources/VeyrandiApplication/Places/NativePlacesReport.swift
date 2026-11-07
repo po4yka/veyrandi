@@ -6,6 +6,7 @@ public struct NativePlaceRow: Hashable, Sendable, Identifiable {
     public struct LeadingCategory: Hashable, Sendable {
         public let id: EntityID<VeyrandiCore.Category>
         public let name: String
+        public var color: CategoryColor?
     }
 
     public let id: EntityID<Place>
@@ -94,6 +95,7 @@ public enum NativePlacesProjection {
         }
         let known = Dictionary(uniqueKeysWithValues: places.map { ($0.id, $0) })
         let names = Dictionary(uniqueKeysWithValues: book.catalog.categories.map { ($0.id, $0.name) })
+        let stored = Dictionary(uniqueKeysWithValues: book.catalog.categories.map { ($0.id, $0) })
         var rows: [NativePlaceRow] = []
         var withoutPosition: [FinancialReportRow] = []
         var withoutPlace: [FinancialReportRow] = []
@@ -109,7 +111,7 @@ public enum NativePlacesProjection {
                 continue
             }
             rows.append(
-                try row(group, place: place, location: location, names: names, currency: input.reportingCurrency))
+                try row(group, place: place, location: location, categories: stored, currency: input.reportingCurrency))
         }
         let sorted = try rows.sorted(by: order)
         let spending = report.rows.filter(isSpending)
@@ -141,7 +143,7 @@ public enum NativePlacesProjection {
 
     private static func row(
         _ group: FinancialReportGroup, place: Place, location: GeoLocation,
-        names: [EntityID<VeyrandiCore.Category>: String], currency: Currency
+        categories stored: [EntityID<VeyrandiCore.Category>: VeyrandiCore.Category], currency: Currency
     ) throws -> NativePlaceRow {
         let spending = group.rows.filter(isSpending)
         guard let latest = spending.map(\.date).max() else { throw DomainValidationError.invalidState("place row") }
@@ -149,7 +151,7 @@ public enum NativePlacesProjection {
         let total = spending.allSatisfy { $0.value != nil } ? group.netSpending : nil
         let categories = try categories(spending, unit: group.netSpending.unit)
         let leading = categories.first.flatMap { value in
-            names[value.id].map { NativePlaceRow.LeadingCategory(id: value.id, name: $0) }
+            stored[value.id].map { NativePlaceRow.LeadingCategory(id: value.id, name: $0.name, color: $0.color) }
         }
         return try .init(
             id: place.id, name: place.name, address: place.address, location: location, total: total,

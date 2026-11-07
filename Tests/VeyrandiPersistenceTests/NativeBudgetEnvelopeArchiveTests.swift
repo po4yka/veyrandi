@@ -9,8 +9,8 @@ struct NativeBudgetEnvelopeArchiveTests {
         let instant = Date(timeIntervalSince1970: 1_790_208_000)
         let day = try FinancialDate(year: 2026, month: 9, day: 24)
         let metadata = try RecordMetadata(spaceID: space, createdAt: instant)
-        let groceries = try VeyrandiCore.Category(metadata: metadata, name: "Groceries")
-        let eatingOut = try VeyrandiCore.Category(metadata: metadata, name: "Eating out")
+        let groceries = try VeyrandiCore.Category(metadata: metadata, name: "Groceries", color: .housing)
+        let eatingOut = try VeyrandiCore.Category(metadata: metadata, name: "Eating out", color: .housing)
         let budget = try Budget(
             metadata: metadata, definition: .init(name: "Household", mode: .expenseLimit, currency: .eur))
         let owner = ScopedReference<Budget>(spaceID: space, id: budget.id)

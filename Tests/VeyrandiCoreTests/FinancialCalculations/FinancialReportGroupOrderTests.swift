@@ -45,7 +45,7 @@ import VeyrandiCore
         ) throws -> [FinancialReportGroupKey] {
             let space = base.metadata.spaceID
             let categories = try [low, high].map {
-                try Category(id: .init($0), metadata: base.metadata, name: "Category")
+                try Category(id: .init($0), metadata: base.metadata, name: "Category", color: .housing)
             }
             let counterparties = try [low, high].map {
                 try Counterparty(id: .init($0), metadata: base.metadata, name: "Counterparty")

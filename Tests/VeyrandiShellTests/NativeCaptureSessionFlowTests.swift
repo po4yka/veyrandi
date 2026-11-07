@@ -154,7 +154,7 @@ struct NativeCaptureSessionFlowTests {
     init() throws {
         today = try FinancialDate(year: 2026, month: 9, day: 24)
         eatingOut = try VeyrandiCore.Category(
-            metadata: RecordMetadata(spaceID: space, createdAt: instant), name: "Eating out")
+            metadata: RecordMetadata(spaceID: space, createdAt: instant), name: "Eating out", color: .housing)
     }
 
     private struct Harness {

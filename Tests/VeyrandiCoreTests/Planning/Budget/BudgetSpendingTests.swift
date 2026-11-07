@@ -148,7 +148,7 @@ struct BudgetSpendingTests {
     private func foodScenario() throws -> (BudgetScenario, VeyrandiCore.Category) {
         var scenario = try BudgetScenario()
         try scenario.addPeriod(0, 0, limit: "500")
-        let food = try VeyrandiCore.Category(metadata: scenario.fixture.metadata, name: "Food")
+        let food = try VeyrandiCore.Category(metadata: scenario.fixture.metadata, name: "Food", color: .housing)
         scenario.catalog = LedgerCatalog(categories: [food])
         let expense = try scenario.fixture.expense("100")
         let part = try #require(expense.components.first)

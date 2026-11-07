@@ -49,6 +49,8 @@ public struct NativeOverviewCategory: Hashable, Sendable {
     public let isEstimated: Bool
     /// The stored icon of the category; `nil` for Uncategorized and Other.
     public var icon: CategoryIcon?
+    /// The stored color of the category; `nil` for Uncategorized and Other.
+    public var color: CategoryColor?
 }
 
 public struct NativeOverviewWeek: Hashable, Sendable {

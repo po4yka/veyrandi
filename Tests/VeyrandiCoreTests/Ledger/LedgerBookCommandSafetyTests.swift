@@ -59,13 +59,13 @@ struct LedgerBookCommandSafetyTests {
     @Test("Catalog creation and category rename keep accepted classification identity")
     func catalogCommands() throws {
         let fixture = try LedgerExecutionFixture()
-        let category = try Category(metadata: fixture.ledger.metadata, name: "Synthetic category")
+        let category = try Category(metadata: fixture.ledger.metadata, name: "Synthetic category", color: .housing)
         let counterparty = try Counterparty(metadata: fixture.ledger.metadata, name: "Synthetic merchant")
         let command = try LedgerCommand(
             identity: CommandIdentity(payloadDigest: "catalog"),
             operations: [.category(category), .counterparty(counterparty)], authorDeviceID: UUID())
         let first = try fixture.book.applying(command, at: fixture.instant).book
-        let renamed = try Category(id: category.id, metadata: category.metadata, name: "Renamed")
+        let renamed = try Category(id: category.id, metadata: category.metadata, name: "Renamed", color: .housing)
         let target = LedgerEntityReference.category(.init(spaceID: first.spaceID, id: category.id))
         let identity = try CommandIdentity(
             payloadDigest: "rename", expectedRevisions: [.init(target: target, revision: .initial)])

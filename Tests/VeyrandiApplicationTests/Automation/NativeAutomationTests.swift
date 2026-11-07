@@ -12,8 +12,12 @@ struct NativeAutomationTests {
     init() throws {
         let fixture = try NativeEntryFixture()
         let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)
-        let groceries = try VeyrandiCore.Category(metadata: metadata, name: "Groceries", applicability: .expense)
-        let salary = try VeyrandiCore.Category(metadata: metadata, name: "Salary", applicability: .income)
+        let groceries = try VeyrandiCore.Category(
+            metadata: metadata, name: "Groceries", applicability: .expense,
+            color: .housing)
+        let salary = try VeyrandiCore.Category(
+            metadata: metadata, name: "Salary", applicability: .income,
+            color: .housing)
         var book = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
         book = try book.applying(
             fixture.command("catalog", [.category(groceries), .category(salary)]), at: fixture.instant

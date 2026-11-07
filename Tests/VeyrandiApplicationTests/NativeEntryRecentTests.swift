@@ -35,7 +35,7 @@ extension NativeEntryRecentTests {
         let fee = try EventComponent(
             id: oldFee.id, metadata: oldFee.metadata, purpose: .fee, amount: oldFee.amount,
             counterparty: .init(spaceID: fixture.space, id: party.id))
-        let category = try VeyrandiCore.Category(metadata: base.metadata, name: "Fees")
+        let category = try VeyrandiCore.Category(metadata: base.metadata, name: "Fees", color: .housing)
         let split = try ClassificationSplit(
             metadata: base.metadata, component: .init(spaceID: fixture.space, id: fee.id),
             amount: fee.amount, category: .init(spaceID: fixture.space, id: category.id))
@@ -79,7 +79,7 @@ extension NativeEntryRecentTests {
         let fixture = try NativeEntryFixture()
         let base = try fixture.transfer()
         let oldFee = try #require(base.components.first { $0.purpose == .fee })
-        let category = try VeyrandiCore.Category(metadata: base.metadata, name: "Fees")
+        let category = try VeyrandiCore.Category(metadata: base.metadata, name: "Fees", color: .housing)
         let extraFee = try EventComponent(
             metadata: base.metadata, purpose: .fee, amount: Money("1", currency: .eur))
         let extraMovement = try AccountMovement(

@@ -14,7 +14,7 @@ struct NativeTemplateRepositoryTests {
         let store = try SwiftDataLedgerRepository(
             storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
         let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)
-        let category = try VeyrandiCore.Category(metadata: metadata, name: "Food")
+        let category = try VeyrandiCore.Category(metadata: metadata, name: "Food", color: .housing)
         let tag = try VeyrandiCore.Tag(metadata: metadata, name: "Work")
         let initial = try await store.read(spaceID: fixture.space)
         let seed = try fixture.command(
@@ -149,7 +149,9 @@ extension NativeTemplateRepositoryTests {
     @Test func invalidNativePurposeAndCategoryFailBeforeAnyLedgerChange() throws {
         let fixture = try NativeLedgerFixture()
         let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)
-        let category = try VeyrandiCore.Category(metadata: metadata, name: "Expenses", applicability: .expense)
+        let category = try VeyrandiCore.Category(
+            metadata: metadata, name: "Expenses", applicability: .expense,
+            color: .housing)
         let book = try LedgerBook(spaceID: fixture.space, catalog: .init(categories: [category]))
         let read = try fixture.read(book)
         let transfer = try EntryTemplate(

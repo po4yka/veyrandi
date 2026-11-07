@@ -43,7 +43,8 @@ struct NativeEntryArchivedCategoryTests {
         let fixture = try NativeEntryFixture()
         let (book, event, _) = try archivedRecord(fixture)
         let other = try VeyrandiCore.Category(
-            metadata: .init(spaceID: fixture.space, createdAt: fixture.instant, state: .archived), name: "Other")
+            metadata: .init(spaceID: fixture.space, createdAt: fixture.instant, state: .archived), name: "Other",
+            color: .housing)
         let current = try book.applying(fixture.command("other", [.category(other)]), at: fixture.instant).book
         var draft = try NativeEntryDraft.editing(event, book: current)
         draft.category = .init(spaceID: fixture.space, id: other.id)
@@ -58,7 +59,7 @@ struct NativeEntryArchivedCategoryTests {
     private func archivedRecord(
         _ fixture: NativeEntryFixture
     ) throws -> (LedgerBook, LedgerEvent, VeyrandiCore.Category) {
-        let category = try VeyrandiCore.Category(metadata: fixture.source.metadata, name: "Groceries")
+        let category = try VeyrandiCore.Category(metadata: fixture.source.metadata, name: "Groceries", color: .housing)
         let cash = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
         let book = try cash.applying(fixture.command("category", [.category(category)]), at: fixture.instant).book
         var draft = NativeEntryDraft(spaceID: fixture.space, date: fixture.day)
@@ -70,7 +71,8 @@ struct NativeEntryArchivedCategoryTests {
         let spent = try book.applying(entry.command, at: fixture.instant).book
         let archived = try VeyrandiCore.Category(
             id: category.id,
-            metadata: .init(spaceID: fixture.space, createdAt: fixture.instant, state: .archived), name: category.name)
+            metadata: .init(spaceID: fixture.space, createdAt: fixture.instant, state: .archived),
+            name: category.name, color: .housing)
         let expected = ExpectedLedgerRevision(
             target: .category(.init(spaceID: fixture.space, id: category.id)), revision: category.metadata.revision)
         let identity = try CommandIdentity(payloadDigest: "archive", expectedRevisions: [expected])
