@@ -1358,3 +1358,18 @@ Limits: the full gate did not run.
 - Green, iPhone 17, iOS 26.5, on `f369fa37`: `tests-ui-20261107T214908Z-49100`, exit 0, with `testKnownFailedPreparedSaveCanBeExplicitlyDiscardedAndStaysDiscarded` (7 of 7 in that run).
 
 Limits: no iPad or Russian run of the new recovery test; the full gate did not run.
+
+## Durable Settings, scope and restart (task 5.1, 2026-11-08)
+
+Native, dedicated iPhone 17 Pro Simulator, iOS 27, tree at `c4c97f79` with the new test.
+
+- Restart, existing tests: `./tools/test-ios.sh ui` with `NativePreferenceRestartTests`, `NativeInterfaceTests/testRussianRegionSurvivesRelaunchAndPreservesPausedEnglishInput`, `NativeEntrySettingsTests`, `NativeCurrencyTests/testReportingChoiceAndManualRateSurviveRelaunchWithoutChangingOriginalBalance`, and `NativeAppearanceTests/testSelectedAppearanceSurvivesRelaunchAndReachesLockWindow` passed 5 of 5 (`tests-ui-20261107T220750Z-3933`). These cover lock timing (After 5 minutes; a restart still locks), Hide in the app switcher, week start, haptics, upcoming reminders with a 3-day lead time, the monthly review, About, the Russian region, entry mode, the default account, the reporting currency with a manual rate, and the selected appearance.
+- Scope, new test: `NativeBackupTests/testPersonChoicesFollowEverySpaceAndDefaultAccountStaysInItsSpace` restores a verified backup as a second real space. In that space it chooses the Sage palette, Sunday as week start, Amount first, and its own default account. A link then opens the first space. There, Settings shows Sage, Sunday and Amount first, and the default account is "No default account". After a restart the first space opens with the same values. Passed 1 of 1 (`tests-ui-20261107T224605Z-48987`).
+- Red: none. Commit `ba5c8cd8` (2026-11-05) had already added lock timing, week start, and the reminder kinds and timing of the notification-services requirement. The first scope run failed only in the test: the entry mode and default account pickers state their choice in the label ("Entry mode, Amount first"), not in the value. The test now accepts either form; no app code changed.
+- Lint: `./tools/lint.sh` exit 0.
+
+Limits:
+
+- Open, owner decision: the exchange-rate source. The adapters exist (`docs/currency-rate-integrations.md`), but Settings offers the reporting currency and manual rates only. The owner must choose which source or sources Settings offers, and whether a rate request needs an explicit opt-in. No source was chosen here.
+- Not observed natively: that the next notification publication uses the changed kind, lead time and hour. Package tests cover the request schedule (`SystemSurfaceProjectionTests`, `NativeUpcomingDueNotificationCodecTests`); the UI test reads Settings only.
+- The scope test does not change the language, the lock, or the notifications in the second space. Those choices use the same person store as the palette and week start.
