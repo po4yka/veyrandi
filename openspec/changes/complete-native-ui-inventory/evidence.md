@@ -1131,3 +1131,24 @@ Limits:
   not truncate.
 - The iPad lane and the full gate did not run for this task.
 ||||||| 0a6607c4
+
+## Purchase decisions with plans, records, Add, and pay in parts (task 4.4c, 2026-11-07)
+
+Commits: `670229b3` keeps a purchase plan for each decision; `ecd9bff2` connects decisions to the plan page, record detail, the Add chooser, and Save installment plan; `995c3e10` keeps drafts and recents above the purchase check in Add.
+
+- Red, package: before `NativePurchasePlans` was connected, `NativePurchasePlanTests` failed 6 of 17 tests with 8 issues. For example, `aWaitCreatesOnePurchasePlanWithTheLastPrice` failed on `life.plans.first { $0.id == wait.plan }`, and `anExistingPlanTakesTheSavedPartsAndKeepsItsOtherFacts` failed on `stages.count == 4`.
+- Red, UI: in the first regression run, `NativeEntryTests` failed. The Plan ahead section pushed drafts and recents below the half-height chooser. `995c3e10` moves the section below them.
+- Package, on the merged tree `13d8ea55` (local main `a85b56ab` merged): `swift test --jobs 4 --experimental-maximum-parallelization-width 4 --enable-code-coverage -Xswiftc -Xllvm -Xswiftc -instrprof-atomic-counter-update-all -Xswiftc -warnings-as-errors`, exit 0, 1041 tests. `python3 tools/verify-coverage.py`: production line coverage 95.86% (65031/67842 lines), floor 95.75%.
+- Plan and forecast effects (package): a wait makes one wanted plan at the last price. Skip and Remove cancel the plan. Bought without a record keeps the plan active. A confirmed record links the whole expense once and completes the plan. Saved parts keep the price once as a cost, add fees as a cost, and add each payment as a stage. `theForecastSeesEachUnpaidPaymentOnceAndNotAPaidOne` uses `NativePlanScenarioRun` to check this.
+- UI, on `13d8ea55`, iOS Simulator: `NativePurchasePlanFlowTests`, exit 0, 2 of 2. On `995c3e10`: `NativePlansTests`, `NativePurchaseSheetTests`, `NativePurchaseRateTests`, and `NativeWaitCommitmentTests` pass. `NativeEntryTests` passes 26 of 29, and the other `NativeTransactionsTests` methods pass.
+- Exact values: Desk at €30 with Buy now opens Add new at `30`. The new record shows "Matches waiting item Desk". After Confirm, the plan is Completed, with Plan status Bought. Bike at €600, in 4 parts with fees €24 and interest 0, shows costs of €600 and Fees €24 (Estimated €624), and four stages of €156. Record payment opens at `156` with "Bike · Payment 1 of 4".
+- Known failures that exist without this change: `NativeEntryTests` `testManualDraftSurvivesPauseAndRelaunch` (line 60), `testRepeatRecentRequiresConfirmationBeforeCreatingAnotherRecord` (line 112), `testRussianCrossCurrencyTransferRetainsCommaInputAndExactBalances` (line 460), and `NativeTransactionsTests` `testLargestExactIncomeScrollsWithoutChangingRetainedBalanceOrPrivacy` (`NativeExactValuePixels.swift:158`). They fail at the same lines on base `0a6607c4`.
+- Lint, on `13d8ea55`: `mise exec -- ./tools/lint.sh`, exit 0. `screen_text_lint`, exit 0.
+
+Limits:
+
+- Record payment writes one expense. It does not split the principal from the fees or interest.
+- Pay in parts has no form for custom dates. The record match card shows on record detail only, not on draft review.
+- These parts of the gap audit stay open: the Waiting lead in the Planning block, the Share sheet entry, the App Intent entry, and reason chips.
+- Buy later with parts does not make stages. An edit of a plan estimate does not change the wait price.
+- `670229b3` was not built by itself. The full gate and the iPad lane did not run for this task.
