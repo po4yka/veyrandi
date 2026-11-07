@@ -1358,3 +1358,13 @@ Limits: the full gate did not run.
 - Green, iPhone 17, iOS 26.5, on `f369fa37`: `tests-ui-20261107T214908Z-49100`, exit 0, with `testKnownFailedPreparedSaveCanBeExplicitlyDiscardedAndStaysDiscarded` (7 of 7 in that run).
 
 Limits: no iPad or Russian run of the new recovery test; the full gate did not run.
+
+## Task 4.3 open parts (2026-11-08)
+
+### Capital debt row text
+
+- Defect: a Capital debt row showed only the name and the remaining amount. The mockup row (`debtNext`) states the next minimum payment and the count left.
+- Red, iPhone 17, iOS 26.5, before the change: `./tools/test-ios.sh ui VeyrandiUITests/NativeDebtInterestTests/testDebtRowStatesTheNextPaymentAndPaymentsLeft` (`tests-ui-20261107T220632Z-99362`) failed with `The row names the next minimum payment. Label: Bank loan, 1,000.00 euros.`
+- Change: the row has a second line from `NativeDebtPaymentTimeline`, "Next €250.00 on Dec 8 · 5 payments left", computed once per accepted read and day. Hidden mode drops the amount ("Next payment on Dec 8 · 5 payments left"). The count shows only when the minimum payments clear the debt. EN and RU plural strings are in the String Catalog.
+- Green on the same Simulator: `./tools/test-ios.sh ui VeyrandiUITests/NativeDebtInterestTests VeyrandiUITests/NativeDebtPrivacyTests VeyrandiUITests/NativeDebtTests VeyrandiUITests/NativeExampleCapitalTests` (`tests-ui-20261107T221908Z-16564`), exit 0, 13 of 13. The new test also checks hidden mode and a relaunch. Lint: `./tools/lint.sh`, exit 0.
+- Not observed: the Russian line at runtime and the largest text size.
