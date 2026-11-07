@@ -53,8 +53,10 @@ final class NativeTransactionsTests: XCTestCase {
         let search = app.searchFields.firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: shellTimeout))
         search.tap(); search.typeText("Synthetic cafe")
-        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.transaction."))
-            .firstMatch
+        // The record id keeps the query off the buttons of the record pane on an iPad.
+        let row = app.buttons.matching(
+            NSPredicate(format: "identifier MATCHES %@", #"native\.transaction\.[0-9A-Fa-f-]{36}"#)
+        ).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
         XCTAssertFalse((row.value as? String ?? "").contains("Not selected"))
         row.tap()
