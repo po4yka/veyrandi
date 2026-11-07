@@ -37,6 +37,29 @@ final class NativeDebtInterestTests: XCTestCase {
         await repayThenReverse(in: app)
     }
 
+    /// The Capital row states the next minimum payment and the count left; hidden mode drops the amount.
+    func testDebtRowStatesTheNextPaymentAndPaymentsLeft() async {
+        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
+        let app = launchShell(args)
+        guard await setUpAccount(in: app) else { return }
+        guard await createDebt(in: app) else { return }
+        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.debt.row.")).firstMatch
+        lifeReveal(row, in: app)
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
+        lifeWaitLabel(row, contains: "Next €250.00 on", "The row names the next minimum payment.")
+        XCTAssertTrue(row.label.contains("payments left"), row.label)
+        attach("Debt row with the next payment", app)
+        let toggle = app.buttons["shell.toolbar.amounts"]
+        XCTAssertTrue(toggle.waitForExistence(timeout: shellTimeout)); toggle.tap()
+        lifeWaitLabel(row, contains: "payments left", "Hidden mode keeps the date and the count.")
+        XCTAssertFalse(row.label.contains("250"), "Hidden mode drops the amount: \(row.label)")
+        attach("Hidden debt row with the next payment", app)
+        app.terminate(); app.launchArguments = args; app.launch()
+        shellTabButton(.capital, in: app).tap()
+        lifeReveal(row, in: app)
+        lifeWaitLabel(row, contains: "Next €250.00 on", "The row keeps its line after a relaunch.")
+    }
+
     private func createDebt(in app: XCUIApplication) async -> Bool {
         shellTabButton(.capital, in: app).tap()
         let create = app.buttons["native.debt.new"]
