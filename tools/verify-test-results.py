@@ -18,6 +18,10 @@ IPAD_CASES = {
     "ShellSheetTests/testManualChooserTextStaysInsideTheSheetAtTheLargestTextSize()",
     "ShellSheetTests/testRussianManualChooserTextStaysInsideTheSheetAtTheLargestTextSize()",
     "ShellOrientationTests/testRotationFixturesReturnToPortraitAfterEverySupportedPose()",
+    "ShellIPadWorkspaceTests/testRecordPanesOpenOnTheNewestRecordAndKeepTheChoiceAcrossWidthsAndHiddenAmounts()",
+    "ShellIPadWorkspaceTests/testMovingTheOpenRecordToTrashOpensTheNextNewestRecord()",
+    "ShellIPadWorkspaceTests/testPushedPagesKeepTheirReadableColumn()",
+    "ShellIPadWorkspaceTests/testOverviewBlocksFlowInColumnsAndLargestTextKeepsOneColumn()",
 }
 
 

@@ -19,6 +19,8 @@
         /// The last Trash or in-place edit of a record, reachable from every stack that opens a record.
         @State private var recordNotice = NativeRecordUndoNotice()
         @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+        @Environment(\.applicationLockSession) private var lock
+        @Environment(\.dynamicTypeSize) private var textSize
 
         public init(state: ShellState, ledger: NativeLedgerSession) {
             self.state = state
@@ -103,6 +105,13 @@
                         .accessibilityIdentifier(destination.accessibilityIdentifier)
                     }
                 }
+            )
+            .focusedSceneValue(
+                \.shellCommands,
+                ShellCommandContext(
+                    state: state,
+                    recordPanes: TransactionsRecordPane.shown(widthClass: horizontalSizeClass, textSize: textSize),
+                    locked: lock?.shouldCover == true)
             )
             .tabViewStyle(.sidebarAdaptable)
             .defaultAdaptableTabBarPlacement(.automatic)
