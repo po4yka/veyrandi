@@ -1312,7 +1312,6 @@ Regression, iPhone 17, iOS 26.5, dedicated Simulator, app code of `main` `bc7bcd
 - The six `NativeEntryTests` failures that the 2.4 entry records on base `8cafac97` do not occur on this code: `testManualDraftSurvivesPauseAndRelaunch`, `testRepeatRecentRequiresConfirmationBeforeCreatingAnotherRecord` and `testRussianCrossCurrencyTransferRetainsCommaInputAndExactBalances` passed in the first run.
 
 Limits: no iPad run for Entry in this pass (4.5 covers the iPad panes); the full gate did not run.
-||||||| db5003a5
 
 ## Widget links to the Planning agenda and to another real space (task 8.1, 2026-11-08)
 
