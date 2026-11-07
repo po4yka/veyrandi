@@ -53,7 +53,7 @@ extension LedgerRestoreMapper {
     private func classification(_ value: ClassificationSplit) throws -> ClassificationSplit {
         try .init(
             id: id(value.id), metadata: metadata(value.metadata), component: reference(value.component),
-            amount: value.amount, category: value.category.map(reference))
+            amount: value.amount, category: value.category.map(reference), note: value.note)
     }
     private func annotations(_ value: LedgerEventAnnotations) throws -> LedgerEventAnnotations {
         let topology: TransferTopology

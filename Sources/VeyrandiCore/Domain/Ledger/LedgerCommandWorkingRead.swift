@@ -238,7 +238,7 @@ extension LedgerCommandWorkingRead {
                 metadata: rebasedMetadata(
                     split.metadata, previous: previous?.content.classifications.first { $0.id == split.id }?.metadata,
                     at: instant, state: state), component: split.component, amount: split.amount,
-                category: split.category)
+                category: split.category, note: split.note)
         }
         return try LedgerEvent(
             id: value.id, metadata: metadata, dates: value.dates,

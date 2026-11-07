@@ -164,10 +164,13 @@ public struct ClassificationSplit: Hashable, DomainEntity {
     public let component: ScopedReference<EventComponent>
     public let amount: Money
     public let category: ScopedReference<Category>?
+    /// What this part was for, when the person wrote it. The record note stays on the event.
+    public let note: String?
 
     public init(
         id: EntityID<ClassificationSplit> = .init(), metadata: RecordMetadata,
-        component: ScopedReference<EventComponent>, amount: Money, category: ScopedReference<Category>? = nil
+        component: ScopedReference<EventComponent>, amount: Money, category: ScopedReference<Category>? = nil,
+        note: String? = nil
     ) throws {
         try component.require(spaceID: metadata.spaceID)
         try category?.require(spaceID: metadata.spaceID)
@@ -178,6 +181,7 @@ public struct ClassificationSplit: Hashable, DomainEntity {
         self.component = component
         self.amount = amount
         self.category = category
+        self.note = note
     }
 
     public static func validateTotal(_ splits: [Self], component: EventComponent) throws {
