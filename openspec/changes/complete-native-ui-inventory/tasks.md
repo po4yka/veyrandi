@@ -48,8 +48,8 @@ Status lines dated 2026-11-05 come from static analysis. They do not complete a 
   Status 2026-11-05 (static): accounts, interest-free debt, buy and sell, and manual prices exist. See 4.3f and 4.3g for the remaining work.
 - [x] 4.3d Observe public and native red; implement reviewed native asset metadata correction, retain asset/quote/holding identities and original financial facts, validate shared precision, verify scoped failure/replay/discard, hidden projection and relaunch, then commit the complete behavior.
   Done 2026-11-07: native fault, retained common review, discard, hidden, RU, largest text and iPad are observed; see evidence.
-- [ ] 4.3e Reconstruct retained investment opening/trade review facts from the exact command and full trusted basis without new identities; preserve original/account/policy/selected-lot context and exact projected cost/gain; verify public recovery rejection and native rendering.
-  Status 2026-11-05: evidence records that native trade and metadata common recovery, hidden, VoiceOver, RU and larger text remain open.
+- [x] 4.3e Reconstruct retained investment opening/trade review facts from the exact command and full trusted basis without new identities; preserve original/account/policy/selected-lot context and exact projected cost/gain; verify public recovery rejection and native rendering.
+  Done 2026-11-08: native trade and metadata common recovery, hidden, VoiceOver labels, RU and larger text are observed; see evidence.
 - [x] 4.3f Observe red and implement interest-bearing debt, payoff plans, waiver, dated fee and terms, and settlement reversal; verify exact schedules and relaunch and commit each behavior.
   Status 2026-11-05: the Capital debt row text (next payment and payments left) stays open because `CapitalRoot.swift` has another owner. `NativeDebtPaymentTimeline` supplies its values.
 - [x] 4.3g Observe red and implement noncash liabilities and valuations, portfolio review, stock split and distribution, and the Capital root lead; verify original values and recovery and commit each behavior.
