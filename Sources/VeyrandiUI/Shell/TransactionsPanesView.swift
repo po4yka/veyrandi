@@ -24,6 +24,7 @@
                     pane
                         .navigationDestination(for: ShellRoute.self) { ShellRouteView(route: $0) }
                 }
+                .environment(\.inRecordPane, true)
             }
             .navigationSplitViewStyle(.balanced)
             .safeAreaInset(edge: .bottom) { NativeRecordUndoBanner() }

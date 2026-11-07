@@ -25,9 +25,10 @@ extension ShellState {
         return eventID
     }
 
-    /// The record that the pane shows and the list marks. Select mode and hidden mode have no default.
+    /// The record that the pane shows and the list marks. Hidden mode shows none, and Select mode has no default.
     var shownRecordID: UUID? {
-        openRecordID ?? (transactions.selecting || amountsHidden ? nil : transactions.firstRecord?.rawValue)
+        if amountsHidden { return nil }
+        return openRecordID ?? (transactions.selecting ? nil : transactions.firstRecord?.rawValue)
     }
 
     func recordPane(spaceID: UUID) -> TransactionsRecordPane {
@@ -47,6 +48,17 @@ extension ShellState {
         setPath([.transactionEvent(root: .transactions, spaceID: spaceID, eventID: eventID)], for: .transactions)
     }
 
+    /// Opens a linked record. In the pane, a default record first becomes the open one, so Back returns to it as it
+    /// does after a row opened the record.
+    func openLinkedRecord(_ route: ShellRoute, inRecordPane: Bool) {
+        if inRecordPane, selection == .transactions, path(for: .transactions).isEmpty,
+            let shown = shownRecordID, case let .transactionEvent(_, spaceID, _) = route
+        {
+            setPath([.transactionEvent(root: .transactions, spaceID: spaceID, eventID: shown)], for: .transactions)
+        }
+        open(route)
+    }
+
     /// The pages above the record in the detail pane.
     var recordPanePath: [ShellRoute] {
         let stack = path(for: .transactions)
@@ -63,4 +75,9 @@ extension ShellState {
         guard let openRecordID, !active.contains(openRecordID) else { return }
         setPath(recordPanePath, for: .transactions)
     }
+}
+
+extension EnvironmentValues {
+    /// True inside the Record details pane of Transactions.
+    @Entry var inRecordPane = false
 }

@@ -103,4 +103,27 @@ struct ShellIPadWorkspaceStateTests {
         #expect(state.path(for: .transactions) == [calendar])
     }
 
+    @Test("A link from the default record keeps that record below, so Back returns to it; a stack page only pushes")
+    func linkedRecord() {
+        let linked = UUID()
+        let link = ShellRoute.transactionEvent(root: .transactions, spaceID: space, eventID: linked)
+        let state = state()
+        state.openLinkedRecord(link, inRecordPane: true)
+        #expect(state.openRecordID == newest)
+        #expect(state.recordPanePath == [link])
+
+        let stack = self.state()
+        stack.openLinkedRecord(link, inRecordPane: false)
+        #expect(stack.path(for: .transactions) == [link])
+    }
+
+    @Test("Hidden mode marks no row, also for a record that the person opened")
+    func hiddenMarksNoRow() {
+        let state = state()
+        state.openRecord(spaceID: space, eventID: chosen)
+        state.setAmountsHidden(true)
+        #expect(state.shownRecordID == nil)
+        state.setAmountsHidden(false)
+        #expect(state.shownRecordID == chosen)
+    }
 }
