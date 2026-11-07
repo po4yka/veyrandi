@@ -69,13 +69,13 @@ struct SpendingFixture {
     var read: FinancialEngineRead { get throws { try entry.read(book) } }
 
     func request(
-        units: Set<EntityID<AccountUnit>>? = nil, question: NativeAnalysisQuestion = .spending,
-        scope override: AnalysisScope? = nil, spending: NativeSpendingRequest? = nil,
-        conversation asked: String? = nil, thread: EntityID<AIConversation>? = nil
+        units: Set<EntityID<AccountUnit>>? = nil, scope override: AnalysisScope? = nil,
+        spending: NativeSpendingRequest = .init(), conversation asked: String = "Why did I spend more?",
+        thread: EntityID<AIConversation>? = nil
     ) throws -> NativeAccountAnalysisRequest {
         let now = Date(), space = entry.space
         let metadata = try RecordMetadata(spaceID: space, createdAt: now)
-        let scope = try override ?? question.scope(spaceID: space, cutoff: entry.day)
+        let scope = try override ?? NativeAccountAnalysisRequest.scope(spaceID: space)
         let consent = ConsentScope(
             owner: owner,
             terms: try .init(
@@ -93,8 +93,8 @@ struct SpendingFixture {
         return .init(
             run: run,
             authorization: .init(consent: consent, conversation: conversation, profile: profile, provider: provider),
-            selectedUnits: units ?? [entry.sourceUnit.id], cutoff: entry.day, question: question,
-            spending: spending, conversation: asked.map { .init(question: $0) })
+            selectedUnits: units ?? [entry.sourceUnit.id], cutoff: entry.day,
+            spending: spending, conversation: .init(question: asked))
     }
 
     func service(_ model: SpendingModel = SpendingModel()) throws -> NativeAnalysisService {
@@ -113,24 +113,15 @@ actor SpendingRepository: LedgerRepository {
     }
 }
 
-/// Selects every increase into drivers and every decrease into offsets, or a fixed answer.
+/// Names the first value of each turn, and keeps each input that it received.
 actor SpendingModel: NativeAnalysisModel {
-    private(set) var inputs: [NativeAnalysisModelInput] = []
-    let swapped: Bool
-    let empty: Bool
-    init(swapped: Bool = false, empty: Bool = false) { self.swapped = swapped; self.empty = empty }
+    private(set) var inputs: [NativeConversationInput] = []
     func readiness(language: NativeAnalysisLanguage) -> NativeAnalysisReadiness {
         .available(.init(contextSize: 4_096, runtime: "Synthetic"))
     }
-    func generate(_ input: NativeAnalysisModelInput) -> NativeAnalysisSelection {
+    func converse(_ input: NativeConversationInput) -> NativeAnalysisSelection {
         inputs.append(input)
-        if empty { return .init(blocks: []) }
-        let rising = input.facts.filter { $0.kind == .increase }.map(\.id)
-        let falling = input.facts.filter { $0.kind == .decrease }.map(\.id)
-        return .init(blocks: [
-            .init(section: .drivers, factIDs: swapped ? falling : rising),
-            .init(section: .offsets, factIDs: swapped ? rising : falling),
-        ])
+        return .init(reply: .init(sentences: [.init(text: "The first value is {v1}.", evidence: ["v1"])]))
     }
 }
 
@@ -166,7 +157,7 @@ struct NativeAnalysisSpendingTests {
     @Test func factsAreExactAndRankedByTheSizeOfTheirChange() async throws {
         let fixture = try SpendingFixture()
         let prepared = try await fixture.service().prepare(fixture.request())
-        let spending = try #require(prepared.spending)
+        let spending = prepared.spending
         #expect(spending.complete)
         #expect(try spending.current == eur("80.00"))
         #expect(try spending.previous == eur("70.00"))
@@ -174,40 +165,7 @@ struct NativeAnalysisSpendingTests {
         #expect(spending.categories.map(\.name) == ["Groceries", "Taxi"])
         let changes = try spending.categories.map { try $0.change }
         #expect(try changes == [eur("30.00"), eur("-20.00")])
-        #expect(spending.categories.map(\.kind) == [.increase, .decrease])
         #expect(spending.categories.allSatisfy { $0.events.count == 2 })
-    }
-
-    @Test func theModelGetsIdentifiersKindsAndRanksOnly() async throws {
-        let fixture = try SpendingFixture()
-        let prepared = try await fixture.service().prepare(fixture.request())
-        let input = prepared.modelInput
-        #expect(input.question == .spending)
-        #expect(input.facts.map(\.kind) == [.increase, .decrease])
-        #expect(input.facts.map(\.rank) == [1, 2])
-        #expect(input.facts.map(\.id) == prepared.spending?.categories.map(\.id))
-    }
-
-    @Test func aValidSelectionIsSavedAndAWrongSectionFails() async throws {
-        let fixture = try SpendingFixture()
-        let delivered = try await fixture.service().perform(try await fixture.service().prepare(fixture.request()))
-        guard case .saved(let record, _) = delivered else { Issue.record("not saved: \(delivered)"); return }
-        #expect(record.state == .validated)
-        #expect(record.selection?.blocks.map(\.section) == [.drivers, .offsets])
-
-        let swapped = try fixture.service(SpendingModel(swapped: true))
-        let outcome = try await swapped.perform(try await swapped.prepare(fixture.request()))
-        guard case .saved(let failed, _) = outcome else { Issue.record("not saved: \(outcome)"); return }
-        #expect(failed.failure == .invalidOutput)
-        #expect(failed.selection == nil)
-    }
-
-    @Test func anEmptyAnswerFailsWhenCategoriesChanged() async throws {
-        let fixture = try SpendingFixture()
-        let service = try fixture.service(SpendingModel(empty: true))
-        let outcome = try await service.perform(try await service.prepare(fixture.request()))
-        guard case .saved(let record, _) = outcome else { Issue.record("not saved: \(outcome)"); return }
-        #expect(record.failure == .invalidOutput)
     }
 
     @Test func dayBasedPeriodsCompareWithTheDaysJustBefore() throws {
@@ -228,7 +186,7 @@ struct NativeAnalysisSpendingTests {
         // 6 to 24 September has only the September groceries; 18 August to 5 September has the taxi of 5 September.
         let request = try fixture.request(
             spending: .init(period: .since(FinancialDate(year: 2026, month: 9, day: 6))))
-        let spending = try #require(try await fixture.service().prepare(request).spending)
+        let spending = try await fixture.service().prepare(request).spending
         #expect(try spending.current == eur("70.00"))
         #expect(try spending.previous == eur("10.00"))
     }
@@ -241,14 +199,14 @@ struct NativeAnalysisSpendingTests {
                 source: "Manual", date: fixture.entry.day, observedAt: fixture.entry.instant, manualOverride: true))
         let units: Set<EntityID<AccountUnit>> = [fixture.entry.sourceUnit.id, fixture.dollars.id]
         let request = try fixture.request(units: units, spending: .init(currency: .eur, rates: [rate]))
-        let spending = try #require(try await fixture.service().prepare(request).spending)
+        let spending = try await fixture.service().prepare(request).spending
         #expect(spending.currency == .eur)
         #expect(spending.complete)
         // 10.00 USD at 0.5 is 5.00 EUR, so taxi is 15.00 EUR this month and spending is 85.00 EUR.
         #expect(try spending.current == eur("85.00"))
         #expect(spending.categories.first { $0.name == "Taxi" }?.current == (try eur("15.00")))
         let missing = try fixture.request(units: units, spending: .init(currency: .eur))
-        let approximate = try #require(try await fixture.service().prepare(missing).spending)
+        let approximate = try await fixture.service().prepare(missing).spending
         #expect(!approximate.complete)
     }
 
@@ -268,8 +226,5 @@ struct NativeAnalysisSpendingTests {
         await #expect(throws: NativeAnalysisFailure.invalidScope) {
             try await fixture.service().prepare(fixture.request(scope: accountsOnly))
         }
-        let overview = try NativeAnalysisQuestion.overview.scope(
-            spaceID: fixture.entry.space, cutoff: fixture.entry.day)
-        #expect(overview.domains == [.accounts] && overview.period == nil)
     }
 }

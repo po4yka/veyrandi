@@ -155,12 +155,10 @@ struct NativeAnalysisSessionBehaviorTests {
         #expect(await parts.session.performReviewed(disclosure: disclosure))
         #expect(parts.session.attempt == 1 && parts.session.recovery == .tryAgain)
         await parts.model.failNext(.rateLimited)
-        #expect(await parts.session.retry(try parts.fixture.anotherRun(), disclosure: disclosure))
+        #expect(await parts.retry(disclosure))
         #expect(parts.session.attempt == 2 && parts.session.recovery == .chooseRoute)
         #expect(await parts.model.calls == 2)
         #expect(Set(parts.session.history.map(\.prepared.request.run.id)).count == 2)
-        #expect(!(await parts.session.retry(try parts.fixture.anotherRun(), disclosure: disclosure)))
-        #expect(await parts.model.calls == 2)
         parts.session.clearReview()
         #expect(parts.session.attempt == 1 && parts.session.recovery == nil)
     }
@@ -175,7 +173,6 @@ struct NativeAnalysisSessionBehaviorTests {
         await parts.model.setModel("another.model")
         #expect(await parts.session.load(spaceID: parts.space, language: .english))
         #expect(parts.session.recovery == .reviewAgain)
-        #expect(!(await parts.session.retry(try parts.fixture.anotherRun(), disclosure: disclosure)))
         #expect(await parts.model.calls == 1)
     }
 
@@ -225,7 +222,7 @@ struct NativeAnalysisSessionBehaviorTests {
         let disclosure = try await parts.reviewed()
         await parts.model.failNext(.rateLimited)
         #expect(await parts.session.performReviewed(disclosure: disclosure))
-        #expect(await parts.session.retry(try parts.fixture.anotherRun(), disclosure: disclosure))
+        #expect(await parts.retry(disclosure))
         guard case .saved(let record, _) = parts.session.delivery else {
             Issue.record("The retry was not saved"); return
         }
@@ -235,7 +232,7 @@ struct NativeAnalysisSessionBehaviorTests {
     }
 
     @Test(
-        "A failure without a retry cannot start another run",
+        "A failure without a retry offers no retry",
         arguments: [
             NativeAnalysisFailure.keyRejected, .creditExhausted, .timedOut, .refused,
         ])
@@ -245,8 +242,6 @@ struct NativeAnalysisSessionBehaviorTests {
         await parts.model.failNext(failure)
         #expect(await parts.session.performReviewed(disclosure: disclosure))
         #expect(parts.session.recovery != .tryAgain)
-        #expect(!(await parts.session.retry(try parts.fixture.anotherRun(), disclosure: disclosure)))
-        #expect(await parts.model.calls == 1)
     }
 
     @Test("A refusal is retained as refused and offers the account context")
@@ -379,6 +374,14 @@ private struct AnalysisBehaviorParts {
         _ = try #require(session.prepared)
         return disclosure
     }
+
+    /// The Try again action of the page: a new review of a new run with one more attempt, then the run.
+    func retry(_ disclosure: NativeAnalysisAccountDisclosure) async -> Bool {
+        guard
+            await session.ask(disclosure: disclosure, retrying: true, request: { _ in try fixture.anotherRun() })
+        else { return false }
+        return await session.performReviewed(disclosure: disclosure)
+    }
 }
 
 private actor AnalysisBehaviorRepository: LedgerRepository {
@@ -430,14 +433,14 @@ private actor AnalysisBehaviorModel: NativeAnalysisModel {
         if let unavailable { return .unavailable(unavailable) }
         return .available(.init(modelID: modelID, contextSize: 4096, runtime: "Controlled behavior model"))
     }
-    func generate(_ input: NativeAnalysisModelInput) async throws -> NativeAnalysisSelection {
+    func converse(_ input: NativeConversationInput) async throws -> NativeAnalysisSelection {
         calls += 1
         if let failure = nextFailure {
             nextFailure = nil
             throw failure
         }
         if pauseGeneration { await withCheckedContinuation { continuation = $0 } }
-        return .init(blocks: [.init(section: .balances, factIDs: input.facts.map(\.id))])
+        return .init(reply: .init(sentences: [.init(text: "The first value is {v1}.", evidence: ["v1"])]))
     }
 }
 

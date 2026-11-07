@@ -126,7 +126,7 @@ public struct NativeConversationInput: Hashable, Sendable {
     public let language: NativeAnalysisLanguage
     public let context: NativeConversationContext
     public let values: [NativeConversationValue]
-    public let window: NativeSpendingWindow?
+    public let window: NativeSpendingWindow
     public let modelID: String
     public let provider: NativeAIProvider?
 
@@ -148,13 +148,13 @@ public struct NativeConversationInput: Hashable, Sendable {
     /// The JSON text that every model receives. It holds the names and amounts that the review disclosed.
     public func prompt() throws -> Data {
         func text(_ day: FinancialDate) -> String { String(format: "%04d-%02d-%02d", day.year, day.month, day.day) }
-        func period(_ range: FinancialDateRange?) -> NativeConversationPrompt.Period? {
-            range.map { .init(start: text($0.start), end: text($0.end)) }
+        func period(_ range: FinancialDateRange) -> NativeConversationPrompt.Period {
+            .init(start: text(range.start), end: text(range.end))
         }
         return try JSONEncoder().encode(
             NativeConversationPrompt(
-                question: question, language: language.rawValue, currentPeriod: period(window?.current),
-                previousPeriod: period(window?.previous),
+                question: question, language: language.rawValue, currentPeriod: period(window.current),
+                previousPeriod: period(window.previous),
                 thread: context.thread.map { .init(question: $0.question, answer: $0.answer) },
                 values: values.map {
                     .init(
@@ -185,30 +185,27 @@ public extension NativeAnalysisPrepared {
         for fact in facts {
             if case .anchored(let amount) = fact.balance { add(.balance, fact.accountName, amount) }
         }
-        if let spending {
-            if let current = try? spending.current, let previous = try? spending.previous {
-                add(.totalCurrent, "", current)
-                add(.totalPrevious, "", previous)
-            }
-            for fact in spending.offered {
-                add(.spendingCurrent, fact.name, fact.current, fact.events)
-                add(.spendingPrevious, fact.name, fact.previous, fact.events)
-                if let change = try? fact.change { add(.spendingChange, fact.name, change, fact.events) }
-            }
+        if let current = try? spending.current, let previous = try? spending.previous {
+            add(.totalCurrent, "", current)
+            add(.totalPrevious, "", previous)
+        }
+        for fact in spending.offered {
+            add(.spendingCurrent, fact.name, fact.current, fact.events)
+            add(.spendingPrevious, fact.name, fact.previous, fact.events)
+            if let change = try? fact.change { add(.spendingChange, fact.name, change, fact.events) }
         }
         return values
     }
 
-    var conversationInput: NativeConversationInput? {
-        guard let conversation, let asked = request.conversation else { return nil }
-        return .init(
-            question: asked.question, language: request.language, context: conversation, values: conversationValues,
-            window: spending?.window, modelID: model.modelID, provider: model.provider)
+    var conversationInput: NativeConversationInput {
+        .init(
+            question: request.conversation.question, language: request.language, context: conversation,
+            values: conversationValues, window: spending.window, modelID: model.modelID, provider: model.provider)
     }
 
     /// The single check between a model reply and the screen. It runs on delivery and on each load from history.
     func answer(_ reply: NativeConversationReply) throws -> NativeConversationAnswer {
-        guard let conversation, !reply.sentences.isEmpty, reply.sentences.count <= 24 else {
+        guard !reply.sentences.isEmpty, reply.sentences.count <= 24 else {
             throw NativeAnalysisFailure.invalidOutput
         }
         let values = conversationValues
@@ -346,8 +343,8 @@ private struct NativeConversationPrompt: Encodable {
     struct Turn: Encodable { let question: String; let answer: String }
     let question: String
     let language: String
-    let currentPeriod: Period?
-    let previousPeriod: Period?
+    let currentPeriod: Period
+    let previousPeriod: Period
     let thread: [Turn]
     let values: [Value]
     let records: [Record]

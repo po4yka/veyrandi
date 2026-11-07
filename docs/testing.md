@@ -88,6 +88,7 @@ its affected behavior and inputs, not from the number of edited files.
 | Wording, instructions, or links | Review text/links and `git diff --check`; strict specs for changed workflow contracts |
 | Skills, agent hooks, or tooling | Affected command regression tests and the relevant validators, such as skill integrity, strict specs, plist lint, or workflow syntax/security checks |
 | Isolated shared Swift behavior or tests | Relevant package regression tests and lint/format for affected Swift files; compile the actual platform when its APIs or conditional code require it |
+| A business rule, command outcome, or capture result | Reproduce it with `swift run veyrandi` in a local book ([veyrandi-cli](../.agents/skills/veyrandi-cli/SKILL.md)), then keep the behavior with a package test; the CLI run is evidence for the report, not the regression check |
 | One screen or app interaction | Affected UI, e2e, or snapshot checks and observed flow/layout; the test action includes its build |
 | Broad impact across navigation, persistence, privacy, or graph; release validation | Full repository check, full Simulator gate, and relevant manual/build checks |
 

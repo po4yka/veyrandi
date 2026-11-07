@@ -13,18 +13,33 @@
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Environment(\.nativeCurrencySession) private var currencySession
         @State private var form: NativePlanFormRoute?
+        @State private var structureSheet: NativePlanSheet?
         @State private var choosing = false
         @State private var retry: NativeLifeRetry?
+        @State private var recording: NativePlanEntrySeed?
         @AccessibilityFocusState private var editFocused: Bool
         @AccessibilityFocusState private var wishlistFocused: Bool
 
         private var plan: NativePlan? { life?.book?.plans.first { $0.id == planID } }
 
+        private func figures(_ plan: NativePlan) -> NativePlanFigures? {
+            guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate),
+                let reporting = plan.currency ?? currencySession?.value?.reportingCurrency
+            else { return nil }
+            return try? NativePlanAnalysis.evaluate(
+                plan, read: read, cutoff: today, rates: currencySession?.value?.activeRates ?? [],
+                reporting: reporting)
+        }
+
         var body: some View {
             List {
                 if let plan {
                     facts(plan)
+                    NativePlanStructureSections(
+                        plan: plan, figures: figures(plan), sheet: $structureSheet, retry: $retry,
+                        recording: $recording)
                     if plan.kind == .purchase { wishlist(plan) }
                     actions(plan)
                 } else if life?.book != nil {
@@ -37,6 +52,13 @@
             .accessibilityIdentifier("native.plan")
             .sheet(item: $form, onDismiss: focusEdit) { NativePlanForm(route: $0, locale: locale) }
             .sheet(isPresented: $choosing, onDismiss: focusWishlist) { NativeWishlistBoughtSheet(planID: planID) }
+            .sheet(item: $structureSheet) { sheet in
+                if let plan { NativePlanSheetView(sheet: sheet, plan: plan, figures: figures(plan)) }
+            }
+            .nativeAddSheet(
+                isPresented: Binding(get: { recording != nil }, set: { if !$0 { recording = nil } }),
+                initial: recording.map { .planPayment($0) }
+            )
             .nativeLifeWriteFailure($retry, session: life)
         }
 
@@ -47,17 +69,6 @@
                 if let target = plan.targetDate {
                     fact("Target date", value: Text(verbatim: NativePlanText.day(target, locale: locale)))
                 }
-                LabeledContent {
-                    if let estimate = plan.estimate {
-                        NativePlanAmount(value: estimate)
-                    } else {
-                        Text.shell("Unknown")
-                    }
-                } label: {
-                    Text.shell("Estimate")
-                }
-                .accessibilityElement(children: .combine)
-                .accessibilityIdentifier("native.plan.estimate")
                 if let name = NativePurchaseCatalog.categoryName(plan.category, in: ledger.book) {
                     fact("Category", value: Text(verbatim: name))
                 }

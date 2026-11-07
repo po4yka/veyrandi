@@ -90,7 +90,7 @@ struct LedgerCommandWorkingRead {
         case .account, .unit, .opening, .event, .category, .counterparty:
             try updateLedgerOwner(operation, at: instant)
         case .reviewedSubscription, .repeatingPayment, .budget, .fundingTarget, .goal, .receivedCashAssignment,
-            .reviewedFundingUse, .reviewedFundingProposal, .reviewedFundingMove:
+            .reviewedFundingUse, .reviewedPlanFundingUse, .reviewedFundingProposal, .reviewedFundingMove:
             try updatePlanningOwner(operation, at: instant)
         case .trashEvents(let ids):
             try removeEvents(ids, command: command, at: instant)

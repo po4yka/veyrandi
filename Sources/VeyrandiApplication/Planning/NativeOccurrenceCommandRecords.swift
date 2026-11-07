@@ -106,7 +106,7 @@ extension NativeOccurrenceCommands {
         end: FinancialDate? = nil, pauses: [FinancialDateRange] = []
     ) throws -> RepeatingPaymentTerms {
         let clock = try ScheduleClock(timeZoneIdentifier: input.timeZoneIdentifier)
-        let last = try end ?? input.start.adding(days: scheduleDays)
+        let last = try end ?? (input.repeats ? input.start.adding(days: scheduleDays) : input.start)
         let recurrence = try RecurrenceTerms(
             id: id, metadata: metadata, effective: .init(start: input.start, end: last),
             settings: .init(schedule: input.schedule, clock: clock, missingDay: input.missingDay),

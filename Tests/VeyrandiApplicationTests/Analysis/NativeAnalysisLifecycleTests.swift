@@ -4,7 +4,7 @@ import VeyrandiApplication
 import VeyrandiCore
 
 struct NativeAnalysisLifecycleTests {
-    @Test func changedGenerationAfterCompletionRetainsHistoricalSource() async throws {
+    @Test func changedGenerationAfterCompletionHidesTheAnswerAndKeepsTheHistoricalSource() async throws {
         let fixture = try AnalysisPreparationFixture()
         let repository = ExecutionRepository(fixture.read), model = PausedAnalysisModel(), history = ExecutionHistory()
         let service = NativeAnalysisService(repository: repository, model: model, history: history)
@@ -18,7 +18,7 @@ struct NativeAnalysisLifecycleTests {
             Issue.record("Historical completion lost"); return
         }
         #expect(generation == Revision(1))
-        #expect(record.state == .validated)
+        #expect(record.state == .failed && record.failure == .staleReview && record.selection == nil)
         #expect(record.prepared.source == fixture.read.basis)
         #expect(record.prepared.facts == prepared.facts)
         #expect(await model.calls == 1)
@@ -39,7 +39,7 @@ struct NativeAnalysisLifecycleTests {
                 store: change == .store ? UUID() : nil))
         await model.complete()
         #expect(try await task.value == .withheld(prepared.request.run.id, .accessChanged))
-        #expect(await history.rows.first?.state == .validated)
+        #expect(await history.rows.first?.state == .failed)
         #expect(try await service.records(spaceID: prepared.source.spaceID).isEmpty)
         #expect(await model.calls == 1)
     }
@@ -101,12 +101,11 @@ actor PausedAnalysisModel: NativeAnalysisModel {
     private(set) var calls = 0
     private var started: CheckedContinuation<Void, Never>?
     private var completion: CheckedContinuation<NativeAnalysisSelection, Never>?
-    private var input: NativeAnalysisModelInput?
     func readiness(language: NativeAnalysisLanguage) -> NativeAnalysisReadiness {
         .available(.init(contextSize: 4096, runtime: "Controlled delayed completion"))
     }
-    func generate(_ input: NativeAnalysisModelInput) async -> NativeAnalysisSelection {
-        calls += 1; self.input = input
+    func converse(_ input: NativeConversationInput) async -> NativeAnalysisSelection {
+        calls += 1
         return await withCheckedContinuation { continuation in
             completion = continuation; started?.resume(); started = nil
         }
@@ -116,8 +115,8 @@ actor PausedAnalysisModel: NativeAnalysisModel {
         await withCheckedContinuation { started = $0 }
     }
     func complete() {
-        guard let input else { return }
-        completion?.resume(returning: .init(blocks: [.init(section: .balances, factIDs: input.facts.map(\.id))]))
+        completion?.resume(
+            returning: .init(reply: .init(sentences: [.init(text: "The first value is {v1}.", evidence: ["v1"])])))
         completion = nil
     }
 }

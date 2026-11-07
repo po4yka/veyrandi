@@ -34,6 +34,17 @@ enum EntryWireCategory: Codable {
     }
 }
 
+struct EntryWirePlanPayment: Codable {
+    let plan: UUID
+    let stage: UUID
+
+    init(_ value: NativeEntryPlanPayment) {
+        plan = value.plan; stage = value.stage.rawValue
+    }
+
+    var value: NativeEntryPlanPayment { .init(plan: plan, stage: .init(stage)) }
+}
+
 struct EntryWirePlaceChoice: Codable {
     let name: String
     let saved: LedgerWireReference?
@@ -94,6 +105,7 @@ struct EntryWireDraft: Codable {
     let originalUnits: [LedgerWireUnit]
     let prepared: EntryWirePrepared?
     let overviewTripID: UUID?
+    let planPayment: EntryWirePlanPayment?
     let place: EntryWirePlaceChoice?
     init(_ value: NativeEntryDraft) {
         format = "veyrandi-local-entry"; identity = .init(value); space = value.spaceID.rawValue
@@ -116,6 +128,7 @@ struct EntryWireDraft: Codable {
         originalUnits = value.originalUnits.map(LedgerWireUnit.init)
         prepared = value.prepared.map(EntryWirePrepared.init)
         overviewTripID = value.overviewTripID
+        planPayment = value.planPayment.map(EntryWirePlanPayment.init)
         place = value.place.map(EntryWirePlaceChoice.init)
     }
     func value(spaceID: SpaceID) throws -> NativeEntryDraft {
@@ -134,7 +147,8 @@ struct EntryWireDraft: Codable {
             destinationMovementID: .init(identity.destinationMovement), feeMovementID: .init(identity.feeMovement),
             originalUnits: units, repeatedEvent: repeatedEvent?.value(units: unitMap(units)),
             original: original?.value(units: unitMap(units)), prepared: prepared?.value(),
-            overviewTripID: overviewTripID, counterparty: counterparty.reference, tags: Set(tags.map { $0.value() }),
+            overviewTripID: overviewTripID, planPayment: planPayment?.value,
+            counterparty: counterparty.reference, tags: Set(tags.map { $0.value() }),
             excludedFromReports: excluded, ruleChoiceConfirmed: ruleChoiceConfirmed,
             amountCurrency: amountCurrency.value(), foreignCurrency: foreignCurrency.value(),
             namedTemplate: namedTemplate.value(), place: place?.value())

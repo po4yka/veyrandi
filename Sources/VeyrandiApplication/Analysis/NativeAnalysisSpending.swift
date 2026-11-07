@@ -91,11 +91,6 @@ public struct NativeSpendingCategoryFact: Hashable, Sendable {
 
     public var change: Money { get throws { try current.subtracting(previous) } }
 
-    /// Both values share the currency of the facts, so the kind compares their amounts directly.
-    public var kind: NativeAnalysisFactKind {
-        current.amount > previous.amount ? .increase : (current.amount < previous.amount ? .decrease : .unchanged)
-    }
-
     /// The same values without the identity of the run.
     func sameValues(as other: Self) -> Bool {
         category == other.category && name == other.name && current == other.current && previous == other.previous
@@ -103,8 +98,8 @@ public struct NativeSpendingCategoryFact: Hashable, Sendable {
     }
 }
 
-/// The exact aggregate of the spending question. The finance core calculates every amount; the model only
-/// selects facts.
+/// The exact aggregate of the spending question. The finance core calculates every amount; a reply only names
+/// them by token.
 public struct NativeSpendingFacts: Hashable, Sendable {
     public let window: NativeSpendingWindow
     public let currency: Currency
@@ -124,15 +119,11 @@ public struct NativeSpendingFacts: Hashable, Sendable {
     public var previous: Money { get throws { try total(\.previous) } }
     public var change: Money { get throws { try current.subtracting(previous) } }
 
-    /// The model sees the largest changes only. All categories still shows every fact.
+    /// The model sees the largest changes only.
     public static let modelLimit = 20
 
-    /// The facts that the model may select: the first `modelLimit` in rank order.
+    /// The facts that the model sees: the first `modelLimit` in rank order.
     var offered: ArraySlice<NativeSpendingCategoryFact> { categories.prefix(Self.modelLimit) }
-
-    var descriptors: [NativeAnalysisFactDescriptor] {
-        offered.enumerated().map { .init(id: $1.id, kind: $1.kind, rank: $0 + 1) }
-    }
 
     func sameValues(as other: Self) -> Bool {
         window == other.window && currency == other.currency && complete == other.complete
@@ -142,14 +133,6 @@ public struct NativeSpendingFacts: Hashable, Sendable {
 
     private func total(_ value: KeyPath<NativeSpendingCategoryFact, Money>) throws -> Money {
         try categories.reduce(Money(.zero, currency: currency)) { try $0.adding($1[keyPath: value]) }
-    }
-}
-
-public extension NativeAnalysisQuestion {
-    /// The run scope that the reviewed request of this question must name.
-    func scope(spaceID: SpaceID, cutoff: FinancialDate) throws -> AnalysisScope {
-        let expected = try NativeAnalysisValidation.expectedScope(self, cutoff: cutoff)
-        return try AnalysisScope(spaces: [spaceID], domains: expected.domains, period: expected.period)
     }
 }
 
@@ -166,7 +149,7 @@ enum NativeSpendingCalculation {
             }
             return unit
         }
-        let options = request.spending ?? .init()
+        let options = request.spending
         let currencies = Set(units.map(\.currency))
         guard let currency = currencies.count == 1 ? currencies.first : options.currency else {
             throw NativeAnalysisFailure.mixedCurrencies

@@ -7,7 +7,10 @@
 
     /// Add owns its navigation and close policy so the shared sheet chrome cannot discard raw input.
     struct AddSheet: View {
-        enum InitialSource { case edit(LedgerEvent), draft(UUID), template(EntryTemplate), duplicate(LedgerEvent) }
+        enum InitialSource {
+            case edit(LedgerEvent), draft(UUID), template(EntryTemplate), duplicate(LedgerEvent)
+            case planPayment(NativePlanEntrySeed)
+        }
         var initial: InitialSource?
         let close: () -> Void
         let configurePresentation: (NativeAddSheetOptions) -> Void
@@ -31,6 +34,7 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeOverviewContentSession) private var overview
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Environment(\.nativeLifeSession) private var life
         @Environment(\.nativeCaptureServices) private var captureServices
         @Environment(\.nativeAttachmentStore) private var attachmentStore
         @State private var entry: NativeEntrySession?
@@ -52,7 +56,13 @@
                         .onChange(of: capture == nil) { _, closed in if closed { Task { await entry.loadDrafts() } } }
                         .navigationDestination(isPresented: $form) {
                             Group {
-                                if entry.saved { saved(entry) } else { NativeEntryForm(entry: entry) }
+                                if entry.saved {
+                                    saved(entry)
+                                } else {
+                                    NativeEntryForm(entry: entry) {
+                                        Task { if await entry.discard() { close() } }
+                                    }
+                                }
                             }
                             .navigationBarBackButtonHidden()
                             .toolbarTitleDisplayMode(.inline)
@@ -336,7 +346,9 @@
         }
         private func openForm() {
             let draft = entry?.draft
-            if let tripID = overview?.pendingTripID, draft?.original == nil, draft?.overviewTripID == nil {
+            if let tripID = overview?.pendingTripID, draft?.original == nil, draft?.overviewTripID == nil,
+                draft?.planPayment == nil
+            {
                 let travel = NativeTripTravel.unit(tripID, trips: overview?.value?.trips, book: ledger.book)
                 entry?.updateInput { input in
                     input.overviewTripID = tripID
@@ -357,24 +369,14 @@
                 Text.shell("Your record is stored in this space.")
             } actions: {
                 if contextLinkFailed {
-                    Text.shell("Your record is saved, but its trip link is not saved yet. Retry the link.")
-                        .accessibilityIdentifier("native.entry.context.failure")
-                    Button {
-                        Task { await finishContextLink(entry) }
-                    } label: {
-                        Text.shell("Retry trip link")
-                    }
-                    .buttonStyle(.actionCapsule).accessibilityIdentifier("native.entry.context.retry")
-                    Button {
-                        Task {
-                            if await entry.abandonOverviewLink() {
+                    NativeEntryContextLinkFailure(
+                        plan: entry.draft?.planPayment != nil,
+                        retry: { await finishContextLink(entry) },
+                        keep: {
+                            if await entry.keepRecordWithoutPlan(life: life) {
                                 contextLinkFailed = false; overview?.clearPendingEntry()
                             }
-                        }
-                    } label: {
-                        Text.shell("Keep record without trip")
-                    }
-                    .buttonStyle(.actionCapsule).accessibilityIdentifier("native.entry.context.skip")
+                        })
                 }
                 Button {
                     Task {
@@ -386,7 +388,9 @@
                 }
                 .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.entry.another")
-                .disabled(contextLinkFailed || entry.busy || entry.draft?.overviewTripID != nil)
+                .disabled(
+                    contextLinkFailed || entry.busy || entry.draft?.overviewTripID != nil
+                        || entry.draft?.planPayment != nil)
                 if let parkedCapture {
                     NativeCaptureParkedButton(session: parkedCapture, resume: resumeParkedReview)
                         .buttonStyle(.actionCapsule)
@@ -397,6 +401,10 @@
         }
 
         private func finishContextLink(_ entry: NativeEntrySession) async {
+            if entry.draft?.planPayment != nil {
+                contextLinkFailed = !(await entry.finishPlanLink(life: life, referenceDate: referenceDate))
+                return
+            }
             guard let draft = entry.draft, draft.overviewTripID != nil else { return }
             guard let overview, let read = ledger.financialRead,
                 await overview.linkAcceptedEntry(draft, read: read)

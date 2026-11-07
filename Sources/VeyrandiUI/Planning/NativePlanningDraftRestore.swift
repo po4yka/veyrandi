@@ -9,6 +9,7 @@
         let draft: NativePlanningDraft
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @State private var recovery: NativePlanningDraftSession?
         @State private var askDiscard = false
 
@@ -73,7 +74,10 @@
                 if ledger.financialRead?.basis == review.basis {
                     Button {
                         Task {
-                            if await ledger.commit(review.command, expectedBasis: review.basis, at: Date()) {
+                            if await ledger.commit(
+                                review.command, expectedBasis: review.basis,
+                                at: NativeFinancialDay.instant(referenceDate))
+                            {
                                 await model.finishAccepted()
                             }
                         }

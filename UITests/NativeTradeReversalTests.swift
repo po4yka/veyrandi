@@ -1,9 +1,7 @@
 import XCTest
 
 /// A buy is reversed with a reason through the reviewed command, and Trade history keeps the trade, marked
-/// Reversed, with the reason. The example store cannot record trades, because a reviewed trade must be dated on
-/// the current day and the example day is in the past. So the test creates a cash account, a holding, and a buy
-/// in a new local store.
+/// Reversed, with the reason. The test creates a cash account, a holding, and a buy in a new local store.
 @MainActor
 final class NativeTradeReversalTests: XCTestCase {
     func testRecordedBuyReversesWithReasonAndStaysInTradeHistory() async {

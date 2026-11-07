@@ -36,6 +36,8 @@ public struct NativeRepeatingPaymentInput: Hashable, Sendable {
     public var missingDay: MissingDayPolicy
     public var start: FinancialDate
     public var timeZoneIdentifier: String
+    /// False for a planned payment with one date.
+    public var repeats = true
 
     public init(
         spaceID: SpaceID, name: String, amount: Money, isEstimate: Bool, account: ScopedReference<AccountUnit>,
@@ -86,6 +88,7 @@ public enum NativeOccurrenceCommands {
             schedule: recurrence.settings.schedule, missingDay: recurrence.settings.missingDay,
             start: recurrence.effective.start, timeZoneIdentifier: recurrence.settings.clock.timeZoneIdentifier)
         input.id = id
+        input.repeats = recurrence.effective.start != recurrence.effective.end
         return input
     }
 
@@ -99,7 +102,9 @@ public enum NativeOccurrenceCommands {
         let old = current.recurrence.terms
         try requireAccountCurrency(input, in: read.ledger)
         try requireNoPartPaidPayment(of: plan, from: input)
-        guard plan.payment.lastDay.map({ input.start <= $0 }) ?? true else {
+        guard input.repeats || input.start == old.effective.start,
+            plan.payment.lastDay.map({ input.start <= $0 }) ?? true
+        else {
             throw DomainValidationError.invalidValue("repeating payment start")
         }
         let metadata = try RecordMetadata(spaceID: input.spaceID, createdAt: stamp.instant)

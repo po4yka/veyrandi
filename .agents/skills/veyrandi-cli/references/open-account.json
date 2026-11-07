@@ -1,0 +1,61 @@
+{
+  "identity": {
+    "operation": "4B3C2A10-0000-4000-8000-000000000001",
+    "digest": "open source account",
+    "expected": []
+  },
+  "device": "4B3C2A10-0000-4000-8000-0000000000FF",
+  "detailed": false,
+  "operations": [
+    {
+      "account": {
+        "_0": {
+          "id": "4B3C2A10-0000-4000-8000-0000000000A1",
+          "metadata": {
+            "space": "SPACE",
+            "revision": 0,
+            "created": 812000000,
+            "updated": 812000000,
+            "state": { "active": {} }
+          },
+          "name": "Source",
+          "type": "bank",
+          "liquid": true
+        }
+      }
+    },
+    {
+      "unit": {
+        "_0": {
+          "id": "4B3C2A10-0000-4000-8000-0000000000B1",
+          "metadata": {
+            "space": "SPACE",
+            "revision": 0,
+            "created": 812000000,
+            "updated": 812000000,
+            "state": { "active": {} }
+          },
+          "account": { "space": "SPACE", "id": "4B3C2A10-0000-4000-8000-0000000000A1" },
+          "currency": "EUR"
+        }
+      }
+    },
+    {
+      "opening": {
+        "_0": {
+          "id": "4B3C2A10-0000-4000-8000-0000000000C1",
+          "metadata": {
+            "space": "SPACE",
+            "revision": 0,
+            "created": 812000000,
+            "updated": 812000000,
+            "state": { "active": {} }
+          },
+          "unit": { "space": "SPACE", "id": "4B3C2A10-0000-4000-8000-0000000000B1" },
+          "amount": { "amount": "500", "currency": "EUR" },
+          "day": { "year": 2026, "month": 9, "day": 24 }
+        }
+      }
+    }
+  ]
+}

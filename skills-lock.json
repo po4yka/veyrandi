@@ -773,7 +773,7 @@
     },
     "ios-mapkit": {
       "files_sha256": {
-        "SKILL.md": "b25dc34d8c5e7728543820b720a957ee66150b493c9f9267a18ea13fbffb10df",
+        "SKILL.md": "fdede7a5d97c3999164a2d2e69892bb97b2f3c4ff434f569eee5bac2cf9d2da2",
         "references/checks.md": "71d8fdc74d5f380bdde1936db830cfafbd7ce5d2efe235b4bf45572a90596869",
         "references/swiftui-map.md": "100114aef61456ed7dbf592198c00d7f50edebe717e43938f984d6216c514bee"
       },
@@ -782,7 +782,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "8dc5452deb0fada693671f0f210e4860e817138f6b5689c43545dc5b49e2c269"
+      "tree_sha256": "d32f92bca542282a1668a542a32981090cae2b1432123c768fbbf692b9005b7f"
     },
     "ios-speech": {
       "files_sha256": {
@@ -862,6 +862,18 @@
         "SKILL.md": "0be29518bc41b8ad5ceeda95353051176cb2b15d5febb3511c9e091a475fbda0"
       },
       "tree_sha256": "9adb75eab14f27ada900a11aab290833241a4aed434d24ef5138dc739fa445db"
+    },
+    "veyrandi-cli": {
+      "files_sha256": {
+        "SKILL.md": "708ea320d296229e21934bf23236f6ba260815b3c9624088f842b082f1b6ead7",
+        "references/open-account.json": "9f07edbea5f9acf8cfdf8b3f44275b5628852b119e1e452ce6c3b0648d58c62c"
+      },
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "source": {
+        "author": "po4yka",
+        "type": "local"
+      },
+      "tree_sha256": "7d8370d2e1087c65b6d6a321b6f35ae9bd69273ef46864d96e7165b15cf6ef86"
     }
   }
 }

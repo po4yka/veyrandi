@@ -167,7 +167,7 @@ public final class NativeEntrySession {
             if accepted {
                 saved = true; failure = nil
                 // If cleanup fails, the durable command receipt still makes this retained draft idempotent.
-                if value.overviewTripID == nil {
+                if value.overviewTripID == nil, value.planPayment == nil {
                     do { try await ledger.draftStore.remove(id: value.id, spaceID: value.spaceID) } catch {
                         failure = .draftStorage
                     }
@@ -224,7 +224,11 @@ extension NativeEntrySession {
                 operationID: prepared.command.identity.operationID,
                 payloadDigest: prepared.command.identity.payloadDigest, expectedBasis: prepared.basis)
             guard result != .blocked else { failure = .unresolved; return false }
-            if result == .saved { saved = true }
+            if result == .saved {
+                saved = true
+                // The accepted record still needs its plan link, so the draft stays for the saved view to finish it.
+                if value.planPayment != nil { return false }
+            }
         }
         do {
             try await ledger.draftStore.remove(id: value.id, spaceID: value.spaceID)
@@ -286,7 +290,7 @@ extension NativeEntrySession {
         defer { busy = false }
         do {
             try await ledger.draftStore.remove(id: value.id, spaceID: value.spaceID)
-            value.overviewTripID = nil; draft = value; failure = nil; return true
+            value.overviewTripID = nil; value.planPayment = nil; draft = value; failure = nil; return true
         } catch { failure = .draftStorage; return false }
     }
 

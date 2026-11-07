@@ -17,6 +17,17 @@ public enum NativeEntryKind: String, CaseIterable, Hashable, Sendable {
     public var isIncoming: Bool { self == .income || self == .refund }
 }
 
+/// The plan stage that a new record pays. The link waits in the draft until the record is accepted.
+public struct NativeEntryPlanPayment: Hashable, Sendable {
+    public let plan: UUID
+    public let stage: EntityID<PaymentStage>
+
+    public init(plan: UUID, stage: EntityID<PaymentStage>) {
+        self.plan = plan
+        self.stage = stage
+    }
+}
+
 /// Recoverable raw input. A prepared command freezes both the reviewed inputs and their original account basis.
 public struct NativeEntryDraft: Hashable, Sendable {
     public let id: UUID
@@ -39,6 +50,7 @@ public struct NativeEntryDraft: Hashable, Sendable {
     /// The Location choice. `nil` keeps the place of the earlier record. A new place stays here until save.
     public var place: NativeRecordPlaceChoice?
     public var overviewTripID: UUID?
+    public var planPayment: NativeEntryPlanPayment?
     public let operationID: UUID
     public let eventID: EntityID<LedgerEvent>
     public let componentID: EntityID<EventComponent>
@@ -92,7 +104,7 @@ public struct NativeEntryDraft: Hashable, Sendable {
         sourceMovementID: EntityID<AccountMovement>,
         destinationMovementID: EntityID<AccountMovement>, feeMovementID: EntityID<AccountMovement>,
         originalUnits: [AccountUnit] = [], repeatedEvent: LedgerEvent? = nil, original: LedgerEvent? = nil,
-        prepared: NativeEntryPrepared? = nil, overviewTripID: UUID? = nil,
+        prepared: NativeEntryPrepared? = nil, overviewTripID: UUID? = nil, planPayment: NativeEntryPlanPayment? = nil,
         counterparty: ScopedReference<Counterparty>? = nil, tags: Set<ScopedReference<Tag>> = [],
         excludedFromReports: Bool = false, ruleChoiceConfirmed: Bool = false,
         amountCurrency: Currency? = nil, foreignCurrency: Currency? = nil, namedTemplate: EntryTemplate? = nil,
@@ -132,6 +144,7 @@ public struct NativeEntryDraft: Hashable, Sendable {
         self.note = note
         self.place = place
         self.overviewTripID = overviewTripID
+        self.planPayment = planPayment
         self.operationID = operationID
         self.eventID = eventID
         self.componentID = componentID

@@ -36,7 +36,9 @@ public struct DebtRepaymentProjection: Hashable, Sendable {
             spaceID: book.spaceID, generation: book.generation, accounts: book.accounts, units: book.units,
             openings: book.openings, events: book.events + [review.event], catalog: book.catalog,
             planning: book.planning,
-            capital: .init(debts: book.capital.debts.map { $0.debt.id == next.debt.id ? next : $0 }),
+            capital: .init(
+                debts: book.capital.debts.map { $0.debt.id == next.debt.id ? next : $0 },
+                assets: book.capital.assets, holdings: book.capital.holdings, noncash: book.capital.noncash),
             execution: book.execution)
         let context = try FinancialCalculationContext(
             basis: review.basis, cutoff: review.cutoff, reportingCurrency: next.debt.definition.principal.currency)

@@ -29,8 +29,9 @@ struct NativeDataCaptureTests {
             storeGeneration: source.basis.storeGeneration.advanced(), accessRevision: source.basis.accessRevision)
         let prepared = NativeAnalysisPrepared(
             request: record.prepared.request, source: future, facts: record.prepared.facts,
-            capturedAt: record.prepared.capturedAt, manifestID: record.prepared.manifestID, model: record.prepared.model
-        )
+            capturedAt: record.prepared.capturedAt, manifestID: record.prepared.manifestID,
+            model: record.prepared.model,
+            spending: record.prepared.spending, conversation: record.prepared.conversation)
         let changed = NativeAnalysisRecord(
             prepared: prepared, state: record.state, selection: record.selection, revision: record.revision)
         let inputs = NativeDataRetainedInputs(

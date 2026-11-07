@@ -6,6 +6,8 @@
 
     struct NativeEntryForm: View {
         let entry: NativeEntrySession
+        /// Closes the entry after a planned payment replaced its record.
+        var finishPlanned: () -> Void = {}
         @Environment(\.locale) private var locale
         @Environment(\.verticalSizeClass) private var verticalSizeClass
         @Environment(ShellState.self) private var shell
@@ -13,11 +15,16 @@
         @FocusState private var focusedField: String?
         @State private var typedFields: Set<String> = []
         @State private var templateEditor: NativeCatalogEditorRoute?
+        @State private var planning = false
+        @State private var planSaved = false
         @Environment(\.nativeCurrencySession) private var currencySession
+        @Environment(\.nativeLifeSession) private var life
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
 
         var body: some View {
             ScrollViewReader { proxy in
                 Form {
+                    NativePlanEntryContext(payment: entry.draft?.planPayment)
                     inputSection
                     NativeOverviewEntryContext(entry: entry)
                     NativeEntryTemplateContext(entry: entry)
@@ -54,6 +61,9 @@
             }
             .navigationTitle(Text.shell(entry.draft?.original == nil ? "New record" : "Edit record"))
             .sheet(item: $templateEditor) { NativeCatalogEditor(route: $0) }
+            .sheet(
+                isPresented: $planning, onDismiss: { if planSaved { finishPlanned() } },
+                content: { NativeRepeatingPaymentForm(original: nil, seed: plannedSeed) { planSaved = true } })
             .task { if currencySession?.hasLoaded == false { await currencySession?.load() } }
             .onAppear {
                 if entry.inputMode == .amountFirst, entry.draft?.amountText.isEmpty == true {
@@ -73,7 +83,7 @@
                 if entry.inputMode == .amountFirst {
                     amountField("Amount", keyPath: \.amountText, identifier: "native.entry.amount")
                 }
-                kindPicker
+                if entry.draft?.planPayment == nil { NativeEntryKindPicker(entry: entry, planned: $planning) }
                 accountPicker("Account", selection: \.source, identifier: "native.entry.account")
                 LabeledContent {
                     Text(verbatim: inputLocale.decimalSeparator ?? ".")
@@ -83,7 +93,9 @@
                 if entry.inputMode != .amountFirst {
                     amountField("Amount", keyPath: \.amountText, identifier: "native.entry.amount")
                 }
-                NativeEntryConversionRows(entry: entry, rates: rates, inputLocale: inputLocale)
+                if entry.draft?.planPayment == nil {
+                    NativeEntryConversionRows(entry: entry, rates: rates, inputLocale: inputLocale)
+                }
                 if case .unavailable = entry.defaultSelection {
                     Text.shell("The default account is unavailable. Choose an active account.")
                         .font(.footnote).foregroundStyle(.secondary)
@@ -93,8 +105,7 @@
                 }
                 NativeEntryCatalogFields(entry: entry)
                 transferTerms
-                DatePicker(selection: dateBinding, displayedComponents: .date) { Text.shell("Date") }
-                    .accessibilityIdentifier("native.entry.date")
+                dateRow
                 NativeEntryLocationRow(entry: entry)
                 noteRow
             }
@@ -208,37 +219,13 @@
             Task { await entry.save(amounts: amounts) }
         }
 
-        /// An edit does not turn a record into a refund.
-        private var kinds: [NativeEntryKind] {
-            entry.draft?.original == nil ? NativeEntryKind.allCases : NativeEntryKind.allCases.filter { $0 != .refund }
-        }
-
-        @ViewBuilder private var kindPicker: some View {
-            if hidden {
-                Menu {
-                    ForEach(kinds, id: \.self) { kind in
-                        Button {
-                            entry.updateInput { $0.kind = kind }
-                        } label: {
-                            Text.shell(LocalizedStringKey(kind.rawValue.capitalized))
-                        }
-                    }
-                } label: {
-                    Text.shell("Record type")
-                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                        .contentShape(Rectangle())
-                }
-                .accessibilityIdentifier("native.entry.kind")
-            } else {
-                Picker(selection: binding(\.kind, fallback: .expense)) {
-                    ForEach(kinds, id: \.self) { kind in
-                        Text.shell(LocalizedStringKey(kind.rawValue.capitalized)).tag(kind)
-                    }
-                } label: {
-                    Text.shell("Record type")
-                }
-                .accessibilityIdentifier("native.entry.kind")
-            }
+        /// A foreign amount stays out: the plan has the currency of its account.
+        private var plannedSeed: NativePlannedPaymentSeed? {
+            guard let draft = entry.draft else { return nil }
+            let amount = parsedInputAmount.flatMap { $0.currency == unit(draft.source)?.currency ? $0 : nil }
+            return .init(
+                amount: amount, unit: draft.source?.id, category: draft.category?.id, note: draft.note,
+                date: draft.date)
         }
 
         private func projectedInput(
@@ -255,9 +242,30 @@
                     entry.updateInput { $0[keyPath: path] = value }
                 })
         }
+        /// A plan payment is an actual payment in the currency of its stage, so the form offers no later day and no
+        /// other currency.
+        @ViewBuilder private var dateRow: some View {
+            if entry.draft?.planPayment != nil {
+                DatePicker(
+                    selection: dateBinding, in: ...NativeFinancialDay.instant(referenceDate),
+                    displayedComponents: .date
+                ) { Text.shell("Date") }
+                .accessibilityIdentifier("native.entry.date")
+            } else {
+                DatePicker(selection: dateBinding, displayedComponents: .date) { Text.shell("Date") }
+                    .accessibilityIdentifier("native.entry.date")
+            }
+        }
+
+        private var planCurrency: Currency? {
+            guard let payment = entry.draft?.planPayment else { return nil }
+            let plan = life?.book?.plans.first { $0.id == payment.plan }
+            return plan?.stages.first { $0.id == payment.stage }?.amount.currency
+        }
+
         private var units: [AccountUnit] {
             entry.ledger.book?.units.filter { unit in
-                unit.metadata.state.isActive
+                (planCurrency == nil || unit.currency == planCurrency) && unit.metadata.state.isActive
                     && entry.ledger.book?.accounts.contains(where: {
                         $0.id == unit.account.id && $0.metadata.state.isActive
                     }) == true

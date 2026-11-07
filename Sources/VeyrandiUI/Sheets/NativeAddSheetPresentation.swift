@@ -247,6 +247,7 @@
         let hidden: Bool
         let palette: NativePalette
         let overview: NativeOverviewContentSession?
+        let life: NativeLifeSession?
         let referenceDate: Date?
         let capture: NativeCaptureServices?
         let attachments: (any NativeAttachmentStore)?
@@ -259,6 +260,7 @@
             hidden = values.amountsHidden
             palette = values.nativePalette
             overview = values.nativeOverviewContentSession
+            life = values.nativeLifeSession
             referenceDate = values.nativeOverviewReferenceDate
             capture = values.nativeCaptureServices
             attachments = values.nativeAttachmentStore
@@ -272,6 +274,7 @@
                     .environment(\.amountsHidden, hidden)
                     .environment(\.nativePalette, palette)
                     .environment(\.nativeOverviewContentSession, overview)
+                    .environment(\.nativeLifeSession, life)
                     .environment(\.nativeOverviewReferenceDate, referenceDate)
                     .environment(\.nativeCaptureServices, capture)
                     .environment(\.nativeAttachmentStore, attachments)

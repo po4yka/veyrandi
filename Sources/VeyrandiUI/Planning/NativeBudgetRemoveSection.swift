@@ -23,14 +23,19 @@
         @State private var problem: Problem?
         @State private var working = false
 
+        private var unavailable: Bool { working || ledger.isSaving || ledger.isLoading || problem == .unknown }
+
         var body: some View {
             Section {
                 Button(role: .destructive) {
                     asking = true
                 } label: {
+                    // The destructive role alone draws system red, 3.5:1 on a light row; the token meets the 4.5 floor.
                     Text.shell("Remove budget")
+                        .foregroundStyle(
+                            Color(unavailable ? "ShellSecondaryLabel" : "OverviewNegative", bundle: .module))
                 }
-                .disabled(working || ledger.isSaving || ledger.isLoading || problem == .unknown)
+                .disabled(unavailable)
                 .accessibilityIdentifier("native.budget.remove")
                 // The dialog sits on the button: on a list section it does not present reliably.
                 .confirmationDialog(

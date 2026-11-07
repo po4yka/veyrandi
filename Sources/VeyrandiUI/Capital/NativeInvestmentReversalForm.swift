@@ -155,7 +155,8 @@
                 do {
                     pending = try NativeInvestmentReversalPreparation.prepare(
                         position: route.position, trade: route.trade, reason: trimmed, read: read,
-                        deviceID: ledger.deviceID, operationID: operationID, at: Date(), cutoff: cutoff,
+                        deviceID: ledger.deviceID, operationID: operationID,
+                        at: NativeFinancialDay.instant(referenceDate), cutoff: cutoff,
                         timeZoneIdentifier: TimeZone.current.identifier)
                     refusal = nil; failed = false; reasonFocused = false
                 } catch let error as DomainValidationError where error == .investmentTradeUnavailable {
@@ -174,7 +175,8 @@
                 failed = !retained
                 return
             }
-            saved = await ledger.commit(pending.command, expectedBasis: pending.expectedBasis, at: Date())
+            saved = await ledger.commit(
+                pending.command, expectedBasis: pending.expectedBasis, at: NativeFinancialDay.instant(referenceDate))
             failed = !saved; unknown = !saved && ledger.failure == .unknownOutcome
         }
 

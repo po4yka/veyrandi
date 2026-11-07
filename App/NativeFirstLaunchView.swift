@@ -107,11 +107,12 @@ struct NativeFirstLaunchView: View {
         }
         try Task.checkCancellation()
         let calendar = Calendar(identifier: .gregorian)
+        // The last minute of the day: a reviewed command that uses this day as its clock must not precede the seed.
         guard
             let day = calendar.date(
                 from: .init(
                     year: sample.referenceDate.year,
-                    month: sample.referenceDate.month, day: sample.referenceDate.day, hour: 12))
+                    month: sample.referenceDate.month, day: sample.referenceDate.day, hour: 23, minute: 59))
         else {
             throw DomainValidationError.invalidValue("example presentation date")
         }

@@ -78,7 +78,7 @@
             NavigationStack {
                 Form {
                     Section {
-                        NativeConversationQuestionText(question: prepared.request.conversation?.question ?? "")
+                        NativeConversationQuestionText(question: prepared.request.conversation.question)
                     } header: {
                         Text.shell("Question")
                     }
@@ -121,7 +121,7 @@
                         Text.shell("Paid by")
                     }
                     NativeAIEstimateText(
-                        pricing: pricing, inputBytes: (try? prepared.conversationInput?.prompt().count) ?? 0)
+                        pricing: pricing, inputBytes: (try? prepared.conversationInput.prompt().count) ?? 0)
                 } header: {
                     Text.shell("Where it goes")
                 }
@@ -136,17 +136,17 @@
                     Text.shell("Account balances and spending by category")
                 }
                 LabeledContent {
-                    Text(verbatim: String(prepared.conversation?.records.count ?? 0)).monospacedDigit()
+                    Text(verbatim: String(prepared.conversation.records.count)).monospacedDigit()
                 } label: {
                     Text.shell("Records: date, amount, category and counterparty")
                 }
                 LabeledContent {
-                    Text(verbatim: String(prepared.conversation?.categories.count ?? 0)).monospacedDigit()
+                    Text(verbatim: String(prepared.conversation.categories.count)).monospacedDigit()
                 } label: {
                     Text.shell("Category names")
                 }
                 LabeledContent {
-                    Text(verbatim: String(prepared.conversation?.thread.count ?? 0)).monospacedDigit()
+                    Text(verbatim: String(prepared.conversation.thread.count)).monospacedDigit()
                 } label: {
                     Text.shell("Earlier turns of this thread")
                 }
