@@ -1,6 +1,6 @@
 import XCTest
 
-/// A real save failure retains a reviewed asset-details correction. After relaunch, Unfinished
+/// A real save failure retains a reviewed asset-details correction or trade. After relaunch, Unfinished
 /// changes reopens the original facts, masks them in hidden mode, and saves the original command once.
 @MainActor
 final class NativeInvestmentRecoveryTests: XCTestCase {
@@ -10,6 +10,14 @@ final class NativeInvestmentRecoveryTests: XCTestCase {
 
     func testRetainedAssetDetailsRecoverInRussianAtTheLargestTextSize() async {
         await assertRetainedAssetDetails(ShellLaunch.russian + ShellLaunch.largestText)
+    }
+
+    func testRetainedTradeRecoversFromUnfinishedChanges() async {
+        await assertRetainedTrade(ShellLaunch.english)
+    }
+
+    func testRetainedTradeRecoversInRussianAtTheLargestTextSize() async {
+        await assertRetainedTrade(ShellLaunch.russian + ShellLaunch.largestText)
     }
 
     func testDiscardedAssetDetailsReviewKeepsInputAndLeavesNoUnfinishedChange() async {
@@ -93,6 +101,60 @@ final class NativeInvestmentRecoveryTests: XCTestCase {
         XCTAssertEqual(name.value as? String, "Editable asset")
         XCTAssertEqual(app.textFields["native.investment.asset.symbol"].value as? String, "CORR")
         attach(app, named: "Reopened accepted asset details")
+    }
+
+    private func assertRetainedTrade(_ language: [String]) async {
+        let store = ["-native-test-store", UUID().uuidString]
+        let app = launchShell(ShellLaunch.english + store)
+        await createCash(in: app)
+        guard await createHolding(in: app) else { return }
+        app.terminate(); app.launchArguments = language + store + ["-native-test-review-save-failure"]; app.launch()
+        openHolding(in: app)
+        let buy = app.buttons["native.investment.trade.buy"]
+        reach(buy, in: app); buy.tap()
+        let account = app.shellElement("native.investment.trade.account")
+        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout)); account.tap()
+        app.buttons["Investment cash · EUR"].firstMatch.tap()
+        let done = "native.investment.trade.inputDone"
+        await type("5", into: "native.investment.trade.quantity", done: done, in: app)
+        await type("60", into: "native.investment.trade.gross", done: done, in: app)
+        await type("2", into: "native.investment.trade.fee", done: done, in: app)
+        guard await tap("native.investment.trade.review", in: app) else { return }
+        guard await tap("native.investment.trade.save", in: app) else { return }
+        assertVisibleFailure("native.investment.trade.failure", save: "native.investment.trade.save", in: app)
+        XCTAssertFalse(app.shellElement("native.investment.trade.saved").waitForExistence(timeout: 3))
+        assertValue("native.investment.trade.review.afterCash", includes: "438", in: app)
+        attach(app, named: "Trade save failure keeps the reviewed trade")
+
+        let tradeRows = [
+            "native.investment.trade.review.gross", "native.investment.trade.review.afterCost",
+            "native.investment.trade.review.afterCash",
+        ]
+        app.terminate(); app.launchArguments = language + store; app.launch()
+        openRetainedReview(hidden: true, in: app)
+        for id in tradeRows { assertHidden(id, original: ["60", "162", "438"], in: app) }
+        attach(app, named: "Hidden retained trade review")
+
+        app.terminate(); app.launchArguments = language + store; app.launch()
+        openRetainedReview(hidden: false, in: app)
+        assertValue("native.investment.trade.review.quantity", includes: "5", in: app)
+        assertValue("native.investment.trade.review.gross", includes: "60", in: app)
+        assertValue("native.investment.trade.review.fee", includes: "2", in: app)
+        assertValue("native.investment.trade.review.afterQuantity", includes: "15", in: app)
+        assertValue("native.investment.trade.review.afterCost", includes: "162", in: app)
+        assertValue("native.investment.trade.review.afterCash", includes: "438", in: app)
+        attach(app, named: "Recovered original trade review")
+        guard confirmRetainedReview(in: app) else { return }
+
+        app.terminate(); app.launchArguments = language + store; app.launch()
+        assertCash("438", in: app)
+        openHolding(in: app)
+        assertValue("native.investment.currentQuantity", includes: "15", in: app)
+        assertValue("native.investment.currentCost", includes: "162", in: app)
+        let rows = app.descendants(matching: .any).matching(
+            NSPredicate(format: "identifier BEGINSWITH %@", "native.investment.trade.row."))
+        reach(rows.firstMatch, in: app)
+        XCTAssertEqual(rows.count, 1, "The original retained trade saves once.")
     }
 }
 
