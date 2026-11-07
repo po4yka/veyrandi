@@ -10,6 +10,18 @@
 
         public init() {}
 
+        public var method: DeviceAuthenticationMethod {
+            let probe = LAContext()
+            guard probe.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil) else {
+                return .passcode
+            }
+            switch probe.biometryType {
+            case .faceID: return .faceID
+            case .touchID: return .touchID
+            default: return .passcode
+            }
+        }
+
         public func authenticate(reason: String) async -> DeviceAuthenticationResult {
             guard !reason.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return .failed }
             cancel()

@@ -35,7 +35,7 @@ struct AnalysisWireRecordArchiveTests {
         let prepared = try await prepare(fixture, history: history)
         let usage = NativeAIUsage(inputTokens: 120, outputTokens: 40, reportedCostUSD: "0.0042")
         let selection = NativeAnalysisSelection(
-            blocks: [.init(section: .balances, factIDs: prepared.facts.map(\.id))], usage: usage)
+            reply: .init(sentences: [.init(text: "The first value is {v1}.", evidence: ["v1"])]), usage: usage)
         let started = try await history.save(.init(prepared: prepared, state: .generating), expectedRevision: nil)
         let completed = try await history.save(
             .init(prepared: prepared, state: .validated, selection: selection), expectedRevision: started.revision)
@@ -71,7 +71,7 @@ struct AnalysisWireRecordArchiveTests {
             .priced(NativeAIPriceList.pricing(provider: .openAI, model: model))
         #expect(usage.chargeUSD == Decimal(string: "0.007"))
         let selection = NativeAnalysisSelection(
-            blocks: [.init(section: .balances, factIDs: prepared.facts.map(\.id))], usage: usage)
+            reply: .init(sentences: [.init(text: "The first value is {v1}.", evidence: ["v1"])]), usage: usage)
         let started = try await history.save(.init(prepared: prepared, state: .generating), expectedRevision: nil)
         let completed = try await history.save(
             .init(prepared: prepared, state: .validated, selection: selection), expectedRevision: started.revision)
@@ -105,12 +105,6 @@ struct AnalysisWireRecordArchiveTests {
             let damaged = try WireArchiveJSON.replacing(path, with: value, in: wire)
             #expect(throws: LedgerPersistenceError.invalidArchive, "\(path)") { try damaged.value() }
         }
-        let validated = NativeAnalysisRecord(
-            prepared: prepared, state: .validated,
-            selection: .init(blocks: [.init(section: .balances, factIDs: prepared.facts.map(\.id))]))
-        let section = try WireArchiveJSON.replacing(
-            ["blocks", "0", "section"], with: "summary", in: AnalysisWireRecord(validated))
-        #expect(throws: LedgerPersistenceError.invalidArchive) { try section.value() }
     }
 
     @Test("The records and categories that a question sent return exactly")
@@ -185,7 +179,7 @@ struct AnalysisWireRecordArchiveTests {
         let base = fixture.request, cloud = NativeAIProvider.openAI
         let space = base.run.metadata.spaceID, payer = ServicePayer.userAccount(owner), now = Date()
         let recipients = cloud.recipients(model: model)
-        let scope = try AnalysisScope(spaces: [space], domains: [.accounts])
+        let scope = try NativeAccountAnalysisRequest.scope(spaceID: space)
         let consent = ConsentScope(
             owner: owner,
             terms: try .init(
@@ -202,7 +196,7 @@ struct AnalysisWireRecordArchiveTests {
         return .init(
             run: run,
             authorization: .init(consent: consent, conversation: conversation, profile: profile, provider: provider),
-            selectedUnits: base.selectedUnits, cutoff: base.cutoff)
+            selectedUnits: base.selectedUnits, cutoff: base.cutoff, conversation: base.conversation)
     }
 
     private func prepare(
@@ -217,7 +211,7 @@ struct AnalysisWireRecordArchiveTests {
 private struct ArchiveReadinessModel: NativeAnalysisModel {
     var info = NativeAnalysisModelInfo(contextSize: 4096, runtime: "Synthetic archive runtime")
     func readiness(language: NativeAnalysisLanguage) -> NativeAnalysisReadiness { .available(info) }
-    func generate(_ input: NativeAnalysisModelInput) throws -> NativeAnalysisSelection {
+    func converse(_ input: NativeConversationInput) throws -> NativeAnalysisSelection {
         throw NativeAnalysisFailure.generationFailed
     }
 }

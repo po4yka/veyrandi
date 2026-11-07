@@ -189,10 +189,15 @@ struct NativeBackupAttachmentTests {
         let backup = try protectedBackup(scenario)
         let url = scenario.fixture.root.appending(path: "synthetic.backup")
 
-        var flipped = backup.bytes
-        let middle = flipped.count / 2
-        flipped[middle] = flipped[middle] == UInt8(ascii: "A") ? UInt8(ascii: "B") : UInt8(ascii: "A")
-        try flipped.write(to: url)
+        // Change a ciphertext byte, not a file byte: a file byte can be the `\/` escape of a base64 slash,
+        // and the envelope check then correctly refuses the file before authentication.
+        var envelope = try JSONDecoder().decode([String: Data].self, from: backup.bytes)
+        var sealed = try #require(envelope["sealed"])
+        sealed[sealed.startIndex + sealed.count / 2] ^= 1
+        envelope["sealed"] = sealed
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        try encoder.encode(envelope).write(to: url)
         #expect(throws: NativeBackupProtectionError.failedAuthentication) {
             _ = try opening.open(atURL: url, recoveryCode: backup.recoveryCode)
         }

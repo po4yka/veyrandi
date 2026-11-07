@@ -18,6 +18,7 @@ struct NativeLockTimingTests {
             requests += 1
             return result
         }
+        var method: DeviceAuthenticationMethod { .passcode }
         func cancel() {}
     }
 

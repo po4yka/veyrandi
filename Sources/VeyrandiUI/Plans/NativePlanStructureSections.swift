@@ -38,7 +38,10 @@
         let figures: NativePlanFigures?
         @Binding var sheet: NativePlanSheet?
         @Binding var retry: NativeLifeRetry?
+        @Binding var recording: NativePlanEntrySeed?
         @Environment(\.nativeLifeSession) private var life
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
 
         private var writable: Bool { !plan.archived && life?.isSaving == false }
@@ -195,16 +198,30 @@
                         Text.shell("Assign money")
                     }
                     .accessibilityIdentifier("native.plan.funding")
-                    Button {
-                        sheet = .record(nil, .payment)
-                    } label: {
-                        Text.shell("Record payment")
-                    }
-                    .buttonStyle(.actionCapsule)
-                    .accessibilityIdentifier("native.plan.record")
+                    recordActions
                 }
             } footer: {
                 Text.shell("Assigning money moves nothing. Expected income and credit are not counted.")
+            }
+        }
+
+        /// The capsule opens the entry form for the first unpaid stage. Without one it links an existing record.
+        @ViewBuilder private var recordActions: some View {
+            let seed = NativePlanEntrySeed(plan, book: ledger.book, hidden: hidden)
+            Button {
+                if let seed { recording = seed } else { sheet = .record(nil, .payment) }
+            } label: {
+                Text.shell("Record payment")
+            }
+            .buttonStyle(.actionCapsule)
+            .accessibilityIdentifier("native.plan.record")
+            if seed != nil {
+                Button {
+                    sheet = .record(nil, .payment)
+                } label: {
+                    Text.shell("Link a record")
+                }
+                .accessibilityIdentifier("native.plan.record.link")
             }
         }
     }

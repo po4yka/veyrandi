@@ -114,7 +114,7 @@ private actor ArchiveBoundaryModel: NativeAnalysisModel {
     func readiness(language: NativeAnalysisLanguage) -> NativeAnalysisReadiness {
         .available(.init(contextSize: 4096, runtime: "Controlled archive boundary"))
     }
-    func generate(_ input: NativeAnalysisModelInput) -> NativeAnalysisSelection {
-        .init(blocks: [.init(section: .balances, factIDs: input.facts.map(\.id))])
+    func converse(_ input: NativeConversationInput) -> NativeAnalysisSelection {
+        .init(reply: .init(sentences: [.init(text: "The first value is {v1}.", evidence: ["v1"])]))
     }
 }

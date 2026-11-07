@@ -35,7 +35,7 @@ private struct CloudRouteFixture {
         let space = read.basis.spaceID
         let payer = payer ?? .userAccount(owner)
         let recipients = recipients ?? cloud.recipients(model: model)
-        let scope = try AnalysisScope(spaces: [space], domains: [.accounts])
+        let scope = try NativeAccountAnalysisRequest.scope(spaceID: space)
         let consent = ConsentScope(
             owner: owner,
             terms: try .init(
@@ -55,7 +55,8 @@ private struct CloudRouteFixture {
         return .init(
             run: run,
             authorization: .init(consent: consent, conversation: conversation, profile: profile, provider: provider),
-            selectedUnits: [unit.id], cutoff: try FinancialDate(year: 2026, month: 9, day: 24))
+            selectedUnits: [unit.id], cutoff: try FinancialDate(year: 2026, month: 9, day: 24),
+            conversation: .init(question: "How much?"))
     }
 
     func service(reporting info: NativeAnalysisModelInfo) -> NativeAnalysisService {
@@ -79,7 +80,7 @@ private actor CloudModel: NativeAnalysisModel {
     let info: NativeAnalysisModelInfo
     init(info: NativeAnalysisModelInfo) { self.info = info }
     func readiness(language: NativeAnalysisLanguage) -> NativeAnalysisReadiness { .available(info) }
-    func generate(_ input: NativeAnalysisModelInput) throws -> NativeAnalysisSelection {
+    func converse(_ input: NativeConversationInput) throws -> NativeAnalysisSelection {
         throw NativeAnalysisFailure.generationFailed
     }
 }
@@ -103,9 +104,6 @@ struct NativeAnalysisCloudRouteTests {
         let prepared = try await fixture.service(reporting: info(provider, model))
             .prepare(fixture.request(provider: provider, model: model))
         #expect(prepared.model.provider == provider)
-        #expect(prepared.modelInput.provider == provider && prepared.modelInput.modelID == model)
-        // Only fact identifiers and kinds go to a model, never names or amounts.
-        #expect(prepared.modelInput.facts.map(\.kind) == [.balance])
     }
 
     @Test func openRouterNamesTheUpstreamAuthor() {

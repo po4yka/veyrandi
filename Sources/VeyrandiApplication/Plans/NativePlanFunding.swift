@@ -213,8 +213,21 @@ public enum NativePlanRecords {
         _ request: Request, plan: NativePlan, plans: [NativePlan], read: FinancialEngineRead,
         context: NativePlanFundingContext
     ) throws -> Link {
+        let next = try planWithLink(request, plan: plan, plans: plans, read: read, instant: context.instant)
+        let command =
+            request.role == .payment
+            ? try NativePlanFundingPreparation.consume(
+                plan, amount: request.amount, component: next.payments[next.payments.count - 1].component, read: read,
+                context: context)
+            : nil
+        return .init(plan: next, command: command)
+    }
+
+    /// Checks one link against the record and the other links, and returns the plan with that link.
+    static func planWithLink(
+        _ request: Request, plan: NativePlan, plans: [NativePlan], read: FinancialEngineRead, instant: Date
+    ) throws -> NativePlan {
         let (event, amount, stage, role) = (request.event, request.amount, request.stage, request.role)
-        let instant = context.instant
         guard read.ledger.events.contains(event), event.metadata.state.isActive,
             let part = event.components.first(where: { $0.metadata.state.isActive })
         else { throw DomainValidationError.conflict }
@@ -245,11 +258,6 @@ public enum NativePlanRecords {
             .init(event: event.id, component: part.id, amount: amount, stage: stage, role: role))
         next.updatedAt = max(instant, plan.createdAt)
         try NativeLifeRules.validate(next)
-        let command =
-            role == .payment
-            ? try NativePlanFundingPreparation.consume(
-                plan, amount: amount, component: part.id, read: read, context: context)
-            : nil
-        return .init(plan: next, command: command)
+        return next
     }
 }

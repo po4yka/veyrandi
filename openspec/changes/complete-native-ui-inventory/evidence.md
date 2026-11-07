@@ -831,7 +831,6 @@ Open limits:
 - This work adds no Core Location, usage description or privacy manifest entry. Task 4.4b adds them; see "Places report and record location (task 4.4b)".
 
 Not observed: a viewer or shared record at runtime (read-only and the shared notice have code review only), a location correction after replay on a real shared book, Russian, largest text, VoiceOver, iPad and a design review of a render. The full gate did not run.
-||||||| a2cf336f
 
 ## Transactions UI tests at the largest text size (2026-11-06)
 
@@ -882,7 +881,6 @@ Not observed: a viewer or shared record at runtime (read-only and the shared not
 - Earlier failure not reproduced: `ShellAddInkTests/testAddInkInLightAppearance` failed once because Simulator Settings did not open. It passed in the rerun.
 - Not observed: VoiceOver, output of a live provider, a rendered design review, the complete `check.sh` gate.
 - Open: microphone in the composer, Data scope for spaces and domains, entry from cards, periodic reviews, run delete, export and Trash, the receipt for an unknown charge, the usage and limits page, proposal types other than category, recomputed totals on saved rows, streaming. The restart of a session on `threadChanged` has no package test; the Application refusal has one. The fixed-question path and `session.retry` remain as unused code. The main Ask AI specification stays stale until archive.
-||||||| 5d2bb971
 
 ## Places report and record location (task 4.4b, 2026-11-06)
 
@@ -916,6 +914,38 @@ Open limits:
 
 Not observed: map tiles, pin positions and gestures, card height stability, hidden amounts on pins, a granted location at runtime, VoiceOver, largest text, Russian, iPad, performance with many places, Cancel during a pending Done and the 10-second limit (code review only). The screenshots from the runs were not inspected, and no design review of a render ran. The full gate did not run.
 
+## Row menu selection test after day groups
+
+`NativeRecordPageTests/testRowMenuSelectsAndBatchEditWritesEveryRecordOnce` failed on merges with `240340ee` and passed on a merge without it. The test was out of date. The product did not regress.
+
+- Evidence from a diagnostic run on `a7f5c59f`: the row menu selected the first row, and that row read `Selected`. Row order and row identity did not change. The failed assertion was the one after the tap on the second row.
+- Cause: the summary, the day header and the selection actions moved the second row to y 788–859. The floating tab bar starts at y 791 on iPhone 17, so the tap at the row center did not reach the row. Users can scroll the row clear of the bar.
+- Change: the test scrolls the second row above the tab bar before the tap. It has no product change.
+
+Check on `a7f5c59f` plus this test change: `./tools/test-ios.sh ui VeyrandiUITests/NativeRecordPageTests`: exit 0, 5/5 tests passed, on a dedicated iPhone 17 iOS 27.0 Simulator.
+
+## Budget contrast and subscription chart routes
+
+All three tests failed on `23c5824b` before any change.
+
+- `NativePlanningContrastTests/testLightBudgetRegularLimitAndMeaningfulCaptionContrast`: the traversal failed on the last List cell, which had no text leaves. That cell is the Remove budget button from `153d2835`. The report gave this as a contrast failure, but the test had not measured the row. The row inventory now leaves out this button by identifier, and the test measures the button at the List end. The first measurement was a real product defect: 3.54:1 against the floor of 4.5, from the system red of the destructive role.
+- Product change: the Remove budget text now uses `OverviewNegative`, which already passes the color gate, and `ShellSecondaryLabel` while the button is disabled. Measured after the change: 6.61:1 on a light row. The threshold did not change.
+- `NativeChartTests/testHiddenAmounts...` and `testSubscriptionCostsPage...`: both stopped at the name field wait, `NativeChartTests.swift:197`. The service picker from `be3f6f6a` is the intended first step, so the test was out of date. The test now taps `native.subscription.custom`, as `NativePlannedCalendarTests` does. It has no product change.
+
+Checks on `23c5824b` plus this change: `./tools/test-ios.sh ui` with these three tests: exit 0, 3/3 passed, on a dedicated iPhone 17 iOS 27.0 Simulator. A line wrap in `NativeBudgetRemoveSection.swift` was edited while that build ran; it changes no behavior. `./tools/lint.sh`: exit 0.
+
+Checks after the merge of `dd706001`: the same command with the same three tests: exit 0, 3/3 passed. `./tools/lint.sh`: exit 0.
+
+Open limits:
+
+- Only Remove budget changed. `Sources/VeyrandiUI` has 80 `role: .destructive` sites, and they have no color override, so list rows among them can show the same 3.5:1 red. Confirmation dialog buttons are system-drawn. These sites were not measured.
+
+Not observed: the new color in dark appearance or with Increase Contrast at runtime (the color gate covers those token values), the disabled state, VoiceOver, iPad. The full gate did not run.
+
+`NativeSubscriptionTests` failed 0/2 after the merge of `dd706001`, at the same missing picker step (`NativeSubscriptionTests.swift:26` and `:79`). Both routes now tap `native.subscription.custom`. The annual test then failed at the Cycle unit row: after 12 full swipes the row was not hittable. The test now moves the form with short held drags. The swipe distance as the cause is inferred: the frames were not read, and the test passed after the change. No product change.
+
+Checks on `5221528b` plus this change: `./tools/test-ios.sh ui VeyrandiUITests/NativeSubscriptionTests/testAnnualOwnerDatedEditAndLocalRenewalPausePreserveCashAcrossRelaunch`: exit 0, 1/1 passed. `testSubscriptionOwnerCreationIsReachableFromAcceptedPlanningSpace` passed in the run before the drag change, which does not touch its route. `./tools/lint.sh`: exit 0.
+
 ## Native plan structure (2026-11-06)
 
 Covers 4.2f in `5118c883`, `d4c33e78` and `5060e710`. Task 4.2f stays open because of the gap below.
@@ -944,3 +974,67 @@ Gap: no UI test opens the scenario sheet or records a stage payment. `NativePlan
 - On `0c2153fe`: `./tools/test-ios.sh ui VeyrandiUITests/NativeExampleCashFundingTests VeyrandiUITests/NativeCashUseTests VeyrandiUITests/NativeCashReleaseTests VeyrandiUITests/NativeCashFundingTests` exit 0, 6 tests, 0 failures. `./tools/lint.sh` exit 0.
 - Not changed: the search found no review-day check in the commands of the other Planning forms that use the clock. This result comes from reading the code, except for creating a cash budget, which a UI test ran.
 - Gap: `NativePlanningDraftRestore` commits a restored review with the device clock, and no test runs it on the example book. A consumed use shares its form with the release test but has no example-book test.
+
+## Plan and Planning form landing checks (2026-11-06)
+
+- On `2fe4578d`: `./tools/test-ios.sh ui` with `NativePlansTests`, `NativeExampleAssignmentTests`, `NativeExampleCashFundingTests`, `NativeCashAssignmentTests`, `NativeGoalFundingTests`, `NativeCashUseTests`, `NativeCashReleaseTests` and `NativeCashFundingTests`: exit 0, 13 tests, 0 failures. The merges after it, up to `f941e7e0`, change no plan, Planning form or related UI test file, so this result is reused.
+- On `f941e7e0`: lint, package tests and coverage passed. Production line coverage: 95.86%, floor 95.75%.
+- Gap: `./tools/check.sh` did not pass as a whole. `tools/verify-skills.py` and 8 tests in `test_skill_integrity` fail because `.agents/skills/ios-mapkit` differs from `skills-lock.json`. The same 8 tests also fail on `main` at `23c5824b`. They are the only Python test failures, and the Python tests ran outside the normal sequence of `check.sh`.
+
+## Task 7.1: native lock, real prompt and retained place
+
+Baseline: the seven existing `NativeLockTests` methods passed before this change.
+
+Red, on the unchanged product (`tests-ui-20261106T183607Z-38213`): `testUnlockControlNamesTheEnrolledBiometry` failed with `("Unlock") is not equal to ("Unlock with Face ID")`. The handoff names a Face ID button. The new retention test `testCancelledAndFailedUnlockKeepTheUnsavedEntryBehindTheGate` passed in the same run, and the record detail test passed after a correction to its own setup. They did not find a product defect; they close a coverage gap for the spec scenarios.
+
+Second red, by inspection of the first fix: at the largest text size in Russian, the long label overflowed the capsule, so the icon and "ID" were outside the control. The frame assertion did not detect this. At accessibility sizes the control now has a rounded rectangle and no icon. The screenshot after the fix shows the complete label inside the control (RU, dark).
+
+Changes:
+
+- `DeviceAuthenticator.method` reports Face ID, Touch ID, or passcode without a prompt. `AppLockSession` reads it on start, on each activation, and after a preference change. The gate shows "Unlock with Face ID", "Unlock with Touch ID", or "Unlock".
+- A refused authentication status now posts a VoiceOver announcement on the gate and in Privacy settings.
+- The DEBUG test boundary accepts a reply sequence and `-native-test-biometry`. It stays limited to the isolated test store.
+
+Real LocalAuthentication, not the DEBUG boundary, on a dedicated iPhone 17 Pro Simulator with iOS 27.0 (`tests-ui-20261106T193747Z-63169`, `testRealPrompt` passed). This was a temporary, uncommitted XCUITest. It launched with `-native-test-store <id>` and `-native.space.<id>.app-lock immediate`. A host loop sent `notifyutil -s com.apple.BiometricKit.enrollmentChanged 1`, `notifyutil -p com.apple.BiometricKit.enrollmentChanged`, and `notifyutil -p com.apple.BiometricKit_Sim.pearl.match` or `.nomatch`:
+
+- No enrolment: the gate shows "Unlock" and Authenticating with the in-app Cancel. Cancel gives "Authentication cancelled" and the gate stays.
+- Enrolled: the system Face ID prompt shows over the opaque cover, with no app content behind it. No match shows "Face Not Recognised" with Try Face ID Again and Cancel. Cancel gives "Authentication cancelled" and the gate stays. Match opens the app.
+- After leaving and returning, the gate shows "Unlock with Face ID". After a real match, the unsaved first account name is intact.
+
+Native checks after the fix (dedicated Simulators, all with exit 0 and the verified result count):
+
+- `./tools/test-ios.sh ui VeyrandiUITests/NativeLockTests` plus `testRealPrompt`, iPhone: 11/11 (`tests-ui-20261106T191514Z-42936`). This includes a cancelled then failed unlock with an open unsaved entry, and a cancelled unlock with an open record detail. Both hide the content while locked and restore it after unlock with the same amount.
+- `./tools/test-ios.sh e2e VeyrandiE2ETests/ShellPrivacyCoverTests/testLockCoverReplacesTheUnsavedEntryInTheAppSwitcherAndUnlockRestoresIt`, iPhone: 1/1 (`tests-e2e-20261106T193509Z-59040`). The actual app switcher card shows only the app name over an unsaved entry, and unlock restores the amount.
+- `./tools/test-ios.sh ui` with the three new methods, iPad Pro 11-inch (M5): 3/3 (`tests-ui-20261106T194654Z-5538`). This run was before the accessibility-size shape change, which does not affect standard sizes.
+- `./tools/test-ios.sh ui` with `testLockGateInBothLanguagesAndAppearancesAtLargestTextSize` and `testDarkUnlockUsesTheDarkOnTintInk`, iPhone, after the shape change: 2/2 (`tests-ui-20261106T195707Z-16000`). The largest text test now uses the longest label.
+- `./tools/test-ios.sh unit` with `NativeLockSessionTests`, `NativeLockTimingTests`, `NativeLockLifecycleTests`, and `LocalDeviceAuthenticatorBoundaryTests`: 13/13 (`tests-unit-20261106T192939Z-53350`) and 11/11 (`tests-unit-20261106T193716Z-62727`).
+
+Merged tree `121579ef` (iPhone): `NativeLockTests` 9/10, the app switcher test 1/1 (`tests-e2e-20261106T201442Z-53011`), and the lock unit suites 24/24 (`tests-unit-20261106T201634Z-53670`). The one failure was in `testBackgroundLockKeepsTheUnsavedFirstAccountFields`: `AXVoiceOverAutomationErrorDomain Code=3`, "Failed to send moveForward command". This is the VoiceOver automation service, before any assertion on the app. The same test passed on the same tree when it ran alone (`tests-ui-20261106T201722Z-54598`), and it passed in the earlier 11/11 run.
+
+Privacy review: no protected resource, entitlement, or collected data changes. `NSFaceIDUsageDescription` exists with EN and RU text. LocalAuthentication is not a required-reason API, so the privacy manifest does not change.
+
+Limits:
+
+- The system passcode entry was not observed. The Simulator has no device passcode, so its prompt offers only Try Face ID Again and Cancel. The device-owner policy declares this fallback. Proof on a physical device needs an explicit request.
+- A `failed` reply from the system was not observed; the failed status was checked through the DEBUG boundary. A real no-match stayed in the system prompt.
+- The system Face ID permission alert did not appear on the Simulator, so its usage text was not seen rendered.
+- The VoiceOver announcement was not heard. The test only reads the status text and the spoken gate order.
+- The handoff says that the cover names the destination screen and offers a separate Use passcode control with an in-app keypad. The gate keeps the spec rule that it reveals no private context, and the passcode stays in the system prompt. This difference was not changed.
+
+## Entry forms: planned payment type and plan-page Record payment (task 2.4, 2026-11-07)
+
+- Red: the UI run for the planned type failed on the missing `Planned payment` choice. The UI run for the plan capsule failed at `UITests/NativePlansTests.swift:141` because the capsule opened the link sheet. Package red preceded `NativePlanRecords.firstUnpaid` and `linkNewRecord`.
+- Package, on `4aca1259`: `swift test --filter 'NativeEntrySessionTests|NativeEntryDraftTests|NativePlan'`, exit 0.
+- UI, on `4aca1259`, iOS Simulator, exit 0, 6 of 6: `NativePlansTests` `testRecordPaymentPaysTheFirstUnpaidStageAcrossARelaunch`, `testRecordPaymentKeepsItsValuesAfterAFailedSave`, `testRecordPaymentOpensWithAnEmptyAmountWhileAmountsAreHidden`; `NativeEntryTests` `testPlannedPaymentTypeKeepsItsValuesAfterAFailedSave`, `testPlannedPaymentTypeHasOneDateAndSurvivesRelaunch`; `NativeRepeatingPaymentTests`.
+- Exact values: stages of 120.50 and 200 open the form at `120.50`. After Save, Paid is €120.50 and Still to pay is €200.00 across a relaunch, and the next capsule opens at `200.00`. A refused save keeps `120.50` and pays nothing after a relaunch.
+- On `b16cfd70`, the final code: the same package command, exit 0, and the three `NativePlansTests` methods, exit 0, 3 of 3. The second review found that Keep left an unfunded link; `b16cfd70` removes it.
+- Independent money review found eight defects. All have fixes in `4aca1259`: the plan link saves before the funding use; a discard of an accepted payment keeps its draft; the capsule resumes a waiting draft; the form limits the account currency and the day; waived stages and foreign links do not block the first unpaid stage; a seeded planned amount clears when the currency changes.
+
+Limits:
+
+- A plan link failure in the UI was not observed. Package tests cover retry after a partial save, and a Shell test covers draft retention. `finishPlanLink` itself runs only in the passing UI path.
+- The form limits on currency and day, the resumed draft, the cleared planned amount, and Keep record without plan have no UI test. `openspec validate --strict` exits 1 here and on `main`; the output read shows requirement-length warnings in other specs.
+- If the plan link saves and the funding use then fails, Done leaves the money held and the stage paid. The plan page does not show this; the draft under Add finishes it. Keep record without plan removes the link.
+- A planned Income or Transfer is not available, because the native rule covers expenses. A one-date plan has Skip and no Delete. The section header stays "Repeating payments". The capsule stays in the Money section, not the lead.
+- The discard rule covers plan payments only. A trip link has the same gap after an unknown outcome.
+- The full gate and the iPad lane did not run for this task.

@@ -70,6 +70,47 @@ struct NativeRepeatingPaymentTests {
         try FinancialDate(year: year, month: month, day: day)
     }
 
+    @Test func plannedPaymentHasOneDateAndKeepsItsExactValuesAcrossRelaunch() async throws {
+        let harness = try await Harness()
+        var input = try NativeRepeatingPaymentInput(
+            spaceID: harness.fixture.space, name: "Dentist", amount: Money("80.25", currency: .eur), isEstimate: false,
+            account: .init(spaceID: harness.fixture.space, id: harness.fixture.sourceUnit.id), category: nil, note: "Crown",
+            schedule: .monthly(every: 1, day: 15), missingDay: .lastValidDay, start: day(10, 15), timeZoneIdentifier: "UTC")
+        input.repeats = false
+        try await harness.commit(
+            NativeOccurrenceCommands.save(input, read: try await harness.read(), stamp: harness.stamp()))
+
+        var read = try await harness.relaunch()
+        let planned = try harness.occurrences(read, from: day(1, 1), to: day(12, 31, year: 2036), asOf: day(10, 1))
+        #expect(planned.map(\.dueDate) == [try day(10, 15)])
+        #expect(planned.first?.amount == (try Money("80.25", currency: .eur)))
+        let edit = try NativeOccurrenceCommands.editInput(input.id, in: read.ledger)
+        #expect(edit.repeats == false)
+        #expect(edit.note == "Crown")
+
+        // An edit on the same date stays one payment.
+        var changed = edit
+        changed.amount = try Money("90.50", currency: .eur)
+        try await harness.commit(
+            NativeOccurrenceCommands.saveThisAndLater(changed, read: read, stamp: harness.stamp()))
+        read = try await harness.relaunch()
+        let edited = try harness.occurrences(read, from: day(1, 1), to: day(12, 31, year: 2036), asOf: day(10, 1))
+        #expect(edited.map(\.amount) == [try Money("90.50", currency: .eur)])
+        #expect(try NativeOccurrenceCommands.editInput(input.id, in: read.ledger).repeats == false)
+
+        // Approve records the exact amount once, and no later payment stays.
+        let due = try #require(
+            harness.occurrences(read, from: day(10, 15), to: day(10, 15), asOf: day(10, 15)).first)
+        let before = read.ledger.events.count
+        try await harness.commit(
+            NativeOccurrenceCommands.approve(due, read: read, stamp: harness.stamp()))
+        read = try await harness.relaunch()
+        #expect(read.ledger.events.count == before + 1)
+        let after = try harness.occurrences(read, from: day(1, 1), to: day(12, 31, year: 2036), asOf: day(10, 15))
+        #expect(after.count == 1)
+        #expect(after.first?.remaining.isZero == true)
+    }
+
     @Test func monthEndRuleClampsWithoutDriftAndSurvivesRelaunch() async throws {
         let harness = try await Harness()
         _ = try await harness.rule(day: 31)

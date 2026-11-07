@@ -13,6 +13,7 @@ struct NativeEntryDraftTests {
         var draft = NativeEntryDraft(spaceID: fixture.space, date: fixture.day)
         draft.amountText = "12,"; draft.note = "Retained raw input"; draft.feeText = "incomplete"
         draft.source = .init(spaceID: fixture.space, id: fixture.sourceUnit.id)
+        draft.planPayment = .init(plan: UUID(), stage: .init())
         draft.place = try .init(
             name: "Central Market",
             result: .init(

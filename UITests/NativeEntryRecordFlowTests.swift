@@ -42,6 +42,79 @@ extension NativeEntryTests {
         app.buttons["native.entry.done"].tap()
     }
 
+    /// A failed save keeps the form and its values, and writes no payment.
+    func testPlannedPaymentTypeKeepsItsValuesAfterAFailedSave() async {
+        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
+        let app = launchShell(args + ["-native-test-review-save-failure"])
+        await createFirstAccount(app)
+        openPlannedForm(amount: "80.25", in: app)
+        let name = app.textFields["native.repeating.name"]
+        name.tap(); name.typeText("Dentist")
+        app.buttons["native.repeating.save"].tap()
+        XCTAssertTrue(app.shellElement("native.repeating.failure").waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.staticTexts["Check the name, the amount and the dates."].exists, "The input is valid")
+        XCTAssertEqual(name.value as? String, "Dentist")
+        XCTAssertEqual(app.textFields["native.repeating.amount"].value as? String, "80.25")
+
+        app.terminate(); app.launchArguments = args; app.launch()
+        shellTabButton(.planning, in: app).tap()
+        let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.repeating.row."))
+        XCTAssertEqual(rows.count, 0, "A failed save leaves no payment")
+    }
+
+    /// The type keeps the typed amount and writes one payment that survives a relaunch.
+    func testPlannedPaymentTypeHasOneDateAndSurvivesRelaunch() async {
+        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
+        let app = launchShell(args)
+        await createFirstAccount(app)
+        openPlannedForm(amount: "80.25", in: app)
+        let name = app.textFields["native.repeating.name"]
+        name.tap(); name.typeText("Dentist")
+        app.buttons["native.repeating.save"].tap()
+        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
+
+        shellTabButton(.planning, in: app).tap()
+        let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.repeating.row."))
+        checkPlannedRow(rows.firstMatch, in: app)
+        app.terminate(); app.launchArguments = args; app.launch()
+        shellTabButton(.planning, in: app).tap()
+        checkPlannedRow(rows.firstMatch, in: app)
+        XCTAssertEqual(rows.count, 1)
+        app.buttons["native.repeating.done"].tap()
+
+        // The record draft closed with the plan, and nothing was recorded.
+        openShellSheet(from: "shell.toolbar.add", in: app)
+        XCTAssertTrue(app.shellElement("native.entry.manual").waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.staticTexts["Drafts"].exists)
+    }
+
+    private func openPlannedForm(amount: String, in app: XCUIApplication) {
+        openShellSheet(from: "shell.toolbar.add", in: app)
+        app.shellElement("native.entry.manual").tap()
+        chooseAccount(app)
+        app.textFields["native.entry.amount"].tap(); app.textFields["native.entry.amount"].typeText(amount)
+        app.shellElement("native.entry.kind").tap(); app.buttons["Planned payment"].tap()
+        XCTAssertTrue(app.textFields["native.repeating.name"].waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(app.textFields["native.repeating.amount"].value as? String, amount)
+    }
+
+    /// Opens the row: one date, the exact amount, and no controls of a rule that repeats.
+    private func checkPlannedRow(_ row: XCUIElement, in app: XCUIApplication) {
+        for _ in 0..<6 where !row.exists || !row.isHittable { app.swipeUp() }
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(row.label.contains("Dentist"), row.label)
+        XCTAssertTrue(row.label.contains("€80.25"), row.label)
+        XCTAssertFalse(row.label.contains("Monthly"), row.label)
+        row.tap()
+        XCTAssertTrue(app.navigationBars["Planned payment"].waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.buttons["native.repeating.pause"].exists)
+        XCTAssertFalse(app.buttons["native.repeating.end"].exists)
+        XCTAssertFalse(app.staticTexts["Repeats"].exists)
+        let occurrences = app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@", "native.occurrence.row."))
+        XCTAssertEqual(occurrences.count, 1)
+    }
+
     func testRefundIsSavedAndStaysOutOfDuplicateAndTemplate() async {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         await createFirstAccount(app)

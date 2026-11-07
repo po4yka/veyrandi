@@ -8,14 +8,12 @@
         /// readiness check reported; a cloud route names its recipients and the person's own account as payer.
         static func request(  // swiftlint:disable:this function_parameter_count
             read: FinancialEngineRead, units: Set<EntityID<AccountUnit>>, cutoff: FinancialDate,
-            language: NativeAnalysisLanguage, question: NativeAnalysisQuestion, model: NativeAnalysisModelInfo,
-            spending: NativeSpendingRequest? = nil, conversation asked: NativeConversationRequest? = nil,
-            thread: EntityID<AIConversation>? = nil
+            language: NativeAnalysisLanguage, model: NativeAnalysisModelInfo, spending: NativeSpendingRequest,
+            conversation asked: NativeConversationRequest, thread: EntityID<AIConversation>?
         ) throws -> NativeAccountAnalysisRequest {
             let now = Date(), space = read.basis.spaceID, principal = read.basis.principal
             let metadata = try RecordMetadata(spaceID: space, createdAt: now)
-            // The spending question also reads activity, so its scope names that domain.
-            let scope = try question.scope(spaceID: space, cutoff: cutoff)
+            let scope = try NativeAccountAnalysisRequest.scope(spaceID: space)
             let funding: ServicePayer = model.provider == nil ? .application : .userAccount(principal)
             let recipients = model.recipients
             let consent = ConsentScope(
@@ -35,7 +33,7 @@
                 run: run,
                 authorization: .init(
                     consent: consent, conversation: conversation, profile: profile, provider: provider),
-                selectedUnits: units, cutoff: cutoff, language: language, question: question, spending: spending,
+                selectedUnits: units, cutoff: cutoff, language: language, spending: spending,
                 conversation: asked)
         }
 

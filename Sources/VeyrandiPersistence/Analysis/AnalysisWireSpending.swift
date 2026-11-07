@@ -28,7 +28,7 @@ struct AnalysisWireSpending: Codable {
 
     func value(request: NativeAccountAnalysisRequest, spaceID: SpaceID) throws -> NativeSpendingFacts {
         try .init(
-            window: NativeSpendingWindow((request.spending ?? .init()).period, cutoff: request.cutoff),
+            window: NativeSpendingWindow(request.spending.period, cutoff: request.cutoff),
             currency: Currency(code: currency),
             categories: categories.map {
                 try .init(

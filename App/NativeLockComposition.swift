@@ -13,15 +13,16 @@ enum NativeLockComposition {
             let args = ProcessInfo.processInfo.arguments
             let resultIndex = args.firstIndex(of: "-native-test-auth").map { $0 + 1 }
             if testStoreID != nil, let resultIndex, args.indices.contains(resultIndex) {
-                let result: DeviceAuthenticationResult
-                switch args[resultIndex] {
-                case "authenticated": result = .authenticated
-                case "cancelled": result = .cancelled
-                case "failed": result = .failed
-                default: result = .unavailable
+                let results = args[resultIndex].split(separator: ",").map { value -> DeviceAuthenticationResult in
+                    switch value {
+                    case "authenticated": .authenticated
+                    case "cancelled": .cancelled
+                    case "failed": .failed
+                    default: .unavailable
+                    }
                 }
                 return AppLockSession(
-                    authenticator: NativeTestAuthenticator(result: result),
+                    authenticator: NativeTestAuthenticator(results: results, method: testMethod(args)),
                     preference: args.contains("-native-test-lock-enabled") ? .immediate : preference,
                     hidesInAppSwitcher: hidesInAppSwitcher)
             }
@@ -54,6 +55,17 @@ enum NativeLockComposition {
     }
 
     #if DEBUG
+        private static func testMethod(_ args: [String]) -> DeviceAuthenticationMethod {
+            guard let index = args.firstIndex(of: "-native-test-biometry"), args.indices.contains(index + 1) else {
+                return .passcode
+            }
+            switch args[index + 1] {
+            case "faceID": return .faceID
+            case "touchID": return .touchID
+            default: return .passcode
+            }
+        }
+
         /// Test authentication is restricted to the explicitly isolated test-store namespace.
         private static var testStoreID: UUID? {
             let args = ProcessInfo.processInfo.arguments
@@ -68,16 +80,22 @@ enum NativeLockComposition {
 #if DEBUG
     @MainActor
     private final class NativeTestAuthenticator: DeviceAuthenticator {
-        private let result: DeviceAuthenticationResult
+        /// The replies in request order. The last reply repeats.
+        private var results: [DeviceAuthenticationResult]
         private var generation: UInt = 0
 
-        init(result: DeviceAuthenticationResult) { self.result = result }
+        let method: DeviceAuthenticationMethod
+
+        init(results: [DeviceAuthenticationResult], method: DeviceAuthenticationMethod) {
+            self.results = results
+            self.method = method
+        }
 
         func authenticate(reason: String) async -> DeviceAuthenticationResult {
             let ticket = generation
             do { try await Task.sleep(for: .milliseconds(200)) } catch { return .cancelled }
             guard ticket == generation else { return .cancelled }
-            return result
+            return results.count > 1 ? results.removeFirst() : results.first ?? .unavailable
         }
 
         func cancel() { generation &+= 1 }
