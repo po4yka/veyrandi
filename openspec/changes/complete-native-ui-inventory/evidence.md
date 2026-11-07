@@ -1348,3 +1348,13 @@ Observations, not changed:
 - In the incomplete state the chart panel shows Income "Unavailable" although there is no income, and an axis label "$1" with no bars.
 
 Limits: the full gate did not run.
+
+## First account and manual Add: failure retention, recovery and relaunch (task 2.1, end, 2026-11-08)
+
+- Earlier reds on this path: "Durable local ledger acceptance" (repository unavailable, lost-update race), "Durable manual command and raw draft boundary" (preparation and draft reopen), "Native first-create and correction journey" (rapid input lost 12.50 as 12.), task 1.3 setup, and "Confirmed Entry discard and fresh review".
+- Covered before this pass: setup to Saved and relaunch (`NativeSetupTests`), Saved and Add another (`testManualExpenseReachesSavedAndAddAnother`), draft relaunch (`testManualDraftSurvivesPauseAndRelaunch`), and a real failed save with visible feedback and confirmed discard in English and in Russian at the largest text size (`NativeEntryTests` in `NativeRecordRecoveryTests.swift`).
+- Missing before this pass: recovery of a failed save. New UI test `testFailedManualSaveRecoversFromItsDraftAfterRelaunchAndSavesOnce`, with `-native-test-review-save-failure` (a real read-only store): the 12.50 expense fails with visible feedback and no Saved. After a relaunch the cash is still 500.00 and Add lists one draft. The draft reopens with 12.50 and saves. After another relaunch the cash is 487.50, Add has no draft, and Transactions has one 12.50 record.
+- The behavior existed; the new test passed on its first run (`tests-ui-20261107T202808Z-99944`, 118.396 s), so there is no feature red for it.
+- Green, iPhone 17, iOS 26.5, on `f369fa37`: `tests-ui-20261107T214908Z-49100`, exit 0, with `testKnownFailedPreparedSaveCanBeExplicitlyDiscardedAndStaysDiscarded` (7 of 7 in that run).
+
+Limits: no iPad or Russian run of the new recovery test; the full gate did not run.

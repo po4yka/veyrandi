@@ -13,7 +13,8 @@ Status lines dated 2026-11-05 come from static analysis. They do not complete a 
 
 - [x] 2.0 Implement exact locale-aware native amount entry; observe Russian separator red, run EN/RU ambiguity and currency precision regressions, record evidence and commit the behavior.
 
-- [ ] 2.1 Observe UI red for first account setup and manual Add through durable Saved, failure retention and relaunch.
+- [x] 2.1 Observe UI red for first account setup and manual Add through durable Saved, failure retention and relaunch.
+  Done 2026-11-08: earlier reds and the new failed-save recovery test; see evidence.
 - [x] 2.2 Implement account setup, manual Expense/Income/Transfer, chooser/defaults, scoped draft review and cancellation; run regression and Simulator checks and commit each behavior.
   Done 2026-11-08: the parts map to earlier evidence and 2.4, and the Entry and setup UI regression passes on current main; see evidence.
 - [ ] 2.3 Observe red and implement voice, receipt/photo, file mapping/import, uncertainty/duplicate review and attachment protection; verify positive and denied/retry paths and commit each behavior.
