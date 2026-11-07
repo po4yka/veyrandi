@@ -1214,3 +1214,42 @@ Limits:
 
 - The scenario stage date pickers and the removal of a scenario have no UI test. Package tests cover the scenario values (`NativePlanWorkflowTests`).
 - The full gate and the iPad lane did not run for this task.
+
+## iPad narrow window and sheet-level Back (task 4.5, end, 2026-11-07)
+
+Covers the two open parts of 4.5 in `ce915b1f`. Task 4.5 is done.
+
+- Command-[ over a sheet: the root screens handoff (Keyboard and pointer) gives Command-[ "back one sheet level, or close a pushed page", and says it still goes back while a sheet is open. DESIGN.md section 11 lists Back ⌘[ and does not contradict this. Over an open sheet, Back now goes back one level in the sheet's navigation stack and leaves the sheet open at its first level. Every other command still waits for the sheet.
+- The menu now dims commands from observed shell state only. With the window read in the dimmed state, Command-comma did nothing after Add closed, because the item stayed dimmed. A command over a sheet of a screen shows as available and does nothing, except Back. This replaces the dimming part of `99def691`.
+- Keyboard, once, on a throwaway iPad Pro 11-inch (M5), iOS 27.0, on `ce915b1f` plus a temporary test that is not committed: exit 0, 1 of 1. Command-1 to Command-5 open the five destinations. Command-N opens Add, and Command-2 waits while Add is open. Command-comma opens Settings. In Settings, the Categories level opens, Command-[ returns to the first level, and a second Command-[ leaves Settings open. Command-F opens search, and Command-1 still runs while search is active. Command-[ closes the Ask AI page. The Simulator was deleted after the run.
+- Narrow window, once, on a throwaway iPad Pro 11-inch (M5), iOS 27.0, on `ce915b1f` plus a temporary test that is not committed: exit 0, 1 of 1. The test turned on Windowed Apps in the Settings app and dragged the window corner until the window was narrower than 500 pt. Results: the narrow window shows the list with no detail pane, and a row pushes the record with a Back button and the tab bar. Widening the window back shows the chosen record in the pane beside the list. The kept screenshot shows the narrow window with the pushed record. The Simulator was deleted after the run.
+
+Limits that stay:
+
+- By code reading, not observed: row-level sheets in `TransactionsRoot` can lose their state when the width class swaps the stack and the panes.
+- The keyboard and narrow-window checks are one-time observations, not suite tests. A synthesized key event leaves the Simulator with a hidden software keyboard, and the window check changes a system setting.
+- The root screens handoff dims Search outside Transactions and Add in a read-only space. The native Search runs from any destination and opens Transactions. The shell has no read-only space state, so Add is never dimmed for one.
+- iPad sheet kinds and sizes (audit row 15) are a separate task.
+
+## Trip Live Activity on the native system surfaces (task 8.3, 2026-11-07)
+
+Simulator: a dedicated iPhone 17 Pro, iOS 27.0, `VEYRANDI_SIMULATOR_ID=27AAF0DB-9B64-489C-A8DA-82A942D01D58`. Build: `xcodebuild -scheme Veyrandi` with ad hoc signing (`CODE_SIGN_IDENTITY=-`), so the App Group entitlement applies.
+
+- Red, source: `python3 -m unittest discover -s tools/tests -p 'test_trip_live_activity_links.py'` failed 1 of 3 tests. The Lock Screen presentation in `Widgets/TripLiveActivity.swift` had no `widgetURL`; only the Dynamic Island had one.
+- Red, native: `./tools/test-ios.sh ui VeyrandiUITests/NativeTripLiveActivityTests`, exit 1 (`tests-ui-20261107T133204Z-64532.xcresult`). A tap on the Dynamic Island from Overview opened the trip page. A tap on the Lock Screen banner from Overview opened the app on Overview: "the Lock Screen must open the trip page".
+- Fix: the Lock Screen presentation now has `.widgetURL(model.link.url)`, the same `veyrandi://open/trip` link as the Dynamic Island.
+- Green, source: the same unittest command, 3 tests, OK.
+- Green, native: the same `test-ios.sh` command, exit 0, 1 of 1 test passed (`tests-ui-20261107T172433Z-713.xcresult`). The test creates a trip for today with a €900 plan in a fresh store and allows names and amounts for the Lock Screen. It then checks these steps:
+  - Start: the compact Dynamic Island shows the suitcase and "Day 1". Its label is "Private Tbilisi, Day 1". A tap opens the trip page.
+  - Lock Screen: the banner label is "Private Tbilisi, Day 1 of 1, € 0.00 of € 900.00 planned". A tap opens the trip page.
+  - Update, palette: after Sage is chosen in Settings, the running banner shows the Sage cover. The cover pixel is (23, 48, 66) for Slate (asset 23, 48, 68) and (22, 51, 47) for Sage (asset 22, 52, 48).
+  - Update, hidden mode: after Hide amounts, the banner label is "Trip, Day 1 of 1, amounts hidden", with the caption "Amounts are hidden" and masked figures. No label or value on SpringBoard contains the trip name, "900", "0.00", or "planned". A tap opens the trip page.
+  - End: after Remove trip or event, no Live Activity shows on the Lock Screen.
+- Lint: `mise exec -- ./tools/lint.sh`, exit 0. `python3 tools/verify-project.py`: the project matches `project.yml`.
+- Observed system behavior: iOS starts a Live Activity only from the foreground. The test waits 3 seconds after a save before it presses Home. The host publishes again when the app becomes active. On a loaded Simulator, the widget extension took up to about 16 seconds to draw a new activity.
+
+Limits:
+
+- The test does not record a Lock Screen with a passcode or a Dynamic Island expanded presentation. The system can redact a permitted banner while the device is locked with a passcode; the Simulator has no passcode.
+- Not observed: a removal followed by suspension before the host publishes. The test gives the host 3 seconds. The activity content goes stale at the next midnight.
+- The full gate and the iPad lane did not run for this task.

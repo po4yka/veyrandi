@@ -9,9 +9,11 @@ import WidgetKit
 struct TripLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: TripActivityAttributes.self) { context in
-            TripActivityBanner(model: TripActivityModel(context))
+            let model = TripActivityModel(context)
+            TripActivityBanner(model: model)
                 .environment(\.surfacePalette, context.state.palette)
                 .activityBackgroundTint(nil)
+                .widgetURL(model.link.url)
         } dynamicIsland: { context in
             let model = TripActivityModel(context)
             return DynamicIsland {
