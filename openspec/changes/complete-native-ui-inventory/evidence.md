@@ -1215,6 +1215,22 @@ Limits:
 - The scenario stage date pickers and the removal of a scenario have no UI test. Package tests cover the scenario values (`NativePlanWorkflowTests`).
 - The full gate and the iPad lane did not run for this task.
 
+## iPad narrow window and sheet-level Back (task 4.5, end, 2026-11-07)
+
+Covers the two open parts of 4.5 in `ce915b1f`. Task 4.5 is done.
+
+- Command-[ over a sheet: the root screens handoff (Keyboard and pointer) gives Command-[ "back one sheet level, or close a pushed page", and says it still goes back while a sheet is open. DESIGN.md section 11 lists Back ⌘[ and does not contradict this. Over an open sheet, Back now goes back one level in the sheet's navigation stack and leaves the sheet open at its first level. Every other command still waits for the sheet.
+- The menu now dims commands from observed shell state only. With the window read in the dimmed state, Command-comma did nothing after Add closed, because the item stayed dimmed. A command over a sheet of a screen shows as available and does nothing, except Back. This replaces the dimming part of `99def691`.
+- Keyboard, once, on a throwaway iPad Pro 11-inch (M5), iOS 27.0, on `ce915b1f` plus a temporary test that is not committed: exit 0, 1 of 1. Command-1 to Command-5 open the five destinations. Command-N opens Add, and Command-2 waits while Add is open. Command-comma opens Settings. In Settings, the Categories level opens, Command-[ returns to the first level, and a second Command-[ leaves Settings open. Command-F opens search, and Command-1 still runs while search is active. Command-[ closes the Ask AI page. The Simulator was deleted after the run.
+- Narrow window, once, on a throwaway iPad Pro 11-inch (M5), iOS 27.0, on `ce915b1f` plus a temporary test that is not committed: exit 0, 1 of 1. The test turned on Windowed Apps in the Settings app and dragged the window corner until the window was narrower than 500 pt. Results: the narrow window shows the list with no detail pane, and a row pushes the record with a Back button and the tab bar. Widening the window back shows the chosen record in the pane beside the list. The kept screenshot shows the narrow window with the pushed record. The Simulator was deleted after the run.
+
+Limits that stay:
+
+- By code reading, not observed: row-level sheets in `TransactionsRoot` can lose their state when the width class swaps the stack and the panes.
+- The keyboard and narrow-window checks are one-time observations, not suite tests. A synthesized key event leaves the Simulator with a hidden software keyboard, and the window check changes a system setting.
+- The root screens handoff dims Search outside Transactions and Add in a read-only space. The native Search runs from any destination and opens Transactions. The shell has no read-only space state, so Add is never dimmed for one.
+- iPad sheet kinds and sizes (audit row 15) are a separate task.
+
 ## Trip Live Activity on the native system surfaces (task 8.3, 2026-11-07)
 
 Simulator: a dedicated iPhone 17 Pro, iOS 27.0, `VEYRANDI_SIMULATOR_ID=27AAF0DB-9B64-489C-A8DA-82A942D01D58`. Build: `xcodebuild -scheme Veyrandi` with ad hoc signing (`CODE_SIGN_IDENTITY=-`), so the App Group entitlement applies.
