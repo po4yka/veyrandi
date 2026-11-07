@@ -82,7 +82,8 @@ final class NativeTransactionsTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.entry.done"].tap()
         XCTAssertTrue(app.staticTexts["€20.00"].firstMatch.waitForExistence(timeout: shellTimeout))
-        app.navigationBars.buttons.firstMatch.tap()
+        // An iPad shows the record beside the list, so only a phone goes back to the results.
+        if UIDevice.current.userInterfaceIdiom != .pad { app.navigationBars.buttons.firstMatch.tap() }
         XCTAssertEqual(app.searchFields.firstMatch.value as? String, "Synthetic cafe")
         XCTAssertTrue(row.label.contains("€20.00"))
         app.shellRootControl(.overview).tap()

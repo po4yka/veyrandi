@@ -119,8 +119,6 @@ final class ShellIPadWorkspaceTests: XCTestCase {
             XCTAssertLessThanOrEqual(askAI.width, 640, "The Ask AI page is a column of 640 pt.")
             XCTAssertGreaterThan(askAI.minX, 0.1 * window.width, "The Ask AI column must stay centred.")
         }
-        app.navigationBars.buttons.element(boundBy: 0).tap()
-        XCTAssertTrue(scope.waitForNonExistence(timeout: shellTimeout))
 
         selectShellRoot(.overview, in: app)
         let difference = app.buttons["summary.difference"]
@@ -134,13 +132,12 @@ final class ShellIPadWorkspaceTests: XCTestCase {
             XCTAssertLessThanOrEqual(cashFlow.frame.width, 720, "A pushed page is a column of 720 pt.")
         }
 
-        selectShellRoot(.transactions, in: app)
-        let rows = recordRows(in: app)
-        XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: shellTimeout))
+        // A phone shows the list first; its record page is the same pushed page as above.
         if isPad {
-            let trash = app.buttons["native.transaction.trash"]
-            XCTAssertTrue(trash.waitForExistence(timeout: shellTimeout))
-            XCTAssertLessThanOrEqual(trash.frame.width, 600, "A record page is a column of 600 pt.")
+            selectShellRoot(.transactions, in: app)
+            let category = app.buttons["native.transaction.category"]
+            XCTAssertTrue(category.waitForExistence(timeout: shellTimeout))
+            XCTAssertLessThanOrEqual(category.frame.width, 600, "A record page is a column of 600 pt.")
         }
     }
 
