@@ -4,21 +4,26 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Split purchase: classify exact parts of one expense. The remainder follows each keystroke.
+    /// Split purchase: classify exact parts of one expense. The remainder follows each keystroke. While amounts are
+    /// hidden, an amount field shows only what the person types into it now, and part notes stay closed.
     struct NativeRecordSplitEditor: View {
         private struct Part: Identifiable {
             let id = UUID()
             var amount = ""
             var category: EntityID<VeyrandiCore.Category>?
+            var note = ""
         }
+        private enum Field: Hashable { case amount(UUID), note(UUID) }
 
         let event: LedgerEvent
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
         @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
         @State private var commit = NativeRecordCommit()
         @State private var parts: [Part]
-        @FocusState private var focused: UUID?
+        @State private var typed: Set<UUID> = []
+        @FocusState private var focused: Field?
 
         init(event: LedgerEvent) {
             self.event = event
@@ -43,6 +48,29 @@
                 stackContent
             }
             .interactiveDismissDisabled()
+            .onChange(of: focused) { _, _ in typed.removeAll() }
+            .onChange(of: hidden) { _, _ in
+                focused = nil; typed.removeAll()
+            }
+        }
+
+        /// The amount, or the masked amount while amounts are hidden.
+        private func shown(_ money: Money) -> String {
+            hidden
+                ? String(HeroFigure.parts(for: .hidden(money.currency), locale: locale).characters)
+                : Localizer(locale: locale).money(money)
+        }
+
+        /// While amounts are hidden, a field shows only what the person types into it while it has focus.
+        private func amountBinding(_ index: Int) -> Binding<String> {
+            let id = parts[index].id
+            return Binding(
+                get: { !hidden || (focused == .amount(id) && typed.contains(id)) ? parts[index].amount : "" },
+                set: { value in
+                    guard !hidden || focused == .amount(id) else { return }
+                    typed.insert(id)
+                    parts[index].amount = value
+                })
         }
 
         @ViewBuilder private var stackContent: some View {
@@ -66,7 +94,8 @@
                     remainderLine
                 } footer: {
                     if let total = event.components.first?.amount {
-                        Text.shell("The account total stays at \(Localizer(locale: locale).money(total)).")
+                        let line = Text.shell("The account total stays at \(shown(total)).")
+                        line.accessibilityLabel(hidden ? Text.shell("Amounts are hidden") : line)
                     }
                 }
                 if commit.rejected {
@@ -115,8 +144,8 @@
                             Image(systemName: "checkmark")
                         }
                     } else {
-                        Text.shell("\(Localizer(locale: locale).money(remainder)) left")
-                            .monospacedDigit()
+                        let left = Text.shell("\(shown(remainder)) left")
+                        left.monospacedDigit().accessibilityLabel(hidden ? Text.shell("Amounts are hidden") : left)
                     }
                 }
             }
@@ -125,10 +154,11 @@
 
         private func partSection(_ index: Int) -> some View {
             Section {
-                TextField(text: $parts[index].amount) { Text.shell("Amount") }
+                TextField(text: amountBinding(index)) { Text.shell("Amount") }
                     .keyboardType(.decimalPad)
-                    .focused($focused, equals: parts[index].id)
+                    .focused($focused, equals: .amount(parts[index].id))
                     .monospacedDigit()
+                    .accessibilityLabel(Text.shell("Amount, part \(index + 1)"))
                     .accessibilityIdentifier("native.record.split.amount.\(index)")
                 Button {
                     useRemainder(index)
@@ -146,6 +176,18 @@
                     Text.shell("Category")
                 }
                 .accessibilityIdentifier("native.record.split.category.\(index)")
+                if hidden {
+                    LabeledContent {
+                        Text.shell("Amounts are hidden")
+                    } label: {
+                        Text.shell("Note")
+                    }
+                } else {
+                    TextField(text: $parts[index].note, axis: .vertical) { Text.shell("Note") }
+                        .focused($focused, equals: .note(parts[index].id))
+                        .accessibilityLabel(Text.shell("Note, part \(index + 1)"))
+                        .accessibilityIdentifier("native.record.split.note.\(index)")
+                }
                 if parts.count > 2 {
                     Button(role: .destructive) {
                         parts.remove(at: index)
@@ -174,7 +216,7 @@
                 amount.map { amount in
                     NativeRecordSplitPart(
                         amount: amount,
-                        category: part.category.map { .init(spaceID: ledger.spaceID, id: $0) })
+                        category: part.category.map { .init(spaceID: ledger.spaceID, id: $0) }, note: part.note)
                 }
             }
             Task {

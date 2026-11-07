@@ -15,6 +15,8 @@
         var showsShare = false
         /// The whole percent of the asset total, from the largest remainder; `nil` when the shares are unavailable.
         var percent: ExactDecimal?
+        /// A secondary line under the name, such as the next debt payment.
+        var caption: String?
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.dynamicTypeSize) private var textSize
@@ -26,7 +28,13 @@
         var body: some View {
             VStack(alignment: .leading, spacing: 8) {
                 layout {
-                    Text(verbatim: name)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: name)
+                        if let caption {
+                            Text(verbatim: caption).font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
                     if !textSize.isAccessibilitySize { Spacer(minLength: 8) }
                     values
                 }

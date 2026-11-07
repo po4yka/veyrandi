@@ -39,7 +39,9 @@ struct NativeRecordLinkArchiveTests {
             NativeRecordSplit.prepare(
                 event,
                 parts: [
-                    .init(amount: Money("35", currency: .eur), category: .init(spaceID: fixture.space, id: food.id)),
+                    .init(
+                        amount: Money("35", currency: .eur), category: .init(spaceID: fixture.space, id: food.id),
+                        note: "Groceries"),
                     .init(amount: Money("25", currency: .eur), category: nil),
                 ], book: book, deviceID: fixture.device, operationID: UUID(), at: instant),
             at: instant
@@ -56,6 +58,8 @@ struct NativeRecordLinkArchiveTests {
         let decoded = try LedgerArchive.decode(LedgerArchive.encode(book), spaceID: fixture.space)
         #expect(decoded == book)
         #expect(decoded.linkedRecords(of: event.id).count == 1)
+        let parts = try #require(decoded.events.first { $0.id == event.id }).content.classifications
+        #expect(parts.map(\.note) == ["Groceries", nil])
         // The undo after a relaunch still finds the classification from before the split.
         let undoAt = refundAt.addingTimeInterval(1)
         let undone = try decoded.applying(
@@ -69,6 +73,8 @@ struct NativeRecordLinkArchiveTests {
 
         let restored = try LedgerRestore.rebuild(book, destination: SpaceID()).book
         let refund = try #require(restored.events.first { $0.content.annotations.settles != nil })
+        let restoredPurchase = try #require(restored.events.first { $0.content.classifications.count == 2 })
+        #expect(restoredPurchase.content.classifications.map(\.note) == ["Groceries", nil])
         #expect(refund.content.annotations.settles?.spaceID == restored.spaceID)
         #expect(restored.events.contains { $0.id == refund.content.annotations.settles?.id })
     }

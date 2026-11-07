@@ -2,7 +2,8 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// What the record page can offer for one record. Amount forms stay closed while amounts are hidden.
+    /// What the record page can offer for one record. While amounts are hidden, the in-place category list stays closed,
+    /// and Split and Record a refund open with masked amount fields.
     struct NativeRecordMoreActions {
         let category: Bool
         let duplicate: Bool
@@ -18,8 +19,8 @@
                 !hidden && classified
                 && [.expense, .income, .refund].contains(event.components.first?.purpose)
             duplicate = simple
-            refund = !hidden && NativePurchaseRefund.canRefund(event)
-            split = !hidden && NativeRecordSplit.canSplit(event)
+            refund = NativePurchaseRefund.canRefund(event)
+            split = NativeRecordSplit.canSplit(event)
             undoSplit = NativeRecordSplit.isSplit(event)
         }
     }

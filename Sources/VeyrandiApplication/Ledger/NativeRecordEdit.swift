@@ -137,7 +137,7 @@ public enum NativeRecordEdit {
             let split = try ClassificationSplit(
                 id: existing?.id ?? .init(), metadata: existing?.metadata ?? part.metadata,
                 component: .init(spaceID: part.metadata.spaceID, id: part.id), amount: part.amount,
-                category: .init(spaceID: part.metadata.spaceID, id: category.id))
+                category: .init(spaceID: part.metadata.spaceID, id: category.id), note: existing?.note)
             return .changed(try NativeRecordCommand.event(event) { $0.with(classifications: [split]) })
         }
 

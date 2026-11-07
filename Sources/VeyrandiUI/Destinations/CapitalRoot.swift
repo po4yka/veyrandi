@@ -18,6 +18,7 @@
         @State private var snapshot: NativeOverviewSnapshot?
         @State private var failed = false
         @State private var now = Date()
+        @State private var debtTimelines: [EntityID<Debt>: NativeDebtPaymentTimeline] = [:]
         private struct InvestmentRoute: Identifiable {
             let id = UUID()
             let input: NativeInvestmentInput
@@ -133,12 +134,45 @@
                         let value = position { $0.debtID == plan.debt.id }
                         NativePositionRow(
                             name: hidden ? Localizer(locale: locale)("Debt") : plan.debt.definition.name,
-                            amount: value?.amount, isEstimated: value?.isEstimated ?? false)
+                            amount: value?.amount, isEstimated: value?.isEstimated ?? false,
+                            caption: debtTimelines[plan.debt.id].flatMap(nextPayment))
                     }
                     .accessibilityIdentifier("native.debt.row.\(plan.debt.id.rawValue.uuidString)")
                 }
             } header: {
                 Text.shell("Debts")
+            }
+            .task(id: debtTimelineKey) { debtTimelines = currentDebtTimelines }
+        }
+
+        /// The schedules run once per accepted read and day, not once per render.
+        private var debtTimelineKey: String {
+            let day = NativeFinancialDay.current(referenceDate)
+            return "\(String(describing: ledger.financialRead?.basis)) \(String(describing: day))"
+        }
+        private var currentDebtTimelines: [EntityID<Debt>: NativeDebtPaymentTimeline] {
+            guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate) else {
+                return [:]
+            }
+            var result: [EntityID<Debt>: NativeDebtPaymentTimeline] = [:]
+            for plan in ledger.book?.capital.debts ?? [] {
+                result[plan.debt.id] = try? NativeDebtPaymentTimeline.evaluate(plan, read: read, cutoff: today)
+            }
+            return result
+        }
+
+        /// "Next €250.00 on 9 Nov · 5 payments left". Hidden mode drops the amount; the count shows only when the
+        /// minimum payments clear the debt.
+        private func nextPayment(_ timeline: NativeDebtPaymentTimeline) -> String? {
+            guard let step = timeline.steps.first, let day = NativeFinancialDay.display(step.date) else { return nil }
+            let date = day.formatted(.dateTime.day().month(.abbreviated).locale(locale))
+            let text = Localizer(locale: locale)
+            let count = timeline.steps.count
+            switch (hidden, timeline.clears) {
+            case (false, true): return text("Next \(text.money(step.amount)) on \(date) · \(count) payments left")
+            case (false, false): return text("Next \(text.money(step.amount)) on \(date)")
+            case (true, true): return text("Next payment on \(date) · \(count) payments left")
+            case (true, false): return text("Next payment on \(date)")
             }
         }
 

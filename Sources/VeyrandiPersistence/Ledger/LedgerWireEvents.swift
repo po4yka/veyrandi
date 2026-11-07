@@ -45,14 +45,15 @@ struct LedgerWireClassification: Codable {
     let component: LedgerWireReference
     let amount: LedgerWireMoney
     let category: LedgerWireReference?
+    let note: String?
     init(_ value: ClassificationSplit) {
         id = value.id.rawValue; metadata = .init(value.metadata); component = .init(value.component)
-        amount = .init(value.amount); category = value.category.map(LedgerWireReference.init)
+        amount = .init(value.amount); category = value.category.map(LedgerWireReference.init); note = value.note
     }
     func value() throws -> ClassificationSplit {
         try .init(
             id: .init(id), metadata: metadata.value(), component: component.value(),
-            amount: amount.value(), category: category?.value())
+            amount: amount.value(), category: category?.value(), note: note)
     }
 }
 
