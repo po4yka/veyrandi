@@ -1152,3 +1152,26 @@ Limits:
 - These parts of the gap audit stay open: the Waiting lead in the Planning block, the Share sheet entry, the App Intent entry, and reason chips.
 - Buy later with parts does not make stages. An edit of a plan estimate does not change the wait price.
 - `670229b3` was not built by itself. The full gate and the iPad lane did not run for this task.
+
+## Trip Live Activity on the native system surfaces (task 8.3, 2026-11-07)
+
+Simulator: a dedicated iPhone 17 Pro, iOS 27.0, `VEYRANDI_SIMULATOR_ID=27AAF0DB-9B64-489C-A8DA-82A942D01D58`. Build: `xcodebuild -scheme Veyrandi` with ad hoc signing (`CODE_SIGN_IDENTITY=-`), so the App Group entitlement applies.
+
+- Red, source: `python3 -m unittest discover -s tools/tests -p 'test_trip_live_activity_links.py'` failed 1 of 3 tests. The Lock Screen presentation in `Widgets/TripLiveActivity.swift` had no `widgetURL`; only the Dynamic Island had one.
+- Red, native: `./tools/test-ios.sh ui VeyrandiUITests/NativeTripLiveActivityTests`, exit 1 (`tests-ui-20261107T133204Z-64532.xcresult`). A tap on the Dynamic Island from Overview opened the trip page. A tap on the Lock Screen banner from Overview opened the app on Overview: "the Lock Screen must open the trip page".
+- Fix: the Lock Screen presentation now has `.widgetURL(model.link.url)`, the same `veyrandi://open/trip` link as the Dynamic Island.
+- Green, source: the same unittest command, 3 tests, OK.
+- Green, native: the same `test-ios.sh` command, exit 0, 1 of 1 test passed (`tests-ui-20261107T172433Z-713.xcresult`). The test creates a trip for today with a €900 plan in a fresh store and allows names and amounts for the Lock Screen. It then checks these steps:
+  - Start: the compact Dynamic Island shows the suitcase and "Day 1". Its label is "Private Tbilisi, Day 1". A tap opens the trip page.
+  - Lock Screen: the banner label is "Private Tbilisi, Day 1 of 1, € 0.00 of € 900.00 planned". A tap opens the trip page.
+  - Update, palette: after Sage is chosen in Settings, the running banner shows the Sage cover. The cover pixel is (23, 48, 66) for Slate (asset 23, 48, 68) and (22, 51, 47) for Sage (asset 22, 52, 48).
+  - Update, hidden mode: after Hide amounts, the banner label is "Trip, Day 1 of 1, amounts hidden", with the caption "Amounts are hidden" and masked figures. No label or value on SpringBoard contains the trip name, "900", "0.00", or "planned". A tap opens the trip page.
+  - End: after Remove trip or event, no Live Activity shows on the Lock Screen.
+- Lint: `mise exec -- ./tools/lint.sh`, exit 0. `python3 tools/verify-project.py`: the project matches `project.yml`.
+- Observed system behavior: iOS starts a Live Activity only from the foreground. The test waits 3 seconds after a save before it presses Home. The host publishes again when the app becomes active. On a loaded Simulator, the widget extension took up to about 16 seconds to draw a new activity.
+
+Limits:
+
+- The test does not record a Lock Screen with a passcode or a Dynamic Island expanded presentation. The system can redact a permitted banner while the device is locked with a passcode; the Simulator has no passcode.
+- Not observed: a removal followed by suspension before the host publishes. The test gives the host 3 seconds. The activity content goes stale at the next midnight.
+- The full gate and the iPad lane did not run for this task.
