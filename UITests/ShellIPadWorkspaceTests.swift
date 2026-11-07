@@ -119,7 +119,8 @@ final class ShellIPadWorkspaceTests: XCTestCase {
             XCTAssertLessThanOrEqual(askAI.width, 640, "The Ask AI page is a column of 640 pt.")
             XCTAssertGreaterThan(askAI.minX, 0.1 * window.width, "The Ask AI column must stay centred.")
         }
-        app.typeKey("[", modifierFlags: .command)
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(scope.waitForNonExistence(timeout: shellTimeout))
 
         selectShellRoot(.overview, in: app)
         let difference = app.buttons["summary.difference"]
