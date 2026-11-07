@@ -163,6 +163,85 @@ final class NativePlansTests: XCTestCase {
         lifeWaitLabel(app.shellElement("native.entry.plan"), contains: "Balance", "The next stage is open.")
     }
 
+    /// A scenario keeps its inputs and its balance path across a relaunch. Apply chooses its option for the plan.
+    func testScenarioKeepsItsInputsAcrossARelaunchAndAppliesItsOption() {
+        let app = launchLifeExample()
+        openPlanningLink("native.plans.open", page: "native.plans", in: app)
+        createPlan("Relocation", estimate: "", button: "native.plans.new.expense", in: app)
+        lifeTap(lifeRow("native.plans.row.", containing: "Relocation", in: app), in: app)
+        addStage("Booking", amount: "120.50", in: app)
+        addOption("Repair", cost: "100", in: app)
+
+        // The steps follow the form from top to bottom: a test sheet scrolls only up.
+        planTap(app.buttons["native.plan.scenario.add"], in: app)
+        lifeType("Early move", into: app.textFields["native.plan.scenario.name"], in: app)
+        let picker = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Option")).firstMatch
+        // The plan page behind the sheet has a row with the same name; a menu item has no identifier.
+        lifeChoose(picker, option: NSPredicate(format: "label == %@ AND identifier == ''", "Repair"), in: app)
+        nudge(to: app.textFields["native.plan.scenario.receipt.name"], in: app)
+        lifeType("Bonus", into: app.textFields["native.plan.scenario.receipt.name"], in: app)
+        nudge(to: app.textFields["native.plan.scenario.receipt.amount"], in: app)
+        lifeType("500", into: app.textFields["native.plan.scenario.receipt.amount"], in: app)
+        nudge(to: app.buttons["native.plan.scenario.receipt.add"], in: app)
+        lifeTap(app.buttons["native.plan.scenario.receipt.add"], in: app, inSheet: true)
+        let receipt = app.cells.containing(.staticText, identifier: "Bonus").firstMatch
+        XCTAssertTrue(receipt.waitForExistence(timeout: shellTimeout), "The expected money joins the list.")
+        let exampleDay = receipt.staticTexts.matching(
+            NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "Sep", "24")
+        ).firstMatch
+        XCTAssertTrue(exampleDay.exists, "New expected money starts on the example day, 24 September 2026.")
+        assertScenarioFigures(in: app)
+        scenarioFigure("partial", "Partial", in: app)
+        saveEditor(in: app)
+        lifeRetain("Plan with a saved scenario", in: app)
+
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
+        openPlanningLink("native.plans.open", page: "native.plans", in: app)
+        lifeTap(lifeRow("native.plans.row.", containing: "Relocation", in: app), in: app)
+        planTap(app.buttons["native.plan.scenario.Early move"], in: app)
+        lifeWaitValue(app.textFields["native.plan.scenario.name"], equals: "Early move", "The name survives.")
+        XCTAssertTrue(app.staticTexts["Bonus"].waitForExistence(timeout: shellTimeout), "The receipt survives.")
+        assertScenarioFigures(in: app)
+        nudge(to: app.buttons["native.plan.scenario.apply"], in: app)
+        lifeTap(app.buttons["native.plan.scenario.apply"], in: app, inSheet: true)
+        // A swipe closes the confirmation, and the tree can hold a second, hidden copy of its button.
+        let confirms = app.buttons.matching(identifier: "native.plan.scenario.apply.confirm")
+        XCTAssertTrue(confirms.firstMatch.waitForExistence(timeout: shellTimeout), "Apply asks before it revises.")
+        let confirm = confirms.allElementsBoundByIndex.first { $0.isHittable }
+        XCTAssertNotNil(confirm, "The confirmation shows its Apply button.")
+        confirm?.tap()
+        XCTAssertTrue(
+            app.buttons["native.plan.scenario.apply"].waitForNonExistence(timeout: shellTimeout),
+            "Apply closes the sheet.")
+        let option = app.buttons["native.plan.option.Repair"]
+        lifeReveal(option, in: app)
+        lifeWaitLabel(option, contains: "Selected", "Apply chooses the option of the scenario.")
+    }
+
+    /// Scrolls the sheet in short drags. A full swipe moves the expected money rows out of the list.
+    private func nudge(to element: XCUIElement, in app: XCUIApplication) {
+        for _ in 0..<12 {
+            if element.exists, element.isHittable { return }
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
+                .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)))
+        }
+    }
+
+    /// The example book, the undated stage and the receipt of 500 give this path on the example day.
+    private func assertScenarioFigures(in app: XCUIApplication) {
+        scenarioFigure("start", "€11,855.00", in: app)
+        scenarioFigure("minimum", "€11,855.00", in: app)
+        scenarioFigure("end", "€12,175.33", in: app)
+    }
+
+    private func scenarioFigure(_ id: String, _ value: String, in app: XCUIApplication) {
+        let element = app.shellElement("native.plan.scenario.\(id)")
+        nudge(to: element, in: app)
+        lifeWaitLabel(element, contains: value, "The scenario \(id) must read \(value).")
+    }
+
     /// A refused save keeps the form values, records nothing and pays nothing.
     func testRecordPaymentKeepsItsValuesAfterAFailedSave() {
         let base = ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"]

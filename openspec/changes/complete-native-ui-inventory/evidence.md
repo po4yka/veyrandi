@@ -1152,3 +1152,19 @@ Limits:
 - These parts of the gap audit stay open: the Waiting lead in the Planning block, the Share sheet entry, the App Intent entry, and reason chips.
 - Buy later with parts does not make stages. An edit of a plan estimate does not change the wait price.
 - `670229b3` was not built by itself. The full gate and the iPad lane did not run for this task.
+
+## Plan scenarios in the UI (task 4.2f, end, 2026-11-07)
+
+This closes the gaps of "Native plan structure": the stage payment UI test came with task 2.4 (`testRecordPaymentPaysTheFirstUnpaidStageAcrossARelaunch`). This change adds `testScenarioKeepsItsInputsAcrossARelaunchAndAppliesItsOption`.
+
+- Defect: the expected money of a scenario took its first date from the device clock, also in the example book. It now starts on the read day (`nativeOverviewReferenceDate` when it is set).
+- Red, iPhone 17 Pro, iOS 27.0, on the code without the fix: the new test failed with `New expected money starts on the example day, 24 September 2026.`.
+- Exact values, example book, a plan with an undated stage of 120.50, an option Repair and expected money Bonus of 500: Now €11,855.00, Lowest balance €11,855.00, At the end €12,175.33, and the Partial note for the undated stage. The same values show before Save and after a relaunch. These values were read from the app; no separate calculation made them.
+- After the relaunch, the scenario keeps its name and its expected money. Apply, after its confirmation, makes Repair the selected option of the plan.
+- UI, on the final code (branch head merged with `main` `034f6bf6`): `./tools/test-ios.sh ui VeyrandiUITests/NativePlansTests`, exit 0, 6 of 6.
+- Lint: `./tools/lint.sh`, exit 0.
+
+Limits:
+
+- The scenario stage date pickers and the removal of a scenario have no UI test. Package tests cover the scenario values (`NativePlanWorkflowTests`).
+- The full gate and the iPad lane did not run for this task.

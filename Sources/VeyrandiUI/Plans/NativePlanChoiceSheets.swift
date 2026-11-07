@@ -171,7 +171,8 @@
         @State private var receipts: [NativePlanScenarioReceipt]
         @State private var receiptName = ""
         @State private var receiptAmount = ""
-        @State private var receiptDay: Date = Date()
+        /// Nil until the person picks a day; the receipt day then starts on the read day, also in the example book.
+        @State private var receiptDay: Date?
         @State private var message: LocalizedStringKey?
         @State private var applying = false
         @State private var removing = false
@@ -290,7 +291,7 @@
                 TextField(text: $receiptAmount) { Text.shell("Amount") }
                     .keyboardType(.decimalPad)
                     .accessibilityIdentifier("native.plan.scenario.receipt.amount")
-                DatePicker(selection: $receiptDay, displayedComponents: .date) { Text.shell("Date") }
+                DatePicker(selection: receiptDate, displayedComponents: .date) { Text.shell("Date") }
                 Button {
                     addReceipt()
                 } label: {
@@ -302,6 +303,10 @@
             }
         }
 
+        private var receiptDate: Binding<Date> {
+            Binding(get: { receiptDay ?? referenceDate ?? Date() }, set: { receiptDay = $0 })
+        }
+
         private func addReceipt() {
             guard let reporting, let trimmed = NativeLifeFormat.name(receiptName),
                 let money = try? LocalizedMoneyInput.parse(receiptAmount, currency: reporting, locale: locale),
@@ -311,7 +316,8 @@
                 return
             }
             message = nil
-            receipts.append(.init(name: trimmed, amount: money, date: NativeFinancialDay.from(receiptDay)))
+            let day = NativeFinancialDay.from(receiptDate.wrappedValue)
+            receipts.append(.init(name: trimmed, amount: money, date: day))
             receiptName = ""
             receiptAmount = ""
         }
