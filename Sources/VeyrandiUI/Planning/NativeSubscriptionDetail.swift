@@ -18,6 +18,10 @@
         var body: some View {
             List {
                 if let owner {
+                    NativeTitleChip(
+                        chip: .init(
+                            kind: .subscription,
+                            name: hidden ? Localizer(locale: locale)("Subscription") : owner.subscription.name))
                     Text.shell(
                         owner.subscription.metadata.state == .archived
                             ? "Archived local tracking" : "Local subscription tracking")

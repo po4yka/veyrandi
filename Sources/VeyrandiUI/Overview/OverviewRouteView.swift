@@ -29,7 +29,9 @@
                     records(OverviewRouteResolution.flow(kind, in: $0), title: kind == .income ? "Income" : "Expense")
                 }
             case let .categoryRecords(selector):
-                calculated { records(OverviewRouteResolution.category(selector, in: $0), title: "Category") }
+                calculated {
+                    records(OverviewRouteResolution.category(selector, in: $0), title: "Category", category: selector)
+                }
             case let .categories(scope): calculated { categories($0, scope: scope) }
             case .upcoming: calculated { NativeOverviewUpcomingList(snapshot: $0) }
             case .capitalHistory: calculated { NativeOverviewCapitalHistory(snapshot: $0) }
@@ -50,9 +52,11 @@
             }
         }
 
-        @ViewBuilder private func records(_ eventIDs: Set<EntityID<LedgerEvent>>?, title: String) -> some View {
+        @ViewBuilder private func records(
+            _ eventIDs: Set<EntityID<LedgerEvent>>?, title: String, category: OverviewRoute.CategorySelector? = nil
+        ) -> some View {
             if let eventIDs {
-                NativeOverviewSourceRecords(eventIDs: eventIDs, title: title)
+                NativeOverviewSourceRecords(eventIDs: eventIDs, title: title, category: category)
             } else {
                 NativeOverviewRouteUnavailable()
             }

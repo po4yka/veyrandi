@@ -8,7 +8,23 @@
         @Environment(\.nativeOverviewRouteRoot) private var routeRoot
         let eventIDs: Set<EntityID<LedgerEvent>>
         let title: String
+        /// The category of a category page, for its title chip. The Other group has none.
+        var category: OverviewRoute.CategorySelector?
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.locale) private var locale
+
+        private var titleChip: SummaryChip? {
+            guard let category, !category.isOther else { return nil }
+            guard let id = category.categoryID else {
+                return .init(kind: .uncategorized, name: Localizer(locale: locale)("Uncategorized"))
+            }
+            guard let stored = ledger.book?.catalog.categories.first(where: { $0.id.rawValue == id }) else {
+                return nil
+            }
+            return .init(
+                kind: .category(stored.id, color: OverviewColors.category(stored.color)), name: stored.name,
+                glyph: stored.icon.rawValue)
+        }
         private var events: [LedgerEvent] {
             (ledger.book?.events ?? []).filter { eventIDs.contains($0.id) && $0.metadata.state.hasFinancialEffect }
                 .sorted { $0.dates.financialDate > $1.dates.financialDate }
@@ -16,6 +32,7 @@
 
         var body: some View {
             List {
+                if let titleChip { NativeTitleChip(chip: titleChip) }
                 if events.isEmpty {
                     Text.shell("No matching records")
                 }

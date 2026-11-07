@@ -19,6 +19,7 @@
         @State private var goalEditor: GoalEditorRoute?
         @State private var cashEditor: CashBudgetEditorRoute?
         @State private var bars: NativeBudgetBars = [:]
+        @State private var lead: NativePlanningLead?
         @State private var repeatingPayment: NativeRepeatingPaymentRoute?
         @State private var isCreatingRepeatingPayment = false
         @State private var agenda = NativePlanningAgendaRoutes()
@@ -63,6 +64,9 @@
             .onChange(of: notice?.restoredCount) { _, _ in newBudgetFocused = true }
             .task(id: ledger.spaceID) { await reloadDrafts() }
             .budgetBars($bars, today: NativeFinancialDay.current(referenceDate))
+            .task(id: LeadKey(basis: ledger.financialRead?.basis, today: NativeFinancialDay.current(referenceDate))) {
+                await reloadLead()
+            }
             .onChange(of: ledger.financialRead?.basis) { _, _ in Task { await reloadDrafts() } }
             .sheet(item: $repeatingPayment) { NativeRepeatingPaymentSheet(id: $0.id) }
             .sheet(isPresented: $isCreatingRepeatingPayment) { NativeRepeatingPaymentForm(original: nil) }
@@ -115,8 +119,36 @@
     }
 
     extension PlanningRoot {
+        fileprivate struct LeadKey: Hashable {
+            let basis: CalculationReadBasis?
+            let today: FinancialDate?
+        }
+
+        /// Evaluates the lead off the main actor; a newer basis or day cancels the older task.
+        fileprivate func reloadLead() async {
+            guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate) else {
+                lead = nil
+                return
+            }
+            let task = Task.detached(priority: .userInitiated) { NativePlanningLead.make(read: read, today: today) }
+            let result = await withTaskCancellationHandler {
+                await task.value
+            } onCancel: {
+                task.cancel()
+            }
+            if !Task.isCancelled, ledger.financialRead?.basis == read.basis { lead = result }
+        }
+
         fileprivate var budgetsSection: some View {
             Section {
+                if let lead {
+                    NavigationLink(
+                        value: ShellRoute.budget(
+                            root: .planning, spaceID: ledger.spaceID.rawValue, budgetID: lead.budgetID.rawValue)
+                    ) {
+                        NativePlanningLeadSentence(lead: lead).padding(.vertical, 4)
+                    }
+                }
                 Button {
                     notice?.clear()
                     if let day = NativeFinancialDay.current(referenceDate), let end = try? day.adding(days: 365) {

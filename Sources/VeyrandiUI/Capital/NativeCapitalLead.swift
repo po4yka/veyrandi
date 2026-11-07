@@ -33,6 +33,7 @@
             VStack(alignment: .leading, spacing: 12) {
                 hero(capital, currency: snapshot.query.reportingCurrency)
                 state(capital)
+                NativeNetWorthSentence(capital: capital, period: snapshot.query.period)
                 if capital.netWorth == nil { completion(capital) }
                 NativeCapitalBalanceBar(
                     shares: NativeCapitalBalanceShares(
