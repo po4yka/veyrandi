@@ -9,10 +9,10 @@ final class NativePurchasePlanFlowTests: XCTestCase {
         await createAccount(in: app)
 
         openShellSheet(from: "shell.toolbar.add", in: app)
-        // The half-height chooser shows the capture methods first.
+        // The half-height chooser shows capture methods, drafts, and recents first.
         let chooser = app.collectionViews["native.entry.chooser"]
         let check = app.buttons["native.entry.checkPurchase"]
-        for _ in 0..<4 where !check.isHittable { chooser.swipeUp() }
+        for _ in 0..<6 where !check.isHittable { chooser.swipeUp() }
         lifeTap(check, in: app, inSheet: true)
         await fillCheck(name: "Desk", price: "30", in: app)
         lifeRetain("Check a purchase from Add", in: app)

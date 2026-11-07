@@ -161,9 +161,9 @@
                 }
                 parkedReview
                 captureMethods(entry)
-                NativePurchaseCheckEntry()
                 NativeEntryRetainedDrafts(entry: entry, hidden: hidden) { resumeDraft($0, in: entry) }
                 if let date = today { NativeEntryRecentList(entry: entry, date: date, open: openForm) }
+                NativePurchaseCheckEntry()
                 defaultsRecovery(entry)
             }
             .listSectionSpacing(.compact)
