@@ -37,6 +37,7 @@
                     failureSection
                 }
                 .accessibilityIdentifier("native.entry.form")
+                .modifier(NativeReadableColumn(width: NativeReadableColumn.recordWidth))
                 .safeAreaInset(edge: .bottom) {
                     if !usesCompactInputActions { inputActions }
                 }

@@ -36,9 +36,9 @@
             switch destination {
             case .overview: OverviewRoot()
             case .transactions: TransactionsRoot()
-            case .planning: PlanningRoot()
-            case .capital: CapitalRoot()
-            case .analytics: AnalyticsRoot()
+            case .planning: PlanningRoot().modifier(NativeReadableColumn(width: NativeReadableColumn.pageWidth))
+            case .capital: CapitalRoot().modifier(NativeReadableColumn(width: NativeReadableColumn.pageWidth))
+            case .analytics: AnalyticsRoot().modifier(NativeReadableColumn(width: NativeReadableColumn.pageWidth))
             }
         }
     }
