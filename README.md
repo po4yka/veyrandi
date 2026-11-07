@@ -138,6 +138,8 @@ Codex reads the same hooks, agents, command rules, and Xcode MCP bridge from
 | E2E | XCTest + XCUIAutomation | Launch, background, resume, terminate, relaunch of the shell with its in-memory state |
 | Screenshot | Point-Free SnapshotTesting 1.19.7, test-only | Seven hosted shell renders (phone, tablet, and the privacy cover visual) and thirteen Difference card renders |
 
+`swift run veyrandi` exercises the ledger and the capture parser from the terminal in a
+local book folder, with JSON in and out; see [the CLI skill](.agents/skills/veyrandi-cli/SKILL.md).
 `./tools/test-ios.sh` runs all layers. Its optional argument selects `unit`, `ui`,
 `ipad`, `e2e`, or `snapshot` for focused validation of bounded changes. The `ipad`
 lane runs twelve adaptive, rendered-text/ink, and Portrait-cleanup cases on a dedicated iPad Simulator. Normal screenshot

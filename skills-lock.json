@@ -862,6 +862,18 @@
         "SKILL.md": "0be29518bc41b8ad5ceeda95353051176cb2b15d5febb3511c9e091a475fbda0"
       },
       "tree_sha256": "9adb75eab14f27ada900a11aab290833241a4aed434d24ef5138dc739fa445db"
+    },
+    "veyrandi-cli": {
+      "files_sha256": {
+        "SKILL.md": "708ea320d296229e21934bf23236f6ba260815b3c9624088f842b082f1b6ead7",
+        "references/open-account.json": "9f07edbea5f9acf8cfdf8b3f44275b5628852b119e1e452ce6c3b0648d58c62c"
+      },
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "source": {
+        "author": "po4yka",
+        "type": "local"
+      },
+      "tree_sha256": "7d8370d2e1087c65b6d6a321b6f35ae9bd69273ef46864d96e7165b15cf6ef86"
     }
   }
 }

@@ -23,7 +23,6 @@
         @Environment(\.locale) private var locale
         @State private var name: String
         @State private var kind: PlanKind
-        @State private var status: NativePlanStatus
         @State private var target: FinancialDate?
         @State private var amount: String
         @State private var currency: Currency?
@@ -37,7 +36,6 @@
             let plan = route.original
             _name = State(initialValue: plan?.name ?? "")
             _kind = State(initialValue: plan?.kind ?? (route.purchase ? .purchase : .event))
-            _status = State(initialValue: plan?.status ?? .active)
             _target = State(initialValue: plan?.targetDate)
             _amount = State(initialValue: plan?.estimate.map { NativePlanText.input($0, locale: locale) } ?? "")
             _currency = State(initialValue: plan?.estimate?.currency)
@@ -97,13 +95,6 @@
                     } label: {
                         Text.shell("Plan type")
                     }
-                }
-                Picker(selection: $status) {
-                    ForEach(NativePlanText.statuses, id: \.self) {
-                        Text.shell(LocalizedStringKey(NativePlanText.status($0))).tag($0)
-                    }
-                } label: {
-                    Text.shell("Plan status")
                 }
                 Toggle(isOn: dated) { Text.shell("Target date") }
                 if target != nil {
@@ -196,7 +187,6 @@
                     var plan = book.plans[index]
                     plan.name = trimmedName
                     plan.kind = kind
-                    plan.status = status
                     plan.targetDate = target
                     plan.estimate = parsed
                     plan.category = category
@@ -206,7 +196,7 @@
                 } else {
                     book.plans.append(
                         NativePlan(
-                            name: trimmedName, kind: kind, status: status, targetDate: target, estimate: parsed,
+                            name: trimmedName, kind: kind, status: .active, targetDate: target, estimate: parsed,
                             category: category, note: note.isEmpty ? nil : note,
                             wishlist: kind == .purchase ? .wanted : nil, createdAt: now, updatedAt: now))
                 }

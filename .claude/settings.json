@@ -11,6 +11,7 @@
       "Bash(python3 tools/*)",
       "Bash(swift build *)",
       "Bash(swift test *)",
+      "Bash(swift run veyrandi *)",
       "Bash(xcodegen *)",
       "Bash(swiftlint *)",
       "Bash(xcrun swift-format *)",
