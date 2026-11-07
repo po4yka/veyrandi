@@ -60,7 +60,7 @@ Status lines dated 2026-11-05 come from static analysis. They do not complete a 
   Status 2026-11-06: the lead, the Cash flow and Categories reports, filter chips, week over week, Compare periods, Subscriptions a year and the purchase entries are in. Open: the Personal facts row (no destination before 4.4) and New marks on insights (no saved opened state).
 - [x] 4.4b Observe red and implement the Places report with location entry through MapKit and when-in-use location; verify denied access, privacy and places that are not on the map and commit each behavior.
 - [x] 4.4c Observe red and connect purchase decisions to plans, record detail, the Add chooser and pay-in-parts saving; verify plan and forecast effects and commit each behavior.
-- [ ] 4.5 Observe red and implement the iPad list and detail panes, keyboard commands, readable columns and block columns; verify resizable windows, hidden state and larger text and commit each behavior.
+- [x] 4.5 Observe red and implement the iPad list and detail panes, keyboard commands, readable columns and block columns; verify resizable windows, hidden state and larger text and commit each behavior.
 - [ ] 4.6 Observe red and implement the accepted card system beyond Overview, entity marks, category glyphs, calendar tiles and restrained stickers; compare with `DESIGN.md`, inspect both appearances, RU and larger text and commit each behavior.
 
 ## 5. Scoped native Settings
@@ -92,11 +92,11 @@ Status lines dated 2026-11-05 come from static analysis. They do not complete a 
 ## 8. Native system surfaces
 
 - [ ] 8.1 Observe red and implement widgets and configuration with minimal dated protected snapshots; verify native extension rendering/freshness and host-app routes and commit each behavior.
-  Status 2026-11-05: App Intent configuration, the palette, large budget envelopes, and period links are implemented, and native rendering and freshness are observed. Open: a native link to another real space (a second space needs a restored backup), the native Live Activity palette, and the Upcoming link, which opens Overview because Planning has no agenda. Even pace waits for an owner decision.
+  Status 2026-11-05: App Intent configuration, the palette, large budget envelopes, and period links are implemented, and native rendering and freshness are observed. Open: a native link to another real space (a second space needs a restored backup) and the Upcoming link, which opens Overview because Planning has no agenda. Even pace waits for an owner decision. The native Live Activity palette was observed on 2026-11-07 (task 8.3 evidence).
 - [ ] 8.2 Observe red and implement Siri/Shortcuts/App Intents entity selection, protected review, interruption and host write handoff; verify actual system execution and commit each behavior.
   Status 2026-11-06: record expense, income, and transfer actions, the Find action, scoped entities, and the Shortcuts and Siri hub are delivered with checks. Actual Siri and Shortcuts execution is not verified, so this task stays open.
-- [ ] 8.3 Observe red and implement Live Activity start/update/end with protected values and safe deep links; verify lifecycle/native surfaces and commit.
-  Status 2026-11-05 (static): the host starts, updates and ends the trip Live Activity. Native surfaces are not verified.
+- [x] 8.3 Observe red and implement Live Activity start/update/end with protected values and safe deep links; verify lifecycle/native surfaces and commit.
+  Status 2026-11-07: done; see evidence "Trip Live Activity on the native system surfaces". The Lock Screen banner now opens its trip. Limits: a passcode Lock Screen and the expanded Dynamic Island were not observed.
 
 ## 9. Combined acceptance
 

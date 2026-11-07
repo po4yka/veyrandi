@@ -9,28 +9,48 @@
         let recordPanes: Bool
         let locked: Bool
 
-        private var available: Bool { !locked }
-
+        /// Whether the menu shows the command as available. It reads only observed state, so it never stays dimmed
+        /// after a sheet closes. Back stays available over a shell sheet, because it goes back one level there.
         func canRun(_ command: ShellCommand) -> Bool {
-            available && !screenSheetIsOpen && state.canRun(command, recordPanes: recordPanes)
+            guard !locked else { return false }
+            if state.sheet != nil { return command == .back }
+            return state.canRun(command, recordPanes: recordPanes)
         }
 
+        /// A sheet of a screen is not in the shell state, so the press reads the window. Over any sheet, Back goes
+        /// back one level inside the sheet and every other command waits.
         func run(_ command: ShellCommand) {
             guard canRun(command) else { return }
-            state.run(command, recordPanes: recordPanes)
+            if let sheet = topSheet {
+                if command == .back { Self.innerLevels(of: sheet)?.popViewController(animated: true) }
+            } else {
+                state.run(command, recordPanes: recordPanes)
+            }
         }
 
-        /// A screen presents its own sheets, which the shell state does not know, so the check reads the window. An
+        /// The top sheet of the window, from the shell or from a screen, which the shell state does not know. An
         /// active search is not a sheet.
-        private var screenSheetIsOpen: Bool {
-            UIApplication.shared.connectedScenes
-                .compactMap { $0 as? UIWindowScene }
-                .flatMap { $0.windows }
-                .contains { window in
-                    guard window.isKeyWindow, let presented = window.rootViewController?.presentedViewController
-                    else { return false }
-                    return !(presented is UISearchController)
+        private var topSheet: UIViewController? {
+            let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+            let keyWindow = scenes.flatMap { $0.windows }.first { $0.isKeyWindow }
+            guard var top = keyWindow?.rootViewController?.presentedViewController,
+                !(top is UISearchController)
+            else { return nil }
+            while let next = top.presentedViewController, !(next is UISearchController) { top = next }
+            return top
+        }
+
+        /// The navigation stack inside a sheet that has a level to go back from.
+        private static func innerLevels(of controller: UIViewController) -> UINavigationController? {
+            var queue = [controller]
+            while !queue.isEmpty {
+                let next = queue.removeFirst()
+                if let navigation = next as? UINavigationController, navigation.viewControllers.count > 1 {
+                    return navigation
                 }
+                queue += next.children
+            }
+            return nil
         }
     }
 

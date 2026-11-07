@@ -12,6 +12,7 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var locale
         @State private var selection: FinancialDate?
         @State private var basisPresented = false
         @State private var addingRate = false
@@ -64,10 +65,18 @@
                     if capital.isEstimated { Text(verbatim: "≈").font(.title).accessibilityHidden(true) }
                     HeroFigure(.amount(worth))
                 }
+                // VoiceOver reads the amount in words, as the net worth history does, not the symbol and the digits.
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: spoken(worth, estimated: capital.isEstimated)))
                 .accessibilityIdentifier("native.capital.netWorth")
             } else {
-                Text(verbatim: "—").font(.largeTitle.bold()).accessibilityIdentifier("native.capital.netWorth")
+                Text(verbatim: "—").font(.largeTitle.bold()).accessibilityLabel(Text.shell("Unavailable"))
+                    .accessibilityIdentifier("native.capital.netWorth")
             }
+        }
+
+        private func spoken(_ worth: Money, estimated: Bool) -> String {
+            NativeNetWorthHistorySpeech.amount(worth, estimated: estimated, locale: locale)
         }
 
         private func state(_ capital: NativeOverviewCapital) -> some View {
