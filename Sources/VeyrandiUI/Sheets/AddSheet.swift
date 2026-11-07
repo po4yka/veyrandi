@@ -26,10 +26,6 @@
         }
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
-        @Environment(\.nativePalette) private var palette
-        @Environment(\.colorScheme) private var colorScheme
-        @Environment(\.displayScale) private var displayScale
-        @Environment(\.colorSchemeContrast) private var contrast
         @Environment(\.locale) private var locale
         @Environment(\.dynamicTypeSize) private var dynamicTypeSize
         @Environment(\.amountsHidden) private var hidden
@@ -67,7 +63,11 @@
                             }
                             .navigationBarBackButtonHidden()
                             .toolbarTitleDisplayMode(.inline)
-                            .toolbar { entryToolbar(entry) }
+                            .toolbar {
+                                NativeEntryToolbar(entry: entry, close: close) { returning in
+                                    returningToChooser = returning; askClose = true
+                                }
+                            }
                         }
                         .navigationDestination(item: $explained) { method in
                             NativeCaptureMethodExplanation(
@@ -83,12 +83,7 @@
                         .navigationDestination(
                             isPresented: .init(get: { capture != nil }, set: { if !$0 { capture = nil } })
                         ) {
-                            if let capture, let date = today {
-                                NativeCaptureFlow(
-                                    session: capture, today: date,
-                                    openForm: { openCaptured($0, entry: entry, adopted: $1) },
-                                    back: { self.capture = nil }, close: close)
-                            }
+                            captureFlow(entry)
                         }
                 } else {
                     ProgressView()
@@ -179,53 +174,18 @@
             }
             .accessibilityIdentifier("native.entry.chooser")
         }
-        @ToolbarContentBuilder private func entryToolbar(_ entry: NativeEntrySession) -> some ToolbarContent {
-            if entry.saved {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button {
-                        close()
-                    } label: {
-                        Label {
-                            Text.shell("Done")
-                        } icon: {
-                            Image(systemName: "checkmark")
-                        }
-                    }
-                    .accessibilityIdentifier("native.entry.done")
-                }
-            } else {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button {
-                        returningToChooser = false; askClose = true
-                    } label: {
-                        Label {
-                            Text.shell("Cancel")
-                        } icon: {
-                            Image(systemName: "xmark")
-                        }
-                    }
-                    .disabled(entry.busy).accessibilityIdentifier("native.entry.cancel")
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button {
-                        returningToChooser = true; askClose = true
-                    } label: {
-                        Label {
-                            Text.shell("Choose method")
-                        } icon: {
-                            NativeToolbarInkSymbol.image(
-                                systemName: "square.grid.2x2", palette: palette,
-                                colorScheme: colorScheme, contrast: contrast, displayScale: displayScale)
-                        }
-                    }
-                    .disabled(entry.busy)
-                }
-            }
-        }
-
     }
 
     extension AddSheet {
+        @ViewBuilder private func captureFlow(_ entry: NativeEntrySession) -> some View {
+            if let capture, let date = today {
+                NativeCaptureFlow(
+                    session: capture, today: date,
+                    openForm: { openCaptured($0, entry: entry, adopted: $1) },
+                    back: { self.capture = nil }, close: close)
+            }
+        }
+
         private func applyOpeningDefault() async {
             guard !appliedOpeningDefault else { return }
             appliedOpeningDefault = true
