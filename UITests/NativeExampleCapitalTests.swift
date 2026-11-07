@@ -69,6 +69,46 @@ final class NativeExampleCapitalTests: XCTestCase {
         await review("native.investment.action", save: "save", saved: "saved", in: app)
     }
 
+    /// A split is reversed with a reason; the action stays in history, marked Reversed, and the quantity returns.
+    func testInvestmentSplitReversalKeepsTheActionInHistory() async {
+        let app = launchLifeExample()
+        openRow("native.investment.row.", in: app)
+        let quantity = app.shellElement("native.investment.currentQuantity")
+        lifeReveal(quantity, in: app)
+        let before = quantity.label
+        let open = app.buttons["native.investment.action.split"]
+        lifeReveal(open, in: app)
+        lifeTap(open, in: app)
+        lifeType("2", into: app.textFields["native.investment.action.numerator"], in: app)
+        lifeType("Broker notice", into: app.shellElement("native.investment.action.reason"), in: app)
+        guard await review("native.investment.action", save: "save", saved: "saved", in: app) else { return }
+        lifeTap(app.buttons["native.investment.action.done"], in: app, inSheet: true)
+        let reverse = app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@", "native.investment.action.reverse.")
+        ).firstMatch
+        lifeReveal(reverse, in: app)
+        XCTAssertTrue(reverse.waitForExistence(timeout: shellTimeout), "An effective action offers Reverse action.")
+        let actionID = String(reverse.identifier.dropFirst("native.investment.action.reverse.".count))
+        lifeTap(reverse, in: app)
+        lifeType("Entered twice", into: app.shellElement("native.investment.reversal.reason"), in: app)
+        lifeTap(app.buttons["native.investment.reversal.review"], in: app, inSheet: true)
+        let after = app.shellElement("native.investment.reversal.review.quantityAfter")
+        XCTAssertTrue(after.waitForExistence(timeout: shellTimeout), "The review states the quantity after.")
+        lifeRetain("Reviewed split reversal", in: app)
+        lifeTap(app.buttons["native.investment.reversal.confirm"], in: app, inSheet: true)
+        XCTAssertTrue(app.shellElement("native.investment.reversal.saved").waitForExistence(timeout: shellTimeout))
+        lifeTap(app.buttons["native.investment.reversal.done"], in: app, inSheet: true)
+        let row = app.shellElement("native.investment.action." + actionID)
+        lifeReveal(row, in: app)
+        lifeWaitLabel(row, contains: "Reversed", "The history keeps the reversed action.")
+        XCTAssertTrue(row.label.contains("Entered twice"), "The history keeps the reason: \(row.label)")
+        XCTAssertFalse(
+            app.buttons["native.investment.action.reverse." + actionID].exists, "A reversed action is final.")
+        lifeReveal(quantity, in: app)
+        lifeWaitLabel(quantity, contains: before, "The quantity returns to its value before the split.")
+        lifeRetain("Corporate actions with a reversed split", in: app)
+    }
+
     func testInvestmentOpeningCorrectionSavesOnTheFixedDay() async {
         let app = launchLifeExample()
         openRow("native.investment.row.", in: app)

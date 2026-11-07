@@ -11,6 +11,7 @@ extension LedgerBook {
         try requireInvestmentOpeningAlone(command)
         try requireInvestmentTradeAlone(command)
         try requireInvestmentReversalAlone(command)
+        try requireInvestmentActionReversalAlone(command)
         try requireInvestmentActionAlone(command)
         try requireDebtRepaymentAlone(command)
         try requireDebtSettlementChangeAlone(command)
@@ -98,6 +99,7 @@ extension LedgerBook {
                 .assetPosition(.init(spaceID: spaceID, id: review.source.position.id)),
                 .asset(.init(spaceID: spaceID, id: review.asset.asset.id)),
             ] + (review.event.map { [.event(.init(spaceID: spaceID, id: $0.id))] } ?? [])
+        case .reviewedInvestmentActionReversal(let review): return actionReversalTargets(review)
         case .reviewedDebtSettlement(let review):
             let debt = LedgerEntityReference.debt(.init(spaceID: spaceID, id: review.source.debt.id))
             let event = LedgerEntityReference.event(.init(spaceID: spaceID, id: review.event.id))
@@ -139,10 +141,8 @@ extension LedgerBook {
                 for prior in trash.first(where: { $0.group.id == id })?.priorEvents ?? [] {
                     targets.insert(.event(.init(spaceID: spaceID, id: prior.id)))
                 }
-            case .reviewedInvestmentReversal(let review):
-                for trade in review.source.records.trades where trade.id == review.trade {
-                    targets.insert(.event(.init(spaceID: spaceID, id: trade.cashEvent.id)))
-                }
+            case .reviewedInvestmentReversal, .reviewedInvestmentActionReversal:
+                if let id = reversedCash(operation) { targets.insert(.event(.init(spaceID: spaceID, id: id))) }
             case .reviewedDebtSettlementChange(let review):
                 if let event = try? review.cashEvent(in: self) {
                     targets.insert(.event(.init(spaceID: spaceID, id: event.id)))
