@@ -12,20 +12,25 @@
         private var available: Bool { !locked }
 
         func canRun(_ command: ShellCommand) -> Bool {
-            available && state.canRun(command, recordPanes: recordPanes)
+            available && !screenSheetIsOpen && state.canRun(command, recordPanes: recordPanes)
         }
 
         func run(_ command: ShellCommand) {
-            guard canRun(command), !screenSheetIsOpen else { return }
+            guard canRun(command) else { return }
             state.run(command, recordPanes: recordPanes)
         }
 
-        /// A screen presents its own sheets, which the shell state does not know, so the check reads the window.
+        /// A screen presents its own sheets, which the shell state does not know, so the check reads the window. An
+        /// active search is not a sheet.
         private var screenSheetIsOpen: Bool {
             UIApplication.shared.connectedScenes
                 .compactMap { $0 as? UIWindowScene }
                 .flatMap { $0.windows }
-                .contains { $0.isKeyWindow && $0.rootViewController?.presentedViewController != nil }
+                .contains { window in
+                    guard window.isKeyWindow, let presented = window.rootViewController?.presentedViewController
+                    else { return false }
+                    return !(presented is UISearchController)
+                }
         }
     }
 
