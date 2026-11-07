@@ -1,0 +1,135 @@
+import Foundation
+import VeyrandiApplication
+import VeyrandiCore
+import VeyrandiPersistence
+
+/// A host-side pipe over the Application seams: the same ledger store and parser as the app, JSON in and out.
+@main
+struct VeyrandiCLI {
+    static let usage = """
+        usage: veyrandi read [--book DIR]
+               veyrandi commit [--book DIR] < command.json
+               veyrandi capture [--book DIR] <text>
+        The book folder is --book, then VEYRANDI_BOOK, then .local-output/veyrandi-book.
+        """
+
+    struct Output {
+        var text: String
+        var note: String?
+    }
+
+    struct Failure: Error, CustomStringConvertible {
+        let description: String
+    }
+
+    static func main() async {
+        do {
+            let output = try await run(
+                Array(CommandLine.arguments.dropFirst()), input: { FileHandle.standardInput.readDataToEndOfFile() })
+            if let note = output.note { FileHandle.standardError.write(Data("\(note)\n".utf8)) }
+            print(output.text)
+        } catch {
+            FileHandle.standardError.write(Data("error: \(error)\n".utf8))
+            exit(1)
+        }
+    }
+
+    static func run(_ arguments: [String], input: () -> Data) async throws -> Output {
+        var rest = arguments
+        var folder = ProcessInfo.processInfo.environment["VEYRANDI_BOOK"] ?? ".local-output/veyrandi-book"
+        if let index = rest.firstIndex(of: "--book") {
+            guard rest.indices.contains(index + 1) else { throw Failure(description: usage) }
+            folder = rest[index + 1]
+            rest.removeSubrange(index...index + 1)
+        }
+        let book = URL(filePath: folder, directoryHint: .isDirectory)
+        switch rest.first {
+        case "read":
+            let (repository, identity) = try Book.open(book)
+            return try Output(text: json(NativeLedgerJSON.encode(await repository.read(spaceID: identity.spaceID))))
+        case "commit":
+            let (repository, identity) = try Book.open(book)
+            let before = try await repository.read(spaceID: identity.spaceID)
+            let command = try NativeLedgerJSON.decodeCommand(input(), units: before.ledger.units)
+            let accepted = try await repository.commit(command, expectedBasis: before.basis, at: Date())
+            guard case .committed = accepted.application.result.outcome else {
+                throw Failure(description: "\(accepted.application.result.outcome)")
+            }
+            return try Output(
+                text: json(NativeLedgerJSON.encode(accepted.read)),
+                note: accepted.application.replayed ? "replayed \(command.identity.operationID)" : nil)
+        case "capture":
+            let components = Calendar.current.dateComponents([.year, .month, .day], from: Date())
+            let today = try FinancialDate(
+                year: components.year ?? 0, month: components.month ?? 0, day: components.day ?? 0)
+            let input = try NativeCaptureInput(
+                source: .text, text: rest.dropFirst().joined(separator: " "), today: today,
+                localeIdentifier: Locale.current.identifier)
+            return try Output(text: json(Capture(NativeCaptureParser.parse(input))))
+        default:
+            throw Failure(description: usage)
+        }
+    }
+
+    private static func json(_ bytes: Data) throws -> String {
+        guard let text = String(data: bytes, encoding: .utf8) else { throw Failure(description: "non-UTF-8 JSON") }
+        return text
+    }
+
+    private static func json(_ value: some Encodable) throws -> String {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys, .prettyPrinted]
+        return try json(encoder.encode(value))
+    }
+}
+
+/// One book folder holds its ledger store and the identity that reopens it.
+struct Book: Codable {
+    let space: UUID
+    let owner: UUID
+    var spaceID: SpaceID { SpaceID(space) }
+
+    static func open(_ folder: URL) throws -> (SwiftDataLedgerRepository, Book) {
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let identityURL = folder.appending(path: "identity.json")
+        let book: Book
+        if let bytes = try? Data(contentsOf: identityURL) {
+            book = try JSONDecoder().decode(Book.self, from: bytes)
+        } else {
+            book = Book(space: UUID(), owner: UUID())
+            try JSONEncoder().encode(book).write(to: identityURL)
+        }
+        let repository = try SwiftDataLedgerRepository(
+            storeURL: folder.appending(path: "ledger.sqlite"), spaceID: book.spaceID,
+            localOwner: LocalIdentity(id: .init(book.owner), displayName: "Local owner"))
+        return (repository, book)
+    }
+}
+
+/// The parser result in plain JSON. Amounts stay exact strings.
+struct Capture: Encodable {
+    struct Item: Encodable {
+        let kind: String
+        let name: String
+        let amount: String?
+        let currency: String?
+        let date: FinancialDate?
+        let quote: String
+        let category: String?
+        let repeats: String?
+        let issues: [String]
+    }
+
+    let items: [Item]
+    let notUnderstood: [String]
+
+    init(_ result: NativeCaptureResult) {
+        items = result.items.map {
+            Item(
+                kind: $0.kind.rawValue, name: $0.name, amount: $0.amount?.canonicalString, currency: $0.currencyCode,
+                date: $0.date, quote: $0.quote, category: $0.categoryHint, repeats: $0.repeatRule?.rawValue,
+                issues: $0.issues.map(\.rawValue))
+        }
+        notUnderstood = result.notUnderstood
+    }
+}
