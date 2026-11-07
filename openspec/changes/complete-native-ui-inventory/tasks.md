@@ -60,7 +60,7 @@ Status lines dated 2026-11-05 come from static analysis. They do not complete a 
   Status 2026-11-06: the lead, the Cash flow and Categories reports, filter chips, week over week, Compare periods, Subscriptions a year and the purchase entries are in. Open: the Personal facts row (no destination before 4.4) and New marks on insights (no saved opened state).
 - [x] 4.4b Observe red and implement the Places report with location entry through MapKit and when-in-use location; verify denied access, privacy and places that are not on the map and commit each behavior.
 - [x] 4.4c Observe red and connect purchase decisions to plans, record detail, the Add chooser and pay-in-parts saving; verify plan and forecast effects and commit each behavior.
-- [ ] 4.5 Observe red and implement the iPad list and detail panes, keyboard commands, readable columns and block columns; verify resizable windows, hidden state and larger text and commit each behavior.
+- [x] 4.5 Observe red and implement the iPad list and detail panes, keyboard commands, readable columns and block columns; verify resizable windows, hidden state and larger text and commit each behavior.
 - [ ] 4.6 Observe red and implement the accepted card system beyond Overview, entity marks, category glyphs, calendar tiles and restrained stickers; compare with `DESIGN.md`, inspect both appearances, RU and larger text and commit each behavior.
 
 ## 5. Scoped native Settings
