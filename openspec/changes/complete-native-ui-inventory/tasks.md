@@ -13,9 +13,10 @@ Status lines dated 2026-11-05 come from static analysis. They do not complete a 
 
 - [x] 2.0 Implement exact locale-aware native amount entry; observe Russian separator red, run EN/RU ambiguity and currency precision regressions, record evidence and commit the behavior.
 
-- [ ] 2.1 Observe UI red for first account setup and manual Add through durable Saved, failure retention and relaunch.
-- [ ] 2.2 Implement account setup, manual Expense/Income/Transfer, chooser/defaults, scoped draft review and cancellation; run regression and Simulator checks and commit each behavior.
-  Status 2026-11-05 (static): Expense, Income and Transfer, drafts and Repeat recent exist. Foreign-currency expense or income, planned payment and refund types, and the full chooser are absent; see 2.4.
+- [x] 2.1 Observe UI red for first account setup and manual Add through durable Saved, failure retention and relaunch.
+  Done 2026-11-08: earlier reds and the new failed-save recovery test; see evidence.
+- [x] 2.2 Implement account setup, manual Expense/Income/Transfer, chooser/defaults, scoped draft review and cancellation; run regression and Simulator checks and commit each behavior.
+  Done 2026-11-08: the parts map to earlier evidence and 2.4, and the Entry and setup UI regression passes on current main; see evidence.
 - [ ] 2.3 Observe red and implement voice, receipt/photo, file mapping/import, uncertainty/duplicate review and attachment protection; verify positive and denied/retry paths and commit each behavior.
   Status 2026-11-05: repeat words, wider dates, duplicate review, the invoice Recorded answer, method availability, balance lines and Undo import pass package checks. Open: the Planned card and invoice Planned answer and the repeat column to plans need 4.2e; statement rows from File import; cloud offline state; attachment protection and native Simulator operation are not rerun.
 - [x] 2.4 Observe red and implement foreign-currency expense and income, planned payment and refund types, Record payment, Save as template and the Undo notice; verify exact values, failure retention and relaunch and commit each behavior.
@@ -30,8 +31,8 @@ Status lines dated 2026-11-05 come from static analysis. They do not complete a 
 
 ## 4. Populated roots and integrated components
 
-- [ ] 4.1 Observe red and implement Overview with accepted accounts/cash flow and Difference card source navigation; verify exact values, incomplete/hidden states, iPhone/iPad and commit.
-  Status 2026-11-05 (static): Overview tiles, Customize, cash flow and the Difference card exist. iPad block columns and some tile states are absent; see 4.5.
+- [x] 4.1 Observe red and implement Overview with accepted accounts/cash flow and Difference card source navigation; verify exact values, incomplete/hidden states, iPhone/iPad and commit.
+  Done 2026-11-08: the native incomplete Difference, hidden state, iPhone and iPad are observed; 4.5 closed the block columns. See evidence.
 - [ ] 4.2 Observe red and implement Planning owner commands for budgets/funding, subscriptions/recurrence, goals and plans; verify positive, held/completed/archive, affordability and recovery and commit each behavior.
   Status 2026-11-05 (static): budgets, goals and subscriptions exist. See 4.2e to 4.2h for the remaining work.
 - [x] 4.2a Observe repository and native boundary red for expense-limit budget create/edit/relaunch; retain custom cycle, anchor, explicit horizon, exact period identities and rollover, use accepted same-generation Core calculations, verify save failure/stale correction/replay and hidden presentation, then commit this bounded behavior. Cash funding, goals, subscriptions and plans remain separate open work. Done (bookkeeping 2026-11-02): see evidence "Native expense-limit budgets"; `NativeBudgetDetail.swift` and `NativeCashBudgetForm.swift` exist.
@@ -45,11 +46,11 @@ Status lines dated 2026-11-05 come from static analysis. They do not complete a 
 - [x] 4.2g Observe red and implement budget target rules, reserves, funding proposals and reassignment through Application; verify review, shortage and replay and commit each behavior.
 - [x] 4.2h Observe red and implement the calendar Planned view, forecast and Planning agenda from persisted occurrences; verify week start, hidden state and source routes and commit each behavior. Done 2026-11-06: see evidence; category marks, the share strip and the transition remain open.
 - [ ] 4.3 Observe red and implement Capital account/debt/investment/valuation and linked life-tool commands; verify original values, source correction and sparse history and commit each behavior.
-  Status 2026-11-05 (static): accounts, interest-free debt, buy and sell, and manual prices exist. See 4.3f and 4.3g for the remaining work.
-- [ ] 4.3d Observe public and native red; implement reviewed native asset metadata correction, retain asset/quote/holding identities and original financial facts, validate shared precision, verify scoped failure/replay/discard, hidden projection and relaunch, then commit the complete behavior.
-  Status 2026-11-05: evidence records that native hidden, RU, largest text, iPad, fault and retained common review remain open.
-- [ ] 4.3e Reconstruct retained investment opening/trade review facts from the exact command and full trusted basis without new identities; preserve original/account/policy/selected-lot context and exact projected cost/gain; verify public recovery rejection and native rendering.
-  Status 2026-11-05: evidence records that native trade and metadata common recovery, hidden, VoiceOver, RU and larger text remain open.
+  Status 2026-11-08: 4.3d to 4.3h are done, but this task stays open. Open, from the 4.3f and 4.3g evidence: the Capital debt row text (next payment and payments left); reversal of a corporate action; valuation correction and noncash archive; growth assumptions and the capital growth scenario; holding image, linked position account and the include-in-net-worth control; price history, quote selection and freshness; retained snapshots; the full Capital basis page; RU, VoiceOver and iPad of the 4.3g screens.
+- [x] 4.3d Observe public and native red; implement reviewed native asset metadata correction, retain asset/quote/holding identities and original financial facts, validate shared precision, verify scoped failure/replay/discard, hidden projection and relaunch, then commit the complete behavior.
+  Done 2026-11-07: native fault, retained common review, discard, hidden, RU, largest text and iPad are observed; see evidence.
+- [x] 4.3e Reconstruct retained investment opening/trade review facts from the exact command and full trusted basis without new identities; preserve original/account/policy/selected-lot context and exact projected cost/gain; verify public recovery rejection and native rendering.
+  Done 2026-11-08: native trade and metadata common recovery, hidden, VoiceOver labels, RU and larger text are observed; see evidence.
 - [x] 4.3f Observe red and implement interest-bearing debt, payoff plans, waiver, dated fee and terms, and settlement reversal; verify exact schedules and relaunch and commit each behavior.
   Status 2026-11-05: the Capital debt row text (next payment and payments left) stays open because `CapitalRoot.swift` has another owner. `NativeDebtPaymentTimeline` supplies its values.
 - [x] 4.3g Observe red and implement noncash liabilities and valuations, portfolio review, stock split and distribution, and the Capital root lead; verify original values and recovery and commit each behavior.
@@ -92,7 +93,7 @@ Status lines dated 2026-11-05 come from static analysis. They do not complete a 
 ## 8. Native system surfaces
 
 - [ ] 8.1 Observe red and implement widgets and configuration with minimal dated protected snapshots; verify native extension rendering/freshness and host-app routes and commit each behavior.
-  Status 2026-11-05: App Intent configuration, the palette, large budget envelopes, and period links are implemented, and native rendering and freshness are observed. Open: a native link to another real space (a second space needs a restored backup) and the Upcoming link, which opens Overview because Planning has no agenda. Even pace waits for an owner decision. The native Live Activity palette was observed on 2026-11-07 (task 8.3 evidence).
+  Status 2026-11-05: App Intent configuration, the palette, large budget envelopes, and period links are implemented, and native rendering and freshness are observed. Even pace waits for an owner decision, so this task stays open. On 2026-11-08 the Upcoming link opens the Planning agenda, and a native link to another real space (a restored backup) was observed (evidence). The native Live Activity palette was observed on 2026-11-07 (task 8.3 evidence).
 - [ ] 8.2 Observe red and implement Siri/Shortcuts/App Intents entity selection, protected review, interruption and host write handoff; verify actual system execution and commit each behavior.
   Status 2026-11-06: record expense, income, and transfer actions, the Find action, scoped entities, and the Shortcuts and Siri hub are delivered with checks. Actual Siri and Shortcuts execution is not verified, so this task stays open.
 - [x] 8.3 Observe red and implement Live Activity start/update/end with protected values and safe deep links; verify lifecycle/native surfaces and commit.

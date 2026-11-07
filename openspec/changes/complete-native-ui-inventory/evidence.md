@@ -1253,3 +1253,108 @@ Limits:
 - The test does not record a Lock Screen with a passcode or a Dynamic Island expanded presentation. The system can redact a permitted banner while the device is locked with a passcode; the Simulator has no passcode.
 - Not observed: a removal followed by suspension before the host publishes. The test gives the host 3 seconds. The activity content goes stale at the next midnight.
 - The full gate and the iPad lane did not run for this task.
+
+## Native asset details correction: fault, recovery, hidden, Russian, largest text and iPad (task 4.3d, end, 2026-11-07)
+
+- Scope: the native open parts of 4.3d. Public preparation, shared precision, stale-basis and Core rejection are in "Investment asset metadata correction preparation" and "Exact retained investment review presentation".
+- Defect: after a real failed Save, the asset details editor kept "Changes were not saved" and Review again at the end of a long lazy Form. The screen looked unchanged. The feedback now sits above the docked Save, and at accessibility text sizes it moves inline to the top of the Form and the Form scrolls to it (the same rule as the opening editor).
+- Red, iPhone 17, iOS 26.5, before the fix: `tests-ui-20261107T182238Z-64719` failed with `native.investment.asset.failure must exist.` right after the failed Save, in English and in Russian at the largest text size.
+- New tests in `UITests/NativeInvestmentRecoveryTests.swift`, with `-native-test-review-save-failure` (a real read-only store, no mocked branch):
+  - Retained recovery: the failed Save shows its message between the bar and Save without a scroll. After a relaunch, Unfinished changes lists one review. With Hide amounts on, the original name and the proposed symbol show "Amounts are hidden" and keep their titles for VoiceOver. With amounts shown, the original name "Editable asset" and the proposed symbol CORR and unit "shares" show. Save reviewed changes saves once. After a relaunch, cash €500.00, quantity 10, ownership 50% and full cost €100.00 are unchanged, and the editor reopens with CORR.
+  - The same test in Russian at the largest text size (AX XXXL).
+  - Discard: Review again after the failed Save returns to the editor with CORR kept; after a relaunch Unfinished changes lists no review and the symbol is not saved.
+- Test-only reds, not app defects: in Russian at the largest text size a tap on the name field selected the word "asset", so the typed text replaced it (`tests-ui-20261107T172607Z-17439`); the test now edits only the empty symbol. Sixteen short drags did not reach the lower lazy rows (`tests-ui-20261107T174852Z-22921`); the helper now drags further in each direction. On iPad the form sheet is smaller than the window, so a field under the docked actions counted as visible (`tests-ui-20261107T185507Z-98257`); the helper now uses the open form, its docked actions and the keyboard as the clear area.
+- Green, iPhone 17, iOS 26.5, on the branch merged with `main` (`e1d201ca`): `./tools/test-ios.sh ui VeyrandiUITests/NativeInvestmentRecoveryTests VeyrandiUITests/NativeInvestmentMetadataTests`, exit 0, 5 of 5 (`tests-ui-20261107T191420Z-84641`, recovery 209.964 s, Russian largest 373.809 s, discard 125.255 s).
+- Green, iPad Air 11-inch (M4), iOS 26.5, before the merge with the same app code: `./tools/test-ios.sh ui VeyrandiUITests/NativeInvestmentRecoveryTests/testRetainedAssetDetailsRecoverFromUnfinishedChanges ...`, exit 0 (`tests-ui-20261107T190036Z-9250`, 217.185 s).
+- Captures inspected: the hidden review masks each user value; the Russian largest-text failure shows "Изменения не сохранены" and "Проверить снова" at the top above the facts.
+- Lint: `./tools/lint.sh`, exit 0, on `e1d201ca`.
+
+Limits:
+
+- The iPad run used English at the default text size only. No Russian or largest-text run on iPad.
+- VoiceOver was checked through the accessibility labels of the combined rows, not with VoiceOver running.
+- The full gate did not run.
+
+## Native retained trade and metadata recovery: hidden, VoiceOver labels, Russian and larger text (task 4.3e, end, 2026-11-08)
+
+- Scope: the native open parts of 4.3e. Exact reconstruction from the command and full trusted basis, and the public recovery rejection (stale, unit, compound, mixed quote), are in "Exact retained investment review presentation". The opening common recovery, also at the largest text size, is covered by `NativeInvestmentOpeningTests`. The metadata common recovery is in the 4.3d entry above.
+- Defect: after a real failed Save, the trade editor kept "Changes were not saved" below the reviewed trade facts, off the screen. The feedback now sits above the docked Save, and moves inline to the top of the Form at accessibility text sizes.
+- Red, iPhone 17, iOS 26.5, before the fix: `tests-ui-20261107T182238Z-64719` failed with `native.investment.trade.failure must exist.` right after the failed Save, in English and in Russian at the largest text size.
+- New tests in `UITests/NativeInvestmentRecoveryTests.swift`, from 10 shares with a €100 FIFO cost and €500 cash, with `-native-test-review-save-failure`:
+  - Buy 5 for €60 with a €2 fee: the failed Save shows its message without a scroll. After a relaunch, Unfinished changes lists one review. With Hide amounts on, gross, full cost after and cash after show "Amounts are hidden" and keep their titles for VoiceOver. With amounts shown, the original quantity 5, gross €60, fee €2, quantity after 15, full cost €162 and cash €438 show. Save reviewed changes saves once; after a relaunch cash is €438, quantity 15, full cost €162 and trade history has one trade.
+  - The same buy in Russian at the largest text size (AX XXXL). Captures show wrapped rows with every value readable, and hidden values masked.
+  - Sell 3 for €45 with a €1 fee: the recovered review shows the exact realized gain €14.00, quantity after 7, full cost €70.00, cash €544.00 and FIFO; the gain is masked in hidden mode; after Save and a relaunch cash is €544, quantity 7 and full cost €70.
+- Green, iPhone 17, iOS 26.5, on `a6336b93` (the trade fix on top of the 4.3d landing, `main` unchanged): `./tools/test-ios.sh ui VeyrandiUITests/NativeInvestmentRecoveryTests VeyrandiUITests/NativeInvestmentTests/testReviewedBuyAndSellKeepExactCashQuantityBasisAndRelaunch VeyrandiUITests/NativeTradeReversalTests`, exit 0, 7 of 7 (`tests-ui-20261107T193433Z-23722`).
+- Green on `d092ee19` (the sale case): `./tools/test-ios.sh ui` with the three trade tests of `NativeInvestmentRecoveryTests`, exit 0, 3 of 3 (`tests-ui-20261107T200453Z-51857`; sale 268.531 s, buy 253.816 s, Russian largest 576.248 s).
+- Green, iPad Air 11-inch (M4), iOS 26.5, with the same trade form code: the English buy recovery, exit 0 (`tests-ui-20261107T190036Z-9250`, 250.973 s).
+- Lint: `./tools/lint.sh`, exit 0, on `a6336b93`.
+
+Limits:
+
+- Selected-lot and average-cost sales were not recovered natively; the public tests cover their reconstruction.
+- VoiceOver was checked through the accessibility labels of the combined rows, not with VoiceOver running.
+- The full gate did not run.
+
+## Entry and setup: evidence map and regression on current main (task 2.2, 2026-11-08)
+
+Task 2.2 is closed by work recorded earlier and by one regression run on the current app code. Each part of its wording maps to evidence:
+
+- Account setup: task 1.3 and "Native first account and scoped account detail"; "Additional native accounts".
+- Manual Expense, Income and Transfer: "Durable manual command and raw draft boundary", "Native first-create and correction journey", "Exact native amount entry".
+- Chooser and defaults: "Durable scoped entry preferences" and "Native interface language and region"; the full chooser, foreign amounts, planned payment and refund types came with task 2.4.
+- Scoped draft review and cancellation: "Confirmed Entry discard and fresh review", "Native durable reviewed-command recovery and complete write basis".
+
+Regression, iPhone 17, iOS 26.5, dedicated Simulator, app code of `main` `bc7bcdfa` (`db5003a5` changes only `tasks.md`):
+
+- `./tools/test-ios.sh ui VeyrandiUITests/NativeEntryTests VeyrandiUITests/NativeSetupTests VeyrandiUITests/NativeEntrySettingsTests` (`tests-ui-20261107T202808Z-99944`): 25 `NativeEntryTests` and 1 `NativeEntrySettingsTests` passed, no failure; the shared build slot then stopped the run at its 45-minute limit (exit 137).
+- The tests that did not run, by method filter (`tests-ui-20261107T211346Z-2393`): exit 0; 5 more `NativeEntryTests` (Russian largest failed save and discard, Russian largest rotation, Save as template, text card review, unreadable drafts) and 2 `NativeSetupTests` passed.
+- `./tools/test-ios.sh ui VeyrandiUITests/NativeAdditionalAccountTests` (`tests-ui-20261107T213846Z-38532`): exit 0, 1 of 1.
+- The six `NativeEntryTests` failures that the 2.4 entry records on base `8cafac97` do not occur on this code: `testManualDraftSurvivesPauseAndRelaunch`, `testRepeatRecentRequiresConfirmationBeforeCreatingAnotherRecord` and `testRussianCrossCurrencyTransferRetainsCommaInputAndExactBalances` passed in the first run.
+
+Limits: no iPad run for Entry in this pass (4.5 covers the iPad panes); the full gate did not run.
+
+## Widget links to the Planning agenda and to another real space (task 8.1, 2026-11-08)
+
+- Red, routing: `swift test --filter SystemSurfaceLinkRouting` with the new expectations failed 3 issues in 10 tests. The Upcoming link resolved to the Overview Upcoming route, and Planning was not selected.
+- Red, native: `./tools/test-ios.sh ui VeyrandiUITests/NativeSurfaceLinkTests` on a dedicated iPhone 17 Pro Simulator, iOS 27. After `veyrandi://open/upcoming?space=...`, the app showed Overview with "This Overview page is no longer available." and no agenda.
+- Fix: `SystemSurfaceLinkTarget.planningAgenda`. The Upcoming link selects Planning and clears its stack, so Planning shows its root, where the agenda section (task 4.2h) comes first.
+- Green, routing: the same command passed 10 tests in 2 suites.
+- Green, native: `./tools/test-ios.sh ui VeyrandiUITests/NativeSurfaceLinkTests VeyrandiUITests/NativeBackupTests/testSurfaceLinkOpensAnotherRestoredSpace` passed 2 of 2.
+  - The Upcoming link opened from Capital shows Planning with the Upcoming week strip and "No upcoming payments".
+  - Another real space: the test creates and verifies an encrypted local backup, restores it as "Second space", and opens that space. A link `veyrandi://open/accounts?space=<first space>` then switches to Personal and opens Capital, Accounts with the restored account. The first space identifier is the test store identity.
+- The other-space link needed no code change; it passed natively on its first run. Earlier, only routing tests covered it.
+- Lint: `./tools/lint.sh` exit 0.
+
+Limits:
+
+- The links were opened with `XCUIApplication.open(_:)`, not with a tap on a Home Screen widget. The widget writes the same URL (`SurfaceBlock.upcoming.link`).
+- The Upcoming link does not scroll Planning. When the person has scrolled the Planning root, the agenda can be above the visible area.
+- Still open in 8.1: even pace waits for an owner decision.
+
+## Overview: incomplete Difference, hidden state, iPhone and iPad (task 4.1, end, 2026-11-08)
+
+Task 4.1's listed gap (iPad block columns and tile states) moved to 4.5, which is done. This pass adds the missing native incomplete state and repeats the Overview checks on current code.
+
+- Earlier evidence: "Native cash flow and Difference source navigation" (exact values, sources, Back, hidden projection), "Actual Difference card renderer regressions" (incomplete, hidden and Russian renders on macOS only), and the Overview block columns in the 4.5 entries.
+- New UI test `NativeReportTests/testDifferenceIsIncompleteWithoutARateAndExactAfterAManualRate`: an expense of 12.40 EUR, then reporting currency USD with no rate. Difference shows "Incomplete", "no current rate for 1 record in EUR" and Add rate, with no 0.00 and no EUR total. After a manual rate 1 EUR = 1.25 USD, Difference shows the exact 15.50 and no "Incomplete". The behavior existed; the test passed on its first run, so there is no feature red.
+- `testDifferenceOpensAcceptedSourcesAndHiddenProjection` failed on iPad at its own amount correction step: the iPad edit menu has no "Select All" item (`tests-ui-20261107T212734Z-26259`). The test now uses Command-A on iPad; the iPhone path is unchanged.
+- Green, iPhone 17, iOS 26.5, on `f369fa37` (`main` `c367821a` plus the two test commits): `./tools/test-ios.sh ui VeyrandiUITests/NativeReportTests` with `NativeOverviewTests` `testPopulatedDemoSourcesTilesAndContextRoutes`, `testDemoRussianLargestTextAndHiddenAmounts` and `testOverviewChartModeAndCustomizationSurviveRelaunch`, and the two 2.1 tests (`tests-ui-20261107T214908Z-49100`): exit 0, 7 of 7.
+- Green, iPad Air 11-inch (M4), iOS 26.5: `./tools/test-ios.sh ui VeyrandiUITests/NativeReportTests` (`tests-ui-20261107T214128Z-42973`): exit 0, 2 of 2, including sources, correction and hidden projection.
+- Lint: `./tools/lint.sh`, exit 0, on `bd5f4e74`'s tree.
+
+Observations, not changed:
+
+- `ShellIPadWorkspaceTests/testOverviewBlocksFlowInColumnsAndLargestTextKeepsOneColumn` fails on the iPad Air 11-inch in portrait (`Blocks flow row by row`). The rule needs 2 × 380 + 28 = 788 pt; this iPad has 820 − 40 = 780 pt, so Overview keeps one column. 4.5 observed two columns on an iPad Pro 11-inch (794 pt). The test assumes the wider iPad; the layout follows the width rule.
+- In the incomplete state the chart panel shows Income "Unavailable" although there is no income, and an axis label "$1" with no bars.
+
+Limits: the full gate did not run.
+
+## First account and manual Add: failure retention, recovery and relaunch (task 2.1, end, 2026-11-08)
+
+- Earlier reds on this path: "Durable local ledger acceptance" (repository unavailable, lost-update race), "Durable manual command and raw draft boundary" (preparation and draft reopen), "Native first-create and correction journey" (rapid input lost 12.50 as 12.), task 1.3 setup, and "Confirmed Entry discard and fresh review".
+- Covered before this pass: setup to Saved and relaunch (`NativeSetupTests`), Saved and Add another (`testManualExpenseReachesSavedAndAddAnother`), draft relaunch (`testManualDraftSurvivesPauseAndRelaunch`), and a real failed save with visible feedback and confirmed discard in English and in Russian at the largest text size (`NativeEntryTests` in `NativeRecordRecoveryTests.swift`).
+- Missing before this pass: recovery of a failed save. New UI test `testFailedManualSaveRecoversFromItsDraftAfterRelaunchAndSavesOnce`, with `-native-test-review-save-failure` (a real read-only store): the 12.50 expense fails with visible feedback and no Saved. After a relaunch the cash is still 500.00 and Add lists one draft. The draft reopens with 12.50 and saves. After another relaunch the cash is 487.50, Add has no draft, and Transactions has one 12.50 record.
+- The behavior existed; the new test passed on its first run (`tests-ui-20261107T202808Z-99944`, 118.396 s), so there is no feature red for it.
+- Green, iPhone 17, iOS 26.5, on `f369fa37`: `tests-ui-20261107T214908Z-49100`, exit 0, with `testKnownFailedPreparedSaveCanBeExplicitlyDiscardedAndStaysDiscarded` (7 of 7 in that run).
+
+Limits: no iPad or Russian run of the new recovery test; the full gate did not run.
