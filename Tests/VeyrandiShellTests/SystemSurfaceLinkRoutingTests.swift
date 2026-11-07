@@ -19,7 +19,7 @@ struct SystemSurfaceLinkRoutingTests {
             (.planning(spaceID: space), .root(.planning)),
             (.capital(spaceID: space), .root(.capital)),
             (.budget(spaceID: space, budgetID: item), .route(.budget(root: .planning, spaceID: space, budgetID: item))),
-            (.upcoming(spaceID: space), .route(.overview(spaceID: space, .upcoming))),
+            (.upcoming(spaceID: space), .planningAgenda),
             (.accounts(spaceID: space), .route(.accounts(root: .capital, spaceID: space))),
             (
                 .account(spaceID: space, unitID: item),
@@ -88,6 +88,16 @@ struct SystemSurfaceLinkRoutingTests {
         for link in links {
             #expect(SystemSurfaceLinkTarget.resolve(link, mountedSpaceID: space) == .none)
         }
+    }
+
+    @Test("An Upcoming link returns to the root of Planning, where the agenda is")
+    func upcomingOpensTheAgenda() {
+        let state = makeShellState()
+        state.open(.budget(spaceID: space, budgetID: item), mountedSpaceID: space)
+        state.selection = .capital
+        state.open(.upcoming(spaceID: space), mountedSpaceID: space)
+        #expect(state.selection == .planning)
+        #expect(state.path(for: .planning).isEmpty)
     }
 
     @Test("Opening a link pushes the route on its own stack")

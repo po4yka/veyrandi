@@ -6,6 +6,8 @@ public import VeyrandiCore
 public enum SystemSurfaceLinkTarget: Hashable, Sendable {
     /// Selects a root destination with its current stack.
     case root(RootDestination)
+    /// Shows Planning at its root, where the agenda of upcoming payments comes first.
+    case planningAgenda
     /// Shows Overview at its root for the calendar month that starts on the date.
     case overviewMonth(FinancialDate)
     /// Opens another space of this device. The link opens when that space is mounted.
@@ -27,6 +29,7 @@ public enum SystemSurfaceLinkTarget: Hashable, Sendable {
             return otherSpaces.contains(space) && !keepsSpace ? .space(space) : .none
         }
         if case .add = link { return .add }
+        if case .upcoming = link { return .planningAgenda }
         if case .overview(_, let month?) = link { return .overviewMonth(month) }
         let (root, route) = Self.parts(link)
         guard let route else { return .root(root) }
@@ -42,7 +45,7 @@ public enum SystemSurfaceLinkTarget: Hashable, Sendable {
         case .capital: (.capital, nil)
         case .add: (.overview, nil)
         case .budget(let space, let id): (.planning, .budget(root: .planning, spaceID: space, budgetID: id))
-        case .upcoming(let space): (.overview, .overview(spaceID: space, .upcoming))
+        case .upcoming: (.planning, nil)
         case .accounts(let space): (.capital, .accounts(root: .capital, spaceID: space))
         case .account(let space, let id): (.capital, .accountUnit(root: .capital, spaceID: space, unitID: id))
         case .trip(let space, let id): (.overview, .overview(spaceID: space, .trip(tripID: id)))
@@ -85,6 +88,9 @@ extension ShellState {
     public func open(_ link: SystemSurfaceLink, mountedSpaceID: UUID, book: LedgerBook? = nil) {
         switch SystemSurfaceLinkTarget.resolve(link, mountedSpaceID: mountedSpaceID) {
         case .root(let destination): selection = destination
+        case .planningAgenda:
+            selection = .planning
+            setPath([], for: .planning)
         case .overviewMonth(let month):
             selection = .overview
             setPath([], for: .overview)
