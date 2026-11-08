@@ -7,6 +7,12 @@ import VeyrandiUI
 struct VeyrandiApp: App {
     @UIApplicationDelegateAdaptor(VeyrandiAppDelegate.self) private var appDelegate
 
+    init() {
+        #if DEBUG
+            NativeAutomationTesting.submitThenEnd()
+        #endif
+    }
+
     var body: some Scene {
         WindowGroup {
             Group {

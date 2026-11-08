@@ -21,5 +21,20 @@
                     date: day,
                     sourceUnitID: unit.id.rawValue, destinationUnitID: nil, categoryID: nil, note: "Action"))
         }
+
+        /// `-native-test-record-action-then-end` sends one Record request for the book of the action catalog, then
+        /// ends the app before any book opens, as iOS can end an app that an action opened.
+        static func submitThenEnd() {
+            guard ProcessInfo.processInfo.arguments.contains("-native-test-record-action-then-end"),
+                let catalog = NativeAutomationCatalogStore.read(),
+                let account = catalog.items.first(where: { $0.kind == .account }),
+                let unit = UUID(uuidString: account.id), let currency = account.currency
+            else { return }
+            NativeAutomationEntryInbox.shared.receive(
+                NativeAutomationEntryRequest(
+                    spaceID: catalog.spaceID, kind: .expense, amountText: "7.25", currency: currency,
+                    date: catalog.day, sourceUnitID: unit, destinationUnitID: nil, categoryID: nil, note: "Action"))
+            exit(0)
+        }
     }
 #endif

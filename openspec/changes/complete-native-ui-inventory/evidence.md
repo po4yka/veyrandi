@@ -1781,3 +1781,16 @@ Covers `ee313b8b` (stored category and mark color) and `52511951` (form and Deta
 - Lint: `./tools/lint.sh`, exit 0. Russian strings exist for "Category" (Категория) and "None" (Нет).
 - Finding, not changed: editing a subscription of the example book stopped at the review with "Check the subscription fields and current source. Your entries remain available." The cause was not found: a package probe could not build because the disk was full. It is not known whether this happens without the category change; the fresh-store path works.
 - Not run: iPad, Russian, larger text and dark appearance for the new row and the colored marks.
+
+## Task 8.2 Simulator parts (2026-11-08)
+
+Dedicated Simulator: iPhone 17 Pro, iOS 27.0 (24A434), Xcode 27.2.
+
+- Interruption fix `b3d9da4f`: a Record request waited only in memory, so it was lost when iOS ended the app before the book opened or before the draft was saved. Each request now also waits in a file with complete file protection (`NativeAutomationRequestStore`). It leaves the file when its draft is saved, or when the book refuses it and the person is told; a failed draft save waits for the next launch. Requests carry an identity, so the same action sent twice stays two requests.
+  - Red: `NativeAutomationRequestStoreTests` against an empty skeleton, 2 of 3 tests failed with 4 issues. On the Simulator, `testARequestSurvivesTheEndOfTheAppBeforeTheBookOpens` failed with the file off ("The request opens for review after a relaunch.").
+  - Green: `swift test --filter NativeAutomation`, 17 tests, 0 issues. `NativeAutomationActionTests` 3 of 3: the new test (a DEBUG flag sends one request and ends the app before any book opens; the relaunch opens the draft with 7.25), the lock test (no draft content behind the lock; after unlock the draft is in Add, unsaved), and the hub test in EN and RU. The hub test failed once in shared setup (the currency screen did not appear) and passed alone.
+- Russian phrases `15fc8c34`: `App/SystemSurfaces/AppShortcuts.xcstrings` gives each of the 16 App Shortcut phrases a Russian phrase that names the app. Red: the built `Veyrandi.app/ru.lproj` had no `AppShortcuts.strings`. Green: the rebuilt app has it, and the App Intents metadata step logged no phrase warning.
+- Protected review and host write hand-off: the actions still only hand a validated request to the host; the host saves an unsaved draft and only the form Save writes. The lock removes the catalog, so no entity is offered while the app lock is on.
+- Not observed, blocked by the environment: AppIntentsTesting. Xcode 27.2 links an AppIntentsTesting that needs `AppIntentsTypeSupport.PropertyContainerElement.valueExpression`, which the installed iOS 27.0 Simulator runtime does not have, so the UI test bundle did not load. It needs the iOS 27.2 Simulator runtime, a large download that was not started. The Simulator has no Shortcuts app (only the `ShortcutsActions` service), so the Shortcuts app cannot run the actions here.
+- Not observed, needs a physical device: Siri speech, Siri and Shortcuts entity disambiguation, and local device authentication for `requiresLocalDeviceAuthentication`.
+- Still open from 2026-11-06: no `parameterSummary` on the actions; purchase plans and future-dated records are not in Find.
