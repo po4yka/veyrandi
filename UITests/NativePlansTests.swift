@@ -126,6 +126,82 @@ final class NativePlansTests: XCTestCase {
         lifeWaitLabel(history, contains: "Waiting for keys", "The reason survives a relaunch.")
     }
 
+    /// Cancel releases the held money, Reopen assigns none, Complete waits for the required cost, and Archive makes
+    /// the plan read-only and hides it from current plans. Each state survives a relaunch.
+    func testPlanCancelReopenCompleteAndArchiveKeepTheirStateAcrossARelaunch() {
+        let app = launchLifeExample()
+        openPlanningLink("native.plans.open", page: "native.plans", in: app)
+        createPlan("Bike repair", estimate: "", button: "native.plans.new.expense", in: app)
+        lifeTap(lifeRow("native.plans.row.", containing: "Bike repair", in: app), in: app)
+        addCost("Parts", price: "200", in: app)
+        planTap(app.buttons["native.plan.funding"], in: app)
+        lifeType("50", into: app.textFields["native.plan.funding.amount"], in: app)
+        saveEditor(in: app)
+        figure("assigned", "€50.00", in: app)
+
+        planTap(app.buttons["native.plan.status.cancel"], in: app)
+        lifeType("Found a cheaper fix", into: app.textFields["native.plan.status.reason"], in: app)
+        let release = app.switches["native.plan.status.release"]
+        XCTAssertTrue(release.waitForExistence(timeout: shellTimeout), "Cancel offers to release the held money.")
+        XCTAssertTrue(release.label.contains("€50.00"), "The release names the held money: \(release.label).")
+        saveEditor(in: app)
+        figure("assigned", "€0.00", in: app)
+        history("Found a cheaper fix", in: app)
+        XCTAssertFalse(app.buttons["native.plan.status.complete"].exists, "A cancelled plan cannot complete.")
+
+        planTap(app.buttons["native.plan.status.reopen"], in: app)
+        saveEditor(in: app)
+        figure("assigned", "€0.00", in: app)
+        let complete = app.buttons["native.plan.status.complete"]
+        lifeReveal(complete, in: app)
+        XCTAssertFalse(complete.isEnabled, "Completion waits for the required cost.")
+        XCTAssertTrue(app.shellElement("native.plan.status.blocked").exists)
+        let parts = app.switches["native.plan.fulfilled.Parts"]
+        lifeReveal(parts, in: app)
+        // The section rebuilds after each save, so the tap goes to the row's switch edge, not a resolved control.
+        XCTAssertTrue(parts.waitForExistence(timeout: shellTimeout))
+        parts.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        lifeReveal(complete, in: app)
+        XCTAssertTrue(complete.waitForExistence(timeout: shellTimeout))
+        let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == true"), object: complete)
+        XCTAssertEqual(
+            XCTWaiter().wait(for: [enabled], timeout: shellTimeout), .completed,
+            "Completion opens once the required cost is done.")
+        lifeTap(complete, in: app)
+        history("Completed", in: app)
+        XCTAssertTrue(app.buttons["native.plan.status.reopen"].waitForExistence(timeout: shellTimeout))
+
+        planTap(app.buttons["native.plan.archive"], in: app)
+        let archived = app.shellElement("native.plan.archived")
+        lifeReveal(archived, in: app)
+        XCTAssertTrue(archived.waitForExistence(timeout: shellTimeout), "Archive marks the plan.")
+        XCTAssertFalse(app.buttons["native.plan.status.reopen"].exists, "An archived plan is read-only.")
+        lifeRetain("Archived completed plan", in: app)
+
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
+        openPlanningLink("native.plans.open", page: "native.plans", in: app)
+        let row = lifeRow("native.plans.row.", containing: "Bike repair", in: app)
+        XCTAssertFalse(row.waitForExistence(timeout: 2), "Current plans hide an archived plan.")
+        lifeTap(app.buttons["native.plans.filters"], in: app)
+        lifeChoose(
+            app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Archive visibility")).firstMatch,
+            option: NSPredicate(format: "label == %@", "Include archived"), in: app)
+        lifeTap(app.buttons["native.plans.filters.apply"], in: app, inSheet: true)
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout), "Include archived shows the plan.")
+        XCTAssertTrue(row.label.contains("Archived"), "The row names the archive state: \(row.label).")
+        lifeTap(row, in: app)
+        figure("assigned", "€0.00", in: app)
+        history("Found a cheaper fix", in: app)
+        history("Completed", in: app)
+        planTap(app.buttons["native.plan.restore"], in: app)
+        XCTAssertTrue(archived.waitForNonExistence(timeout: shellTimeout), "Restore clears the archive state.")
+        let reopen = app.buttons["native.plan.status.reopen"]
+        lifeReveal(reopen, in: app)
+        XCTAssertTrue(reopen.exists, "A restored completed plan can reopen again.")
+    }
+
     /// The capsule opens the entry form on the first unpaid stage. The saved record pays that stage, and a relaunch
     /// keeps the exact figures. The next capsule opens the next stage.
     func testRecordPaymentPaysTheFirstUnpaidStageAcrossARelaunch() {
@@ -302,6 +378,15 @@ final class NativePlansTests: XCTestCase {
     private func planTap(_ button: XCUIElement, in app: XCUIApplication) {
         lifeReveal(button, in: app)
         lifeTap(button, in: app)
+    }
+
+    /// Waits for the history row of the plan page that contains the text.
+    private func history(_ text: String, in app: XCUIApplication) {
+        let row = app.descendants(matching: .any).matching(
+            NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "native.plan.history", text)
+        ).firstMatch
+        lifeReveal(row, in: app)
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout), "The history must show \(text).")
     }
 
     private func assertFigures(in app: XCUIApplication) {
