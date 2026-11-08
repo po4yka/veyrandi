@@ -131,11 +131,22 @@ struct AIWirePreferences: Codable {
         let validatedAt: Date
     }
 
+    struct Review: Codable {
+        let id: UUID
+        let space: UUID
+        let name: String
+        let cadence: String
+        let paused: Bool
+    }
+
     let format: String
     let route: String
     let models: [String: String]
     let reviewsBeforeSending: Bool
     let credentials: [Credential]
+    let reviews: [Review]
+    /// Exact decimal text, never a binary number.
+    let monthlyLimitUSD: String?
     let revision: UInt64
 
     init(_ value: NativeAIPreferences) {
@@ -152,6 +163,12 @@ struct AIWirePreferences: Codable {
                 provider: $0.key, handle: $0.value.handle, suffix: $0.value.suffix, origin: $0.value.origin,
                 validatedAt: $0.value.validatedAt)
         }.sorted { $0.provider.rawValue < $1.provider.rawValue }
+        reviews = value.reviews.map {
+            .init(id: $0.id, space: $0.spaceID.rawValue, name: $0.name, cadence: $0.cadence.rawValue, paused: $0.paused)
+        }
+        monthlyLimitUSD = value.monthlyLimitUSD.map {
+            NSDecimalNumber(decimal: $0).description(withLocale: Locale(identifier: "en_US_POSIX"))
+        }
         revision = value.revision.rawValue
     }
 
@@ -181,9 +198,21 @@ struct AIWirePreferences: Codable {
                 )
             }
         ) { first, _ in first }
+        let reviews = try self.reviews.map {
+            guard let cadence = NativeAIReviewCadence(rawValue: $0.cadence) else {
+                throw LedgerPersistenceError.invalidArchive
+            }
+            return try NativeAIReviewPolicy(
+                id: $0.id, spaceID: .init($0.space), name: $0.name, cadence: cadence, paused: $0.paused)
+        }
+        let limit = try monthlyLimitUSD.map {
+            guard let value = Decimal(string: $0, locale: Locale(identifier: "en_US_POSIX")), !value.isNaN, value >= 0
+            else { throw LedgerPersistenceError.invalidArchive }
+            return value
+        }
         return .init(
             route: route, models: models, reviewsBeforeSending: reviewsBeforeSending, credentials: credentials,
-            revision: .init(revision))
+            reviews: reviews, monthlyLimitUSD: limit, revision: .init(revision))
     }
 }
 

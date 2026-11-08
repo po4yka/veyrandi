@@ -30,6 +30,19 @@ struct SwiftDataAIPreferencesStoreTests {
         }
     }
 
+    @Test func reviewsAndTheLimitRoundTrip() async throws {
+        let (store, folder) = try store()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let review = try NativeAIReviewPolicy(spaceID: SpaceID(), name: "Weekly review", cadence: .weekly, paused: true)
+        let value = NativeAIPreferences(
+            reviews: [review], monthlyLimitUSD: Decimal(string: "2.50", locale: Locale(identifier: "en_US_POSIX")))
+        let saved = try await store.save(value, expectedRevision: .initial)
+        let read = try await store.read()
+        #expect(read == saved)
+        #expect(read.reviews == [review])
+        #expect(read.monthlyLimitUSD == Decimal(string: "2.50", locale: Locale(identifier: "en_US_POSIX")))
+    }
+
     @Test func catalogsAreStoredPerProvider() async throws {
         let (store, folder) = try store()
         defer { try? FileManager.default.removeItem(at: folder) }

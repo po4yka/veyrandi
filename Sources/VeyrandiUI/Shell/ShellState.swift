@@ -10,6 +10,16 @@ public enum ShellSheet: String, Identifiable, Hashable, Sendable {
     public var id: String { rawValue }
 }
 
+/// A periodic review that Ask AI sends next, through its normal request.
+public struct ShellAIReviewRequest: Hashable, Sendable {
+    public let policy: UUID
+    public let period: FinancialDate
+    public let monthly: Bool
+    public init(policy: UUID, period: FinancialDate, monthly: Bool) {
+        self.policy = policy; self.period = period; self.monthly = monthly
+    }
+}
+
 /// The in-memory state of the shell: the selected destination, one stack for each destination, the open sheet, and
 /// the Hide amounts flag. Nothing here persists.
 @MainActor @Observable
@@ -28,6 +38,8 @@ public final class ShellState {
     public private(set) var addDate: FinancialDate?
     /// The saved draft that the next Add sheet opens for review, after a Record action.
     public internal(set) var reviewDraftID: UUID?
+    /// The periodic review that Ask AI takes when it opens. Ask AI clears it.
+    public var pendingAIReview: ShellAIReviewRequest?
     /// The month that Overview shows. A relaunch returns to the current month.
     public var overviewMonth: Date
     /// The query, filters, search presentation, and selection of Transactions.

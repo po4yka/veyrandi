@@ -44,6 +44,14 @@
             }
             NativeAIUnavailableRoutes()
             Section {
+                NavigationLink {
+                    NativeAIReviewsPage(session: session)
+                } label: {
+                    Text.shell("Periodic reviews")
+                }
+                .accessibilityIdentifier("native.ai.reviews")
+            }
+            Section {
                 Toggle(
                     isOn: Binding(
                         get: { session.preferences.reviewsBeforeSending },

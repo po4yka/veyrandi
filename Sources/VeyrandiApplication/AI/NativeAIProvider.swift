@@ -78,14 +78,20 @@ public struct NativeAIPreferences: Hashable, Sendable {
     public var models: [NativeAIProvider: String]
     public var reviewsBeforeSending: Bool
     public var credentials: [NativeAIProvider: NativeAICredentialStatus]
+    /// The periodic reviews of every space on this device.
+    public var reviews: [NativeAIReviewPolicy]
+    /// The most that cloud requests of this device may cost in one calendar month, in US dollars. Nil sets no limit.
+    public var monthlyLimitUSD: Decimal?
     public let revision: Revision
 
     public init(
         route: NativeAIRoute = .onDevice, models: [NativeAIProvider: String] = [:], reviewsBeforeSending: Bool = true,
-        credentials: [NativeAIProvider: NativeAICredentialStatus] = [:], revision: Revision = .initial
+        credentials: [NativeAIProvider: NativeAICredentialStatus] = [:], reviews: [NativeAIReviewPolicy] = [],
+        monthlyLimitUSD: Decimal? = nil, revision: Revision = .initial
     ) {
         self.route = route; self.models = models; self.reviewsBeforeSending = reviewsBeforeSending
-        self.credentials = credentials; self.revision = revision
+        self.credentials = credentials; self.reviews = reviews; self.monthlyLimitUSD = monthlyLimitUSD
+        self.revision = revision
     }
 
     /// The cloud route that can run now: a provider with a stored key and a chosen model.
@@ -99,7 +105,7 @@ public struct NativeAIPreferences: Hashable, Sendable {
     public func withRevision(_ revision: Revision) -> Self {
         .init(
             route: route, models: models, reviewsBeforeSending: reviewsBeforeSending, credentials: credentials,
-            revision: revision)
+            reviews: reviews, monthlyLimitUSD: monthlyLimitUSD, revision: revision)
     }
 }
 

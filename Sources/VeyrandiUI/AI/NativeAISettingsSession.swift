@@ -53,6 +53,23 @@ public final class NativeAISettingsSession {
         return await update { $0.route = route }
     }
 
+    /// Adds the review, or replaces the stored review with the same identity.
+    @discardableResult
+    public func saveReview(_ review: NativeAIReviewPolicy) async -> Bool {
+        await update { value in
+            if let index = value.reviews.firstIndex(where: { $0.id == review.id }) {
+                value.reviews[index] = review
+            } else {
+                value.reviews.append(review)
+            }
+        }
+    }
+
+    @discardableResult
+    public func deleteReview(_ id: UUID) async -> Bool {
+        await update { $0.reviews.removeAll { $0.id == id } }
+    }
+
     public func setReviewsBeforeSending(_ value: Bool) async {
         await update { $0.reviewsBeforeSending = value }
     }
