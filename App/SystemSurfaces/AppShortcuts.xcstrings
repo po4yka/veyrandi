@@ -1,0 +1,182 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "${applicationName} budget left" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} остаток бюджета"
+          }
+        }
+      }
+    },
+    "${applicationName} find items" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} найти записи"
+          }
+        }
+      }
+    },
+    "${applicationName} new expense" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} новый расход"
+          }
+        }
+      }
+    },
+    "${applicationName} new income" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} новый доход"
+          }
+        }
+      }
+    },
+    "${applicationName} new transfer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} новый перевод"
+          }
+        }
+      }
+    },
+    "${applicationName} spending on ${category}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} расходы на ${category}"
+          }
+        }
+      }
+    },
+    "${applicationName} subscription count" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} число подписок"
+          }
+        }
+      }
+    },
+    "Category spending in ${applicationName}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расходы по категории в ${applicationName}"
+          }
+        }
+      }
+    },
+    "Find finance items in ${applicationName}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Найти финансовые записи в ${applicationName}"
+          }
+        }
+      }
+    },
+    "How many subscriptions do I have in ${applicationName}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сколько у меня подписок в ${applicationName}"
+          }
+        }
+      }
+    },
+    "How much budget is left in ${applicationName}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Какой остаток бюджета в ${applicationName}"
+          }
+        }
+      }
+    },
+    "How much did I spend on ${category} this month in ${applicationName}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сколько я потратил на ${category} в этом месяце в ${applicationName}"
+          }
+        }
+      }
+    },
+    "Record a transfer in ${applicationName}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записать перевод в ${applicationName}"
+          }
+        }
+      }
+    },
+    "Record an expense in ${applicationName}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записать расход в ${applicationName}"
+          }
+        }
+      }
+    },
+    "Record income in ${applicationName}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записать доход в ${applicationName}"
+          }
+        }
+      }
+    },
+    "What is my budget left in ${applicationName}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сколько осталось в бюджете в ${applicationName}"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

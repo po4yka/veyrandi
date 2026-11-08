@@ -16,6 +16,7 @@ public struct Subscription: DomainEntity, Hashable, Sendable {
         try recurrence.require(spaceID: metadata.spaceID)
         try counterparty?.require(spaceID: metadata.spaceID)
         try profile.paymentAccount?.require(spaceID: metadata.spaceID)
+        try profile.category?.require(spaceID: metadata.spaceID)
         self.id = id
         self.metadata = metadata
         self.name = name

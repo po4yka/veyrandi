@@ -67,6 +67,7 @@ funding, authority, or retention in a screen or adapter.
 | Foreign purchase refund (2026-11-08) | A refund of a foreign-currency purchase uses the amount that the bank actually credited to the account. A rate difference stays on the purchase as a gain or loss |
 | Split purchase refund category (2026-11-08) | A refund of a split purchase has the same category shares as the purchase by default. The person can change them |
 | Transfer as a split part (2026-11-08) | A split part can be a transfer to another account of the same person. That part is not spending, and it moves money between the two accounts |
+| Subscription category (2026-11-08) | A subscription can store one expense category. Its mark, ring and title chip use the stored color of that category with the item glyph, and its page shows the category in Details. A subscription without a category keeps the neutral mark. Merchant logos still wait for a logo source |
 
 EU names a target region, not identical banking, tax or statistical coverage in
 all member states. Country/territory identity, display language and display locale

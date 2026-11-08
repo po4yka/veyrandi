@@ -67,12 +67,14 @@ Status lines dated 2026-11-05 come from static analysis. They do not complete a 
 - [x] 4.4c Observe red and connect purchase decisions to plans, record detail, the Add chooser and pay-in-parts saving; verify plan and forecast effects and commit each behavior.
 - [x] 4.5 Observe red and implement the iPad list and detail panes, keyboard commands, readable columns and block columns; verify resizable windows, hidden state and larger text and commit each behavior.
 - [ ] 4.6 Observe red and implement the accepted card system beyond Overview, entity marks, category glyphs, calendar tiles and restrained stickers; compare with `DESIGN.md`, inspect both appearances, RU and larger text and commit each behavior.
+  Status 2026-11-08: the month sheet opens from the week strip with a zoom, Reduce Motion keeps the default sheet; snapshot baselines are recorded and compared on the registered profile `xcode27.1-ios27.0`. Open: merchant logos (owner). Subscription categories are done (owner decision 2026-11-08; evidence "Subscription category (task 4.6)").
 
 ## 5. Scoped native Settings
 
 - [ ] 5.1 Observe red and implement durable appearance/palette, entry defaults/default account, language/region, currency/rates and notification commands; verify scope and restart and commit each behavior.
   Status 2026-11-08: lock timing, week start, and reminder kinds and timing exist. Restart and scope across two real spaces are observed natively (evidence). Open: the exchange-rate source waits for an owner decision, so this task stays open.
 - [ ] 5.2 Observe red and implement data export/backup/restore/deletion, membership, sync, connections and entitlement routes with actual positive delivery and authority/unknown recovery; verify private scope and protected data and commit each behavior.
+  Status 2026-11-08: each part maps to evidence (see "Data, membership, sync, connections and access rollup (task 5.2)"). Open: connections are deferred for the first release, and real CloudKit sharing (5.2c) is not observed.
   Status 2026-11-05 (static): export, backup, restore, local deletion and iCloud sync exist. Membership, connections and entitlements have no reachable route. See 5.2a and 5.2b.
 - [x] 5.2a Owner decision 2026-11-05: encrypted backups include attachment content. Observe red and include the content, restore it to the same restored records in the new private space, refuse tampered or partial data, and state the actual contents in export and restore reviews; verify restore without silent loss and commit.
 - [ ] 5.2c Observe red and implement members, roles, invitation, revocation, join and leave through a CloudKit share behind an Application boundary, with enforced Viewer read-only and access-changed states; observe real CloudKit sharing on two accounts and commit.
@@ -100,7 +102,7 @@ Status lines dated 2026-11-05 come from static analysis. They do not complete a 
 - [ ] 8.1 Observe red and implement widgets and configuration with minimal dated protected snapshots; verify native extension rendering/freshness and host-app routes and commit each behavior.
   Status 2026-11-05: App Intent configuration, the palette, large budget envelopes, and period links are implemented, and native rendering and freshness are observed. Even pace waits for an owner decision, so this task stays open. On 2026-11-08 the Upcoming link opens the Planning agenda, and a native link to another real space (a restored backup) was observed (evidence). The native Live Activity palette was observed on 2026-11-07 (task 8.3 evidence).
 - [ ] 8.2 Observe red and implement Siri/Shortcuts/App Intents entity selection, protected review, interruption and host write handoff; verify actual system execution and commit each behavior.
-  Status 2026-11-06: record expense, income, and transfer actions, the Find action, scoped entities, and the Shortcuts and Siri hub are delivered with checks. Actual Siri and Shortcuts execution is not verified, so this task stays open.
+  Status 2026-11-08: a Record request now survives the end of the app until its draft is saved, and the App Shortcut phrases have Russian text; see "Task 8.2 Simulator parts". Open: system execution through AppIntentsTesting needs the iOS 27.2 Simulator runtime; Siri speech and device authentication need a physical device; no parameterSummary.
 - [x] 8.3 Observe red and implement Live Activity start/update/end with protected values and safe deep links; verify lifecycle/native surfaces and commit.
   Status 2026-11-07: done; see evidence "Trip Live Activity on the native system surfaces". The Lock Screen banner now opens its trip. Limits: a passcode Lock Screen and the expanded Dynamic Island were not observed.
 

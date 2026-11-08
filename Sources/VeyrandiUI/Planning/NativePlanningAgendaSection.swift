@@ -11,6 +11,17 @@
         var showsCalendar = false
         /// A route opens from the root stack after the month sheet has closed.
         var afterCalendar: (() -> Void)?
+        /// The week strip that the month sheet zooms from and back into.
+        var calendarSource: Namespace.ID?
+    }
+
+    /// The month sheet grows from the week strip and closes back into it (DESIGN.md section 10, card to detail). A
+    /// sheet cannot share tile geometry with the screen under it, so the native zoom links the two. Reduce Motion
+    /// keeps the default sheet transition.
+    enum NativePlanningCalendarTransition {
+        static let sourceID = "native.planning.agenda.strip"
+
+        static func zooms(hasSource: Bool, reduceMotion: Bool) -> Bool { hasSource && !reduceMotion }
     }
 
     /// Upcoming on Planning: a week strip above the day-grouped list of the next 14 days (DESIGN.md section 5).
@@ -26,6 +37,7 @@
         @State private var selected: FinancialDate?
         @State private var weekOffset = 0
         @AccessibilityFocusState private var focusedDay: FinancialDate?
+        @Namespace private var calendarSource
 
         private var today: FinancialDate? { NativeFinancialDay.current(referenceDate) }
         private var firstWeekday: Int { NativeCalendarWeekStart.firstWeekday(locale) }
@@ -134,6 +146,7 @@
 
         private var expandButton: some View {
             Button {
+                routes.calendarSource = calendarSource
                 routes.showsCalendar = true
             } label: {
                 HStack(spacing: 4) {
@@ -174,15 +187,26 @@
                     }
                 }
             }
+            .matchedTransitionSource(id: NativePlanningCalendarTransition.sourceID, in: calendarSource)
         }
     }
 
     /// The month sheet with its own stack, and a row's route after the sheet has closed.
     private struct NativePlanningCalendarSheet: View {
+        let source: Namespace.ID?
         let leave: (@escaping () -> Void) -> Void
         @Environment(\.dismiss) private var dismiss
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
         var body: some View {
+            if let source, NativePlanningCalendarTransition.zooms(hasSource: true, reduceMotion: reduceMotion) {
+                stack.navigationTransition(.zoom(sourceID: NativePlanningCalendarTransition.sourceID, in: source))
+            } else {
+                stack
+            }
+        }
+
+        private var stack: some View {
             NavigationStack {
                 NativeCalendarPage(mode: .planned, leave: leave)
                     .toolbar {
@@ -209,7 +233,7 @@
                         routes.wrappedValue.afterCalendar = nil
                     },
                     content: {
-                        NativePlanningCalendarSheet { step in
+                        NativePlanningCalendarSheet(source: routes.wrappedValue.calendarSource) { step in
                             routes.wrappedValue.afterCalendar = step
                             routes.wrappedValue.showsCalendar = false
                         }

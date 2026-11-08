@@ -4,21 +4,47 @@ import Observation
 import VeyrandiApplication
 import VeyrandiCore
 
-/// Holds validated record requests until a ledger is mounted. Amounts never travel in a URL.
+/// Holds validated record requests until a ledger is mounted. Amounts never travel in a URL. Each request is also
+/// in a protected file until its draft is saved, so the end of the app before that does not lose it.
 @MainActor
 @Observable
 final class NativeAutomationEntryInbox {
-    static let shared = NativeAutomationEntryInbox()
+    static let shared = NativeAutomationEntryInbox(store: NativeAutomationEntryInbox.file)
 
-    private(set) var pending: [NativeAutomationEntryRequest] = []
+    private(set) var pending: [NativeAutomationEntryRequest]
+    @ObservationIgnored private let store: NativeAutomationRequestStore?
 
-    func receive(_ request: NativeAutomationEntryRequest) { pending.append(request) }
+    init(store: NativeAutomationRequestStore?) {
+        self.store = store
+        pending = store?.pending() ?? []
+    }
 
-    /// Removes and returns the requests of the mounted book. A request of another book waits for that book.
+    func receive(_ request: NativeAutomationEntryRequest) {
+        pending.append(request)
+        try? store?.add(request)
+    }
+
+    /// Returns the requests of the mounted book. A request of another book waits for that book. A taken request stays
+    /// in the file until `finished(_:)`.
     func take(spaceID: UUID) -> [NativeAutomationEntryRequest] {
         let taken = pending.filter { $0.spaceID == spaceID }
         pending.removeAll { $0.spaceID == spaceID }
         return taken
+    }
+
+    /// These requests have a saved draft, or the book refused them and the person was told, so they leave the file.
+    func finished(_ requests: [NativeAutomationEntryRequest]) {
+        try? store?.remove(requests)
+    }
+
+    private static var file: NativeAutomationRequestStore? {
+        (try? FileManager.default.url(
+            for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true))
+            .map {
+                NativeAutomationRequestStore(
+                    url: $0.appendingPathComponent("Automation", isDirectory: true)
+                        .appendingPathComponent("requests.json", isDirectory: false))
+            }
     }
 }
 

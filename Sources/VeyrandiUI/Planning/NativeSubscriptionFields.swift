@@ -34,6 +34,7 @@
         var accessEnd: FinancialDate
         var kind = SubscriptionKind.other
         var paymentAccount: EntityID<Account>?
+        var category: EntityID<VeyrandiCore.Category>?
         var website = ""
         var reminder = SubscriptionReminder.standard
         var usage: SubscriptionUsageAnswer?
@@ -44,7 +45,7 @@
         init(original: SubscriptionPlan?, spaceID: SpaceID, day: FinancialDate, locale: Locale) {
             scope = spaceID; scheduleDay = day.day; scheduleMonth = day.month; today = day
             if let profile = original?.subscription.profile {
-                kind = profile.kind; paymentAccount = profile.paymentAccount?.id
+                kind = profile.kind; paymentAccount = profile.paymentAccount?.id; category = profile.category?.id
                 website = profile.website?.absoluteString ?? ""; reminder = profile.reminder; usage = profile.usage
             }
             self.original = original; ownerID = original?.subscription.id ?? .init()
@@ -81,6 +82,7 @@
                 missingDay: missingDay)
             let profile = try SubscriptionProfile(
                 kind: kind, paymentAccount: paymentAccount.map { .init(spaceID: scope, id: $0) },
+                category: category.map { .init(spaceID: scope, id: $0) },
                 website: SubscriptionProfile.website(from: website), usage: usage, reminder: reminder)
             if let original {
                 let change = NativeSubscriptionDatedChange(

@@ -235,12 +235,19 @@
             .buttonStyle(.plain)
         }
 
+        private var subscriptionIdentity: NativeEntityIdentity {
+            guard let id = item.subscriptionID, let book = ledger.book,
+                let plan = book.planning.subscriptions.first(where: { $0.subscription.id == id })
+            else { return .subscription(nil) }
+            return .subscription(plan.subscription, in: book)
+        }
+
         /// A scheduled charge shows the ring; a future-dated record keeps the filled tile (DESIGN.md section 5).
         @ViewBuilder private var mark: some View {
             if let id = item.eventID, let book = ledger.book, let event = book.events.first(where: { $0.id == id }) {
                 NativeEntityMark(identity: .record(event, in: book))
             } else {
-                NativeEntityMark(identity: .subscription, form: .ring)
+                NativeEntityMark(identity: subscriptionIdentity, form: .ring)
             }
         }
 

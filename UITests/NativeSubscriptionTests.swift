@@ -104,6 +104,33 @@ final class NativeSubscriptionTests: XCTestCase {
         revealNativeOverview(account, in: app)
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout)); XCTAssertTrue(account.label.contains("500.00"))
     }
+    /// A subscription stores an expense category (owner decision 2026-11-08): Details names it after a relaunch.
+    func testStoredCategoryShowsInDetailsAcrossARelaunch() async throws {
+        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
+        let app = launchShell(args)
+        await setup(app)
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("catalog", in: app)
+        await createCoreCatalogItem("Streaming", button: "native.catalog.category.new", in: app)
+        app.navigationBars.buttons.firstMatch.tap()
+        closeShellSheet(in: app)
+        _ = try await createAnnualOwner(app)
+        // The picker is in the last section of a lazy form, so it exists only after the form scrolls to it.
+        let picker = app.buttons["native.subscription.category"]
+        let form = app.collectionViews["native.subscription.form"]
+        for _ in 0..<12 where !picker.exists || !picker.isHittable { form.swipeUp() }
+        lifeChoose(picker, option: NSPredicate(format: "label == %@", "Streaming"), in: app)
+        await reviewAndSave(app, normalized: "10", button: "native.subscription.save")
+        await finish(app)
+        openOwner(app)
+        let category = app.shellElement("native.subscription.details.category")
+        lifeReveal(category, in: app)
+        lifeWaitLabel(category, contains: "Streaming", "Details names the stored category.")
+        capture(app, name: "Subscription with a stored category")
+        app.terminate(); app.launchArguments = args; app.launch(); openOwner(app)
+        lifeReveal(category, in: app)
+        lifeWaitLabel(category, contains: "Streaming", "The category survives a relaunch.")
+    }
     private func lifecycle(_ choice: String, app: XCUIApplication) async {
         let button = app.buttons["native.subscription.lifecycle.\(choice)"]
         for _ in 0..<10 where !button.exists || !button.isHittable { app.swipeUp() }

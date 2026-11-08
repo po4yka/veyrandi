@@ -3,12 +3,13 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The tracking details of a subscription page: type, paying account, reminder, the last usage answer, and the
-    /// merchant website. Opening the website asks first; nothing is sent to the merchant.
+    /// The tracking details of a subscription page: type, category, paying account, reminder, the last usage
+    /// answer, and the merchant website. Opening the website asks first; nothing is sent to the merchant.
     struct NativeSubscriptionDetailsSection: View {
         let plan: SubscriptionPlan
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.openURL) private var openURL
+        @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @State private var confirmWebsite = false
         @State private var answering = false
@@ -21,6 +22,16 @@
                     Text.shell(profile.kind.label)
                 } label: {
                     Text.shell("Subscription type")
+                }
+                // Hidden mode shows no category, as the marks do.
+                if !hidden {
+                    LabeledContent {
+                        if let name = categoryName { Text(verbatim: name) } else { Text.shell("None") }
+                    } label: {
+                        Text.shell("Category")
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("native.subscription.details.category")
                 }
                 LabeledContent {
                     if let name = accountName { Text(verbatim: name) } else { Text.shell("None") }
@@ -37,6 +48,11 @@
             } header: {
                 Text.shell("Details")
             }
+        }
+
+        private var categoryName: String? {
+            guard let book = ledger.book else { return nil }
+            return NativeEntityIdentity.subscriptionCategory(plan.subscription, in: book)?.name
         }
 
         private var accountName: String? {
