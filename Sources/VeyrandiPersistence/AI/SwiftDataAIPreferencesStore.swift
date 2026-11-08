@@ -97,6 +97,19 @@ public actor SwiftDataAIPreferencesStore: NativeAIPreferencesStore {
         }
     }
 
+    public func recordUnknownCharge(
+        approximateUSD: Decimal?, provider: NativeAIProvider, month: NativeAIUsageMonth
+    ) async throws {
+        try gate.criticalSection.withLock { _ in
+            let context = makeContext()
+            try change(provider, month, in: context) {
+                $0.unknownRequests += 1
+                $0.approximateUnknownUSD += approximateUSD ?? 0
+            }
+            do { try context.save() } catch { context.rollback(); throw error }
+        }
+    }
+
     /// Reads every provider of the month and adds the hold in the same critical section.
     public func hold(
         _ estimate: Decimal, provider: NativeAIProvider, month: NativeAIUsageMonth, limit: Decimal
@@ -262,12 +275,17 @@ struct AIWireUsageTotal: Codable {
     let chargeUSD: String
     let unpricedRequests: Int
     let heldUSD: String
+    let unknownRequests: Int
+    let approximateUnknownUSD: String
 
     init(_ value: NativeAIUsageTotal) {
         requests = value.requests; inputTokens = value.inputTokens; outputTokens = value.outputTokens
         chargeUSD = NSDecimalNumber(decimal: value.chargeUSD).description(withLocale: Locale(identifier: "en_US_POSIX"))
         unpricedRequests = value.unpricedRequests
         heldUSD = NSDecimalNumber(decimal: value.heldUSD).description(withLocale: Locale(identifier: "en_US_POSIX"))
+        unknownRequests = value.unknownRequests
+        approximateUnknownUSD = NSDecimalNumber(decimal: value.approximateUnknownUSD).description(
+            withLocale: Locale(identifier: "en_US_POSIX"))
     }
 
     /// Exact decimal text that this format writes: digits with an optional fraction, never negative.
@@ -281,12 +299,14 @@ struct AIWireUsageTotal: Codable {
     }
 
     func value() throws -> NativeAIUsageTotal {
-        guard let charge = Self.amount(chargeUSD), let held = Self.amount(heldUSD), requests >= 0, inputTokens >= 0,
-            outputTokens >= 0, unpricedRequests >= 0
+        guard let charge = Self.amount(chargeUSD), let held = Self.amount(heldUSD),
+            let approximate = Self.amount(approximateUnknownUSD), requests >= 0, inputTokens >= 0,
+            outputTokens >= 0, unpricedRequests >= 0, unknownRequests >= 0
         else { throw LedgerPersistenceError.invalidArchive }
         var total = NativeAIUsageTotal()
         total.requests = requests; total.inputTokens = inputTokens; total.outputTokens = outputTokens
         total.chargeUSD = charge; total.unpricedRequests = unpricedRequests; total.heldUSD = held
+        total.unknownRequests = unknownRequests; total.approximateUnknownUSD = approximate
         return total
     }
 }

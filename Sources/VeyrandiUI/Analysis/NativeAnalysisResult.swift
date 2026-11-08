@@ -42,6 +42,13 @@
             prepared.model.provider != nil && (state == .cancelled || state == .refused)
         }
 
+        /// A cloud run that ended without a reported charge after the request may have reached the provider.
+        var chargeUnknown: Bool {
+            guard prepared.model.provider != nil, selection?.usage?.chargeUSD == nil else { return false }
+            if mayStillCharge { return true }
+            return [.timedOut, .offline, .providerFailed, .invalidOutput].contains(failure)
+        }
+
         var statusKey: String {
             if failure == .guardrail { return "Ask AI cannot do that" }
             if failure == .unverifiedAmount {

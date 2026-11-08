@@ -96,7 +96,7 @@ struct OpenRouterChatAdapter: NativeAIAdapter {
         let data = try requireSuccess(response)["data"] as? [String: Any]
         return .init(
             suffix: Self.suffix(key), limitUSD: Self.text(data?["limit"]),
-            remainingUSD: Self.text(data?["limit_remaining"]))
+            remainingUSD: Self.text(data?["limit_remaining"]), usageUSD: Self.text(data?["usage"]))
     }
 
     /// The sign-in exchange: a single-use code and its verifier give a user-controlled key.

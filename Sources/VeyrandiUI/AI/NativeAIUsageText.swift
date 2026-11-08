@@ -145,6 +145,17 @@
                 if total.unpricedRequests > 0 {
                     Text.shell("Unpriced requests: \(total.unpricedRequests), not in the charge.")
                 }
+                if total.unknownRequests > 0 {
+                    Text.shell("Requests with an unknown charge: \(total.unknownRequests)")
+                    if total.approximateUnknownUSD > 0 {
+                        Text.shell(
+                            """
+                            About \(dollars(total.approximateUnknownUSD)) by the key's usage. Other apps can use \
+                            this key.
+                            """
+                        )
+                    }
+                }
                 if total.heldUSD > 0 {
                     Text.shell("Held for requests without a known charge: \(dollars(total.heldUSD))")
                 }

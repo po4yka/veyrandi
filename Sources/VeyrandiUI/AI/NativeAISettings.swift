@@ -224,6 +224,9 @@
                 VStack(alignment: .leading, spacing: 4) {
                     Text.shell("The key stays in the Keychain of this iPhone and does not sync.")
                     Text.shell("Veyrandi never shows it again, logs it, or puts it in a backup.")
+                    if provider == .openRouter {
+                        Text.shell("Before each request, Veyrandi reads the usage of this key from OpenRouter.")
+                    }
                     if let failure = session.failure { NativeAIFailureText(failure: failure) }
                 }
             }

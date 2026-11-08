@@ -26,6 +26,9 @@ public struct NativeAIUsageTotal: Hashable, Sendable {
     /// Upper estimates of sends whose charge is not known: running, unanswered, or answered without a charge.
     /// A monthly limit counts them with `chargeUSD`.
     public var heldUSD: Decimal = 0
+    /// Requests whose charge stayed unknown, and the approximate charge of those that the key's usage could show.
+    public var unknownRequests = 0
+    public var approximateUnknownUSD: Decimal = 0
 
     public init() {}
 
@@ -59,11 +62,20 @@ public struct NativeAIMeteredService: NativeAIService {
         let catalog = try? await store.catalog(for: provider)
         let pricing = NativeAIPriceList.pricing(provider: provider, model: request.model, catalog: catalog)
         let held = try await hold(request, provider: provider, pricing: pricing, month: month)
+        let usageBefore = await keyUsage(provider)
         var response: NativeAIStructuredResponse
         do {
             response = try await base.generate(request, provider: provider)
         } catch let failure as NativeAIFailure where !failure.mayHaveCharge {
             if let held { try? await store.release(held, provider: provider, month: month) }
+            throw failure
+        } catch let failure as NativeAIFailure {
+            // The charge is unknown. OpenRouter shows a change in the key's usage, which other apps can also cause.
+            var approximate: Decimal?
+            if let usageBefore, let usageAfter = await keyUsage(provider), usageAfter >= usageBefore {
+                approximate = usageAfter - usageBefore
+            }
+            try? await store.recordUnknownCharge(approximateUSD: approximate, provider: provider, month: month)
             throw failure
         }
         // Without a known charge, the held estimate stays and counts against the limit.
@@ -74,6 +86,14 @@ public struct NativeAIMeteredService: NativeAIService {
         try? await store.recordUsage(priced, provider: provider, month: month)
         if let held, priced.chargeUSD != nil { try? await store.release(held, provider: provider, month: month) }
         return response
+    }
+
+    /// The key's total usage, for OpenRouter only. The read sends no financial data and costs nothing.
+    private func keyUsage(_ provider: NativeAIProvider) async -> Decimal? {
+        guard provider == .openRouter, let text = try? await base.account(provider).usageUSD,
+            let value = Decimal(string: text, locale: Locale(identifier: "en_US_POSIX")), !value.isNaN, value >= 0
+        else { return nil }
+        return value
     }
 
     /// Every send passes here first. With a limit, the store holds the upper estimate of the request when this
@@ -161,4 +181,7 @@ extension NativeAIPreferencesStore {
         _ estimate: Decimal, provider: NativeAIProvider, month: NativeAIUsageMonth, limit: Decimal
     ) async throws -> Bool { true }
     public func release(_ estimate: Decimal, provider: NativeAIProvider, month: NativeAIUsageMonth) async throws {}
+    public func recordUnknownCharge(
+        approximateUSD: Decimal?, provider: NativeAIProvider, month: NativeAIUsageMonth
+    ) async throws {}
 }

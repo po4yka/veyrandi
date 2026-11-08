@@ -1,6 +1,74 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Before each request, Veyrandi reads the usage of this key from OpenRouter." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Before each request, Veyrandi reads the usage of this key from OpenRouter."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перед каждым запросом Veyrandi читает расход этого ключа в OpenRouter."
+          }
+        }
+      }
+    },
+    "Settings > AI analysis > OpenRouter shows an approximate charge from the key's usage." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings > AI analysis > OpenRouter shows an approximate charge from the key's usage."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настройки > Анализ с ИИ > OpenRouter показывает примерную стоимость по расходу ключа."
+          }
+        }
+      }
+    },
+    "Requests with an unknown charge: %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requests with an unknown charge: %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запросы с неизвестной стоимостью: %lld"
+          }
+        }
+      }
+    },
+    "About %@ by the key's usage. Other apps can use this key." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About %@ by the key's usage. Other apps can use this key."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Около %@ по расходу ключа. Этим ключом могут пользоваться другие приложения."
+          }
+        }
+      }
+    },
     "Ask about this" : {
       "extractionState" : "manual",
       "localizations" : {
