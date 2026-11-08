@@ -152,55 +152,6 @@
             .accessibilityIdentifier("native.record.split.remainder")
         }
 
-        private func partSection(_ index: Int) -> some View {
-            Section {
-                TextField(text: amountBinding(index)) { Text.shell("Amount") }
-                    .keyboardType(.decimalPad)
-                    .focused($focused, equals: .amount(parts[index].id))
-                    .monospacedDigit()
-                    .accessibilityLabel(Text.shell("Amount, part \(index + 1)"))
-                    .accessibilityIdentifier("native.record.split.amount.\(index)")
-                Button {
-                    useRemainder(index)
-                } label: {
-                    Text.shell("Use remainder")
-                }
-                .accessibilityLabel(Text.shell("Use remainder, part \(index + 1)"))
-                .accessibilityIdentifier("native.record.split.remainder.\(index)")
-                Picker(selection: $parts[index].category) {
-                    Text.shell("Uncategorized").tag(EntityID<VeyrandiCore.Category>?.none)
-                    ForEach(ledger.book?.catalog.activeCategories(for: .expense) ?? [], id: \.id) { value in
-                        Text(verbatim: value.name).tag(Optional(value.id))
-                    }
-                } label: {
-                    Text.shell("Category")
-                }
-                .accessibilityIdentifier("native.record.split.category.\(index)")
-                if hidden {
-                    LabeledContent {
-                        Text.shell("Amounts are hidden")
-                    } label: {
-                        Text.shell("Note")
-                    }
-                } else {
-                    TextField(text: $parts[index].note, axis: .vertical) { Text.shell("Note") }
-                        .focused($focused, equals: .note(parts[index].id))
-                        .accessibilityLabel(Text.shell("Note, part \(index + 1)"))
-                        .accessibilityIdentifier("native.record.split.note.\(index)")
-                }
-                if parts.count > 2 {
-                    Button(role: .destructive) {
-                        parts.remove(at: index)
-                    } label: {
-                        Text.shell("Remove part")
-                    }
-                    .accessibilityLabel(Text.shell("Remove part \(index + 1)"))
-                }
-            } header: {
-                Text.shell("Part \(index + 1)")
-            }
-        }
-
         /// Adds what is left of the record to this part.
         private func useRemainder(_ index: Int) {
             let others = amounts.enumerated().filter { $0.offset != index }.compactMap(\.element)
@@ -233,6 +184,62 @@
         }
 
         private func finish(_ accepted: Bool) { if accepted { dismiss() } }
+    }
+
+    extension NativeRecordSplitEditor {
+        private func partSection(_ index: Int) -> some View {
+            Section {
+                TextField(text: amountBinding(index)) { Text.shell("Amount") }
+                    .keyboardType(.decimalPad)
+                    .focused($focused, equals: .amount(parts[index].id))
+                    .monospacedDigit()
+                    .accessibilityLabel(Text.shell("Amount, part \(index + 1)"))
+                    .accessibilityIdentifier("native.record.split.amount.\(index)")
+                Button {
+                    useRemainder(index)
+                } label: {
+                    Text.shell("Use remainder")
+                }
+                .accessibilityLabel(Text.shell("Use remainder, part \(index + 1)"))
+                .accessibilityIdentifier("native.record.split.remainder.\(index)")
+                Picker(selection: $parts[index].category) {
+                    Text.shell("Uncategorized").tag(EntityID<VeyrandiCore.Category>?.none)
+                    ForEach(ledger.book?.catalog.activeCategories(for: .expense) ?? [], id: \.id) { value in
+                        Text(verbatim: value.name).tag(Optional(value.id))
+                    }
+                } label: {
+                    Text.shell("Category")
+                }
+                .accessibilityIdentifier("native.record.split.category.\(index)")
+                noteRow(index)
+                if parts.count > 2 {
+                    Button(role: .destructive) {
+                        parts.remove(at: index)
+                    } label: {
+                        Text.shell("Remove part")
+                    }
+                    .accessibilityLabel(Text.shell("Remove part \(index + 1)"))
+                }
+            } header: {
+                Text.shell("Part \(index + 1)")
+            }
+        }
+
+        /// While amounts are hidden, the part note stays closed.
+        @ViewBuilder private func noteRow(_ index: Int) -> some View {
+            if hidden {
+                LabeledContent {
+                    Text.shell("Amounts are hidden")
+                } label: {
+                    Text.shell("Note")
+                }
+            } else {
+                TextField(text: $parts[index].note, axis: .vertical) { Text.shell("Note") }
+                    .focused($focused, equals: .note(parts[index].id))
+                    .accessibilityLabel(Text.shell("Note, part \(index + 1)"))
+                    .accessibilityIdentifier("native.record.split.note.\(index)")
+            }
+        }
     }
 
     /// Undo split previews the classification change and restores the source once.

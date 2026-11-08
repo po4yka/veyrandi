@@ -69,6 +69,9 @@ final class NativePlanningPrivacyTests: XCTestCase {
         XCTAssertEqual(row.label, "Budget"); assertHidden(original, in: app); row.tap()
         XCTAssertTrue(app.shellElement("native.budget.cash.detail").waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.navigationBars["Budget"].exists); assertHidden(original, in: app)
+        let pool = app.shellElement("native.budget.cash.pool")
+        lifeWaitLabel(pool, contains: "Amounts are hidden", "The unassigned pool must hide its amount.")
+        XCTAssertFalse(pool.label.contains("€"), "The unassigned pool must not show money: \(pool.label).")
         let assign = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.cash.assign."))
             .firstMatch
         for _ in 0..<5 where !assign.exists || !assign.isHittable { app.swipeUp() }

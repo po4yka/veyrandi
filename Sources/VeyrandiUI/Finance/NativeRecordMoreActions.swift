@@ -2,8 +2,8 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// What the record page can offer for one record. While amounts are hidden, the in-place category list stays closed,
-    /// and Split and Record a refund open with masked amount fields.
+    /// What the record page can offer for one record. While amounts are hidden, the in-place category list stays
+    /// closed, and Split and Record a refund open with masked amount fields.
     struct NativeRecordMoreActions {
         let category: Bool
         let duplicate: Bool
