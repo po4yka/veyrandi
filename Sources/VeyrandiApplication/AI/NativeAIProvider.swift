@@ -78,14 +78,20 @@ public struct NativeAIPreferences: Hashable, Sendable {
     public var models: [NativeAIProvider: String]
     public var reviewsBeforeSending: Bool
     public var credentials: [NativeAIProvider: NativeAICredentialStatus]
+    /// The periodic reviews of every space on this device.
+    public var reviews: [NativeAIReviewPolicy]
+    /// The most that cloud requests of this device may cost in one calendar month, in US dollars. Nil sets no limit.
+    public var monthlyLimitUSD: Decimal?
     public let revision: Revision
 
     public init(
         route: NativeAIRoute = .onDevice, models: [NativeAIProvider: String] = [:], reviewsBeforeSending: Bool = true,
-        credentials: [NativeAIProvider: NativeAICredentialStatus] = [:], revision: Revision = .initial
+        credentials: [NativeAIProvider: NativeAICredentialStatus] = [:], reviews: [NativeAIReviewPolicy] = [],
+        monthlyLimitUSD: Decimal? = nil, revision: Revision = .initial
     ) {
         self.route = route; self.models = models; self.reviewsBeforeSending = reviewsBeforeSending
-        self.credentials = credentials; self.revision = revision
+        self.credentials = credentials; self.reviews = reviews; self.monthlyLimitUSD = monthlyLimitUSD
+        self.revision = revision
     }
 
     /// The cloud route that can run now: a provider with a stored key and a chosen model.
@@ -99,7 +105,7 @@ public struct NativeAIPreferences: Hashable, Sendable {
     public func withRevision(_ revision: Revision) -> Self {
         .init(
             route: route, models: models, reviewsBeforeSending: reviewsBeforeSending, credentials: credentials,
-            revision: revision)
+            reviews: reviews, monthlyLimitUSD: monthlyLimitUSD, revision: revision)
     }
 }
 
@@ -122,4 +128,12 @@ public protocol NativeAIPreferencesStore: Sendable {
     /// The use of one provider in one month of this device, or nil when nothing was recorded.
     func usageTotal(for provider: NativeAIProvider, month: NativeAIUsageMonth) async throws -> NativeAIUsageTotal?
     func recordUsage(_ usage: NativeAIUsage, provider: NativeAIProvider, month: NativeAIUsageMonth) async throws
+    /// Adds `estimate` to the held amount of the provider's month, only when the charges and held amounts of every
+    /// provider in that month plus the estimate stay within `limit`. One critical section, so two sends cannot both
+    /// take the last room.
+    func hold(
+        _ estimate: Decimal, provider: NativeAIProvider, month: NativeAIUsageMonth, limit: Decimal
+    ) async throws -> Bool
+    /// Removes an estimate that `hold` added.
+    func release(_ estimate: Decimal, provider: NativeAIProvider, month: NativeAIUsageMonth) async throws
 }

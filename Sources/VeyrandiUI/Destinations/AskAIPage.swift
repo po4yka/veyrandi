@@ -88,7 +88,11 @@
                 }
             }
             .safeAreaInset(edge: .bottom) { if session?.readiness != .unavailable(.analysisOff) { composer } }
-            .task { await session?.load(spaceID: ledger.spaceID, language: language) }
+            .task {
+                await session?.load(spaceID: ledger.spaceID, language: language)
+                takePendingReview()
+            }
+            .onChange(of: shell.pendingAIReview) { takePendingReview() }
             .onChange(of: chosenLanguage) {
                 invalidate(); reload()
             }
@@ -319,12 +323,32 @@
             submit(draft.trimmingCharacters(in: .whitespacesAndNewlines), retrying: false)
         }
 
+        /// A periodic review from Settings starts its own thread over its period. The period's completed run opens
+        /// instead, so one period never sends twice.
+        private func takePendingReview() {
+            guard let pending = shell.pendingAIReview, let session, ready, !busy else { return }
+            shell.pendingAIReview = nil
+            let mark = NativeAIReviewMark(policy: pending.policy, period: pending.period)
+            if let done = session.history.first(where: {
+                $0.prepared.request.review == mark && $0.state == .validated
+            }) {
+                shell.open(.analytics(.historyRun(runID: done.prepared.request.run.id.rawValue)))
+                return
+            }
+            session.startNewThread()
+            period = .since
+            periodStart = NativeFinancialDay.display(pending.period) ?? Date()
+            let question = Localizer(locale: locale)(
+                pending.monthly ? "Review my finances for this month." : "Review my finances for this week.")
+            submit(question, retrying: false, review: mark)
+        }
+
         /// Each question, also a retry, is a new run: the device route runs it and a cloud route reviews it first.
-        private func submit(_ text: String, retrying: Bool) {
+        private func submit(_ text: String, retrying: Bool, review: NativeAIReviewMark? = nil) {
             guard let session, let disclosure else { return }
             Task {
                 let reviewed = await session.ask(disclosure: disclosure, retrying: retrying) { thread in
-                    try request(question: text, thread: thread)
+                    try request(question: text, thread: thread, review: review)
                 }
                 guard reviewed else {
                     draft = text
@@ -340,7 +364,7 @@
         /// The chosen period, with the reporting currency and the rates of Settings for accounts in several
         /// currencies. The reviewed request keeps these rates.
         private func request(
-            question: String, thread: EntityID<AIConversation>?
+            question: String, thread: EntityID<AIConversation>?, review: NativeAIReviewMark?
         ) throws -> NativeAccountAnalysisRequest {
             guard let read = ledger.financialRead, let cutoff = NativeAnalysisConsent.day(Date()),
                 let chosen = period.period(start: periodStart), case .available(let model) = session?.readiness
@@ -350,7 +374,7 @@
                 read: read, units: units, cutoff: cutoff, language: language, model: model,
                 spending: .init(
                     period: chosen, currency: preferences?.reportingCurrency, rates: preferences?.activeRates ?? []),
-                conversation: .init(question: question), thread: thread)
+                conversation: .init(question: question), thread: thread, review: review)
         }
 
         /// The question of the failure on screen. A retry reads the current records and has its own review.
@@ -359,7 +383,7 @@
                 let text = session?.retainedRequest?.conversation.question
                     ?? session?.turns.last?.prepared.request.conversation.question
             else { invalid = true; return }
-            submit(text, retrying: retrying)
+            submit(text, retrying: retrying, review: session?.retainedRequest?.review)
         }
 
         /// The route can have changed, so the page reads it again first. Nothing is sent until Send.
@@ -367,7 +391,11 @@
             let text = session?.retainedRequest?.conversation.question
             Task {
                 await session?.load(spaceID: ledger.spaceID, language: language)
-                if let text { submit(text, retrying: false) } else { retry(retrying: false) }
+                if let text {
+                    submit(text, retrying: false, review: session?.retainedRequest?.review)
+                } else {
+                    retry(retrying: false)
+                }
             }
         }
 

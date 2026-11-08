@@ -9,7 +9,8 @@
         static func request(  // swiftlint:disable:this function_parameter_count
             read: FinancialEngineRead, units: Set<EntityID<AccountUnit>>, cutoff: FinancialDate,
             language: NativeAnalysisLanguage, model: NativeAnalysisModelInfo, spending: NativeSpendingRequest,
-            conversation asked: NativeConversationRequest, thread: EntityID<AIConversation>?
+            conversation asked: NativeConversationRequest, thread: EntityID<AIConversation>?,
+            review: NativeAIReviewMark? = nil
         ) throws -> NativeAccountAnalysisRequest {
             let now = Date(), space = read.basis.spaceID, principal = read.basis.principal
             let metadata = try RecordMetadata(spaceID: space, createdAt: now)
@@ -34,7 +35,7 @@
                 authorization: .init(
                     consent: consent, conversation: conversation, profile: profile, provider: provider),
                 selectedUnits: units, cutoff: cutoff, language: language, spending: spending,
-                conversation: asked)
+                conversation: asked, review: review)
         }
 
         private static func providerProfile(

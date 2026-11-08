@@ -70,6 +70,8 @@ public actor NativeAnalysisService {
             draft.spending, read: read, limit: small ? 10 : NativeConversationContext.recordLimit)
         let categories = NativeConversationSource.categories(
             read: read, limit: small ? 20 : NativeConversationContext.categoryLimit)
+        let tags = NativeConversationSource.tags(read: read, limit: small ? 10 : NativeConversationContext.tagLimit)
+        let accounts = NativeConversationSource.accounts(draft.facts)
         let values = draft.conversationValues
         for prior in earlier {
             let other = prior.prepared
@@ -77,7 +79,8 @@ public actor NativeAnalysisService {
                 other.request.selectedUnits == request.selectedUnits, other.request.cutoff == request.cutoff,
                 other.request.spending == request.spending, other.request.language == request.language,
                 other.conversationValues == values, other.conversation.records == records,
-                other.conversation.categories == categories
+                other.conversation.categories == categories, other.conversation.tags == tags,
+                other.conversation.accounts == accounts
             else { throw NativeAnalysisFailure.threadChanged }
         }
         // Every turn on the page shares one context, also a failed turn; only a checked answer goes to the model.
@@ -89,7 +92,7 @@ public actor NativeAnalysisService {
                 question: prior.prepared.request.conversation.question,
                 answer: reply.sentences.map(\.text).joined(separator: " "))
         }
-        return .init(thread: thread, records: records, categories: categories)
+        return .init(thread: thread, records: records, categories: categories, tags: tags, accounts: accounts)
     }
 }
 
@@ -119,8 +122,36 @@ enum NativeConversationSource {
                 return .init(
                     id: "r\(index + 1)", event: .init(spaceID: read.basis.spaceID, id: event.id),
                     revision: event.metadata.revision, date: event.dates.financialDate, amount: component.amount,
-                    counterparty: counterparty, category: event.content.classifications.first?.category)
+                    counterparty: counterparty, category: event.content.classifications.first?.category,
+                    tags: event.eventTags,
+                    unit: event.movements.count == 1 ? event.movements.first?.accountUnit : nil)
             }
+    }
+
+    /// The active tags that the most records use, so a long catalog sends its likely tags, not an arbitrary part.
+    static func tags(read: FinancialEngineRead, limit: Int) -> [NativeConversationTag] {
+        var uses: [EntityID<Tag>: Int] = [:]
+        for event in read.ledger.events where event.metadata.state.isActive {
+            for tag in event.eventTags { uses[tag.id, default: 0] += 1 }
+        }
+        return read.ledger.catalog.tags
+            .filter(\.metadata.state.isActive)
+            .sorted {
+                (uses[$0.id] ?? 0, $1.id.rawValue.uuidString) > (uses[$1.id] ?? 0, $0.id.rawValue.uuidString)
+            }
+            .prefix(limit).enumerated().map { index, tag in
+                .init(id: "t\(index + 1)", tag: .init(spaceID: read.basis.spaceID, id: tag.id), name: tag.name)
+            }
+    }
+
+    /// The selected accounts, which the review already names.
+    static func accounts(_ facts: [NativeAnalysisFact]) -> [NativeConversationAccount] {
+        let ordered = facts.sorted { $0.unit.id.rawValue.uuidString < $1.unit.id.rawValue.uuidString }
+        return ordered.enumerated().map { index, fact in
+            .init(
+                id: "a\(index + 1)", unit: .init(spaceID: fact.unit.metadata.spaceID, id: fact.unit.id),
+                name: fact.accountName, currency: fact.unit.currency)
+        }
     }
 
     static func categories(read: FinancialEngineRead, limit: Int) -> [NativeConversationCategory] {

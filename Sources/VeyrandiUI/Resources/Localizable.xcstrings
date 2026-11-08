@@ -1,6 +1,652 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Before each cloud request, Veyrandi adds its highest possible charge to this month's charges on this iPhone and refuses a request over the limit. A request without a known charge counts at its highest possible charge." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Before each cloud request, Veyrandi adds its highest possible charge to this month's charges on this iPhone and refuses a request over the limit. A request without a known charge counts at its highest possible charge."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перед каждым облачным запросом Veyrandi прибавляет его наибольшую возможную стоимость к расходам этого месяца на этом iPhone и отклоняет запрос сверх лимита. Запрос без известной стоимости учитывается по наибольшей возможной стоимости."
+          }
+        }
+      }
+    },
+    "Counted this month" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Counted this month"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Учтено в этом месяце"
+          }
+        }
+      }
+    },
+    "Estimate before sending: at most %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimate before sending: at most %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оценка до отправки: не больше %@"
+          }
+        }
+      }
+    },
+    "No estimate: this model has no dated price." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No estimate: this model has no dated price."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оценки нет: у этой модели нет датированной цены."
+          }
+        }
+      }
+    },
+    "Use not reported. The charge is unknown; see your provider account." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use not reported. The charge is unknown; see your provider account."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Использование не сообщено. Стоимость неизвестна; смотрите аккаунт провайдера."
+          }
+        }
+      }
+    },
+    "Held for requests without a known charge: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Held for requests without a known charge: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удержано для запросов без известной стоимости: %@"
+          }
+        }
+      }
+    },
+    "Monthly limit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monthly limit"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Месячный лимит"
+          }
+        }
+      }
+    },
+    "Limit in US dollars" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limit in US dollars"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лимит в долларах США"
+          }
+        }
+      }
+    },
+    "Remove the limit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove the limit"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Убрать лимит"
+          }
+        }
+      }
+    },
+    "This request could go over your monthly AI limit. Nothing was sent. Change the limit in Settings > AI analysis." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This request could go over your monthly AI limit. Nothing was sent. Change the limit in Settings > AI analysis."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот запрос может превысить месячный лимит ИИ. Ничего не отправлено. Измените лимит в Настройках > Анализ с ИИ."
+          }
+        }
+      }
+    },
+    "This model has no dated price, so your monthly AI limit cannot be checked. Nothing was sent." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This model has no dated price, so your monthly AI limit cannot be checked. Nothing was sent."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У этой модели нет датированной цены, поэтому месячный лимит ИИ нельзя проверить. Ничего не отправлено."
+          }
+        }
+      }
+    },
+    "Periodic reviews" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Periodic reviews"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Регулярные обзоры"
+          }
+        }
+      }
+    },
+    "New periodic review" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New periodic review"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новый регулярный обзор"
+          }
+        }
+      }
+    },
+    "A review runs only when you tap Generate. A cloud route shows the data to send first." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A review runs only when you tap Generate. A cloud route shows the data to send first."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обзор запускается только по кнопке «Создать». Облачный маршрут сначала показывает данные для отправки."
+          }
+        }
+      }
+    },
+    "Cadence" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cadence"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Периодичность"
+          }
+        }
+      }
+    },
+    "Edit review" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit review"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить обзор"
+          }
+        }
+      }
+    },
+    "Current period from" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current period from"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текущий период с"
+          }
+        }
+      }
+    },
+    "Paused. Resume to generate a review." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paused. Resume to generate a review."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приостановлено. Возобновите, чтобы создать обзор."
+          }
+        }
+      }
+    },
+    "Resume reviews" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume reviews"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Возобновить обзоры"
+          }
+        }
+      }
+    },
+    "Pause reviews" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause reviews"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приостановить обзоры"
+          }
+        }
+      }
+    },
+    "Delete review" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete review"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить обзор"
+          }
+        }
+      }
+    },
+    "Delete this review?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this review?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить этот обзор?"
+          }
+        }
+      }
+    },
+    "Runs that it generated stay in Analysis history." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runs that it generated stay in Analysis history."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Созданные им запуски останутся в истории анализа."
+          }
+        }
+      }
+    },
+    "Open current review" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open current review"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть текущий обзор"
+          }
+        }
+      }
+    },
+    "Generate current review" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Generate current review"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создать текущий обзор"
+          }
+        }
+      }
+    },
+    "Review my finances for this month." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review my finances for this month."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сделай обзор моих финансов за этот месяц."
+          }
+        }
+      }
+    },
+    "Review my finances for this week." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review my finances for this week."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сделай обзор моих финансов за эту неделю."
+          }
+        }
+      }
+    },
+    "Not changed: this change does not apply to this record" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not changed: this change does not apply to this record"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не изменено: это изменение не подходит к этой записи"
+          }
+        }
+      }
+    },
+    "This change does not apply to this record." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This change does not apply to this record."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это изменение не подходит к этой записи."
+          }
+        }
+      }
+    },
+    "Notes, attachments, locations and other spaces are not sent." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notes, attachments, locations and other spaces are not sent."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заметки, вложения, места и другие пространства не отправляются."
+          }
+        }
+      }
+    },
+    "Notes, attachments, locations and other spaces" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notes, attachments, locations and other spaces"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заметки, вложения, места и другие пространства"
+          }
+        }
+      }
+    },
+    "Records: date, amount, category, tags, account and counterparty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Records: date, amount, category, tags, account and counterparty"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записи: дата, сумма, категория, теги, счёт и контрагент"
+          }
+        }
+      }
+    },
+    "Not saved: the change could not be stored. The record did not change." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not saved: the change could not be stored. The record did not change."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не сохранено: изменение не удалось записать. Запись не изменилась."
+          }
+        }
+      }
+    },
+    "Account names" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account names"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Названия счетов"
+          }
+        }
+      }
+    },
+    "Tag names" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag names"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Названия тегов"
+          }
+        }
+      }
+    },
+    "Add tags" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add tags"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить теги"
+          }
+        }
+      }
+    },
+    "%@ balance" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ balance"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Баланс: %@"
+          }
+        }
+      }
+    },
+    "No exact balance" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No exact balance"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет точного баланса"
+          }
+        }
+      }
+    },
     "%@ delivered or done" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -49497,23 +50143,6 @@
         }
       }
     },
-    "Not saved: the change could not be stored. The record keeps its category." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not saved: the change could not be stored. The record keeps its category."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Не сохранено: изменение не удалось записать. Категория записи осталась прежней."
-          }
-        }
-      }
-    },
     "Not changed: excluded by you" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -49633,23 +50262,6 @@
         }
       }
     },
-    "Records: date, amount, category and counterparty" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Records: date, amount, category and counterparty"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Записи: дата, сумма, категория и контрагент"
-          }
-        }
-      }
-    },
     "Earlier turns of this thread" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -49663,23 +50275,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Прошлые сообщения этой беседы"
-          }
-        }
-      }
-    },
-    "Notes, attachments, locations, tags and other spaces" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notes, attachments, locations, tags and other spaces"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Заметки, вложения, места, теги и другие пространства"
           }
         }
       }
@@ -50058,23 +50653,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Названия категорий"
-          }
-        }
-      }
-    },
-    "Notes, attachments, locations, tags and other spaces are not sent." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notes, attachments, locations, tags and other spaces are not sent."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Заметки, вложения, места, теги и другие пространства не отправляются."
           }
         }
       }

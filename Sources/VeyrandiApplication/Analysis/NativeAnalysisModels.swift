@@ -17,6 +17,8 @@ public enum NativeAnalysisFailure: String, Error, Hashable, Sendable {
     case unverifiedAmount
     /// The scope, source or route of the thread changed, so the question starts a new thread.
     case threadChanged
+    /// The person's monthly AI spending limit refused the send, or could not be checked. Nothing was sent.
+    case overLimit, limitUnchecked
 }
 
 public struct NativeAnalysisModelInfo: Hashable, Sendable {
@@ -63,12 +65,14 @@ public struct NativeAccountAnalysisRequest: Hashable, Sendable {
     public let spending: NativeSpendingRequest
     /// The free question of the turn.
     public let conversation: NativeConversationRequest
+    /// The periodic review and period that generated this run, if any.
+    public let review: NativeAIReviewMark?
     public init(
         run: AnalysisRun, authorization: RunAuthorizationRecords, selectedUnits: Set<EntityID<AccountUnit>>,
         cutoff: FinancialDate, language: NativeAnalysisLanguage = .english, spending: NativeSpendingRequest = .init(),
-        conversation: NativeConversationRequest
+        conversation: NativeConversationRequest, review: NativeAIReviewMark? = nil
     ) {
-        self.conversation = conversation
+        self.conversation = conversation; self.review = review
         self.run = run; self.authorization = authorization; self.selectedUnits = selectedUnits
         self.cutoff = cutoff; self.language = language; self.spending = spending
     }

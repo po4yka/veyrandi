@@ -13,8 +13,14 @@ struct OnDeviceConversationSentence {
 struct OnDeviceConversationChange {
     @Guide(description: "A record id from the input.")
     let record: String
-    @Guide(description: "A category id from the input, or empty to remove the category.")
+    @Guide(description: "The kind of change.", .anyOf(["category", "tags", "account"]))
+    let kind: String
+    @Guide(description: "Kind category: a category id from the input, or empty to remove the category.")
     let category: String
+    @Guide(description: "Kind tags: tag ids from the input that join the record.")
+    let tags: [String]
+    @Guide(description: "Kind account: an account id from the input in the same currency.")
+    let account: String
 }
 
 @Generable

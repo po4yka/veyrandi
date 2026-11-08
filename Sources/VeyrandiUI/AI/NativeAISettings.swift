@@ -43,6 +43,7 @@
                 Text.shell("Veyrandi never switches routes by itself. A change applies to the next request.")
             }
             NativeAIUnavailableRoutes()
+            NativeAIPlanSection(session: session)
             Section {
                 Toggle(
                     isOn: Binding(
@@ -82,6 +83,38 @@
             }
             .accessibilityAddTraits(session.preferences.route == route ? .isSelected : [])
             .accessibilityIdentifier(route == .off ? "native.ai.route.off" : "native.ai.route.device")
+        }
+    }
+
+    /// Periodic reviews and the monthly limit of cloud requests.
+    struct NativeAIPlanSection: View {
+        let session: NativeAISettingsSession
+        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var locale
+
+        var body: some View {
+        Section {
+            NavigationLink {
+                NativeAIReviewsPage(session: session)
+            } label: {
+                Text.shell("Periodic reviews")
+            }
+            .accessibilityIdentifier("native.ai.reviews")
+            NavigationLink {
+                NativeAILimitPage(session: session)
+            } label: {
+                LabeledContent {
+                    if let limit = session.preferences.monthlyLimitUSD {
+                        Text(verbatim: NativeAIDollars(hidden: hidden, locale: locale)(limit))
+                    } else {
+                        Text.shell("No limit")
+                    }
+                } label: {
+                    Text.shell("Monthly limit")
+                }
+            }
+            .accessibilityIdentifier("native.ai.limit")
+        }
         }
     }
 

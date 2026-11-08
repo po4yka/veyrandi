@@ -30,6 +30,38 @@ struct SwiftDataAIPreferencesStoreTests {
         }
     }
 
+    @Test func reviewsAndTheLimitRoundTrip() async throws {
+        let (store, folder) = try store()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let review = try NativeAIReviewPolicy(spaceID: SpaceID(), name: "Weekly review", cadence: .weekly, paused: true)
+        let value = NativeAIPreferences(
+            reviews: [review], monthlyLimitUSD: Decimal(string: "2.50", locale: Locale(identifier: "en_US_POSIX")))
+        let saved = try await store.save(value, expectedRevision: .initial)
+        let read = try await store.read()
+        #expect(read == saved)
+        #expect(read.reviews == [review])
+        #expect(read.monthlyLimitUSD == Decimal(string: "2.50", locale: Locale(identifier: "en_US_POSIX")))
+    }
+
+    @Test func aHoldIsAtomicOverEveryProviderAndReleaseReturnsIt() async throws {
+        let (store, folder) = try store()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let month = NativeAIUsageMonth(Date(timeIntervalSince1970: 1_793_664_000))
+        let posix = Locale(identifier: "en_US_POSIX")
+        let limit = try #require(Decimal(string: "0.10", locale: posix))
+        let estimate = try #require(Decimal(string: "0.04", locale: posix))
+        try await store.recordUsage(
+            .init(inputTokens: 1, outputTokens: 1, reportedCostUSD: "0.02"), provider: .anthropic, month: month)
+        // 0.02 charged plus two holds of 0.04 is exactly the limit; a third hold would go over.
+        #expect(try await store.hold(estimate, provider: .openAI, month: month, limit: limit))
+        #expect(try await store.hold(estimate, provider: .openRouter, month: month, limit: limit))
+        #expect(try await !store.hold(estimate, provider: .openAI, month: month, limit: limit))
+        #expect(try await store.usageTotal(for: .openAI, month: month)?.heldUSD == estimate)
+        try await store.release(estimate, provider: .openAI, month: month)
+        #expect(try await store.usageTotal(for: .openAI, month: month)?.heldUSD == 0)
+        #expect(try await store.hold(estimate, provider: .openAI, month: month, limit: limit))
+    }
+
     @Test func catalogsAreStoredPerProvider() async throws {
         let (store, folder) = try store()
         defer { try? FileManager.default.removeItem(at: folder) }

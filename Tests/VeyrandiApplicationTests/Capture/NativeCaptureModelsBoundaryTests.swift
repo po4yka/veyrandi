@@ -66,7 +66,8 @@ struct NativeCaptureModelsBoundaryTests {
             (.cancelled, .cancelled),
             (.modelUnavailable, .cloudUnavailable), (.noPermittedEndpoint, .cloudUnavailable),
             (.requestRejected, .cloudUnavailable), (.serverError, .cloudUnavailable),
-            (.routeChanged, .cloudUnavailable),
+            (.routeChanged, .cloudUnavailable), (.overLimit, .cloudOverLimit),
+            (.limitUnchecked, .cloudLimitUnchecked),
         ])
     func providerFailureTranslation(provider: NativeAIFailure, capture: NativeCaptureFailure) {
         #expect(NativeCaptureFailure(provider) == capture)

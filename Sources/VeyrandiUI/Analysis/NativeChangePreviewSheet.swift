@@ -30,7 +30,7 @@
             NavigationStack {
                 List($rows) { $row in
                     NativeChangePreviewRow(
-                        row: $row, blocker: blocker(row), result: results?[row.id],
+                        row: $row, record: record, blocker: blocker(row), result: results?[row.id],
                         locked: applying || results != nil)
                 }
                 .navigationTitle(Text.shell("Review changes"))
@@ -98,10 +98,17 @@
 
     private struct NativeChangePreviewRow: View {
         @Binding var row: NativeChangeRow
+        let record: NativeAnalysisRecord
         let blocker: NativeChangeSkip?
         let result: NativeChangeResult?
         let locked: Bool
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var locale
+
+        private func accountName(_ name: String) -> String {
+            NativeAnalysisAccountPresentation.name(name, hidden: hidden, locale: locale)
+        }
 
         private var identifier: String { "native.analysis.preview.row.\(row.id)" }
         private var event: LedgerEvent? { ledger.book?.events.first { $0.id == row.change.record.id } }
@@ -117,6 +124,16 @@
                 Toggle(isOn: $row.included) { Text.shell("Include this change") }
                     .disabled(locked || blocker != nil)
                     .accessibilityIdentifier("\(identifier).include")
+                switch row.change.edit {
+                case .category: categoryFields
+                case .addTags(let tags): tagFields(tags)
+                case .account(let source, let target): accountFields(source: source, target: target)
+                }
+                outcome
+            }
+        }
+
+        @ViewBuilder private var categoryFields: some View {
                 LabeledContent {
                     if let before = name(row.change.before) {
                         Text(verbatim: before)
@@ -138,8 +155,52 @@
                 }
                 .disabled(locked || !row.included || blocker != nil)
                 .accessibilityIdentifier("\(identifier).category")
-                outcome
+        }
+
+        @ViewBuilder private func tagFields(_ tags: [NativeConversationTag]) -> some View {
+            LabeledContent {
+                Text(verbatim: tags.map(\.name).joined(separator: ", "))
+            } label: {
+                Text.shell("Add tags")
             }
+            .accessibilityIdentifier("\(identifier).tags")
+        }
+
+        /// A move changes two balances; each line states its exact change from the ledger.
+        @ViewBuilder private func accountFields(
+            source: NativeConversationAccount, target: NativeConversationAccount
+        ) -> some View {
+            LabeledContent {
+                Text(verbatim: accountName(source.name))
+            } label: {
+                Text.shell("Before")
+            }
+            LabeledContent {
+                Text(verbatim: accountName(target.name))
+            } label: {
+                Text.shell("After")
+            }
+            .accessibilityIdentifier("\(identifier).account")
+            if result == nil {
+                ForEach(effects, id: \.unit) { effect in
+                    LabeledContent {
+                        if let change = effect.change {
+                            OverviewAmount(money: change, signed: true)
+                        } else {
+                            Text.shell("No exact balance")
+                        }
+                    } label: {
+                        Text.shell("\(accountName(effect.name)) balance")
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("\(identifier).effect.\(effect.unit.id.rawValue)")
+                }
+            }
+        }
+
+        private var effects: [NativeBalanceEffect] {
+            guard let book = ledger.book else { return [] }
+            return (try? NativeConversationApply.balanceEffects(of: row.change, record: record, book: book)) ?? []
         }
 
         private func name(_ reference: ScopedReference<VeyrandiCore.Category>?) -> String? {
@@ -150,16 +211,18 @@
             Group {
                 switch result {
                 case .saved: Text.shell("Saved")
-                case .notSaved: Text.shell("Not saved: the change could not be stored. The record keeps its category.")
+                case .notSaved: Text.shell("Not saved: the change could not be stored. The record did not change.")
                 case .unknown: Text.shell("The save could not be confirmed. Check this record.")
                 case .notChanged(.excluded): Text.shell("Not changed: excluded by you")
                 case .notChanged(.conflict): Text.shell("Not changed: the record changed after this answer")
                 case .notChanged(.missing): Text.shell("Not changed: the record is no longer here")
+                case .notChanged(.notApplicable): Text.shell("Not changed: this change does not apply to this record")
                 case nil:
                     switch blocker {
                     case .conflict:
                         Text.shell("The record changed after this answer. Ask again to refresh this change.")
                     case .missing: Text.shell("The record is no longer here.")
+                    case .notApplicable: Text.shell("This change does not apply to this record.")
                     case .excluded, nil: EmptyView()
                     }
                 }

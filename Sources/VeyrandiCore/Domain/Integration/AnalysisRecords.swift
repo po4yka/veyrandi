@@ -237,7 +237,7 @@ public enum ProposalTarget: Hashable, Sendable {
         case (_, .note): true
         case (.event, .amount), (.budget, .amount), (.plan, .amount), (.recurrence, .amount): true
         case (.event, .date), (.plan, .date), (.recurrence, .date): true
-        case (.event, .classification): true
+        case (.event, .classification), (.event, .tags), (.event, .account): true
         case (.funding, .funding): true
         default: false
         }
@@ -245,8 +245,24 @@ public enum ProposalTarget: Hashable, Sendable {
 }
 
 public enum ProposedChange: Hashable, Sendable {
+    /// Every reference of the change lives in this space, and a tag change names at least one tag.
+    func require(spaceID: SpaceID) throws {
+        switch self {
+        case .classification(let category): try category?.require(spaceID: spaceID)
+        case .tags(let tags):
+            guard !tags.isEmpty else { throw DomainValidationError.invalidValue("proposal tags") }
+            for tag in tags { try tag.require(spaceID: spaceID) }
+        case .account(let unit): try unit.require(spaceID: spaceID)
+        case .amount, .note, .date, .funding: break
+        }
+    }
+
     case amount(Money), note(String), date(FinancialDate)
     case classification(ScopedReference<Category>?), funding(Money)
+    /// These tags join the record's tags.
+    case tags(Set<ScopedReference<Tag>>)
+    /// The record moves to this account unit.
+    case account(ScopedReference<AccountUnit>)
 }
 
 /// A versioned draft only. There is no execution or confirmation method.
@@ -266,7 +282,7 @@ public struct AnalysisProposal: Hashable, DomainEntity {
         try target.require(spaceID: metadata.spaceID)
         for evidence in terms.evidence { try evidence.require(spaceID: metadata.spaceID) }
         for record in terms.sourceRecords { try record.require(spaceID: metadata.spaceID) }
-        if case .classification(let category) = terms.change { try category?.require(spaceID: metadata.spaceID) }
+        try terms.change.require(spaceID: metadata.spaceID)
         guard target.accepts(terms.change) else { throw DomainValidationError.invalidValue("proposal change") }
         guard !terms.evidence.isEmpty || !terms.sourceRecords.isEmpty else {
             throw DomainValidationError.missingReference("proposal evidence")
