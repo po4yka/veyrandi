@@ -51,6 +51,12 @@
                     Text.shell("Not included in net worth").accessibilityIdentifier("native.noncash.excluded")
                 }
             }
+            if position.metadata.state.isActive { actions(position, day: day) }
+            NativeNoncashArchiveSection(position: position, day: day)
+            history(position, current: current)
+        }
+
+        private func actions(_ position: NoncashPosition, day: FinancialDate) -> some View {
             Section {
                 Button {
                     route = .init(
@@ -69,7 +75,6 @@
                 }
                 .accessibilityIdentifier("native.noncash.edit")
             }
-            history(position, current: current)
         }
 
         private func correct(_ value: NoncashValuation, of position: NoncashPosition) {

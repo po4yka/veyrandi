@@ -26,12 +26,13 @@ struct LedgerWireNoncashPosition: Codable {
     let identity: String?
     let note: String?
     let valuations: [Valuation]
+    let archived: LedgerWireDay?
     init(_ value: NoncashPosition) {
         id = value.id.rawValue; metadata = .init(value.metadata); name = value.definition.name
         direction = value.definition.direction.rawValue; ownership = value.definition.ownership.canonicalString
         freshness = value.definition.freshnessDays; included = value.definition.includedInNetWorth
         identity = value.definition.economicIdentity; note = value.definition.note
-        valuations = value.valuations.map(Valuation.init)
+        valuations = value.valuations.map(Valuation.init); archived = value.archivedOn.map(LedgerWireDay.init)
     }
     func value() throws -> NoncashPosition {
         guard let direction = NoncashDirection(rawValue: direction) else { throw LedgerPersistenceError.invalidArchive }
@@ -40,6 +41,6 @@ struct LedgerWireNoncashPosition: Codable {
             definition: .init(
                 name: name, direction: direction, ownership: .init(ownership), freshnessDays: freshness,
                 includedInNetWorth: included, economicIdentity: identity, note: note),
-            valuations: valuations.map { try $0.decoded() })
+            valuations: valuations.map { try $0.decoded() }, archivedOn: archived?.value())
     }
 }

@@ -51398,6 +51398,54 @@
           }
         }
       }
+    },
+    "Archived on %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archived on %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В архиве с %@"
+          }
+        }
+      }
+    },
+    "Archive date" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archive date"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дата архивации"
+          }
+        }
+      }
+    },
+    "Net worth stops counting this position from the archive date. Its valuations stay." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Net worth stops counting this position from the archive date. Its valuations stay."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С даты архивации позиция не входит в капитал. Её оценки сохраняются."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

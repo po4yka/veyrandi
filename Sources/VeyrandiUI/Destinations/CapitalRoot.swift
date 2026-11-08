@@ -108,7 +108,8 @@
                         NativePositionRow(
                             name: hidden ? Localizer(locale: locale)("Account") : item.definition.name,
                             amount: value?.amount, isEstimated: value?.isEstimated ?? false,
-                            showsShare: direction == .asset, percent: value?.compactPercent)
+                            showsShare: direction == .asset, percent: value?.compactPercent,
+                            caption: item.archivedOn == nil ? nil : Localizer(locale: locale)("Archived"))
                     }
                     .accessibilityIdentifier("native.noncash.row.\(item.id.rawValue.uuidString)")
                 }

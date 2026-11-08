@@ -191,6 +191,59 @@ final class NativeCapitalRecordsTests: XCTestCase {
         lifeRetain("Valuation history after a correction", in: again)
     }
 
+    /// An archived position stops counting in net worth from its archive date and keeps its valuation history.
+    func testArchivedPositionLeavesNetWorthAndKeepsItsHistoryAfterRelaunch() async {
+        let store = ["-native-test-store", UUID().uuidString]
+        let app = launchShell(ShellLaunch.english + store)
+        await createCash(in: app)
+        shellTabButton(.capital, in: app).tap()
+        await addCar(in: app)
+        let worth = app.shellElement("native.capital.netWorth")
+        lifeReveal(worth, in: app)
+        lifeWaitLabel(worth, contains: "1,500", "Net worth counts 500 of cash and the car at 1,000.")
+        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.noncash.row."))
+            .firstMatch
+        lifeReveal(row, in: app); row.tap()
+        let archive = app.buttons["native.noncash.archive"]
+        lifeReveal(archive, in: app); lifeTap(archive, in: app)
+        let confirm = app.buttons["native.noncash.archive.confirm"].firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: shellTimeout), "The archive asks for confirmation.")
+        lifeRetain("Archive confirmation", in: app)
+        confirm.tap()
+        assertArchived(in: app)
+        app.navigationBars.buttons.firstMatch.tap()
+        lifeReveal(worth, in: app)
+        lifeWaitLabelDrops(worth, "1,500", "Net worth reads only the cash after the archive.")
+        lifeWaitLabel(worth, contains: "500", "Net worth reads the 500 of cash.")
+
+        app.terminate()
+        let again = launchShell(ShellLaunch.english + store)
+        shellTabButton(.capital, in: again).tap()
+        lifeReveal(worth, in: again)
+        lifeWaitLabel(worth, contains: "500", "The archive survives relaunch.")
+        lifeWaitLabelDrops(worth, "1,500", "Net worth no longer counts the archived car.")
+        lifeReveal(row, in: again)
+        lifeWaitLabel(row, contains: "Archived", "The Capital row marks the position archived.")
+        row.tap()
+        assertArchived(in: again)
+        lifeRetain("Archived position history", in: again)
+    }
+
+    private func lifeWaitLabelDrops(_ element: XCUIElement, _ text: String, _ message: String) {
+        let gone = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "NOT (label CONTAINS %@)", text), object: element)
+        XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: shellTimeout), .completed, message)
+    }
+
+    private func assertArchived(in app: XCUIApplication) {
+        XCTAssertTrue(app.shellElement("native.noncash.archived").waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.buttons["native.noncash.addValuation"].exists, "An archived position takes no new value.")
+        let history = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.noncash.valuation.")).firstMatch
+        lifeReveal(history, in: app)
+        XCTAssertTrue(history.exists, "The valuation history stays.")
+    }
+
     private func assertCorrected(_ originalID: String, in app: XCUIApplication) {
         let value = app.shellElement("native.noncash.value")
         lifeReveal(value, in: app)

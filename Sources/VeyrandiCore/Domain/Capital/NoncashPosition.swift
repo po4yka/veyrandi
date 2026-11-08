@@ -54,15 +54,26 @@ public struct NoncashPosition: DomainEntity, Hashable, Sendable {
     public let metadata: RecordMetadata
     public let definition: NoncashDefinition
     public let valuations: [NoncashValuation]
+    /// From this date net worth no longer counts the position. Only an archived position has one.
+    public let archivedOn: FinancialDate?
 
     public init(
         id: EntityID<Self> = EntityID(), metadata: RecordMetadata, definition: NoncashDefinition,
-        valuations: [NoncashValuation]
+        valuations: [NoncashValuation], archivedOn: FinancialDate? = nil
     ) throws {
         guard !valuations.isEmpty, valuations.count <= 4096, Set(valuations.map(\.id)).count == valuations.count else {
             throw DomainValidationError.invalidValue("noncash valuations")
         }
+        guard metadata.state != .archived || archivedOn != nil else {
+            throw DomainValidationError.invalidState("noncash archive")
+        }
+        if let archivedOn {
+            guard !metadata.state.isActive, let first = valuations.map(\.date).min(), archivedOn >= first else {
+                throw DomainValidationError.invalidValue("noncash archive date")
+            }
+        }
         self.id = id; self.metadata = metadata; self.definition = definition; self.valuations = valuations
+        self.archivedOn = archivedOn
     }
 
     public var firstDate: FinancialDate? { valuations.map(\.date).min() }
@@ -74,9 +85,11 @@ public struct NoncashPosition: DomainEntity, Hashable, Sendable {
         }
     }
 
-    /// The value times the owned share, in the currency of the valuation, on or before the day.
+    /// The value times the owned share, in the currency of the valuation, on or before the day. Nothing from the
+    /// archive date on.
     public func ownedValue(asOf day: FinancialDate) throws -> ExactQuantity? {
-        try valuation(asOf: day).map {
+        if let archivedOn, archivedOn <= day { return nil }
+        return try valuation(asOf: day).map {
             try MoneyCalculations.quantity($0.value).scaled(by: ExactRational(definition.ownership))
         }
     }
@@ -87,7 +100,7 @@ public struct NoncashPosition: DomainEntity, Hashable, Sendable {
     }
 
     public func isStale(asOf day: FinancialDate) throws -> Bool {
-        guard let valuation = valuation(asOf: day) else { return false }
+        guard let valuation = valuation(asOf: day), archivedOn.map({ $0 > day }) ?? true else { return false }
         return valuation.date.days(to: day) > definition.freshnessDays
     }
 }
@@ -97,14 +110,14 @@ extension LedgerCommandWorkingRead {
     mutating func updateNoncash(_ value: NoncashPosition, at instant: Date) throws {
         let old = noncash.first { $0.id == value.id }
         if let old {
-            guard old.valuations.allSatisfy({ value.valuations.contains($0) }) else {
+            guard old.valuations.allSatisfy({ value.valuations.contains($0) }), old.metadata.state.isActive else {
                 throw DomainValidationError.invalidState("noncash valuation history")
             }
         }
         noncash.upsert(
             try .init(
                 id: value.id, metadata: rebasedMetadata(value.metadata, previous: old?.metadata, at: instant),
-                definition: value.definition, valuations: value.valuations),
+                definition: value.definition, valuations: value.valuations, archivedOn: value.archivedOn),
             id: \.id)
     }
 }

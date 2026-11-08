@@ -22,7 +22,7 @@ extension LedgerRestoreMapper {
             note: old.note)
         return try .init(
             id: id(value.id), metadata: metadata(value.metadata), definition: definition,
-            valuations: value.valuations)
+            valuations: value.valuations, archivedOn: value.archivedOn)
     }
     private func economicIdentity(_ value: String) -> String {
         let parts = value.split(separator: ":", maxSplits: 1).map(String.init)
