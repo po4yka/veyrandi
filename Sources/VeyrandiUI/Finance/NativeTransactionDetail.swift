@@ -192,6 +192,7 @@
                 }
                 .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.transaction.metadata")
+                .nativeWriteControl()
             }
         }
 

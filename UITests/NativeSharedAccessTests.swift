@@ -85,7 +85,10 @@ final class NativeSharedAccessTests: XCTestCase {
         XCTAssertTrue(
             app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "60")).firstMatch
                 .waitForExistence(timeout: shellTimeout))
-        for control in ["native.transaction.edit", "native.transaction.more", "native.attachment.addPhoto"] {
+        for control in [
+            "native.transaction.edit", "native.transaction.more", "native.attachment.addPhoto",
+            "native.transaction.metadata",
+        ] {
             XCTAssertFalse(app.buttons[control].exists, "\(control) shows for a Viewer")
         }
         let record = XCTAttachment(screenshot: app.screenshot())
