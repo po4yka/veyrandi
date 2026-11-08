@@ -1794,3 +1794,32 @@ Dedicated Simulator: iPhone 17 Pro, iOS 27.0 (24A434), Xcode 27.2.
 - Not observed, blocked by the environment: AppIntentsTesting. Xcode 27.2 links an AppIntentsTesting that needs `AppIntentsTypeSupport.PropertyContainerElement.valueExpression`, which the installed iOS 27.0 Simulator runtime does not have, so the UI test bundle did not load. It needs the iOS 27.2 Simulator runtime, a large download that was not started. The Simulator has no Shortcuts app (only the `ShortcutsActions` service), so the Shortcuts app cannot run the actions here.
 - Not observed, needs a physical device: Siri speech, Siri and Shortcuts entity disambiguation, and local device authentication for `requiresLocalDeviceAuthentication`.
 - Still open from 2026-11-06: no `parameterSummary` on the actions; purchase plans and future-dated records are not in Find.
+
+## Ask AI history Trash, voice question, card entry and lost charge (task 6.2, part, 2026-11-08)
+
+Owner decisions of 2026-11-08 in `docs/product-decisions.md`: "Ask AI entry from cards" and "Ask AI lost charge".
+
+Commits: `330d15db` decisions, `f97b6ad2` history delete, Trash and export, `f42bb823` voice question, `65841653` card entry, `b612c18e` lost charge, `fe603404` merge of main, `3ceaf37e` project-lint formatting.
+
+- History: a run detail has Export and Delete. Export first states the recipient (the app the person chooses) and the data (question, accounts, period, checked answer with amounts and evidence; no key and no unchecked text; hidden mode exports no amount or account name), then shares the text. Delete moves the run to AI history Trash for 30 days, out of the history and the threads; Restore returns it; a run whose 30 days ended is deleted for good. The device store keeps the Trash date per run.
+- Voice question: a microphone before the send arrow opens the Voice sheet in question mode ("Ask by voice"): the same stage, timer, heard marks on the device route, and transcript, and a docked Ask that sends the text through the same request as a typed question. No draft review and no record. A denied microphone disables Start and offers Type instead.
+- Cards: the work equivalent card (Overview and Analytics), the week over week card and Subscriptions a year have "Ask about this". It opens Ask AI in Analytics in a new thread with every account, the card's period (the latest compared week; else this month) and an empty composer, and sends nothing.
+- Lost charge: before each OpenRouter send, the meter reads the key's usage (GET /api/v1/key with the person's key, no financial data). When the charge stays unknown, it reads it again and records the change as an approximate charge of the month. The provider page shows "Requests with an unknown charge" and "About $… by the key's usage. Other apps can use this key." An OpenRouter run with an unknown charge points there. OpenAI and Anthropic record the unknown request with no lookup. The held estimate stays under the limit.
+- Privacy review of the key read: no blocking finding. The read was not disclosed; the OpenRouter key section now says "Before each request, Veyrandi reads the usage of this key from OpenRouter." Only the difference is stored, on the device.
+
+Red:
+- `swift test --filter NativeAnalysisHistoryTests`: compile failure, no Trash API.
+- `testASpokenQuestionRunsLikeATypedOne` with the voice change set aside: failed at the missing microphone.
+- `NativeAskFromCardsTests`: both failed at the missing "Ask about this" buttons.
+- `swift test --filter NativeAILostChargeTests`: compile failure, no key usage field.
+
+Green on the merged tree `fe603404`:
+- `swift test --jobs 4`: exit 0, every suite passed.
+- iPhone 17, iOS 27.0, dedicated Simulator: 12 of 12 passed (Trash and export, both voice tests, both card tests, lost charge, run usage, limit, periodic review, tag proposal, answer and history, New marks).
+- iPad Pro 13-inch (M5), iOS 27.0: 5 of 5 passed (Trash and export, voice question, both card tests, lost charge).
+- After the formatting commit `3ceaf37e`: `./tools/lint.sh` exit 0; the paused review and account move tests passed again on iPhone.
+- Fix found on the way: the earlier commits passed the Homebrew swift-format but not the Xcode swift-format that `tools/lint.sh` runs; `3ceaf37e` formats them.
+
+Not observed: a real microphone and speech model (the test voice source gives the words), the system share sheet after Export, VoiceOver, Russian and the largest text size on the new pages, a live OpenRouter key.
+
+Still open for 6.2: the Data scope of spaces, currencies and domains, and streaming answers.

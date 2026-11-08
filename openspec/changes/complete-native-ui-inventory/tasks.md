@@ -89,6 +89,7 @@ Status lines dated 2026-11-05 come from static analysis. They do not complete a 
 - [ ] 6.2 Observe red and implement conversations/evidence/apply, follow-ups, reviews, usage/limits and history; verify durable completed history and separate reviewed financial acceptance and commit each behavior.
   Status 2026-11-06: conversations, evidence chips, follow-up threads, reviewed Apply and history are done; see evidence "Ask AI free conversation". Open: periodic reviews, the usage and limits page, and proposal types other than category. The task stays open for these.
   Status 2026-11-08: owner decisions recorded (`docs/product-decisions.md`). Tag and account proposals, manual periodic reviews, the monthly spending limit and per-run usage are done; see evidence "Ask AI proposals, periodic reviews and the monthly limit". Still open: run delete, export and Trash in history, the microphone in the composer, the Data scope of spaces and domains, entry from cards, streaming, and the receipt lookup for an unknown charge.
+  Status 2026-11-08 (later): history delete, Trash and export, the voice question, card entry and the OpenRouter lost-charge lookup are done (owner decisions recorded; evidence "Ask AI history Trash, voice question, card entry and lost charge"). Still open: the Data scope of spaces, currencies and domains, and streaming answers.
 
 ## 7. Optional native lock and external privacy
 
