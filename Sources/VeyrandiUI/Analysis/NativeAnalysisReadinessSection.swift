@@ -175,6 +175,13 @@
                 "The model list could not be updated, so this model is not confirmed. Check the connection."
             case .refused, .guardrail: "The model declined this request. No records changed."
             case .capacityExceeded: "This account context is too large for the model. Choose fewer accounts."
+            case .overLimit:
+                """
+                This request could go over your monthly AI limit. Nothing was sent. Change the limit in \
+                Settings > AI analysis.
+                """
+            case .limitUnchecked:
+                "This model has no dated price, so your monthly AI limit cannot be checked. Nothing was sent."
             default: nil
             }
         }

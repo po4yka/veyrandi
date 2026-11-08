@@ -71,7 +71,7 @@ struct SpendingFixture {
     func request(
         units: Set<EntityID<AccountUnit>>? = nil, scope override: AnalysisScope? = nil,
         spending: NativeSpendingRequest = .init(), conversation asked: String = "Why did I spend more?",
-        thread: EntityID<AIConversation>? = nil
+        thread: EntityID<AIConversation>? = nil, review: NativeAIReviewMark? = nil
     ) throws -> NativeAccountAnalysisRequest {
         let now = Date(), space = entry.space
         let metadata = try RecordMetadata(spaceID: space, createdAt: now)
@@ -94,7 +94,7 @@ struct SpendingFixture {
             run: run,
             authorization: .init(consent: consent, conversation: conversation, profile: profile, provider: provider),
             selectedUnits: units ?? [entry.sourceUnit.id], cutoff: entry.day,
-            spending: spending, conversation: .init(question: asked))
+            spending: spending, conversation: .init(question: asked), review: review)
     }
 
     func service(_ model: SpendingModel = SpendingModel()) throws -> NativeAnalysisService {

@@ -86,6 +86,19 @@ struct AnalysisWireRecordArchiveTests {
         #expect(rows.first?.selection?.usage?.chargeUSD == Decimal(string: "0.007"))
     }
 
+    @Test("A run of a periodic review keeps its review and period")
+    func reviewMarkRoundTrips() async throws {
+        let fixture = try await NativeAnalysisDiskFixture.make()
+        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        let base = fixture.request
+        let mark = NativeAIReviewMark(policy: UUID(), period: try FinancialDate(year: 2026, month: 9, day: 1))
+        let request = NativeAccountAnalysisRequest(
+            run: base.run, authorization: base.authorization, selectedUnits: base.selectedUnits, cutoff: base.cutoff,
+            language: base.language, spending: base.spending, conversation: base.conversation, review: mark)
+        #expect(try WireArchiveJSON.roundTrip(AnalysisWireRequest(request)).value() == request)
+        #expect(try WireArchiveJSON.roundTrip(AnalysisWireRequest(base)).value().review == nil)
+    }
+
     @Test("An archived analysis record with a changed model route or code is refused")
     func damagedRecordIsRefused() async throws {
         let fixture = try await NativeAnalysisDiskFixture.make()

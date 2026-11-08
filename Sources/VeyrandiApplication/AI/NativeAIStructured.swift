@@ -127,12 +127,19 @@ public enum NativeAIFailure: String, Error, Hashable, Sendable {
     case missingKey, keyRejected, permissionDenied, creditExhausted, spendLimit, rateLimited, overloaded
     case timedOut, offline, modelUnavailable, refused, truncated, noPermittedEndpoint, invalidOutput
     case requestRejected, serverError, routeChanged, cancelled, signInFailed, keyStoreUnavailable
+    /// The upper estimate of the request would take this month's spend over the person's limit. Nothing was sent.
+    case overLimit
+    /// A limit is set, but the model has no dated price or the month's spend could not be read. Nothing was sent.
+    case limitUnchecked
 
     /// Only a short wait can help. A key, credit, spend, policy, refusal, or unknown failure never retries.
     public var isTransient: Bool { [.rateLimited, .overloaded, .serverError].contains(self) }
 
     /// The request may have reached the provider, so a charge is possible and unknown.
     public var chargeUnknown: Bool { [.timedOut, .offline, .serverError, .truncated, .refused].contains(self) }
+
+    /// The provider may have charged the request: it answered or may have answered before the failure.
+    public var mayHaveCharge: Bool { chargeUnknown || [.invalidOutput, .cancelled].contains(self) }
 }
 
 /// What a key check shows. OpenRouter also reports the limit of the key.

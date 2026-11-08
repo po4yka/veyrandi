@@ -42,7 +42,7 @@
                         Text.shell("Accounts")
                     } footer: {
                         if units.isEmpty { Text.shell("Choose at least one account.") }
-                        Text.shell("Notes, attachments, locations, tags and other spaces are not sent.")
+                        Text.shell("Notes, attachments, locations and other spaces are not sent.")
                     }
                 }
                 .navigationTitle(Text.shell("Data scope"))
@@ -84,7 +84,7 @@
                     }
                     sentSection
                     Section {
-                        Text.shell("Notes, attachments, locations, tags and other spaces")
+                        Text.shell("Notes, attachments, locations and other spaces")
                     } header: {
                         Text.shell("Not sent")
                     }
@@ -138,13 +138,16 @@
                 LabeledContent {
                     Text(verbatim: String(prepared.conversation.records.count)).monospacedDigit()
                 } label: {
-                    Text.shell("Records: date, amount, category and counterparty")
+                    Text.shell("Records: date, amount, category, tags, account and counterparty")
                 }
                 LabeledContent {
                     Text(verbatim: String(prepared.conversation.categories.count)).monospacedDigit()
                 } label: {
                     Text.shell("Category names")
                 }
+                // The review is where the person agrees to the send, so it lists the exact names, also in hidden mode.
+                names("Account names", prepared.conversation.accounts.map(\.name), id: "accounts")
+                names("Tag names", prepared.conversation.tags.map(\.name), id: "tags")
                 LabeledContent {
                     Text(verbatim: String(prepared.conversation.thread.count)).monospacedDigit()
                 } label: {
@@ -152,6 +155,19 @@
                 }
             } header: {
                 Text.shell("Sent")
+            }
+        }
+
+        /// Each name that the request sends, so the person sees the exact names before Send.
+        @ViewBuilder private func names(_ title: LocalizedStringKey, _ names: [String], id: String) -> some View {
+            if !names.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text.shell(title)
+                    Text(verbatim: names.joined(separator: ", "))
+                        .font(.footnote).foregroundStyle(Color("ShellSecondaryLabel", bundle: .module))
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("native.analysis.review.\(id)")
             }
         }
     }

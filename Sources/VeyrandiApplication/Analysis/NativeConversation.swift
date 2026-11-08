@@ -32,12 +32,34 @@ public struct NativeConversationRecord: Hashable, Sendable, Identifiable {
     public let amount: Money
     public let counterparty: String?
     public let category: ScopedReference<VeyrandiCore.Category>?
+    public let tags: Set<ScopedReference<Tag>>
+    /// The account unit of the record's one movement.
+    public let unit: ScopedReference<AccountUnit>?
     public init(
         id: String, event: ScopedReference<LedgerEvent>, revision: Revision, date: FinancialDate, amount: Money,
-        counterparty: String?, category: ScopedReference<VeyrandiCore.Category>?
+        counterparty: String?, category: ScopedReference<VeyrandiCore.Category>?,
+        tags: Set<ScopedReference<Tag>> = [], unit: ScopedReference<AccountUnit>? = nil
     ) {
         self.id = id; self.event = event; self.revision = revision; self.date = date; self.amount = amount
-        self.counterparty = counterparty; self.category = category
+        self.counterparty = counterparty; self.category = category; self.tags = tags; self.unit = unit
+    }
+}
+
+public struct NativeConversationTag: Hashable, Sendable, Identifiable {
+    public let id: String
+    public let tag: ScopedReference<Tag>
+    public let name: String
+    public init(id: String, tag: ScopedReference<Tag>, name: String) { self.id = id; self.tag = tag; self.name = name }
+}
+
+/// A selected account of the run: a record can move only to one of these.
+public struct NativeConversationAccount: Hashable, Sendable, Identifiable {
+    public let id: String
+    public let unit: ScopedReference<AccountUnit>
+    public let name: String
+    public let currency: Currency
+    public init(id: String, unit: ScopedReference<AccountUnit>, name: String, currency: Currency) {
+        self.id = id; self.unit = unit; self.name = name; self.currency = currency
     }
 }
 
@@ -61,17 +83,22 @@ public struct NativeConversationTurn: Hashable, Sendable {
 public struct NativeConversationContext: Hashable, Sendable {
     public static let recordLimit = 40
     public static let categoryLimit = 100
+    public static let tagLimit = 30
     public static let threadLimit = 6
     /// A context below this size gets shorter lists.
     public static let smallModel = 8_192
     public let thread: [NativeConversationTurn]
     public let records: [NativeConversationRecord]
     public let categories: [NativeConversationCategory]
+    public let tags: [NativeConversationTag]
+    public let accounts: [NativeConversationAccount]
     public init(
         thread: [NativeConversationTurn], records: [NativeConversationRecord],
-        categories: [NativeConversationCategory]
+        categories: [NativeConversationCategory], tags: [NativeConversationTag] = [],
+        accounts: [NativeConversationAccount] = []
     ) {
-        self.thread = thread; self.records = records; self.categories = categories
+        self.thread = thread; self.records = records; self.categories = categories; self.tags = tags
+        self.accounts = accounts
     }
 }
 
@@ -82,11 +109,28 @@ public struct NativeConversationReply: Hashable, Sendable {
         public let evidence: [String]
         public init(text: String, evidence: [String]) { self.text = text; self.evidence = evidence }
     }
+    /// One proposed change. `kind` is `category`, `tags` or `account`; the other fields of that kind stay empty.
     public struct Change: Hashable, Sendable {
         public let record: String
+        public let kind: String
         /// A category identifier of the run; empty removes the category.
         public let category: String
-        public init(record: String, category: String) { self.record = record; self.category = category }
+        /// Tag identifiers of the run that join the record.
+        public let tags: [String]
+        /// An account identifier of the run that the record moves to.
+        public let account: String
+        public init(record: String, kind: String, category: String, tags: [String], account: String) {
+            self.record = record; self.kind = kind; self.category = category; self.tags = tags; self.account = account
+        }
+        public init(record: String, category: String) {
+            self.init(record: record, kind: "category", category: category, tags: [], account: "")
+        }
+        public init(record: String, tags: [String]) {
+            self.init(record: record, kind: "tags", category: "", tags: tags, account: "")
+        }
+        public init(record: String, account: String) {
+            self.init(record: record, kind: "account", category: "", tags: [], account: account)
+        }
     }
     public let sentences: [Sentence]
     public let changes: [Change]
@@ -106,13 +150,25 @@ public struct NativeConversationSentence: Hashable, Sendable {
     public let evidence: [Evidence]
 }
 
-/// A draft category change. Only `NativeConversationApply` can turn it into a command.
+/// A draft change of one record. Only `NativeConversationApply` can turn it into a command.
 public struct NativeConversationChange: Hashable, Sendable, Identifiable {
+    public enum Edit: Hashable, Sendable {
+        case category(before: ScopedReference<VeyrandiCore.Category>?, after: ScopedReference<VeyrandiCore.Category>?)
+        /// The tags that join the record, in the order of the run.
+        case addTags([NativeConversationTag])
+        case account(source: NativeConversationAccount, target: NativeConversationAccount)
+    }
     public let id: String
     public let record: ScopedReference<LedgerEvent>
     public let expectedRevision: Revision
-    public let before: ScopedReference<VeyrandiCore.Category>?
-    public let after: ScopedReference<VeyrandiCore.Category>?
+    public let edit: Edit
+
+    public var before: ScopedReference<VeyrandiCore.Category>? {
+        if case .category(let before, _) = edit { before } else { nil }
+    }
+    public var after: ScopedReference<VeyrandiCore.Category>? {
+        if case .category(_, let after) = edit { after } else { nil }
+    }
 }
 
 /// A reply that passed every check against the run context.
@@ -139,9 +195,11 @@ public struct NativeConversationInput: Hashable, Sendable {
         replaces the token with the amount. Never write a digit, a currency symbol, a currency code, a currency \
         name or a large number word in the text. Describe periods and counts in words.
         For each sentence, list the ids of the values and records that support it as evidence.
-        Propose a change only when the question asks for a correction or a record is clearly in the wrong category. \
-        A change names a record id and a category id. An empty category removes the category. You cannot change an \
-        amount, a date or a note, and a change applies only after the person reviews it.
+        Propose a change only when the question asks for a correction or a record is clearly wrong. A change names \
+        a record id and one kind. Kind category: a category id; an empty category removes the category. Kind tags: \
+        tag ids that join the record. Kind account: the id of another account in the currency of the record's \
+        account. At most one change for each record. You cannot change an amount, a date or a note, and a change \
+        applies only after the person reviews it.
         Copy identifiers exactly.
         """
 
@@ -165,9 +223,13 @@ public struct NativeConversationInput: Hashable, Sendable {
                     .init(
                         id: record.id, date: text(record.date), amount: record.amount.amount.canonicalString,
                         currency: record.amount.currency.code, counterparty: record.counterparty,
-                        category: context.categories.first { $0.category == record.category }?.id)
+                        category: context.categories.first { $0.category == record.category }?.id,
+                        tags: context.tags.filter { record.tags.contains($0.tag) }.map(\.id),
+                        account: context.accounts.first { $0.unit == record.unit }?.id)
                 },
-                categories: context.categories.map { .init(id: $0.id, name: $0.name) }))
+                categories: context.categories.map { .init(id: $0.id, name: $0.name) },
+                tags: context.tags.map { .init(id: $0.id, name: $0.name) },
+                accounts: context.accounts.map { .init(id: $0.id, name: $0.name, currency: $0.currency.code) }))
     }
 }
 
@@ -223,6 +285,18 @@ public extension NativeAnalysisPrepared {
             guard let record = context.records.first(where: { $0.id == change.record }) else {
                 throw NativeAnalysisFailure.invalidOutput
             }
+            guard let edit = try Self.edit(change, record: record, context: context) else { return nil }
+            return .init(id: record.id, record: record.event, expectedRevision: record.revision, edit: edit)
+        }
+    }
+
+    /// The checked edit of one change, or nil when the record already has that value.
+    private static func edit(
+        _ change: NativeConversationReply.Change, record: NativeConversationRecord, context: NativeConversationContext
+    ) throws -> NativeConversationChange.Edit? {
+        switch change.kind {
+        case "category":
+            guard change.tags.isEmpty, change.account.isEmpty else { throw NativeAnalysisFailure.invalidOutput }
             var after: ScopedReference<VeyrandiCore.Category>?
             if !change.category.isEmpty {
                 guard let category = context.categories.first(where: { $0.id == change.category }) else {
@@ -230,11 +304,29 @@ public extension NativeAnalysisPrepared {
                 }
                 after = category.category
             }
-            // A change to the same category is not a change.
-            guard after != record.category else { return nil }
-            return .init(
-                id: record.id, record: record.event, expectedRevision: record.revision, before: record.category,
-                after: after)
+            return after == record.category ? nil : .category(before: record.category, after: after)
+        case "tags":
+            guard change.category.isEmpty, change.account.isEmpty, !change.tags.isEmpty,
+                Set(change.tags).count == change.tags.count
+            else { throw NativeAnalysisFailure.invalidOutput }
+            let tags = try change.tags.map { id in
+                guard let tag = context.tags.first(where: { $0.id == id }) else {
+                    throw NativeAnalysisFailure.invalidOutput
+                }
+                return tag
+            }
+            let joining = tags.filter { !record.tags.contains($0.tag) }
+            return joining.isEmpty ? nil : .addTags(joining)
+        case "account":
+            guard change.category.isEmpty, change.tags.isEmpty,
+                let target = context.accounts.first(where: { $0.id == change.account }),
+                let source = context.accounts.first(where: { $0.unit == record.unit }),
+                // The movement is in the account currency; an entry with a rate has its amount in another one.
+                target.currency == source.currency
+            else { throw NativeAnalysisFailure.invalidOutput }
+            return target == source ? nil : .account(source: source, target: target)
+        default:
+            throw NativeAnalysisFailure.invalidOutput
         }
     }
 }
@@ -337,9 +429,11 @@ private struct NativeConversationPrompt: Encodable {
     }
     struct Record: Encodable {
         let id: String; let date: String; let amount: String; let currency: String
-        let counterparty: String?; let category: String?
+        let counterparty: String?; let category: String?; let tags: [String]; let account: String?
     }
     struct Category: Encodable { let id: String; let name: String }
+    struct Tag: Encodable { let id: String; let name: String }
+    struct Account: Encodable { let id: String; let name: String; let currency: String }
     struct Turn: Encodable { let question: String; let answer: String }
     let question: String
     let language: String
@@ -349,4 +443,6 @@ private struct NativeConversationPrompt: Encodable {
     let values: [Value]
     let records: [Record]
     let categories: [Category]
+    let tags: [Tag]
+    let accounts: [Account]
 }

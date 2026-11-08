@@ -72,6 +72,9 @@ struct AnalysisWireRequest: Codable {
     let spending: AnalysisWireSpendingRequest
     /// The free question of the turn.
     let conversation: String
+    /// The periodic review and the first day of its period, for a run that a review generated.
+    let reviewPolicy: UUID?
+    let reviewPeriod: LedgerWireDay?
 
     init(_ value: NativeAccountAnalysisRequest) {
         let auth = value.authorization
@@ -99,6 +102,15 @@ struct AnalysisWireRequest: Codable {
         cutoff = .init(value.cutoff); language = value.language.rawValue
         spending = .init(value.spending)
         conversation = value.conversation.question
+        reviewPolicy = value.review?.policy; reviewPeriod = value.review.map { .init($0.period) }
+    }
+
+    private func review() throws -> NativeAIReviewMark? {
+        switch (reviewPolicy, reviewPeriod) {
+        case (nil, nil): return nil
+        case (let policy?, let period?): return .init(policy: policy, period: try period.value())
+        default: throw LedgerPersistenceError.invalidArchive
+        }
     }
 
     func value() throws -> NativeAccountAnalysisRequest {
@@ -141,7 +153,7 @@ struct AnalysisWireRequest: Codable {
             run: run,
             authorization: .init(consent: consent, conversation: conversation, profile: profile, provider: provider),
             selectedUnits: Set(units.map { .init($0) }), cutoff: cutoff.value(), language: language,
-            spending: spending.value(), conversation: .init(question: self.conversation))
+            spending: spending.value(), conversation: .init(question: self.conversation), review: review())
     }
 }
 

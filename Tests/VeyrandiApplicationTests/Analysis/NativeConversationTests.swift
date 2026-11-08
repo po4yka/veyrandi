@@ -48,12 +48,16 @@ private struct ConversationHarness {
     let history = SpendingHistory()
     let service: NativeAnalysisService
 
+    let book: LedgerBook
+
     init(
         onCall: (@Sendable (ConversationRepository, FinancialEngineRead) async -> Void)? = nil,
+        book extend: (SpendingFixture) throws -> LedgerBook = { $0.book },
         reply: @escaping @Sendable (NativeAnalysisPrepared?) -> NativeConversationReply
     ) throws {
         fixture = try SpendingFixture()
-        let repository = ConversationRepository(try fixture.read)
+        book = try extend(fixture)
+        let repository = ConversationRepository(try fixture.entry.read(book))
         self.repository = repository
         let changed = try fixture.entry.read(
             fixture.book.applying(try fixture.expense(fixture.groceries, day: 11), at: fixture.entry.instant).book)
@@ -65,9 +69,11 @@ private struct ConversationHarness {
     }
 
     func ask(
-        _ question: String = "Why did I spend more?", thread: EntityID<AIConversation>? = nil
+        _ question: String = "Why did I spend more?", thread: EntityID<AIConversation>? = nil,
+        units: Set<EntityID<AccountUnit>>? = nil
     ) async throws -> NativeAnalysisRecord {
-        let prepared = try await service.prepare(try fixture.request(conversation: question, thread: thread))
+        let prepared = try await service.prepare(
+            try fixture.request(units: units, conversation: question, thread: thread))
         await model.set(prepared)
         guard case .saved(let record, _) = try await service.perform(prepared) else {
             throw NativeAnalysisFailure.generationFailed

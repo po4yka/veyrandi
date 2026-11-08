@@ -54,6 +54,42 @@
         }
     }
 
+    /// The use of one cloud run: the app's estimate before the send and what the provider reported, kept apart.
+    struct NativeAIRunUsage: View {
+        let record: NativeAnalysisRecord
+        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var locale
+
+        private var estimate: Decimal? {
+            guard let provider = record.prepared.model.provider,
+                let pricing = NativeAIPriceList.pricing(provider: provider, model: record.prepared.model.modelID),
+                let bytes = try? record.prepared.conversationInput.prompt().count
+            else { return nil }
+            return NativeAICostEstimate.maximum(
+                inputBytes: bytes, maxOutputTokens: NativeAIStructuredRequest.outputTokens, pricing: pricing)
+        }
+
+        var body: some View {
+            let dollars = NativeAIDollars(hidden: hidden, locale: locale)
+            Group {
+                if let estimate {
+                    Text.shell("Estimate before sending: at most \(dollars(estimate))")
+                } else {
+                    Text.shell("No estimate: this model has no dated price.")
+                }
+            }
+            .font(.footnote).foregroundStyle(.secondary).monospacedDigit()
+            .accessibilityIdentifier("native.analysis.turn.estimate")
+            if let usage = record.selection?.usage {
+                NativeAIUsageText(usage: usage)
+            } else {
+                Text.shell("Use not reported. The charge is unknown; see your provider account.")
+                    .font(.footnote).foregroundStyle(.secondary)
+                    .accessibilityIdentifier("native.ai.usage")
+            }
+        }
+    }
+
     /// The highest likely charge before a request. After the provider counts the input, the input part is exact
     /// and only the output stays an upper bound.
     struct NativeAIEstimateText: View {
@@ -108,6 +144,9 @@
                 Text.shell("Charge: about \(dollars(total.chargeUSD))")
                 if total.unpricedRequests > 0 {
                     Text.shell("Unpriced requests: \(total.unpricedRequests), not in the charge.")
+                }
+                if total.heldUSD > 0 {
+                    Text.shell("Held for requests without a known charge: \(dollars(total.heldUSD))")
                 }
             }
             .monospacedDigit()

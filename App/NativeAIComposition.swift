@@ -133,6 +133,14 @@ enum NativeAIComposition {
             let input = body["input"] as? String ?? messages.last?["content"] as? String ?? "{}"
             let prompt = (try? JSONSerialization.jsonObject(with: Data(input.utf8))) as? [String: Any] ?? [:]
             if prompt["question"] as? String == "spending" { return spendingAnswer(prompt) }
+            // A free question names the first value and proposes nothing.
+            if let values = prompt["values"] as? [[String: Any]], let first = values.first?["id"] as? String {
+                let reply: [String: Any] = [
+                    "sentences": [["text": "The first value is {\(first)}.", "evidence": [first]]], "changes": [],
+                ]
+                let data = (try? JSONSerialization.data(withJSONObject: reply)) ?? Data()
+                return String(data: data, encoding: .utf8) ?? "{}"
+            }
             guard let facts = prompt["facts"] as? [[String: String]] else { return #"{"passages":[]}"# }
             let allowed: Set<String> =
                 switch prompt["question"] as? String {

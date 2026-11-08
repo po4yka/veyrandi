@@ -1,5 +1,6 @@
 import Foundation
 import VeyrandiApplication
+import VeyrandiCore
 import VeyrandiIntegrations
 
 /// The shipping composition always uses the real on-device model.
@@ -58,12 +59,27 @@ enum NativeAnalysisComposition {
             if input.question.contains("unchecked") {
                 return .init(reply: .init(sentences: [.init(text: "You spent 70.00.", evidence: [])]))
             }
+            let sentences: [NativeConversationReply.Sentence] = [
+                .init(text: "The first value is {\(value.id)}.", evidence: [value.id])
+            ]
+            guard let record else { return .init(reply: .init(sentences: sentences)) }
+            // "tag" proposes the first tag; "move" proposes another selected account in the same currency.
+            let lower = input.question.lowercased()
+            if lower.contains("tag"), let tag = input.context.tags.first {
+                return .init(reply: .init(sentences: sentences, changes: [.init(record: record.id, tags: [tag.id])]))
+            }
+            if lower.contains("move"),
+                let account = input.context.accounts.first(where: {
+                    $0.unit != record.unit
+                        && $0.currency == input.context.accounts.first { $0.unit == record.unit }?.currency
+                })
+            {
+                return .init(
+                    reply: .init(sentences: sentences, changes: [.init(record: record.id, account: account.id)]))
+            }
             return .init(
                 reply: .init(
-                    sentences: [.init(text: "The first value is {\(value.id)}.", evidence: [value.id])],
-                    changes: record.flatMap { record in
-                        other.map { [.init(record: record.id, category: $0.id)] }
-                    } ?? []))
+                    sentences: sentences, changes: other.map { [.init(record: record.id, category: $0.id)] } ?? []))
         }
     }
 #endif

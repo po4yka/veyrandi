@@ -45,7 +45,7 @@
                         .buttonStyle(.actionCapsule)
                         .accessibilityIdentifier("native.analysis.turn.review.\(runID)")
                     }
-                    if let usage = record.selection?.usage { NativeAIUsageText(usage: usage) }
+                    if record.prepared.model.provider != nil { NativeAIRunUsage(record: record) }
                 }
             } else if record.state != .validated {
                 VStack(alignment: .leading, spacing: 6) {
