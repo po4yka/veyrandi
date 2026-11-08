@@ -35,7 +35,7 @@ struct AnalysisProposalTests {
             ("category", .category(category)),
         ]
         let allowed: [String: Set<String>] = [
-            "event": ["note", "amount", "date", "classification"],
+            "event": ["note", "amount", "date", "classification", "tags", "account"],
             "budget": ["note", "amount"],
             "plan": ["note", "amount", "date"],
             "funding": ["note", "funding"],
@@ -45,6 +45,8 @@ struct AnalysisProposalTests {
         let changes: [(String, ProposedChange)] = [
             ("note", .note("Reviewed change")), ("amount", .amount(amount)), ("date", .date(date)),
             ("classification", .classification(category)), ("funding", .funding(amount)),
+            ("tags", .tags([.init(spaceID: spaceID, id: .init())])),
+            ("account", .account(.init(spaceID: spaceID, id: .init()))),
         ]
         for (targetName, target) in targets {
             for (changeName, change) in changes {
@@ -57,6 +59,13 @@ struct AnalysisProposalTests {
                     #expect(throws: DomainValidationError.self, "\(changeName) on \(targetName)") { try make() }
                 }
             }
+        }
+        #expect(throws: DomainValidationError.self, "empty tags") {
+            try self.proposal(spaceID: spaceID, target: targets[0].1, change: .tags([]))
+        }
+        #expect(throws: DomainValidationError.self, "tag of another space") {
+            try self.proposal(
+                spaceID: spaceID, target: targets[0].1, change: .tags([.init(spaceID: SpaceID(), id: .init())]))
         }
         let evidence = ScopedReference<SourceEvidence>(spaceID: spaceID, id: .init())
         #expect(throws: DomainValidationError.missingReference("proposal evidence")) {

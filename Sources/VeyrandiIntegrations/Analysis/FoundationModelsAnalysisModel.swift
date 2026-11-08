@@ -44,7 +44,11 @@ public actor FoundationModelsAnalysisModel: NativeAnalysisModel {
             return .init(
                 reply: .init(
                     sentences: response.content.sentences.map { .init(text: $0.text, evidence: $0.evidence) },
-                    changes: response.content.changes.map { .init(record: $0.record, category: $0.category) }))
+                    changes: response.content.changes.map {
+                        .init(
+                            record: $0.record, kind: $0.kind, category: $0.category, tags: $0.tags,
+                            account: $0.account)
+                    }))
         } catch { throw Self.failure(error) }
     }
 

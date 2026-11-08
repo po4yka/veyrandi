@@ -68,14 +68,22 @@ extension CloudAnalysisModel {
         .init(
             "sentences",
             .array(.object([.init("text", .string), .init("evidence", .array(.string))]))),
-        .init("changes", .array(.object([.init("record", .string), .init("category", .string)]))),
+        .init(
+            "changes",
+            .array(
+                .object([
+                    .init("record", .string), .init("kind", .string), .init("category", .string),
+                    .init("tags", .array(.string)), .init("account", .string),
+                ]))),
     ])
 
     func converse(
         _ input: NativeConversationInput, provider: NativeAIProvider
     ) async throws -> NativeAnalysisSelection {
         struct Sentence: Decodable { let text: String; let evidence: [String] }
-        struct Change: Decodable { let record: String; let category: String }
+        struct Change: Decodable {
+            let record: String; let kind: String; let category: String; let tags: [String]; let account: String
+        }
         struct Answer: Decodable { let sentences: [Sentence]; let changes: [Change] }
         do {
             let text = String(data: try input.prompt(), encoding: .utf8) ?? ""
@@ -90,7 +98,11 @@ extension CloudAnalysisModel {
             return .init(
                 reply: .init(
                     sentences: answer.sentences.map { .init(text: $0.text, evidence: $0.evidence) },
-                    changes: answer.changes.map { .init(record: $0.record, category: $0.category) }),
+                    changes: answer.changes.map {
+                        .init(
+                            record: $0.record, kind: $0.kind, category: $0.category, tags: $0.tags,
+                            account: $0.account)
+                    }),
                 usage: response.usage)
         } catch let failure as NativeAIFailure {
             throw NativeAnalysisFailure(failure)

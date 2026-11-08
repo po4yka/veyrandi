@@ -455,7 +455,7 @@ struct NativeAIRouterConversationTests {
     @Test func cloudReplyKeepsTheSentencesAndChangesOfTheModel() async throws {
         let json =
             #"{"sentences":[{"text":"Rose to {v1}.","evidence":["v1"]}],"#
-            + #""changes":[{"record":"r1","category":"k1"}]}"#
+            + #""changes":[{"record":"r1","kind":"category","category":"k1","tags":[],"account":""}]}"#
         let usage = NativeAIUsage(inputTokens: 40, outputTokens: 9)
         let service = RecordingService(answer: .success(response(json, usage: usage)))
         let selection = try await router(ready, service: service).converse(conversationInput())

@@ -1,6 +1,193 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Not changed: this change does not apply to this record" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not changed: this change does not apply to this record"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не изменено: это изменение не подходит к этой записи"
+          }
+        }
+      }
+    },
+    "This change does not apply to this record." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This change does not apply to this record."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это изменение не подходит к этой записи."
+          }
+        }
+      }
+    },
+    "Notes, attachments, locations and other spaces are not sent." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notes, attachments, locations and other spaces are not sent."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заметки, вложения, места и другие пространства не отправляются."
+          }
+        }
+      }
+    },
+    "Notes, attachments, locations and other spaces" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notes, attachments, locations and other spaces"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заметки, вложения, места и другие пространства"
+          }
+        }
+      }
+    },
+    "Records: date, amount, category, tags, account and counterparty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Records: date, amount, category, tags, account and counterparty"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записи: дата, сумма, категория, теги, счёт и контрагент"
+          }
+        }
+      }
+    },
+    "Not saved: the change could not be stored. The record did not change." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not saved: the change could not be stored. The record did not change."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не сохранено: изменение не удалось записать. Запись не изменилась."
+          }
+        }
+      }
+    },
+    "Account names" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account names"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Названия счетов"
+          }
+        }
+      }
+    },
+    "Tag names" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag names"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Названия тегов"
+          }
+        }
+      }
+    },
+    "Add tags" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add tags"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить теги"
+          }
+        }
+      }
+    },
+    "%@ balance" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ balance"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Баланс: %@"
+          }
+        }
+      }
+    },
+    "No exact balance" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No exact balance"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет точного баланса"
+          }
+        }
+      }
+    },
     "%@ delivered or done" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -49410,23 +49597,6 @@
         }
       }
     },
-    "Not saved: the change could not be stored. The record keeps its category." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not saved: the change could not be stored. The record keeps its category."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Не сохранено: изменение не удалось записать. Категория записи осталась прежней."
-          }
-        }
-      }
-    },
     "Not changed: excluded by you" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -49546,23 +49716,6 @@
         }
       }
     },
-    "Records: date, amount, category and counterparty" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Records: date, amount, category and counterparty"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Записи: дата, сумма, категория и контрагент"
-          }
-        }
-      }
-    },
     "Earlier turns of this thread" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -49576,23 +49729,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Прошлые сообщения этой беседы"
-          }
-        }
-      }
-    },
-    "Notes, attachments, locations, tags and other spaces" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notes, attachments, locations, tags and other spaces"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Заметки, вложения, места, теги и другие пространства"
           }
         }
       }
@@ -49971,23 +50107,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Названия категорий"
-          }
-        }
-      }
-    },
-    "Notes, attachments, locations, tags and other spaces are not sent." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notes, attachments, locations, tags and other spaces are not sent."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Заметки, вложения, места, теги и другие пространства не отправляются."
           }
         }
       }
