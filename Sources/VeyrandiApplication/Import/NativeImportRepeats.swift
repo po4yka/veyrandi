@@ -1,5 +1,5 @@
 import Foundation
-public import VeyrandiCore
+import VeyrandiCore
 
 /// How often a Repeat word of a bank file says that a payment comes back.
 public enum NativeImportRepeat: String, Hashable, Sendable, CaseIterable {
