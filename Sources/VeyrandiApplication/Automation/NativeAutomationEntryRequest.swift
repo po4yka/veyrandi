@@ -7,7 +7,9 @@ public enum NativeAutomationEntryFailure: Error, Hashable, Sendable {
 
 /// A typed Record action input. It holds stable identifiers only and is not a financial write: the host app turns it
 /// into an unsaved draft for the normal form, and the shared ledger path saves it after review.
-public struct NativeAutomationEntryRequest: Hashable, Sendable {
+public struct NativeAutomationEntryRequest: Hashable, Sendable, Codable {
+    /// Two requests with the same values are two requests: the person sent the action twice.
+    public let id: UUID
     public let spaceID: UUID
     public let kind: NativeEntryKind
     public let amountText: String
@@ -20,9 +22,9 @@ public struct NativeAutomationEntryRequest: Hashable, Sendable {
 
     public init(
         spaceID: UUID, kind: NativeEntryKind, amountText: String, currency: String, date: FinancialDate,
-        sourceUnitID: UUID, destinationUnitID: UUID?, categoryID: UUID?, note: String
+        sourceUnitID: UUID, destinationUnitID: UUID?, categoryID: UUID?, note: String, id: UUID = UUID()
     ) {
-        self.spaceID = spaceID; self.kind = kind; self.amountText = amountText; self.currency = currency
+        self.id = id; self.spaceID = spaceID; self.kind = kind; self.amountText = amountText; self.currency = currency
         self.date = date; self.sourceUnitID = sourceUnitID; self.destinationUnitID = destinationUnitID
         self.categoryID = categoryID; self.note = note
     }
@@ -81,3 +83,5 @@ public struct NativeAutomationEntryRequest: Hashable, Sendable {
         }
     }
 }
+
+extension NativeEntryKind: Codable {}
