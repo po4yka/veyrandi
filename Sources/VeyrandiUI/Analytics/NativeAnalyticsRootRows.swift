@@ -50,14 +50,17 @@
 
         var body: some View {
             Section {
-                NativeOverviewInsightSection(showsTitle: false)
+                NativeOverviewInsightSection(showsTitle: false, marksNew: true)
                 NavigationLink(
                     value: ShellRoute.subscriptionCosts(root: .analytics, spaceID: ledger.spaceID.rawValue)
                 ) {
                     LabeledContent {
                         OverviewAmount(money: yearly.flatMap { $0.isComplete ? $0.total : nil })
                     } label: {
-                        Text.shell("Subscriptions a year")
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Text.shell("Subscriptions a year")
+                            NativeInsightNewMark(.subscriptions, spaceID: ledger.spaceID.rawValue)
+                        }
                         Text.shell("Next 12 months").font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                     }
                 }
