@@ -1524,3 +1524,9 @@ Limits:
 - Lint: SwiftLint strict and swift-format strict pass on the changed files.
 - Limits: Russian ("Новое") and the largest text size were not observed natively. A page that opens from Overview or Planning also marks its insight opened; no test covers that path.
 - Open, owner decision: the place of the Personal facts row. The mockup shows it on the Analytics root of the Personal space and also in Settings › Privacy, and both open the Personal facts hub. Task 4.4 has not built a native hub yet.
+
+## Personal facts place and the statistical source (task 4.4a, 2026-11-08)
+
+- Owner decision 2026-11-08: the Personal facts row is only in Settings › Privacy, not in Analytics, and first release builds the Personal facts hub. Recorded in `docs/product-decisions.md` and `docs/design/spec/03-information-architecture.md`. The HTML mockup still shows the row in Analytics; it was not changed.
+- Blocked part: no production statistical series is approved. `docs/product-decisions.md` (Statistical fact defaults) requires repository review of terms, coverage, transformations, cadence, retention and revision rules first. The mockup hub used synthetic approved contracts. The comparison profile inputs depend on the metric of the selected series. The ranks, population reach, fact feed, retained facts and cost context depend on its releases.
+- Owner question: which statistical series does Veyrandi approve first (metric, countries, publisher), and may the app download its releases? Until then, should the hub ship with only the parts that need no series?
