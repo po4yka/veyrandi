@@ -70,6 +70,48 @@ final class NativeSubscriptionTests: XCTestCase {
         revealNativeOverview(account, in: app)
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout)); XCTAssertTrue(account.label.contains("500.00"))
     }
+    /// Archive keeps the owner in Planning with a note and takes away Edit; Restore brings both back. Cash stays.
+    func testArchivedSubscriptionStaysReadOnlyAcrossRelaunchUntilItIsRestored() async throws {
+        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
+        let app = launchShell(args)
+        await setup(app)
+        _ = try await createAnnualOwner(app)
+        await reviewAndSave(app, normalized: "10", button: "native.subscription.save")
+        await finish(app)
+        app.terminate(); app.launchArguments = args; app.launch(); openOwner(app)
+        await lifecycle("archive", app: app)
+        app.terminate(); app.launchArguments = args; app.launch()
+        shellTabButton(.planning, in: app).tap()
+        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.subscription.row."))
+            .firstMatch
+        for _ in 0..<5 where !row.exists || !row.isHittable { app.swipeUp() }
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(row.label.contains("Archived local tracking"), "The row names the archive: \(row.label).")
+        openOwner(app)
+        XCTAssertTrue(app.staticTexts["Archived local tracking"].firstMatch.exists)
+        XCTAssertFalse(app.buttons["native.subscription.edit"].exists, "An archived owner cannot be edited.")
+        XCTAssertFalse(app.buttons["native.subscription.lifecycle.pause"].exists)
+        expectCost(app, normalized: "10")
+        capture(app, name: "Archived subscription after relaunch")
+        await lifecycle("restore", app: app)
+        app.terminate(); app.launchArguments = args; app.launch(); openOwner(app)
+        XCTAssertFalse(app.staticTexts["Archived local tracking"].firstMatch.exists)
+        XCTAssertTrue(app.buttons["native.subscription.edit"].waitForExistence(timeout: shellTimeout))
+        expectCost(app, normalized: "10")
+        shellTabButton(.overview, in: app).tap()
+        let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
+            .firstMatch
+        revealNativeOverview(account, in: app)
+        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout)); XCTAssertTrue(account.label.contains("500.00"))
+    }
+    private func lifecycle(_ choice: String, app: XCUIApplication) async {
+        let button = app.buttons["native.subscription.lifecycle.\(choice)"]
+        for _ in 0..<10 where !button.exists || !button.isHittable { app.swipeUp() }
+        XCTAssertTrue(button.exists, "The owner must offer \(choice)."); guard button.exists else { return }
+        button.tap()
+        await reviewAndSave(app, normalized: "10", button: "native.subscription.lifecycle.save")
+        await finish(app)
+    }
     private func chooseCustomSubscription(_ app: XCUIApplication) {
         let custom = app.buttons["native.subscription.custom"]
         XCTAssertTrue(custom.waitForExistence(timeout: shellTimeout))
