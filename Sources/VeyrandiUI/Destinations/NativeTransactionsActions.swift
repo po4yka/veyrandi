@@ -104,7 +104,7 @@
             }
             .buttonStyle(.actionCapsule)
             .disabled(ledger.book == nil)
-            .accessibilityIdentifier("native.transactions.import")
+            .accessibilityIdentifier("native.transactions.import").nativeWriteControl()
             .sheet(isPresented: $importing) { NativeBankImportSheet() }
         }
     }

@@ -48,12 +48,30 @@
                     }
                     .accessibilityElement(children: .combine)
                 }
+                ForEach(NativeRecordSplit.transferParts(of: event), id: \.id) { part in
+                    LabeledContent {
+                        Text(verbatim: Localizer(locale: locale).money(part.amount)).monospacedDigit()
+                    } label: {
+                        Text.shell("Transfer to \(destination(of: part, in: book))")
+                    }
+                    .accessibilityElement(children: .combine)
+                }
             } header: {
                 Text.shell("Parts")
             } footer: {
                 Text.shell("To change a part, undo the split first.")
             }
             .accessibilityIdentifier("native.transaction.split")
+        }
+
+        /// The account that a transfer part reached, as "Name · EUR".
+        private func destination(of part: EventComponent, in book: LedgerBook) -> String {
+            guard let movement = event.movements.first(where: { $0.component.id == part.id && $0.amount.isPositive }),
+                let unit = book.units.first(where: { $0.id == movement.accountUnit.id })
+            else { return "" }
+            return NativeEntryAccountPresentation.label(
+                name: book.accounts.first { $0.id == unit.account.id }?.name ?? "", currency: unit.currency,
+                hidden: hidden, locale: locale)
         }
 
         @ViewBuilder private func refunds(_ book: LedgerBook) -> some View {

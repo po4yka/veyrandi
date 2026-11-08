@@ -168,7 +168,7 @@
             }
             .buttonStyle(.actionCapsule)
             .disabled(life?.isSaving ?? true)
-            .accessibilityIdentifier("native.life.new.\(kind.rawValue)")
+            .accessibilityIdentifier("native.life.new.\(kind.rawValue)").nativeWriteControl()
         }
 
         private func empty(_ sentence: LocalizedStringKey) -> some View {

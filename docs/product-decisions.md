@@ -64,6 +64,9 @@ funding, authority, or retention in a screen or adapter.
 | Ask AI proposal types (2026-11-08) | Besides a category, the model can propose to add tags to a record and to move a record to another account. Each change applies only through the reviewed Apply. The preview shows the balance effect of a move on both accounts. The cloud request review lists the tag and account names that are sent. The model still cannot propose an amount, a date or a note |
 | Ask AI periodic reviews (2026-11-08) | Manual only. A periodic review is a saved review with a name and a weekly or monthly cadence. Generate current review sends through the normal request review on a cloud route and runs at once on the device. One run per period: a second Generate opens that run. Pause, resume and delete. No standing consent, no allowance, no notifications, no background runs |
 | Ask AI usage and limit (2026-11-08) | Each run shows its usage: the app estimate from the dated price, and the tokens and charge that the provider reports, kept apart; Unknown when nothing is reported. The person can set a spending limit per period. The app checks the estimate against the limit before each send and refuses a send over the limit with a clear message |
+| Foreign purchase refund (2026-11-08) | A refund of a foreign-currency purchase uses the amount that the bank actually credited to the account. A rate difference stays on the purchase as a gain or loss |
+| Split purchase refund category (2026-11-08) | A refund of a split purchase has the same category shares as the purchase by default. The person can change them |
+| Transfer as a split part (2026-11-08) | A split part can be a transfer to another account of the same person. That part is not spending, and it moves money between the two accounts |
 
 EU names a target region, not identical banking, tax or statistical coverage in
 all member states. Country/territory identity, display language and display locale

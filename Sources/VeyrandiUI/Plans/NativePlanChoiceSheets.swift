@@ -297,7 +297,7 @@
                 } label: {
                     Text.shell("Add expected money")
                 }
-                .accessibilityIdentifier("native.plan.scenario.receipt.add")
+                .accessibilityIdentifier("native.plan.scenario.receipt.add").nativeWriteControl()
             } header: {
                 Text.shell("Expected money")
             }

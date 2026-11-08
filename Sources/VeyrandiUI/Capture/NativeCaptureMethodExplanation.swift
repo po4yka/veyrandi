@@ -38,11 +38,16 @@
             } header: {
                 Text.shell("With AI")
             }
-            .task(id: scenePhase) {
-                guard scenePhase == .active else { return }
-                for source in NativeCaptureSource.allCases {
-                    states[source] = await services.methodState(source, locale: locale)
-                }
+            // The sheet can report an inactive scene when it appears, so the first read does not wait for it.
+            .task { await readStates() }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active { Task { await readStates() } }
+            }
+        }
+
+        private func readStates() async {
+            for source in NativeCaptureSource.allCases {
+                states[source] = await services.methodState(source, locale: locale)
             }
         }
 

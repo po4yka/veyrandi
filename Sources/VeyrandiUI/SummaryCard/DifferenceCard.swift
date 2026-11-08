@@ -15,6 +15,7 @@ public struct DifferenceCard: View {
     let onIntent: (DifferenceCardIntent) -> Void
     @Environment(\.locale) private var locale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.nativeBookWritable) private var writable
 
     public init(
         summary: DifferenceSummary, surface: DifferenceCardSurface = .lead,
@@ -41,7 +42,8 @@ public struct DifferenceCard: View {
                 .buttonStyle(.plain)
             }
             region(content)
-            if let action = content.action {
+            // A Viewer cannot add a record, so the empty card offers no Add.
+            if let action = content.action, writable || action.intent != .addTransaction {
                 Button {
                     onIntent(action.intent)
                 } label: {

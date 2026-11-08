@@ -122,33 +122,4 @@
 
         private func finish(_ accepted: Bool) { if accepted { dismiss() } }
     }
-
-    /// Record a refund from the record page. The expense stays as it was.
-    struct NativeRecordRefundSheet: View {
-        let purchase: LedgerEvent
-        @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(\.locale) private var locale
-
-        var body: some View {
-            NavigationStack {
-                if let money = ledger.book.flatMap({ try? NativePurchaseRefund.remaining(of: purchase, in: $0) }) {
-                    NativeRecordAmountForm(
-                        title: "Record a refund",
-                        refusal: "Use an amount up to the purchase and a date on or after it.",
-                        currency: money.currency,
-                        amount: NativeOverviewInputText.number(money.amount, locale: locale),
-                        date: NativeFinancialDay.display(purchase.dates.financialDate).map { max($0, Date()) }
-                            ?? Date(),
-                        ownsSheet: true
-                    ) { amount, day, read, instant, _ in
-                        guard let current = read.ledger.events.first(where: { $0.id == purchase.id }) else {
-                            throw DomainValidationError.conflict
-                        }
-                        return try NativePurchaseRefund.prepare(
-                            of: current, amount: amount, on: day, read: read, stamp: (ledger.deviceID, instant))
-                    }
-                }
-            }
-        }
-    }
 #endif

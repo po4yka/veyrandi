@@ -35,7 +35,7 @@
                         Text.shell("Archive")
                     }
                     .disabled(ledger.isSaving || ledger.isLoading)
-                    .accessibilityIdentifier("native.noncash.archive")
+                    .accessibilityIdentifier("native.noncash.archive").nativeWriteControl()
                     .confirmationDialog(
                         Text.shell(
                             "Net worth stops counting this position from the archive date. Its valuations stay."),

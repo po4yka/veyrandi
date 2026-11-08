@@ -40,6 +40,33 @@ struct NativeCaptureReviewTests {
         #expect(summary.noun == .item)
     }
 
+    @Test(arguments: [(24, 4), (27, 7), (28, 1)])
+    func aWeeklyPlanRepeatsOnTheWeekdayOfItsDate(day: Int, weekday: Int) throws {
+        let fixture = try ReviewFixture()
+        var card = try #require(try fixture.cards("gym 35 every week").first)
+        card.item.date = try FinancialDate(year: 2026, month: 9, day: day)
+        #expect(NativeCaptureReview.canPlan(card))
+        let planned = NativeCaptureReview.planned(card, today: fixture.entry.day)
+        #expect(NativeCaptureReview.issues(planned, unit: fixture.entry.sourceUnit).isEmpty)
+        let input = try NativeCaptureReview.plan(
+            planned, unit: fixture.entry.sourceUnit, timeZoneIdentifier: "Europe/Berlin")
+        #expect(input.schedule == .weekly(every: 1, weekdays: [weekday]), "Thursday 4, Sunday 7, Monday 1")
+        #expect(input.repeats)
+        #expect(input.name == "gym")
+    }
+
+    @Test func anIncomeOrAnUnplannedCardMakesNoPlan() throws {
+        let fixture = try ReviewFixture()
+        var income = try #require(try fixture.cards("salary 3000 every month").first)
+        income.item.kind = .income
+        #expect(!NativeCaptureReview.canPlan(income))
+        let once = try #require(try fixture.cards("coffee 4.50").first)
+        #expect(!NativeCaptureReview.canPlan(once))
+        #expect(throws: DomainValidationError.self) {
+            try NativeCaptureReview.plan(once, unit: fixture.entry.sourceUnit, timeZoneIdentifier: "UTC")
+        }
+    }
+
     @Test func aFutureDatedCardStartsUncheckedAndCanStillBeSaved() throws {
         let fixture = try ReviewFixture()
         let unit = fixture.entry.sourceUnit

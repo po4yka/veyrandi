@@ -56,7 +56,7 @@
                     } label: {
                         Text.shell("Add a cost")
                     }
-                    .accessibilityIdentifier("native.plan.cost.add")
+                    .accessibilityIdentifier("native.plan.cost.add").nativeWriteControl()
                 }
                 if let cost = figures?.cost, !plan.usesStatedEstimate || !plan.stages.isEmpty {
                     totals(cost)

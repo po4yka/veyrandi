@@ -301,6 +301,23 @@ struct NativeCaptureSessionFlowTests {
         #expect(harness.session.cards.map(\.item.name) == ["Lunch"])
     }
 
+    @Test func theDataReviewClosingAfterSendKeepsTheCloudRoute() async throws {
+        let harness = try harness(
+            onDevice: [.result(items([("Coffee", "4.50", nil)]))], cloud: .init(isDefault: true),
+            cloudOutcomes: [.failure(NativeCaptureFailure.cloudOffline)])
+        await harness.session.loadDefaults()
+        await review(harness.session)
+        harness.session.send()
+        // The sheet reports its close after Send cleared the review, as SwiftUI does.
+        harness.session.keepOnDevice(run: false)
+        await settle { harness.session.failure != nil }
+        #expect(harness.session.failure == .capture(.cloudOffline))
+        #expect(harness.session.route == .cloud, "A failed cloud run does not switch routes")
+        await review(harness.session)
+        #expect(harness.session.envelope != nil, "The next run reviews the data again")
+        #expect(await harness.onDevice.inputs.isEmpty)
+    }
+
     @Test func keepOnDeviceClosesTheDataReviewWithoutSending() async throws {
         let harness = try harness(
             onDevice: [.result(items([("Coffee", "4.50", nil)]))], cloud: .init(isDefault: true))

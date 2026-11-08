@@ -6,6 +6,8 @@ public struct NativeCaptureCard: Hashable, Sendable, Identifiable {
     public var item: NativeCaptureItem
     public var category: ScopedReference<VeyrandiCore.Category>?
     public var categoryName: String?
+    /// The Planned answer: the card saves a planned payment and no record.
+    public var planned = false
     public var id: UUID { item.id }
     public init(
         item: NativeCaptureItem, category: ScopedReference<VeyrandiCore.Category>? = nil, categoryName: String? = nil

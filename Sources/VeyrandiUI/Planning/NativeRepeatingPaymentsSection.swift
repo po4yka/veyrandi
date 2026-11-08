@@ -31,7 +31,7 @@
                 }
                 .buttonStyle(.actionCapsule)
                 .disabled(ledger.financialRead == nil)
-                .accessibilityIdentifier("native.repeating.new")
+                .accessibilityIdentifier("native.repeating.new").nativeWriteControl()
                 ForEach(rows) { row in
                     Button {
                         selected = .init(id: row.id)

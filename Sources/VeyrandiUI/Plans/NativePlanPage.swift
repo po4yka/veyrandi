@@ -176,7 +176,7 @@
                     Text.shell("Edit")
                 }
                 .accessibilityFocused($editFocused)
-                .accessibilityIdentifier("native.plan.edit")
+                .accessibilityIdentifier("native.plan.edit").nativeWriteControl()
                 Button {
                     Task { await archive(!plan.archived) }
                 } label: {

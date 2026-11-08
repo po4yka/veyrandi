@@ -1557,7 +1557,6 @@ Limits:
 - Split form and noncash form audit ("Potentially inaccessible text", no element): on iPad these forms opened as small centred sheets at the largest text size, with clipped rows under the docked button and readable text in the dimmed screen behind. Both forms now use a page-sized sheet on iPad (`.presentationSizing(.page)`); all rows show. `NativeCapitalAccessibilityTests` pass 2 of 2 on iPad. The audit record now also names the element type and frame.
 - Not checked: RU, the largest text size and iPad for the growth, image and snapshot screens.
 
-||||||| 9f0571dc
 
 ## Planning drafts: denied and stale writes, safe abandonment and recovery (task 4.2d, end, 2026-11-08)
 
@@ -1597,3 +1596,85 @@ Limits: the stale pass uses a test writer in the same process, not a second scen
 - Green, iPad Pro 13-inch: `NativePersonalFactsTests` 2 of 2 and `NativeAnalyticsRootTests` 5 of 6 (`tests-ui-20261108T073459Z-72460`). The failure was "The tab of analytics must be selected after the tap" in the shared `selectShellRoot`. At the failure the sidebar was open and Overview was still selected, so the sidebar tap did not register. The rerun of `NativeAnalyticsRootTests` on iPad passed 6 of 6 (`tests-ui-20261108T074151Z-93390`). This closes the iPad gap of 2026-11-06; the sidebar tap in the shared helper is intermittent.
 - Lint: SwiftLint strict and swift-format strict pass on the changed files.
 - Not covered: VoiceOver was not run; the rows are standard navigation links.
+
+## Enforced Viewer read-only and access-changed states (task 5.2c, in-app parts, 2026-11-08)
+
+- Scope: the in-app parts of 5.2c that need no second iCloud account. A Viewer, or a person whose access ended, sees no control that starts a change to the book. The banner states each access change until OK. Real CloudKit sharing on two accounts is not observed, so 5.2c stays open.
+- Mechanism: `NativeSharingPresenter` sets `\.nativeBookWritable` from `NativeSpaceAccessRecord.canWrite`, and `.nativeWriteControl()` removes a control while the book is read-only. The write boundary in `SwiftDataLedgerRepository` and `NativeDataSnapshotService` still refuses each change (evidence of 2026-11-05).
+- Controls removed for a Viewer: Add on every root (toolbar), Add in the iPad menu bar (dimmed), and the Add sheet from a calendar day, a shortcut or a widget. Also Select, the row swipe actions and the row menu on Transactions. On the record page: Edit, More, Trash, Payee and note, and attachment add and remove; category and tags show as text. The create, edit and action buttons of root, detail, settings list and life tool pages (about 100 sites), and the Add action of the empty Overview card.
+- Local fake share: with `-native-test-shared-viewer`, the synthetic iCloud authority reports `-native-test-shared-now editor|viewer|removed`, and the real `NativeSharingService.prepareSync` records the change at launch.
+- Red (dedicated iOS 27 iPhone 17 Pro Simulator, UI controls without the change): `testViewerSeesNoControlThatChangesTheBook` failed with "Add shows on overview", and `testAccessChangesShowTheirStatesAndControls` failed because Add showed for a Viewer.
+- Green: `./tools/test-ios.sh ui VeyrandiUITests/NativeSharedAccessTests` passes 3/3 on the iPhone. On the iPad Pro 13-inch (M5), the two new tests pass. `testViewerSeesViewOnlyAccessAndCanLeave` fails on the iPad at its tab bar check (line 34): it expects the iPhone bottom tab bar, and it is not in the iPad registry. The iPad screenshots show the banner at the bottom, clear of the top tab bar.
+- Not covered: VoiceOver itself, Russian and the largest text size for these states. A Viewer also loses the debt repayment scenario, because it is in the same More menu as the debt edit actions. The purchase "worth it" reflection and manual exchange rates stay, because they are device data, not book data. The empty Overview card still says "Add a transaction or import a statement" to a Viewer.
+
+## Owner record rules: foreign refund, split refund shares, transfer part (task 3.2, 2026-11-08)
+
+- Owner decisions of 2026-11-08 in `docs/product-decisions.md`: a foreign refund uses the amount the bank credited; a split refund starts with the purchase shares and the person can change them; a split part can be a transfer to another account of the person, and it is not spending.
+- Foreign refund: `NativePurchaseRefund.prepare(credited:)` moves the credited amount at the rate that the two amounts give. The rate keeps 12 digits, or more when a large amount needs them, and it must give back the credited amount exactly. `rateDifference` states the gain or loss against the purchase rate. The record page refund form and the purchase review refund section both ask for the credited amount.
+- Split refund shares: `NativePurchaseRefund.shares` uses Core `MoneyAllocator`. Each refund takes the shares of the refunded total minus the shares of the earlier total, so the sum of all refunds keeps the purchase shares. The refund form lists the shares, and each share has a category picker. A category of the purchase stays usable after it is archived.
+- Transfer part: `NativeRecordSplitTransfer` keeps the expense identity with the spending total and adds a transfer principal from the purchase account to the other account for each transfer part. Only accounts in the same currency are offered. At least one part stays spending, and the spending stays at or above the linked refunds. Undo restores the components and movements from retained history. The record page lists "Transfer to <account>" under Parts.
+- Red: `swift test --filter "NativeRecordSplitTests|NativeRecordLinkTests|NativeEntryForeignCurrencyTests"` did not compile (no `credited:`, `rateDifference`, `shares`, or `transfer:`), exit 1.
+- Money review (`veyrandi-automation:money-reviewer`): five findings, all fixed. (1) A transfer split could leave a purchase below its refunds. (2) The 12-digit rate failed for large amounts. (3) Repeated small refunds drifted from the shares. (4) The purchase review refund section could not send the credited amount. (5) An archived purchase category blocked the default refund. Findings 1 to 3 have tests: `aTransferPartKeepsTheSpendingAtOrAboveLinkedRefunds`, `aLargeForeignRefundKeepsTheCreditedAmountExactly` (VND 20,000,000,000 to EUR 720,000.01), and `smallRefundsKeepThePurchaseSharesInTotal`. These tests were written after the fixes, so their red was not observed. Finding 5 has no test.
+- Green: `swift test --filter "NativeRecordSplitTests|NativeRecordLinkTests|NativeEntryForeignCurrencyTests|NativePurchase|NativeRecord"`: exit 0, 146 tests.
+- Native (iPhone 17 Pro and iPad Pro 13-inch (M5), iOS 27): `testForeignRefundMovesTheCreditedAmount` (100 USD at 0.5, credited EUR 45.80, loss EUR 4.20 shown, account EUR 495.80), `testRefundOfASplitPurchaseStartsWithItsShares` (45/15 split, refund 20 gives EUR 15.00 and EUR 5.00, net EUR 40.00) and `testSplitPartMovesMoneyToAnotherAccount` (35 spending and 25 to Savings; the record shows Expense EUR 35.00, Transfer EUR 25.00 and "Transfer to Savings · EUR" under Parts) pass on both devices. The existing `NativeRecordPageTests` pass on the iPhone. On the iPad the split sheet is small: the tests close the keyboard bar and scroll to the second part and to the refund shares.
+- Russian: the new strings have Russian translations in `Localizable.xcstrings`. The Russian and largest text screens of these forms are not observed.
+- Shared records at runtime depend on real 5.2c sharing, which needs two iCloud accounts. Task 3.2 stays open for that part.
+
+## Planning owner commands rollup (task 4.2, 2026-11-08)
+
+Covers the rollup check of 4.2 against `main` at `ce695c22`, and three new UI tests in `aae43771`, `da76f8cf` and `10b52c56`. Task 4.2 is done.
+
+Map of the parts of 4.2 to evidence:
+
+| Part | Evidence |
+| --- | --- |
+| Budgets and funding | 4.2a "Native expense-limit budgets"; 4.2c "Native cash-backed category-budget owner" and "Cash-assignment category budgets … (task 4.2c, end)"; 4.2g "Task 4.2g: budget rules, funding proposals and moves" |
+| Subscriptions and recurrence | 4.2e "Occurrences and repeating payments"; "Budget contrast and subscription chart routes"; this section |
+| Goals | 4.2b "Native savings goal owners and progress" and "Native explicit goal cash assignment" |
+| Plans | 4.2f "Native plan structure" and "Plan scenarios in the UI"; this section |
+| Positive paths | each section above; 4.2h "Calendar Planned view and Planning agenda" |
+| Hold, completed and archive | plan hold: "Native plan structure"; subscription pause: 4.2e; plan cancel, reopen, complete, archive and restore, subscription archive and restore, repeating Pause, Resume and End: this section |
+| Affordability | "Plan scenarios in the UI": Now, Lowest balance, At the end, and the Partial note for an undated stage; `NativePlanWorkflowTests` for the scenario values |
+| Recovery | 4.2a to 4.2d save failure, stale correction and replay; 4.2d "Planning drafts: denied and stale writes …"; 4.2e package submission tests |
+
+New UI tests, iPhone 17 Pro, iOS 27.0, dedicated Simulator:
+
+- `NativePlansTests/testPlanCancelReopenCompleteAndArchiveKeepTheirStateAcrossARelaunch`, on the example book. Assigned €50.00; Cancel offers "Release held money" with €50.00, and after it Assigned reads €0.00 and the history keeps the reason. Reopen assigns no money (€0.00). Complete stays disabled with the blocked note until the required cost is done, then the history shows Completed. Archive marks the plan and removes the status actions. After a relaunch, current plans hide the plan, Include archived shows it with Archived in the row, the values and the history stay, and Restore brings back Reopen.
+- `NativeSubscriptionTests/testArchivedSubscriptionStaysReadOnlyAcrossRelaunchUntilItIsRestored`. After Archive and a relaunch, the Planning row and the detail read "Archived local tracking", Edit and Pause are absent, and the normalized cost stays 10. After Restore and a relaunch, Edit is back. The account stays at 500.00.
+- `NativeRepeatingPaymentTests/testPauseResumeAndEndKeepThePlanStateAcrossARelaunch`. Pause reads "Paused since Nov 8, 2026" and offers Resume, also after a relaunch. Resume reads Active. End after the first payment leaves one payment: the sheet title is "Planned payment" and Pause, Resume and End are absent, also after a relaunch. The account stays at 1,000.00.
+
+Red, with one expected value set wrong in each new test, so that each assertion reads the screen:
+
+- Plan: `tests-ui-20261108T120651Z-95781`, 1 failure only: "assigned must read €50.00. Label: Assigned, €0.00."
+- Subscription: `tests-ui-20261108T121744Z-57006`, 1 failure only: the normalized cost check for 15 at `NativeSubscriptionTests.swift:203`.
+- Repeating: `tests-ui-20261108T123239Z-3215`, 1 failure only: "The state must contain Paused until. Label: Paused since Nov 8, 2026."
+
+Green:
+
+- `./tools/test-ios.sh ui VeyrandiUITests/NativePlansTests VeyrandiUITests/NativeSubscriptionTests VeyrandiUITests/NativeRepeatingPaymentTests`: `tests-ui-20261108T123548Z-21503`, 11 of 13. Every earlier test of the three classes passed, and the new subscription test passed. The two other new tests failed on test timing: a switch control that the section rebuilt between query and tap, and a state assertion after End. The fixes are in the test only.
+- After the fixes: `tests-ui-20261108T132412Z-44425`, the repeating test passed; `tests-ui-20261108T133019Z-72797`, the plan test passed, 1 of 1.
+- Lint: `./tools/lint.sh`, exit 0.
+
+Finding, not changed: the sheet of a repeating payment uses `isOnce` (effective start equals effective end). A rule that ends after its first payment therefore shows as "Planned payment" without a state row, and "Ended" does not show for it. A rule that ends after a later payment keeps its state row. This agrees with the model, so the test records it.
+
+Limits:
+
+- Goals have no lifecycle (hold, complete or archive) in the specs or in the root screens handoff, so nothing was added for them.
+- Package level only: subscription End and Reactivate, the repeating Link, the failed-save and Discard views, the plan scenario date pickers, and a pause until a date.
+- No iPad, Russian, largest text or VoiceOver run for the new tests.
+
+## Task 2.3 native capture runs (2026-11-08)
+
+Dedicated Simulator: iPhone 17 Pro, iOS 26.5. The UI lane uses the real ledger store, the exact parser, Vision text recognition, the system photo picker and the system document picker. Voice uses a DEBUG test voice source (`-native-test-voice` with the `-denied`, `-download` and `-interrupt` flags), because the Simulator has no reliable microphone or speech model (the ios-speech skill names this seam).
+
+- Route fix `9389c975`: the send sheet reported its close through `keepOnDevice(run: false)` after Send, so a failed cloud run switched the route to the device and the next Analyze sent nothing for review. Red: `theDataReviewClosingAfterSendKeepsTheCloudRoute` failed with 3 issues; the Simulator recording showed the route change. Green: capture package tests, 0 issues, and `testAnOfflineCloudRunSaysSoAndTheNextRunWorks`.
+- Chooser fix `f35fc7d7`: the method list read the states only while the scene phase was active, and the Add sheet reports another phase when it appears, so Voice never showed Microphone off. Red: `testVoiceWithTheMicrophoneOffShowsTheCauseAndOtherWays` read the tile label "Voice"; a temporary diagnostic showed one task run and no state. Green: the same test passes. The package tests could not see this, because they do not render the sheet.
+- Offline state `86807e49`: an offline provider failure has its own text ("Connection lost. The text may have been sent. Try again online. Veyrandi did not switch routes."); the timeout text also states the route sentence. Red: the mapping tests did not compile without the new case (compile red). Green: package tests and the offline UI test with a retry through the data review.
+- Planned answer `552fb804`: an invoice or a weekly, monthly, or yearly card offers Save as planned; Save selected commits the plan through `NativeOccurrenceCommands.save`, keeps the prepared command for a retry, and records no payment. Red against skeletons: 2 tests, 8 issues. Green: 47 shell capture tests, the weekday cases (Thursday 4, Sunday 7, Monday 1), `testARepeatSavesAsAPlannedPaymentNotARecord` and `testAnInvoiceFileSavesAsAPlannedPayment`.
+- Statement rows `fe5599f5`: a File with two or more dated rows gives one draft per row; balance and total lines are not records; an undated row asks for its date; a receipt stays one draft. Red: 5 issues. Green: parser tests and `testAStatementFileGivesOneDraftForEachRow` (Selected 3 of 3, Saved 3 records).
+- Simulator coverage `f35fc7d7`, `3575017e`, `04e23243`: Voice transcript to Save, microphone off with the cause, Open Settings and the Text card, an interrupted recording that keeps its text and Record again, the model download; a photo without text ("No text was found…") and Choose another image; a synthetic receipt read on the device, the image kept only after the switch is on and found on the saved record; a duplicate that waits for Keep both; two amounts that ask for a check and stay after Save.
+- Attachment protection: `NativeProtectedCaptureTests`, `SwiftDataAttachmentStoreTests`, `NativeAttachmentCaptureTests`, `NativeBackupAttachmentTests` and the attachment image tests passed, 30 tests, 0 issues. The receipt UI test shows the kept image as an attachment row of the saved record.
+- Setup for the photo and file tests: `xcrun simctl addmedia` adds the synthetic receipt, and `statement.txt`, `invoice.txt` and `bank.csv` go into the `group.com.apple.FileProvider.LocalStorage` storage of the Simulator (On My iPhone). `tools/test-ios.sh` does not do this yet.
+- Needs a physical device: the real microphone permission prompt and denial, SpeechAnalyzer transcription and model install for EN and RU, the document camera and the camera permission. Not run: Russian, the largest text size, VoiceOver and iPad for these screens.
+- Open in 2.3: the Repeat column of Import a bank file (handoff "Categories, groups, emoji, repeat") and a Simulator run of Import a bank file. Found in passing: "lunch 12 or 15" keeps "or" in the card name.
+||||||| ce695c22

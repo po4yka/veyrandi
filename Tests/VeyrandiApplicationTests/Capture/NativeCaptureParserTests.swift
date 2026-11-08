@@ -216,4 +216,31 @@ struct NativeCaptureDocumentParserTests {
         #expect(item.amount == nil)
         #expect(item.issues == [.missingAmount])
     }
+
+    @Test func aStatementFileGivesOneDraftForEachRow() throws {
+        let text = """
+            Main account
+            Opening balance 500.00
+            20.09.2026 Fuel station 41.50
+            21.09.2026 Bakery 6.80
+            22.09.2026 Bookshop 23.90
+            Gym 35.00
+            Closing balance 392.80
+            """
+        let result = NativeCaptureParser.parse(try input(text, .document, locale: "en_GB"))
+        #expect(result.items.map(\.name) == ["Fuel station", "Bakery", "Bookshop", "Gym"])
+        #expect(
+            try result.items.map(\.amount)
+                == [decimal("41.50"), decimal("6.80"), decimal("23.90"), decimal("35.00")])
+        #expect(try result.items.map(\.date) == [day(9, 20), day(9, 21), day(9, 22), nil])
+        #expect(result.items.map(\.issues) == [[], [], [], [.missingDate]], "An undated row asks for its date")
+        #expect(result.items.first?.quote == "20.09.2026 Fuel station 41.50")
+    }
+
+    @Test func aDocumentWithOneDatedRowStaysOneDraft() throws {
+        let text = "Shop\n20.09.2026 Bread 3.10\nTotal 3.10"
+        #expect(NativeCaptureParser.parse(try input(text, .document)).items.count == 1)
+        let receipt = "20.09.2026 Bread 3.10\n21.09.2026 Milk 2.49"
+        #expect(NativeCaptureParser.parse(try input(receipt, .receipt)).items.count == 1, "A receipt is one record")
+    }
 }

@@ -141,7 +141,7 @@
                 } label: {
                     Text.shell("Add pause").frame(minHeight: 44)
                 }
-                .accessibilityIdentifier("native.life.habit.pause.add")
+                .accessibilityIdentifier("native.life.habit.pause.add").nativeWriteControl()
             } header: {
                 Text.shell("Pauses")
             }
@@ -154,7 +154,7 @@
                 } label: {
                     Text.shell("Edit habit").frame(minHeight: 44)
                 }
-                .accessibilityIdentifier("native.life.habit.edit")
+                .accessibilityIdentifier("native.life.habit.edit").nativeWriteControl()
                 Button {
                     Task {
                         retry = await life?.write { book in
@@ -166,7 +166,7 @@
                     Text.shell(habit.archived ? "Restore" : "Archive").frame(minHeight: 44)
                 }
                 .disabled(saving)
-                .accessibilityIdentifier("native.life.habit.archive")
+                .accessibilityIdentifier("native.life.habit.archive").nativeWriteControl()
             }
         }
     }

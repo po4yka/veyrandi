@@ -75,7 +75,7 @@
                         Text.shell("Restore records")
                     }
                     .buttonStyle(.actionCapsule)
-                    .accessibilityIdentifier("native.trash.restore")
+                    .accessibilityIdentifier("native.trash.restore").nativeWriteControl()
                 } else {
                     Text.shell("This record is no longer available.")
                 }

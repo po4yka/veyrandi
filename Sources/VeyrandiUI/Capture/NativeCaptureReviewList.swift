@@ -71,9 +71,16 @@
                     .font(.footnote).monospacedDigit().foregroundStyle(.secondary)
                     .accessibilityIdentifier("native.capture.selected")
                 if session.savedCount > 0 {
-                    Text.shell("Saved \(session.savedCount) records. The rest need a decision.")
-                        .font(.footnote).monospacedDigit()
-                        .accessibilityIdentifier("native.capture.saved.partial")
+                    Group {
+                        if session.savedRecordCount > 0 {
+                            Text.shell("Saved \(session.savedRecordCount) records. The rest need a decision.")
+                        }
+                        if session.savedPlanCount > 0 {
+                            Text.shell("Saved \(session.savedPlanCount) planned payments")
+                        }
+                    }
+                    .font(.footnote).monospacedDigit()
+                    .accessibilityIdentifier("native.capture.saved.partial")
                 }
                 NativeCaptureSaveNotes(session: session)
                 if let usage = session.usage { NativeAIUsageText(usage: usage) }
@@ -206,6 +213,9 @@
                         if card.item.kind == .income {
                             Text.shell("Income").foregroundStyle(.secondary)
                         }
+                        if card.planned {
+                            Text.shell("Planned").foregroundStyle(.secondary)
+                        }
                     }
                     .font(.subheadline)
                 }
@@ -235,7 +245,25 @@
         }
 
         private var actions: some View {
+            VStack(alignment: .leading) {
+                if NativeCaptureReview.canPlan(card) || card.item.issues.contains(.invoice) { answers }
+                edits
+            }
+            .disabled(session.busy || session.reviewed[card.id] != nil)
+        }
+
+        /// The Planned and Recorded answers of an invoice, and the Planned answer of a clear repeat.
+        private var answers: some View {
             HStack {
+                if NativeCaptureReview.canPlan(card) {
+                    Button {
+                        session.planCard(card, today: today)
+                    } label: {
+                        Text.shell("Save as planned")
+                    }
+                    .buttonStyle(.actionCapsule)
+                    .accessibilityIdentifier("native.capture.planCard")
+                }
                 if card.item.issues.contains(.invoice) {
                     Button {
                         session.recordInvoice(card, today: today)
@@ -245,6 +273,11 @@
                     .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.capture.recordInvoice")
                 }
+            }
+        }
+
+        private var edits: some View {
+            HStack {
                 Button {
                     let draft = session.formDraft(for: card, today: today, locale: locale)
                     openForm(draft) { session.remove(card) }
@@ -259,7 +292,6 @@
                 }
                 .buttonStyle(.actionCapsule)
             }
-            .disabled(session.busy || session.reviewed[card.id] != nil)
         }
 
         private var money: Money? { NativeCaptureReview.money(card, unit: session.unit) }
@@ -330,7 +362,8 @@
             case .repeats: repeatMessage
             case .missingDate: "No date found. Today is used."
             case .futureDate: "Dated after today. Check the date before you save."
-            case .invoice: "This looks like an invoice or a bill. Record it as paid, or edit it in the form."
+            case .invoice:
+                "This looks like an invoice or a bill. Save it as planned, record it as paid, or edit it in the form."
             }
         }
     }

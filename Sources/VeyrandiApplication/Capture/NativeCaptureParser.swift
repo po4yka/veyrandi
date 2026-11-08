@@ -46,7 +46,8 @@ public enum NativeCaptureParser {
     public static func parse(_ input: NativeCaptureInput) -> NativeCaptureResult {
         switch input.source {
         case .text, .voice: parseSentences(input)
-        case .receipt, .document: parseDocument(input)
+        case .receipt: parseDocument(input)
+        case .document: statementRows(input) ?? parseDocument(input)
         }
     }
 
@@ -183,7 +184,7 @@ public enum NativeCaptureParser {
         return .init(items: [item])
     }
 
-    private static func containsTotalWord(_ line: String) -> Bool {
+    static func containsTotalWord(_ line: String) -> Bool {
         matches(
             #"(?<!\p{L})(total|grand total|amount due|balance due|to pay|sum|итого|к оплате|всего|сумма)(?!\p{L})"#,
             in: line)
@@ -195,14 +196,14 @@ public enum NativeCaptureParser {
             in: text)
     }
 
-    private static func isIncome(_ text: String) -> Bool {
+    static func isIncome(_ text: String) -> Bool {
         matches(
             #"(?<!\p{L})(salary|income|paycheck|received|got paid|bonus|"#
                 + #"зарплат\p{L}*|доход\p{L}*|получил\p{L}*|аванс|преми\p{L}*)(?!\p{L})"#,
             in: text)
     }
 
-    private static func categoryHint(_ text: String, names: [String]) -> String? {
+    static func categoryHint(_ text: String, names: [String]) -> String? {
         let lowered = text.lowercased()
         return names.first { name in
             let key = name.lowercased()
@@ -428,7 +429,7 @@ extension NativeCaptureParser {
         return words.trimmingCharacters(in: .punctuationCharacters.union(.whitespaces).union(.symbols))
     }
 
-    private static func matches(_ pattern: String, in text: String) -> Bool {
+    static func matches(_ pattern: String, in text: String) -> Bool {
         guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else { return false }
         return regex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) != nil
     }

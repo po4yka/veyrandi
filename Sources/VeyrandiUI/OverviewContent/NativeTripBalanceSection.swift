@@ -72,7 +72,7 @@
                         Text.shell("Settle up")
                     }
                     .buttonStyle(.actionCapsule)
-                    .accessibilityIdentifier("native.overview.trip.settleUp")
+                    .accessibilityIdentifier("native.overview.trip.settleUp").nativeWriteControl()
                 }
             } else {
                 Text.shell("Linked record costs are incomplete.")

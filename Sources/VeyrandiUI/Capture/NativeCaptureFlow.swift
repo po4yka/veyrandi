@@ -119,14 +119,23 @@
         private var saved: some View {
             ContentUnavailableView {
                 Label {
-                    Text.shell("Saved \(session.savedCount) records")
+                    if session.savedRecordCount > 0 {
+                        Text.shell("Saved \(session.savedRecordCount) records")
+                    } else {
+                        Text.shell("Saved \(session.savedPlanCount) planned payments")
+                    }
                 } icon: {
                     Image(systemName: "checkmark.circle")
                 }
                 .accessibilityIdentifier("native.capture.saved")
             } description: {
                 VStack(spacing: 6) {
-                    Text.shell("Your records are stored in this space.")
+                    if session.savedRecordCount > 0 {
+                        Text.shell("Your records are stored in this space.")
+                        if session.savedPlanCount > 0 {
+                            Text.shell("Saved \(session.savedPlanCount) planned payments")
+                        }
+                    }
                     NativeCaptureSaveNotes(session: session)
                 }
             } actions: {
@@ -218,7 +227,10 @@
                 .cloudKeyRejected: "The provider did not accept the key. Replace it in Settings > AI analysis.",
                 .cloudCredit: "The credit of your provider account is used up. Veyrandi did not switch routes.",
                 .cloudRateLimited: "The provider is busy. Try again in a minute. Veyrandi did not switch routes.",
-                .cloudTimedOut: "The provider did not answer. The text may have been sent and charged.",
+                .cloudTimedOut:
+                    "The provider did not answer. The text may have been charged. Veyrandi did not switch routes.",
+                .cloudOffline:
+                    "Connection lost. The text may have been sent. Try again online. Veyrandi did not switch routes.",
                 .cloudRefused: "The provider did not return a usable answer. Nothing was saved.",
                 .cloudUnavailable: "The model is not available now. Choose another model in Settings > AI analysis.",
                 .cloudOverLimit: """

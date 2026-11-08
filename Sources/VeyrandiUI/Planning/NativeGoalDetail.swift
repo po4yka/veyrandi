@@ -39,7 +39,7 @@
                             } label: {
                                 Text.shell("Assign cash")
                             }
-                            .accessibilityIdentifier("native.goal.assign")
+                            .accessibilityIdentifier("native.goal.assign").nativeWriteControl()
                         }
                     }
                 } else {
@@ -61,7 +61,7 @@
                         } label: {
                             Text.shell("Edit")
                         }
-                        .accessibilityIdentifier("native.goal.edit")
+                        .accessibilityIdentifier("native.goal.edit").nativeWriteControl()
                     }
                 }
             }

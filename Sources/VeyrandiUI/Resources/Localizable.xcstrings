@@ -7155,19 +7155,19 @@
         }
       }
     },
-    "Choose an invoice or a bill: a PDF, an image, or a text file up to 10 MB." : {
+    "Choose an invoice, a bill, or a statement: a PDF, an image, or text, up to 10 MB." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose an invoice or a bill: a PDF, an image, or a text file up to 10 MB."
+            "value" : "Choose an invoice, a bill, or a statement: a PDF, an image, or text, up to 10 MB."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выберите счёт или квитанцию: PDF, изображение или текстовый файл до 10 МБ."
+            "value" : "Выберите счёт, квитанцию или выписку: PDF, изображение или текст, до 10 МБ."
           }
         }
       }
@@ -12232,6 +12232,93 @@
         }
       }
     },
+    "This looks like an invoice or a bill. Save it as planned, record it as paid, or edit it in the form." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This looks like an invoice or a bill. Save it as planned, record it as paid, or edit it in the form."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Похоже на счёт. Сохраните его как плановый, отметьте оплаченным или измените в форме."
+          }
+        }
+      }
+    },
+    "Save as planned" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save as planned"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить как плановый"
+          }
+        }
+      }
+    },
+    "Saved %lld planned payments" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Saved %lld planned payment"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Saved %lld planned payments"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Сохранён %lld плановый платёж"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Сохранены %lld плановых платежа"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Сохранено %lld плановых платежей"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Сохранено %lld планового платежа"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Saved %lld records" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13376,6 +13463,23 @@
         }
       }
     },
+    "Connection lost. The text may have been sent. Try again online. Veyrandi did not switch routes." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connection lost. The text may have been sent. Try again online. Veyrandi did not switch routes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Связь прервалась. Текст мог быть отправлен. Повторите в сети. Veyrandi не менял маршрут."
+          }
+        }
+      }
+    },
     "The credit of your provider account is used up. Veyrandi did not switch routes." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13876,19 +13980,19 @@
         }
       }
     },
-    "The provider did not answer. The text may have been sent and charged." : {
+    "The provider did not answer. The text may have been charged. Veyrandi did not switch routes." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The provider did not answer. The text may have been sent and charged."
+            "value" : "The provider did not answer. The text may have been charged. Veyrandi did not switch routes."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Провайдер не ответил. Текст мог быть отправлен и оплачен."
+            "value" : "Провайдер не ответил. Текст мог быть оплачен. Veyrandi не менял маршрут."
           }
         }
       }
@@ -14626,19 +14730,19 @@
         }
       }
     },
-    "To import a statement from your bank, use Import a bank file." : {
+    "A statement gives one draft per row. Use Import a bank file for CSV, OFX, or QIF." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To import a statement from your bank, use Import a bank file."
+            "value" : "A statement gives one draft per row. Use Import a bank file for CSV, OFX, or QIF."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Чтобы импортировать выписку банка, используйте «Импортировать файл банка»."
+            "value" : "Выписка даёт один черновик на строку. Для CSV, OFX или QIF используйте «Импортировать файл банка»."
           }
         }
       }
@@ -43980,23 +44084,6 @@
         }
       }
     },
-    "This looks like an invoice or a bill. Record it as paid, or edit it in the form." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This looks like an invoice or a bill. Record it as paid, or edit it in the form."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Похоже на счёт. Запишите его как оплаченный или откройте форму."
-          }
-        }
-      }
-    },
     "Record as paid" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -52508,6 +52595,142 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Более поздние записи изменили эту сумму."
+          }
+        }
+      }
+    },
+    "Credited to the account" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Credited to the account"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зачислено на счёт"
+          }
+        }
+      }
+    },
+    "Loss from the rate: %@. It stays on the purchase." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loss from the rate: %@. It stays on the purchase."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Потеря на курсе: %@. Она остаётся на покупке."
+          }
+        }
+      }
+    },
+    "Gain from the rate: %@. It stays on the purchase." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gain from the rate: %@. It stays on the purchase."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выгода на курсе: %@. Она остаётся на покупке."
+          }
+        }
+      }
+    },
+    "The bank credited the purchase rate." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The bank credited the purchase rate."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Банк зачислил по курсу покупки."
+          }
+        }
+      }
+    },
+    "Enter the amount in %@ that the bank credited." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the amount in %@ that the bank credited."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите сумму в %@, которую зачислил банк."
+          }
+        }
+      }
+    },
+    "Category, share %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Category, share %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Категория, доля %lld"
+          }
+        }
+      }
+    },
+    "The refund has the same shares as the purchase." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The refund has the same shares as the purchase."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Возврат делится в тех же долях, что и покупка."
+          }
+        }
+      }
+    },
+    "Transfer to %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transfer to %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевод на %@"
           }
         }
       }

@@ -6,16 +6,25 @@ public struct NativeRecordSplitPart: Hashable, Sendable {
     public let category: ScopedReference<VeyrandiCore.Category>?
     /// The trimmed note of the part, or nil when it is empty.
     public let note: String?
-    public init(amount: Money, category: ScopedReference<VeyrandiCore.Category>?, note: String? = nil) {
+    /// Owner decision 2026-11-08: the other account of the person that this part moves money to. Such a part is
+    /// not spending and has no category.
+    public let transfer: ScopedReference<AccountUnit>?
+    public init(
+        amount: Money, category: ScopedReference<VeyrandiCore.Category>?, note: String? = nil,
+        transfer: ScopedReference<AccountUnit>? = nil
+    ) {
         self.amount = amount
         self.category = category
+        self.transfer = transfer
         let trimmed = note?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         self.note = trimmed.isEmpty ? nil : trimmed
     }
 }
 
-/// An expense split classifies parts of one component. It moves no money and stays one record, so Trash, reports and
-/// the account keep one total. The first part keeps the original classification identity and its evidence links.
+/// An expense split classifies parts of one component and stays one record, so Trash, reports and the account keep
+/// one total. The first part keeps the original classification identity and its evidence links. A transfer part
+/// becomes a transfer principal from the purchase account to the other account; the expense keeps its identity and
+/// the rest of the amount.
 public enum NativeRecordSplit {
     public static let maximumParts = 6
 
@@ -26,7 +35,15 @@ public enum NativeRecordSplit {
         return !isSplit(event)
     }
 
-    public static func isSplit(_ event: LedgerEvent) -> Bool { event.content.classifications.count > 1 }
+    public static func isSplit(_ event: LedgerEvent) -> Bool {
+        event.content.classifications.count > 1 || !transferParts(of: event).isEmpty
+    }
+
+    /// The transfer parts of a split purchase.
+    public static func transferParts(of event: LedgerEvent) -> [EventComponent] {
+        guard event.components.contains(where: { $0.purpose == .expense }) else { return [] }
+        return event.components.filter { $0.purpose == .transferPrincipal }
+    }
 
     /// What is left of the record after `amounts`. It is negative when the parts are too large.
     public static func remainder(of event: LedgerEvent, amounts: [Money]) throws -> Money? {
@@ -46,7 +63,7 @@ public enum NativeRecordSplit {
         guard try remainder(of: event, amounts: parts.map(\.amount))?.isZero == true else {
             throw DomainValidationError.invalidValue("split total")
         }
-        for part in parts {
+        for part in parts where part.transfer == nil {
             guard let category = part.category else { continue }
             try category.require(spaceID: book.spaceID)
             guard
@@ -58,17 +75,24 @@ public enum NativeRecordSplit {
         }
         let reference = ScopedReference<EventComponent>(spaceID: book.spaceID, id: component.id)
         let original = event.content.classifications.first
-        let splits = try parts.enumerated().map { index, part in
+        let spending = parts.filter { $0.transfer == nil }
+        let splits = try spending.enumerated().map { index, part in
             try ClassificationSplit(
                 id: index == 0 ? original?.id ?? .init() : .init(),
                 metadata: index == 0 ? original?.metadata ?? component.metadata : component.metadata,
                 component: reference, amount: part.amount, category: part.category, note: part.note)
         }
-        let corrected = try NativeRecordCommand.event(event) { $0.with(classifications: splits) }
+        let corrected =
+            spending.count == parts.count
+            ? try NativeRecordCommand.event(event) { $0.with(classifications: splits) }
+            : try NativeRecordSplitTransfer.event(event, parts: parts, splits: splits, book: book)
         let intent =
             ["split", event.id.rawValue.uuidString]
             + parts.flatMap {
-                [$0.amount.amount.canonicalString, $0.category?.id.rawValue.uuidString ?? "", $0.note ?? ""]
+                [
+                    $0.amount.amount.canonicalString, $0.category?.id.rawValue.uuidString ?? "", $0.note ?? "",
+                    $0.transfer?.id.rawValue.uuidString ?? "",
+                ]
             }
         return try NativeRecordCommand.correcting(
             [corrected], intent: intent, book: book, deviceID: deviceID, operationID: operationID, at: instant)
@@ -79,6 +103,12 @@ public enum NativeRecordSplit {
     ) throws -> LedgerCommand {
         try NativeRecordCommand.requireCurrent(event, in: book)
         guard isSplit(event) else { throw DomainValidationError.invalidState("split source") }
+        guard transferParts(of: event).isEmpty else {
+            let corrected = try NativeRecordSplitTransfer.restored(event, in: book)
+            return try NativeRecordCommand.correcting(
+                [corrected], intent: ["undo split", event.id.rawValue.uuidString], book: book, deviceID: deviceID,
+                operationID: operationID, at: instant)
+        }
         let original = try original(of: event, in: book)
         let kept = Set(original.map(\.id))
         let parts = Set(event.content.classifications.map(\.id))

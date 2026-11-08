@@ -5,6 +5,7 @@
     /// under the large title.
     struct RootToolbar: ToolbarContent {
         @Environment(ShellState.self) private var state
+        @Environment(\.nativeBookWritable) private var writable
         let destination: RootDestination
         /// The presentation state of the search field of the root. Only Transactions has a field.
         let isSearchPresented: Binding<Bool>
@@ -21,8 +22,10 @@
             ToolbarItem(placement: isRegularWidth ? .topBarLeading : .topBarTrailing) {
                 MoreMenu()
             }
-            ToolbarItem(placement: .topBarTrailing) {
-                AddButton(destination: destination)
+            if writable {
+                ToolbarItem(placement: .topBarTrailing) {
+                    AddButton(destination: destination)
+                }
             }
             if !isSpaceMenuVisible {
                 ToolbarItem(placement: .subtitle) {

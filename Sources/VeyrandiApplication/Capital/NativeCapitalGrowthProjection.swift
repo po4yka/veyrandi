@@ -1,4 +1,4 @@
-public import Foundation
+import Foundation
 public import VeyrandiCore
 
 /// The person's assumptions for a capital growth scenario. Rates are percents per year; the scenario runs monthly.

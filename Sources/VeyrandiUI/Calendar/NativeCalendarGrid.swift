@@ -139,7 +139,7 @@
                 Text.shell("Add a record")
             }
             .buttonStyle(.actionCapsule)
-            .accessibilityIdentifier("native.calendar.add")
+            .accessibilityIdentifier("native.calendar.add").nativeWriteControl()
         }
     }
 #endif

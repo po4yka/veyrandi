@@ -60,7 +60,7 @@
                             Text.shell("Edit opening")
                         }
                         .disabled(!source.position.metadata.state.isActive || !asset.asset.metadata.state.isActive)
-                        .accessibilityIdentifier("native.investment.opening.edit")
+                        .accessibilityIdentifier("native.investment.opening.edit").nativeWriteControl()
                         if openingUnavailable { Text.shell("Opening changes are unavailable.") }
                     }
                     Section {
@@ -70,7 +70,7 @@
                             Text.shell("Edit asset details")
                         }
                         .disabled(!asset.asset.metadata.state.isActive || ledger.isSaving || ledger.isLoading)
-                        .accessibilityIdentifier("native.investment.asset.edit")
+                        .accessibilityIdentifier("native.investment.asset.edit").nativeWriteControl()
                         if metadataUnavailable { Text.shell("Asset details are unavailable.") }
                     }
                     tradeSection(source)
@@ -226,7 +226,7 @@
                         Text.shell("Edit unit price")
                     }
                     .buttonStyle(.actionCapsule)
-                    .accessibilityIdentifier("native.investment.price.edit")
+                    .accessibilityIdentifier("native.investment.price.edit").nativeWriteControl()
                 }
             }
         }
@@ -286,32 +286,32 @@
                     Text.shell("Record buy")
                 }
                 .buttonStyle(.actionCapsule)
-                .accessibilityIdentifier("native.investment.trade.buy")
+                .accessibilityIdentifier("native.investment.trade.buy").nativeWriteControl()
                 Button {
                     openTrade(source, side: .sell)
                 } label: {
                     Text.shell("Record sell")
                 }
                 .buttonStyle(.actionCapsule)
-                .accessibilityIdentifier("native.investment.trade.sell")
+                .accessibilityIdentifier("native.investment.trade.sell").nativeWriteControl()
                 Button {
                     openAction(source, .distribution)
                 } label: {
                     Text.shell("Record distribution")
                 }
-                .accessibilityIdentifier("native.investment.action.distribution")
+                .accessibilityIdentifier("native.investment.action.distribution").nativeWriteControl()
                 Button {
                     openAction(source, .split)
                 } label: {
                     Text.shell("Stock split")
                 }
-                .accessibilityIdentifier("native.investment.action.split")
+                .accessibilityIdentifier("native.investment.action.split").nativeWriteControl()
                 Button {
                     openAction(source, .correction)
                 } label: {
                     Text.shell("Correct quantity")
                 }
-                .accessibilityIdentifier("native.investment.action.correction")
+                .accessibilityIdentifier("native.investment.action.correction").nativeWriteControl()
             }.disabled(!source.position.metadata.state.isActive)
         }
         private func openAction(_ source: InvestmentHoldingPlan, _ kind: NativeInvestmentActionRoute.Kind) {
