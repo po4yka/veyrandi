@@ -57,7 +57,7 @@ funding, authority, or retention in a screen or adapter.
 | External costs | Model both user-funded and application-funded service routes |
 | Noncash archive (2026-11-08) | Net worth stops counting an archived noncash position from its archive date; its valuations and history stay |
 | Capital growth (2026-11-08) | First release includes growth assumptions (return, contributions, fees, tax, inflation, horizon) and the capital growth scenario |
-| Personal facts entry (2026-11-08) | The Personal facts row is only in Settings › Privacy, not in Analytics; first release builds the Personal facts hub |
+| Personal facts entry (2026-11-08) | The Personal facts row is only in Settings › Privacy, not in Analytics. The hub shows only parts that work today, first Earning and saving equivalents; parts that need a statistical series wait until the owner approves one |
 
 EU names a target region, not identical banking, tax or statistical coverage in
 all member states. Country/territory identity, display language and display locale

@@ -1530,3 +1530,14 @@ Limits:
 - Owner decision 2026-11-08: the Personal facts row is only in Settings › Privacy, not in Analytics, and first release builds the Personal facts hub. Recorded in `docs/product-decisions.md` and `docs/design/spec/03-information-architecture.md`. The HTML mockup still shows the row in Analytics; it was not changed.
 - Blocked part: no production statistical series is approved. `docs/product-decisions.md` (Statistical fact defaults) requires repository review of terms, coverage, transformations, cadence, retention and revision rules first. The mockup hub used synthetic approved contracts. The comparison profile inputs depend on the metric of the selected series. The ranks, population reach, fact feed, retained facts and cost context depend on its releases.
 - Owner question: which statistical series does Veyrandi approve first (metric, countries, publisher), and may the app download its releases? Until then, should the hub ship with only the parts that need no series?
+
+## Small Personal facts hub from Settings › Privacy (task 4.4a, 2026-11-08)
+
+- Owner decision 2026-11-08 ("Small hub now"): Settings › Privacy opens a Personal facts hub that shows only parts that work today. The first part is Earning and saving equivalents, which opens Purchase decisions. The hub shows no row for a part that needs a statistical series; those parts wait until the owner approves a series. Recorded in `docs/product-decisions.md`.
+- Change: `2fbc854f`.
+- Red: `NativePersonalFactsTests`, 2 of 2 failed on iPhone 17 Pro (iOS 27): "Privacy must offer Personal facts."
+- Green, iPhone 17 Pro: `NativePersonalFactsTests` 2 of 2 (`tests-ui-20261108T073054Z-30348`). `ShellSheetTests` passed 8 of 8 with the hub in the earlier run (`tests-ui-20261108T070741Z-71742`). In that run the hub test failed only in its own return path: from two levels deep, one back tap does not reach the Settings root. The test now returns through Privacy.
+- The tests cover: the Privacy row; a hub with exactly one row; Purchase decisions from the hub and the return to the hub, to Privacy and to Settings; no Personal facts text on Analytics; Russian at the largest accessibility text size ("Личные факты", "Эквиваленты заработка и накоплений", which wraps fully and stays hittable).
+- Green, iPad Pro 13-inch: `NativePersonalFactsTests` 2 of 2 and `NativeAnalyticsRootTests` 5 of 6 (`tests-ui-20261108T073459Z-72460`). The failure was "The tab of analytics must be selected after the tap" in the shared `selectShellRoot`. At the failure the sidebar was open and Overview was still selected, so the sidebar tap did not register. The rerun of `NativeAnalyticsRootTests` on iPad passed 6 of 6 (`tests-ui-20261108T074151Z-93390`). This closes the iPad gap of 2026-11-06; the sidebar tap in the shared helper is intermittent.
+- Lint: SwiftLint strict and swift-format strict pass on the changed files.
+- Not covered: VoiceOver was not run; the rows are standard navigation links.
