@@ -36,7 +36,7 @@ enum NativeCaptureComposition {
                 : routed
             return NativeCaptureServices(
                 onDevice: NativeCaptureRulesExtractor(), recognizer: VisionCaptureTextRecognizer(),
-                transcriber: SpeechCaptureTranscriber(), cloud: cloud)
+                transcriber: NativeTestTranscriber(arguments) ?? SpeechCaptureTranscriber(), cloud: cloud)
         }
     #endif
 }
