@@ -78,6 +78,7 @@
                         reversalRoute = .init(position: source.position.id, target: .action(action.id))
                     }
                     priceSection(asset, needsPrice: evaluated?.valuation?.value == nil)
+                    NativePriceHistory(asset: asset)
                 } else {
                     Text.shell("Unavailable").foregroundStyle(Color.primary)
                 }

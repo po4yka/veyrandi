@@ -51279,6 +51279,23 @@
           }
         }
       }
+    },
+    "Use this price" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use this price"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Использовать эту цену"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
