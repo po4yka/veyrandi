@@ -11586,6 +11586,93 @@
         }
       }
     },
+    "This looks like an invoice or a bill. Save it as planned, record it as paid, or edit it in the form." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This looks like an invoice or a bill. Save it as planned, record it as paid, or edit it in the form."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Похоже на счёт. Сохраните его как плановый, отметьте оплаченным или измените в форме."
+          }
+        }
+      }
+    },
+    "Save as planned" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save as planned"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить как плановый"
+          }
+        }
+      }
+    },
+    "Saved %lld planned payments" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Saved %lld planned payment"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Saved %lld planned payments"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Сохранён %lld плановый платёж"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Сохранены %lld плановых платежа"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Сохранено %lld плановых платежей"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Сохранено %lld планового платежа"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Saved %lld records" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -43347,23 +43434,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Дата позже сегодняшней. Проверьте её перед сохранением."
-          }
-        }
-      }
-    },
-    "This looks like an invoice or a bill. Record it as paid, or edit it in the form." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This looks like an invoice or a bill. Record it as paid, or edit it in the form."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Похоже на счёт. Запишите его как оплаченный или откройте форму."
           }
         }
       }

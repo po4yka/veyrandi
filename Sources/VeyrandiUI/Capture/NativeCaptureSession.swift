@@ -23,6 +23,9 @@ public final class NativeCaptureSession {
     public private(set) var cards: [NativeCaptureCard] = []
     public private(set) var notUnderstood: [String] = []
     public private(set) var savedCount = 0
+    /// The planned payments among the saved cards.
+    public private(set) var savedPlanCount = 0
+    public var savedRecordCount: Int { savedCount - savedPlanCount }
     /// Set while the cloud route waits for the person to review the data to send.
     public private(set) var envelope: NativeCaptureEnvelope?
     public private(set) var documentName: String?
@@ -34,6 +37,8 @@ public final class NativeCaptureSession {
     /// The reviewed draft of each card that reached the acceptance boundary. A retry reuses its exact command, so an
     /// unknown outcome cannot save the record twice.
     public private(set) var reviewed: [UUID: NativeEntryDraft] = [:]
+    /// The prepared plan of each planned card that reached the acceptance boundary, for the same retry.
+    @ObservationIgnored private var plans: [UUID: NativeOccurrencePrepared] = [:]
     /// The cards that may repeat a record or an earlier card, and the ones that the person keeps anyway.
     fileprivate var duplicates: [UUID: NativeCaptureDuplicate] = [:]
     fileprivate var keptDuplicates: Set<UUID> = []
@@ -269,10 +274,22 @@ extension NativeCaptureSession {
         if !needsDecision(card), NativeCaptureReview.money(card, unit: unit) != nil { selected.insert(card.id) }
     }
 
-    /// The Recorded answer of an invoice. The Planned answer needs planned payments in this review.
+    /// The Recorded answer of an invoice: it was paid today.
     public func recordInvoice(_ card: NativeCaptureCard, today: FinancialDate) {
-        guard reviewed[card.id] == nil, let index = cards.firstIndex(where: { $0.id == card.id }) else { return }
-        cards[index] = NativeCaptureReview.recorded(card, today: today)
+        answer(card) { NativeCaptureReview.recorded($0, today: today) }
+    }
+
+    /// The Planned answer of an invoice or a clear repeat: Save selected saves a planned payment, not a record.
+    public func planCard(_ card: NativeCaptureCard, today: FinancialDate) {
+        guard NativeCaptureReview.canPlan(card) else { return }
+        answer(card) { NativeCaptureReview.planned($0, today: today) }
+    }
+
+    private func answer(_ card: NativeCaptureCard, _ change: (NativeCaptureCard) -> NativeCaptureCard) {
+        guard reviewed[card.id] == nil, plans[card.id] == nil,
+            let index = cards.firstIndex(where: { $0.id == card.id })
+        else { return }
+        cards[index] = change(cards[index])
         refreshDuplicates()
         if !needsDecision(cards[index]), NativeCaptureReview.money(cards[index], unit: unit) != nil {
             selected.insert(card.id)
@@ -297,6 +314,10 @@ extension NativeCaptureSession {
         failure = nil; imageNotKept = false; tripLinkPending = false
         for card in cards where selected.contains(card.id) {
             guard NativeCaptureReview.money(card, unit: unit) != nil, !needsDecision(card) else { continue }
+            if card.planned {
+                guard await savePlan(card, unit: unit) else { return }
+                continue
+            }
             guard let draft = await reviewedDraft(card, unit: unit, today: today, locale: locale),
                 let prepared = draft.prepared
             else { return }
@@ -311,6 +332,30 @@ extension NativeCaptureSession {
             remove(card); savedCount += 1
         }
         if cards.isEmpty { phase = .saved }
+    }
+
+    /// Saves the planned payment of a card. A retry commits the same prepared command, so it saves one plan.
+    private func savePlan(_ card: NativeCaptureCard, unit: AccountUnit) async -> Bool {
+        let prepared: NativeOccurrencePrepared
+        if let retained = plans[card.id] {
+            prepared = retained
+        } else {
+            guard let read = ledger.financialRead,
+                let input = try? NativeCaptureReview.plan(
+                    card, unit: unit, timeZoneIdentifier: TimeZone.current.identifier),
+                let made = try? NativeOccurrenceCommands.save(
+                    input, read: read,
+                    stamp: .init(operationID: UUID(), deviceID: ledger.deviceID, instant: Date()))
+            else { failure = .unsaved; return false }
+            plans[card.id] = made
+            prepared = made
+        }
+        guard await ledger.commit(prepared.command, expectedBasis: prepared.expectedBasis, at: Date()) else {
+            failure = .save; return false
+        }
+        plans[card.id] = nil
+        remove(card); savedCount += 1; savedPlanCount += 1
+        return true
     }
 
     /// The retained reviewed draft of a card, or a new one stored before the acceptance boundary, as the form does.

@@ -55,6 +55,29 @@ extension NativeEntryTests {
         XCTAssertTrue(app.shellElement("native.capture.summary").waitForExistence(timeout: shellTimeout))
     }
 
+    func testARepeatSavesAsAPlannedPaymentNotARecord() async {
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
+        await createFirstAccount(app)
+        app.shellElement("shell.toolbar.add").tap()
+        let method = app.shellElement("native.entry.capture.text")
+        XCTAssertTrue(method.waitForExistence(timeout: shellTimeout))
+        method.tap()
+        let text = app.shellElement("native.capture.text")
+        XCTAssertTrue(text.waitForExistence(timeout: shellTimeout))
+        text.tap(); text.typeText("Gym 35 every month")
+        app.buttons["native.capture.analyze"].tap()
+        XCTAssertTrue(app.shellElement("native.capture.summary").waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(app.shellElement("native.capture.selected").label, "Selected 0 of 1")
+        let plan = app.buttons["native.capture.planCard"]
+        XCTAssertTrue(plan.waitForExistence(timeout: shellTimeout), "A clear repeat offers Save as planned.")
+        plan.tap()
+        XCTAssertEqual(app.shellElement("native.capture.selected").label, "Selected 1 of 1")
+        capture(app, name: "Native Capture planned card EN")
+        app.buttons["native.capture.save"].tap()
+        XCTAssertTrue(app.staticTexts["Saved 1 planned payment"].waitForExistence(timeout: shellTimeout))
+        capture(app, name: "Native Capture planned saved EN")
+    }
+
     func testAnOfflineCloudRunSaysSoAndTheNextRunWorks() async {
         let app = launchShell(
             ShellLaunch.english + [

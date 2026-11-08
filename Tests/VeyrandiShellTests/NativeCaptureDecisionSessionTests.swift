@@ -139,6 +139,56 @@ struct NativeCaptureDecisionSessionTests {
         #expect(await repository.commands.count == 1)
     }
 
+    @Test func anInvoicePlannedAnswerSavesOnePlanOnItsDueDate() async throws {
+        let (session, repository) = try await session(source: .document)
+        session.readFile(URL(fileURLWithPath: "/invoice.pdf"), today: today, locale: locale)
+        try await waitForReview(session)
+        let card = try #require(session.cards.first)
+        session.planCard(card, today: today)
+        let answered = try #require(session.cards.first)
+        #expect(answered.planned)
+        #expect(!session.needsDecision(answered))
+        #expect(session.selected == [card.id])
+        await session.save(today: today, locale: locale)
+        #expect(session.phase == .saved)
+        #expect(await repository.commands.count == 1)
+        let plan = try #require(session.ledger.book?.planning.repeatingPayments.first)
+        let terms = try #require(plan.terms.first)
+        let due = try FinancialDate(year: 2026, month: 10, day: 15)
+        #expect(terms.amount == (try Money("80.00", currency: .eur)))
+        #expect(terms.recurrence.terms.effective.start == due)
+        #expect(terms.recurrence.terms.effective.end == due, "An invoice is one planned payment")
+        #expect(plan.rule.name == "City utilities")
+        #expect(session.ledger.book?.events.isEmpty ?? false, "A planned answer records no payment")
+    }
+
+    @Test func aMonthlyCardSavesARepeatingPlan() async throws {
+        let (session, repository) = try await session()
+        try await analyze(session, "rent 700 every month")
+        let card = try #require(session.cards.first)
+        #expect(session.selected.isEmpty, "A repeat is a plan, so the card starts unchecked")
+        session.planCard(card, today: today)
+        await session.save(today: today, locale: locale)
+        #expect(await repository.commands.count == 1)
+        let plan = try #require(session.ledger.book?.planning.repeatingPayments.first)
+        let terms = try #require(plan.terms.first)
+        #expect(terms.recurrence.terms.settings.schedule == .monthly(every: 1, day: 24))
+        #expect(terms.recurrence.terms.effective.start == today)
+        #expect(terms.recurrence.terms.effective.end != today, "A monthly plan repeats")
+    }
+
+    @Test func anUnclearRepeatOffersNoPlannedAnswer() async throws {
+        let (session, repository) = try await session()
+        try await analyze(session, "rent 700 regularly")
+        let card = try #require(session.cards.first)
+        #expect(!NativeCaptureReview.canPlan(card))
+        session.planCard(card, today: today)
+        #expect(session.cards.first?.planned == false)
+        session.selected.insert(card.id)
+        await session.save(today: today, locale: locale)
+        #expect(await repository.commands.isEmpty)
+    }
+
     @Test func theMethodStateFollowsPermissionWhenThePersonReturnsFromSettings() async throws {
         let access = VoiceAccess()
         let services = NativeCaptureServices(

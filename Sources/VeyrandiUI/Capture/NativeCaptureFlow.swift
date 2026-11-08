@@ -119,14 +119,23 @@
         private var saved: some View {
             ContentUnavailableView {
                 Label {
-                    Text.shell("Saved \(session.savedCount) records")
+                    if session.savedRecordCount > 0 {
+                        Text.shell("Saved \(session.savedRecordCount) records")
+                    } else {
+                        Text.shell("Saved \(session.savedPlanCount) planned payments")
+                    }
                 } icon: {
                     Image(systemName: "checkmark.circle")
                 }
                 .accessibilityIdentifier("native.capture.saved")
             } description: {
                 VStack(spacing: 6) {
-                    Text.shell("Your records are stored in this space.")
+                    if session.savedRecordCount > 0 {
+                        Text.shell("Your records are stored in this space.")
+                        if session.savedPlanCount > 0 {
+                            Text.shell("Saved \(session.savedPlanCount) planned payments")
+                        }
+                    }
                     NativeCaptureSaveNotes(session: session)
                 }
             } actions: {
