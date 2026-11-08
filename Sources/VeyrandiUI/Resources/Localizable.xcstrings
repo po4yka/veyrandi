@@ -34,6 +34,23 @@
         }
       }
     },
+    "Earning and saving equivalents" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Earning and saving equivalents"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эквиваленты заработка и накоплений"
+          }
+        }
+      }
+    },
     "Go to" : {
       "localizations" : {
         "en" : {
@@ -46,6 +63,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Перейти"
+          }
+        }
+      }
+    },
+    "Personal facts" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personal facts"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Личные факты"
           }
         }
       }
@@ -3496,6 +3530,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Чистые расходы двух полных недель по финансовой дате."
+          }
+        }
+      }
+    },
+    "New" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новое"
           }
         }
       }

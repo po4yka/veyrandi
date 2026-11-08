@@ -8,7 +8,7 @@ This file holds section 3 of the [Veyrandi design](../../../DESIGN.md) router.
 | Transactions / Операции | Inspect and correct recorded activity | History, search, filters, entry, details, source review |
 | Planning / Планирование | Understand future commitments and allocations | Budgets, subscriptions, recurring payments, goals, planned spending |
 | Capital / Капитал | Understand assets and liabilities | Accounts, investments, asset values, debts, net worth |
-| Analytics / Аналитика | Explain financial patterns | Reports, categories, cash flow, contexts, comparisons, personal facts, optional AI dialogue |
+| Analytics / Аналитика | Explain financial patterns | Reports, categories, cash flow, contexts, comparisons, optional AI dialogue |
 
 The section names above are semantic labels; localize interface strings.
 Actions such as Add, Search, and Ask AI are commands within those destinations.
@@ -20,6 +20,8 @@ On iPad, use a native sidebar with the same destinations. The current space stay
 visible near the navigation title or sidebar header. Settings, appearance,
 privacy, and membership controls remain accessible from a consistent account or
 space menu.
+Personal facts open only from Settings › Privacy, not from Analytics
+(owner decision 2026-11-08).
 
 **Design default:** the iPad sidebar is an inset glass panel with 44 pt capsule rows.
 Only the selected item takes the tint (the tab tint decision of section 9); the other

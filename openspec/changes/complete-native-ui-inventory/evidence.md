@@ -860,7 +860,7 @@ Checks on iOS 26.5, dedicated Simulators "Veyrandi 3.2 iPhone" (iPhone 17 Pro) a
 - `./tools/test-ios.sh ui VeyrandiUITests/NativeRecordPageTests` on the iPhone: exit 0, 6/6 at `e5cfbfd7`, and exit 0, 6/6 again after the VoiceOver label change.
 - `swift format lint --strict` and `swiftlint lint` on the changed Swift files: exit 0.
 - One temporary UI test, not kept, in Russian at the largest text size (AccessibilityXXXL), on the iPhone and the iPad: open Split, type an amount and a note, Use remainder, Confirm split, Undo split, open Record a refund. It passed on both. Observed in the screenshots and the accessibility tree:
-  - Text wraps. The only clipped text is the Category picker value on the iPhone, "Без к…ории" ("Без категории" on the iPad). On the iPad the sheet title shows "Разделен…", because Cancel and Confirm split take the bar.
+  - Text wraps. The only clipped text is the Category picker value on the iPhone, "Без к…ории" ("Без категории" on the iPad). Fixed later the same day; see "Record screen largest text follow-up". On the iPad the sheet title shows "Разделен…", because Cancel and Confirm split take the bar.
   - On the iPhone, the system moves Confirm split into the overflow menu of the bar ("Еще"). The menu item shows the full name and has no accessibility identifier.
   - On the iPad, Use remainder fills part 2 and "Разделено полностью" shows. The refund sheet shows the prefilled 60, the date and Save.
 - VoiceOver itself did not run. The accessibility tree gives these names: "Сумма, часть 1", "Заметка, часть 1", "Взять остаток, часть 2", "Категория, Без категории", "Добавить часть", and the headers "Часть 1" and "Часть 2".
@@ -875,7 +875,7 @@ iPad suite: `./tools/test-ios.sh ui VeyrandiUITests/NativeRecordPageTests` on th
 Largest text in `NativeTransactionsTests`:
 
 - `testSavedNoteRetainsEveryExactCompactRecordLeafAndPrivacy`: passed at `e5cfbfd7` with no change, 1/1.
-- `testLargestExactIncomeScrollsWithoutChangingRetainedBalanceOrPrivacy`: fails again, now at line 448 (`extremeIncomeSummaryCell` finds no window with the record page). Observed: after the drags toward the trailing end show "999.99", the first drag back toward the leading end leaves the record page and shows Transactions. A slow drag gives the same result. A temporary UIKit change that made `interactiveContentPopGestureRecognizer` wait for the pan of the amount scroll view did not change the result, so the iOS 26 swipe back from the content is not proven as the cause. Not fixed. A person at the largest text size can lose the record page when they scroll a long amount back. This needs its own investigation.
+- `testLargestExactIncomeScrollsWithoutChangingRetainedBalanceOrPrivacy`: fails again, now at line 448 (`extremeIncomeSummaryCell` finds no window with the record page). Observed: after the drags toward the trailing end show "999.99", the first drag back toward the leading end leaves the record page and shows Transactions. A slow drag gives the same result. A temporary UIKit change that made `interactiveContentPopGestureRecognizer` wait for the pan of the amount scroll view did not change the result, so the iOS 26 swipe back from the content is not proven as the cause. Fixed later the same day; the cause was in the test. See "Record screen largest text follow-up".
 
 Still open for task 3.2, which stays unticked:
 
@@ -884,6 +884,26 @@ Still open for task 3.2, which stays unticked:
 - The category of a refund of a split purchase starts as uncategorized. This is a default, not a contract rule.
 - Shared records at runtime (viewer and shared notice) need a second account.
 - The authority checks listed under "Not observed" and the foreign deposit gap in "Native record page actions".
+
+### Record screen largest text follow-up (task 3.2, 2026-11-08)
+
+Red first: `./tools/test-ios.sh ui VeyrandiUITests/NativeTransactionsTests/testLargestExactIncomeScrollsWithoutChangingRetainedBalanceOrPrivacy` on an iPhone 17 Pro Simulator, iOS 27.0, at `9f0571dc`: exit 1, line 448, `XCTAssertEqual failed: ("0") is not equal to ("1")`. The record page was gone.
+
+Cause, from the gesture screenshots of that run: after the drags toward the end, the amount stays scrolled to "999,999.99", so the scroll offset does not reset. The drag back starts at 15% of the cell width, about 55 pt. The amount scroll view starts after the icon column, at about 83 pt. So the drag starts on the list row, and the iOS 26 content swipe back closes the record page. This is correct system behavior. The defect was in the test. A person who drags on the amount line scrolls it.
+
+Changes:
+
+- `UITests/NativeTransactionsTests.swift`: the drag back starts 0.05 after the leading edge of the observed amount line and ends at 0.95 of the cell.
+- `NativeRecordSplitEditor`: at accessibility text sizes, the Category row is a menu with the label and the category name on their own wrapped lines. The same picker opens inline in the menu. The accessibility label is "Category" and the value is the name. At other sizes the menu picker does not change.
+
+Checks:
+
+- The same income test: exit 0, 1/1 (253 s).
+- `./tools/test-ios.sh ui VeyrandiUITests/NativeRecordPageTests` on the iPhone: exit 0, 6/6, after the Category change.
+- One temporary UI test, not kept, in Russian at AccessibilityXXXL on the iPhone: the Category row shows "Категория" and then "Без категории" in full on two left-aligned lines. The menu opens with "Без категории" checked, and the choice closes it. Accessibility tree: `Button, identifier 'native.record.split.category.0', label 'Категория', value 'Без категории'`.
+- `./tools/lint.sh`: exit 0.
+
+Not changed: on the iPad the Split sheet title shows "Разделен…", because Cancel and Confirm split take the bar. On the iPhone Confirm split moves into the bar overflow menu. Both are system bar behavior. VoiceOver itself did not run; the names come from the accessibility tree. The four iPad failures of `NativeRecordPageTests` above stay as recorded: that suite targets the iPhone stack.
 
 ## Foreign deposit return cash
 
@@ -1537,3 +1557,43 @@ Limits:
 - Split form and noncash form audit ("Potentially inaccessible text", no element): on iPad these forms opened as small centred sheets at the largest text size, with clipped rows under the docked button and readable text in the dimmed screen behind. Both forms now use a page-sized sheet on iPad (`.presentationSizing(.page)`); all rows show. `NativeCapitalAccessibilityTests` pass 2 of 2 on iPad. The audit record now also names the element type and frame.
 - Not checked: RU, the largest text size and iPad for the growth, image and snapshot screens.
 
+||||||| 9f0571dc
+
+## Planning drafts: denied and stale writes, safe abandonment and recovery (task 4.2d, end, 2026-11-08)
+
+- Earlier evidence: "Scoped raw Planning draft session" (public session red, revision comparison and pointer guards) and "Native incomplete Planning pause and recovery" (native Pause red, relaunch of raw `12.`, one save of the correction).
+- Missing before this pass: a native draft write that fails. New DEBUG-only hook `App/NativePlanningDraftWriteTesting.swift`, active only in an isolated test store. `-native-test-planning-draft-write-failure` denies each Planning draft write. `-native-test-planning-draft-stale-write` lets a second writer accept the stored draft first, so the editor's write meets a real revision conflict in `SwiftDataPlanningDraftStore`.
+- New UI test `NativePlanningDraftTests.testDeniedAndStaleDraftWritesKeepThePausedDraftUntilItIsDiscarded`. A budget "Paused budget" with raw limit `12.` is paused. For each flag, the draft reopens with `12.`, the limit changes to `20`, the field keeps `20`, the form shows "Draft could not be kept. Keep this form open and try again.", and Pause keeps the form open. After a normal relaunch the draft still reads `12.`. Cancel and "Discard changes" remove it; after a relaunch there is no draft, no budget, and the account reads 500.00.
+- Red: with the hook not wired, the denied pass failed at "the form must report the write" (`tests-ui-20261108T053200Z-7886`). Two later failures were test mechanics: the keyboard covered the form, and a `hittable` query predicate crashed the async runner.
+- Receipt and review recovery: native `NativeExampleCashFundingTests.testFailedReleaseSaveKeepsTheReservationUntilTheKeptReviewSaves` (task 4.2c) saves a kept review once from its draft row. Package `NativePlanningDraftSessionBehaviorTests` covers `resumeAndFinishAccepted`, `finishAcceptedStorageFailure`, `discardPaths`, `discardAfterDispatch` and `discardBlockedOrUnstored`; `NativePlanningDraftSafetyTests.staleAndReadOnlyWritesCannotEraseOrChangeRetainedInput` covers the store.
+- Green, iPhone 17, iOS 26.5, on `9f0571dc` with these edits: `tests-ui-20261108T063443Z-16336`, exit 0, 2 of 2 (with the existing pause test after its setup moved into a helper). `swift test --filter NativePlanningDraft`: 32 tests passed, exit 0.
+
+Limits: the stale pass uses a test writer in the same process, not a second scene or device; no red was observed for the stale pass alone; native abandonment covers an unprepared draft, and abandonment of a retained review is package-level only; no iPad or Russian run.
+
+## New marks on Analytics insights (task 4.4a, 2026-11-08)
+
+- Change: `b9f253e9`. Each unopened insight (the work insight card and Subscriptions a year) shows the word New after its title. Opening the insight page marks it opened. The opened state is kept for each space on this device and survives a restart. Hidden mode keeps the mark, because the mark shows no amount. VoiceOver reads New with the row. The Insights header has no count (handoff AS-14).
+- Red: `NativeAnalyticsInsightMarkTests/testUnopenedInsightsCarryANewMarkUntilTheirPageOpens` failed on iPhone 17 Pro (iOS 27): the unopened work insight read "Laptop plan, 80, Work hours, …, Open the insight", with no New.
+- Green, iPhone 17 Pro: that test and the six `NativeAnalyticsRootTests` passed, 7 of 7 (`tests-ui-20261108T060341Z-27079`). Screenshots: both insights New; hidden mode shows "Work equivalent New" and no amount; after the two pages open and after a restart, no New.
+- Green, iPad Pro 13-inch: the same test and `ShellIPadTests/testAnalyticsStackSurvivesNativeNavigationRotationAndSheets` passed, 2 of 2 (`tests-ui-20261108T061355Z-56853`).
+- Source navigation: the subscription page opens from the Analytics row and returns to Analytics; the work insight page opens from the card and returns to Analytics.
+- Lint: SwiftLint strict and swift-format strict pass on the changed files.
+- Limits: Russian ("Новое") and the largest text size were not observed natively. A page that opens from Overview or Planning also marks its insight opened; no test covers that path.
+- Open, owner decision: the place of the Personal facts row. The mockup shows it on the Analytics root of the Personal space and also in Settings › Privacy, and both open the Personal facts hub. Task 4.4 has not built a native hub yet.
+
+## Personal facts place and the statistical source (task 4.4a, 2026-11-08)
+
+- Owner decision 2026-11-08: the Personal facts row is only in Settings › Privacy, not in Analytics, and first release builds the Personal facts hub. Recorded in `docs/product-decisions.md` and `docs/design/spec/03-information-architecture.md`. The HTML mockup still shows the row in Analytics; it was not changed.
+- Blocked part: no production statistical series is approved. `docs/product-decisions.md` (Statistical fact defaults) requires repository review of terms, coverage, transformations, cadence, retention and revision rules first. The mockup hub used synthetic approved contracts. The comparison profile inputs depend on the metric of the selected series. The ranks, population reach, fact feed, retained facts and cost context depend on its releases.
+- Owner question: which statistical series does Veyrandi approve first (metric, countries, publisher), and may the app download its releases? Until then, should the hub ship with only the parts that need no series?
+
+## Small Personal facts hub from Settings › Privacy (task 4.4a, 2026-11-08)
+
+- Owner decision 2026-11-08 ("Small hub now"): Settings › Privacy opens a Personal facts hub that shows only parts that work today. The first part is Earning and saving equivalents, which opens Purchase decisions. The hub shows no row for a part that needs a statistical series; those parts wait until the owner approves a series. Recorded in `docs/product-decisions.md`.
+- Change: `2fbc854f`.
+- Red: `NativePersonalFactsTests`, 2 of 2 failed on iPhone 17 Pro (iOS 27): "Privacy must offer Personal facts."
+- Green, iPhone 17 Pro: `NativePersonalFactsTests` 2 of 2 (`tests-ui-20261108T073054Z-30348`). `ShellSheetTests` passed 8 of 8 with the hub in the earlier run (`tests-ui-20261108T070741Z-71742`). In that run the hub test failed only in its own return path: from two levels deep, one back tap does not reach the Settings root. The test now returns through Privacy.
+- The tests cover: the Privacy row; a hub with exactly one row; Purchase decisions from the hub and the return to the hub, to Privacy and to Settings; no Personal facts text on Analytics; Russian at the largest accessibility text size ("Личные факты", "Эквиваленты заработка и накоплений", which wraps fully and stays hittable).
+- Green, iPad Pro 13-inch: `NativePersonalFactsTests` 2 of 2 and `NativeAnalyticsRootTests` 5 of 6 (`tests-ui-20261108T073459Z-72460`). The failure was "The tab of analytics must be selected after the tap" in the shared `selectShellRoot`. At the failure the sidebar was open and Overview was still selected, so the sidebar tap did not register. The rerun of `NativeAnalyticsRootTests` on iPad passed 6 of 6 (`tests-ui-20261108T074151Z-93390`). This closes the iPad gap of 2026-11-06; the sidebar tap in the shared helper is intermittent.
+- Lint: SwiftLint strict and swift-format strict pass on the changed files.
+- Not covered: VoiceOver was not run; the rows are standard navigation links.

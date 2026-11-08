@@ -60,6 +60,7 @@ funding, authority, or retention in a screen or adapter.
 | Holding and goal images (2026-11-08) | An investment holding and a goal may have one optional image, kept in the encrypted attachment store and included in backups |
 | Manual price freshness (2026-11-08) | A manual price older than the asset's freshness limit is marked stale and still values the holding; the rule and default limit match noncash valuations |
 | Retained Capital snapshots (2026-11-08) | Veyrandi saves a Capital snapshot automatically at the end of each month, and the person can save one at any time; saved snapshots stay as recorded |
+| Personal facts entry (2026-11-08) | The Personal facts row is only in Settings › Privacy, not in Analytics. The hub shows only parts that work today, first Earning and saving equivalents; parts that need a statistical series wait until the owner approves one |
 
 EU names a target region, not identical banking, tax or statistical coverage in
 all member states. Country/territory identity, display language and display locale

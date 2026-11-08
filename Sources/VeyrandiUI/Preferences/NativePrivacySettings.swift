@@ -48,6 +48,14 @@
                     .foregroundStyle(Color("ShellSecondaryLabel", bundle: .module))
             }
             if let surfaces { NativeLockScreenOutputSettings(session: surfaces) }
+            Section {
+                NavigationLink {
+                    NativePersonalFactsHub()
+                } label: {
+                    Text.shell("Personal facts")
+                }
+                .accessibilityIdentifier("native.settings.personalFacts")
+            }
         }
 
         private static let timings: [AppLockPreference] = [

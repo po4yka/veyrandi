@@ -521,8 +521,10 @@ extension NativeTransactionsTests {
                 return
             }
             guard step < 8 else { break }
-            let startX: CGFloat = left ? 0.85 : 0.15
-            let endX: CGFloat = left ? 0.15 : 0.85
+            // The amount line starts after the icon column. A drag that starts before it is a content swipe back.
+            let lineStart = original.band.minX + 0.05
+            let startX: CGFloat = left ? 0.85 : lineStart
+            let endX: CGFloat = left ? 0.15 : 0.95
             let start = cell.coordinate(withNormalizedOffset: CGVector(dx: startX, dy: 1 - original.band.midY))
             let end = cell.coordinate(withNormalizedOffset: CGVector(dx: endX, dy: 1 - original.band.midY))
             start.press(forDuration: 0.1, thenDragTo: end)
