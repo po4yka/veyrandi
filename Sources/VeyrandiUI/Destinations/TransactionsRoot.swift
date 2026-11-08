@@ -17,6 +17,7 @@
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @State private var filtersPresented = false
+        @State private var importPresented = false
         @State private var reviewingSelection = false
         @State private var batchEditing = false
         @State private var rowTrash: LedgerEvent?
@@ -71,7 +72,9 @@
                             .font(.footnote).foregroundStyle(Color.primary)
                             .accessibilityIdentifier("native.transactions.hiddenSearch")
                     }
-                    NativeTransactionsActions(isSearching: isSearchPresented) { filtersPresented = true }
+                    NativeTransactionsActions(
+                        isSearching: isSearchPresented, openFilters: { filtersPresented = true },
+                        openImport: { importPresented = true })
                     if query != NativeTransactionQuery(), let book = ledger.book {
                         NativeTransactionFilterTokens(
                             query: $shell.transactions.query, book: book, openFilters: { filtersPresented = true },
@@ -96,6 +99,7 @@
                 shell.transactions.rememberSearch(query.text, space: ledger.spaceID, amountsHidden: hidden)
             }
             .sheet(isPresented: $filtersPresented) { NativeTransactionFilters(query: $shell.transactions.query) }
+            .sheet(isPresented: $importPresented) { NativeBankImportSheet() }
             .sheet(isPresented: $reviewingSelection) {
                 NativeRecordReviewSheet(action: .trash(selected.map { .init(spaceID: ledger.spaceID, id: $0) })) {
                     shell.transactions.selected.removeAll(); shell.transactions.selecting = false

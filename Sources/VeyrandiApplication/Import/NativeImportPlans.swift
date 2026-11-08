@@ -43,6 +43,8 @@ public struct NativeImportPreview: Hashable, Sendable {
     public let newGroups: [String]
     /// Existing categories that a row named under another group. Groups apply to new categories only.
     public let keptCategories: [String]
+    /// The Repeat proposals of the ready expense rows, in row order.
+    public let repeats: [NativeImportRepeatPlan]
 
     public var readyRows: [NativeImportRow] { rows.filter { $0.state == .ready } }
     public var failedCount: Int { rows.filter { if case .failed = $0.state { true } else { false } }.count }
@@ -65,6 +67,9 @@ public struct NativeImportPreview: Hashable, Sendable {
             createdCategories.compactMap { $0.existingGroup == nil ? $0.group.map(NativeImportValues.key) : nil })
         return newGroups.filter { used.contains(NativeImportValues.key($0)) }
     }
+
+    /// The ticked proposals: the repeating payments that a commit creates.
+    public var createdRepeats: [NativeImportRepeatPlan] { repeats.filter(\.isOn) }
 
     public var canCommit: Bool { !readyRows.isEmpty && createdAccounts.allSatisfy(\.nameIsValid) }
 }

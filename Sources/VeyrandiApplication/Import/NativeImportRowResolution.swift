@@ -112,7 +112,8 @@ extension NativeImportEvaluation {
             state: state(draft, issues: issues, skipped: resolved.skipped, generation: generation, match: match),
             date: draft.date,
             amount: amount, isIncome: income, account: resolved.ref, category: category.ref,
-            counterparty: counterparty.map { .init(spaceID: book.spaceID, id: $0.id) }, note: note)
+            counterparty: counterparty.map { .init(spaceID: book.spaceID, id: $0.id) }, note: note,
+            repeatNotRecognized: repeatNotRecognized(draft.index))
     }
 
     private func state(
