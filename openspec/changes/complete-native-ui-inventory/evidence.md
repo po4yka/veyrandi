@@ -1513,3 +1513,14 @@ Limits:
 - Red: `NativeCapitalGrowthTests` did not compile (`NativeCapitalGrowthInput` and `NativeCapitalGrowthProjection` missing).
 - Green: the 5 new tests and the 11 Core growth tests passed. Expected values come from an independent Python Fraction calculation: 1,000 start, 100 a month, 12 % return, 1.2 % fees, 25 % tax for 1 year gives 2,337.89, fees 20.66, tax 45.96, paid in 2,200.00; zero assumptions keep 100; 12 % return with 12 % inflation keeps 100 in today's money; a withdrawal of 60 from 100 runs out in the second month.
 - Native: `NativeCapitalGrowthTests` passed on iPhone 17 Pro, iOS 26.5; the screen shows the same four values, and a withdrawal of 5,000 states when capital runs out. Not checked: RU, the largest text size and iPad for this screen.
+
+## New marks on Analytics insights (task 4.4a, 2026-11-08)
+
+- Change: `b9f253e9`. Each unopened insight (the work insight card and Subscriptions a year) shows the word New after its title. Opening the insight page marks it opened. The opened state is kept for each space on this device and survives a restart. Hidden mode keeps the mark, because the mark shows no amount. VoiceOver reads New with the row. The Insights header has no count (handoff AS-14).
+- Red: `NativeAnalyticsInsightMarkTests/testUnopenedInsightsCarryANewMarkUntilTheirPageOpens` failed on iPhone 17 Pro (iOS 27): the unopened work insight read "Laptop plan, 80, Work hours, …, Open the insight", with no New.
+- Green, iPhone 17 Pro: that test and the six `NativeAnalyticsRootTests` passed, 7 of 7 (`tests-ui-20261108T060341Z-27079`). Screenshots: both insights New; hidden mode shows "Work equivalent New" and no amount; after the two pages open and after a restart, no New.
+- Green, iPad Pro 13-inch: the same test and `ShellIPadTests/testAnalyticsStackSurvivesNativeNavigationRotationAndSheets` passed, 2 of 2 (`tests-ui-20261108T061355Z-56853`).
+- Source navigation: the subscription page opens from the Analytics row and returns to Analytics; the work insight page opens from the card and returns to Analytics.
+- Lint: SwiftLint strict and swift-format strict pass on the changed files.
+- Limits: Russian ("Новое") and the largest text size were not observed natively. A page that opens from Overview or Planning also marks its insight opened; no test covers that path.
+- Open, owner decision: the place of the Personal facts row. The mockup shows it on the Analytics root of the Personal space and also in Settings › Privacy, and both open the Personal facts hub. Task 4.4 has not built a native hub yet.
