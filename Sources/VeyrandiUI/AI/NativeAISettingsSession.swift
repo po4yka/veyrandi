@@ -60,8 +60,9 @@ public final class NativeAISettingsSession {
         return await update { $0.monthlyLimitUSD = value }
     }
 
-    /// The charges of this month on this device, over every provider. Requests without a charge are not in it.
-    public var monthSpentUSD: Decimal { totals.values.reduce(0) { $0 + $1.chargeUSD } }
+    /// What the limit counts this month on this device, over every provider: charges and the estimates held for
+    /// requests without a known charge.
+    public var monthSpentUSD: Decimal { totals.values.reduce(0) { $0 + $1.chargeUSD + $1.heldUSD } }
 
     public func refreshAllUsage() async {
         for provider in NativeAIProvider.allCases { await refreshUsage(provider) }

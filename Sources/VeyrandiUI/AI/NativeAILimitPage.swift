@@ -28,14 +28,15 @@
                     LabeledContent {
                         Text(verbatim: dollars(session.monthSpentUSD))
                     } label: {
-                        Text.shell("Charged this month")
+                        Text.shell("Counted this month")
                     }
                     .accessibilityIdentifier("native.ai.limit.spent")
                 } footer: {
                     Text.shell(
                         """
                         Before each cloud request, Veyrandi adds its highest possible charge to this month's charges \
-                        on this iPhone and refuses a request over the limit.
+                        on this iPhone and refuses a request over the limit. A request without a known charge counts \
+                        at its highest possible charge.
                         """
                     )
                 }

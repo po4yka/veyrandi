@@ -1,6 +1,108 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Before each cloud request, Veyrandi adds its highest possible charge to this month's charges on this iPhone and refuses a request over the limit. A request without a known charge counts at its highest possible charge." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Before each cloud request, Veyrandi adds its highest possible charge to this month's charges on this iPhone and refuses a request over the limit. A request without a known charge counts at its highest possible charge."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перед каждым облачным запросом Veyrandi прибавляет его наибольшую возможную стоимость к расходам этого месяца на этом iPhone и отклоняет запрос сверх лимита. Запрос без известной стоимости учитывается по наибольшей возможной стоимости."
+          }
+        }
+      }
+    },
+    "Counted this month" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Counted this month"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Учтено в этом месяце"
+          }
+        }
+      }
+    },
+    "Estimate before sending: at most %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimate before sending: at most %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оценка до отправки: не больше %@"
+          }
+        }
+      }
+    },
+    "No estimate: this model has no dated price." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No estimate: this model has no dated price."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оценки нет: у этой модели нет датированной цены."
+          }
+        }
+      }
+    },
+    "Use not reported. The charge is unknown; see your provider account." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use not reported. The charge is unknown; see your provider account."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Использование не сообщено. Стоимость неизвестна; смотрите аккаунт провайдера."
+          }
+        }
+      }
+    },
+    "Held for requests without a known charge: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Held for requests without a known charge: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удержано для запросов без известной стоимости: %@"
+          }
+        }
+      }
+    },
     "Monthly limit" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -31,40 +133,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Лимит в долларах США"
-          }
-        }
-      }
-    },
-    "Charged this month" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Charged this month"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Списано в этом месяце"
-          }
-        }
-      }
-    },
-    "Before each cloud request, Veyrandi adds its highest possible charge to this month's charges on this iPhone and refuses a request over the limit." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Before each cloud request, Veyrandi adds its highest possible charge to this month's charges on this iPhone and refuses a request over the limit."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Перед каждым облачным запросом Veyrandi прибавляет его наибольшую возможную стоимость к расходам этого месяца на этом iPhone и отклоняет запрос сверх лимита."
           }
         }
       }

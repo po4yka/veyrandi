@@ -54,6 +54,47 @@ extension NativeEntryTests {
         attachLimitScreen("Send refused over the monthly limit", app: app)
     }
 
+    func testACloudRunShowsItsEstimateAndTheReportedUseApart() async {
+        let app = launchShell(
+            ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-ai", "ready"])
+        await createFirstAccount(app)
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("aiAnalysis", in: app)
+        app.buttons["native.ai.route.openai"].tap()
+        let key = app.secureTextFields["native.ai.key.field"]
+        XCTAssertTrue(key.waitForExistence(timeout: shellTimeout))
+        key.tap(); key.typeText("sk-test-key-1234")
+        app.buttons["native.ai.key.save"].tap()
+        XCTAssertTrue(app.shellElement("native.ai.key.stored").waitForExistence(timeout: shellTimeout))
+        let use = app.buttons["native.ai.use"]
+        for _ in 0..<4 where !use.isHittable { app.swipeUp() }
+        use.tap()
+        XCTAssertTrue(app.shellElement("native.ai.inUse").waitForExistence(timeout: shellTimeout))
+        app.navigationBars.buttons.firstMatch.tap()
+        app.navigationBars.buttons.firstMatch.tap()
+        app.buttons["shell.sheet.close"].firstMatch.tap()
+
+        app.shellRootControl(.analytics).tap()
+        app.shellElement("shell.toolbar.askAI").tap()
+        XCTAssertTrue(app.shellElement("native.analysis.scope").waitForExistence(timeout: shellTimeout))
+        askNativeQuestion("How much is left?", in: app)
+        let send = app.buttons["native.analysis.review.send"]
+        XCTAssertTrue(send.waitForExistence(timeout: shellTimeout))
+        send.tap()
+        let sentence = app.staticTexts.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@", "native.analysis.turn.sentence.")
+        ).firstMatch
+        XCTAssertTrue(sentence.waitForExistence(timeout: shellTimeout))
+        let estimate = app.shellElement("native.analysis.turn.estimate")
+        for _ in 0..<4 where !estimate.exists { app.swipeUp() }
+        XCTAssertTrue(estimate.exists, "A cloud run must keep the estimate made before the send.")
+        XCTAssertTrue(estimate.label.contains("Estimate before sending: at most $"), estimate.label)
+        let usage = app.shellElement("native.ai.usage")
+        XCTAssertTrue(usage.exists)
+        XCTAssertTrue(usage.label.contains("Reported use: 321 input and 40 output tokens"), usage.label)
+        attachLimitScreen("Cloud run with estimate and reported use", app: app)
+    }
+
     private func attachLimitScreen(_ name: String, app: XCUIApplication) {
         let screen = XCTAttachment(screenshot: app.screenshot())
         screen.name = name
