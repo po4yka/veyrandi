@@ -163,8 +163,10 @@ public final class NativeCaptureSession {
         run(cloud.extractor, input)
     }
 
-    /// Close the data review without sending anything.
+    /// Close the data review without sending anything. The sheet also reports its close after Send, when no review
+    /// is open; that close keeps the route.
     public func keepOnDevice(run now: Bool) {
+        guard envelope != nil else { return }
         let input = pendingInput
         envelope = nil; pendingInput = nil; route = .onDevice; resetTokenCount()
         if now, let input { run(services.onDevice, input) }
