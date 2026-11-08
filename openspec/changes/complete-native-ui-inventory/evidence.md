@@ -1465,3 +1465,26 @@ Limits:
 - UI, iPhone 17, iOS 26.5: `./tools/test-ios.sh ui VeyrandiUITests/NativeInvestmentMetadataTests VeyrandiUITests/NativeCapitalRecordsTests/testHoldingLinkedAccountAndNetWorthChoiceSurviveRelaunch` (`tests-ui-20261108T003427Z-70027`), exit 0, 4 of 4; the new test adds 20 and 25, sees €125.00, uses €20.00, sees €100.00 and keeps it after a relaunch.
 - Full package with coverage, parts 4 and 5 together: exit 0, 1044 Swift Testing tests in 168 suites; production line coverage 95.87% (65674/68502), floor 95.75%. The changed files pass strict SwiftLint and swift-format; full `./tools/lint.sh` still stops only on the four findings that came from `main` in the record files.
 - Not done, owner decision: price freshness. Core applies a freshness limit to provider prices only, and a manual price is always fresh. Provider connections are deferred for the first release (owner decision of 2026-11-05), so a freshness setting has nothing to act on unless manual prices get a freshness limit.
+
+### Full valuation basis page
+
+- Scope: Valuation basis now states the day and reporting currency of the valuation ("Current valuation · as of Nov 8, 2026 · EUR"), each position without a value with the next step, each converted position, and each rate in use, with the route to Currency and rates. An identifier on the page container replaced the identifiers of its rows and was removed.
+- The native test was written with the page and has no separate red run. Two test-only failures preceded green: the basis button sits under the toolbar glass when the lead scrolls, and the rate editor route from the nested sheet did not expose the source options, so the test adds the rate through Settings.
+- UI, iPhone 17, iOS 26.5: `./tools/test-ios.sh ui VeyrandiUITests/NativeCapitalRecordsTests/testValuationBasisNamesTheMissingRateAndThenTheRateInUse VeyrandiUITests/NativeCapitalAccessibilityTests` (`tests-ui-20261108T011331Z-98483`): the basis test passed (a USD asset is under "Without a value" with "No rates"; after 1 USD = 0.9 EUR it is under "Converted values" and the rate is listed). Capture inspected.
+
+### RU, VoiceOver and iPad of the Capital record screens
+
+- New `UITests/NativeCapitalAccessibilityTests.swift`: the Capital root, the noncash detail and form, the holding detail, the split form and the portfolio review run the enforced audit (`ShellAccessibilityTests.enforced`: element detection, hit region, sufficient element description, trait) in Russian at the largest text size.
+- iPhone 17, iOS 26.5 (`tests-ui-20261108T012329Z-2819`): exit 0, 2 of 2. Captures inspected: rows wrap and stay readable; in the split form the date row sits behind the docked Review button until the form scrolls.
+- iPad Air 11-inch (M4), iOS 26.5 (`tests-ui-20261108T012639Z-3621`): exit 1. Two findings, not fixed:
+  - The split form fails the audit with "Potentially inaccessible text" for one element with no label and no identifier.
+  - The app ends with SIGABRT when a test types a value in the noncash form and then opens the currency picker while the keyboard is up. The crash report (`~/Library/Logs/DiagnosticReports/Veyrandi-2026-11-08-053201.ips`) has no app frame: an AttributeGraph precondition failure during a UIKit keyboard keyplane change while a view moves between windows. A focus-state change in the form did not change the result and was reverted. Every other iPad Capital test in that run then failed because the app was not running.
+- Not done: the Russian split form and noncash detail on iPad, and a fix for the two iPad findings.
+
+### Task 4.3 owner decisions
+
+- Noncash archive: which net worth rule applies to an archived noncash position (refuse until a final valuation of 0, stop counting from the archive date, or only hide the row).
+- Growth assumptions and the capital growth scenario: `docs/product-decisions.md` does not decide them.
+- Holding image: no capital owner can hold an image yet (Core also refuses a goal image).
+- Price freshness: Core limits only provider prices, and providers are deferred; should manual prices get a freshness limit?
+- Retained Capital snapshots: when a snapshot is retained (at each month end, or when the person saves one). The docs decide that retained snapshots stay historical with a stale notice, but not when they are made.
