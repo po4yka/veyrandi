@@ -6509,19 +6509,19 @@
         }
       }
     },
-    "Choose an invoice or a bill: a PDF, an image, or a text file up to 10 MB." : {
+    "Choose an invoice, a bill, or a statement: a PDF, an image, or text, up to 10 MB." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose an invoice or a bill: a PDF, an image, or a text file up to 10 MB."
+            "value" : "Choose an invoice, a bill, or a statement: a PDF, an image, or text, up to 10 MB."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выберите счёт или квитанцию: PDF, изображение или текстовый файл до 10 МБ."
+            "value" : "Выберите счёт, квитанцию или выписку: PDF, изображение или текст, до 10 МБ."
           }
         }
       }
@@ -14084,19 +14084,19 @@
         }
       }
     },
-    "To import a statement from your bank, use Import a bank file." : {
+    "A statement gives one draft per row. Use Import a bank file for CSV, OFX, or QIF." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To import a statement from your bank, use Import a bank file."
+            "value" : "A statement gives one draft per row. Use Import a bank file for CSV, OFX, or QIF."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Чтобы импортировать выписку банка, используйте «Импортировать файл банка»."
+            "value" : "Выписка даёт один черновик на строку. Для CSV, OFX или QIF используйте «Импортировать файл банка»."
           }
         }
       }

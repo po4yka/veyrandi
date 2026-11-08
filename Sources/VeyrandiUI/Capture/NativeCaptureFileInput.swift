@@ -4,7 +4,7 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// File import of an invoice or a bill: a PDF, an image, or a text file, read on this iPhone.
+    /// File import of an invoice, a bill, or a statement: a PDF, an image, or a text file, read on this iPhone.
     struct NativeCaptureFileInput: View {
         @Bindable var session: NativeCaptureSession
         let today: FinancialDate
@@ -27,8 +27,8 @@
                     .accessibilityIdentifier("native.capture.file.choose")
                 } footer: {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text.shell("Choose an invoice or a bill: a PDF, an image, or a text file up to 10 MB.")
-                        Text.shell("To import a statement from your bank, use Import a bank file.")
+                        Text.shell("Choose an invoice, a bill, or a statement: a PDF, an image, or text, up to 10 MB.")
+                        Text.shell("A statement gives one draft per row. Use Import a bank file for CSV, OFX, or QIF.")
                         NativeCapturePathCaption(session: session)
                         NativeCaptureFailureText(failure: session.failure)
                     }
