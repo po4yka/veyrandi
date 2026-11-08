@@ -38,7 +38,7 @@ extension LedgerRestoreMapper {
         let position = try AssetPosition(
             id: id(value.position.id), metadata: metadata(value.position.metadata),
             asset: reference(value.position.asset), account: value.position.account.map(reference),
-            basis: value.position.basis)
+            basis: value.position.basis, includedInNetWorth: value.position.includedInNetWorth)
         let records = value.records
         let acquisitions = try Dictionary(
             uniqueKeysWithValues: records.acquisitionTrades.map { (id($0.key), try reference($0.value)) })

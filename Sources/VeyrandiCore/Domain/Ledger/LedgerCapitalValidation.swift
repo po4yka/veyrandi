@@ -35,8 +35,8 @@ extension LedgerCommandOperation {
         } else if case .reviewedInvestmentTrade(let value) = self {
             try value.source.position.metadata.require(spaceID: spaceID)
             try value.event.metadata.require(spaceID: spaceID)
-        } else if case .reviewedInvestmentReversal(let value) = self {
-            try value.source.position.metadata.require(spaceID: spaceID)
+        } else if let position = reversedPosition {
+            try position.metadata.require(spaceID: spaceID)
         } else if case .reviewedInvestmentAction(let value) = self {
             try value.source.position.metadata.require(spaceID: spaceID)
             try value.asset.asset.metadata.require(spaceID: spaceID)
@@ -55,6 +55,15 @@ extension LedgerCommandOperation {
             try value.source.debt.metadata.require(spaceID: spaceID)
         } else {
             try requirePlanningOwnerSpace(spaceID)
+        }
+    }
+
+    /// The holding of a reviewed trade or corporate action reversal.
+    private var reversedPosition: AssetPosition? {
+        switch self {
+        case .reviewedInvestmentReversal(let value): value.source.position
+        case .reviewedInvestmentActionReversal(let value): value.source.position
+        default: nil
         }
     }
 }

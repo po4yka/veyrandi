@@ -35,7 +35,8 @@
         init(route: NativeNoncashRoute, locale: Locale) {
             self.route = route; self.locale = locale
             _input = State(initialValue: route.input)
-            _currencyCode = State(initialValue: route.input.source?.valuations.last?.value.currency.code)
+            _currencyCode = State(
+                initialValue: (route.input.corrects ?? route.input.source?.valuations.last)?.value.currency.code)
             _ownershipText = State(
                 initialValue: (route.input.ownership.decimalValue * 100).formatted(
                     .number.locale(locale).precision(.fractionLength(0...4))))
@@ -96,10 +97,7 @@
                         editor
                     }
                 }
-                .navigationTitle(
-                    Text.shell(
-                        input.source == nil ? (input.direction == .asset ? "New asset" : "New liability") : "Edit")
-                )
+                .navigationTitle(title)
                 .toolbarTitleDisplayMode(.inline)
                 .toolbar {
                     if !saved {
@@ -123,10 +121,16 @@
             }
         }
 
+        private var title: Text {
+            if input.corrects != nil { return Text.shell("Correct valuation") }
+            if input.source != nil { return Text.shell("Edit") }
+            return input.direction == .asset ? Text.shell("New asset") : Text.shell("New liability")
+        }
+
         private var editor: some View {
             Form {
                 if let pending {
-                    NativeNoncashFacts(value: pending.owner, locale: locale)
+                    NativeNoncashFacts(value: pending.owner, locale: locale, corrected: pending.corrected)
                 } else {
                     fields
                 }
@@ -183,6 +187,7 @@
                     ) {
                         Text.shell("Date")
                     }
+                    .disabled(input.corrects != nil)
                     .accessibilityIdentifier("native.noncash.date")
                     TextField(text: $input.valuationSource) { Text.shell("Source") }
                         .accessibilityIdentifier("native.noncash.source")

@@ -72,10 +72,13 @@
                     }
                     tradeSection(source)
                     NativeInvestmentTradeHistory(source: source, focused: $focusedTrade) { trade in
-                        reversalRoute = .init(position: source.position.id, trade: trade.id)
+                        reversalRoute = .init(position: source.position.id, target: .trade(trade.id))
                     }
-                    NativeInvestmentActionHistory(source: source, asset: asset, locale: locale)
+                    NativeInvestmentActionHistory(source: source, asset: asset, locale: locale) { action in
+                        reversalRoute = .init(position: source.position.id, target: .action(action.id))
+                    }
                     priceSection(asset, needsPrice: evaluated?.valuation?.value == nil)
+                    NativePriceHistory(asset: asset)
                 } else {
                     Text.shell("Unavailable").foregroundStyle(Color.primary)
                 }
@@ -136,8 +139,10 @@
                     }
                     .accessibilityElement(children: .combine).accessibilityIdentifier("native.investment.positionDate")
                 }
+                NativeHoldingInclusionToggle(source: source)
             }
         }
+
         private func identityFacts(_ source: InvestmentHoldingPlan, asset: InvestmentAsset) -> some View {
             Group {
                 Text(

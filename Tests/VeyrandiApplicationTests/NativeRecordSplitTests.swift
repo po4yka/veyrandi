@@ -33,6 +33,22 @@ struct NativeRecordSplitTests {
         #expect(try accepted.book.applying(command, at: fixture.later).replayed)
     }
 
+    @Test func partNotesAreTrimmedAndStoredOnTheirPartsAndKeepTheRecordNote() throws {
+        let fixture = try NativeRecordFixture()
+        let event = try fixture.event(.expense, "60", category: fixture.food)
+        let book = try fixture.book([event])
+        let command = try NativeRecordSplit.prepare(
+            event,
+            parts: [
+                .init(amount: fixture.eur("35"), category: fixture.reference(fixture.food), note: "  Groceries "),
+                .init(amount: fixture.eur("25"), category: nil, note: " "),
+            ], book: book, deviceID: fixture.device, operationID: UUID(), at: fixture.later)
+        let accepted = try book.applying(command, at: fixture.later)
+        let after = try fixture.current(event, in: accepted.book)
+        #expect(after.content.classifications.map(\.note) == ["Groceries", nil])
+        #expect(after.content.note == event.content.note)
+    }
+
     @Test func remainderIsExactWhilePartsAreIncomplete() throws {
         let fixture = try NativeRecordFixture()
         let event = try fixture.event(.expense, "60")

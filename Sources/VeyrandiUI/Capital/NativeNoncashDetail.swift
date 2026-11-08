@@ -72,6 +72,13 @@
             history(position, current: current)
         }
 
+        private func correct(_ value: NoncashValuation, of position: NoncashPosition) {
+            guard let day = NativeFinancialDay.current(referenceDate) else { return }
+            var input = NativeNoncashInput(spaceID: ledger.spaceID, cutoff: day, direction: .asset, source: position)
+            input.corrects = value
+            route = .init(input: input, addsValue: true)
+        }
+
         private func history(_ position: NoncashPosition, current: NoncashValuation?) -> some View {
             Section {
                 ForEach(
@@ -91,10 +98,20 @@
                             .font(.footnote).foregroundStyle(.secondary)
                         if value == current {
                             Text.shell("Current valuation").font(.footnote.weight(.semibold))
+                        } else if position.replaced(value) {
+                            Text.shell("Replaced by a correction").font(.footnote.weight(.semibold))
                         }
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("native.noncash.valuation.\(value.id.uuidString)")
+                    if !position.replaced(value), position.metadata.state.isActive {
+                        Button {
+                            correct(value, of: position)
+                        } label: {
+                            Text.shell("Correct valuation").frame(minHeight: 44)
+                        }
+                        .accessibilityIdentifier("native.noncash.correct.\(value.id.uuidString)")
+                    }
                 }
             } header: {
                 Text.shell("Valuation history")
@@ -105,6 +122,8 @@
     struct NativeNoncashFacts: View {
         let value: NoncashPosition
         let locale: Locale
+        /// The valuation that a correction replaces; it stays in history.
+        var corrected: NoncashValuation?
         @Environment(\.amountsHidden) private var hidden
 
         var body: some View {
@@ -117,11 +136,21 @@
                 Text.shell("Ownership")
             }
             if let latest = value.valuations.last {
+                if let corrected {
+                    LabeledContent {
+                        OverviewAmount(money: corrected.value)
+                    } label: {
+                        Text.shell("Original valuation")
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("native.noncash.review.original")
+                }
                 LabeledContent {
                     OverviewAmount(money: latest.value)
                 } label: {
-                    Text.shell("Valuation")
+                    corrected == nil ? Text.shell("Valuation") : Text.shell("Corrected valuation")
                 }
+                .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("native.noncash.review.value")
                 if let date = NativeFinancialDay.display(latest.date) {
                     LabeledContent {

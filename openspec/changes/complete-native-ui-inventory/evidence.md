@@ -840,6 +840,51 @@ Not observed: a viewer or shared record at runtime (read-only and the shared not
 - Check: `./tools/test-ios.sh ui VeyrandiUITests/NativeTransactionsTests`, iOS 26.5 iPhone 17 Pro on a dedicated Simulator, merge `3105279b` of this patch and main, exit 0, 5/5 tests passed. `swiftlint lint --quiet UITests/NativeTransactionsTests.swift` exit 0. The later merge of main adds only deposit return changes, which these tests do not use.
 - Not fixed: `testManualDraftSurvivesPauseAndRelaunch`, `testRepeatRecentRequiresConfirmationBeforeCreatingAnotherRecord`, `testRussianCrossCurrencyTransferRetainsCommaInputAndExactBalances`, `testSpendingThisMonthExplainsTheChangeFromExactValues` and `NativeRecordPageTests/testRowMenuSelectsAndBatchEditWritesEveryRecordOnce` were not part of this work and were not run.
 
+## Split part notes, hidden Split and Refund, and record screen checks (task 3.2, 2026-11-08)
+
+Delivered in `e5cfbfd7` and the commit that adds this section:
+
+- A split part can have its own note. `ClassificationSplit.note` is the new stored field, with no migration. The archive, restore and command replay keep it. The record page shows the note under its part. `docs/data-model.md` lists the field.
+- While amounts are hidden, the record menu offers Split and Record a refund. Their amount fields show only what the person types now; a stored or prefilled amount stays. The remainder and account total lines show the masked amount, and VoiceOver reads "Amounts are hidden" for them. Part notes are closed. The in-place category list stays closed, as before.
+- The amount and note fields of a part have the VoiceOver labels "Amount, part N" and "Note, part N" (RU "Сумма, часть N", "Заметка, часть N"). Before, the amount fields of all parts read only "Сумма".
+
+Red:
+
+- `swift test --skip-build --filter 'NativeRecordSplitTests|NativeRecordLinkArchiveTests'`, with the new parameters and no behavior: exit 1, 2 tests failed. The part note was not stored, and the archive and restore did not keep it.
+- `./tools/test-ios.sh ui VeyrandiUITests/NativeRecordPageTests/testPartNoteShowsAndHiddenAmountsKeepSplitAndRefund`: exit 1 at the part note field, which did not exist. The hidden steps of this test did not run in red. In the old code, `NativeRecordMoreActions` removed Split and Refund while hidden (`!hidden &&`).
+- The VoiceOver labels have no red test. Before the change, the accessibility tree showed `placeholderValue: 'Сумма'` and no label on both amount fields.
+
+Checks on iOS 26.5, dedicated Simulators "Veyrandi 3.2 iPhone" (iPhone 17 Pro) and "Veyrandi 3.2 iPad" (iPad Air 11-inch M4), through the shared slot script:
+
+- `swift build --build-tests`: exit 0. `swift test --skip-build --filter 'NativeRecord|Classification|LedgerArchive|LedgerRestore|LedgerWire|NativeEntry|NativeImport|NativePurchase'`: exit 0, 317 tests.
+- `./tools/test-ios.sh ui VeyrandiUITests/NativeRecordPageTests` on the iPhone: exit 0, 6/6 at `e5cfbfd7`, and exit 0, 6/6 again after the VoiceOver label change.
+- `swift format lint --strict` and `swiftlint lint` on the changed Swift files: exit 0.
+- One temporary UI test, not kept, in Russian at the largest text size (AccessibilityXXXL), on the iPhone and the iPad: open Split, type an amount and a note, Use remainder, Confirm split, Undo split, open Record a refund. It passed on both. Observed in the screenshots and the accessibility tree:
+  - Text wraps. The only clipped text is the Category picker value on the iPhone, "Без к…ории" ("Без категории" on the iPad). On the iPad the sheet title shows "Разделен…", because Cancel and Confirm split take the bar.
+  - On the iPhone, the system moves Confirm split into the overflow menu of the bar ("Еще"). The menu item shows the full name and has no accessibility identifier.
+  - On the iPad, Use remainder fills part 2 and "Разделено полностью" shows. The refund sheet shows the prefilled 60, the date and Save.
+- VoiceOver itself did not run. The accessibility tree gives these names: "Сумма, часть 1", "Заметка, часть 1", "Взять остаток, часть 2", "Категория, Без категории", "Добавить часть", and the headers "Часть 1" and "Часть 2".
+
+iPad suite: `./tools/test-ios.sh ui VeyrandiUITests/NativeRecordPageTests` on the iPad Simulator: exit 1. The location and tags tests passed; four tests failed. These tests target the iPhone stack and are not in the ipad lane:
+
+- Line 117, Split: Use remainder left part 2 empty. This also failed at base `0a6607c4` (task 4.5 hand-over). The temporary test scrolled to Use remainder first, and there it filled part 2 on the iPad. So the tap position near the keyboard is the likely cause, but this is not proven.
+- Line 268, refund: the `BEGINSWITH "native.transaction."` query also matches the buttons of the record pane (8, not 2).
+- Line 307, row menu: the record pane always shows a Move to Trash button.
+- Line 375, part note test: the toolbar avatar was not ready after the Back tap, because on the iPad the record shows in a pane.
+
+Largest text in `NativeTransactionsTests`:
+
+- `testSavedNoteRetainsEveryExactCompactRecordLeafAndPrivacy`: passed at `e5cfbfd7` with no change, 1/1.
+- `testLargestExactIncomeScrollsWithoutChangingRetainedBalanceOrPrivacy`: fails again, now at line 448 (`extremeIncomeSummaryCell` finds no window with the record page). Observed: after the drags toward the trailing end show "999.99", the first drag back toward the leading end leaves the record page and shows Transactions. A slow drag gives the same result. A temporary UIKit change that made `interactiveContentPopGestureRecognizer` wait for the pan of the amount scroll view did not change the result, so the iOS 26 swipe back from the content is not proven as the cause. Not fixed. A person at the largest text size can lose the record page when they scroll a long amount back. This needs its own investigation.
+
+Still open for task 3.2, which stays unticked:
+
+- The Transfer to account split part needs an owner decision. `docs/data-model.md` says that a `ClassificationSplit` moves no money, but the part in the mockup moves money to another account as a transfer.
+- A refund of a foreign purchase: no accepted rule converts it.
+- The category of a refund of a split purchase starts as uncategorized. This is a default, not a contract rule.
+- Shared records at runtime (viewer and shared notice) need a second account.
+- The authority checks listed under "Not observed" and the foreign deposit gap in "Native record page actions".
+
 ## Foreign deposit return cash
 
 - Red (`swift test --filter "NativeDepositSettlementTests|DepositReturnCashTests"`, exit 1): the last USD 33.34 was refused, USD 30 at 0.5 gave back EUR 14.99, and an exact inverse rate was refused for lack of a basis.
@@ -1380,3 +1425,78 @@ Limits: no iPad or Russian run of these tests; hidden amounts are read on the po
 - Change: the row has a second line from `NativeDebtPaymentTimeline`, "Next €250.00 on Dec 8 · 5 payments left", computed once per accepted read and day. Hidden mode drops the amount ("Next payment on Dec 8 · 5 payments left"). The count shows only when the minimum payments clear the debt. EN and RU plural strings are in the String Catalog.
 - Green on the same Simulator: `./tools/test-ios.sh ui VeyrandiUITests/NativeDebtInterestTests VeyrandiUITests/NativeDebtPrivacyTests VeyrandiUITests/NativeDebtTests VeyrandiUITests/NativeExampleCapitalTests` (`tests-ui-20261107T221908Z-16564`), exit 0, 13 of 13. The new test also checks hidden mode and a relaunch. Lint: `./tools/lint.sh`, exit 0.
 - Not observed: the Russian line at runtime and the largest text size.
+
+## Durable Settings, scope and restart (task 5.1, 2026-11-08)
+
+Native, dedicated iPhone 17 Pro Simulator, iOS 27, tree at `c4c97f79` with the new test.
+
+- Restart, existing tests: `./tools/test-ios.sh ui` with `NativePreferenceRestartTests`, `NativeInterfaceTests/testRussianRegionSurvivesRelaunchAndPreservesPausedEnglishInput`, `NativeEntrySettingsTests`, `NativeCurrencyTests/testReportingChoiceAndManualRateSurviveRelaunchWithoutChangingOriginalBalance`, and `NativeAppearanceTests/testSelectedAppearanceSurvivesRelaunchAndReachesLockWindow` passed 5 of 5 (`tests-ui-20261107T220750Z-3933`). These cover lock timing (After 5 minutes; a restart still locks), Hide in the app switcher, week start, haptics, upcoming reminders with a 3-day lead time, the monthly review, About, the Russian region, entry mode, the default account, the reporting currency with a manual rate, and the selected appearance.
+- Scope, new test: `NativeBackupTests/testPersonChoicesFollowEverySpaceAndDefaultAccountStaysInItsSpace` restores a verified backup as a second real space. In that space it chooses the Sage palette, Sunday as week start, Amount first, and its own default account. A link then opens the first space. There, Settings shows Sage, Sunday and Amount first, and the default account is "No default account". After a restart the first space opens with the same values. Passed 1 of 1 (`tests-ui-20261107T224605Z-48987`).
+- Red: none. Commit `ba5c8cd8` (2026-11-05) had already added lock timing, week start, and the reminder kinds and timing of the notification-services requirement. The first scope run failed only in the test: the entry mode and default account pickers state their choice in the label ("Entry mode, Amount first"), not in the value. The test now accepts either form; no app code changed.
+- Lint: `./tools/lint.sh` exit 0.
+
+Limits:
+
+- Open, owner decision: the exchange-rate source. The adapters exist (`docs/currency-rate-integrations.md`), but Settings offers the reporting currency and manual rates only. The owner must choose which source or sources Settings offers, and whether a rate request needs an explicit opt-in. No source was chosen here.
+- Not observed natively: that the next notification publication uses the changed kind, lead time and hour. Package tests cover the request schedule (`SystemSurfaceProjectionTests`, `NativeUpcomingDueNotificationCodecTests`); the UI test reads Settings only.
+- The scope test does not change the language, the lock, or the notifications in the second space. Those choices use the same person store as the palette and week start.
+
+### Corporate action reversal
+
+- Scope: a split, a quantity correction or a received distribution can be reversed with a reason through one reviewed command (`reviewedInvestmentActionReversal`), as a trade can. The action stays in history without a financial effect. The added lot is marked removed, and the lot adjustment, adjustment cost and basis treatment of the action are dropped. The cash of a distribution moves to a trash group of the command, and Trash cannot restore it alone. A trade, movement or other action of an affected position on or after the action date blocks the reversal; a split affects every position opened before it. Conversions and asset-wide distributions, which no reviewed command records, cannot be reversed.
+- Red: `swift build --build-tests` with the new tests failed with `cannot find type 'NativeInvestmentActionReversalPrepared' in scope`. The native test was written with its screen and has no separate red run.
+- Package: `swift test --filter "NativeInvestmentActionReversalTests|NativeInvestmentActionTests|NativeInvestmentReversalTests"`, exit 0, 28 tests in 3 suites. The new suite checks a split, a distribution (cash 512.50 back to 500.00; restore of the cash alone refused), a correction up with its cost, a correction down to 3 and to 0 (lots [10], basis 100), a later and a same-day trade (`investmentReversalBlocked`), a second reversal (`investmentActionUnavailable`), the retained command and a restore round trip. Values come from the spec scenarios.
+- Independent money review: no Critical or High finding. Two Low findings were fixed with the change: a split reversal was blocked by trades of positions opened after the split, and the reversal accepted kinds that no reviewed command creates. Not covered by a test: a split reversal with a second position of the same asset.
+- Full package with coverage: `swift test --jobs 4 --experimental-maximum-parallelization-width 4 --enable-code-coverage ...`, exit 0; `tools/verify-coverage.py`: production line coverage 95.86% (65563/68391), floor 95.75%.
+- UI, iPhone 17, iOS 26.5: `./tools/test-ios.sh ui VeyrandiUITests/NativeExampleCapitalTests VeyrandiUITests/NativeTradeReversalTests` (`tests-ui-20261107T230142Z-81618`), exit 0, 10 of 10, including the new `testInvestmentSplitReversalKeepsTheActionInHistory` (Reverse action, reason, review with the quantity after, Action reversed, the row marked Reversed with its reason, no second Reverse action, the quantity before the split). On the branch merged with `main` (`f1e5c5fe`): the same new test (`tests-ui-20261107T232625Z-22651`) and the 28 package tests pass. Lint: `./tools/lint.sh`, exit 0.
+- Not observed: Russian, the largest text size, iPad and hidden mode of the reversal sheet.
+
+### Noncash valuation correction
+
+- Scope: each current valuation in the history of a noncash asset or liability offers Correct valuation. The correction keeps the date, needs another value and a later time, and is refused for a record that a later correction already replaced. The review shows the original and the corrected value. The original stays in history, marked "Replaced by a correction", and net worth reads the corrected value. The model already let a later record of one date replace an earlier one; the change adds the reviewed route and `NoncashPosition.replaced(_:)`.
+- Red: `swift build --build-tests` with the new tests failed with `value of type 'NativeNoncashInput' has no member 'corrects'`, `'NativeNoncashPrepared' has no member 'corrected'` and `'NoncashPosition' has no member 'replaced'`.
+- Package: `swift test --filter "NativeNoncashCorrectionTests|NativeNoncashTests"`, exit 0, 8 tests in 2 suites (1000 corrected to 900; another date, the same value, the same instant and a replaced record refused; a second correction of the current record accepted).
+- UI, iPhone 17, iOS 26.5: `./tools/test-ios.sh ui VeyrandiUITests/NativeCapitalRecordsTests` (`tests-ui-20261107T234423Z-35306`), exit 0, 2 of 2. The new test corrects Car 1,000.00 to 900.00, checks the original and corrected values in review, the owned value 900.00, the replaced row with 1,000.00 and no second Correct valuation, and net worth 1,400 after a relaunch.
+- Full package with coverage: exit 0, 1044 Swift Testing tests in 168 suites; production line coverage 95.87% (65595/68423), floor 95.75%.
+- Lint: `./tools/lint.sh` exit 2, only on four findings in `NativeRecordMoreActions.swift`, `NativeRecordAmountForm.swift` and `NativeRecordSplitEditor.swift`, which came from `main` (`893cfeb5`, `e5cfbfd7`) and which this change does not touch. The changed files pass strict SwiftLint and swift-format.
+- Not done, owner decision: noncash archive. An archived position keeps its financial effect, so net worth would still count its last value; the rule for net worth at archive is not decided.
+
+### Holding linked account and net worth choice
+
+- Scope: the create form of a holding offers "Linked position account" (the account whose units must carry its trade cash; Core already required this) and "Include in net worth". The detail states the linked account and has the net worth toggle. A holding left out of net worth adds no net worth row; its records, cost and cash stay as entered. `AssetPosition.includedInNetWorth` is a new field of the unreleased holding format, and every place that rebuilds a position passes it on.
+- Red: `swift build --build-tests` with the new tests failed with `cannot find 'NativeHoldingInclusionPreparation' in scope` and `value of type 'AssetPosition' has no member 'includedInNetWorth'`.
+- Package: `swift test --filter "NativeHoldingInclusionTests"`, exit 0, 2 tests (the row leaves net worth; a trade, a split, archive and restore keep the choice; the same choice and a stale read are refused).
+- UI, iPhone 17, iOS 26.5: `./tools/test-ios.sh ui VeyrandiUITests/NativeCapitalRecordsTests VeyrandiUITests/NativeInvestmentTests VeyrandiUITests/NativeInvestmentOpeningTests/testOpeningCorrectionKeepsExactCostOriginalFactsCashAndOneOwnerAfterRelaunch` (`tests-ui-20261108T000207Z-55523`), exit 0, 9 of 9; the new test links Investment cash, turns net worth off, and finds both after a relaunch. Rerun after a layout move: `tests-ui-20261108T003427Z-70027` below.
+- Not done, owner or architecture decision: a holding image. No capital owner can hold an image yet; a goal image is refused by Core as well.
+
+### Price history and the selected price
+
+- Scope: the holding detail lists every manual price of the asset, newest first, and marks the selected one. Use this price makes another price the one that values every holding of the asset. Every price stays, and quantity, cost and cash do not change.
+- Red: with the new preparation set aside, `swift build --build-tests` failed with `cannot find 'NativeQuoteSelectionPreparation' in scope`.
+- Package: `swift test --filter "NativeQuoteSelectionTests|NativeHoldingInclusionTests"`, exit 0, 4 tests (half of 10 shares: 125 at the selected 25, 100 after choosing 20; the selected price and an unknown price are refused).
+- UI, iPhone 17, iOS 26.5: `./tools/test-ios.sh ui VeyrandiUITests/NativeInvestmentMetadataTests VeyrandiUITests/NativeCapitalRecordsTests/testHoldingLinkedAccountAndNetWorthChoiceSurviveRelaunch` (`tests-ui-20261108T003427Z-70027`), exit 0, 4 of 4; the new test adds 20 and 25, sees €125.00, uses €20.00, sees €100.00 and keeps it after a relaunch.
+- Full package with coverage, parts 4 and 5 together: exit 0, 1044 Swift Testing tests in 168 suites; production line coverage 95.87% (65674/68502), floor 95.75%. The changed files pass strict SwiftLint and swift-format; full `./tools/lint.sh` still stops only on the four findings that came from `main` in the record files.
+- Not done, owner decision: price freshness. Core applies a freshness limit to provider prices only, and a manual price is always fresh. Provider connections are deferred for the first release (owner decision of 2026-11-05), so a freshness setting has nothing to act on unless manual prices get a freshness limit.
+
+### Full valuation basis page
+
+- Scope: Valuation basis now states the day and reporting currency of the valuation ("Current valuation · as of Nov 8, 2026 · EUR"), each position without a value with the next step, each converted position, and each rate in use, with the route to Currency and rates. An identifier on the page container replaced the identifiers of its rows and was removed.
+- The native test was written with the page and has no separate red run. Two test-only failures preceded green: the basis button sits under the toolbar glass when the lead scrolls, and the rate editor route from the nested sheet did not expose the source options, so the test adds the rate through Settings.
+- UI, iPhone 17, iOS 26.5: `./tools/test-ios.sh ui VeyrandiUITests/NativeCapitalRecordsTests/testValuationBasisNamesTheMissingRateAndThenTheRateInUse VeyrandiUITests/NativeCapitalAccessibilityTests` (`tests-ui-20261108T011331Z-98483`): the basis test passed (a USD asset is under "Without a value" with "No rates"; after 1 USD = 0.9 EUR it is under "Converted values" and the rate is listed). Capture inspected.
+
+### RU, VoiceOver and iPad of the Capital record screens
+
+- New `UITests/NativeCapitalAccessibilityTests.swift`: the Capital root, the noncash detail and form, the holding detail, the split form and the portfolio review run the enforced audit (`ShellAccessibilityTests.enforced`: element detection, hit region, sufficient element description, trait) in Russian at the largest text size.
+- iPhone 17, iOS 26.5 (`tests-ui-20261108T012329Z-2819`): exit 0, 2 of 2. Captures inspected: rows wrap and stay readable; in the split form the date row sits behind the docked Review button until the form scrolls.
+- iPad Air 11-inch (M4), iOS 26.5 (`tests-ui-20261108T012639Z-3621`): exit 1. Two findings, not fixed:
+  - The split form fails the audit with "Potentially inaccessible text" for one element with no label and no identifier.
+  - The app ends with SIGABRT when a test types a value in the noncash form and then opens the currency picker while the keyboard is up. The crash report (`~/Library/Logs/DiagnosticReports/Veyrandi-2026-11-08-053201.ips`) has no app frame: an AttributeGraph precondition failure during a UIKit keyboard keyplane change while a view moves between windows. A focus-state change in the form did not change the result and was reverted. Every other iPad Capital test in that run then failed because the app was not running.
+- Not done: the Russian split form and noncash detail on iPad, and a fix for the two iPad findings.
+
+### Task 4.3 owner decisions
+
+- Noncash archive: which net worth rule applies to an archived noncash position (refuse until a final valuation of 0, stop counting from the archive date, or only hide the row).
+- Growth assumptions and the capital growth scenario: `docs/product-decisions.md` does not decide them.
+- Holding image: no capital owner can hold an image yet (Core also refuses a goal image).
+- Price freshness: Core limits only provider prices, and providers are deferred; should manual prices get a freshness limit?
+- Retained Capital snapshots: when a snapshot is retained (at each month end, or when the person saves one). The docs decide that retained snapshots stay historical with a stale notice, but not when they are made.

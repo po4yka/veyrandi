@@ -78,6 +78,8 @@ struct LedgerCommandWorkingRead {
         case .reviewedInvestmentReversal(let value):
             try acceptInvestmentReversal(value, command: command, at: instant)
         case .reviewedInvestmentAction(let value): try acceptInvestmentAction(value, at: instant)
+        case .reviewedInvestmentActionReversal(let value):
+            try acceptInvestmentActionReversal(value, command: command, at: instant)
         case .noncashPosition(let value): try updateNoncash(value, at: instant)
         case .debt, .reviewedDebtSettlement: try updateCapitalOwner(operation, at: instant)
         case .reviewedDebtSettlementChange(let value):
@@ -238,7 +240,7 @@ extension LedgerCommandWorkingRead {
                 metadata: rebasedMetadata(
                     split.metadata, previous: previous?.content.classifications.first { $0.id == split.id }?.metadata,
                     at: instant, state: state), component: split.component, amount: split.amount,
-                category: split.category)
+                category: split.category, note: split.note)
         }
         return try LedgerEvent(
             id: value.id, metadata: metadata, dates: value.dates,

@@ -44,6 +44,7 @@
                         } else {
                             Text.shell("Uncategorized")
                         }
+                        if let note = part.note { Text(verbatim: note) }
                     }
                     .accessibilityElement(children: .combine)
                 }

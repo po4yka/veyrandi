@@ -5,12 +5,44 @@
     import VeyrandiCore
 
     struct NativeInvestmentReversalRoute: Identifiable {
+        enum Target: Hashable {
+            case trade(EntityID<Trade>)
+            case action(EntityID<CorporateAction>)
+        }
         let id = UUID()
         let position: EntityID<AssetPosition>
-        let trade: EntityID<Trade>
+        let target: Target
+        var trade: EntityID<Trade>? {
+            if case .trade(let trade) = target { trade } else { nil }
+        }
     }
 
-    /// One reviewed reversal of an accepted trade. A retry reuses the operation ID of the retained review.
+    /// The reviewed reversal of one trade or one corporate action.
+    enum NativeReversalPending {
+        case trade(NativeInvestmentReversalPrepared)
+        case action(NativeActionReversalPrepared)
+        var command: LedgerCommand {
+            switch self {
+            case .trade(let value): value.command
+            case .action(let value): value.command
+            }
+        }
+        var expectedBasis: CalculationReadBasis {
+            switch self {
+            case .trade(let value): value.expectedBasis
+            case .action(let value): value.expectedBasis
+            }
+        }
+        var preparedAt: Date {
+            switch self {
+            case .trade(let value): value.preparedAt
+            case .action(let value): value.preparedAt
+            }
+        }
+    }
+
+    /// One reviewed reversal of an accepted trade or corporate action. A retry reuses the operation ID of the
+    /// retained review.
     struct NativeInvestmentReversalForm: View {
         enum Refusal { case unavailable, blocked }
         @Environment(\.nativeOverviewReferenceDate) var referenceDate
@@ -23,7 +55,7 @@
         @State var reason = ""
         @State var reasonMissing = false
         @State var refusal: Refusal?
-        @State var pending: NativeInvestmentReversalPrepared?
+        @State var pending: NativeReversalPending?
         @State var retained = false
         @State var busy = false
         @State var saved = false
@@ -38,7 +70,8 @@
                 Group {
                     if saved { completion } else { editor }
                 }
-                .navigationTitle(Text.shell("Reverse trade")).toolbarTitleDisplayMode(.inline)
+                .navigationTitle(isTrade ? Text.shell("Reverse trade") : Text.shell("Reverse action"))
+                .toolbarTitleDisplayMode(.inline)
                 .toolbar {
                     if !saved {
                         ToolbarItem(placement: .cancellationAction) {
@@ -63,8 +96,10 @@
 
         private var editor: some View {
             Form {
-                if let pending {
-                    NativeInvestmentReversalFacts(value: pending, locale: locale)
+                if case .trade(let value) = pending {
+                    NativeInvestmentReversalFacts(value: value, locale: locale)
+                } else if case .action(let value) = pending {
+                    NativeActionReversalFacts(value: value, locale: locale)
                 } else {
                     Section {
                         TextField(text: $reason, axis: .vertical) {
@@ -93,7 +128,12 @@
         @ViewBuilder private var messages: some View {
             switch refusal {
             case .unavailable: Text.shell("This entry is unavailable.")
-            case .blocked: Text.shell("Reverse later trades first.")
+            case .blocked:
+                if isTrade {
+                    Text.shell("Reverse later trades first.")
+                } else {
+                    Text.shell("Reverse later trades and actions first.")
+                }
             case nil: EmptyView()
             }
             if failed {
@@ -113,7 +153,7 @@
             Button(role: retained ? .destructive : nil) {
                 Task { await advance() }
             } label: {
-                Text.shell(retained ? (unknown ? "Check save status" : "Reverse trade") : "Review")
+                confirmTitle
                     .font(.headline.weight(.bold)).foregroundStyle(retained ? .white : ShellTint.ink(for: palette))
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
@@ -128,7 +168,7 @@
 
         private var completion: some View {
             Form {
-                Text.shell("Trade reversed")
+                (isTrade ? Text.shell("Trade reversed") : Text.shell("Action reversed"))
                     .accessibilityFocused($noticeFocused)
                     .accessibilityIdentifier("native.investment.reversal.saved")
                 Button {
@@ -143,6 +183,35 @@
     }
 
     extension NativeInvestmentReversalForm {
+        var isTrade: Bool { route.trade != nil }
+        static let unavailable: [DomainValidationError] = [.investmentTradeUnavailable, .investmentActionUnavailable]
+        var confirmTitle: Text {
+            guard retained else { return Text.shell("Review") }
+            if unknown { return Text.shell("Check save status") }
+            return isTrade ? Text.shell("Reverse trade") : Text.shell("Reverse action")
+        }
+
+        func prepare(
+            _ reason: String, read: FinancialEngineRead, cutoff: FinancialDate
+        ) throws -> NativeReversalPending {
+            let instant = NativeFinancialDay.instant(referenceDate)
+            let zone = TimeZone.current.identifier
+            switch route.target {
+            case .trade(let trade):
+                return .trade(
+                    try NativeInvestmentReversalPreparation.prepare(
+                        position: route.position, trade: trade, reason: reason, read: read,
+                        deviceID: ledger.deviceID, operationID: operationID, at: instant, cutoff: cutoff,
+                        timeZoneIdentifier: zone))
+            case .action(let action):
+                return .action(
+                    try NativeActionReversalPreparation.prepare(
+                        position: route.position, action: action, reason: reason, read: read,
+                        deviceID: ledger.deviceID, operationID: operationID, at: instant, cutoff: cutoff,
+                        timeZoneIdentifier: zone))
+            }
+        }
+
         func advance() async {
             guard !busy, !ledger.isSaving, !ledger.isLoading else { return }
             busy = true; defer { busy = false }
@@ -153,13 +222,9 @@
                     refusal = .unavailable; return
                 }
                 do {
-                    pending = try NativeInvestmentReversalPreparation.prepare(
-                        position: route.position, trade: route.trade, reason: trimmed, read: read,
-                        deviceID: ledger.deviceID, operationID: operationID,
-                        at: NativeFinancialDay.instant(referenceDate), cutoff: cutoff,
-                        timeZoneIdentifier: TimeZone.current.identifier)
+                    pending = try prepare(trimmed, read: read, cutoff: cutoff)
                     refusal = nil; failed = false; reasonFocused = false
-                } catch let error as DomainValidationError where error == .investmentTradeUnavailable {
+                } catch let error as DomainValidationError where Self.unavailable.contains(error) {
                     refusal = .unavailable; return
                 } catch let error as DomainValidationError where error == .investmentReversalBlocked {
                     refusal = .blocked; return

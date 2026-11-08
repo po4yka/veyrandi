@@ -124,6 +124,7 @@
         let source: InvestmentHoldingPlan
         let asset: InvestmentAsset
         let locale: Locale
+        let reverse: (CorporateAction) -> Void
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.amountsHidden) private var hidden
 
@@ -143,11 +144,26 @@
                                 Text.shell("Amounts are hidden")
                             } else {
                                 detail(action).monospacedDigit()
-                                if let reason = reason(of: action) { Text(verbatim: reason).font(.subheadline) }
+                            }
+                            if !action.metadata.state.hasFinancialEffect {
+                                Text.shell("Reversed").font(.subheadline.weight(.semibold))
+                            }
+                            if !hidden, let reason = reason(of: action) {
+                                Text(verbatim: reason).font(.subheadline)
                             }
                         }
                         .accessibilityElement(children: .combine)
                         .accessibilityIdentifier("native.investment.action.\(action.id.rawValue.uuidString)")
+                        if action.metadata.state.hasFinancialEffect, action.kind.isReversible {
+                            Button(role: .destructive) {
+                                reverse(action)
+                            } label: {
+                                Text.shell("Reverse action").frame(minHeight: 44)
+                            }
+                            .disabled(!source.position.metadata.state.isActive || ledger.isSaving || ledger.isLoading)
+                            .accessibilityIdentifier(
+                                "native.investment.action.reverse." + action.id.rawValue.uuidString)
+                        }
                     }
                 } header: {
                     Text.shell("Corporate actions")
@@ -182,8 +198,12 @@
         private func reason(of action: CorporateAction) -> String? {
             ledger.book?.journal.last { record in
                 record.command.operations.contains { operation in
-                    if case .reviewedInvestmentAction(let review) = operation { return review.action.id == action.id }
-                    return false
+                    switch operation {
+                    case .reviewedInvestmentAction(let review): review.action.id == action.id
+                    // A reversed action shows the reason of its reversal.
+                    case .reviewedInvestmentActionReversal(let review): review.action == action.id
+                    default: false
+                    }
                 }
             }?.command.reason
         }

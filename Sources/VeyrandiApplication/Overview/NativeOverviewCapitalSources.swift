@@ -92,7 +92,9 @@ enum NativeOverviewCapitalSources {
         let assets = Dictionary(uniqueKeysWithValues: read.ledger.capital.assets.map { ($0.asset.id, $0) })
         var rows: [NativeOverviewCapitalRow] = []
         var quantities: [EntityID<AssetPosition>: ExactRational] = [:]
-        for plan in read.ledger.capital.holdings where plan.position.metadata.state.hasFinancialEffect {
+        // A holding left out of net worth keeps its records but adds no row.
+        for plan in read.ledger.capital.holdings
+        where plan.position.metadata.state.hasFinancialEffect && plan.position.includedInNetWorth {
             guard let asset = assets[plan.position.asset.id] else {
                 throw DomainValidationError.missingReference("overview asset")
             }

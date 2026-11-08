@@ -136,6 +136,7 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
                 case .reviewedInvestmentTrade(let review): review.basis
                 case .reviewedInvestmentReversal(let review): review.basis
                 case .reviewedInvestmentAction(let review): review.basis
+                case .reviewedInvestmentActionReversal(let review): review.basis
                 case .reviewedDebtSettlement(let review): review.basis
                 case .reviewedDebtSettlementChange(let review): review.basis
                 case .receivedCashAssignment(let review): review.basis

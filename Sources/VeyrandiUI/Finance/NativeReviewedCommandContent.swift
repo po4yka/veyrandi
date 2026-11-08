@@ -63,7 +63,7 @@
             case .reviewedInvestmentOpening: opening()
             case .reviewedInvestmentTrade: trade()
             case .reviewedInvestmentReversal: reversal()
-            case .reviewedInvestmentAction: investmentAction()
+            case .reviewedInvestmentAction, .reviewedInvestmentActionReversal: investmentAction(operation)
             case .reviewedDebtSettlement(let value): repayment(value)
             case .reviewedDebtSettlementChange(let value): debtChange(value)
             case .debt(let value): debt(value)
@@ -322,11 +322,24 @@
             guard let read = ledger.financialRead else { return nil }
             return try? NativeInvestmentReversalPreparation.retained(review, read: read)
         }
-        @ViewBuilder private func investmentAction() -> some View {
+        /// A corporate action and its reversal share one display entry point.
+        @ViewBuilder private func investmentAction(_ operation: LedgerCommandOperation) -> some View {
+            if case .reviewedInvestmentActionReversal = operation { actionReversal() } else { recordedAction() }
+        }
+        @ViewBuilder private func recordedAction() -> some View {
             if let read = ledger.financialRead,
                 let value = try? NativeInvestmentActionPreparation.retained(review, read: read)
             {
                 NativeInvestmentActionFacts(value: value, locale: locale)
+            } else {
+                Text.shell("Unavailable")
+            }
+        }
+        @ViewBuilder private func actionReversal() -> some View {
+            if let read = ledger.financialRead,
+                let value = try? NativeActionReversalPreparation.retained(review, read: read)
+            {
+                NativeActionReversalFacts(value: value, locale: locale)
             } else {
                 Text.shell("Unavailable")
             }

@@ -90,6 +90,31 @@ final class NativeInvestmentMetadataTests: XCTestCase {
         XCTAssertEqual(app.textFields["native.investment.asset.symbol"].value as? String, "CORR")
         XCTAssertEqual(app.textFields["native.investment.asset.unitName"].value as? String, "units")
     }
+    /// Every price stays in history; the chosen one values the holding, also after a relaunch.
+    func testPriceHistoryChoosesThePriceThatValuesTheHolding() async {
+        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
+        let app = launchShell(args)
+        await createCash(in: app)
+        guard await createHolding(in: app) else { return }
+        openHolding(in: app)
+        await addPrice("20", in: app)
+        await addPrice("25", in: app)
+        assertValue("native.investment.currentValue", includes: "€125.00", in: app)
+        let use = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.investment.price.use."))
+        reach(use.firstMatch, in: app)
+        XCTAssertEqual(use.count, 1, "Only the price that is not selected offers Use this price.")
+        let row = app.shellElement(
+            "native.investment.price.row." + use.firstMatch.identifier.dropFirst("native.investment.price.use.".count))
+        XCTAssertTrue(row.label.contains("€20.00"), row.label)
+        use.firstMatch.tap()
+        assertValue("native.investment.currentValue", includes: "€100.00", in: app)
+        assertValue("native.investment.selectedPrice", includes: "€20.00", in: app)
+        attach(app, named: "Price history with the earlier price selected")
+        app.terminate(); app.launchArguments = args; app.launch()
+        openHolding(in: app)
+        assertValue("native.investment.currentValue", includes: "€100.00", in: app)
+    }
+
     private func openHolding(in app: XCUIApplication) {
         shellTabButton(.capital, in: app).tap()
         let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.investment.row."))
@@ -106,13 +131,13 @@ final class NativeInvestmentMetadataTests: XCTestCase {
         assertValue("native.investment.currentValue", includes: "€100.00", in: app)
         assertValue("native.investment.selectedPrice", includes: "€20.00", in: app)
     }
-    private func addPrice(in app: XCUIApplication) async {
+    private func addPrice(_ price: String = "20", in app: XCUIApplication) async {
         let newPrice = app.buttons["native.investment.price.new"]
         reach(newPrice, in: app); newPrice.tap()
         app.shellElement("native.investment.price.currency").tap(); app.buttons["EUR"].firstMatch.tap()
         let amount = app.textFields["native.investment.price.amount"]
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout)); amount.tap()
-        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout)); amount.typeText("20")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout)); amount.typeText(price)
         let keyboardDone = app.buttons["native.investment.price.inputDone"]
         let doneReady = await waitForNativeAction(keyboardDone, in: app)
         XCTAssertTrue(doneReady); guard doneReady else { return }; keyboardDone.tap()

@@ -133,7 +133,8 @@
         }
     }
 
-    /// What the net worth rests on: each position that is converted or has no value, and the rates.
+    /// What the net worth rests on: its day and currency, each position without a value, each converted position,
+    /// and the rates in use.
     struct NativeCapitalBasisSheet: View {
         let snapshot: NativeOverviewSnapshot
         @Environment(\.dismiss) private var dismiss
@@ -141,27 +142,17 @@
         @Environment(\.amountsHidden) private var hidden
         @State private var rates = false
 
-        private var positions: [NativeOverviewPosition] {
-            (snapshot.capital.assets + snapshot.capital.liabilities).filter { $0.amount == nil || $0.isEstimated }
-        }
+        private var positions: [NativeOverviewPosition] { snapshot.capital.assets + snapshot.capital.liabilities }
+        private var missing: [NativeOverviewPosition] { positions.filter { $0.amount == nil } }
+        private var converted: [NativeOverviewPosition] { positions.filter { $0.amount != nil && $0.isEstimated } }
 
         var body: some View {
             NavigationStack {
                 List {
-                    if !positions.isEmpty {
-                        Section {
-                            ForEach(positions, id: \.id) { position in
-                                NativePositionRow(
-                                    name: hidden ? Localizer(locale: locale)("Account") : position.name,
-                                    amount: position.amount, isEstimated: position.isEstimated)
-                            }
-                        }
-                    }
-                    Button {
-                        rates = true
-                    } label: {
-                        Text.shell("Currency and rates")
-                    }
+                    scope
+                    missingSection
+                    convertedSection
+                    ratesSection
                 }
                 .navigationTitle(Text.shell("Valuation basis")).toolbarTitleDisplayMode(.inline)
                 .toolbar {
@@ -175,7 +166,61 @@
                 }
                 .sheet(isPresented: $rates) { NativeOverviewCurrencySheet(addRate: false) }
             }
-            .accessibilityIdentifier("native.capital.basis.sheet")
+        }
+
+        private var scope: some View {
+            Section {
+                if let day = NativeFinancialDay.display(snapshot.capital.asOf) {
+                    let date = day.formatted(.dateTime.day().month().year().locale(locale))
+                    Text.shell("Current valuation · as of \(date) · \(snapshot.query.reportingCurrency.code)")
+                        .accessibilityIdentifier("native.capital.basis.scope")
+                }
+            }
+        }
+        @ViewBuilder private var missingSection: some View {
+            if !missing.isEmpty {
+                Section {
+                    ForEach(missing, id: \.id) { position in row(position) }
+                } header: {
+                    Text.shell("Without a value")
+                } footer: {
+                    Text.shell("Add a price or a rate to complete net worth.")
+                }
+            }
+        }
+        @ViewBuilder private var convertedSection: some View {
+            if !converted.isEmpty {
+                Section {
+                    ForEach(converted, id: \.id) { position in row(position) }
+                } header: {
+                    Text.shell("Converted values")
+                }
+            }
+        }
+        private var ratesSection: some View {
+            Section {
+                if snapshot.query.rates.isEmpty {
+                    Text.shell("No rates").accessibilityIdentifier("native.capital.basis.noRates")
+                }
+                ForEach(snapshot.query.rates, id: \.id) { rate in
+                    NativeManualRateSummary(basis: rate)
+                        .accessibilityIdentifier("native.capital.basis.rate.\(rate.id.rawValue)")
+                }
+                Button {
+                    rates = true
+                } label: {
+                    Text.shell("Currency and rates")
+                }
+            } header: {
+                Text.shell("Rates")
+            }
+        }
+        private func row(_ position: NativeOverviewPosition) -> some View {
+            NativePositionRow(
+                name: hidden ? Localizer(locale: locale)("Account") : position.name, amount: position.amount,
+                isEstimated: position.isEstimated
+            )
+            .accessibilityIdentifier("native.capital.basis.position.\(position.id)")
         }
     }
 #endif

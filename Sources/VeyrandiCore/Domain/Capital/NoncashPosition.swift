@@ -81,6 +81,11 @@ public struct NoncashPosition: DomainEntity, Hashable, Sendable {
         }
     }
 
+    /// True when a later record of the same date replaces the valuation.
+    public func replaced(_ valuation: NoncashValuation) -> Bool {
+        valuations.contains { $0.date == valuation.date && $0.recordedAt > valuation.recordedAt }
+    }
+
     public func isStale(asOf day: FinancialDate) throws -> Bool {
         guard let valuation = valuation(asOf: day) else { return false }
         return valuation.date.days(to: day) > definition.freshnessDays
