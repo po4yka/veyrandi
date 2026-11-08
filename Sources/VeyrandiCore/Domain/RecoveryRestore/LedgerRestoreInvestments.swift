@@ -11,7 +11,8 @@ extension LedgerRestoreMapper {
         return try .init(
             asset: asset, quotes: quotes, selectedQuote: value.selectedQuote.map(reference),
             maximumAgeBySource: value.maximumAgeBySource, actions: value.actions.map(investmentAction),
-            allocationTarget: value.allocationTarget)
+            allocationTarget: value.allocationTarget,
+            manualFreshnessDays: value.manualFreshnessDays)
     }
     /// A same-position identity names a row of this space, so it moves with the record it names.
     func noncash(_ value: NoncashPosition) throws -> NoncashPosition {

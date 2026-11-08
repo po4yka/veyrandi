@@ -9,10 +9,13 @@ public struct NativeInvestmentMetadataInput: Hashable, Sendable {
     public var symbol: String
     public var unitName: String
     public var quantityPrecision: Int
+    /// The age in days after which a manual price is marked stale.
+    public var manualFreshnessDays: Int
     public init(source: InvestmentAsset) {
         self.source = source; operationID = UUID()
         name = source.asset.definition.name; symbol = source.asset.definition.symbol ?? ""
         unitName = source.asset.definition.unitName; quantityPrecision = source.asset.definition.quantityPrecision
+        manualFreshnessDays = source.manualFreshnessDays
     }
 }
 public struct NativeInvestmentMetadataPrepared: Hashable, Sendable {
@@ -38,7 +41,7 @@ public enum NativeInvestmentMetadataPreparation {
         let owner = try InvestmentAsset(
             asset: asset, quotes: input.source.quotes, selectedQuote: input.source.selectedQuote,
             maximumAgeBySource: input.source.maximumAgeBySource, actions: input.source.actions,
-            allocationTarget: input.source.allocationTarget)
+            allocationTarget: input.source.allocationTarget, manualFreshnessDays: input.manualFreshnessDays)
         let expected = ExpectedLedgerRevision(
             target: .asset(.init(spaceID: read.basis.spaceID, id: asset.id)), revision: asset.metadata.revision)
         let command = try LedgerCommand(
@@ -58,7 +61,8 @@ extension NativeInvestmentMetadataPreparation {
         let values = [
             input.operationID.uuidString, input.source.asset.id.rawValue.uuidString,
             String(input.source.asset.metadata.revision.rawValue), input.name, input.symbol, input.unitName,
-            String(input.quantityPrecision), read.basis.spaceID.rawValue.uuidString, read.basis.storeID.uuidString,
+            String(input.quantityPrecision), String(input.manualFreshnessDays), read.basis.spaceID.rawValue.uuidString,
+            read.basis.storeID.uuidString,
             read.basis.principal.rawValue.uuidString, String(read.basis.storeGeneration.rawValue),
             String(read.basis.accessRevision.generation.rawValue), String(instant.timeIntervalSinceReferenceDate),
         ]

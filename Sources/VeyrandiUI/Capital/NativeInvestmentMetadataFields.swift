@@ -17,6 +17,17 @@
                     }
                 }
                 .accessibilityIdentifier("native.investment.asset.precision")
+                LabeledContent {
+                    TextField(value: $input.manualFreshnessDays, format: .number.locale(locale)) {
+                        Text.shell("Days")
+                    }
+                    .keyboardType(.numberPad).multilineTextAlignment(.trailing).monospacedDigit()
+                    .focused($focused, equals: "native.investment.asset.freshness")
+                    .accessibilityIdentifier("native.investment.asset.freshness")
+                    .accessibilityLabel(Text.shell("Price freshness, days"))
+                } label: {
+                    Text.shell("Price freshness, days").fixedSize(horizontal: false, vertical: true)
+                }
                 Text.shell("Changes this asset in every holding. Quantities, costs and prices stay unchanged.")
                     .font(.footnote).fixedSize(horizontal: false, vertical: true)
             }

@@ -51738,6 +51738,38 @@
           }
         }
       }
+    },
+    "Price freshness, days" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Price freshness, days"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Актуальность цены, дней"
+          }
+        }
+      }
+    },
+    "This price is older than its freshness limit." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This price is older than its freshness limit."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цена старше своего срока актуальности."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

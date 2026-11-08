@@ -20,6 +20,8 @@ public struct NoncashValuation: Hashable, Sendable, Identifiable {
 }
 
 public struct NoncashDefinition: Hashable, Sendable {
+    public static let defaultFreshnessDays = 365
+    public static let freshnessRange = 0...36_500
     public let name: String
     public let direction: NoncashDirection
     public let ownership: ExactDecimal
@@ -31,12 +33,13 @@ public struct NoncashDefinition: Hashable, Sendable {
     public let note: String?
 
     public init(
-        name: String, direction: NoncashDirection, ownership: ExactDecimal = .one, freshnessDays: Int = 365,
+        name: String, direction: NoncashDirection, ownership: ExactDecimal = .one,
+        freshnessDays: Int = defaultFreshnessDays,
         includedInNetWorth: Bool = true, economicIdentity: String? = nil, note: String? = nil
     ) throws {
         try PlanningValidation.name(name)
         try PlanningValidation.fraction(ownership)
-        guard ownership.isPositive, (0...36_500).contains(freshnessDays) else {
+        guard ownership.isPositive, Self.freshnessRange.contains(freshnessDays) else {
             throw DomainValidationError.outOfRange("noncash position")
         }
         if let economicIdentity { try PlanningValidation.name(economicIdentity) }

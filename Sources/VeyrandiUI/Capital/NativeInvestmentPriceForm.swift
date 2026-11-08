@@ -95,6 +95,7 @@
                         Text.shell("Unit price")
                     }
                     DatePicker(selection: dated, displayedComponents: .date) { Text.shell("Price date") }
+                        .accessibilityIdentifier("native.investment.price.date")
                     Text.shell("Saving a price does not change quantity or account cash.").font(.footnote)
                 }
                 .disabled(busy)

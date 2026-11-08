@@ -50,7 +50,7 @@
             let old = input
             input = .init(source: source)
             input.name = old.name; input.symbol = old.symbol; input.unitName = old.unitName
-            input.quantityPrecision = old.quantityPrecision
+            input.quantityPrecision = old.quantityPrecision; input.manualFreshnessDays = old.manualFreshnessDays
         }
         var scopeChanged: Bool {
             guard let basis = ledger.financialRead?.basis else { return false }

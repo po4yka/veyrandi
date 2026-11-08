@@ -44,6 +44,7 @@ struct LedgerWireInvestmentAsset: Codable {
     let quotes: [Quote]
     let selected: LedgerWireReference?
     let freshness: [String: Double]
+    let manualFreshness: Int
     let actions: [LedgerWireCorporateAction]
     let target: String?
     init(_ value: InvestmentAsset) {
@@ -51,7 +52,8 @@ struct LedgerWireInvestmentAsset: Codable {
         kind = value.asset.definition.kind.rawValue; symbol = value.asset.definition.symbol
         unit = value.asset.definition.unitName; precision = value.asset.definition.quantityPrecision
         quotes = value.quotes.map(Quote.init); selected = value.selectedQuote.map(LedgerWireReference.init)
-        freshness = value.maximumAgeBySource; actions = value.actions.map(LedgerWireCorporateAction.init)
+        freshness = value.maximumAgeBySource; manualFreshness = value.manualFreshnessDays
+        actions = value.actions.map(LedgerWireCorporateAction.init)
         target = value.allocationTarget?.canonicalString
     }
     func value() throws -> InvestmentAsset {
@@ -62,7 +64,7 @@ struct LedgerWireInvestmentAsset: Codable {
         return try .init(
             asset: asset, quotes: quotes.map { try $0.value() }, selectedQuote: selected?.value(),
             maximumAgeBySource: freshness, actions: actions.map { try $0.value() },
-            allocationTarget: target.map { try ExactDecimal($0) })
+            allocationTarget: target.map { try ExactDecimal($0) }, manualFreshnessDays: manualFreshness)
     }
 }
 

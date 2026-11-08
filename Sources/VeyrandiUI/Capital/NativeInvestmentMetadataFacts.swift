@@ -38,6 +38,12 @@
                     Text.shell("Quantity precision")
                 }
                 .accessibilityElement(children: .combine).accessibilityIdentifier(prefix + ".precision")
+                LabeledContent {
+                    Text(verbatim: asset.manualFreshnessDays.formatted(.number.locale(locale))).monospacedDigit()
+                } label: {
+                    Text.shell("Price freshness, days")
+                }
+                .accessibilityElement(children: .combine).accessibilityIdentifier(prefix + ".freshness")
                 selectedPrice(asset, prefix: prefix)
             } header: {
                 Text.shell(title)

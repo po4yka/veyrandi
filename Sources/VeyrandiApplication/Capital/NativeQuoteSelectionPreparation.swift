@@ -26,7 +26,8 @@ public enum NativeQuoteSelectionPreparation {
         let owner = try InvestmentAsset(
             asset: source.asset, quotes: source.quotes, selectedQuote: .init(spaceID: space, id: quote),
             maximumAgeBySource: source.maximumAgeBySource, actions: source.actions,
-            allocationTarget: source.allocationTarget)
+            allocationTarget: source.allocationTarget,
+            manualFreshnessDays: source.manualFreshnessDays)
         let values = [
             operationID.uuidString, asset.rawValue.uuidString, String(source.asset.metadata.revision.rawValue),
             quote.rawValue.uuidString, space.rawValue.uuidString, read.basis.storeID.uuidString,

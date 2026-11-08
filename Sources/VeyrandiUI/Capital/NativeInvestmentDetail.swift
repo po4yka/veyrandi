@@ -206,6 +206,10 @@
                 }
                 .accessibilityElement(children: .combine).accessibilityIdentifier(
                     "native.investment.selectedPrice")
+                if let day = NativeFinancialDay.current(referenceDate), asset.isStale(selected, asOf: day) {
+                    Text.shell("This price is older than its freshness limit.")
+                        .accessibilityIdentifier("native.investment.price.stale")
+                }
                 LabeledContent {
                     Text(verbatim: selected.basis.unitPrice.currency.code).foregroundStyle(Color.primary)
                 } label: {

@@ -61,6 +61,9 @@
                 if quote.id == asset.selectedQuote?.id {
                     Text.shell("Selected unit price").font(.footnote.weight(.semibold))
                 }
+                if let day = NativeFinancialDay.current(referenceDate), asset.isStale(quote, asOf: day) {
+                    Text.shell("This price is older than its freshness limit.").font(.footnote)
+                }
             }
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("native.investment.price.row." + quote.id.rawValue.uuidString)

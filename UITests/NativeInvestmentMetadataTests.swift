@@ -115,6 +115,41 @@ final class NativeInvestmentMetadataTests: XCTestCase {
         assertValue("native.investment.currentValue", includes: "€100.00", in: app)
     }
 
+    /// A manual price older than the freshness limit of its asset is marked stale and still values the holding.
+    func testAManualPriceOlderThanTheFreshnessLimitIsMarkedStale() async {
+        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
+        let app = launchShell(args)
+        await createCash(in: app)
+        guard await createHolding(in: app) else { return }
+        openHolding(in: app)
+        let edit = app.buttons["native.investment.asset.edit"]
+        reach(edit, in: app); edit.tap()
+        await replace("0", field: "native.investment.asset.freshness", in: app)
+        let review = app.buttons["native.investment.asset.review"]
+        let reviewReady = await waitForNativeAction(review, in: app)
+        XCTAssertTrue(reviewReady); guard reviewReady else { return }
+        review.tap()
+        assertValue("native.investment.asset.original.freshness", includes: "365", in: app)
+        assertValue("native.investment.asset.corrected.freshness", includes: "0", in: app)
+        let save = app.buttons["native.investment.asset.save"]
+        let saveReady = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(saveReady); guard saveReady else { return }
+        save.tap()
+        XCTAssertTrue(app.shellElement("native.investment.asset.saved").waitForExistence(timeout: shellTimeout))
+        let done = app.buttons["native.investment.asset.done"]
+        reach(done, in: app); done.tap()
+        await addPrice("20", priorDay: true, in: app)
+        assertValue("native.investment.currentValue", includes: "€100.00", in: app)
+        let stale = app.shellElement("native.investment.price.stale")
+        lifeReveal(stale, in: app)
+        XCTAssertTrue(stale.waitForExistence(timeout: shellTimeout), "The selected price is marked stale.")
+        attach(app, named: "Stale manual price")
+        app.terminate(); app.launchArguments = args; app.launch()
+        openHolding(in: app)
+        lifeReveal(stale, in: app)
+        XCTAssertTrue(stale.waitForExistence(timeout: shellTimeout), "The limit survives relaunch.")
+    }
+
     private func openHolding(in app: XCUIApplication) {
         shellTabButton(.capital, in: app).tap()
         let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.investment.row."))
@@ -131,9 +166,10 @@ final class NativeInvestmentMetadataTests: XCTestCase {
         assertValue("native.investment.currentValue", includes: "€100.00", in: app)
         assertValue("native.investment.selectedPrice", includes: "€20.00", in: app)
     }
-    private func addPrice(_ price: String = "20", in app: XCUIApplication) async {
+    private func addPrice(_ price: String = "20", priorDay: Bool = false, in app: XCUIApplication) async {
         let newPrice = app.buttons["native.investment.price.new"]
         reach(newPrice, in: app); newPrice.tap()
+        if priorDay { XCTAssertTrue(choosePriorDay(in: app), "The price is dated yesterday.") }
         app.shellElement("native.investment.price.currency").tap(); app.buttons["EUR"].firstMatch.tap()
         let amount = app.textFields["native.investment.price.amount"]
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout)); amount.tap()
@@ -150,6 +186,30 @@ final class NativeInvestmentMetadataTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.investment.price.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.investment.price.done"].tap()
     }
+    private func choosePriorDay(in app: XCUIApplication) -> Bool {
+        let date = app.shellElement("native.investment.price.date")
+        lifeReveal(date, in: app, inSheet: true)
+        XCTAssertTrue(date.waitForExistence(timeout: shellTimeout), "The price form shows its date.")
+        date.tap()
+        guard let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: Date()) else { return false }
+        if Calendar.current.component(.day, from: Date()) == 1 {
+            let previous = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "previous month"))
+                .firstMatch
+            XCTAssertTrue(previous.waitForExistence(timeout: shellTimeout)); previous.tap()
+        }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US")
+        formatter.dateFormat = "MMMM d"
+        let choice = app.buttons.matching(
+            NSPredicate(
+                format: "label == %@ OR label CONTAINS %@", String(Calendar.current.component(.day, from: yesterday)),
+                formatter.string(from: yesterday))
+        ).firstMatch
+        guard choice.waitForExistence(timeout: shellTimeout) else { return false }
+        choice.tap(); app.navigationBars["Manual unit price"].firstMatch.tap()
+        return true
+    }
+
     private func replace(_ text: String, field: String, in app: XCUIApplication) async {
         let target = app.textFields[field]
         reach(target, in: app); target.tap()

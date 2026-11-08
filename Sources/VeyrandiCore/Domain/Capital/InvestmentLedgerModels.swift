@@ -7,12 +7,19 @@ public struct InvestmentAsset: Hashable, Sendable {
     public let actions: [CorporateAction]
     /// The stated share of the portfolio. It moves no cash and states no value.
     public let allocationTarget: ExactDecimal?
+    /// A manual price older than this many days still values the holding and is marked stale, as a noncash
+    /// valuation is.
+    public let manualFreshnessDays: Int
     public init(
         asset: Asset, quotes: [PriceObservation] = [], selectedQuote: ScopedReference<PriceObservation>? = nil,
         maximumAgeBySource: [String: Double] = [:], actions: [CorporateAction] = [],
-        allocationTarget: ExactDecimal? = nil
+        allocationTarget: ExactDecimal? = nil, manualFreshnessDays: Int = NoncashDefinition.defaultFreshnessDays
     ) throws {
         if let allocationTarget { try PlanningValidation.fraction(allocationTarget) }
+        guard NoncashDefinition.freshnessRange.contains(manualFreshnessDays) else {
+            throw DomainValidationError.outOfRange("manual price freshness")
+        }
+        self.manualFreshnessDays = manualFreshnessDays
         self.allocationTarget = allocationTarget
         guard quotes.count <= 4096, actions.count <= 4096 else {
             throw DomainValidationError.outOfRange("asset history")
@@ -41,14 +48,21 @@ extension InvestmentAsset {
     func replacing(asset: Asset? = nil, actions: [CorporateAction]) throws -> InvestmentAsset {
         try .init(
             asset: asset ?? self.asset, quotes: quotes, selectedQuote: selectedQuote,
-            maximumAgeBySource: maximumAgeBySource, actions: actions, allocationTarget: allocationTarget)
+            maximumAgeBySource: maximumAgeBySource, actions: actions, allocationTarget: allocationTarget,
+            manualFreshnessDays: manualFreshnessDays)
     }
 
     /// The same owner with another allocation target.
     public func replacing(allocationTarget: ExactDecimal?) throws -> InvestmentAsset {
         try .init(
             asset: asset, quotes: quotes, selectedQuote: selectedQuote, maximumAgeBySource: maximumAgeBySource,
-            actions: actions, allocationTarget: allocationTarget)
+            actions: actions, allocationTarget: allocationTarget, manualFreshnessDays: manualFreshnessDays)
+    }
+
+    /// True when a manual price is older than the freshness limit on the day. A provider price has its own limit.
+    public func isStale(_ quote: PriceObservation, asOf day: FinancialDate) -> Bool {
+        guard case .manual = quote.basis.origin else { return false }
+        return quote.basis.financialDate.days(to: day) > manualFreshnessDays
     }
 }
 
