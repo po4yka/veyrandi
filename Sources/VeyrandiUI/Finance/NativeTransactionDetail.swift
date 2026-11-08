@@ -25,6 +25,7 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Environment(\.dismiss) private var dismiss
+        @Environment(\.nativeBookWritable) private var writable
 
         private var event: LedgerEvent? {
             guard ledger.spaceID.rawValue == spaceID else { return nil }
@@ -75,8 +76,10 @@
                 if let purchases { NativePurchaseReviewSheet(session: purchases, purchase: purchase) }
             }
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { editButton(event) }
-                ToolbarItem(placement: .primaryAction) { moreMenu(event) }
+                if writable {
+                    ToolbarItem(placement: .confirmationAction) { editButton(event) }
+                    ToolbarItem(placement: .primaryAction) { moreMenu(event) }
+                }
             }
             .sheet(isPresented: $removing) {
                 NativeRecordReviewSheet(action: .trash([.init(spaceID: .init(spaceID), id: .init(eventID))])) {
@@ -106,7 +109,7 @@
                 } label: {
                     Text.shell("Move to Trash")
                 }
-                .accessibilityIdentifier("native.transaction.trash")
+                .accessibilityIdentifier("native.transaction.trash").nativeWriteControl()
             }
         }
 
@@ -131,7 +134,7 @@
                 event.content.tagLinks.map(\.tag.id.rawValue), in: catalog?.tags.map { ($0.id.rawValue, $0.name) } ?? []
             )
             let actions = NativeRecordMoreActions(event: event, hidden: hidden)
-            if actions.category {
+            if actions.category, writable {
                 Button {
                     field = .category
                 } label: {
@@ -153,20 +156,7 @@
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("native.transaction.category")
             }
-            if tags != nil || catalog?.tags.isEmpty == false {
-                Button {
-                    field = .tags
-                } label: {
-                    LabeledContent {
-                        if let tags { Text(verbatim: tags) } else { Text.shell("None") }
-                    } label: {
-                        Text.shell("Tags")
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("native.transaction.tags")
-            }
+            tagsRow(tags, catalogHasTags: catalog?.tags.isEmpty == false)
         }
 
         private func recordContext(_ event: LedgerEvent) -> some View {
@@ -202,6 +192,7 @@
                 }
                 .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.transaction.metadata")
+                .nativeWriteControl()
             }
         }
 
@@ -346,6 +337,34 @@
 
         private func templateSeed(_ event: LedgerEvent) -> EntryTemplate? {
             ledger.book.flatMap { try? NativeTemplateSeed.template(from: event, in: $0, at: Date()) }
+        }
+    }
+
+    extension NativeTransactionDetail {
+        /// A Viewer sees the tags as text; a person who can write opens the tag list.
+        @ViewBuilder private func tagsRow(_ tags: String?, catalogHasTags: Bool) -> some View {
+            if !writable, let tags {
+                LabeledContent {
+                    Text(verbatim: tags)
+                } label: {
+                    Text.shell("Tags")
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("native.transaction.tags")
+            } else if writable, tags != nil || catalogHasTags {
+                Button {
+                    field = .tags
+                } label: {
+                    LabeledContent {
+                        if let tags { Text(verbatim: tags) } else { Text.shell("None") }
+                    } label: {
+                        Text.shell("Tags")
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("native.transaction.tags")
+            }
         }
     }
 

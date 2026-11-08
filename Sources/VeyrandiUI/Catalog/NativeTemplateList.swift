@@ -25,7 +25,7 @@
                     } label: {
                         Text.shell("Add a template")
                     }
-                    .buttonStyle(.actionCapsule).accessibilityIdentifier("native.templates.new")
+                    .buttonStyle(.actionCapsule).accessibilityIdentifier("native.templates.new").nativeWriteControl()
                     Text.shell("A template fills a new record. You confirm each record.")
                 } else {
                     Text.shell("Could not load records")
@@ -86,13 +86,13 @@
                         Text.shell("Use now")
                     }
                     .buttonStyle(.actionCapsule).disabled(!value.metadata.state.isActive)
-                    .accessibilityIdentifier("native.templates.use")
+                    .accessibilityIdentifier("native.templates.use").nativeWriteControl()
                     Button {
                         editor = .init(template: value, locale: locale)
                     } label: {
                         Text.shell("Edit")
                     }
-                    .buttonStyle(.actionCapsule).accessibilityIdentifier("native.templates.edit")
+                    .buttonStyle(.actionCapsule).accessibilityIdentifier("native.templates.edit").nativeWriteControl()
                     Text.shell("A template fills a new record. You confirm each record.")
                 } else {
                     Text.shell("Unavailable")

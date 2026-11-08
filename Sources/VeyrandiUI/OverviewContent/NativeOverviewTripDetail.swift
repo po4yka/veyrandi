@@ -50,7 +50,7 @@
                         } label: {
                             Text.shell("Edit")
                         }
-                        .accessibilityIdentifier("native.overview.trip.edit")
+                        .accessibilityIdentifier("native.overview.trip.edit").nativeWriteControl()
                     }
                 }
             }
@@ -132,7 +132,7 @@
                 } label: {
                     Text.shell("Add a record")
                 }
-                .accessibilityIdentifier("native.overview.trip.addRecord")
+                .accessibilityIdentifier("native.overview.trip.addRecord").nativeWriteControl()
                 .returnSheetFocus(destination: routeRoot, origin: "native.overview.trip.addRecord")
                 .disabled(trip.isClosed)
                 ForEach(linkedRecords(trip), id: \.id) { event in
@@ -168,7 +168,7 @@
                 } label: {
                     Text.shell("Remove trip or event")
                 }
-                .accessibilityIdentifier("native.overview.trip.remove")
+                .accessibilityIdentifier("native.overview.trip.remove").nativeWriteControl()
             }
         }
 

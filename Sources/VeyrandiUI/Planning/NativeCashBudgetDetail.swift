@@ -55,7 +55,7 @@
                         } label: {
                             Text.shell("Edit")
                         }
-                        .accessibilityIdentifier("native.budget.cash.edit")
+                        .accessibilityIdentifier("native.budget.cash.edit").nativeWriteControl()
                     }
                 }
             }
@@ -243,7 +243,7 @@
                     Text.shell("Fund envelopes")
                 }
                 .disabled(ledger.isSaving || ledger.isLoading)
-                .accessibilityIdentifier("native.budget.cash.fund")
+                .accessibilityIdentifier("native.budget.cash.fund").nativeWriteControl()
             }
         }
 

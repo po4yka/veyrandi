@@ -92,13 +92,13 @@
                     } label: {
                         Text.shell("Add a payment stage")
                     }
-                    .accessibilityIdentifier("native.plan.stage.add")
+                    .accessibilityIdentifier("native.plan.stage.add").nativeWriteControl()
                     Button {
                         sheet = .stage(nil, deposit: true)
                     } label: {
                         Text.shell("Add a deposit")
                     }
-                    .accessibilityIdentifier("native.plan.deposit.add")
+                    .accessibilityIdentifier("native.plan.deposit.add").nativeWriteControl()
                 }
                 if let figures { stageNotes(figures) }
             } header: {
@@ -197,7 +197,7 @@
                     } label: {
                         Text.shell("Assign money")
                     }
-                    .accessibilityIdentifier("native.plan.funding")
+                    .accessibilityIdentifier("native.plan.funding").nativeWriteControl()
                     recordActions
                 }
             } footer: {

@@ -247,19 +247,24 @@ struct NativeEntryForeignCurrencyTests {
         #expect(try value.selectingSource(setup.gelReference, in: setup.book).feeText.isEmpty)
     }
 
-    @Test func aRefundOfAForeignPurchaseReturnsAtItsRate() throws {
+    /// The bank credits 33.00 GEL for a refund that the purchase rate values at 33.94 GEL.
+    @Test func aRefundOfAForeignPurchaseMovesTheCreditedAmount() throws {
         let setup = try Setup()
         let prepared = try setup.prepare(setup.draft(), rate: setup.basis())
         let accepted = try setup.book.applying(prepared.command, at: setup.fixture.instant).book
         let expense = try #require(accepted.events.first { $0.id == (try? event(prepared).id) })
         let command = try NativePurchaseRefund.prepare(
-            of: expense, amount: Money("12.34", currency: .eur), on: setup.fixture.day,
+            of: expense, amount: Money("12.34", currency: .eur), credited: Money("33", currency: setup.gel),
+            on: setup.fixture.day,
             read: setup.fixture.read(accepted), stamp: (setup.fixture.device, setup.fixture.instant))
         guard case .event(let refund) = try #require(command.operations.first) else {
             throw DomainValidationError.invalidState("event")
         }
-        #expect(refund.movements.first?.amount == (try Money("33.94", currency: setup.gel)))
-        #expect(refund.content.conversionRates.map(\.rate) == (try [ExactDecimal("2.75")]))
+        #expect(refund.movements.first?.amount == (try Money("33", currency: setup.gel)))
+        #expect(
+            try NativePurchaseRefund.rateDifference(
+                of: expense, amount: Money("12.34", currency: .eur), credited: Money("33", currency: setup.gel),
+                in: accepted) == Money("-0.94", currency: setup.gel))
         _ = try accepted.applying(command, at: setup.fixture.instant)
     }
 }

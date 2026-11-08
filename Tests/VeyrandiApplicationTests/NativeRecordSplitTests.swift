@@ -149,4 +149,99 @@ struct NativeRecordSplitTests {
         let splitBook = try book.applying(split(fixture, event, book), at: fixture.later).book
         #expect(!NativeRecordActions.canEdit(try fixture.current(event, in: splitBook)))
     }
+
+    /// Owner decision 2026-11-08: a split part can be a transfer to another account of the person. That part moves
+    /// money to the account and is not spending; undo returns the record as it was.
+    @Test func aTransferPartMovesMoneyToTheAccountAndUndoRestoresTheRecord() throws {
+        let fixture = try NativeRecordFixture()
+        let event = try fixture.event(.expense, "60", category: fixture.food)
+        let book = try fixture.book([event])
+        let destination = ScopedReference<AccountUnit>(spaceID: fixture.space, id: fixture.base.destinationUnit.id)
+        let command = try NativeRecordSplit.prepare(
+            event,
+            parts: [
+                .init(amount: fixture.eur("35"), category: fixture.reference(fixture.food)),
+                .init(amount: fixture.eur("25"), category: nil, transfer: destination),
+            ], book: book, deviceID: fixture.device, operationID: UUID(), at: fixture.later)
+        let accepted = try book.applying(command, at: fixture.later)
+        let after = try fixture.current(event, in: accepted.book)
+        #expect(try fixture.balance(fixture.base.sourceUnit, in: accepted.book) == fixture.eur("440"))
+        let destinationBefore = try fixture.balance(fixture.base.destinationUnit, in: book)
+        let destinationAfter = try fixture.balance(fixture.base.destinationUnit, in: accepted.book)
+        #expect(try destinationAfter == destinationBefore.map { try $0.adding(fixture.eur("25")) })
+        let spending = after.components.filter { $0.purpose == .expense }
+        #expect(spending.map(\.amount) == [try fixture.eur("35")])
+        #expect(spending.map(\.id) == event.components.map(\.id))
+        #expect(after.components.filter { $0.purpose == .transferPrincipal }.map(\.amount) == [try fixture.eur("25")])
+        #expect(after.content.classifications.map(\.category?.id) == [fixture.food.id])
+        #expect(NativeRecordSplit.isSplit(after))
+        #expect(NativeRecordSplit.transferParts(of: after).map(\.amount) == [try fixture.eur("25")])
+        #expect(try accepted.book.applying(command, at: fixture.later).replayed)
+
+        let undo = try NativeRecordSplit.undo(
+            after, book: accepted.book, deviceID: fixture.device, operationID: UUID(), at: fixture.later)
+        let undone = try accepted.book.applying(undo, at: fixture.later).book
+        let restored = try fixture.current(event, in: undone)
+        #expect(restored.components.map(\.id) == event.components.map(\.id))
+        #expect(restored.components.map(\.amount) == event.components.map(\.amount))
+        #expect(restored.movements.map(\.id) == event.movements.map(\.id))
+        #expect(restored.movements.map(\.amount) == event.movements.map(\.amount))
+        #expect(restored.content.classifications.map(\.id) == event.content.classifications.map(\.id))
+        #expect(restored.content.classifications.map(\.category) == event.content.classifications.map(\.category))
+        #expect(!NativeRecordSplit.isSplit(restored))
+        #expect(try fixture.balance(fixture.base.destinationUnit, in: undone) == destinationBefore)
+    }
+
+    @Test func aTransferPartNeedsAnotherActiveAccountInTheSameCurrencyAndASpendingPart() throws {
+        let fixture = try NativeRecordFixture()
+        let event = try fixture.event(.expense, "60")
+        let book = try fixture.book([event])
+        let source = ScopedReference<AccountUnit>(spaceID: fixture.space, id: fixture.base.sourceUnit.id)
+        let destination = ScopedReference<AccountUnit>(spaceID: fixture.space, id: fixture.base.destinationUnit.id)
+        func prepare(_ parts: [NativeRecordSplitPart]) throws {
+            _ = try NativeRecordSplit.prepare(
+                event, parts: parts, book: book, deviceID: fixture.device, operationID: UUID(), at: fixture.later)
+        }
+        #expect(throws: DomainValidationError.self) {
+            try prepare([
+                .init(amount: fixture.eur("35"), category: nil),
+                .init(amount: fixture.eur("25"), category: nil, transfer: source),
+            ])
+        }
+        #expect(throws: DomainValidationError.self) {
+            try prepare([
+                .init(amount: fixture.eur("35"), category: nil, transfer: destination),
+                .init(amount: fixture.eur("25"), category: nil, transfer: destination),
+            ])
+        }
+        #expect(throws: DomainValidationError.self) {
+            try prepare([
+                .init(amount: fixture.eur("35"), category: nil),
+                .init(amount: fixture.eur("25"), category: fixture.reference(fixture.food), transfer: destination),
+            ])
+        }
+    }
+
+    /// A transfer part cannot leave the purchase below the refunds that are linked to it.
+    @Test func aTransferPartKeepsTheSpendingAtOrAboveLinkedRefunds() throws {
+        let fixture = try NativeRecordFixture()
+        let event = try fixture.event(.expense, "100")
+        var book = try fixture.book([event])
+        let refund = try NativePurchaseRefund.prepare(
+            of: event, amount: fixture.eur("60"), on: fixture.day, read: fixture.base.read(book),
+            stamp: (fixture.device, fixture.later))
+        book = try book.applying(refund, at: fixture.later).book
+        let current = try fixture.current(event, in: book)
+        let destination = ScopedReference<AccountUnit>(spaceID: fixture.space, id: fixture.base.destinationUnit.id)
+        func split(_ spending: String, _ moved: String) throws {
+            _ = try NativeRecordSplit.prepare(
+                current,
+                parts: [
+                    .init(amount: fixture.eur(spending), category: nil),
+                    .init(amount: fixture.eur(moved), category: nil, transfer: destination),
+                ], book: book, deviceID: fixture.device, operationID: UUID(), at: fixture.later)
+        }
+        #expect(throws: DomainValidationError.invalidValue("refund amount or date")) { try split("50", "50") }
+        try split("60", "40")
+    }
 }

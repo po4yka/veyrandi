@@ -77,6 +77,88 @@ final class NativeRepeatingPaymentTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Paid"].waitForExistence(timeout: shellTimeout))
     }
 
+    /// Pause, Resume and End change the plan state, keep it across a relaunch, and move no cash.
+    func testPauseResumeAndEndKeepThePlanStateAcrossARelaunch() async {
+        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
+        let app = launchShell(args)
+        await createAccount(app)
+        shellTabButton(.planning, in: app).tap()
+        let new = app.buttons["native.repeating.new"]
+        scrollTo(new, in: app)
+        new.tap()
+        let name = app.textFields["native.repeating.name"]
+        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
+        name.tap(); name.typeText("Gym")
+        let amount = app.textFields["native.repeating.amount"]
+        amount.tap(); amount.typeText("30")
+        app.buttons["native.repeating.save"].tap()
+        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.repeating.row."))
+            .firstMatch
+        let state = app.staticTexts["native.repeating.state"]
+
+        openRule(row, in: app)
+        XCTAssertTrue(state.label.contains("Active"), state.label)
+        level("native.repeating.pause", in: app)
+        waitState(state, "Paused since")
+        XCTAssertTrue(app.buttons["native.repeating.resume"].exists)
+        XCTAssertFalse(app.buttons["native.repeating.pause"].exists)
+
+        relaunch(app, args: args); openRule(row, in: app)
+        waitState(state, "Paused since")
+        app.buttons["native.repeating.resume"].tap()
+        waitState(state, "Active")
+        // End after today's first payment leaves one payment, so the rule reads as a planned payment.
+        level("native.repeating.end", in: app)
+        assertEndedOnFirstPayment(in: app)
+
+        relaunch(app, args: args); openRule(row, in: app)
+        assertEndedOnFirstPayment(in: app)
+        app.buttons["native.repeating.done"].tap()
+        shellTabButton(.overview, in: app).tap()
+        let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
+            .firstMatch
+        revealNativeOverview(account, in: app)
+        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(account.label.contains("1,000.00"), "Pause, Resume and End move no cash: \(account.label).")
+    }
+
+    private func openRule(_ row: XCUIElement, in app: XCUIApplication) {
+        scrollTo(row, in: app)
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
+        XCTAssertTrue(app.shellElement("native.repeating.sheet").waitForExistence(timeout: shellTimeout))
+    }
+
+    private func level(_ button: String, in app: XCUIApplication) {
+        let action = app.buttons[button]
+        scrollTo(action, in: app)
+        XCTAssertTrue(action.waitForExistence(timeout: shellTimeout)); action.tap()
+        let save = app.buttons["native.repeating.level.save"]
+        XCTAssertTrue(save.waitForExistence(timeout: shellTimeout)); save.tap()
+        XCTAssertTrue(save.waitForNonExistence(timeout: shellTimeout), "\(button) must save.")
+    }
+
+    private func assertEndedOnFirstPayment(in app: XCUIApplication) {
+        XCTAssertTrue(app.navigationBars["Planned payment"].waitForExistence(timeout: shellTimeout))
+        let payments = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.occurrence.row."))
+        XCTAssertEqual(payments.count, 1, "End keeps only the first payment.")
+        for id in ["native.repeating.pause", "native.repeating.resume", "native.repeating.end"] {
+            XCTAssertFalse(app.buttons[id].exists, "An ended rule offers no \(id).")
+        }
+    }
+
+    private func waitState(_ state: XCUIElement, _ text: String) {
+        XCTAssertTrue(state.waitForExistence(timeout: shellTimeout), "The rule must show its state.")
+        let match = NSPredicate(format: "label CONTAINS %@", text)
+        XCTAssertEqual(
+            XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: match, object: state)], timeout: shellTimeout),
+            .completed, "The state must contain \(text). Label: \(state.label).")
+    }
+
+    private func relaunch(_ app: XCUIApplication, args: [String]) {
+        app.terminate(); app.launchArguments = args; app.launch()
+        shellTabButton(.planning, in: app).tap()
+    }
+
     private func createAccount(_ app: XCUIApplication) async {
         XCTAssertTrue(app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
         app.buttons["EUR"].firstMatch.tap()

@@ -78,7 +78,7 @@
                 }
             }
             .disabled(busy)
-            .accessibilityIdentifier("native.attachment.addPhoto")
+            .accessibilityIdentifier("native.attachment.addPhoto").nativeWriteControl()
             Button {
                 importing = true
             } label: {
@@ -89,7 +89,7 @@
                 }
             }
             .disabled(busy)
-            .accessibilityIdentifier("native.attachment.addDocument")
+            .accessibilityIdentifier("native.attachment.addDocument").nativeWriteControl()
         }
 
         private func reload(_ store: any NativeAttachmentStore) async {
@@ -175,6 +175,7 @@
         let item: NativeAttachment
         let confirmRemoval: () -> Void
         @State private var opened = false
+        @Environment(\.nativeBookWritable) private var writable
 
         var body: some View {
             Button {
@@ -183,8 +184,10 @@
                 NativeAttachmentRow(store: store, item: item)
             }
             .swipeActions {
-                Button(role: .destructive, action: confirmRemoval) {
-                    Text.shell("Remove")
+                if writable {
+                    Button(role: .destructive, action: confirmRemoval) {
+                        Text.shell("Remove")
+                    }
                 }
             }
             .accessibilityIdentifier("native.attachment.row")

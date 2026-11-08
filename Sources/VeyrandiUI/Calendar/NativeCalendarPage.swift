@@ -164,7 +164,7 @@
                     }
                     .buttonStyle(.actionCapsule)
                     .disabled(ledger.financialRead == nil)
-                    .accessibilityIdentifier("native.calendar.subscription.add")
+                    .accessibilityIdentifier("native.calendar.subscription.add").nativeWriteControl()
                 }
             } else if plannedFailed {
                 Text.shell("The report could not be calculated. Check its source and period.")

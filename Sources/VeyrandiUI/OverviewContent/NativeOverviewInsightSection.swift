@@ -53,7 +53,7 @@
                         Text.shell("Set up work equivalent")
                     }
                     .buttonStyle(.actionCapsule).disabled(content?.value == nil)
-                    .accessibilityIdentifier("native.overview.insight.new")
+                    .accessibilityIdentifier("native.overview.insight.new").nativeWriteControl()
                 }
             }
             .sheet(isPresented: $creating) { NativeOverviewWorkInsightEditor(original: nil) }
@@ -196,7 +196,7 @@
                     } label: {
                         Text.shell("Remove insight")
                     }
-                    .accessibilityIdentifier("native.overview.insight.remove")
+                    .accessibilityIdentifier("native.overview.insight.remove").nativeWriteControl()
                 } else {
                     Text.shell("No saved work equivalent")
                 }
@@ -212,7 +212,7 @@
                         Text.shell("Edit")
                     }
                     .disabled(content?.value?.workInsight == nil)
-                    .accessibilityIdentifier("native.overview.insight.edit")
+                    .accessibilityIdentifier("native.overview.insight.edit").nativeWriteControl()
                 }
             }
             .sheet(isPresented: $editing) { NativeOverviewWorkInsightEditor(original: content?.value?.workInsight) }

@@ -139,7 +139,7 @@
                     } label: {
                         Text.shell("Edit plan")
                     }
-                    .accessibilityIdentifier("native.repeating.edit")
+                    .accessibilityIdentifier("native.repeating.edit").nativeWriteControl()
                 }
                 if isPaused(row.state) {
                     Button {
@@ -154,7 +154,7 @@
                     } label: {
                         Text.shell("Pause plan")
                     }
-                    .accessibilityIdentifier("native.repeating.pause")
+                    .accessibilityIdentifier("native.repeating.pause").nativeWriteControl()
                 }
                 if !isEnded(row.state), !row.isOnce {
                     Button(role: .destructive) {

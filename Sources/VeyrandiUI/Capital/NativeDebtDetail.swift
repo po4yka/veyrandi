@@ -83,7 +83,7 @@
                 } label: {
                     Text.shell("Edit")
                 }
-                .accessibilityIdentifier("native.debt.edit")
+                .accessibilityIdentifier("native.debt.edit").nativeWriteControl()
                 if source?.policy.accrual == .datedTerms {
                     Button {
                         route = .rate
@@ -119,7 +119,7 @@
                     Image(systemName: "ellipsis")
                 }
             }
-            .disabled(!isActive || source == nil).accessibilityIdentifier("native.debt.more")
+            .disabled(!isActive || source == nil).accessibilityIdentifier("native.debt.more").nativeWriteControl()
         }
 
         @ViewBuilder private var timelineSection: some View {
@@ -176,7 +176,7 @@
                 }
                 .buttonStyle(.actionCapsule)
                 .disabled(!isActive || position == nil)
-                .accessibilityIdentifier("native.debt.repay")
+                .accessibilityIdentifier("native.debt.repay").nativeWriteControl()
             }
         }
 
@@ -238,6 +238,7 @@
                         }
                         .disabled(!isActive || ledger.isSaving || ledger.isLoading)
                         .accessibilityIdentifier("native.debt.reverse.\(value.settlement.id.rawValue.uuidString)")
+                        .nativeWriteControl()
                     }
                 }
             } header: {

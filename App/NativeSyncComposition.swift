@@ -72,9 +72,21 @@ enum NativeSyncComposition {
                 return nil
             #endif
         }
-        return NativeSharingSession(spaceID: selected.activeSpaceID, bookName: bookName, service: service) { link in
+        let session = NativeSharingSession(
+            spaceID: selected.activeSpaceID, bookName: bookName, service: service
+        ) { link in
             await joinSharedBook(link, service: service, registry: registry, open: open)
         }
+        #if DEBUG
+            if selected.isolatedNamespace != nil {
+                // The real sync check reads the role that the synthetic iCloud reports and records the change.
+                Task {
+                    _ = try? await service.prepareSync(spaceID: selected.activeSpaceID, at: Date())
+                    await session.reloadAccess()
+                }
+            }
+        #endif
+        return session
     }
 
     /// The shared book becomes a new local book with its own space and store, so private books do not change.
@@ -154,9 +166,14 @@ enum NativeSyncComposition {
 
 #if DEBUG
     extension NativeSyncComposition {
-        /// UI tests only: an isolated store relaunches as a Viewer of a shared book, without iCloud.
+        /// UI tests only: an isolated store relaunches as a Viewer of a shared book, without iCloud. With
+        /// `-native-test-shared-now editor`, `viewer` or `removed`, the synthetic iCloud reports that access instead.
         fileprivate static func syntheticViewer(_ configuration: NativeStoreConfiguration) -> NativeSharingService? {
-            guard ProcessInfo.processInfo.arguments.contains("-native-test-shared-viewer") else { return nil }
+            let arguments = ProcessInfo.processInfo.arguments
+            guard arguments.contains("-native-test-shared-viewer") else { return nil }
+            let now = arguments.firstIndex(of: "-native-test-shared-now").flatMap { index in
+                arguments.indices.contains(index + 1) ? arguments[index + 1] : nil
+            }
             let access = NativeSpaceAccessDisk(root: configuration.rootURL)
             if (try? access.read(spaceID: configuration.activeSpaceID)) == nil {
                 try? access.save(
@@ -166,13 +183,17 @@ enum NativeSyncComposition {
             }
             return NativeSharingService(
                 services: .init(
-                    authority: NativeSharingSyntheticAuthority(), crypto: CryptoKitSyncCrypto(),
+                    authority: NativeSharingSyntheticAuthority(
+                        role: now == "removed" ? nil : now.flatMap(NativeSpaceRole.init(rawValue:)) ?? .viewer),
+                    crypto: CryptoKitSyncCrypto(),
                     keys: NativeSyncKeychain(), state: NativeSyncStateDisk(root: configuration.rootURL), access: access)
             )
         }
     }
 
     private struct NativeSharingSyntheticAuthority: NativeSharingAuthority {
+        /// The role that iCloud reports for this person. Nil means that the owner removed the person.
+        let role: NativeSpaceRole?
         func participants(spaceID: SpaceID) -> [NativeShareParticipant] { [] }
         func addParticipant(
             _ contact: NativeSharingContact, role: NativeSpaceRole, spaceID: SpaceID
@@ -183,7 +204,7 @@ enum NativeSyncComposition {
         func saveDirectory(_ directory: NativeShareDirectory, spaceID: SpaceID) {}
         func preview(shareURL: URL) throws -> NativeSharePreview { throw NativeSharingError.revoked }
         func accept(shareURL: URL) throws -> String { throw NativeSharingError.revoked }
-        func currentRole(spaceID: SpaceID, zoneOwner: String) -> NativeSpaceRole? { .viewer }
+        func currentRole(spaceID: SpaceID, zoneOwner: String) -> NativeSpaceRole? { role }
         func leave(spaceID: SpaceID, zoneOwner: String) {}
     }
 

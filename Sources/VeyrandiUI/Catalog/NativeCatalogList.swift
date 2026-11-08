@@ -52,7 +52,7 @@
                     Text.shell("Add a category")
                 }
                 .buttonStyle(.actionCapsule)
-                .accessibilityIdentifier("native.catalog.category.new")
+                .accessibilityIdentifier("native.catalog.category.new").nativeWriteControl()
             } header: {
                 Text.shell("Categories").foregroundStyle(Color.primary)
             }
@@ -76,7 +76,7 @@
                     Text.shell("Add a tag")
                 }
                 .buttonStyle(.actionCapsule)
-                .accessibilityIdentifier("native.catalog.tag.new")
+                .accessibilityIdentifier("native.catalog.tag.new").nativeWriteControl()
             } header: {
                 Text.shell("Tags").foregroundStyle(Color.primary)
             }

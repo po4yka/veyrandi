@@ -36,7 +36,7 @@
                             Color(unavailable ? "ShellSecondaryLabel" : "OverviewNegative", bundle: .module))
                 }
                 .disabled(unavailable)
-                .accessibilityIdentifier("native.budget.remove")
+                .accessibilityIdentifier("native.budget.remove").nativeWriteControl()
                 // The dialog sits on the button: on a list section it does not present reliably.
                 .confirmationDialog(
                     Text.shell("Remove this budget?"), isPresented: $asking, titleVisibility: .visible

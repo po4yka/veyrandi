@@ -87,14 +87,14 @@
                 } label: {
                     Text.shell("Edit").frame(minHeight: 44)
                 }
-                .accessibilityIdentifier("native.life.window.edit")
+                .accessibilityIdentifier("native.life.window.edit").nativeWriteControl()
                 Button {
                     Task { retry = await life?.write { book in try book.toggleArchive(windowID: window.id) } }
                 } label: {
                     Text.shell(window.archived ? "Restore" : "Archive").frame(minHeight: 44)
                 }
                 .disabled(life?.isSaving ?? true)
-                .accessibilityIdentifier("native.life.window.archive")
+                .accessibilityIdentifier("native.life.window.archive").nativeWriteControl()
             }
         }
     }

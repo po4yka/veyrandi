@@ -113,14 +113,14 @@
                 } label: {
                     Text.shell("Add price")
                 }
-                .buttonStyle(.actionCapsule).accessibilityIdentifier("native.capital.addPrice")
+                .buttonStyle(.actionCapsule).accessibilityIdentifier("native.capital.addPrice").nativeWriteControl()
             } else {
                 Button {
                     addingRate = true
                 } label: {
                     Text.shell("Add rate")
                 }
-                .buttonStyle(.actionCapsule).accessibilityIdentifier("native.capital.addRate")
+                .buttonStyle(.actionCapsule).accessibilityIdentifier("native.capital.addRate").nativeWriteControl()
             }
         }
 

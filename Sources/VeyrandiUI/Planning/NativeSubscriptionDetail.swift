@@ -63,7 +63,7 @@
                             }
                         } label: {
                             Text.shell("Edit")
-                        }.accessibilityIdentifier("native.subscription.edit")
+                        }.accessibilityIdentifier("native.subscription.edit").nativeWriteControl()
                     }
                 }
             }

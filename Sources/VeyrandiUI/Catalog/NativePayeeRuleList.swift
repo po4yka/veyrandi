@@ -42,7 +42,7 @@
                 } label: {
                     Text.shell("Add a payee")
                 }
-                .buttonStyle(.actionCapsule).accessibilityIdentifier("native.payees.new")
+                .buttonStyle(.actionCapsule).accessibilityIdentifier("native.payees.new").nativeWriteControl()
             } header: {
                 Text.shell("Payees").foregroundStyle(Color.primary)
             }
@@ -66,7 +66,7 @@
                 } label: {
                     Text.shell("Add a rule")
                 }
-                .buttonStyle(.actionCapsule).accessibilityIdentifier("native.rules.new")
+                .buttonStyle(.actionCapsule).accessibilityIdentifier("native.rules.new").nativeWriteControl()
             } header: {
                 Text.shell("Rules").foregroundStyle(Color.primary)
             }
