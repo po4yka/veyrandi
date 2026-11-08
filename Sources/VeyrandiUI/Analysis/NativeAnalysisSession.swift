@@ -1,3 +1,4 @@
+import Foundation
 public import Observation
 public import VeyrandiApplication
 public import VeyrandiCore
@@ -176,6 +177,9 @@ public final class NativeAnalysisSession {
         }
     }
 
+    /// The runs in Trash of the loaded space.
+    public private(set) var trashed: [NativeTrashedAnalysisRun] = []
+
     public func cancel() {
         guard isRunning else { return }
         stopRequested = true; active?.cancel()
@@ -224,6 +228,31 @@ public final class NativeAnalysisSession {
 }
 
 extension NativeAnalysisSession {
+    public func loadTrash() async {
+        guard let scope else { return }
+        trashed = (try? await service.trashed(spaceID: scope, at: Date())) ?? []
+    }
+
+    /// Moves a run to Trash. A run of the page's thread leaves the thread too.
+    @discardableResult
+    public func trash(runID: EntityID<AnalysisRun>) async -> Bool {
+        guard let scope, !isRunning else { return false }
+        do { try await service.trash(runID: runID, spaceID: scope, at: Date()) } catch { return false }
+        if case .saved(let record, _) = delivery, record.prepared.request.run.id == runID { delivery = nil }
+        history = (try? await service.records(spaceID: scope)) ?? []
+        await loadTrash()
+        return true
+    }
+
+    @discardableResult
+    public func restore(runID: EntityID<AnalysisRun>) async -> Bool {
+        guard let scope else { return false }
+        do { try await service.restore(runID: runID, spaceID: scope, at: Date()) } catch { return false }
+        history = (try? await service.records(spaceID: scope)) ?? []
+        await loadTrash()
+        return true
+    }
+
     fileprivate func refreshHistory(spaceID: SpaceID, runID: EntityID<AnalysisRun>) async {
         do {
             history = try await service.records(spaceID: spaceID)
