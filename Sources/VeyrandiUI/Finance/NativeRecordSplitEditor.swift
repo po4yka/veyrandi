@@ -20,6 +20,7 @@
         @Environment(\.dismiss) private var dismiss
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.dynamicTypeSize) private var textSize
         @State private var commit = NativeRecordCommit()
         @State private var parts: [Part]
         @State private var typed: Set<UUID> = []
@@ -202,15 +203,7 @@
                 }
                 .accessibilityLabel(Text.shell("Use remainder, part \(index + 1)"))
                 .accessibilityIdentifier("native.record.split.remainder.\(index)")
-                Picker(selection: $parts[index].category) {
-                    Text.shell("Uncategorized").tag(EntityID<VeyrandiCore.Category>?.none)
-                    ForEach(ledger.book?.catalog.activeCategories(for: .expense) ?? [], id: \.id) { value in
-                        Text(verbatim: value.name).tag(Optional(value.id))
-                    }
-                } label: {
-                    Text.shell("Category")
-                }
-                .accessibilityIdentifier("native.record.split.category.\(index)")
+                categoryRow(index)
                 noteRow(index)
                 if parts.count > 2 {
                     Button(role: .destructive) {
@@ -222,6 +215,45 @@
                 }
             } header: {
                 Text.shell("Part \(index + 1)")
+            }
+        }
+
+        /// At accessibility text sizes, a menu picker cuts a long category name. There the row shows the label and
+        /// the name on their own wrapped lines, and the same choices open from a menu.
+        @ViewBuilder private func categoryRow(_ index: Int) -> some View {
+            let picker = Picker(selection: $parts[index].category) {
+                Text.shell("Uncategorized").tag(EntityID<VeyrandiCore.Category>?.none)
+                ForEach(ledger.book?.catalog.activeCategories(for: .expense) ?? [], id: \.id) { value in
+                    Text(verbatim: value.name).tag(Optional(value.id))
+                }
+            } label: {
+                Text.shell("Category")
+            }
+            if textSize.isAccessibilitySize {
+                let name = categoryName(parts[index].category)
+                Menu {
+                    picker.pickerStyle(.inline)
+                } label: {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text.shell("Category").foregroundStyle(.primary)
+                        name
+                    }
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .accessibilityLabel(Text.shell("Category"))
+                .accessibilityValue(name)
+                .accessibilityIdentifier("native.record.split.category.\(index)")
+            } else {
+                picker.accessibilityIdentifier("native.record.split.category.\(index)")
+            }
+        }
+
+        private func categoryName(_ id: EntityID<VeyrandiCore.Category>?) -> Text {
+            if let name = ledger.book?.catalog.categories.first(where: { $0.id == id })?.name {
+                Text(verbatim: name)
+            } else {
+                Text.shell("Uncategorized")
             }
         }
 
