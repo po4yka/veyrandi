@@ -57,7 +57,7 @@
                     } label: {
                         Text.shell("Add account")
                     }
-                    .accessibilityIdentifier("native.accounts.add")
+                    .accessibilityIdentifier("native.accounts.add").nativeWriteControl()
                 }
             }
             .accessibilityIdentifier("native.accounts")
@@ -271,7 +271,7 @@
                         } label: {
                             Text.shell("Edit")
                         }
-                        .accessibilityIdentifier("native.account.edit")
+                        .accessibilityIdentifier("native.account.edit").nativeWriteControl()
                     }
                 }
             }

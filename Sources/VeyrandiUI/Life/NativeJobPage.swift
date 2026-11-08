@@ -99,7 +99,7 @@
                 } label: {
                     Text.shell("Add pay terms").frame(minHeight: 44)
                 }
-                .accessibilityIdentifier("native.life.job.terms.add")
+                .accessibilityIdentifier("native.life.job.terms.add").nativeWriteControl()
             } header: {
                 Text.shell("Pay terms")
             }
@@ -139,7 +139,7 @@
                     Text.shell("Add shift").frame(minHeight: 44)
                 }
                 .disabled(job.terms.isEmpty)
-                .accessibilityIdentifier("native.life.job.shift.add")
+                .accessibilityIdentifier("native.life.job.shift.add").nativeWriteControl()
             } header: {
                 Text.shell("Shifts")
             }
@@ -165,7 +165,7 @@
                     Text.shell("Link income record").frame(minHeight: 44)
                 }
                 .disabled(ledger.book == nil)
-                .accessibilityIdentifier("native.life.job.receipt.add")
+                .accessibilityIdentifier("native.life.job.receipt.add").nativeWriteControl()
             } header: {
                 Text.shell("Income receipts")
             }
@@ -194,7 +194,7 @@
                 } label: {
                     Text.shell("Edit job").frame(minHeight: 44)
                 }
-                .accessibilityIdentifier("native.life.job.edit")
+                .accessibilityIdentifier("native.life.job.edit").nativeWriteControl()
                 Button {
                     Task {
                         retry = await life?.write { book in
@@ -206,7 +206,7 @@
                     Text.shell(job.archived ? "Restore" : "Archive").frame(minHeight: 44)
                 }
                 .disabled(saving)
-                .accessibilityIdentifier("native.life.job.archive")
+                .accessibilityIdentifier("native.life.job.archive").nativeWriteControl()
             }
         }
     }

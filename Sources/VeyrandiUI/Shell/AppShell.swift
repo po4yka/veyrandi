@@ -21,6 +21,7 @@
         @Environment(\.horizontalSizeClass) private var horizontalSizeClass
         @Environment(\.applicationLockSession) private var lock
         @Environment(\.dynamicTypeSize) private var textSize
+        @Environment(\.nativeBookWritable) private var writable
 
         public init(state: ShellState, ledger: NativeLedgerSession) {
             self.state = state
@@ -48,7 +49,8 @@
 
         private var addRequested: Binding<Bool> {
             Binding(
-                get: { state.sheet == .add && !settingsPresentationActive },
+                // A Viewer reaches Add from no control, and a calendar day, a shortcut or a widget opens nothing.
+                get: { state.sheet == .add && writable && !settingsPresentationActive },
                 set: { if !$0, state.sheet == .add { state.sheet = nil } }
             )
         }
@@ -111,7 +113,7 @@
                 ShellCommandContext(
                     state: state,
                     recordPanes: TransactionsRecordPane.shown(widthClass: horizontalSizeClass, textSize: textSize),
-                    locked: lock?.shouldCover == true)
+                    locked: lock?.shouldCover == true, writable: writable)
             )
             .tabViewStyle(.sidebarAdaptable)
             .defaultAdaptableTabBarPlacement(.automatic)

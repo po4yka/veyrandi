@@ -95,7 +95,7 @@
                         Text.shell("Link purchase").frame(minHeight: 44)
                     }
                     .disabled(ledger.book == nil)
-                    .accessibilityIdentifier("native.life.item.purchase.add")
+                    .accessibilityIdentifier("native.life.item.purchase.add").nativeWriteControl()
                 }
                 if let amount, let job {
                     NativeWorkHoursRow(price: amount, job: job, day: today)
@@ -123,7 +123,7 @@
                     Text.shell(item.warranty == nil ? "Add warranty terms" : "Edit warranty terms")
                         .frame(minHeight: 44)
                 }
-                .accessibilityIdentifier("native.life.item.warranty.edit")
+                .accessibilityIdentifier("native.life.item.warranty.edit").nativeWriteControl()
             } header: {
                 Text.shell("Warranty")
             } footer: {
@@ -161,7 +161,7 @@
                 } label: {
                     Text.shell("Edit item").frame(minHeight: 44)
                 }
-                .accessibilityIdentifier("native.life.item.edit")
+                .accessibilityIdentifier("native.life.item.edit").nativeWriteControl()
                 Button {
                     Task {
                         retry = await life?.write { book in
@@ -173,7 +173,7 @@
                     Text.shell(item.archived ? "Restore" : "Archive").frame(minHeight: 44)
                 }
                 .disabled(saving)
-                .accessibilityIdentifier("native.life.item.archive")
+                .accessibilityIdentifier("native.life.item.archive").nativeWriteControl()
             }
         }
     }

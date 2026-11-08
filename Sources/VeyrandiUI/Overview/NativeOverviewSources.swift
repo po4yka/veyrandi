@@ -140,7 +140,7 @@
                     Text.shell("Add account").frame(minHeight: 44)
                 }
                 .buttonStyle(.actionCapsule)
-                .accessibilityIdentifier("native.accounts.add")
+                .accessibilityIdentifier("native.accounts.add").nativeWriteControl()
             }
         }
     }

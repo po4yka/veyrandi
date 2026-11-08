@@ -26,7 +26,7 @@
                     Text.shell("Save snapshot")
                 }
                 .disabled(snapshot == nil || ledger.isSaving || ledger.isLoading)
-                .accessibilityIdentifier("native.capital.snapshot.save")
+                .accessibilityIdentifier("native.capital.snapshot.save").nativeWriteControl()
                 ForEach(saved, id: \.id) { value in
                     NativeCapitalSnapshotRow(snapshot: value, stale: stale(value))
                 }

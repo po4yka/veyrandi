@@ -103,7 +103,7 @@
                 } label: {
                     Text.shell("Add item").frame(minHeight: 44)
                 }
-                .accessibilityIdentifier("native.life.item.add")
+                .accessibilityIdentifier("native.life.item.add").nativeWriteControl()
             } header: {
                 Text.shell("Shopping items")
             }
@@ -136,7 +136,7 @@
                 } label: {
                     Text.shell("Edit shopping list").frame(minHeight: 44)
                 }
-                .accessibilityIdentifier("native.life.list.edit")
+                .accessibilityIdentifier("native.life.list.edit").nativeWriteControl()
                 Button {
                     Task { await change { try $0.toggleArchive(listID: listID) } }
                 } label: {

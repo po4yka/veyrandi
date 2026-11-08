@@ -160,7 +160,7 @@
                 .buttonStyle(.actionCapsule)
                 .disabled(ledger.financialRead == nil)
                 .accessibilityFocused($newBudgetFocused)
-                .accessibilityIdentifier("native.budget.new")
+                .accessibilityIdentifier("native.budget.new").nativeWriteControl()
                 newCashBudgetButton
                 if ledger.book != nil, budgets.isEmpty {
                     Text.shell("No budget records yet").accessibilityIdentifier("shell.empty.planning")
@@ -195,6 +195,7 @@
             }
             .buttonStyle(.actionCapsule)
             .disabled(ledger.financialRead == nil).accessibilityIdentifier("native.budget.cash.new")
+            .nativeWriteControl()
         }
 
         private var subscriptionsSection: some View {
@@ -207,6 +208,7 @@
                 }
                 .buttonStyle(.actionCapsule)
                 .disabled(ledger.financialRead == nil).accessibilityIdentifier("native.subscription.new")
+                .nativeWriteControl()
                 if ledger.book?.planning.subscriptions.isEmpty == false {
                     NativeSubscriptionCostsLink(root: .planning)
                     NavigationLink(
@@ -244,7 +246,7 @@
                     Text.shell("New goal")
                 }
                 .buttonStyle(.actionCapsule)
-                .disabled(ledger.financialRead == nil).accessibilityIdentifier("native.goal.new")
+                .disabled(ledger.financialRead == nil).accessibilityIdentifier("native.goal.new").nativeWriteControl()
                 ForEach(ledger.book?.planning.goals ?? [], id: \.id) { goal in
                     NavigationLink(
                         value: ShellRoute.goal(

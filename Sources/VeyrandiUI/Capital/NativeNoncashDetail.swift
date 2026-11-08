@@ -65,7 +65,7 @@
                 } label: {
                     Text.shell("Add valuation")
                 }
-                .buttonStyle(.actionCapsule).accessibilityIdentifier("native.noncash.addValuation")
+                .buttonStyle(.actionCapsule).accessibilityIdentifier("native.noncash.addValuation").nativeWriteControl()
                 Button {
                     route = .init(
                         input: .init(spaceID: ledger.spaceID, cutoff: day, direction: .asset, source: position),
@@ -73,7 +73,7 @@
                 } label: {
                     Text.shell("Edit")
                 }
-                .accessibilityIdentifier("native.noncash.edit")
+                .accessibilityIdentifier("native.noncash.edit").nativeWriteControl()
             }
         }
 

@@ -37,7 +37,7 @@
                         Text.shell("New trip or event")
                     }
                     .buttonStyle(.actionCapsule).disabled(content?.value == nil)
-                    .accessibilityIdentifier("native.overview.trip.new")
+                    .accessibilityIdentifier("native.overview.trip.new").nativeWriteControl()
                 }
             }
             .sheet(isPresented: $creating) { NativeOverviewTripEditor(original: nil) }
@@ -138,7 +138,7 @@
                     Text.shell("New trip or event")
                 }
                 .disabled(content?.value == nil)
-                .accessibilityIdentifier("native.overview.trip.new")
+                .accessibilityIdentifier("native.overview.trip.new").nativeWriteControl()
             }
             .navigationTitle(Text.shell("Trips and events"))
             .sheet(isPresented: $creating) { NativeOverviewTripEditor(original: nil) }

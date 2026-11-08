@@ -46,7 +46,7 @@
                 }
             }
             .disabled(busy || ledger.isSaving)
-            .accessibilityIdentifier("native.owner.image.add")
+            .accessibilityIdentifier("native.owner.image.add").nativeWriteControl()
             if let image {
                 Button(role: .destructive) {
                     run { try await change(to: nil, removing: image.id, in: store) }
@@ -54,7 +54,7 @@
                     Text.shell("Remove image")
                 }
                 .disabled(busy || ledger.isSaving)
-                .accessibilityIdentifier("native.owner.image.remove")
+                .accessibilityIdentifier("native.owner.image.remove").nativeWriteControl()
             }
         }
 

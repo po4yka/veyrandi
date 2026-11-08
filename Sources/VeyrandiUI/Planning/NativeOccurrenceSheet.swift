@@ -198,7 +198,7 @@
                     } label: {
                         Text.shell("Restore this payment")
                     }
-                    .accessibilityIdentifier("native.occurrence.restore")
+                    .accessibilityIdentifier("native.occurrence.restore").nativeWriteControl()
                 } else if occurrence.dueDate != slot, occurrence.payments.isEmpty {
                     Button {
                         Task { await undo(.override(plan: plan, slot: slot, previous: amountOnly(occurrence))) }

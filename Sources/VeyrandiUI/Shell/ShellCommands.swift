@@ -8,11 +8,13 @@
         let state: ShellState
         let recordPanes: Bool
         let locked: Bool
+        /// False for a Viewer or a person whose access ended: Add stays dimmed.
+        let writable: Bool
 
         /// Whether the menu shows the command as available. It reads only observed state, so it never stays dimmed
         /// after a sheet closes. Back stays available over a shell sheet, because it goes back one level there.
         func canRun(_ command: ShellCommand) -> Bool {
-            guard !locked else { return false }
+            guard !locked, writable || command != .add else { return false }
             if state.sheet != nil { return command == .back }
             return state.canRun(command, recordPanes: recordPanes)
         }

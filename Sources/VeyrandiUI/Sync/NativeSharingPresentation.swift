@@ -71,6 +71,7 @@
 
         func body(content: Content) -> some View {
             content
+                .environment(\.nativeBookWritable, session?.access?.canWrite ?? true)
                 .task(
                     id: Trigger(
                         session: session.map(ObjectIdentifier.init), syncedAt: syncedAt, syncFailure: syncFailure)

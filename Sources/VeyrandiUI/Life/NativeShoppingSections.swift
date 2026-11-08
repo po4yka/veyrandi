@@ -123,7 +123,7 @@
                         } label: {
                             Text.shell("Reverse checkout").frame(minHeight: 44)
                         }
-                        .accessibilityIdentifier("native.life.checkout.reverse")
+                        .accessibilityIdentifier("native.life.checkout.reverse").nativeWriteControl()
                     }
                 }
             } header: {

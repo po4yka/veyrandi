@@ -300,7 +300,7 @@
                     }
                     .buttonStyle(.actionCapsule)
                     .disabled(life?.isSaving != false)
-                    .accessibilityIdentifier("native.plans.new.purchase")
+                    .accessibilityIdentifier("native.plans.new.purchase").nativeWriteControl()
                 }
                 if expense {
                     Button {
@@ -310,7 +310,7 @@
                     }
                     .buttonStyle(.actionCapsule)
                     .disabled(life?.isSaving != false)
-                    .accessibilityIdentifier("native.plans.new.expense")
+                    .accessibilityIdentifier("native.plans.new.expense").nativeWriteControl()
                 }
             }
         }

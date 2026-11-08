@@ -82,7 +82,7 @@
                 } label: {
                     Text.shell("Add client").frame(minHeight: 44)
                 }
-                .accessibilityIdentifier("native.life.client.add")
+                .accessibilityIdentifier("native.life.client.add").nativeWriteControl()
             } header: {
                 Text.shell("Clients")
             }
@@ -106,7 +106,7 @@
                     Text.shell("Allocate source record").frame(minHeight: 44)
                 }
                 .disabled(ledger.book == nil)
-                .accessibilityIdentifier("native.life.allocation.add")
+                .accessibilityIdentifier("native.life.allocation.add").nativeWriteControl()
             } header: {
                 Text.shell("Source allocations")
             }
@@ -125,14 +125,14 @@
                 } label: {
                     Text.shell("Edit business context").frame(minHeight: 44)
                 }
-                .accessibilityIdentifier("native.life.business.edit")
+                .accessibilityIdentifier("native.life.business.edit").nativeWriteControl()
                 Button {
                     Task { retry = await life?.write { try $0.toggleArchive(businessID: businessID) } }
                 } label: {
                     Text.shell(business.archived ? "Restore" : "Archive").frame(minHeight: 44)
                 }
                 .disabled(saving)
-                .accessibilityIdentifier("native.life.business.archive")
+                .accessibilityIdentifier("native.life.business.archive").nativeWriteControl()
             }
         }
     }

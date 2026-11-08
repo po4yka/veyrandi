@@ -42,7 +42,7 @@
                         Text.shell("Move to goal")
                     }
                     .disabled(goal == nil)
-                    .accessibilityIdentifier("native.purchases.wait.moveToGoal")
+                    .accessibilityIdentifier("native.purchases.wait.moveToGoal").nativeWriteControl()
                     // On the row, not the Section: on a Section a modifier applies to its header, rows, and footer,
                     // and the sheet closes itself.
                     .sheet(item: $route, onDismiss: record) { route in

@@ -9,6 +9,7 @@
         @Environment(ShellState.self) private var shell
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.nativeBookWritable) private var writable
         @Environment(\.verticalSizeClass) private var verticalSizeClass
         /// True beside the detail pane. The list column of a split view has a compact width class, so the panes
         /// say it.
@@ -64,7 +65,7 @@
             List(selection: besideRecordPane ? openRecord : nil) {
                 NativeRootHeader(isSearchPresented: isSearchPresented)
                 Section {
-                    selectionActions
+                    if writable { selectionActions }
                     if hidden && isSearchPresented {
                         Text.shell("Amounts are hidden. Search does not match amounts.")
                             .font(.footnote).foregroundStyle(Color.primary)
@@ -279,15 +280,16 @@
                     open: besideRecordPane && shell.shownRecordID == event.id.rawValue)
             )
             .accessibilityIdentifier("native.transaction.\(event.id.rawValue.uuidString)")
-            .swipeActions(edge: .trailing) { if !selecting { trashAction(event) } }
+            // A Viewer has no row action that changes the book.
+            .swipeActions(edge: .trailing) { if writable, !selecting { trashAction(event) } }
             .swipeActions(edge: .leading) {
-                if !selecting {
+                if writable, !selecting {
                     if NativeRecordActions.canEdit(event) { editAction(event) }
                     selectAction(event)
                 }
             }
             .contextMenu {
-                if !selecting {
+                if writable, !selecting {
                     if NativeRecordActions.canEdit(event) {
                         editAction(event)
                         duplicateAction(event)

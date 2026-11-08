@@ -98,7 +98,7 @@
                 }
                 .buttonStyle(.actionCapsule)
                 .disabled(ledger.financialRead == nil)
-                .accessibilityIdentifier("native.noncash.new.\(direction.rawValue)")
+                .accessibilityIdentifier("native.noncash.new.\(direction.rawValue)").nativeWriteControl()
                 ForEach(
                     (ledger.book?.capital.noncash ?? []).filter { $0.definition.direction == direction }, id: \.id
                 ) { item in
@@ -128,7 +128,7 @@
                     Text.shell("New debt")
                 }
                 .buttonStyle(.actionCapsule)
-                .disabled(ledger.financialRead == nil).accessibilityIdentifier("native.debt.new")
+                .disabled(ledger.financialRead == nil).accessibilityIdentifier("native.debt.new").nativeWriteControl()
                 ForEach(ledger.book?.capital.debts ?? [], id: \.debt.id) { plan in
                     NavigationLink(
                         value: ShellRoute.debt(
@@ -190,6 +190,7 @@
                 }
                 .buttonStyle(.actionCapsule)
                 .disabled(ledger.financialRead == nil).accessibilityIdentifier("native.investment.new")
+                .nativeWriteControl()
                 ForEach(ledger.book?.capital.holdings ?? [], id: \.position.id) { holding in
                     NavigationLink(
                         value: ShellRoute.investment(

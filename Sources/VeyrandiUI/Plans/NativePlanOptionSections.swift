@@ -44,7 +44,7 @@
                     } label: {
                         Text.shell("Add an option")
                     }
-                    .accessibilityIdentifier("native.plan.option.add")
+                    .accessibilityIdentifier("native.plan.option.add").nativeWriteControl()
                 }
                 if plan.options.count >= 2 {
                     Button {
@@ -76,7 +76,7 @@
                     } label: {
                         Text.shell("Check if it fits")
                     }
-                    .accessibilityIdentifier("native.plan.scenario.add")
+                    .accessibilityIdentifier("native.plan.scenario.add").nativeWriteControl()
                 }
             } header: {
                 Text.shell("Scenarios")
