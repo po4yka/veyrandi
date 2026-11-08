@@ -81,4 +81,33 @@ struct NativeCapitalSnapshotTests {
         #expect(dates.count == 3 && Set(dates).count == 3 && dates.first == lastMonthEnd)
         #expect(dates.allSatisfy { $0 < later })
     }
+
+    @Test func capitalCommandsKeepTheSnapshotsOfTheBook() throws {
+        let fixture = try NativeLedgerFixture()
+        let read = try InvestmentTradeFixture.read(fixture)
+        let now = try capital(fixture, read.ledger, today: fixture.day)
+        let prepared = try NativeCapitalSnapshotPreparation.save(
+            capital: now, today: fixture.day, currency: .eur, read: read, deviceID: fixture.device,
+            operationID: UUID(), at: fixture.instant)
+        let saved = try read.ledger.applying(prepared.command, at: fixture.instant).book
+        let review = try InvestmentTradeFixture.review(
+            fixture, read: fixture.read(saved), side: .buy, quantity: "1", gross: "10", fee: "1")
+        let traded = try saved.applying(
+            fixture.command(
+                "trade", [.reviewedInvestmentTrade(review)],
+                identity: .init(
+                    payloadDigest: "trade",
+                    expectedRevisions: [
+                        .init(
+                            target: .assetPosition(
+                                .init(spaceID: fixture.space, id: saved.capital.holdings[0].position.id)),
+                            revision: review.source.position.metadata.revision)
+                    ]), detailed: true),
+            at: fixture.instant
+        ).book
+        #expect(traded.capital.snapshots == saved.capital.snapshots)
+        let split = try InvestmentActionFixture.prepare(
+            fixture, read: fixture.read(saved), kind: .split(numerator: .init("2"), denominator: .init("1")))
+        #expect(try saved.applying(split.command, at: fixture.instant).book.capital.snapshots.count == 1)
+    }
 }

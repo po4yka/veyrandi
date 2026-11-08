@@ -79,7 +79,8 @@ public enum NativeInvestmentRetainedPreparation {
     private static func requireMetadataOwner(_ owner: InvestmentAsset, in book: LedgerBook) throws {
         let capital = LedgerCapitalCatalog(
             debts: book.capital.debts, assets: book.capital.assets.map { $0.asset.id == owner.asset.id ? owner : $0 },
-            holdings: book.capital.holdings, noncash: book.capital.noncash)
+            holdings: book.capital.holdings, noncash: book.capital.noncash,
+            snapshots: book.capital.snapshots)
         _ = try LedgerBook(
             spaceID: book.spaceID, generation: book.generation, accounts: book.accounts, units: book.units,
             openings: book.openings, events: book.events, catalog: book.catalog, planning: book.planning,

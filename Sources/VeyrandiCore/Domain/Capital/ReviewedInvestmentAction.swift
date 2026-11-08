@@ -116,7 +116,8 @@ public struct InvestmentActionProjection: Hashable, Sendable {
             debts: book.capital.debts,
             assets: book.capital.assets.map { $0.asset.id == asset.asset.id ? asset : $0 },
             holdings: book.capital.holdings.map { $0.position.id == holding.position.id ? holding : $0 },
-            noncash: book.capital.noncash)
+            noncash: book.capital.noncash,
+            snapshots: book.capital.snapshots)
         let candidate = try LedgerBook(
             spaceID: book.spaceID, generation: book.generation, accounts: book.accounts, units: book.units,
             openings: book.openings, events: book.events + (review.event.map { [$0] } ?? []), catalog: book.catalog,
