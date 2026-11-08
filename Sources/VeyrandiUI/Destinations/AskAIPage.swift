@@ -26,6 +26,8 @@
         @State private var evidence: NativeConversationEvidenceItem?
         @State private var previewRun: EntityID<AnalysisRun>?
         @State private var routeSettings = false
+        @State private var voiceSheet = false
+        @Environment(\.nativeCaptureServices) private var capture
         @FocusState private var composing: Bool
 
         private var language: NativeAnalysisLanguage {
@@ -37,6 +39,9 @@
         }
 
         private var busy: Bool { session?.isLoading == true || session?.isRunning == true }
+        private var isCloudRoute: Bool {
+            if case .available(let info) = session?.readiness { info.provider != nil } else { false }
+        }
         private var ready: Bool { if case .available = session?.readiness { true } else { false } }
 
         private var disclosure: NativeAnalysisAccountDisclosure? {
@@ -106,6 +111,15 @@
                     units: unitsBinding, period: $period, start: $periodStart, disclosure: disclosure)
             }
             .sheet(isPresented: $reviewSheet) { reviewContent }
+            .sheet(isPresented: $voiceSheet) {
+                NativeAskByVoiceSheet(
+                    onDevice: !isCloudRoute,
+                    ask: { text in
+                        draft = text
+                        if canSend { send() }
+                    },
+                    type: { composing = true })
+            }
             .sheet(item: $evidence) { NativeConversationEvidenceSheet(item: $0) }
             .sheet(item: previewBinding) { item in
                 NativeChangePreviewSheet(record: item.record, changes: item.record.answer?.changes ?? [])
@@ -169,27 +183,6 @@
             .accessibilityIdentifier("native.analysis.scope")
         }
 
-        private var composer: some View {
-            HStack(alignment: .bottom, spacing: 8) {
-                TextField(text: $draft, axis: .vertical) { Text.shell("Ask about your money") }
-                    .lineLimit(1...5)
-                    .focused($composing)
-                    .textFieldStyle(.plain)
-                    .padding(.horizontal, 14).padding(.vertical, 10)
-                    .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                    .disabled(session == nil || !ready)
-                    .accessibilityIdentifier("native.analysis.composer")
-                Button(action: send) {
-                    Image(systemName: "arrow.up.circle.fill").font(.largeTitle).symbolRenderingMode(.hierarchical)
-                }
-                .disabled(!canSend)
-                .accessibilityLabel(Text.shell("Send"))
-                .accessibilityIdentifier("native.analysis.send")
-            }
-            .padding(.horizontal, 16).padding(.vertical, 8)
-            .background(.bar)
-        }
-
         @ViewBuilder private var reviewContent: some View {
             if let session, let prepared = session.prepared {
                 NativeConversationRequestReview(
@@ -222,6 +215,39 @@
     }
 
     extension AskAIPage {
+        private var composer: some View {
+            HStack(alignment: .bottom, spacing: 8) {
+                TextField(text: $draft, axis: .vertical) { Text.shell("Ask about your money") }
+                    .lineLimit(1...5)
+                    .focused($composing)
+                    .textFieldStyle(.plain)
+                    .padding(.horizontal, 14).padding(.vertical, 10)
+                    .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .disabled(session == nil || !ready)
+                    .accessibilityIdentifier("native.analysis.composer")
+                if capture?.transcriber != nil {
+                    Button {
+                        composing = false
+                        voiceSheet = true
+                    } label: {
+                        Image(systemName: "mic").font(.title3).foregroundStyle(.secondary)
+                            .frame(minWidth: 44, minHeight: 44)
+                    }
+                    .disabled(session == nil || !ready || busy)
+                    .accessibilityLabel(Text.shell("Ask by voice"))
+                    .accessibilityIdentifier("native.analysis.voice.open")
+                }
+                Button(action: send) {
+                    Image(systemName: "arrow.up.circle.fill").font(.largeTitle).symbolRenderingMode(.hierarchical)
+                }
+                .disabled(!canSend)
+                .accessibilityLabel(Text.shell("Send"))
+                .accessibilityIdentifier("native.analysis.send")
+            }
+            .padding(.horizontal, 16).padding(.vertical, 8)
+            .background(.bar)
+        }
+
         private func running(_ session: NativeAnalysisSession) -> some View {
             Section {
                 VStack(alignment: .leading, spacing: 4) {
