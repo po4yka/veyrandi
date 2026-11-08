@@ -149,6 +149,7 @@
                             Text.shell("New accounts start with a zero opening balance.")
                         }
                     }
+                    if !imported.createdRepeats.isEmpty { repeatsSection(imported.createdRepeats) }
                     undoSection
                 }
                 Button {
@@ -167,6 +168,20 @@
                 }
             } message: {
                 Text.shell("The records leave your accounts and totals. You can restore them from Trash.")
+            }
+        }
+
+        private func repeatsSection(_ plans: [NativeImportRepeatPlan]) -> some View {
+            Section {
+                ForEach(plans) { plan in
+                    LabeledContent {
+                        Text.shell(NativeBankImportReview.cadence(plan.cadence))
+                    } label: {
+                        Text(verbatim: plan.name)
+                    }
+                }
+            } header: {
+                Text.shell("Repeating payments")
             }
         }
 

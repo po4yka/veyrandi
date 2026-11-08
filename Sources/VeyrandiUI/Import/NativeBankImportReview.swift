@@ -16,6 +16,7 @@
             Form {
                 if let preview = session.preview {
                     summary(preview)
+                    if !preview.repeats.isEmpty { repeatSection(preview) }
                     commitSection(preview)
                     Section {
                         ForEach(preview.rows.prefix(Self.shownRows)) { row in
@@ -60,6 +61,44 @@
                 }
             }
             .accessibilityIdentifier("native.import.summary")
+        }
+
+        /// One tick box for each Repeat proposal. Only a ticked one creates a repeating payment.
+        private func repeatSection(_ preview: NativeImportPreview) -> some View {
+            Section {
+                ForEach(preview.repeats) { plan in
+                    Toggle(isOn: repeating(plan)) {
+                        Text(verbatim: plan.name)
+                        Text.shell(Self.cadence(plan.cadence))
+                    }
+                    .disabled(session.submission != nil)
+                    .accessibilityIdentifier("native.import.repeat.\(plan.row)")
+                }
+            } header: {
+                Text.shell("Repeating payments")
+            }
+        }
+
+        static func cadence(_ cadence: NativeImportRepeat) -> LocalizedStringKey {
+            switch cadence {
+            case .daily: "Daily"
+            case .weekly: "Weekly"
+            case .monthly: "Monthly"
+            case .quarterly: "Quarterly"
+            case .yearly: "Yearly"
+            }
+        }
+
+        private func repeating(_ plan: NativeImportRepeatPlan) -> Binding<Bool> {
+            Binding(
+                get: { session.settings.repeating.contains(plan.row) },
+                set: { value in
+                    if value {
+                        session.settings.repeating.insert(plan.row)
+                    } else {
+                        session.settings.repeating.remove(plan.row)
+                    }
+                })
         }
 
         @ViewBuilder private func commitSection(_ preview: NativeImportPreview) -> some View {

@@ -33,6 +33,7 @@
                 if !accountName.isEmpty { Text(verbatim: accountName).font(.footnote) }
                 if !row.note.isEmpty { Text(verbatim: row.note).font(.footnote).lineLimit(2) }
                 state.font(.footnote)
+                if row.repeatNotRecognized { Text.shell("Repeat not recognised").font(.footnote) }
             }
             .accessibilityElement(children: .combine)
         }

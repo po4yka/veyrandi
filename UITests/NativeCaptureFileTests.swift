@@ -38,6 +38,44 @@ extension NativeEntryTests {
         app.buttons["native.capture.save"].tap()
         XCTAssertTrue(app.staticTexts["Saved 1 planned payment"].waitForExistence(timeout: shellTimeout))
     }
+
+    /// `repeat-bank.csv`: Landlord, -800, monthly; Cafe, -5, sometimes.
+    func testABankFileRepeatColumnCreatesTheTickedRepeatingPayment() async {
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
+        await createFirstAccount(app)
+        selectShellRoot(.transactions, in: app)
+        let open = app.buttons["native.transactions.import"].firstMatch
+        XCTAssertTrue(positionNativeRootControl(open, root: .transactions, in: app, towardEndWhenAbsent: true))
+        open.tap()
+        let choose = app.buttons["native.import.choose"]
+        XCTAssertTrue(choose.waitForExistence(timeout: shellTimeout))
+        choose.tap()
+        pickDocument("repeat-bank", in: app)
+        let column = app.buttons["native.import.column.repeat"]
+        XCTAssertTrue(column.waitForExistence(timeout: shellTimeout), "The map step opens.")
+        XCTAssertTrue(column.label.contains("Repeat"), "The Repeat header maps to the Repeat column: \(column.label)")
+        capture(app, name: "Native bank import Repeat column EN")
+        let next = app.buttons["native.import.next"]
+        for _ in 0..<6 where !next.isHittable { app.swipeUp() }
+        next.tap()
+        let tick = app.switches["native.import.repeat.row 1"]
+        XCTAssertTrue(tick.waitForExistence(timeout: shellTimeout), "Landlord monthly is a proposal.")
+        XCTAssertEqual(tick.value as? String, "0", "A proposal is off by default.")
+        XCTAssertFalse(app.switches["native.import.repeat.row 2"].exists, "An unknown word makes no proposal.")
+        setShellSwitch(tick, to: "1")
+        let unknown = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@", "Repeat not recognised")).firstMatch
+        for _ in 0..<4 where !unknown.exists { app.swipeUp() }
+        XCTAssertTrue(unknown.exists, "The Cafe row says that its repeat word is not known.")
+        capture(app, name: "Native bank import repeating payments review EN")
+        let commit = app.buttons["native.import.commit"]
+        for _ in 0..<4 where !commit.isHittable { app.swipeDown() }
+        commit.tap()
+        XCTAssertTrue(app.shellElement("native.import.done").waitForExistence(timeout: shellTimeout))
+        capture(app, name: "Native bank import repeating payments result EN")
+        XCTAssertTrue(app.staticTexts["Landlord"].exists, "The result lists the new repeating payment.")
+        XCTAssertTrue(app.staticTexts["Monthly"].exists)
+    }
 }
 
 extension XCTestCase {
