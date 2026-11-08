@@ -13,6 +13,7 @@ extension NativeImportSettings {
         (.group, ["group", "category group", "группа"]),
         (.category, ["category", "категория", "kategorie"]),
         (.payee, ["payee", "merchant", "name", "counterparty", "получатель", "контрагент"]),
+        (.repeat, ["repeat", "repeats", "frequency", "повтор", "периодичность"]),
         (.note, ["note", "memo", "comment", "description", "details", "примечание", "комментарий", "назначение"]),
     ]
 
