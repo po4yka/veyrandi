@@ -57,6 +57,9 @@ funding, authority, or retention in a screen or adapter.
 | External costs | Model both user-funded and application-funded service routes |
 | Noncash archive (2026-11-08) | Net worth stops counting an archived noncash position from its archive date; its valuations and history stay |
 | Capital growth (2026-11-08) | First release includes growth assumptions (return, contributions, fees, tax, inflation, horizon) and the capital growth scenario |
+| Holding and goal images (2026-11-08) | An investment holding and a goal may have one optional image, kept in the encrypted attachment store and included in backups |
+| Manual price freshness (2026-11-08) | A manual price older than the asset's freshness limit is marked stale and still values the holding; the rule and default limit match noncash valuations |
+| Retained Capital snapshots (2026-11-08) | Veyrandi saves a Capital snapshot automatically at the end of each month, and the person can save one at any time; saved snapshots stay as recorded |
 
 EU names a target region, not identical banking, tax or statistical coverage in
 all member states. Country/territory identity, display language and display locale
