@@ -860,7 +860,7 @@ Checks on iOS 26.5, dedicated Simulators "Veyrandi 3.2 iPhone" (iPhone 17 Pro) a
 - `./tools/test-ios.sh ui VeyrandiUITests/NativeRecordPageTests` on the iPhone: exit 0, 6/6 at `e5cfbfd7`, and exit 0, 6/6 again after the VoiceOver label change.
 - `swift format lint --strict` and `swiftlint lint` on the changed Swift files: exit 0.
 - One temporary UI test, not kept, in Russian at the largest text size (AccessibilityXXXL), on the iPhone and the iPad: open Split, type an amount and a note, Use remainder, Confirm split, Undo split, open Record a refund. It passed on both. Observed in the screenshots and the accessibility tree:
-  - Text wraps. The only clipped text is the Category picker value on the iPhone, "Без к…ории" ("Без категории" on the iPad). On the iPad the sheet title shows "Разделен…", because Cancel and Confirm split take the bar.
+  - Text wraps. The only clipped text is the Category picker value on the iPhone, "Без к…ории" ("Без категории" on the iPad). Fixed later the same day; see "Record screen largest text follow-up". On the iPad the sheet title shows "Разделен…", because Cancel and Confirm split take the bar.
   - On the iPhone, the system moves Confirm split into the overflow menu of the bar ("Еще"). The menu item shows the full name and has no accessibility identifier.
   - On the iPad, Use remainder fills part 2 and "Разделено полностью" shows. The refund sheet shows the prefilled 60, the date and Save.
 - VoiceOver itself did not run. The accessibility tree gives these names: "Сумма, часть 1", "Заметка, часть 1", "Взять остаток, часть 2", "Категория, Без категории", "Добавить часть", and the headers "Часть 1" and "Часть 2".
@@ -875,7 +875,7 @@ iPad suite: `./tools/test-ios.sh ui VeyrandiUITests/NativeRecordPageTests` on th
 Largest text in `NativeTransactionsTests`:
 
 - `testSavedNoteRetainsEveryExactCompactRecordLeafAndPrivacy`: passed at `e5cfbfd7` with no change, 1/1.
-- `testLargestExactIncomeScrollsWithoutChangingRetainedBalanceOrPrivacy`: fails again, now at line 448 (`extremeIncomeSummaryCell` finds no window with the record page). Observed: after the drags toward the trailing end show "999.99", the first drag back toward the leading end leaves the record page and shows Transactions. A slow drag gives the same result. A temporary UIKit change that made `interactiveContentPopGestureRecognizer` wait for the pan of the amount scroll view did not change the result, so the iOS 26 swipe back from the content is not proven as the cause. Not fixed. A person at the largest text size can lose the record page when they scroll a long amount back. This needs its own investigation.
+- `testLargestExactIncomeScrollsWithoutChangingRetainedBalanceOrPrivacy`: fails again, now at line 448 (`extremeIncomeSummaryCell` finds no window with the record page). Observed: after the drags toward the trailing end show "999.99", the first drag back toward the leading end leaves the record page and shows Transactions. A slow drag gives the same result. A temporary UIKit change that made `interactiveContentPopGestureRecognizer` wait for the pan of the amount scroll view did not change the result, so the iOS 26 swipe back from the content is not proven as the cause. Fixed later the same day; the cause was in the test. See "Record screen largest text follow-up".
 
 Still open for task 3.2, which stays unticked:
 
@@ -884,6 +884,26 @@ Still open for task 3.2, which stays unticked:
 - The category of a refund of a split purchase starts as uncategorized. This is a default, not a contract rule.
 - Shared records at runtime (viewer and shared notice) need a second account.
 - The authority checks listed under "Not observed" and the foreign deposit gap in "Native record page actions".
+
+### Record screen largest text follow-up (task 3.2, 2026-11-08)
+
+Red first: `./tools/test-ios.sh ui VeyrandiUITests/NativeTransactionsTests/testLargestExactIncomeScrollsWithoutChangingRetainedBalanceOrPrivacy` on an iPhone 17 Pro Simulator, iOS 27.0, at `9f0571dc`: exit 1, line 448, `XCTAssertEqual failed: ("0") is not equal to ("1")`. The record page was gone.
+
+Cause, from the gesture screenshots of that run: after the drags toward the end, the amount stays scrolled to "999,999.99", so the scroll offset does not reset. The drag back starts at 15% of the cell width, about 55 pt. The amount scroll view starts after the icon column, at about 83 pt. So the drag starts on the list row, and the iOS 26 content swipe back closes the record page. This is correct system behavior. The defect was in the test. A person who drags on the amount line scrolls it.
+
+Changes:
+
+- `UITests/NativeTransactionsTests.swift`: the drag back starts 0.05 after the leading edge of the observed amount line and ends at 0.95 of the cell.
+- `NativeRecordSplitEditor`: at accessibility text sizes, the Category row is a menu with the label and the category name on their own wrapped lines. The same picker opens inline in the menu. The accessibility label is "Category" and the value is the name. At other sizes the menu picker does not change.
+
+Checks:
+
+- The same income test: exit 0, 1/1 (253 s).
+- `./tools/test-ios.sh ui VeyrandiUITests/NativeRecordPageTests` on the iPhone: exit 0, 6/6, after the Category change.
+- One temporary UI test, not kept, in Russian at AccessibilityXXXL on the iPhone: the Category row shows "Категория" and then "Без категории" in full on two left-aligned lines. The menu opens with "Без категории" checked, and the choice closes it. Accessibility tree: `Button, identifier 'native.record.split.category.0', label 'Категория', value 'Без категории'`.
+- `./tools/lint.sh`: exit 0.
+
+Not changed: on the iPad the Split sheet title shows "Разделен…", because Cancel and Confirm split take the bar. On the iPhone Confirm split moves into the bar overflow menu. Both are system bar behavior. VoiceOver itself did not run; the names come from the accessibility tree. The four iPad failures of `NativeRecordPageTests` above stay as recorded: that suite targets the iPhone stack.
 
 ## Foreign deposit return cash
 
