@@ -11,7 +11,7 @@
         static let targets: [(NativeImportTarget, LocalizedStringKey)] = [
             (.date, "Date"), (.amount, "Amount"), (.currency, "Currency"), (.account, "Account"),
             (.accountType, "Account type"), (.category, "Category"), (.group, "Group"), (.payee, "Payee"),
-            (.note, "Note"),
+            (.note, "Note"), (.repeat, "Repeat"),
         ]
 
         var body: some View {

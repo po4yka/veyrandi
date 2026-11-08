@@ -91,7 +91,7 @@ extension NativeCaptureReview {
     }
 
     /// Monday is 1 and Sunday is 7, as the weekly schedule counts them.
-    private static func isoWeekday(_ day: FinancialDate) throws -> Int {
+    static func isoWeekday(_ day: FinancialDate) throws -> Int {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "UTC") ?? .gmt
         guard let date = calendar.date(from: DateComponents(year: day.year, month: day.month, day: day.day)) else {

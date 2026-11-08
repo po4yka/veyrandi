@@ -175,7 +175,8 @@ public enum NativeOccurrenceAgenda {
     private static let lookAheadDays = 800
 
     private static func activePlans(in book: LedgerBook) throws -> [RepeatingPaymentPlan] {
-        book.planning.repeatingPayments.filter { $0.payment.metadata.state.hasFinancialEffect }
+        // An archived payment, such as one that Undo import removed, is not shown.
+        book.planning.repeatingPayments.filter { $0.payment.metadata.state.isActive }
     }
 
     private static func state(

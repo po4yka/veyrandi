@@ -26,6 +26,8 @@
         @State private var evidence: NativeConversationEvidenceItem?
         @State private var previewRun: EntityID<AnalysisRun>?
         @State private var routeSettings = false
+        @State private var voiceSheet = false
+        @Environment(\.nativeCaptureServices) private var capture
         @FocusState private var composing: Bool
 
         private var language: NativeAnalysisLanguage {
@@ -37,6 +39,9 @@
         }
 
         private var busy: Bool { session?.isLoading == true || session?.isRunning == true }
+        private var isCloudRoute: Bool {
+            if case .available(let info) = session?.readiness { info.provider != nil } else { false }
+        }
         private var ready: Bool { if case .available = session?.readiness { true } else { false } }
 
         private var disclosure: NativeAnalysisAccountDisclosure? {
@@ -91,8 +96,10 @@
             .task {
                 await session?.load(spaceID: ledger.spaceID, language: language)
                 takePendingReview()
+                takePendingScope()
             }
             .onChange(of: shell.pendingAIReview) { takePendingReview() }
+            .onChange(of: shell.pendingAIScope) { takePendingScope() }
             .onChange(of: chosenLanguage) {
                 invalidate(); reload()
             }
@@ -106,6 +113,15 @@
                     units: unitsBinding, period: $period, start: $periodStart, disclosure: disclosure)
             }
             .sheet(isPresented: $reviewSheet) { reviewContent }
+            .sheet(isPresented: $voiceSheet) {
+                NativeAskByVoiceSheet(
+                    onDevice: !isCloudRoute,
+                    ask: { text in
+                        draft = text
+                        if canSend { send() }
+                    },
+                    type: { composing = true })
+            }
             .sheet(item: $evidence) { NativeConversationEvidenceSheet(item: $0) }
             .sheet(item: previewBinding) { item in
                 NativeChangePreviewSheet(record: item.record, changes: item.record.answer?.changes ?? [])
@@ -169,27 +185,6 @@
             .accessibilityIdentifier("native.analysis.scope")
         }
 
-        private var composer: some View {
-            HStack(alignment: .bottom, spacing: 8) {
-                TextField(text: $draft, axis: .vertical) { Text.shell("Ask about your money") }
-                    .lineLimit(1...5)
-                    .focused($composing)
-                    .textFieldStyle(.plain)
-                    .padding(.horizontal, 14).padding(.vertical, 10)
-                    .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                    .disabled(session == nil || !ready)
-                    .accessibilityIdentifier("native.analysis.composer")
-                Button(action: send) {
-                    Image(systemName: "arrow.up.circle.fill").font(.largeTitle).symbolRenderingMode(.hierarchical)
-                }
-                .disabled(!canSend)
-                .accessibilityLabel(Text.shell("Send"))
-                .accessibilityIdentifier("native.analysis.send")
-            }
-            .padding(.horizontal, 16).padding(.vertical, 8)
-            .background(.bar)
-        }
-
         @ViewBuilder private var reviewContent: some View {
             if let session, let prepared = session.prepared {
                 NativeConversationRequestReview(
@@ -222,11 +217,44 @@
     }
 
     extension AskAIPage {
+        private var composer: some View {
+            HStack(alignment: .bottom, spacing: 8) {
+                TextField(text: $draft, axis: .vertical) { Text.shell("Ask about your money") }
+                    .lineLimit(1...5)
+                    .focused($composing)
+                    .textFieldStyle(.plain)
+                    .padding(.horizontal, 14).padding(.vertical, 10)
+                    .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .disabled(session == nil || !ready)
+                    .accessibilityIdentifier("native.analysis.composer")
+                if capture?.transcriber != nil {
+                    Button {
+                        composing = false
+                        voiceSheet = true
+                    } label: {
+                        Image(systemName: "mic").font(.title3).foregroundStyle(.secondary)
+                            .frame(minWidth: 44, minHeight: 44)
+                    }
+                    .disabled(session == nil || !ready || busy)
+                    .accessibilityLabel(Text.shell("Ask by voice"))
+                    .accessibilityIdentifier("native.analysis.voice.open")
+                }
+                Button(action: send) {
+                    Image(systemName: "arrow.up.circle.fill").font(.largeTitle).symbolRenderingMode(.hierarchical)
+                }
+                .disabled(!canSend)
+                .accessibilityLabel(Text.shell("Send"))
+                .accessibilityIdentifier("native.analysis.send")
+            }
+            .padding(.horizontal, 16).padding(.vertical, 8)
+            .background(.bar)
+        }
+
         private func running(_ session: NativeAnalysisSession) -> some View {
             Section {
                 VStack(alignment: .leading, spacing: 4) {
                     ThinkingOrbStatusRow(
-                        state: .weaving, label: runningLabel(session),
+                        state: .weaving, label: AskAIRunningLabel.text(session),
                         isActive: !session.stopRequested,
                         onCancel: session.stopRequested ? nil : { session.cancel() }
                     )
@@ -238,16 +266,6 @@
                 }
                 .id("native.analysis.progress")
             }
-        }
-
-        private func runningLabel(_ session: NativeAnalysisSession) -> LocalizedStringResource {
-            let bundle = LocalizedStringResource.BundleDescription.atURL(
-                VeyrandiTypography.localizationBundle.bundleURL)
-            if session.stopRequested { return LocalizedStringResource("Stopping…", bundle: bundle) }
-            if case .available(let info) = session.readiness, let provider = info.provider {
-                return LocalizedStringResource("Waiting for \(provider.name)", bundle: bundle)
-            }
-            return LocalizedStringResource("Generating on this device", bundle: bundle)
         }
 
         private var revealAccounts: some View {
@@ -343,6 +361,22 @@
             submit(question, retrying: false, review: mark)
         }
 
+        /// A card hands its period and every account; the composer opens empty and nothing is sent.
+        private func takePendingScope() {
+            guard let pending = shell.pendingAIScope, !busy else { return }
+            shell.pendingAIScope = nil
+            session?.startNewThread()
+            chosenUnits = nil
+            if let start = pending.start, let date = NativeFinancialDay.display(start) {
+                period = .since
+                periodStart = date
+            } else {
+                period = .month
+            }
+            draft = ""
+            composing = true
+        }
+
         /// Each question, also a retry, is a new run: the device route runs it and a cloud route reviews it first.
         private func submit(_ text: String, retrying: Bool, review: NativeAIReviewMark? = nil) {
             guard let session, let disclosure else { return }
@@ -404,12 +438,4 @@
         private func retryHistory() { Task { await session?.retryHistory() } }
     }
 
-    /// AI analysis settings over Ask AI, with the Close control of the settings page.
-    private struct NativeAIRouteSheet: View {
-        @Environment(\.dismiss) private var dismiss
-        var body: some View {
-            NavigationStack { NativeSettingsPage(kind: .aiAnalysis) }
-                .environment(\.settingsSheetDismiss, dismiss)
-        }
-    }
 #endif

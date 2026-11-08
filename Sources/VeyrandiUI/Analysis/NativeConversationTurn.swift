@@ -56,6 +56,15 @@
                         Text.shell("The provider may still charge for work already done.")
                             .font(.footnote).accessibilityIdentifier("native.analysis.mayCharge")
                     }
+                    if record.chargeUnknown, record.prepared.model.provider == .openRouter {
+                        Text.shell(
+                            """
+                            Settings > AI analysis > OpenRouter shows an approximate charge from the key's \
+                            usage.
+                            """
+                        )
+                        .font(.footnote).accessibilityIdentifier("native.analysis.mayCharge.approximate")
+                    }
                 }
             }
         }

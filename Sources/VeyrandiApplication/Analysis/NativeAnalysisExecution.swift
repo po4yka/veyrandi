@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 public import VeyrandiCore
 
 public extension NativeAnalysisService {
@@ -74,6 +74,33 @@ public extension NativeAnalysisService {
     }
 
     /// History is disclosed only under the current trusted adapter's unchanged owner, store and access revision.
+    /// Moves a finished run of the current book to Trash for thirty days.
+    func trash(runID: EntityID<AnalysisRun>, spaceID: SpaceID, at instant: Date) async throws {
+        guard try await records(spaceID: spaceID).contains(where: { $0.prepared.request.run.id == runID }) else {
+            throw NativeAnalysisFailure.accessChanged
+        }
+        try Task.checkCancellation()
+        try await history.trash(
+            runID: runID, until: instant.addingTimeInterval(Double(NativeTrashedAnalysisRun.days) * 24 * 3600))
+    }
+
+    func restore(runID: EntityID<AnalysisRun>, spaceID: SpaceID, at instant: Date) async throws {
+        guard
+            try await trashed(spaceID: spaceID, at: instant).contains(where: {
+                $0.record.prepared.request.run.id == runID
+            })
+        else { throw NativeAnalysisFailure.accessChanged }
+        try await history.restore(runID: runID, at: instant)
+    }
+
+    /// The runs of the current book in Trash. A changed access shows none of them.
+    func trashed(spaceID: SpaceID, at instant: Date) async throws -> [NativeTrashedAnalysisRun] {
+        let read = try await repository.read(spaceID: spaceID)
+        return try await history.trashed(
+            spaceID: spaceID, principal: read.basis.principal, storeID: read.basis.storeID, at: instant
+        ).filter { $0.record.prepared.source.sameAuthority(as: read.basis) }
+    }
+
     func records(spaceID: SpaceID) async throws -> [NativeAnalysisRecord] {
         let read = try await repository.read(spaceID: spaceID)
         let records = try await history.records(

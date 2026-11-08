@@ -160,9 +160,38 @@ public struct NativeAnalysisRecord: Hashable, Sendable {
 }
 
 public protocol NativeAnalysisHistoryStore: Sendable {
+    /// The runs that are not in Trash.
     func records(spaceID: SpaceID, principal: EntityID<LocalIdentity>, storeID: UUID) async throws
         -> [NativeAnalysisRecord]
     func save(_ record: NativeAnalysisRecord, expectedRevision: Revision?) async throws -> NativeAnalysisRecord
+    /// Moves a run to Trash until `until`. It leaves the history and the threads; the provider's copy is separate.
+    func trash(runID: EntityID<AnalysisRun>, until: Date) async throws
+    /// Returns a run from Trash. A run whose Trash time ended is gone.
+    func restore(runID: EntityID<AnalysisRun>, at instant: Date) async throws
+    /// The runs in Trash at `instant`. Runs whose Trash time ended are deleted first.
+    func trashed(spaceID: SpaceID, principal: EntityID<LocalIdentity>, storeID: UUID, at instant: Date) async throws
+        -> [NativeTrashedAnalysisRun]
+}
+
+/// A run in Trash and the last moment it can return.
+public struct NativeTrashedAnalysisRun: Hashable, Sendable {
+    public static let days = 30
+    public let record: NativeAnalysisRecord
+    public let until: Date
+    public init(record: NativeAnalysisRecord, until: Date) { self.record = record; self.until = until }
+}
+
+extension NativeAnalysisHistoryStore {
+    /// A store without Trash refuses every Trash action. The device store implements them.
+    public func trash(runID: EntityID<AnalysisRun>, until: Date) async throws {
+        throw DomainValidationError.invalidState("history trash")
+    }
+    public func restore(runID: EntityID<AnalysisRun>, at instant: Date) async throws {
+        throw DomainValidationError.invalidState("history trash")
+    }
+    public func trashed(
+        spaceID: SpaceID, principal: EntityID<LocalIdentity>, storeID: UUID, at instant: Date
+    ) async throws -> [NativeTrashedAnalysisRun] { [] }
 }
 
 public enum NativeAnalysisFreshness: Hashable, Sendable {

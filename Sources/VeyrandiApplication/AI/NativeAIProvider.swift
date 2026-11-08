@@ -134,6 +134,10 @@ public protocol NativeAIPreferencesStore: Sendable {
     func hold(
         _ estimate: Decimal, provider: NativeAIProvider, month: NativeAIUsageMonth, limit: Decimal
     ) async throws -> Bool
+    /// Counts a request whose charge stays unknown, with the approximate charge from the key's usage when known.
+    func recordUnknownCharge(
+        approximateUSD: Decimal?, provider: NativeAIProvider, month: NativeAIUsageMonth
+    ) async throws
     /// Removes an estimate that `hold` added.
     func release(_ estimate: Decimal, provider: NativeAIProvider, month: NativeAIUsageMonth) async throws
 }

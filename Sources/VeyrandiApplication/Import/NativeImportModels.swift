@@ -55,6 +55,8 @@ public struct NativeImportSettings: Hashable, Sendable {
     public var excluded: Set<String>
     /// Rows that match a record and that the person keeps as separate records.
     public var keptDuplicates: Set<String> = []
+    /// Rows whose Repeat proposal the person ticked. Each one creates a repeating payment at commit.
+    public var repeating: Set<String> = []
 
     public init(
         sheet: Int = 0, columns: [NativeImportTarget: String] = [:], dateFormat: String = "yyyy-MM-dd",
@@ -111,4 +113,6 @@ public struct NativeImportRow: Hashable, Sendable, Identifiable {
     public let category: NativeImportCategoryRef?
     public let counterparty: ScopedReference<Counterparty>?
     public let note: String
+    /// The Repeat word names no cadence, so the row makes no repeating payment.
+    public let repeatNotRecognized: Bool
 }

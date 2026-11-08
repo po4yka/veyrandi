@@ -147,8 +147,10 @@ public struct NativeAIAccountFacts: Hashable, Sendable {
     public let suffix: String
     public let limitUSD: String?
     public let remainingUSD: String?
-    public init(suffix: String, limitUSD: String? = nil, remainingUSD: String? = nil) {
-        self.suffix = suffix; self.limitUSD = limitUSD; self.remainingUSD = remainingUSD
+    /// Everything that the key has spent, as the provider reports it. OpenRouter only.
+    public let usageUSD: String?
+    public init(suffix: String, limitUSD: String? = nil, remainingUSD: String? = nil, usageUSD: String? = nil) {
+        self.suffix = suffix; self.limitUSD = limitUSD; self.remainingUSD = remainingUSD; self.usageUSD = usageUSD
     }
 }
 

@@ -17,8 +17,8 @@ Status lines dated 2026-11-05 come from static analysis. They do not complete a 
   Done 2026-11-08: earlier reds and the new failed-save recovery test; see evidence.
 - [x] 2.2 Implement account setup, manual Expense/Income/Transfer, chooser/defaults, scoped draft review and cancellation; run regression and Simulator checks and commit each behavior.
   Done 2026-11-08: the parts map to earlier evidence and 2.4, and the Entry and setup UI regression passes on current main; see evidence.
-- [ ] 2.3 Observe red and implement voice, receipt/photo, file mapping/import, uncertainty/duplicate review and attachment protection; verify positive and denied/retry paths and commit each behavior.
-  Status 2026-11-08: Planned answer, statement rows, the cloud offline state, two capture fixes, attachment protection and Simulator runs of Voice, photo, File, duplicate and uncertainty review have evidence ("Task 2.3 native capture runs"). Open: the Repeat column of Import a bank file and its Simulator run; physical-device checks of the microphone, speech model and document camera.
+- [x] 2.3 Observe red and implement voice, receipt/photo, file mapping/import, uncertainty/duplicate review and attachment protection; verify positive and denied/retry paths and commit each behavior.
+  Status 2026-11-08: done. Capture runs ("Task 2.3 native capture runs") and the Repeat column of Import a bank file with its Simulator run ("Task 2.3 Repeat column of Import a bank file"). Physical-device checks of the microphone, speech model and document camera are recorded as device-only and not run.
 - [x] 2.4 Observe red and implement foreign-currency expense and income, planned payment and refund types, Record payment, Save as template and the Undo notice; verify exact values, failure retention and relaunch and commit each behavior.
   Status 2026-11-07: Done, with the planned payment type and plan-page Record payment. Limits are in `evidence.md`. Undo covers Trash and metadata edits, not full Edit-form saves.
 
@@ -89,6 +89,7 @@ Status lines dated 2026-11-05 come from static analysis. They do not complete a 
 - [ ] 6.2 Observe red and implement conversations/evidence/apply, follow-ups, reviews, usage/limits and history; verify durable completed history and separate reviewed financial acceptance and commit each behavior.
   Status 2026-11-06: conversations, evidence chips, follow-up threads, reviewed Apply and history are done; see evidence "Ask AI free conversation". Open: periodic reviews, the usage and limits page, and proposal types other than category. The task stays open for these.
   Status 2026-11-08: owner decisions recorded (`docs/product-decisions.md`). Tag and account proposals, manual periodic reviews, the monthly spending limit and per-run usage are done; see evidence "Ask AI proposals, periodic reviews and the monthly limit". Still open: run delete, export and Trash in history, the microphone in the composer, the Data scope of spaces and domains, entry from cards, streaming, and the receipt lookup for an unknown charge.
+  Status 2026-11-08 (later): history delete, Trash and export, the voice question, card entry and the OpenRouter lost-charge lookup are done (owner decisions recorded; evidence "Ask AI history Trash, voice question, card entry and lost charge"). Still open: the Data scope of spaces, currencies and domains, and streaming answers.
 
 ## 7. Optional native lock and external privacy
 

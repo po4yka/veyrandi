@@ -20,6 +20,12 @@ public struct ShellAIReviewRequest: Hashable, Sendable {
     }
 }
 
+/// The scope that a card hands to Ask AI: its first day, or nil for the default month; every account.
+public struct ShellAIScopeRequest: Hashable, Sendable {
+    public let start: FinancialDate?
+    public init(start: FinancialDate?) { self.start = start }
+}
+
 /// The in-memory state of the shell: the selected destination, one stack for each destination, the open sheet, and
 /// the Hide amounts flag. Nothing here persists.
 @MainActor @Observable
@@ -40,6 +46,14 @@ public final class ShellState {
     public internal(set) var reviewDraftID: UUID?
     /// The periodic review that Ask AI takes when it opens. Ask AI clears it.
     public var pendingAIReview: ShellAIReviewRequest?
+    /// The scope of an "Ask about this" card. Ask AI takes it, with an empty composer, and sends nothing.
+    public var pendingAIScope: ShellAIScopeRequest?
+
+    /// Opens Ask AI in Analytics with the scope of a card.
+    public func askAbout(start: FinancialDate?) {
+        pendingAIScope = .init(start: start)
+        open(.analytics(.askAI))
+    }
     /// The month that Overview shows. A relaunch returns to the current month.
     public var overviewMonth: Date
     /// The query, filters, search presentation, and selection of Transactions.

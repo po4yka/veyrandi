@@ -134,27 +134,27 @@
         }
 
         @ViewBuilder private var categoryFields: some View {
-                LabeledContent {
-                    if let before = name(row.change.before) {
-                        Text(verbatim: before)
-                    } else {
-                        Text.shell("No category")
-                    }
-                } label: {
-                    Text.shell("Before")
+            LabeledContent {
+                if let before = name(row.change.before) {
+                    Text(verbatim: before)
+                } else {
+                    Text.shell("No category")
                 }
-                Picker(selection: $row.category) {
-                    Text.shell("No category").tag(ScopedReference<VeyrandiCore.Category>?.none)
-                    ForEach(categories, id: \.id) { category in
-                        Text(verbatim: category.name).tag(
-                            ScopedReference<VeyrandiCore.Category>?.some(
-                                .init(spaceID: category.metadata.spaceID, id: category.id)))
-                    }
-                } label: {
-                    Text.shell("After")
+            } label: {
+                Text.shell("Before")
+            }
+            Picker(selection: $row.category) {
+                Text.shell("No category").tag(ScopedReference<VeyrandiCore.Category>?.none)
+                ForEach(categories, id: \.id) { category in
+                    Text(verbatim: category.name).tag(
+                        ScopedReference<VeyrandiCore.Category>?.some(
+                            .init(spaceID: category.metadata.spaceID, id: category.id)))
                 }
-                .disabled(locked || !row.included || blocker != nil)
-                .accessibilityIdentifier("\(identifier).category")
+            } label: {
+                Text.shell("After")
+            }
+            .disabled(locked || !row.included || blocker != nil)
+            .accessibilityIdentifier("\(identifier).category")
         }
 
         @ViewBuilder private func tagFields(_ tags: [NativeConversationTag]) -> some View {

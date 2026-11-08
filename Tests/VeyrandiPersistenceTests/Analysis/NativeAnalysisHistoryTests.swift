@@ -24,6 +24,52 @@ struct NativeAnalysisHistoryTests {
         #expect(try rows.first?.prepared.validatedContext() == prepared.validatedContext())
     }
 
+    @Test func aDeletedRunWaitsInTrashUntilItIsRestoredOrItsThirtyDaysEnd() async throws {
+        let fixture = try await NativeAnalysisDiskFixture.make()
+        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        let url = fixture.directory.appending(path: "analysis.sqlite")
+        let space = fixture.request.run.metadata.spaceID
+        let history = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: space)
+        let service = NativeAnalysisService(
+            repository: fixture.repository, model: HistoryReadinessModel(), history: history)
+        let prepared = try await service.prepare(fixture.request)
+        let started = try await history.save(.init(prepared: prepared, state: .generating), expectedRevision: nil)
+        let completed = try await history.save(
+            .init(
+                prepared: prepared, state: .validated,
+                selection: .init(reply: .init(sentences: [.init(text: "The first value is {v1}.", evidence: ["v1"])]))),
+            expectedRevision: started.revision)
+        let runID = prepared.request.run.id
+        let now = Date(timeIntervalSince1970: 1_794_744_000)
+        let source = prepared.source
+        func rows() async throws -> [NativeAnalysisRecord] {
+            try await history.records(spaceID: source.spaceID, principal: source.principal, storeID: source.storeID)
+        }
+        func trash() async throws -> [NativeTrashedAnalysisRun] {
+            try await history.trashed(
+                spaceID: source.spaceID, principal: source.principal, storeID: source.storeID, at: now)
+        }
+
+        let until = now.addingTimeInterval(30 * 24 * 3600)
+        try await history.trash(runID: runID, until: until)
+        #expect(try await rows().isEmpty)
+        // The Trash survives a reopen of the store.
+        let reopened = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: space)
+        #expect(
+            try await reopened.trashed(
+                spaceID: source.spaceID, principal: source.principal, storeID: source.storeID, at: now)
+                == [.init(record: completed, until: until)])
+        try await history.restore(runID: runID, at: now)
+        #expect(try await rows() == [completed])
+        #expect(try await trash().isEmpty)
+
+        // A run whose thirty days ended is gone for good and cannot be restored.
+        try await history.trash(runID: runID, until: now.addingTimeInterval(-1))
+        #expect(try await trash().isEmpty)
+        #expect(try await rows().isEmpty)
+        await #expect(throws: DomainValidationError.self) { try await history.restore(runID: runID, at: now) }
+    }
+
     @Test func historyRejectsChangedOriginalBasisAndPreservesAcceptedTerminalReceipt() async throws {
         let fixture = try await NativeAnalysisDiskFixture.make()
         defer { try? FileManager.default.removeItem(at: fixture.directory) }

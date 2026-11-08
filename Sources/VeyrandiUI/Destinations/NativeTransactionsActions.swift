@@ -6,6 +6,7 @@
     struct NativeTransactionsActions: View {
         let isSearching: Bool
         let openFilters: () -> Void
+        let openImport: () -> Void
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
 
@@ -25,7 +26,7 @@
                     filtersButton(inline: true)
                     calendarButton(inline: true)
                     trashButton(inline: true)
-                    NativeTransactionsImportButton(inline: true)
+                    NativeTransactionsImportButton(inline: true, action: openImport)
                 }
                 .labelStyle(.titleAndIcon)
                 .fixedSize(horizontal: true, vertical: false)
@@ -36,7 +37,7 @@
                     }
                     HStack(alignment: .firstTextBaseline, spacing: 12) {
                         trashButton(inline: true)
-                        NativeTransactionsImportButton(inline: true)
+                        NativeTransactionsImportButton(inline: true, action: openImport)
                     }
                 }
                 .labelStyle(.titleAndIcon)
@@ -45,7 +46,7 @@
                     filtersButton()
                     calendarButton()
                     trashButton()
-                    NativeTransactionsImportButton()
+                    NativeTransactionsImportButton(action: openImport)
                 }
             }
         }
@@ -89,23 +90,21 @@
         }
     }
 
-    /// Opens the bank-file import of the current space (F-023).
+    /// Opens the bank-file import of the current space (F-023). The root holds the sheet: the first import fills the
+    /// list and rebuilds this row, which would close a sheet that the row held.
     private struct NativeTransactionsImportButton: View {
         var inline = false
+        let action: () -> Void
         @Environment(NativeLedgerSession.self) private var ledger
-        @State private var importing = false
 
         var body: some View {
-            Button {
-                importing = true
-            } label: {
+            Button(action: action) {
                 Text.shell("Import statement")
                     .fixedSize(horizontal: inline, vertical: false)
             }
             .buttonStyle(.actionCapsule)
             .disabled(ledger.book == nil)
             .accessibilityIdentifier("native.transactions.import").nativeWriteControl()
-            .sheet(isPresented: $importing) { NativeBankImportSheet() }
         }
     }
 #endif

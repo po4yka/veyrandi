@@ -3,8 +3,9 @@ public import Foundation
 public import VeyrandiCore
 
 extension NativeImportCommand {
-    /// Undo import: one Trash group holds the records of the import, so Trash can bring them back. The accounts and
-    /// categories that the import created are archived, unless another record or category now uses them.
+    /// Undo import: one Trash group holds the records of the import, so Trash can bring them back. The accounts,
+    /// categories, and repeating payments that the import created are archived, unless another record, category,
+    /// or payment record now uses them.
     public static func undo(
         _ imported: LedgerCommand, book: LedgerBook, deviceID: UUID, operationID: UUID, at instant: Date
     ) throws -> LedgerCommand {
@@ -42,6 +43,7 @@ private struct NativeImportBatch {
     var accounts = Set<EntityID<Account>>()
     var units = Set<EntityID<AccountUnit>>()
     var categories = Set<EntityID<VeyrandiCore.Category>>()
+    var plans = Set<EntityID<RepeatingPayment>>()
 
     init(_ command: LedgerCommand) {
         for operation in command.operations {
@@ -50,12 +52,13 @@ private struct NativeImportBatch {
             case .account(let account): accounts.insert(account.id)
             case .unit(let unit): units.insert(unit.id)
             case .category(let category): categories.insert(category.id)
+            case .repeatingPayment(let plan): plans.insert(plan.payment.id)
             default: break
             }
         }
     }
 
-    /// The archive operations for the created accounts, units, and categories that nothing else uses.
+    /// The archive operations for the created accounts, units, categories, and payments that nothing else uses.
     func archiving(
         book: LedgerBook, at instant: Date
     ) throws -> (operations: [LedgerCommandOperation], expected: [ExpectedLedgerRevision]) {
@@ -66,18 +69,13 @@ private struct NativeImportBatch {
         }
         let usedCategories = Set(others.flatMap(\.content.classifications).compactMap(\.category?.id))
             .union(keptChildren.compactMap(\.parent?.id))
-        func archived(_ metadata: RecordMetadata) throws -> RecordMetadata {
-            try RecordMetadata(
-                spaceID: metadata.spaceID, revision: metadata.revision, createdAt: metadata.createdAt,
-                updatedAt: max(instant, metadata.updatedAt), state: .archived)
-        }
         var operations: [LedgerCommandOperation] = []
         var expected: [ExpectedLedgerRevision] = []
         for unit in book.units where units.contains(unit.id) && !usedUnits.contains(unit.id) {
             operations.append(
                 .unit(
                     try AccountUnit(
-                        id: unit.id, metadata: archived(unit.metadata), account: unit.account,
+                        id: unit.id, metadata: Self.archived(unit.metadata, at: instant), account: unit.account,
                         currency: unit.currency)))
             expected.append(
                 .init(target: .unit(.init(spaceID: book.spaceID, id: unit.id)), revision: unit.metadata.revision))
@@ -88,8 +86,8 @@ private struct NativeImportBatch {
             operations.append(
                 .account(
                     try Account(
-                        id: account.id, metadata: archived(account.metadata), name: account.name, type: account.type,
-                        inclusion: account.inclusion, expiry: account.expiry)))
+                        id: account.id, metadata: Self.archived(account.metadata, at: instant), name: account.name,
+                        type: account.type, inclusion: account.inclusion, expiry: account.expiry)))
             expected.append(
                 .init(
                     target: .account(.init(spaceID: book.spaceID, id: account.id)),
@@ -100,7 +98,7 @@ private struct NativeImportBatch {
             operations.append(
                 .category(
                     try VeyrandiCore.Category(
-                        id: category.id, metadata: archived(category.metadata), name: category.name,
+                        id: category.id, metadata: Self.archived(category.metadata, at: instant), name: category.name,
                         parent: category.parent, applicability: category.applicability, icon: category.icon,
                         color: category.color)))
             expected.append(
@@ -108,6 +106,37 @@ private struct NativeImportBatch {
                     target: .category(.init(spaceID: book.spaceID, id: category.id)),
                     revision: category.metadata.revision))
         }
+        let payments = try planArchiving(book: book, at: instant)
+        return (operations + payments.operations, expected + payments.expected)
+    }
+
+    /// The archive operations for the created repeating payments that have no record or link.
+    private func planArchiving(
+        book: LedgerBook, at instant: Date
+    ) throws -> (operations: [LedgerCommandOperation], expected: [ExpectedLedgerRevision]) {
+        var operations: [LedgerCommandOperation] = []
+        var expected: [ExpectedLedgerRevision] = []
+        for plan in book.planning.repeatingPayments where plans.contains(plan.payment.id) {
+            // A payment that has a record or a link is in use.
+            guard plan.payment.metadata.state.isActive,
+                !plan.occurrences.contains(where: { $0.metadata.state.hasFinancialEffect }),
+                !plan.coverage.contains(where: { $0.metadata.state.hasFinancialEffect })
+            else { continue }
+            let payment = try RepeatingPayment(
+                id: plan.payment.id, metadata: Self.archived(plan.payment.metadata, at: instant),
+                rule: plan.payment.rule, lastDay: plan.payment.lastDay)
+            operations.append(.repeatingPayment(try NativeOccurrenceCommands.replacing(plan, payment: payment)))
+            expected.append(
+                .init(
+                    target: .repeatingPayment(.init(spaceID: book.spaceID, id: plan.payment.id)),
+                    revision: plan.payment.metadata.revision))
+        }
         return (operations, expected)
+    }
+
+    private static func archived(_ metadata: RecordMetadata, at instant: Date) throws -> RecordMetadata {
+        try RecordMetadata(
+            spaceID: metadata.spaceID, revision: metadata.revision, createdAt: metadata.createdAt,
+            updatedAt: max(instant, metadata.updatedAt), state: .archived)
     }
 }

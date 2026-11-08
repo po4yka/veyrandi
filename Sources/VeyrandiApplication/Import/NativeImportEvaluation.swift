@@ -93,6 +93,7 @@ public struct NativeImportEvaluation {
         let categories = catalog.plans(rows)
         return NativeImportPreview(
             generation: generation, rows: rows, accounts: plans, categories: categories,
-            newGroups: NativeImportCatalogPlanner.newGroups(categories), keptCategories: catalog.keptCategories(rows))
+            newGroups: NativeImportCatalogPlanner.newGroups(categories), keptCategories: catalog.keptCategories(rows),
+            repeats: repeatPlans(rows))
     }
 }

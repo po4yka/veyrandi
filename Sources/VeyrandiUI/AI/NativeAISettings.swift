@@ -93,28 +93,28 @@
         @Environment(\.locale) private var locale
 
         var body: some View {
-        Section {
-            NavigationLink {
-                NativeAIReviewsPage(session: session)
-            } label: {
-                Text.shell("Periodic reviews")
-            }
-            .accessibilityIdentifier("native.ai.reviews")
-            NavigationLink {
-                NativeAILimitPage(session: session)
-            } label: {
-                LabeledContent {
-                    if let limit = session.preferences.monthlyLimitUSD {
-                        Text(verbatim: NativeAIDollars(hidden: hidden, locale: locale)(limit))
-                    } else {
-                        Text.shell("No limit")
-                    }
+            Section {
+                NavigationLink {
+                    NativeAIReviewsPage(session: session)
                 } label: {
-                    Text.shell("Monthly limit")
+                    Text.shell("Periodic reviews")
                 }
+                .accessibilityIdentifier("native.ai.reviews")
+                NavigationLink {
+                    NativeAILimitPage(session: session)
+                } label: {
+                    LabeledContent {
+                        if let limit = session.preferences.monthlyLimitUSD {
+                            Text(verbatim: NativeAIDollars(hidden: hidden, locale: locale)(limit))
+                        } else {
+                            Text.shell("No limit")
+                        }
+                    } label: {
+                        Text.shell("Monthly limit")
+                    }
+                }
+                .accessibilityIdentifier("native.ai.limit")
             }
-            .accessibilityIdentifier("native.ai.limit")
-        }
         }
     }
 
@@ -224,6 +224,9 @@
                 VStack(alignment: .leading, spacing: 4) {
                     Text.shell("The key stays in the Keychain of this iPhone and does not sync.")
                     Text.shell("Veyrandi never shows it again, logs it, or puts it in a backup.")
+                    if provider == .openRouter {
+                        Text.shell("Before each request, Veyrandi reads the usage of this key from OpenRouter.")
+                    }
                     if let failure = session.failure { NativeAIFailureText(failure: failure) }
                 }
             }

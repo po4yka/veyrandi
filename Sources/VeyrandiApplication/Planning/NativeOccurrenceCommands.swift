@@ -64,15 +64,23 @@ public enum NativeOccurrenceCommands {
         }
         try requireAccountCurrency(input, in: read.ledger)
         let metadata = try RecordMetadata(spaceID: input.spaceID, createdAt: stamp.instant)
-        let terms = try newTerms(input, metadata: metadata)
+        let plan = try newPlan(input, metadata: metadata)
+        return try command(plan, original: nil, action: "save", read: read, stamp: stamp)
+    }
+
+    /// A new rule with one terms record. The form and the bank-file import build each new payment with it.
+    static func newPlan(
+        _ input: NativeRepeatingPaymentInput, metadata: RecordMetadata, rule ruleID: EntityID<RecurrenceRule> = .init(),
+        terms termsID: EntityID<RecurrenceTerms> = .init()
+    ) throws -> RepeatingPaymentPlan {
+        let terms = try newTerms(input, metadata: metadata, id: termsID)
         let rule = try RecurrenceRule(
-            metadata: metadata, name: input.name,
+            id: ruleID, metadata: metadata, name: input.name,
             terms: [.init(spaceID: input.spaceID, id: terms.recurrence.terms.id)])
-        let plan = try RepeatingPaymentPlan(
+        return try RepeatingPaymentPlan(
             payment: .init(
                 id: input.id, metadata: metadata, rule: .init(spaceID: input.spaceID, id: rule.id)),
             rule: rule, terms: [terms])
-        return try command(plan, original: nil, action: "save", read: read, stamp: stamp)
     }
 
     /// The current values of a rule for its edit form.

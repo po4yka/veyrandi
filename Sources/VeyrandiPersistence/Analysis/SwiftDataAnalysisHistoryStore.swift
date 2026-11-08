@@ -11,6 +11,8 @@ final class StoredAnalysisRun {
     var principal: UUID
     var ledgerStore: UUID
     var contents: Data
+    /// Set while the run is in Trash: the last moment it can return.
+    var trashedUntil: Date?
     init(record: NativeAnalysisRecord, contents: Data) {
         id = record.prepared.request.run.id.rawValue
         space = record.prepared.source.spaceID.rawValue
@@ -45,7 +47,9 @@ public actor SwiftDataAnalysisHistoryStore: NativeAnalysisHistoryStore {
             try Task.checkCancellation()
             let space = spaceID.rawValue, owner = principal.rawValue
             let descriptor = FetchDescriptor<StoredAnalysisRun>(
-                predicate: #Predicate { $0.space == space && $0.principal == owner && $0.ledgerStore == storeID })
+                predicate: #Predicate {
+                    $0.space == space && $0.principal == owner && $0.ledgerStore == storeID && $0.trashedUntil == nil
+                })
             return try context().fetch(descriptor).map { row in
                 let record = try decode(row)
                 guard record.state == .generating else { return record }
@@ -86,6 +90,70 @@ public actor SwiftDataAnalysisHistoryStore: NativeAnalysisHistoryStore {
             return record
         }
     }
+    public func trash(runID: EntityID<AnalysisRun>, until: Date) async throws {
+        try gate.criticalSection.withLock { _ in
+            try gate.requireActive(spaceID: spaceID)
+            let context = context()
+            let row = try self.row(runID, in: context)
+            // A running generation has no result to keep or to delete yet.
+            guard try decode(row).state != .generating else { throw DomainValidationError.invalidState("run state") }
+            row.trashedUntil = until
+            try commit(context)
+        }
+    }
+
+    public func restore(runID: EntityID<AnalysisRun>, at instant: Date) async throws {
+        try gate.criticalSection.withLock { _ in
+            try gate.requireActive(spaceID: spaceID)
+            let context = context()
+            try purge(before: instant, in: context)
+            let row = try self.row(runID, in: context)
+            guard row.trashedUntil != nil else { throw DomainValidationError.invalidState("run not in trash") }
+            row.trashedUntil = nil
+            try commit(context)
+        }
+    }
+
+    public func trashed(
+        spaceID: SpaceID, principal: EntityID<LocalIdentity>, storeID: UUID, at instant: Date
+    ) async throws -> [NativeTrashedAnalysisRun] {
+        try gate.criticalSection.withLock { _ in
+            try gate.requireActive(spaceID: self.spaceID)
+            guard spaceID == self.spaceID else { throw DomainValidationError.scopeMismatch }
+            let context = context()
+            try purge(before: instant, in: context)
+            let space = spaceID.rawValue, owner = principal.rawValue
+            let descriptor = FetchDescriptor<StoredAnalysisRun>(
+                predicate: #Predicate {
+                    $0.space == space && $0.principal == owner && $0.ledgerStore == storeID && $0.trashedUntil != nil
+                })
+            return try context.fetch(descriptor).compactMap { row in
+                guard let until = row.trashedUntil else { return nil }
+                return .init(record: try decode(row), until: until)
+            }.sorted { $0.until > $1.until }
+        }
+    }
+
+    /// Deletes every run whose Trash time ended before `instant`. The caller holds the critical section.
+    private func purge(before instant: Date, in context: ModelContext) throws {
+        let expired = try context.fetch(
+            FetchDescriptor<StoredAnalysisRun>(predicate: #Predicate { $0.trashedUntil != nil })
+        )
+        .filter { ($0.trashedUntil ?? .distantFuture) < instant }
+        guard !expired.isEmpty else { return }
+        for row in expired { context.delete(row) }
+        try commit(context)
+    }
+
+    private func row(_ runID: EntityID<AnalysisRun>, in context: ModelContext) throws -> StoredAnalysisRun {
+        let id = runID.rawValue
+        let rows = try context.fetch(FetchDescriptor<StoredAnalysisRun>(predicate: #Predicate { $0.id == id }))
+        guard let row = rows.first, rows.count == 1, row.space == spaceID.rawValue else {
+            throw DomainValidationError.missingReference("analysis run")
+        }
+        return row
+    }
+
     private func context() -> ModelContext {
         let context = ModelContext(container); context.autosaveEnabled = false; return context
     }

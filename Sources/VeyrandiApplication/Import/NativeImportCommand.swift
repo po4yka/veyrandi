@@ -10,16 +10,20 @@ public struct NativeImportCommand {
     let book: LedgerBook
     let metadata: RecordMetadata
     let instant: Date
+    /// The zone of today, the first possible date of a repeating payment, and of the payment schedules.
+    let timeZone: TimeZone
 
+    // swiftlint:disable:next function_parameter_count
     public static func prepare(
         _ preview: NativeImportPreview, file: NativeImportFile, read: FinancialEngineRead, deviceID: UUID,
-        instant: Date
+        instant: Date, timeZone: TimeZone = .current
     ) throws -> LedgerCommand {
         guard preview.canCommit else { throw DomainValidationError.invalidState("import selection") }
         let book = read.ledger
         let builder = Self(
             file: file, preview: preview, book: book,
-            metadata: try RecordMetadata(spaceID: book.spaceID, createdAt: instant), instant: instant)
+            metadata: try RecordMetadata(spaceID: book.spaceID, createdAt: instant), instant: instant,
+            timeZone: timeZone)
         let operations = try builder.operations()
         let payload =
             [book.spaceID.rawValue.uuidString, file.digest, deviceID.uuidString]
@@ -66,7 +70,7 @@ public struct NativeImportCommand {
         for row in preview.readyRows {
             operations.append(.event(try event(row, units: units, categories: categories.references)))
         }
-        return operations
+        return operations + (try repeatOperations(units: units, categories: categories.references))
     }
 
     private func catalog() throws -> (
@@ -110,13 +114,7 @@ public struct NativeImportCommand {
         categories: [String: ScopedReference<VeyrandiCore.Category>]
     ) throws -> LedgerEvent {
         guard let amount = row.amount, let date = row.date else { throw DomainValidationError.invalidValue("row") }
-        let unit: AccountUnit? =
-            switch row.account {
-            case .existing(let unit): unit
-            case .planned(let key): units[key]
-            case nil: nil
-            }
-        guard let unit else { throw DomainValidationError.missingReference("import account") }
+        let unit = try unit(of: row, units: units)
         let component = try EventComponent(
             id: id("component", row.id), metadata: metadata, purpose: row.isIncome ? .income : .expense,
             amount: amount, counterparty: row.counterparty)
@@ -124,12 +122,7 @@ public struct NativeImportCommand {
         let movement = try AccountMovement(
             id: id("movement", row.id), metadata: metadata, component: reference, unit: unit,
             amount: row.isIncome ? amount : amount.negated())
-        let category: ScopedReference<VeyrandiCore.Category>? =
-            switch row.category {
-            case .existing(let reference): reference
-            case .planned(let key): categories[key]
-            case nil: nil
-            }
+        let category = category(of: row, categories: categories)
         var splits: [ClassificationSplit] = []
         if let category {
             splits.append(
@@ -145,5 +138,26 @@ public struct NativeImportCommand {
             content: .init(
                 components: [component], movements: [movement], classifications: splits,
                 annotations: .init(note: row.note.isEmpty ? nil : String(row.note.prefix(500)))))
+    }
+
+    func unit(of row: NativeImportRow, units: [String: AccountUnit]) throws -> AccountUnit {
+        let unit: AccountUnit? =
+            switch row.account {
+            case .existing(let unit): unit
+            case .planned(let key): units[key]
+            case nil: nil
+            }
+        guard let unit else { throw DomainValidationError.missingReference("import account") }
+        return unit
+    }
+
+    func category(
+        of row: NativeImportRow, categories: [String: ScopedReference<VeyrandiCore.Category>]
+    ) -> ScopedReference<VeyrandiCore.Category>? {
+        switch row.category {
+        case .existing(let reference): reference
+        case .planned(let key): categories[key]
+        case nil: nil
+        }
     }
 }

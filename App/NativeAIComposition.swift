@@ -47,7 +47,8 @@ enum NativeAIComposition {
     /// A provider double for an isolated UI test: `-native-test-ai <ready|keyRejected|credit>` with
     /// `-native-test-store`. Keys stay in memory, and no request leaves the device.
     enum NativeAITestComposition {
-        enum Mode: String { case ready, keyRejected, credit }
+        /// `lostCharge` times out every generation; the OpenRouter key's usage grows by 0.0375 USD at each read.
+        enum Mode: String { case ready, keyRejected, credit, lostCharge }
 
         static func service(_ arguments: [String]) -> (any NativeAIService)? {
             guard let store = arguments.firstIndex(of: "-native-test-store"),
@@ -56,6 +57,22 @@ enum NativeAIComposition {
                 let mode = Mode(rawValue: arguments[flag + 1])
             else { return nil }
             return NativeAIClient(transport: NativeAITestTransport(mode: mode), keys: NativeAITestKeys())
+        }
+    }
+
+    /// The usage of a test key: 1.25 USD, then 0.0375 USD more at each read.
+    private final class NativeAITestUsage: @unchecked Sendable {
+        private let lock = NSLock()
+        private var reads = 0
+        /// An exact decimal, so the JSON text holds no binary rounding.
+        func next() -> NSDecimalNumber {
+            lock.lock()
+            defer { lock.unlock() }
+            reads += 1
+            let posix = Locale(identifier: "en_US_POSIX")
+            let start = Decimal(string: "1.25", locale: posix) ?? 0
+            let step = Decimal(string: "0.0375", locale: posix) ?? 0
+            return NSDecimalNumber(decimal: start + step * Decimal(reads - 1))
         }
     }
 
@@ -70,11 +87,16 @@ enum NativeAIComposition {
     /// exact parser result stays.
     private struct NativeAITestTransport: SecureHTTPTransport {
         let mode: NativeAITestComposition.Mode
+        let usageReads = NativeAITestUsage()
 
         func send(_ request: SecureHTTPRequest) async throws -> SecureHTTPResponse {
             let host = request.url.host ?? ""
             if mode == .keyRejected { return reply(401, ["error": ["type": "authentication_error"]]) }
+            if mode == .lostCharge, request.url.path == "/api/v1/key" {
+                return reply(200, ["data": ["limit": 10, "limit_remaining": 9.5, "usage": usageReads.next()]])
+            }
             if request.method == .get { return reply(200, Self.catalog(host: host, path: request.url.path)) }
+            if mode == .lostCharge, !request.url.path.hasSuffix("input_tokens") { throw SecureHTTPError.timedOut }
             if mode == .credit {
                 return host == "api.openai.com"
                     ? reply(429, ["error": ["code": "insufficient_quota"]])

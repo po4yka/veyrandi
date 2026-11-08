@@ -9,6 +9,7 @@
         @Environment(\.nativeOverviewContentSession) private var content
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.amountsHidden) private var hidden
+        @Environment(ShellState.self) private var shell
         @State private var creating = false
         var showsTitle = true
         /// Analytics marks the insight New until its page opens.
@@ -20,30 +21,7 @@
                     Text.shell("Insight").font(.title2.bold()).accessibilityAddTraits(.isHeader)
                 }
                 if let work = content?.value?.workInsight {
-                    NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .workInsight)) {
-                        VStack(alignment: .leading, spacing: 16) {
-                            Label {
-                                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                                    if hidden { Text.shell("Work equivalent") } else { Text(verbatim: work.name) }
-                                    if marksNew { NativeInsightNewMark(.work, spaceID: ledger.spaceID.rawValue) }
-                                }
-                            } icon: {
-                                Image(systemName: "laptopcomputer")
-                            }
-                            .font(.headline)
-                            NativeOverviewWorkValues(work: work)
-                            Text.shell("Open the insight").foregroundStyle(.tint).font(.headline)
-                                .padding(.horizontal, 16).padding(.vertical, 12)
-                                .background(.background, in: Capsule())
-                                .accessibilityElement(children: .combine)
-                        }
-                        .padding(20)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(.quinary, in: RoundedRectangle(cornerRadius: 26))
-                        .foregroundStyle(.primary)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("native.overview.insight.open")
+                    workCard(work)
                 } else {
                     Text.shell("Compare a purchase price with your net earnings and paid hours.")
                         .foregroundStyle(OverviewColors.secondaryLabel)
@@ -57,6 +35,41 @@
                 }
             }
             .sheet(isPresented: $creating) { NativeOverviewWorkInsightEditor(original: nil) }
+        }
+
+        @ViewBuilder private func workCard(_ work: NativeOverviewWorkInsight) -> some View {
+            NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .workInsight)) {
+                VStack(alignment: .leading, spacing: 16) {
+                    Label {
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            if hidden { Text.shell("Work equivalent") } else { Text(verbatim: work.name) }
+                            if marksNew { NativeInsightNewMark(.work, spaceID: ledger.spaceID.rawValue) }
+                        }
+                    } icon: {
+                        Image(systemName: "laptopcomputer")
+                    }
+                    .font(.headline)
+                    NativeOverviewWorkValues(work: work)
+                    Text.shell("Open the insight").foregroundStyle(.tint).font(.headline)
+                        .padding(.horizontal, 16).padding(.vertical, 12)
+                        .background(.background, in: Capsule())
+                        .accessibilityElement(children: .combine)
+                }
+                .padding(20)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(.quinary, in: RoundedRectangle(cornerRadius: 26))
+                .foregroundStyle(.primary)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("native.overview.insight.open")
+            Button {
+                shell.askAbout(start: nil)
+            } label: {
+                Text.shell("Ask about this")
+            }
+            .buttonStyle(.actionCapsule)
+            .accessibilityHint(Text.shell("Work equivalent"))
+            .accessibilityIdentifier("native.overview.insight.ask")
         }
     }
 

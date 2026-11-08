@@ -94,10 +94,10 @@ public struct NativeBankFileTable: Hashable, Sendable {
     }
 }
 
-/// The columns a person can map. The first eight are the ledger import fields; the others plan accounts,
-/// category groups, and the payee.
+/// The columns a person can map. Seven are ledger import fields; the others plan accounts, category groups, and
+/// repeating payments.
 public enum NativeImportTarget: String, Hashable, Sendable, CaseIterable {
-    case date, amount, currency, account, accountType, category, group, payee, note
+    case date, amount, currency, account, accountType, category, group, payee, note, `repeat`
 
     public var field: ImportField? {
         switch self {
@@ -108,7 +108,7 @@ public enum NativeImportTarget: String, Hashable, Sendable, CaseIterable {
         case .category: .category
         case .payee: .counterparty
         case .note: .note
-        case .accountType, .group: nil
+        case .accountType, .group, .repeat: nil
         }
     }
 }

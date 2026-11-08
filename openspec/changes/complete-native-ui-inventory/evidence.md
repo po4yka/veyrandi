@@ -1695,6 +1695,19 @@ Dedicated Simulator: iPhone 17 Pro, iOS 26.5. The UI lane uses the real ledger s
 - Needs a physical device: the real microphone permission prompt and denial, SpeechAnalyzer transcription and model install for EN and RU, the document camera and the camera permission. Not run: Russian, the largest text size, VoiceOver and iPad for these screens.
 - Open in 2.3: the Repeat column of Import a bank file (handoff "Categories, groups, emoji, repeat") and a Simulator run of Import a bank file. Found in passing: "lunch 12 or 15" keeps "or" in the card name.
 
+## Task 2.3 Repeat column of Import a bank file (2026-11-08)
+
+Source: handoff `root-screens.handoff.md`, "Categories, groups, emoji, repeat" and "Commit, undo, failures". Commits: `a29c22ae` proposals, `2d85d561` plans in the import command, `9f6a5f45` Undo import, `66929a27` import sheet fix, `8e5e1c92` review and result, `a13d7043` import fix.
+
+- Proposals `a29c22ae`: Repeat is a column target (header words repeat, frequency, повтор, периодичность). A known word (daily, weekly, monthly, quarterly, yearly, annual, annually, and ежедневно, еженедельно, ежемесячно, ежеквартально, ежегодно and the "every/каждый" forms) of a ready expense row becomes a proposal, off by default. An unknown word gives "Repeat not recognised" and the row imports as a record. Red: `NativeImportRepeatTests` did not compile (no `NativeImportRepeat`). Green: 5 tests, 12 word cases.
+- Plans `2d85d561`: each ticked proposal is a repeating payment in the same command as the records, built with `NativeOccurrenceCommands.newPlan` (now shared with `save`). The first date is the next date of the cadence after the row and on or after today; a row dated today starts on the next date. Monthly and quarterly keep the row day with the last valid day (31 Aug quarterly starts 30 Nov). A planned account of the file is the payment account. Red: no `timeZone:` argument (compile). Green: `createdPlans` (7 cadences and dates, 8 events and 7 plans in one command) and `noTicks`.
+- Undo `9f6a5f45`: Undo import archives each payment of the batch that has no record or link; the agenda shows active payments only. Red: 2 issues (the payments stayed). Green: a recorded Landlord payment keeps its plan, Gym is archived.
+- Import sheet `66929a27`: the first import into an empty Transactions list closed the import sheet before the result and Undo import (found by the Simulator test: the records were saved, `native.import.done` never appeared). Transactions now holds the sheet, as for Filters.
+- Simulator `8e5e1c92`: `testABankFileRepeatColumnCreatesTheTickedRepeatingPayment` on a dedicated iPhone 17 Pro, iOS 27.0, with `repeat-bank.csv` (Landlord monthly, Cafe sometimes) in `group.com.apple.FileProvider.LocalStorage`, opened with `pickDocument`. The map selects the Repeat column; the review shows Repeating payments with Landlord off, then on; the Cafe row says Repeat not recognised; the result lists Landlord, Monthly. `./tools/test-ios.sh ui VeyrandiUITests/NativeEntryTests/testABankFileRepeatColumnCreatesTheTickedRepeatingPayment`: 1/1 passed (`tests-ui-20261108T173831Z-54175.xcresult`).
+- Checks: focused package tests (`NativeImport|NativeOccurrence|NativeRepeating|NativePlanned|NativeCapture`) passed; package tests with coverage passed, production line coverage 95.85% (floor 95.75%); SwiftLint and swift-format clean on the changed files (`./tools/lint.sh` fails on main in files of `7655c946`, not changed here).
+- Not run: Russian, the largest text size, VoiceOver and iPad for these screens; an offline save; income rows (a repeating payment is an expense, so an income row gets no proposal).
+- Physical device only (recorded above, not run): the microphone permission prompt and denial, SpeechAnalyzer transcription and model install, the document camera and the camera permission.
+
 ## Card system: strip-to-grid motion, snapshot baselines, subscription categories (task 4.6, 2026-11-08)
 
 Covers `0801d1b9` (motion) and `167c7d44` (baselines). Task 4.6 stays open: two parts need the owner.
@@ -1806,3 +1819,32 @@ Covers `9dbbfeb3` and `06c48d4d`. The finding in "Subscription category (task 4.
 - Green: `swift test --filter "NativeSubscription|Subscription"`, exit 0, with `NativeSubscriptionEditStartTests` 2 of 2 (each example subscription passes review from its first charge; after the anchor an edit starts today). UI, iPhone 17 Pro, iOS 27.0: `NativeSubscriptionTests` 5 of 5 (`tests-ui-20261108T182434Z-99280`).
 - Lint: no findings in the changed files. `./tools/lint.sh` still reports five files from other sessions' work on `main` (AI preferences store, capture flow and three AI views).
 - Not changed: `NativeSubscriptionQuickSave` ("Still using this?" and the found-subscription review) also stamps with `Date()` and has no reference date. On the example book it can refuse in the same way; it was not tested.
+
+## Ask AI history Trash, voice question, card entry and lost charge (task 6.2, part, 2026-11-08)
+
+Owner decisions of 2026-11-08 in `docs/product-decisions.md`: "Ask AI entry from cards" and "Ask AI lost charge".
+
+Commits: `330d15db` decisions, `f97b6ad2` history delete, Trash and export, `f42bb823` voice question, `65841653` card entry, `b612c18e` lost charge, `fe603404` merge of main, `3ceaf37e` project-lint formatting.
+
+- History: a run detail has Export and Delete. Export first states the recipient (the app the person chooses) and the data (question, accounts, period, checked answer with amounts and evidence; no key and no unchecked text; hidden mode exports no amount or account name), then shares the text. Delete moves the run to AI history Trash for 30 days, out of the history and the threads; Restore returns it; a run whose 30 days ended is deleted for good. The device store keeps the Trash date per run.
+- Voice question: a microphone before the send arrow opens the Voice sheet in question mode ("Ask by voice"): the same stage, timer, heard marks on the device route, and transcript, and a docked Ask that sends the text through the same request as a typed question. No draft review and no record. A denied microphone disables Start and offers Type instead.
+- Cards: the work equivalent card (Overview and Analytics), the week over week card and Subscriptions a year have "Ask about this". It opens Ask AI in Analytics in a new thread with every account, the card's period (the latest compared week; else this month) and an empty composer, and sends nothing.
+- Lost charge: before each OpenRouter send, the meter reads the key's usage (GET /api/v1/key with the person's key, no financial data). When the charge stays unknown, it reads it again and records the change as an approximate charge of the month. The provider page shows "Requests with an unknown charge" and "About $… by the key's usage. Other apps can use this key." An OpenRouter run with an unknown charge points there. OpenAI and Anthropic record the unknown request with no lookup. The held estimate stays under the limit.
+- Privacy review of the key read: no blocking finding. The read was not disclosed; the OpenRouter key section now says "Before each request, Veyrandi reads the usage of this key from OpenRouter." Only the difference is stored, on the device.
+
+Red:
+- `swift test --filter NativeAnalysisHistoryTests`: compile failure, no Trash API.
+- `testASpokenQuestionRunsLikeATypedOne` with the voice change set aside: failed at the missing microphone.
+- `NativeAskFromCardsTests`: both failed at the missing "Ask about this" buttons.
+- `swift test --filter NativeAILostChargeTests`: compile failure, no key usage field.
+
+Green on the merged tree `fe603404`:
+- `swift test --jobs 4`: exit 0, every suite passed.
+- iPhone 17, iOS 27.0, dedicated Simulator: 12 of 12 passed (Trash and export, both voice tests, both card tests, lost charge, run usage, limit, periodic review, tag proposal, answer and history, New marks).
+- iPad Pro 13-inch (M5), iOS 27.0: 5 of 5 passed (Trash and export, voice question, both card tests, lost charge).
+- After the formatting commit `3ceaf37e`: `./tools/lint.sh` exit 0; the paused review and account move tests passed again on iPhone.
+- Fix found on the way: the earlier commits passed the Homebrew swift-format but not the Xcode swift-format that `tools/lint.sh` runs; `3ceaf37e` formats them.
+
+Not observed: a real microphone and speech model (the test voice source gives the words), the system share sheet after Export, VoiceOver, Russian and the largest text size on the new pages, a live OpenRouter key.
+
+Still open for 6.2: the Data scope of spaces, currencies and domains, and streaming answers.
