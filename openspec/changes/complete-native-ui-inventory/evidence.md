@@ -1483,8 +1483,21 @@ Limits:
 
 ### Task 4.3 owner decisions
 
-- Noncash archive: which net worth rule applies to an archived noncash position (refuse until a final valuation of 0, stop counting from the archive date, or only hide the row).
-- Growth assumptions and the capital growth scenario: `docs/product-decisions.md` does not decide them.
+- Decided 2026-11-08 and recorded in `docs/product-decisions.md`: noncash archive ("stop counting at archive") and capital growth ("build it in first release"). Both are implemented below.
 - Holding image: no capital owner can hold an image yet (Core also refuses a goal image).
 - Price freshness: Core limits only provider prices, and providers are deferred; should manual prices get a freshness limit?
 - Retained Capital snapshots: when a snapshot is retained (at each month end, or when the person saves one). The docs decide that retained snapshots stay historical with a stale notice, but not when they are made.
+
+### Task 4.3 noncash archive (2026-11-08)
+
+- Rule: net worth stops counting an archived noncash position from its archive date; its valuations and history stay. `NoncashPosition.archivedOn` holds the date, only an archived position has one, and the date cannot precede the first valuation. `ownedValue(asOf:)` returns no value on or after the date, so every net worth reader applies the rule. An archived position takes no new valuation or correction. The wire format stores the date directly (no migration, pre-release).
+- Red: `NativeNoncashArchiveTests` did not compile at `06fbf480` (no `archivedOn`, no `NativeNoncashArchivePreparation`). The first run raced the source edits, so the log shows the same missing member from Persistence.
+- Green: `swift test --filter "NativeNoncash|NoncashPosition|LedgerArchive"` passed 13 tests in 4 suites, including the 2 new archive tests (value before and after the date, overview row, balances unchanged, archive round trip, restore keeps the date; early, future and repeated archives and a later value refused).
+- Native: `testArchivedPositionLeavesNetWorthAndKeepsItsHistoryAfterRelaunch` (iPhone 17 Pro, iOS 26.5) passed: net worth goes from 1,500 to 500 after the archive and after relaunch, the Capital row reads "Archived", the detail shows "Archived on" and the history, and offers no new valuation. The first run failed because the confirmation dialog exposes two matching buttons; the test now taps the first match.
+
+### Task 4.3 capital growth scenario (2026-11-08)
+
+- `NativeCapitalGrowthProjection` runs `CapitalGrowthEngine.simulate` monthly over 1 to 50 years from the person's starting capital (today's net worth when it is not negative), monthly contribution or withdrawal, and yearly return, inflation, fee and tax percents. It states the value, the value in today's money, the amount paid in, the fees, the tax, and the month capital runs out. It changes no records and is not saved; saved scenarios wait for the retained-snapshot decision.
+- Red: `NativeCapitalGrowthTests` did not compile (`NativeCapitalGrowthInput` and `NativeCapitalGrowthProjection` missing).
+- Green: the 5 new tests and the 11 Core growth tests passed. Expected values come from an independent Python Fraction calculation: 1,000 start, 100 a month, 12 % return, 1.2 % fees, 25 % tax for 1 year gives 2,337.89, fees 20.66, tax 45.96, paid in 2,200.00; zero assumptions keep 100; 12 % return with 12 % inflation keeps 100 in today's money; a withdrawal of 60 from 100 runs out in the second month.
+- Native: `NativeCapitalGrowthTests` passed on iPhone 17 Pro, iOS 26.5; the screen shows the same four values, and a withdrawal of 5,000 states when capital runs out. Not checked: RU, the largest text size and iPad for this screen.
