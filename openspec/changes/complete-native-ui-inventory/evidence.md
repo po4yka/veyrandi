@@ -1597,3 +1597,46 @@ Limits: the stale pass uses a test writer in the same process, not a second scen
 - Green, iPad Pro 13-inch: `NativePersonalFactsTests` 2 of 2 and `NativeAnalyticsRootTests` 5 of 6 (`tests-ui-20261108T073459Z-72460`). The failure was "The tab of analytics must be selected after the tap" in the shared `selectShellRoot`. At the failure the sidebar was open and Overview was still selected, so the sidebar tap did not register. The rerun of `NativeAnalyticsRootTests` on iPad passed 6 of 6 (`tests-ui-20261108T074151Z-93390`). This closes the iPad gap of 2026-11-06; the sidebar tap in the shared helper is intermittent.
 - Lint: SwiftLint strict and swift-format strict pass on the changed files.
 - Not covered: VoiceOver was not run; the rows are standard navigation links.
+
+## Planning owner commands rollup (task 4.2, 2026-11-08)
+
+Covers the rollup check of 4.2 against `main` at `ce695c22`, and three new UI tests in `aae43771`, `da76f8cf` and `10b52c56`. Task 4.2 is done.
+
+Map of the parts of 4.2 to evidence:
+
+| Part | Evidence |
+| --- | --- |
+| Budgets and funding | 4.2a "Native expense-limit budgets"; 4.2c "Native cash-backed category-budget owner" and "Cash-assignment category budgets … (task 4.2c, end)"; 4.2g "Task 4.2g: budget rules, funding proposals and moves" |
+| Subscriptions and recurrence | 4.2e "Occurrences and repeating payments"; "Budget contrast and subscription chart routes"; this section |
+| Goals | 4.2b "Native savings goal owners and progress" and "Native explicit goal cash assignment" |
+| Plans | 4.2f "Native plan structure" and "Plan scenarios in the UI"; this section |
+| Positive paths | each section above; 4.2h "Calendar Planned view and Planning agenda" |
+| Hold, completed and archive | plan hold: "Native plan structure"; subscription pause: 4.2e; plan cancel, reopen, complete, archive and restore, subscription archive and restore, repeating Pause, Resume and End: this section |
+| Affordability | "Plan scenarios in the UI": Now, Lowest balance, At the end, and the Partial note for an undated stage; `NativePlanWorkflowTests` for the scenario values |
+| Recovery | 4.2a to 4.2d save failure, stale correction and replay; 4.2d "Planning drafts: denied and stale writes …"; 4.2e package submission tests |
+
+New UI tests, iPhone 17 Pro, iOS 27.0, dedicated Simulator:
+
+- `NativePlansTests/testPlanCancelReopenCompleteAndArchiveKeepTheirStateAcrossARelaunch`, on the example book. Assigned €50.00; Cancel offers "Release held money" with €50.00, and after it Assigned reads €0.00 and the history keeps the reason. Reopen assigns no money (€0.00). Complete stays disabled with the blocked note until the required cost is done, then the history shows Completed. Archive marks the plan and removes the status actions. After a relaunch, current plans hide the plan, Include archived shows it with Archived in the row, the values and the history stay, and Restore brings back Reopen.
+- `NativeSubscriptionTests/testArchivedSubscriptionStaysReadOnlyAcrossRelaunchUntilItIsRestored`. After Archive and a relaunch, the Planning row and the detail read "Archived local tracking", Edit and Pause are absent, and the normalized cost stays 10. After Restore and a relaunch, Edit is back. The account stays at 500.00.
+- `NativeRepeatingPaymentTests/testPauseResumeAndEndKeepThePlanStateAcrossARelaunch`. Pause reads "Paused since Nov 8, 2026" and offers Resume, also after a relaunch. Resume reads Active. End after the first payment leaves one payment: the sheet title is "Planned payment" and Pause, Resume and End are absent, also after a relaunch. The account stays at 1,000.00.
+
+Red, with one expected value set wrong in each new test, so that each assertion reads the screen:
+
+- Plan: `tests-ui-20261108T120651Z-95781`, 1 failure only: "assigned must read €50.00. Label: Assigned, €0.00."
+- Subscription: `tests-ui-20261108T121744Z-57006`, 1 failure only: the normalized cost check for 15 at `NativeSubscriptionTests.swift:203`.
+- Repeating: `tests-ui-20261108T123239Z-3215`, 1 failure only: "The state must contain Paused until. Label: Paused since Nov 8, 2026."
+
+Green:
+
+- `./tools/test-ios.sh ui VeyrandiUITests/NativePlansTests VeyrandiUITests/NativeSubscriptionTests VeyrandiUITests/NativeRepeatingPaymentTests`: `tests-ui-20261108T123548Z-21503`, 11 of 13. Every earlier test of the three classes passed, and the new subscription test passed. The two other new tests failed on test timing: a switch control that the section rebuilt between query and tap, and a state assertion after End. The fixes are in the test only.
+- After the fixes: `tests-ui-20261108T132412Z-44425`, the repeating test passed; `tests-ui-20261108T133019Z-72797`, the plan test passed, 1 of 1.
+- Lint: `./tools/lint.sh`, exit 0.
+
+Finding, not changed: the sheet of a repeating payment uses `isOnce` (effective start equals effective end). A rule that ends after its first payment therefore shows as "Planned payment" without a state row, and "Ended" does not show for it. A rule that ends after a later payment keeps its state row. This agrees with the model, so the test records it.
+
+Limits:
+
+- Goals have no lifecycle (hold, complete or archive) in the specs or in the root screens handoff, so nothing was added for them.
+- Package level only: subscription End and Reactivate, the repeating Link, the failed-save and Discard views, the plan scenario date pickers, and a pause until a date.
+- No iPad, Russian, largest text or VoiceOver run for the new tests.
