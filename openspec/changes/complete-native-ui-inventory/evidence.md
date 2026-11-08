@@ -1448,3 +1448,20 @@ Limits:
 - Full package with coverage: exit 0, 1044 Swift Testing tests in 168 suites; production line coverage 95.87% (65595/68423), floor 95.75%.
 - Lint: `./tools/lint.sh` exit 2, only on four findings in `NativeRecordMoreActions.swift`, `NativeRecordAmountForm.swift` and `NativeRecordSplitEditor.swift`, which came from `main` (`893cfeb5`, `e5cfbfd7`) and which this change does not touch. The changed files pass strict SwiftLint and swift-format.
 - Not done, owner decision: noncash archive. An archived position keeps its financial effect, so net worth would still count its last value; the rule for net worth at archive is not decided.
+
+### Holding linked account and net worth choice
+
+- Scope: the create form of a holding offers "Linked position account" (the account whose units must carry its trade cash; Core already required this) and "Include in net worth". The detail states the linked account and has the net worth toggle. A holding left out of net worth adds no net worth row; its records, cost and cash stay as entered. `AssetPosition.includedInNetWorth` is a new field of the unreleased holding format, and every place that rebuilds a position passes it on.
+- Red: `swift build --build-tests` with the new tests failed with `cannot find 'NativeHoldingInclusionPreparation' in scope` and `value of type 'AssetPosition' has no member 'includedInNetWorth'`.
+- Package: `swift test --filter "NativeHoldingInclusionTests"`, exit 0, 2 tests (the row leaves net worth; a trade, a split, archive and restore keep the choice; the same choice and a stale read are refused).
+- UI, iPhone 17, iOS 26.5: `./tools/test-ios.sh ui VeyrandiUITests/NativeCapitalRecordsTests VeyrandiUITests/NativeInvestmentTests VeyrandiUITests/NativeInvestmentOpeningTests/testOpeningCorrectionKeepsExactCostOriginalFactsCashAndOneOwnerAfterRelaunch` (`tests-ui-20261108T000207Z-55523`), exit 0, 9 of 9; the new test links Investment cash, turns net worth off, and finds both after a relaunch. Rerun after a layout move: `tests-ui-20261108T003427Z-70027` below.
+- Not done, owner or architecture decision: a holding image. No capital owner can hold an image yet; a goal image is refused by Core as well.
+
+### Price history and the selected price
+
+- Scope: the holding detail lists every manual price of the asset, newest first, and marks the selected one. Use this price makes another price the one that values every holding of the asset. Every price stays, and quantity, cost and cash do not change.
+- Red: with the new preparation set aside, `swift build --build-tests` failed with `cannot find 'NativeQuoteSelectionPreparation' in scope`.
+- Package: `swift test --filter "NativeQuoteSelectionTests|NativeHoldingInclusionTests"`, exit 0, 4 tests (half of 10 shares: 125 at the selected 25, 100 after choosing 20; the selected price and an unknown price are refused).
+- UI, iPhone 17, iOS 26.5: `./tools/test-ios.sh ui VeyrandiUITests/NativeInvestmentMetadataTests VeyrandiUITests/NativeCapitalRecordsTests/testHoldingLinkedAccountAndNetWorthChoiceSurviveRelaunch` (`tests-ui-20261108T003427Z-70027`), exit 0, 4 of 4; the new test adds 20 and 25, sees €125.00, uses €20.00, sees €100.00 and keeps it after a relaunch.
+- Full package with coverage, parts 4 and 5 together: exit 0, 1044 Swift Testing tests in 168 suites; production line coverage 95.87% (65674/68502), floor 95.75%. The changed files pass strict SwiftLint and swift-format; full `./tools/lint.sh` still stops only on the four findings that came from `main` in the record files.
+- Not done, owner decision: price freshness. Core applies a freshness limit to provider prices only, and a manual price is always fresh. Provider connections are deferred for the first release (owner decision of 2026-11-05), so a freshness setting has nothing to act on unless manual prices get a freshness limit.
