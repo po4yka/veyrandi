@@ -22,6 +22,13 @@ struct NativeImportRepeatTests {
             return command
         }
 
+        mutating func undo(_ command: LedgerCommand) throws {
+            let instant = fixture.instant.addingTimeInterval(60)
+            let undo = try NativeImportCommand.undo(
+                command, book: book, deviceID: fixture.device, operationID: UUID(), at: instant)
+            book = try book.applying(undo, at: instant).book
+        }
+
         func plan(_ name: String) throws -> RepeatingPaymentPlan {
             try #require(book.planning.repeatingPayments.first { $0.rule.name == name })
         }
@@ -144,5 +151,27 @@ struct NativeImportRepeatTests {
         var context = try context(rows)
         _ = try context.commit()
         #expect(context.book.planning.repeatingPayments.isEmpty)
+    }
+
+    @Test("Undo import removes the payments of the import; a payment with a record stays")
+    func undo() throws {
+        var context = try context(rows)
+        context.settings.repeating = ["row 1", "row 3"]
+        let command = try context.commit()
+        let window = try FinancialDateRange(
+            start: context.fixture.day, end: context.fixture.day.adding(days: 40))
+        let rent = try #require(
+            try NativeOccurrenceAgenda.occurrences(in: context.book, window: window, asOf: context.fixture.day)
+                .first { $0.name == "Landlord" })
+        let stamp = NativeOccurrenceStamp(
+            operationID: UUID(), deviceID: context.fixture.device, instant: context.fixture.instant)
+        let paid = try NativeOccurrenceCommands.record(
+            rent, amount: rent.amount, on: context.fixture.day, read: context.fixture.read(context.book),
+            stamp: stamp)
+        context.book = try context.book.applying(paid.command, at: context.fixture.instant).book
+        try context.undo(command)
+        let rules = try NativeOccurrenceAgenda.rules(in: context.book, asOf: context.fixture.day)
+        #expect(rules.map(\.name) == ["Landlord"])
+        #expect(try context.plan("Gym").payment.metadata.state == .archived)
     }
 }
