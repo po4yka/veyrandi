@@ -15,6 +15,7 @@ public struct NativeInvestmentInput: Hashable, Sendable {
     public var quantityPrecision = 2
     public var currency: Currency?
     public var account: ScopedReference<Account>?
+    public var included = true
     public var date: FinancialDate
     public let cutoff: FinancialDate
     public init(spaceID: SpaceID, cutoff: FinancialDate) {
@@ -67,7 +68,8 @@ public enum NativeInvestmentPreparation {
             account: input.account,
             basis: .init(
                 quantity: opening.quantity, ownership: opening.ownership, cost: opening.cost,
-                asOf: input.date, costPolicy: .fifo))
+                asOf: input.date, costPolicy: .fifo),
+            includedInNetWorth: input.included)
         let lots = try openingLots(input, opening: opening, metadata: metadata)
         let owner = try InvestmentAsset(asset: asset)
         let plan = try InvestmentHoldingPlan(position: position, costCurrency: currency, records: .init(lots: lots))

@@ -62,7 +62,8 @@ extension LedgerCommandWorkingRead {
         let position = try AssetPosition(
             id: value.position.id,
             metadata: rebasedMetadata(value.position.metadata, previous: old?.position.metadata, at: instant),
-            asset: value.position.asset, account: value.position.account, basis: value.position.basis)
+            asset: value.position.asset, account: value.position.account, basis: value.position.basis,
+            includedInNetWorth: value.position.includedInNetWorth)
         holdings.upsert(
             try .init(position: position, costCurrency: value.costCurrency, records: value.records), id: \.position.id)
     }

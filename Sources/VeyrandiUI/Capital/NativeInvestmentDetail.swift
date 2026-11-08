@@ -138,8 +138,10 @@
                     }
                     .accessibilityElement(children: .combine).accessibilityIdentifier("native.investment.positionDate")
                 }
+                NativeHoldingInclusionToggle(source: source)
             }
         }
+
         private func identityFacts(_ source: InvestmentHoldingPlan, asset: InvestmentAsset) -> some View {
             Group {
                 Text(

@@ -70,10 +70,12 @@ public struct AssetPosition: DomainEntity, Hashable, Sendable {
     public let asset: ScopedReference<Asset>
     public let account: ScopedReference<Account>?
     public let basis: PositionBasis
+    /// False when the person leaves the holding out of net worth. Its records and cash stay as entered.
+    public let includedInNetWorth: Bool
 
     public init(
         id: EntityID<Self> = EntityID(), metadata: RecordMetadata, asset: ScopedReference<Asset>,
-        account: ScopedReference<Account>? = nil, basis: PositionBasis
+        account: ScopedReference<Account>? = nil, basis: PositionBasis, includedInNetWorth: Bool = true
     ) throws {
         try asset.require(spaceID: metadata.spaceID)
         try account?.require(spaceID: metadata.spaceID)
@@ -82,6 +84,7 @@ public struct AssetPosition: DomainEntity, Hashable, Sendable {
         self.asset = asset
         self.account = account
         self.basis = basis
+        self.includedInNetWorth = includedInNetWorth
     }
 }
 

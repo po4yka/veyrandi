@@ -539,6 +539,7 @@
 		788F3B062A7B576348DFE720 /* FinancialDateCodableTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F95C1C13228AE262553AA7CE /* FinancialDateCodableTests.swift */; };
 		78C71D3798AE48A81AF9111C /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 95955B0FA6DF169619316359 /* InfoPlist.xcstrings */; };
 		790A60F9F019BBD5B4C33962 /* NativeGoalAnalysisTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF41AB0F7459958B845D4CC7 /* NativeGoalAnalysisTests.swift */; };
+		791FBF0D859AEF5DB498B13C /* NativeHoldingInclusionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E97A525D17E406F2548BDB8 /* NativeHoldingInclusionTests.swift */; };
 		79643EB016B2405E03C8CE89 /* NativeTestPlanningDraftStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B8DECEB9E86D688F5B08BE7 /* NativeTestPlanningDraftStore.swift */; };
 		796794493D65AD34BE487A3E /* NativeInvestmentOpeningValueTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBBEB25AF10602591C4776BD /* NativeInvestmentOpeningValueTests.swift */; };
 		799414D4F57E84F81994B1FB /* ReminderRecordsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5250C33C06991C9FF46420A /* ReminderRecordsTests.swift */; };
@@ -1774,6 +1775,7 @@
 		9E0E13CEE2458DF21C3E056E /* NativeNotificationCodecTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeNotificationCodecTests.swift; sourceTree = "<group>"; };
 		9E10E1598E6F5A6F56E09485 /* FXCacheTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FXCacheTests.swift; sourceTree = "<group>"; };
 		9E6A27FC25406BC7F1280CD6 /* BudgetCaptureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BudgetCaptureTests.swift; sourceTree = "<group>"; };
+		9E97A525D17E406F2548BDB8 /* NativeHoldingInclusionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeHoldingInclusionTests.swift; sourceTree = "<group>"; };
 		9F0DAE4A542BF81C7DEEC262 /* NativeAutomationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeAutomationTests.swift; sourceTree = "<group>"; };
 		9F2E7D9D389701D85902FCF7 /* FinancialReportExactLimitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinancialReportExactLimitTests.swift; sourceTree = "<group>"; };
 		9F31F68EB8A3CF138BE903C7 /* NativeSurfaceLinkTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeSurfaceLinkTests.swift; sourceTree = "<group>"; };
@@ -2828,6 +2830,7 @@
 				109349E2E7EE350D7AECB3E8 /* NativeGoalFundingClockTests.swift */,
 				AB752B5CE69DD7D5868EFB90 /* NativeGoalRecoveryTests.swift */,
 				4151E53D2E25316BCBC33D5A /* NativeGoalRepositoryTests.swift */,
+				9E97A525D17E406F2548BDB8 /* NativeHoldingInclusionTests.swift */,
 				CC82DA458FA0E5F195E0E44D /* NativeInterfaceStoreTests.swift */,
 				B1E06DDFFE59EF5614B5BDFF /* NativeInvestmentActionReversalTests.swift */,
 				BC1BEE8175081C7B4BF2D3C6 /* NativeInvestmentActionTests.swift */,
@@ -4619,6 +4622,7 @@
 				71155A4250139704CF8D4A6C /* NativeGoalFundingClockTests.swift in Sources */,
 				0FF515D3C26B799D7E578DA9 /* NativeGoalRecoveryTests.swift in Sources */,
 				61037240E8371665D4CC49AF /* NativeGoalRepositoryTests.swift in Sources */,
+				791FBF0D859AEF5DB498B13C /* NativeHoldingInclusionTests.swift in Sources */,
 				D33C739208D66439F998FC91 /* NativeInterfaceStoreTests.swift in Sources */,
 				BB7DCB5904521486B74A143C /* NativeInvestmentActionReversalTests.swift in Sources */,
 				003479495CE8BF99F36EFAA5 /* NativeInvestmentActionTests.swift in Sources */,

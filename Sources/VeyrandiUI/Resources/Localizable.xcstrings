@@ -51262,6 +51262,23 @@
           }
         }
       }
+    },
+    "Linked position account" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linked position account"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Связанный счёт позиции"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

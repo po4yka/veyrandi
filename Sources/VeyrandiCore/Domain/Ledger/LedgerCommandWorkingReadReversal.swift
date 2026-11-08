@@ -13,7 +13,8 @@ extension LedgerCommandWorkingRead {
         let source = value.source.position
         let position = try AssetPosition(
             id: source.id, metadata: rebasedMetadata(source.metadata, previous: source.metadata, at: instant),
-            asset: source.asset, account: source.account, basis: source.basis)
+            asset: source.asset, account: source.account, basis: source.basis,
+            includedInNetWorth: source.includedInNetWorth)
         holdings.upsert(
             try .init(
                 position: position, costCurrency: projection.holding.costCurrency,
@@ -54,7 +55,8 @@ extension LedgerCommandWorkingRead {
         let source = value.source.position
         let position = try AssetPosition(
             id: source.id, metadata: rebasedMetadata(source.metadata, previous: source.metadata, at: instant),
-            asset: source.asset, account: source.account, basis: source.basis)
+            asset: source.asset, account: source.account, basis: source.basis,
+            includedInNetWorth: source.includedInNetWorth)
         holdings.upsert(
             try .init(position: position, costCurrency: removal.holding.costCurrency, records: removal.holding.records),
             id: \.position.id)
@@ -80,7 +82,8 @@ extension LedgerCommandWorkingRead {
         let source = value.source.position
         let position = try AssetPosition(
             id: source.id, metadata: rebasedMetadata(source.metadata, previous: source.metadata, at: instant),
-            asset: source.asset, account: source.account, basis: source.basis)
+            asset: source.asset, account: source.account, basis: source.basis,
+            includedInNetWorth: source.includedInNetWorth)
         let holding = try value.acceptedHolding
         holdings.upsert(
             try .init(

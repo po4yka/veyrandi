@@ -10,7 +10,7 @@ extension LedgerCommandWorkingRead {
             metadata: rebasedMetadata(
                 value.source.position.metadata, previous: value.source.position.metadata, at: instant),
             asset: value.source.position.asset, account: value.source.position.account,
-            basis: value.source.position.basis)
+            basis: value.source.position.basis, includedInNetWorth: value.source.position.includedInNetWorth)
         let accepted = try InvestmentHoldingPlan(
             position: position, costCurrency: projection.holding.costCurrency,
             records: rebasedTradeRecords(projection.holding.records, review: value, at: instant))

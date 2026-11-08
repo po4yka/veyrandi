@@ -53,6 +53,43 @@ final class NativeCapitalRecordsTests: XCTestCase {
         lifeRetain("Portfolio review without a price", in: again)
     }
 
+    /// A holding names its linked account and can leave net worth; both choices survive a relaunch.
+    func testHoldingLinkedAccountAndNetWorthChoiceSurviveRelaunch() async {
+        let store = ["-native-test-store", UUID().uuidString]
+        let app = launchShell(ShellLaunch.english + store)
+        await createCash(in: app)
+        shellTabButton(.capital, in: app).tap()
+        guard await createHolding(in: app, linked: true) else { return }
+        let linked = app.shellElement("native.investment.linkedAccount")
+        lifeReveal(linked, in: app)
+        lifeWaitLabel(linked, contains: "Investment cash", "The holding names its linked account.")
+        let included = app.switches["native.investment.included"]
+        lifeReveal(included, in: app)
+        XCTAssertEqual(included.value as? String, "1", "A new holding counts in net worth.")
+        setShellSwitch(included, to: "0")
+        lifeWaitValue(included, equals: "0")
+        XCTAssertFalse(app.shellElement("native.investment.included.failure").exists)
+        lifeRetain("Holding left out of net worth", in: app)
+
+        app.terminate()
+        let again = launchShell(ShellLaunch.english + store)
+        shellTabButton(.capital, in: again).tap()
+        let row = again.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.investment.row."))
+            .firstMatch
+        lifeReveal(row, in: again); row.tap()
+        let kept = again.switches["native.investment.included"]
+        lifeReveal(kept, in: again)
+        XCTAssertEqual(kept.value as? String, "0", "The choice survives a relaunch.")
+        let account = again.shellElement("native.investment.linkedAccount")
+        lifeReveal(account, in: again)
+        XCTAssertTrue(account.label.contains("Investment cash"), account.label)
+    }
+
+    private func lifeWaitValue(_ element: XCUIElement, equals value: String) {
+        let match = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", value), object: element)
+        XCTAssertEqual(XCTWaiter.wait(for: [match], timeout: shellTimeout), .completed, "\(element) must be \(value).")
+    }
+
     /// A correction keeps the original valuation in history, marks it replaced, and net worth reads the new value.
     func testValuationCorrectionKeepsTheOriginalAndSurvivesRelaunch() async {
         let store = ["-native-test-store", UUID().uuidString]
@@ -142,7 +179,7 @@ final class NativeCapitalRecordsTests: XCTestCase {
     }
 
     /// Creates a holding of 10 shares dated yesterday, so a split today is after its opening, and opens it.
-    private func createHolding(in app: XCUIApplication) async -> Bool {
+    private func createHolding(in app: XCUIApplication, linked: Bool = false) async -> Bool {
         let create = app.buttons["native.investment.new"]
         lifeReveal(create, in: app)
         create.tap()
@@ -158,6 +195,11 @@ final class NativeCapitalRecordsTests: XCTestCase {
         lifeReveal(known, in: app, inSheet: true); setShellSwitch(known, to: "1")
         await enter("100", field: "native.investment.cost", done: done, in: app)
         guard choosePriorDay(in: app) else { return false }
+        if linked {
+            let account = app.shellElement("native.investment.account")
+            lifeReveal(account, in: app, inSheet: true)
+            account.tap(); app.buttons["Investment cash"].firstMatch.tap()
+        }
         app.buttons["native.investment.save"].tap()
         XCTAssertTrue(app.shellElement("native.investment.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.investment.done"].tap()
