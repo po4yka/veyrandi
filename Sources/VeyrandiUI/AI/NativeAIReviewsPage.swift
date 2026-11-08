@@ -137,19 +137,7 @@
         var body: some View {
             Form {
                 if let review, let period {
-                    Section {
-                        LabeledContent {
-                            Text.shell(NativeAIReviewText.cadence(review.cadence))
-                        } label: {
-                            Text.shell("Cadence")
-                        }
-                        LabeledContent {
-                            Text(verbatim: NativeFinancialDay.display(period.start)?.formatted(
-                                .dateTime.day().month().locale(locale)) ?? "")
-                        } label: {
-                            Text.shell("Current period from")
-                        }
-                    }
+                    facts(review, period: period)
                     Section {
                         generate(review, period: period)
                     } footer: {
@@ -193,6 +181,23 @@
                 }
             } message: {
                 Text.shell("Runs that it generated stay in Analysis history.")
+            }
+        }
+
+        private func facts(_ review: NativeAIReviewPolicy, period: NativeAIReviewPeriod) -> some View {
+            Section {
+                LabeledContent {
+                    Text.shell(NativeAIReviewText.cadence(review.cadence))
+                } label: {
+                    Text.shell("Cadence")
+                }
+                LabeledContent {
+                    Text(
+                        verbatim: NativeFinancialDay.display(period.start)?.formatted(
+                            .dateTime.day().month().locale(locale)) ?? "")
+                } label: {
+                    Text.shell("Current period from")
+                }
             }
         }
 

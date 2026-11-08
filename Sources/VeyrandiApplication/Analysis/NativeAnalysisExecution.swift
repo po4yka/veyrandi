@@ -85,9 +85,11 @@ public extension NativeAnalysisService {
     }
 
     func restore(runID: EntityID<AnalysisRun>, spaceID: SpaceID, at instant: Date) async throws {
-        guard try await trashed(spaceID: spaceID, at: instant).contains(where: {
-            $0.record.prepared.request.run.id == runID
-        }) else { throw NativeAnalysisFailure.accessChanged }
+        guard
+            try await trashed(spaceID: spaceID, at: instant).contains(where: {
+                $0.record.prepared.request.run.id == runID
+            })
+        else { throw NativeAnalysisFailure.accessChanged }
         try await history.restore(runID: runID, at: instant)
     }
 

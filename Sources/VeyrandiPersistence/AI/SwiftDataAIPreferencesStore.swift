@@ -146,7 +146,8 @@ public actor SwiftDataAIPreferencesStore: NativeAIPreferencesStore {
     ) throws {
         let id = Self.usageID(provider, month)
         let row = try row(id, in: context)
-        var total = try row.map { try JSONDecoder().decode(AIWireUsageTotal.self, from: $0.contents).value() }
+        var total =
+            try row.map { try JSONDecoder().decode(AIWireUsageTotal.self, from: $0.contents).value() }
             ?? NativeAIUsageTotal()
         edit(&total)
         let bytes = try JSONEncoder().encode(AIWireUsageTotal(total))

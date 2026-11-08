@@ -137,7 +137,8 @@ public actor SwiftDataAnalysisHistoryStore: NativeAnalysisHistoryStore {
     /// Deletes every run whose Trash time ended before `instant`. The caller holds the critical section.
     private func purge(before instant: Date, in context: ModelContext) throws {
         let expired = try context.fetch(
-            FetchDescriptor<StoredAnalysisRun>(predicate: #Predicate { $0.trashedUntil != nil }))
+            FetchDescriptor<StoredAnalysisRun>(predicate: #Predicate { $0.trashedUntil != nil })
+        )
         .filter { ($0.trashedUntil ?? .distantFuture) < instant }
         guard !expired.isEmpty else { return }
         for row in expired { context.delete(row) }

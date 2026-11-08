@@ -93,28 +93,28 @@
         @Environment(\.locale) private var locale
 
         var body: some View {
-        Section {
-            NavigationLink {
-                NativeAIReviewsPage(session: session)
-            } label: {
-                Text.shell("Periodic reviews")
-            }
-            .accessibilityIdentifier("native.ai.reviews")
-            NavigationLink {
-                NativeAILimitPage(session: session)
-            } label: {
-                LabeledContent {
-                    if let limit = session.preferences.monthlyLimitUSD {
-                        Text(verbatim: NativeAIDollars(hidden: hidden, locale: locale)(limit))
-                    } else {
-                        Text.shell("No limit")
-                    }
+            Section {
+                NavigationLink {
+                    NativeAIReviewsPage(session: session)
                 } label: {
-                    Text.shell("Monthly limit")
+                    Text.shell("Periodic reviews")
                 }
+                .accessibilityIdentifier("native.ai.reviews")
+                NavigationLink {
+                    NativeAILimitPage(session: session)
+                } label: {
+                    LabeledContent {
+                        if let limit = session.preferences.monthlyLimitUSD {
+                            Text(verbatim: NativeAIDollars(hidden: hidden, locale: locale)(limit))
+                        } else {
+                            Text.shell("No limit")
+                        }
+                    } label: {
+                        Text.shell("Monthly limit")
+                    }
+                }
+                .accessibilityIdentifier("native.ai.limit")
             }
-            .accessibilityIdentifier("native.ai.limit")
-        }
         }
     }
 

@@ -7,8 +7,10 @@ extension NativeEntryTests {
     private func openAskByVoice(_ extra: [String]) async -> XCUIApplication {
         let app = launchShell(
             ShellLaunch.english
-                + ["-native-test-store", UUID().uuidString, "-native-test-analysis", "ready", "-native-test-voice",
-                    "How much is left"] + extra)
+                + [
+                    "-native-test-store", UUID().uuidString, "-native-test-analysis", "ready", "-native-test-voice",
+                    "How much is left",
+                ] + extra)
         await createFirstAccount(app)
         app.shellRootControl(.analytics).tap()
         app.shellElement("shell.toolbar.askAI").tap()
@@ -29,7 +31,8 @@ extension NativeEntryTests {
         let stop = app.buttons["native.analysis.voice.stop"]
         XCTAssertTrue(stop.waitForExistence(timeout: shellTimeout))
         stop.tap()
-        let question = app.textFields["native.analysis.voice.question"].exists
+        let question =
+            app.textFields["native.analysis.voice.question"].exists
             ? app.textFields["native.analysis.voice.question"] : app.textViews["native.analysis.voice.question"]
         XCTAssertTrue(question.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(question.value as? String, "How much is left")
