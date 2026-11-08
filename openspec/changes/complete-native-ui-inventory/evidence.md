@@ -1678,3 +1678,39 @@ Dedicated Simulator: iPhone 17 Pro, iOS 26.5. The UI lane uses the real ledger s
 - Needs a physical device: the real microphone permission prompt and denial, SpeechAnalyzer transcription and model install for EN and RU, the document camera and the camera permission. Not run: Russian, the largest text size, VoiceOver and iPad for these screens.
 - Open in 2.3: the Repeat column of Import a bank file (handoff "Categories, groups, emoji, repeat") and a Simulator run of Import a bank file. Found in passing: "lunch 12 or 15" keeps "or" in the card name.
 ||||||| ce695c22
+
+## Ask AI proposals, periodic reviews and the monthly limit (task 6.2, part, 2026-11-08)
+
+Owner decisions of 2026-11-08 are in `docs/product-decisions.md`: tag and account proposals, manual periodic reviews, and per-run usage with a monthly spending limit.
+
+Commits: `2ac38e49` decisions, `1ab821d3` tag and account proposals, `d0dc3b1d` periodic reviews, `7655c946` monthly limit, `75c18a40` per-run estimate and reported use, `21cf134f` merge of main.
+
+- Proposals: the model can propose tags that join a record, or a move to another selected account in the same account currency. Apply sends the same reviewed `NativeRecordEdit` command as a manual edit, after the revision check and `AnalysisProposal` validation. The preview shows the balance change of both accounts from the ledger (the current book against the book with the command applied, at the run cutoff). It shows "No exact balance" when the record is older than an opening. A move that the command would skip is blocked as "does not apply". The cloud request review lists the tag and account names that are sent; only the 30 most used tags (10 for a small model) are sent.
+- Periodic reviews: Settings › AI analysis › Periodic reviews holds named weekly or monthly reviews of the open space. Generate current review opens Ask AI and sends the review question through the normal request, so a cloud route shows the data review first. The run keeps the review and the period start in history; a second Generate in the same period opens that run. Pause, resume, edit and delete. No standing consent, allowance, notification or background run.
+- Limit: Settings › AI analysis › Monthly limit, in US dollars, for the calendar month of the device. Before each cloud send, the device store holds the upper estimate of the request (instructions, schema and input bytes as tokens, full output limit) in one critical section, only when the charges and held estimates of every provider in the month leave room. Otherwise the send is refused with "This request could go over your monthly AI limit. Nothing was sent." and nothing leaves the device. A model without a dated price, or an unreadable store, refuses the send as unchecked. A reported charge replaces the hold; a failure that the provider may have charged keeps it; a failure with no charge releases it. The same check covers capture sends.
+- Usage: each cloud run shows the estimate before sending and, apart from it, the tokens and charge that the provider reported, or "Use not reported. The charge is unknown".
+
+Reviews and fixes:
+- Money review of the account move: the currency check used the record amount instead of the account currency; a move that the command would skip showed as applicable; a record before an opening showed an exact €0.00. All three are fixed, with tests for the opening case.
+- Privacy review: in hidden mode the cloud review masked the account names that are sent; it now lists the exact names. The whole tag catalog was sent in an arbitrary order; now the 30 most used tags are sent.
+- Money review of the limit: charged failures were not counted; the page parsed only the start of the text ("12abc" read as 12, "1,000" as 1); unpriced answers counted as zero; concurrent sends could both pass; the overhead did not count instructions and schema. All are fixed: holds in the store, a strict parser for the page and the stored text, and estimates with instruction and schema bytes.
+
+Red:
+- `swift test --filter NativeConversationProposalTests`: compile failure, no tag or account API.
+- `swift test --filter "NativeAIReviewTests|SwiftDataAIPreferencesStoreTests|AnalysisWireRecordArchiveTests"`: compile failure, no review types.
+- `swift test --filter NativeAILimit`: compile failure, no limit failures; after the money review, again a compile failure for the hold and parser API.
+- `testACloudRunShowsItsEstimateAndTheReportedUseApart` on iPhone: failed at "A cloud run must keep the estimate made before the send."
+
+Green on the merged tree `21cf134f`:
+- `swift test --jobs 4`: exit 0, all suites passed (1,791 and 1,075 tests in the largest bundles).
+- iPhone 17, iOS 27.0, dedicated Simulator, `./tools/test-ios.sh ui`: 10 of 10 passed: the tag proposal, the account move with both balance changes, the cloud review with tag and account names, the periodic review that generates once per period and survives a relaunch, the paused and deleted review, the refused send over the limit, the run estimate and reported use, and the earlier reviewed Apply, answer and history, and OpenAI route tests.
+- iPad Pro 13-inch (M5), iOS 27.0, dedicated Simulator: the eight new tests and the reviewed Apply test passed in two runs before the merge, and the run usage test after it.
+- SwiftLint strict and swift-format strict: clean on the 45 changed Swift files.
+
+Not observed: a live provider, VoiceOver, Russian and the largest text size on the new pages, the capture path over the limit at UI level, two sends at the same moment at UI level (the store test covers the hold), and a design review of a render.
+
+Limits:
+- The review sheet estimate before Send still counts only the prompt bytes; the limit check counts instructions and schema too, so the check can be a little higher than the shown estimate.
+- The limit is per device and per calendar month; requests on other devices are not counted. Reviews and the limit are device preferences and are not in backups.
+- The Recovery button of a refused send reads "Choose another route"; it opens AI settings, where the limit is.
+- Open for 6.2: run delete, export and Trash in history, the microphone in the composer, the Data scope of spaces and domains, entry from cards, streaming, and the receipt lookup for an unknown charge.

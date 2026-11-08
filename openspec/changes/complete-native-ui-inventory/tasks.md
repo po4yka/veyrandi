@@ -58,6 +58,7 @@ Status lines dated 2026-11-05 come from static analysis. They do not complete a 
 - [x] 4.3h Observe red and connect jobs and shifts, habits, and owned items and warranties to Application, Persistence and UI; verify corrections and relaunch and commit each behavior.
 - [ ] 4.4 Observe red and implement Analytics reports, contexts, comparison inputs, statistical facts and purchase decisions; verify source navigation, unavailable inputs and retained facts and commit each behavior.
   Status 2026-11-05 (static): the Analytics root has a header, cash flow panel and story rows. Purchase decisions exist and persist, with one entry from Planning. See 4.4a and 4.4b.
+  Status 2026-11-08: 4.4a, 4.4b and 4.4c are done with evidence. This rollup stays open: comparison inputs, statistical facts and retained facts have no implementation, because they wait until the owner approves a statistical series (`docs/product-decisions.md`, Personal facts entry).
 - [x] 4.4a Observe red and implement the Analytics lead and report routes, week over week, insights and purchase review entries; verify source navigation, hidden state and iPhone/iPad and commit each behavior.
   Status 2026-11-06: the lead, the Cash flow and Categories reports, filter chips, week over week, Compare periods, Subscriptions a year and the purchase entries are in. Open: the Personal facts row (no destination before 4.4) and New marks on insights (no saved opened state).
   Status 2026-11-08: each unopened insight carries a New mark until its page opens; the opened state is kept per space and survives a restart (evidence). The owner placed the Personal facts row only in Settings › Privacy (2026-11-08), and the hub is built in first release. Open: no statistical series is approved, and the hub depends on one (owner question in evidence).
@@ -85,6 +86,7 @@ Status lines dated 2026-11-05 come from static analysis. They do not complete a 
   Status 2026-11-05: done for Ask AI; see evidence "Task 6.1". Limits: AI-assisted entry does not check the model list, and providers report no workspace.
 - [ ] 6.2 Observe red and implement conversations/evidence/apply, follow-ups, reviews, usage/limits and history; verify durable completed history and separate reviewed financial acceptance and commit each behavior.
   Status 2026-11-06: conversations, evidence chips, follow-up threads, reviewed Apply and history are done; see evidence "Ask AI free conversation". Open: periodic reviews, the usage and limits page, and proposal types other than category. The task stays open for these.
+  Status 2026-11-08: owner decisions recorded (`docs/product-decisions.md`). Tag and account proposals, manual periodic reviews, the monthly spending limit and per-run usage are done; see evidence "Ask AI proposals, periodic reviews and the monthly limit". Still open: run delete, export and Trash in history, the microphone in the composer, the Data scope of spaces and domains, entry from cards, streaming, and the receipt lookup for an unknown charge.
 
 ## 7. Optional native lock and external privacy
 
