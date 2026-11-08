@@ -3,7 +3,7 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Type, paying account, website, and reminder of a subscription. None of them changes a charge.
+    /// Type, category, paying account, website, and reminder of a subscription. None of them changes a charge.
     struct NativeSubscriptionProfileFields: View {
         @Binding var fields: NativeSubscriptionFields
         @Environment(NativeLedgerSession.self) private var ledger
@@ -18,6 +18,13 @@
                     Text.shell("Subscription type")
                 }
                 .accessibilityIdentifier("native.subscription.kind")
+                Picker(selection: $fields.category) {
+                    Text.shell("None").tag(EntityID<VeyrandiCore.Category>?.none)
+                    ForEach(categories, id: \.id) { Text(verbatim: $0.name).tag(Optional($0.id)) }
+                } label: {
+                    Text.shell("Category")
+                }
+                .accessibilityIdentifier("native.subscription.category")
                 Picker(selection: $fields.paymentAccount) {
                     Text.shell("None").tag(EntityID<Account>?.none)
                     ForEach(accounts, id: \.id) { Text(verbatim: $0.name).tag(Optional($0.id)) }
@@ -47,6 +54,13 @@
                     Text.shell("Use a secure website address, such as example.com.")
                 }
             }
+        }
+
+        /// Active categories that an expense can take, so a charge of this subscription could use them.
+        private var categories: [VeyrandiCore.Category] {
+            (ledger.book?.catalog.categories ?? [])
+                .filter { $0.metadata.state.isActive && $0.applicability != .income }
+                .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
         }
 
         private var accounts: [Account] {
