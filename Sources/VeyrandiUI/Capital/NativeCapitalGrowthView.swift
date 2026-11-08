@@ -83,7 +83,8 @@
                 }
                 .pickerStyle(.segmented)
                 .accessibilityIdentifier("native.growth.direction")
-                field(withdraws ? "Monthly withdrawal" : "Monthly contribution", text: $contributionText,
+                field(
+                    withdraws ? "Monthly withdrawal" : "Monthly contribution", text: $contributionText,
                     id: "native.growth.contribution")
                 field("Return per year, %", text: $returnText, id: "native.growth.return")
                 field("Inflation per year, %", text: $inflationText, id: "native.growth.inflation")

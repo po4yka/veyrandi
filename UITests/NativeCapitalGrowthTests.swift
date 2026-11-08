@@ -39,7 +39,8 @@ final class NativeCapitalGrowthTests: XCTestCase {
 
     private func lifeWaitValue(_ field: XCUIElement, equals text: String) {
         let match = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", text), object: field)
-        XCTAssertEqual(XCTWaiter.wait(for: [match], timeout: shellTimeout), .completed,
+        XCTAssertEqual(
+            XCTWaiter.wait(for: [match], timeout: shellTimeout), .completed,
             "The field reads \(text), not \(field.value as? String ?? "nil").")
     }
 
