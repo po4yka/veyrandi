@@ -96,8 +96,10 @@
             .task {
                 await session?.load(spaceID: ledger.spaceID, language: language)
                 takePendingReview()
+                takePendingScope()
             }
             .onChange(of: shell.pendingAIReview) { takePendingReview() }
+            .onChange(of: shell.pendingAIScope) { takePendingScope() }
             .onChange(of: chosenLanguage) {
                 invalidate(); reload()
             }
@@ -252,7 +254,7 @@
             Section {
                 VStack(alignment: .leading, spacing: 4) {
                     ThinkingOrbStatusRow(
-                        state: .weaving, label: runningLabel(session),
+                        state: .weaving, label: AskAIRunningLabel.text(session),
                         isActive: !session.stopRequested,
                         onCancel: session.stopRequested ? nil : { session.cancel() }
                     )
@@ -264,16 +266,6 @@
                 }
                 .id("native.analysis.progress")
             }
-        }
-
-        private func runningLabel(_ session: NativeAnalysisSession) -> LocalizedStringResource {
-            let bundle = LocalizedStringResource.BundleDescription.atURL(
-                VeyrandiTypography.localizationBundle.bundleURL)
-            if session.stopRequested { return LocalizedStringResource("Stopping…", bundle: bundle) }
-            if case .available(let info) = session.readiness, let provider = info.provider {
-                return LocalizedStringResource("Waiting for \(provider.name)", bundle: bundle)
-            }
-            return LocalizedStringResource("Generating on this device", bundle: bundle)
         }
 
         private var revealAccounts: some View {
@@ -369,6 +361,22 @@
             submit(question, retrying: false, review: mark)
         }
 
+        /// A card hands its period and every account; the composer opens empty and nothing is sent.
+        private func takePendingScope() {
+            guard let pending = shell.pendingAIScope, !busy else { return }
+            shell.pendingAIScope = nil
+            session?.startNewThread()
+            chosenUnits = nil
+            if let start = pending.start, let date = NativeFinancialDay.display(start) {
+                period = .since
+                periodStart = date
+            } else {
+                period = .month
+            }
+            draft = ""
+            composing = true
+        }
+
         /// Each question, also a retry, is a new run: the device route runs it and a cloud route reviews it first.
         private func submit(_ text: String, retrying: Bool, review: NativeAIReviewMark? = nil) {
             guard let session, let disclosure else { return }
@@ -430,12 +438,4 @@
         private func retryHistory() { Task { await session?.retryHistory() } }
     }
 
-    /// AI analysis settings over Ask AI, with the Close control of the settings page.
-    private struct NativeAIRouteSheet: View {
-        @Environment(\.dismiss) private var dismiss
-        var body: some View {
-            NavigationStack { NativeSettingsPage(kind: .aiAnalysis) }
-                .environment(\.settingsSheetDismiss, dismiss)
-        }
-    }
 #endif

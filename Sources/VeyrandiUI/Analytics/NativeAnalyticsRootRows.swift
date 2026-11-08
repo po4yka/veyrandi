@@ -6,6 +6,7 @@
     /// The one entry to the comparison. It leads with one sentence and the largest category change.
     struct NativeAnalyticsWeekCard: View {
         let comparison: NativeAnalyticsWeekComparison
+        @Environment(ShellState.self) private var shell
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
 
@@ -31,6 +32,14 @@
                     }
                 }
                 .accessibilityIdentifier("native.analytics.weekOverWeek")
+                Button {
+                    shell.askAbout(start: comparison.second.start)
+                } label: {
+                    Text.shell("Ask about this")
+                }
+                .buttonStyle(.actionCapsule)
+                .accessibilityHint(Text.shell("Week over week"))
+                .accessibilityIdentifier("native.analytics.weekOverWeek.ask")
             }
         }
     }
@@ -38,6 +47,7 @@
     /// The fact card and the fact rows. Each row opens the page that names its basis and limit.
     struct NativeAnalyticsInsights: View {
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(ShellState.self) private var shell
         @Environment(\.nativeCurrencySession) private var currency
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
 
@@ -65,6 +75,14 @@
                     }
                 }
                 .accessibilityIdentifier("native.analytics.subscriptions")
+                Button {
+                    shell.askAbout(start: nil)
+                } label: {
+                    Text.shell("Ask about this")
+                }
+                .buttonStyle(.actionCapsule)
+                .accessibilityHint(Text.shell("Subscriptions a year"))
+                .accessibilityIdentifier("native.analytics.subscriptions.ask")
             } header: {
                 Text.shell("Insights")
             }
