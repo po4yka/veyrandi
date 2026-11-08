@@ -73,6 +73,7 @@
                 case .interval(let days): cycle = .interval; interval = days
                 }
             }
+            if let original { start = NativeSubscriptionEditing.editStart(original, today: day) }
         }
         func plan(locale: Locale, at instant: Date) throws -> SubscriptionPlan {
             guard let currency else { throw DomainValidationError.missingReference("subscription currency") }
