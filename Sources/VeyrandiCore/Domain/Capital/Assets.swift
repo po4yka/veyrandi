@@ -72,13 +72,18 @@ public struct AssetPosition: DomainEntity, Hashable, Sendable {
     public let basis: PositionBasis
     /// False when the person leaves the holding out of net worth. Its records and cash stay as entered.
     public let includedInNetWorth: Bool
+    /// An optional photo in the attachment store. It states no value.
+    public let image: ScopedReference<Attachment>?
 
     public init(
         id: EntityID<Self> = EntityID(), metadata: RecordMetadata, asset: ScopedReference<Asset>,
-        account: ScopedReference<Account>? = nil, basis: PositionBasis, includedInNetWorth: Bool = true
+        account: ScopedReference<Account>? = nil, basis: PositionBasis, includedInNetWorth: Bool = true,
+        image: ScopedReference<Attachment>? = nil
     ) throws {
         try asset.require(spaceID: metadata.spaceID)
         try account?.require(spaceID: metadata.spaceID)
+        try image?.require(spaceID: metadata.spaceID)
+        self.image = image
         self.id = id
         self.metadata = metadata
         self.asset = asset

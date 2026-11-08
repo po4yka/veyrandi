@@ -43,14 +43,14 @@ struct NativeBackupAttachmentTests {
         let read = try await repository.read(spaceID: space)
         let store = try SwiftDataAttachmentStore(
             storeURL: fixture.root.appending(path: NativeLocalBookStore.attachments.rawValue), spaceID: space)
-        _ = try await store.add(body, contentType: NativeAttachmentContent.jpeg, to: event.id, at: instant)
+        _ = try await store.add(body, contentType: NativeAttachmentContent.jpeg, to: .event(event.id), at: instant)
         let book = try NativeDataBookSnapshot(
             source: read, connectors: .init(basis: read.basis, connections: [], receipts: []),
             inputs: .init(
                 drafts: [], analysis: [], commandReviews: [], planningDrafts: [],
                 local: .init(cancelledCommands: [], overview: .fresh(for: read))),
             attachments: try await store.archivedAttachments(
-                of: read.ledger.attachableEventIDs, includingContent: true))
+                of: read.ledger.attachableOwners, includingContent: true))
         let archive = try NativeDataArchive(
             capturedAt: instant, books: [book], preferences: fixture.archive.preferences,
             evidence: .init(protectedRestores: [], deliveryHistory: []))
@@ -100,7 +100,7 @@ struct NativeBackupAttachmentTests {
         #expect(restored.id != scenario.event.id)
         let store = try SwiftDataAttachmentStore(
             storeURL: destination.storeURL(.attachments, in: scenario.fixture.root), spaceID: destination.spaceID)
-        let attachments = try await store.attachments(for: restored.id)
+        let attachments = try await store.attachments(for: .event(restored.id))
         let attachment = try #require(attachments.first)
         #expect(attachments.count == 1)
         #expect(attachment.attachment.metadata.spaceID == destination.spaceID)
@@ -133,7 +133,7 @@ struct NativeBackupAttachmentTests {
             storeURL: destination.ledgerURL(in: scenario.fixture.root), spaceID: destination.spaceID,
             localOwner: scenario.owner)
         let restored = try #require(try await repository.read(spaceID: destination.spaceID).ledger.events.first)
-        let attachment = try #require(try await store.attachments(for: restored.id).first)
+        let attachment = try #require(try await store.attachments(for: .event(restored.id)).first)
         #expect(try await store.content(of: attachment.id) == body)
     }
 
@@ -177,7 +177,7 @@ struct NativeBackupAttachmentTests {
         let event = try #require(restored.ledger.trash.first?.priorEvents.first)
         let store = try SwiftDataAttachmentStore(
             storeURL: destination.storeURL(.attachments, in: scenario.fixture.root), spaceID: destination.spaceID)
-        let attachment = try #require(try await store.attachments(for: event.id).first)
+        let attachment = try #require(try await store.attachments(for: .event(event.id)).first)
         #expect(try await store.content(of: attachment.id) == body)
     }
 
@@ -254,7 +254,7 @@ struct NativeBackupAttachmentTests {
         let book = try #require(scenario.archive.books.first)
         let original = try #require(book.attachments.first)
         let orphan = try NativeArchivedAttachment(
-            attachment: .init(attachment: original.attachment.attachment, event: .init()), content: body)
+            attachment: .init(attachment: original.attachment.attachment, owner: .event(.init())), content: body)
         #expect(throws: DomainValidationError.self) {
             _ = try NativeDataBookSnapshot(
                 source: book.source, connectors: book.connectors, inputs: book.inputs, attachments: [orphan])

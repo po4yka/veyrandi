@@ -63,8 +63,9 @@ struct NativeAttachmentCaptureTests {
         let event = try await record(fixture)
         let body = Data("synthetic capture photo".utf8)
         let kept = try await store.add(
-            body, contentType: NativeAttachmentContent.pdf, to: event.id, at: fixture.instant)
-        _ = try await store.add(body, contentType: NativeAttachmentContent.pdf, to: .init(), at: fixture.instant)
+            body, contentType: NativeAttachmentContent.pdf, to: .event(event.id), at: fixture.instant)
+        _ = try await store.add(
+            body, contentType: NativeAttachmentContent.pdf, to: .event(.init()), at: fixture.instant)
 
         let archive = try await service(fixture, inputs: inputs).capture(
             spaceIDs: [fixture.space], at: fixture.instant)
@@ -80,7 +81,8 @@ struct NativeAttachmentCaptureTests {
         let (inputs, store) = try stores(fixture)
         let event = try await record(fixture)
         let body = Data("synthetic history photo".utf8)
-        _ = try await store.add(body, contentType: NativeAttachmentContent.jpeg, to: event.id, at: fixture.instant)
+        _ = try await store.add(
+            body, contentType: NativeAttachmentContent.jpeg, to: .event(event.id), at: fixture.instant)
         let archive = try await service(fixture, inputs: inputs).capture(
             spaceIDs: [fixture.space], at: fixture.instant)
         let originals = try archive.originalSources()
@@ -99,14 +101,14 @@ struct NativeAttachmentCaptureTests {
         defer { try? FileManager.default.removeItem(at: folder) }
         let event = EntityID<LedgerEvent>()
         let added = try await store.add(
-            Data("synthetic".utf8), contentType: NativeAttachmentContent.jpeg, to: event, at: Date())
+            Data("synthetic".utf8), contentType: NativeAttachmentContent.jpeg, to: .event(event), at: Date())
         try overwriteBody(in: folder.appending(path: NativeLocalBookStore.attachments.rawValue))
         await #expect(throws: NativeAttachmentFailure.damaged) {
-            _ = try await store.archivedAttachments(of: [event], includingContent: true)
+            _ = try await store.archivedAttachments(of: [.event(event)], includingContent: true)
         }
-        let listed = try await store.archivedAttachments(of: [event], includingContent: false)
+        let listed = try await store.archivedAttachments(of: [.event(event)], includingContent: false)
         #expect(listed.map(\.attachment) == [added] && listed.first?.content == nil)
-        #expect(try await store.archivedAttachments(of: [.init()], includingContent: true).isEmpty)
+        #expect(try await store.archivedAttachments(of: [.event(.init())], includingContent: true).isEmpty)
     }
 
     @Test func attachmentsOverTheLimitStopBeforeTheirContentLoads() async throws {
@@ -115,12 +117,12 @@ struct NativeAttachmentCaptureTests {
         let event = EntityID<LedgerEvent>()
         let body = Data(repeating: 7, count: NativeAttachmentContent.byteLimit)
         for _ in 0..<10 {
-            _ = try await store.add(body, contentType: NativeAttachmentContent.pdf, to: event, at: Date())
+            _ = try await store.add(body, contentType: NativeAttachmentContent.pdf, to: .event(event), at: Date())
         }
         await #expect(throws: NativeBackupProtectionError.tooLarge) {
-            _ = try await store.archivedAttachments(of: [event], includingContent: true)
+            _ = try await store.archivedAttachments(of: [.event(event)], includingContent: true)
         }
-        #expect(try await store.archivedAttachments(of: [event], includingContent: false).count == 10)
+        #expect(try await store.archivedAttachments(of: [.event(event)], includingContent: false).count == 10)
     }
 
     @Test func archivedAttachmentsRedactTheirContent() throws {
@@ -130,7 +132,7 @@ struct NativeAttachmentCaptureTests {
                 attachment: Attachment(
                     metadata: RecordMetadata(spaceID: SpaceID(), createdAt: Date()),
                     descriptor: NativeAttachmentContent.descriptor(body, contentType: NativeAttachmentContent.pdf)),
-                event: .init()),
+                owner: .event(.init())),
             content: body)
         var text = ""
         dump(attachment, to: &text)

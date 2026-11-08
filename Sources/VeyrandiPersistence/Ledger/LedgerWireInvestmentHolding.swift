@@ -13,6 +13,7 @@ struct LedgerWireInvestmentHolding: Codable {
     let policy: String
     let currency: String
     let included: Bool
+    let image: LedgerWireReference?
     let records: LedgerWireInvestmentRecords
     init(_ value: InvestmentHoldingPlan) {
         id = value.position.id.rawValue; metadata = .init(value.position.metadata)
@@ -21,7 +22,8 @@ struct LedgerWireInvestmentHolding: Codable {
         ownership = value.position.basis.ownership.canonicalString
         cost = value.position.basis.cost.map(LedgerWireMoney.init); anchor = .init(value.position.basis.asOf)
         policy = value.position.basis.costPolicy.rawValue; currency = value.costCurrency.code
-        included = value.position.includedInNetWorth; records = .init(value.records)
+        included = value.position.includedInNetWorth; image = value.position.image.map(LedgerWireReference.init)
+        records = .init(value.records)
     }
     func value() throws -> InvestmentHoldingPlan {
         guard let policy = CostBasisPolicy(rawValue: policy) else { throw LedgerPersistenceError.invalidArchive }
@@ -32,7 +34,7 @@ struct LedgerWireInvestmentHolding: Codable {
                 basis: .init(
                     quantity: .init(quantity), ownership: .init(ownership),
                     cost: cost?.value(), asOf: anchor.value(), costPolicy: policy),
-                includedInNetWorth: included),
+                includedInNetWorth: included, image: image?.value()),
             costCurrency: .init(code: currency), records: records.value())
     }
 }

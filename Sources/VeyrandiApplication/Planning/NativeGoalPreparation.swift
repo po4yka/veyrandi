@@ -38,7 +38,7 @@ public struct NativeGoalInput: Hashable, Sendable {
         case .amountByDate(let date): deadline = date
         default: throw DomainValidationError.invalidState("unsupported goal contribution policy")
         }
-        guard source.goal.account == nil, source.goal.image == nil,
+        guard source.goal.account == nil,
             source.target.definition.minimumReserve == nil, source.target.definition.priority == 0
         else { throw DomainValidationError.invalidState("unsupported goal context") }
         spaceID = source.goal.metadata.spaceID; goalID = source.goal.id; targetID = source.target.id
@@ -52,7 +52,7 @@ public struct NativeGoalInput: Hashable, Sendable {
         if let original {
             try original.goal.metadata.require(spaceID: spaceID)
             guard original.goal.id == restoringGoalID, original.target.id == targetID,
-                original.goal.account == nil, original.goal.image == nil,
+                original.goal.account == nil,
                 original.target.definition.minimumReserve == nil, original.target.definition.priority == 0,
                 original.target.definition.purpose == .goal
             else {
@@ -107,7 +107,8 @@ public enum NativeGoalPreparation {
             definition: .init(
                 purpose: .goal, target: amount, policy: input.deadline.map(ContributionPolicy.amountByDate) ?? .manual))
         let goal = try SavingsGoal(
-            id: input.goalID, metadata: goalMetadata, target: .init(spaceID: input.spaceID, id: target.id))
+            id: input.goalID, metadata: goalMetadata, target: .init(spaceID: input.spaceID, id: target.id),
+            image: input.original?.goal.image)
         var expected: [ExpectedLedgerRevision] = []
         if let original = input.original {
             expected = [

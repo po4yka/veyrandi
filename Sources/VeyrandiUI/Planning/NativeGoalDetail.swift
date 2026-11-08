@@ -26,6 +26,9 @@
                 if let source {
                     terms(source)
                     progress
+                    if source.goal.metadata.state.isActive {
+                        NativeOwnerImageSection(owner: .goal(source.goal.id), image: source.goal.image)
+                    }
                     if source.goal.metadata.state.isActive, source.target.metadata.state.isActive {
                         Section {
                             Button {

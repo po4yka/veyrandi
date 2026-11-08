@@ -19,7 +19,6 @@ extension PlanningCatalog {
             if let account = goal.account, !unitIDs.contains(account.id) {
                 throw DomainValidationError.missingReference("goal account unit")
             }
-            guard goal.image == nil else { throw DomainValidationError.missingReference("goal image owner") }
         }
     }
 }

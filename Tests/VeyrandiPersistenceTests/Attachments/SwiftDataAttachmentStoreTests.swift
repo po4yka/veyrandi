@@ -17,13 +17,13 @@ struct SwiftDataAttachmentStoreTests {
         defer { try? FileManager.default.removeItem(at: folder) }
         let event = EntityID<LedgerEvent>(), other = EntityID<LedgerEvent>()
         let body = Data("synthetic receipt image".utf8)
-        let added = try await store.add(body, contentType: "image/jpeg", to: event, at: Date())
+        let added = try await store.add(body, contentType: "image/jpeg", to: .event(event), at: Date())
         #expect(added.attachment.descriptor.checksum == NativeAttachmentContent.checksum(body))
-        #expect(try await store.attachments(for: event).map(\.id) == [added.id])
-        #expect(try await store.attachments(for: other).isEmpty)
+        #expect(try await store.attachments(for: .event(event)).map(\.id) == [added.id])
+        #expect(try await store.attachments(for: .event(other)).isEmpty)
         #expect(try await store.content(of: added.id) == body)
         try await store.remove(added.id)
-        #expect(try await store.attachments(for: event).isEmpty)
+        #expect(try await store.attachments(for: .event(event)).isEmpty)
         await #expect(throws: NativeAttachmentFailure.damaged) { try await store.content(of: added.id) }
     }
 
@@ -32,13 +32,13 @@ struct SwiftDataAttachmentStoreTests {
         defer { try? FileManager.default.removeItem(at: folder) }
         let event = EntityID<LedgerEvent>()
         await #expect(throws: NativeAttachmentFailure.unsupported) {
-            try await store.add(Data("x".utf8), contentType: "text/html", to: event, at: Date())
+            try await store.add(Data("x".utf8), contentType: "text/html", to: .event(event), at: Date())
         }
         let large = Data(count: NativeAttachmentContent.byteLimit + 1)
         await #expect(throws: NativeAttachmentFailure.tooLarge) {
-            try await store.add(large, contentType: "application/pdf", to: event, at: Date())
+            try await store.add(large, contentType: "application/pdf", to: .event(event), at: Date())
         }
-        #expect(try await store.attachments(for: event).isEmpty)
+        #expect(try await store.attachments(for: .event(event)).isEmpty)
     }
 
     @Test func theAttachmentStoreIsAListedBookStoreThatRestoreWrites() {

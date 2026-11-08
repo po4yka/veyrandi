@@ -23,7 +23,7 @@ extension NativeDataSnapshotService {
             let provenance = try await registry.importedSources(spaceID: space)
             let attachments =
                 try await source.inputs.local.attachments?.archivedAttachments(
-                    of: read.ledger.attachableEventIDs, includingContent: attachmentContent) ?? []
+                    of: read.ledger.attachableOwners, includingContent: attachmentContent) ?? []
             let verified = try await source.repository.read(spaceID: space)
             guard read == verified else { throw DomainValidationError.conflict }
             books.append(

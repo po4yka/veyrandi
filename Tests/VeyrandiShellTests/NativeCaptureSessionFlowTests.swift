@@ -85,12 +85,12 @@ private struct QuietTranscriber: NativeCaptureTranscriber {
 /// Refuses every attachment and records the content type of each attempt.
 private actor RefusingAttachmentStore: NativeAttachmentStore {
     private(set) var attempts: [String] = []
-    func attachments(for event: EntityID<LedgerEvent>) -> [NativeAttachment] { [] }
+    func attachments(for owner: NativeAttachmentOwner) -> [NativeAttachment] { [] }
     func content(of attachment: EntityID<VeyrandiCore.Attachment>) throws -> Data {
         throw NativeAttachmentFailure.damaged
     }
     func add(
-        _ data: Data, contentType: String, to event: EntityID<LedgerEvent>, at instant: Date
+        _ data: Data, contentType: String, to owner: NativeAttachmentOwner, at instant: Date
     ) throws -> NativeAttachment {
         attempts.append(contentType)
         throw NativeAttachmentFailure.storeUnavailable

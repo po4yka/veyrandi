@@ -333,7 +333,8 @@ extension NativeCaptureSession {
     private func keepImage(for draft: NativeEntryDraft) async {
         guard keepsImage, let image, let attachments else { return }
         guard let jpeg = await NativeAttachmentImage.photo(image, crop: imageCrop),
-            (try? await attachments.add(jpeg, contentType: NativeAttachmentContent.jpeg, to: draft.eventID, at: Date()))
+            (try? await attachments.add(
+                jpeg, contentType: NativeAttachmentContent.jpeg, to: .event(draft.eventID), at: Date()))
                 != nil
         else {
             imageNotKept = true

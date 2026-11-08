@@ -7,7 +7,9 @@ public import VeyrandiCore
 @Model
 final class StoredAttachment {
     @Attribute(.unique) var id: UUID
-    var eventID: UUID
+    /// The kind and identity of the owner: a ledger record, a holding or a goal.
+    var ownerKind: String
+    var ownerID: UUID
     var blobReference: String
     var contentType: String
     var byteCount: Int
@@ -17,7 +19,7 @@ final class StoredAttachment {
     var body: Data
 
     init(_ value: NativeAttachment, body: Data) {
-        id = value.attachment.id.rawValue; eventID = value.event.rawValue
+        id = value.attachment.id.rawValue; ownerKind = value.owner.kind; ownerID = value.owner.rawID
         blobReference = value.attachment.descriptor.blobReference
         contentType = value.attachment.descriptor.contentType
         byteCount = Int(value.attachment.descriptor.byteCount); checksum = value.attachment.descriptor.checksum
@@ -41,12 +43,13 @@ public actor SwiftDataAttachmentStore: NativeAttachmentStore, NativeAttachmentAr
         container = try ModelContainer(for: schema, configurations: [configuration])
     }
 
-    public func attachments(for event: EntityID<LedgerEvent>) async throws -> [NativeAttachment] {
+    public func attachments(for owner: NativeAttachmentOwner) async throws -> [NativeAttachment] {
         try gate.criticalSection.withLock { _ in
-            let id = event.rawValue
+            let id = owner.rawID, kind = owner.kind
             let rows = try makeContext().fetch(
                 FetchDescriptor<StoredAttachment>(
-                    predicate: #Predicate { $0.eventID == id }, sortBy: [SortDescriptor(\.createdAt)]))
+                    predicate: #Predicate { $0.ownerID == id && $0.ownerKind == kind },
+                    sortBy: [SortDescriptor(\.createdAt)]))
             return try rows.map(value)
         }
     }
@@ -61,12 +64,12 @@ public actor SwiftDataAttachmentStore: NativeAttachmentStore, NativeAttachmentAr
     }
 
     public func add(
-        _ data: Data, contentType: String, to event: EntityID<LedgerEvent>, at instant: Date
+        _ data: Data, contentType: String, to owner: NativeAttachmentOwner, at instant: Date
     ) async throws -> NativeAttachment {
         let descriptor = try NativeAttachmentContent.descriptor(data, contentType: contentType)
         let attachment = Attachment(
             metadata: try RecordMetadata(spaceID: spaceID, createdAt: instant), descriptor: descriptor)
-        let value = NativeAttachment(attachment: attachment, event: event)
+        let value = NativeAttachment(attachment: attachment, owner: owner)
         try gate.criticalSection.withLock { _ in
             let context = makeContext()
             context.insert(StoredAttachment(value, body: data))
@@ -85,15 +88,17 @@ public actor SwiftDataAttachmentStore: NativeAttachmentStore, NativeAttachmentAr
     }
 
     public func archivedAttachments(
-        of records: Set<EntityID<LedgerEvent>>, includingContent: Bool
+        of owners: Set<NativeAttachmentOwner>, includingContent: Bool
     ) async throws -> [NativeArchivedAttachment] {
         try gate.criticalSection.withLock { _ in
             var descriptor = FetchDescriptor<StoredAttachment>()
             descriptor.propertiesToFetch = [
-                \.id, \.eventID, \.blobReference, \.contentType, \.byteCount, \.checksum, \.createdAt,
+                \.id, \.ownerKind, \.ownerID, \.blobReference, \.contentType, \.byteCount, \.checksum, \.createdAt,
             ]
             let rows = try makeContext().fetch(descriptor)
-                .filter { records.contains(.init($0.eventID)) }
+                .filter { row in
+                    (try? NativeAttachmentOwner(kind: row.ownerKind, id: row.ownerID)).map(owners.contains) ?? false
+                }
                 .sorted { $0.id.uuidString < $1.id.uuidString }
             // The archive holds content as Base64 text, so check the encoded size before any body loads.
             guard !includingContent || rows.reduce(0, { $0 + $1.byteCount }) / 3 * 4 <= NativeBackupLimits.archiveBytes
@@ -143,6 +148,6 @@ public actor SwiftDataAttachmentStore: NativeAttachmentStore, NativeAttachmentAr
         let metadata = try RecordMetadata(spaceID: spaceID, createdAt: row.createdAt)
         return .init(
             attachment: Attachment(id: .init(row.id), metadata: metadata, descriptor: descriptor),
-            event: .init(row.eventID))
+            owner: try NativeAttachmentOwner(kind: row.ownerKind, id: row.ownerID))
     }
 }

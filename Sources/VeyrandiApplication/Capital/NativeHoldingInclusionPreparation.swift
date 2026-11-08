@@ -26,7 +26,7 @@ public enum NativeHoldingInclusionPreparation {
         let holding = try InvestmentHoldingPlan(
             position: AssetPosition(
                 id: old.id, metadata: old.metadata, asset: old.asset, account: old.account, basis: old.basis,
-                includedInNetWorth: included),
+                includedInNetWorth: included, image: old.image),
             costCurrency: source.costCurrency, records: source.records)
         let space = read.basis.spaceID
         let values = [

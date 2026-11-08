@@ -93,7 +93,7 @@
         }
 
         private func reload(_ store: any NativeAttachmentStore) async {
-            do { items = try await store.attachments(for: event) } catch { failure = .storeUnavailable }
+            do { items = try await store.attachments(for: .event(event)) } catch { failure = .storeUnavailable }
         }
 
         private func add(_ item: PhotosPickerItem?, to store: any NativeAttachmentStore) {
@@ -103,14 +103,15 @@
                 guard let data = try await item.loadTransferable(type: Data.self),
                     let content = await NativeAttachmentImage.photo(data)
                 else { throw NativeAttachmentFailure.unsupported }
-                _ = try await store.add(content, contentType: NativeAttachmentContent.jpeg, to: event, at: Date())
+                _ = try await store.add(
+                    content, contentType: NativeAttachmentContent.jpeg, to: .event(event), at: Date())
             }
         }
 
         private func add(_ url: URL, to store: any NativeAttachmentStore) {
             run(store) {
                 let (content, type) = try await NativeAttachmentImage.file(url)
-                _ = try await store.add(content, contentType: type, to: event, at: Date())
+                _ = try await store.add(content, contentType: type, to: .event(event), at: Date())
             }
         }
 

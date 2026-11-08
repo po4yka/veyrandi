@@ -50,6 +50,9 @@
             return List {
                 if let source, let asset {
                     ownerSection(source, asset: asset, evaluation: evaluated)
+                    if source.position.metadata.state.isActive {
+                        NativeOwnerImageSection(owner: .holding(source.position.id), image: source.position.image)
+                    }
                     Section {
                         Button {
                             openOpening(source, asset: asset)

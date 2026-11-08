@@ -2,15 +2,46 @@ import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
+/// The record that keeps an attachment: a ledger record, or the image of a holding or a goal.
+public enum NativeAttachmentOwner: Hashable, Sendable {
+    case event(EntityID<LedgerEvent>)
+    case holding(EntityID<AssetPosition>)
+    case goal(EntityID<SavingsGoal>)
+
+    /// The stored kind and identity of the owner.
+    public var kind: String {
+        switch self {
+        case .event: "event"
+        case .holding: "holding"
+        case .goal: "goal"
+        }
+    }
+    public var rawID: UUID {
+        switch self {
+        case .event(let id): id.rawValue
+        case .holding(let id): id.rawValue
+        case .goal(let id): id.rawValue
+        }
+    }
+    public init(kind: String, id: UUID) throws {
+        switch kind {
+        case "event": self = .event(.init(id))
+        case "holding": self = .holding(.init(id))
+        case "goal": self = .goal(.init(id))
+        default: throw DomainValidationError.invalidValue("attachment owner")
+        }
+    }
+}
+
 /// A photo or a document kept with a record. It never changes the amount, the account, or the payment state.
 public struct NativeAttachment: Hashable, Sendable, Identifiable {
     public let attachment: Attachment
-    public let event: EntityID<LedgerEvent>
+    public let owner: NativeAttachmentOwner
     public var id: EntityID<Attachment> { attachment.id }
     public var contentType: String { attachment.descriptor.contentType }
     public var isImage: Bool { contentType.hasPrefix("image/") }
-    public init(attachment: Attachment, event: EntityID<LedgerEvent>) {
-        self.attachment = attachment; self.event = event
+    public init(attachment: Attachment, owner: NativeAttachmentOwner) {
+        self.attachment = attachment; self.owner = owner
     }
 }
 
@@ -40,21 +71,21 @@ public enum NativeAttachmentContent {
     }
 }
 
-/// Reads the attachments of the given records of one book. Rows of other records are out of reach in the app.
+/// Reads the attachments of the given owners of one book. Rows of other owners are out of reach in the app.
 public protocol NativeAttachmentArchiveReading: Sendable {
     /// With content, a changed body stops the read and a total over the backup limit stops it before bodies load.
     func archivedAttachments(
-        of records: Set<EntityID<LedgerEvent>>, includingContent: Bool
+        of owners: Set<NativeAttachmentOwner>, includingContent: Bool
     ) async throws -> [NativeArchivedAttachment]
 }
 
 /// Attachments of one space on this device.
 public protocol NativeAttachmentStore: Sendable {
-    func attachments(for event: EntityID<LedgerEvent>) async throws -> [NativeAttachment]
+    func attachments(for owner: NativeAttachmentOwner) async throws -> [NativeAttachment]
     /// The content of an attachment. A changed or missing body is reported as damaged.
     func content(of attachment: EntityID<Attachment>) async throws -> Data
     func add(
-        _ data: Data, contentType: String, to event: EntityID<LedgerEvent>, at instant: Date
+        _ data: Data, contentType: String, to owner: NativeAttachmentOwner, at instant: Date
     ) async throws -> NativeAttachment
     func remove(_ attachment: EntityID<Attachment>) async throws
 }

@@ -9,7 +9,7 @@ extension LedgerCommandWorkingRead {
             id: proposed.id,
             metadata: rebasedMetadata(proposed.metadata, previous: review.source.position.metadata, at: instant),
             asset: proposed.asset, account: proposed.account, basis: proposed.basis,
-            includedInNetWorth: proposed.includedInNetWorth)
+            includedInNetWorth: proposed.includedInNetWorth, image: proposed.image)
         let records = projection.holding.records
         let lots = try records.lots.map { lot in
             // Reversed trade lots stay as they are; only the opening lot changes.

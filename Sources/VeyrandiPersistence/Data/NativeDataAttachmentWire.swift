@@ -4,7 +4,8 @@ import VeyrandiCore
 
 struct NativeDataAttachmentWire: Codable {
     let id: UUID
-    let eventID: UUID
+    let ownerKind: String
+    let ownerID: UUID
     let blobReference: String
     let contentType: String
     let byteCount: UInt64
@@ -13,7 +14,8 @@ struct NativeDataAttachmentWire: Codable {
     let content: Data?
     init(_ value: NativeArchivedAttachment) {
         let attachment = value.attachment.attachment
-        id = attachment.id.rawValue; eventID = value.attachment.event.rawValue
+        id = attachment.id.rawValue; ownerKind = value.attachment.owner.kind
+        ownerID = value.attachment.owner.rawID
         blobReference = attachment.descriptor.blobReference; contentType = attachment.descriptor.contentType
         byteCount = attachment.descriptor.byteCount; checksum = attachment.descriptor.checksum
         createdAt = attachment.metadata.createdAt; content = value.content
@@ -26,7 +28,7 @@ struct NativeDataAttachmentWire: Codable {
                     descriptor: AttachmentDescriptor(
                         blobReference: blobReference, contentType: contentType, byteCount: byteCount,
                         checksum: checksum)),
-                event: .init(eventID)),
+                owner: NativeAttachmentOwner(kind: ownerKind, id: ownerID)),
             content: content)
     }
 }

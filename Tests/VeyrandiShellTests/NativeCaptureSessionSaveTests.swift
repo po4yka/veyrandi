@@ -102,7 +102,7 @@ struct NativeCaptureSessionSaveTests {
         let events = await harness.repository.book.events
         #expect(events.count == 1)
         for event in events {
-            let kept = try await harness.attachments.attachments(for: event.id)
+            let kept = try await harness.attachments.attachments(for: .event(event.id))
             #expect(kept.map(\.contentType) == ["image/jpeg"])
         }
     }

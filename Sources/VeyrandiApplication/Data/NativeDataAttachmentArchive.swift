@@ -26,18 +26,24 @@ public struct NativeArchivedAttachment: Hashable, Sendable {
         self.content = content
     }
 
-    /// The same content in a restored book, bound to the restored identity of its record.
+    /// The same content in a restored book, bound to the restored identity of its owner.
     public func restoring(from source: SpaceID, using restored: LedgerRestoredBook) throws -> Self {
-        let event = try restored.reference(for: ScopedReference<LedgerEvent>(spaceID: source, id: attachment.event))
+        let owner: NativeAttachmentOwner
+        switch attachment.owner {
+        case .event(let id): owner = .event(try restored.reference(for: ScopedReference(spaceID: source, id: id)).id)
+        case .holding(let id):
+            owner = .holding(try restored.reference(for: ScopedReference(spaceID: source, id: id)).id)
+        case .goal(let id): owner = .goal(try restored.reference(for: ScopedReference(spaceID: source, id: id)).id)
+        }
         let linked = try? restored.reference(for: ScopedReference<Attachment>(spaceID: source, id: attachment.id))
         let original = attachment.attachment
         return try .init(
             attachment: .init(
                 attachment: Attachment(
                     id: linked?.id ?? .init(),
-                    metadata: RecordMetadata(spaceID: event.spaceID, createdAt: original.metadata.createdAt),
+                    metadata: RecordMetadata(spaceID: restored.book.spaceID, createdAt: original.metadata.createdAt),
                     descriptor: original.descriptor),
-                event: event.id),
+                owner: owner),
             content: content)
     }
 }
@@ -48,9 +54,12 @@ extension NativeArchivedAttachment: CustomDebugStringConvertible, CustomReflecta
 }
 
 extension LedgerBook {
-    /// The records that keep their identity through restore: accepted records and records in the trash.
-    public var attachableEventIDs: Set<EntityID<LedgerEvent>> {
-        Set(events.map(\.id) + trash.flatMap { $0.priorEvents.map(\.id) })
+    /// The owners that keep their identity through restore: accepted records, records in the trash, holdings
+    /// and goals.
+    public var attachableOwners: Set<NativeAttachmentOwner> {
+        Set(
+            (events.map(\.id) + trash.flatMap { $0.priorEvents.map(\.id) }).map(NativeAttachmentOwner.event)
+                + capital.holdings.map { .holding($0.position.id) } + planning.goals.map { .goal($0.id) })
     }
 }
 
@@ -59,12 +68,12 @@ extension NativeDataBookSnapshot {
         guard Set(attachments.map(\.attachment.id)).count == attachments.count else {
             throw DomainValidationError.duplicateIdentity
         }
-        let records = source.ledger.attachableEventIDs
+        let owners = source.ledger.attachableOwners
         for attachment in attachments {
             guard attachment.attachment.attachment.metadata.spaceID == source.basis.spaceID else {
                 throw DomainValidationError.scopeMismatch
             }
-            guard records.contains(attachment.attachment.event) else {
+            guard owners.contains(attachment.attachment.owner) else {
                 throw DomainValidationError.missingReference("attachment record")
             }
         }

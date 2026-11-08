@@ -31,7 +31,7 @@ public struct InvestmentOpeningProjection: Hashable, Sendable {
         let source = review.source.position
         let position = try AssetPosition(
             id: source.id, metadata: source.metadata, asset: source.asset, account: review.account,
-            basis: review.opening, includedInNetWorth: source.includedInNetWorth)
+            basis: review.opening, includedInNetWorth: source.includedInNetWorth, image: source.image)
         let retained = review.source.records
         let lots: [CostLot]
         if review.opening.quantity.isPositive {
