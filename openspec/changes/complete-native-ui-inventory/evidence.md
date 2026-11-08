@@ -1404,6 +1404,18 @@ Limits: the full gate did not run.
 
 Limits: no iPad or Russian run of the new recovery test; the full gate did not run.
 
+## Cash-assignment category budgets: two periods, recovery, failed save and hidden amounts (task 4.2c, end, 2026-11-08)
+
+- Earlier reds on this path: "Native cash-backed category-budget owner" (owner runtime and category correction), "Checked immutable cash-budget consumption and release foundation" (actual use), "Native cash assignment route" (missing route), and "Cash use, move and proposal on the example book" (save on the fixed day).
+- Two-period attribution, unassigned pool and partial recovery: `NativeCashReleaseTests.testFuturePeriodReleaseReducesMultiPeriodShortageWithoutMovingCash` now releases 30 from the future period, relaunches, and reads shortage 100.00, period 0 assigned and outstanding 100.00, period 1 assigned and outstanding 70.00. It then releases 100 from the first period, relaunches, and reads shortage 0.00, period 0 at 0.00, period 1 at 70.00, and the account at 70.00. Red with a wrong expectation for period 1 (100.00): the label read "Assigned, €70.00".
+- Storage failure: new `NativeExampleCashFundingTests.testFailedReleaseSaveKeepsTheReservationUntilTheKeptReviewSaves`, with `-native-test-review-save-failure`. A release of 5 from 20 shows the failure and no Saved. After a relaunch the period still holds 20.00. The kept Planning review saves, and after another relaunch the period holds 15.00. Red with 15.00 expected after the failure: the label read "Assigned, €20.00".
+- Hidden presentation: `NativePlanningPrivacyTests.testHiddenCashBudgetNameIsNeutralAcrossRetainedDetailAndAssignment` now also reads the unassigned pool as "Amounts are hidden" with no currency sign. Red with "€" expected: the label read "Unassigned pool, Amounts are hidden".
+- Package coverage on the same tree: `NativeCashBudgetFundingTests.twoPeriodReservationsUseCurrentAcceptedFundingWithoutInventingLimits`; `NativeFundingUseTests` for replay (`consumedActualSurvivesRestartAndReplaysOnceWithoutMovingCash`), shortage recovery across periods, and wrong category, period, duplicate coverage and stale authority.
+- Current day: the example-book release, move and proposal tests save on the fixed day 2026-09-24.
+- Green, iPhone 17, iOS 26.5, on `d7bda366` with these edits: `tests-ui-20261107T223902Z-29581`, exit 0, 3 of 3. `swift test --filter 'NativeFundingUseTests|NativeCashBudgetFundingTests'`: 5 tests passed, exit 0.
+
+Limits: no iPad or Russian run of these tests; hidden amounts are read on the pool row only; the full gate did not run.
+
 ## Task 4.3 open parts (2026-11-08)
 
 ### Capital debt row text
