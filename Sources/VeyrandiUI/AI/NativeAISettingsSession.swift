@@ -53,6 +53,20 @@ public final class NativeAISettingsSession {
         return await update { $0.route = route }
     }
 
+    /// Sets the monthly limit in US dollars; nil removes it. A limit must be above zero.
+    @discardableResult
+    public func setMonthlyLimit(_ value: Decimal?) async -> Bool {
+        if let value, value.isNaN || value <= 0 { return false }
+        return await update { $0.monthlyLimitUSD = value }
+    }
+
+    /// The charges of this month on this device, over every provider. Requests without a charge are not in it.
+    public var monthSpentUSD: Decimal { totals.values.reduce(0) { $0 + $1.chargeUSD } }
+
+    public func refreshAllUsage() async {
+        for provider in NativeAIProvider.allCases { await refreshUsage(provider) }
+    }
+
     /// Adds the review, or replaces the stored review with the same identity.
     @discardableResult
     public func saveReview(_ review: NativeAIReviewPolicy) async -> Bool {

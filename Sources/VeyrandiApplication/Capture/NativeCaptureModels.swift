@@ -97,6 +97,8 @@ public enum NativeCaptureFailure: String, Error, Hashable, Sendable {
     case microphoneDenied, speechUnsupported, speechModelMissing, audio
     /// Cloud route failures after the data was sent or refused. None of them switches to another route.
     case cloudKeyRejected, cloudCredit, cloudRateLimited, cloudTimedOut, cloudRefused, cloudUnavailable
+    /// The monthly AI spending limit refused the send, or could not be checked. Nothing was sent.
+    case cloudOverLimit, cloudLimitUnchecked
 
     /// The capture failure of a provider failure.
     public init(_ failure: NativeAIFailure) {
@@ -107,6 +109,8 @@ public enum NativeCaptureFailure: String, Error, Hashable, Sendable {
         case .timedOut, .offline: self = .cloudTimedOut
         case .refused, .truncated, .invalidOutput: self = .cloudRefused
         case .cancelled: self = .cancelled
+        case .overLimit: self = .cloudOverLimit
+        case .limitUnchecked: self = .cloudLimitUnchecked
         case .modelUnavailable, .noPermittedEndpoint, .requestRejected, .serverError, .routeChanged:
             self = .cloudUnavailable
         }

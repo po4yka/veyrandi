@@ -17,6 +17,8 @@ public enum NativeAnalysisFailure: String, Error, Hashable, Sendable {
     case unverifiedAmount
     /// The scope, source or route of the thread changed, so the question starts a new thread.
     case threadChanged
+    /// The person's monthly AI spending limit refused the send, or could not be checked. Nothing was sent.
+    case overLimit, limitUnchecked
 }
 
 public struct NativeAnalysisModelInfo: Hashable, Sendable {

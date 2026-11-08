@@ -118,7 +118,7 @@ extension NativeAnalysisFailure {
         .rateLimited: .rateLimited, .overloaded: .rateLimited, .timedOut: .timedOut, .offline: .offline,
         .refused: .refused, .modelUnavailable: .modelUnavailable, .noPermittedEndpoint: .modelUnavailable,
         .truncated: .invalidOutput, .invalidOutput: .invalidOutput, .cancelled: .cancelled,
-        .routeChanged: .routeChanged,
+        .routeChanged: .routeChanged, .overLimit: .overLimit, .limitUnchecked: .limitUnchecked,
     ]
 
     /// The Ask AI failure of a provider failure. Other failures are a provider failure.

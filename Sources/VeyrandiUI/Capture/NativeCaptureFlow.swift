@@ -221,6 +221,12 @@
                 .cloudTimedOut: "The provider did not answer. The text may have been sent and charged.",
                 .cloudRefused: "The provider did not return a usable answer. Nothing was saved.",
                 .cloudUnavailable: "The model is not available now. Choose another model in Settings > AI analysis.",
+                .cloudOverLimit: """
+                    This request could go over your monthly AI limit. Nothing was sent. Change the limit in \
+                    Settings > AI analysis.
+                    """,
+                .cloudLimitUnchecked:
+                    "This model has no dated price, so your monthly AI limit cannot be checked. Nothing was sent.",
             ]
         }
     }

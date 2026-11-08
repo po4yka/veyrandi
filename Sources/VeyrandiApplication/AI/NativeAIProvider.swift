@@ -128,4 +128,12 @@ public protocol NativeAIPreferencesStore: Sendable {
     /// The use of one provider in one month of this device, or nil when nothing was recorded.
     func usageTotal(for provider: NativeAIProvider, month: NativeAIUsageMonth) async throws -> NativeAIUsageTotal?
     func recordUsage(_ usage: NativeAIUsage, provider: NativeAIProvider, month: NativeAIUsageMonth) async throws
+    /// Adds `estimate` to the held amount of the provider's month, only when the charges and held amounts of every
+    /// provider in that month plus the estimate stay within `limit`. One critical section, so two sends cannot both
+    /// take the last room.
+    func hold(
+        _ estimate: Decimal, provider: NativeAIProvider, month: NativeAIUsageMonth, limit: Decimal
+    ) async throws -> Bool
+    /// Removes an estimate that `hold` added.
+    func release(_ estimate: Decimal, provider: NativeAIProvider, month: NativeAIUsageMonth) async throws
 }

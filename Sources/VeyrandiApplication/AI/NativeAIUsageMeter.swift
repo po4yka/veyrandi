@@ -23,6 +23,9 @@ public struct NativeAIUsageTotal: Hashable, Sendable {
     public var chargeUSD: Decimal = 0
     /// Requests without a reported or a calculated charge. Their charge is not in `chargeUSD`.
     public var unpricedRequests = 0
+    /// Upper estimates of sends whose charge is not known: running, unanswered, or answered without a charge.
+    /// A monthly limit counts them with `chargeUSD`.
+    public var heldUSD: Decimal = 0
 
     public init() {}
 
@@ -34,8 +37,8 @@ public struct NativeAIUsageTotal: Hashable, Sendable {
     }
 }
 
-/// Prices each answer of the person's provider and adds it to the total of its month. A request that fails is
-/// not recorded, because the provider reports no usage for it.
+/// Checks the monthly limit before each send, prices each answer of the person's provider and adds it to the total
+/// of its month. A failed request reports no usage; when it may have been charged, its estimate stays held.
 public struct NativeAIMeteredService: NativeAIService {
     let base: any NativeAIService
     let store: any NativeAIPreferencesStore
@@ -51,15 +54,49 @@ public struct NativeAIMeteredService: NativeAIService {
     public func generate(
         _ request: NativeAIStructuredRequest, provider: NativeAIProvider
     ) async throws -> NativeAIStructuredResponse {
-        var response = try await base.generate(request, provider: provider)
-        guard let usage = response.usage else { return response }
+        // One month for the check and the record, so a send at a month end counts in one month only.
+        let month = NativeAIUsageMonth(now())
         let catalog = try? await store.catalog(for: provider)
-        let priced = usage.priced(
-            NativeAIPriceList.pricing(provider: provider, model: request.model, catalog: catalog))
+        let pricing = NativeAIPriceList.pricing(provider: provider, model: request.model, catalog: catalog)
+        let held = try await hold(request, provider: provider, pricing: pricing, month: month)
+        var response: NativeAIStructuredResponse
+        do {
+            response = try await base.generate(request, provider: provider)
+        } catch let failure as NativeAIFailure where !failure.mayHaveCharge {
+            if let held { try? await store.release(held, provider: provider, month: month) }
+            throw failure
+        }
+        // Without a known charge, the held estimate stays and counts against the limit.
+        guard let usage = response.usage else { return response }
+        let priced = usage.priced(pricing)
         response.usage = priced
         // The answer is already paid for, so a failed record does not fail the request.
-        try? await store.recordUsage(priced, provider: provider, month: NativeAIUsageMonth(now()))
+        try? await store.recordUsage(priced, provider: provider, month: month)
+        if let held, priced.chargeUSD != nil { try? await store.release(held, provider: provider, month: month) }
         return response
+    }
+
+    /// Every send passes here first. With a limit, the store holds the upper estimate of the request when this
+    /// month's charges and held estimates of every provider on this device leave room for it.
+    private func hold(
+        _ request: NativeAIStructuredRequest, provider: NativeAIProvider, pricing: NativeAIPricing?,
+        month: NativeAIUsageMonth
+    ) async throws -> Decimal? {
+        let limit: Decimal?
+        do { limit = try await store.read().monthlyLimitUSD } catch { throw NativeAIFailure.limitUnchecked }
+        guard let limit else { return nil }
+        guard let pricing else { throw NativeAIFailure.limitUnchecked }
+        // Every byte of the instructions, the schema and the input counts as one token.
+        let schema = (try? JSONEncoder().encode(request.schema).count) ?? 0
+        let estimate = NativeAICostEstimate.maximum(
+            inputBytes: request.instructions.utf8.count + schema + request.input.utf8.count,
+            maxOutputTokens: request.maxOutputTokens, pricing: pricing)
+        let held: Bool
+        do { held = try await store.hold(estimate, provider: provider, month: month, limit: limit) } catch {
+            throw NativeAIFailure.limitUnchecked
+        }
+        guard held else { throw NativeAIFailure.overLimit }
+        return estimate
     }
 
     public func countInputTokens(
@@ -85,4 +122,43 @@ public struct NativeAIMeteredService: NativeAIService {
     public func exchangeOpenRouterCode(_ code: String, verifier: String) async throws -> NativeAIAccountFacts {
         try await base.exchangeOpenRouterCode(code, verifier: verifier)
     }
+}
+
+/// The text of a monthly limit: dollars, with at most two decimals after the device's separator. No grouping,
+/// sign or exponent, so the whole text is the amount.
+public enum NativeAILimit {
+    public static func parse(_ text: String, decimalSeparator: String) -> Decimal? {
+        let trimmed = text.trimmingCharacters(in: .whitespaces)
+        let parts = trimmed.components(separatedBy: decimalSeparator)
+        guard parts.count <= 2, let whole = parts.first, !whole.isEmpty, whole.allSatisfy(\.isASCIIDigit) else {
+            return nil
+        }
+        var plain = whole
+        if parts.count == 2 {
+            let cents = parts[1]
+            guard (1...2).contains(cents.count), cents.allSatisfy(\.isASCIIDigit) else { return nil }
+            plain += "." + cents
+        }
+        guard let value = Decimal(string: plain, locale: Locale(identifier: "en_US_POSIX")), value > 0 else {
+            return nil
+        }
+        return value
+    }
+
+    public static func text(_ value: Decimal, decimalSeparator: String) -> String {
+        NSDecimalNumber(decimal: value).description(withLocale: Locale(identifier: "en_US_POSIX"))
+            .replacingOccurrences(of: ".", with: decimalSeparator)
+    }
+}
+
+extension Character {
+    fileprivate var isASCIIDigit: Bool { isASCII && isNumber }
+}
+
+extension NativeAIPreferencesStore {
+    /// A store without limit support holds nothing. The device store implements both in one critical section.
+    public func hold(
+        _ estimate: Decimal, provider: NativeAIProvider, month: NativeAIUsageMonth, limit: Decimal
+    ) async throws -> Bool { true }
+    public func release(_ estimate: Decimal, provider: NativeAIProvider, month: NativeAIUsageMonth) async throws {}
 }

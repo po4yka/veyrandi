@@ -1,6 +1,125 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Monthly limit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monthly limit"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Месячный лимит"
+          }
+        }
+      }
+    },
+    "Limit in US dollars" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limit in US dollars"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лимит в долларах США"
+          }
+        }
+      }
+    },
+    "Charged this month" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charged this month"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Списано в этом месяце"
+          }
+        }
+      }
+    },
+    "Before each cloud request, Veyrandi adds its highest possible charge to this month's charges on this iPhone and refuses a request over the limit." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Before each cloud request, Veyrandi adds its highest possible charge to this month's charges on this iPhone and refuses a request over the limit."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перед каждым облачным запросом Veyrandi прибавляет его наибольшую возможную стоимость к расходам этого месяца на этом iPhone и отклоняет запрос сверх лимита."
+          }
+        }
+      }
+    },
+    "Remove the limit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove the limit"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Убрать лимит"
+          }
+        }
+      }
+    },
+    "This request could go over your monthly AI limit. Nothing was sent. Change the limit in Settings > AI analysis." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This request could go over your monthly AI limit. Nothing was sent. Change the limit in Settings > AI analysis."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот запрос может превысить месячный лимит ИИ. Ничего не отправлено. Измените лимит в Настройках > Анализ с ИИ."
+          }
+        }
+      }
+    },
+    "This model has no dated price, so your monthly AI limit cannot be checked. Nothing was sent." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This model has no dated price, so your monthly AI limit cannot be checked. Nothing was sent."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У этой модели нет датированной цены, поэтому месячный лимит ИИ нельзя проверить. Ничего не отправлено."
+          }
+        }
+      }
+    },
     "Periodic reviews" : {
       "extractionState" : "manual",
       "localizations" : {

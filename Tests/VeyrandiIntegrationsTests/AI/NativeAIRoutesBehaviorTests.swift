@@ -449,6 +449,13 @@ private func conversationInput(
         provider: provider)
 }
 
+struct NativeAILimitFailureTests {
+    @Test func limitFailuresKeepTheirMeaningInAskAI() {
+        #expect(NativeAnalysisFailure(NativeAIFailure.overLimit) == .overLimit)
+        #expect(NativeAnalysisFailure(NativeAIFailure.limitUnchecked) == .limitUnchecked)
+    }
+}
+
 struct NativeAIRouterConversationTests {
     private let ready = preferences(route: .cloud(.anthropic), ready: [.anthropic: "claude-haiku-5-5"])
 

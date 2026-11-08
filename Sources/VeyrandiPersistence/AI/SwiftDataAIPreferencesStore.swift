@@ -92,15 +92,52 @@ public actor SwiftDataAIPreferencesStore: NativeAIPreferencesStore {
     ) async throws {
         try gate.criticalSection.withLock { _ in
             let context = makeContext()
-            let id = Self.usageID(provider, month)
-            let row = try row(id, in: context)
-            let stored = try row.map { try JSONDecoder().decode(AIWireUsageTotal.self, from: $0.contents) }
-            var total = try stored?.value() ?? NativeAIUsageTotal()
-            total.add(usage)
-            let bytes = try JSONEncoder().encode(AIWireUsageTotal(total))
-            if let row { row.contents = bytes } else { context.insert(StoredAIPreferences(id: id, contents: bytes)) }
+            try change(provider, month, in: context) { $0.add(usage) }
             do { try context.save() } catch { context.rollback(); throw error }
         }
+    }
+
+    /// Reads every provider of the month and adds the hold in the same critical section.
+    public func hold(
+        _ estimate: Decimal, provider: NativeAIProvider, month: NativeAIUsageMonth, limit: Decimal
+    ) async throws -> Bool {
+        try gate.criticalSection.withLock { _ in
+            let context = makeContext()
+            var used: Decimal = 0
+            for each in NativeAIProvider.allCases {
+                guard let row = try row(Self.usageID(each, month), in: context) else { continue }
+                let total = try JSONDecoder().decode(AIWireUsageTotal.self, from: row.contents).value()
+                used += total.chargeUSD + total.heldUSD
+            }
+            guard used + estimate <= limit else { return false }
+            try change(provider, month, in: context) { $0.heldUSD += estimate }
+            do { try context.save() } catch { context.rollback(); throw error }
+            return true
+        }
+    }
+
+    public func release(
+        _ estimate: Decimal, provider: NativeAIProvider, month: NativeAIUsageMonth
+    ) async throws {
+        try gate.criticalSection.withLock { _ in
+            let context = makeContext()
+            try change(provider, month, in: context) { $0.heldUSD = max(0, $0.heldUSD - estimate) }
+            do { try context.save() } catch { context.rollback(); throw error }
+        }
+    }
+
+    /// Changes the stored total of one provider and month in `context`. The caller holds the critical section.
+    private func change(
+        _ provider: NativeAIProvider, _ month: NativeAIUsageMonth, in context: ModelContext,
+        _ edit: (inout NativeAIUsageTotal) -> Void
+    ) throws {
+        let id = Self.usageID(provider, month)
+        let row = try row(id, in: context)
+        var total = try row.map { try JSONDecoder().decode(AIWireUsageTotal.self, from: $0.contents).value() }
+            ?? NativeAIUsageTotal()
+        edit(&total)
+        let bytes = try JSONEncoder().encode(AIWireUsageTotal(total))
+        if let row { row.contents = bytes } else { context.insert(StoredAIPreferences(id: id, contents: bytes)) }
     }
 
     private static func catalogID(_ provider: NativeAIProvider) -> String { "ai-catalog." + provider.rawValue }
@@ -206,8 +243,9 @@ struct AIWirePreferences: Codable {
                 id: $0.id, spaceID: .init($0.space), name: $0.name, cadence: cadence, paused: $0.paused)
         }
         let limit = try monthlyLimitUSD.map {
-            guard let value = Decimal(string: $0, locale: Locale(identifier: "en_US_POSIX")), !value.isNaN, value >= 0
-            else { throw LedgerPersistenceError.invalidArchive }
+            guard let value = NativeAILimit.parse($0, decimalSeparator: ".") else {
+                throw LedgerPersistenceError.invalidArchive
+            }
             return value
         }
         return .init(
@@ -223,20 +261,32 @@ struct AIWireUsageTotal: Codable {
     let outputTokens: Int
     let chargeUSD: String
     let unpricedRequests: Int
+    let heldUSD: String
 
     init(_ value: NativeAIUsageTotal) {
         requests = value.requests; inputTokens = value.inputTokens; outputTokens = value.outputTokens
         chargeUSD = NSDecimalNumber(decimal: value.chargeUSD).description(withLocale: Locale(identifier: "en_US_POSIX"))
         unpricedRequests = value.unpricedRequests
+        heldUSD = NSDecimalNumber(decimal: value.heldUSD).description(withLocale: Locale(identifier: "en_US_POSIX"))
+    }
+
+    /// Exact decimal text that this format writes: digits with an optional fraction, never negative.
+    private static func amount(_ text: String) -> Decimal? {
+        let parts = text.split(separator: ".", omittingEmptySubsequences: false)
+        guard (1...2).contains(parts.count), parts.allSatisfy({ !$0.isEmpty && $0.allSatisfy(\.isASCII) }),
+            parts.allSatisfy({ $0.allSatisfy(\.isNumber) }),
+            let value = Decimal(string: text, locale: Locale(identifier: "en_US_POSIX"))
+        else { return nil }
+        return value
     }
 
     func value() throws -> NativeAIUsageTotal {
-        guard let charge = Decimal(string: chargeUSD, locale: Locale(identifier: "en_US_POSIX")), !charge.isNaN,
-            requests >= 0, inputTokens >= 0, outputTokens >= 0, unpricedRequests >= 0
+        guard let charge = Self.amount(chargeUSD), let held = Self.amount(heldUSD), requests >= 0, inputTokens >= 0,
+            outputTokens >= 0, unpricedRequests >= 0
         else { throw LedgerPersistenceError.invalidArchive }
         var total = NativeAIUsageTotal()
         total.requests = requests; total.inputTokens = inputTokens; total.outputTokens = outputTokens
-        total.chargeUSD = charge; total.unpricedRequests = unpricedRequests
+        total.chargeUSD = charge; total.unpricedRequests = unpricedRequests; total.heldUSD = held
         return total
     }
 }
