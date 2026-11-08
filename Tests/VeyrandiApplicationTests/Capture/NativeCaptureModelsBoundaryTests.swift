@@ -61,7 +61,7 @@ struct NativeCaptureModelsBoundaryTests {
             (.keyStoreUnavailable, .cloudKeyRejected), (.signInFailed, .cloudKeyRejected),
             (.creditExhausted, .cloudCredit), (.spendLimit, .cloudCredit),
             (.rateLimited, .cloudRateLimited), (.overloaded, .cloudRateLimited),
-            (.timedOut, .cloudTimedOut), (.offline, .cloudTimedOut),
+            (.timedOut, .cloudTimedOut), (.offline, .cloudOffline),
             (.refused, .cloudRefused), (.truncated, .cloudRefused), (.invalidOutput, .cloudRefused),
             (.cancelled, .cancelled),
             (.modelUnavailable, .cloudUnavailable), (.noPermittedEndpoint, .cloudUnavailable),

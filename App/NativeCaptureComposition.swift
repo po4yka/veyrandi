@@ -20,7 +20,8 @@ enum NativeCaptureComposition {
 
     #if DEBUG
         /// An isolated UI test gets the exact parser without a model. `-native-test-capture-cloud` adds a
-        /// recipient that runs the same parser on the device, so the data review can be tested without a network.
+        /// recipient that runs the same parser on the device, so the data review can be tested without a network;
+        /// with `-native-test-capture-cloud-offline` its first analysis fails offline.
         private static func controlledServices(
             _ arguments: [String], cloud routed: (any NativeCaptureCloudRouting)?
         ) -> NativeCaptureServices? {
@@ -32,7 +33,8 @@ enum NativeCaptureComposition {
                 ? NativeCaptureFixedRouting(
                     NativeCaptureCloudRoute(
                         recipient: .init(name: "Test recipient", payer: "UI test"), reviewsBeforeSending: true,
-                        extractor: NativeCaptureRulesExtractor()))
+                        extractor: arguments.contains("-native-test-capture-cloud-offline")
+                            ? NativeTestOfflineOnce() as any NativeCaptureExtractor : NativeCaptureRulesExtractor()))
                 : routed
             return NativeCaptureServices(
                 onDevice: NativeCaptureRulesExtractor(), recognizer: VisionCaptureTextRecognizer(),
@@ -40,3 +42,18 @@ enum NativeCaptureComposition {
         }
     #endif
 }
+
+#if DEBUG
+    /// A cloud recipient whose first analysis finds no connection. The next one reads the text on this device.
+    actor NativeTestOfflineOnce: NativeCaptureExtractor {
+        private var failed = false
+
+        func extract(_ input: NativeCaptureInput) async throws -> NativeCaptureResult {
+            guard failed else {
+                failed = true
+                throw NativeCaptureFailure(.offline)
+            }
+            return try await NativeCaptureRulesExtractor().extract(input)
+        }
+    }
+#endif

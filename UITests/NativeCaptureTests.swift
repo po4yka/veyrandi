@@ -54,4 +54,38 @@ extension NativeEntryTests {
         app.buttons["native.capture.send"].tap()
         XCTAssertTrue(app.shellElement("native.capture.summary").waitForExistence(timeout: shellTimeout))
     }
+
+    func testAnOfflineCloudRunSaysSoAndTheNextRunWorks() async {
+        let app = launchShell(
+            ShellLaunch.english + [
+                "-native-test-store", UUID().uuidString, "-native-test-capture-cloud",
+                "-native-test-capture-cloud-offline",
+            ])
+        await createFirstAccount(app)
+        app.shellElement("shell.toolbar.add").tap()
+        let method = app.shellElement("native.entry.capture.text")
+        XCTAssertTrue(method.waitForExistence(timeout: shellTimeout))
+        method.tap()
+        app.buttons["native.capture.example"].tap()
+        let route = app.shellElement("native.capture.route")
+        XCTAssertTrue(route.waitForExistence(timeout: shellTimeout))
+        route.tap()
+        let recipient = app.buttons["Test recipient"]
+        XCTAssertTrue(recipient.waitForExistence(timeout: shellTimeout))
+        recipient.tap()
+        app.buttons["native.capture.analyze"].tap()
+        let send = app.buttons["native.capture.send"]
+        XCTAssertTrue(send.waitForExistence(timeout: shellTimeout))
+        send.tap()
+        let failure = app.shellElement("native.capture.failure")
+        XCTAssertTrue(failure.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(
+            failure.label,
+            "Connection lost. The text may have been sent. Try again online. Veyrandi did not switch routes.")
+        capture(app, name: "Native Capture cloud offline EN")
+        app.buttons["native.capture.analyze"].tap()
+        XCTAssertTrue(send.waitForExistence(timeout: shellTimeout), "A retry reviews the data for the same route.")
+        send.tap()
+        XCTAssertTrue(app.shellElement("native.capture.summary").waitForExistence(timeout: shellTimeout))
+    }
 }

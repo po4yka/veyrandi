@@ -12730,6 +12730,23 @@
         }
       }
     },
+    "Connection lost. The text may have been sent. Try again online. Veyrandi did not switch routes." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connection lost. The text may have been sent. Try again online. Veyrandi did not switch routes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Связь прервалась. Текст мог быть отправлен. Повторите в сети. Veyrandi не менял маршрут."
+          }
+        }
+      }
+    },
     "The credit of your provider account is used up. Veyrandi did not switch routes." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13230,19 +13247,19 @@
         }
       }
     },
-    "The provider did not answer. The text may have been sent and charged." : {
+    "The provider did not answer. The text may have been charged. Veyrandi did not switch routes." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The provider did not answer. The text may have been sent and charged."
+            "value" : "The provider did not answer. The text may have been charged. Veyrandi did not switch routes."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Провайдер не ответил. Текст мог быть отправлен и оплачен."
+            "value" : "Провайдер не ответил. Текст мог быть оплачен. Veyrandi не менял маршрут."
           }
         }
       }

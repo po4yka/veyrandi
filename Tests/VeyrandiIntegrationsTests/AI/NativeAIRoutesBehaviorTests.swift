@@ -408,7 +408,7 @@ struct CloudCaptureExtractorBehaviorTests {
 
     @Test(arguments: [
         (NativeAIFailure.rateLimited, NativeCaptureFailure.cloudRateLimited), (.creditExhausted, .cloudCredit),
-        (.offline, .cloudTimedOut), (.keyRejected, .cloudKeyRejected), (.serverError, .cloudUnavailable),
+        (.offline, .cloudOffline), (.keyRejected, .cloudKeyRejected), (.serverError, .cloudUnavailable),
     ])
     func providerFailureAfterSendingIsReported(failure: NativeAIFailure, expected: NativeCaptureFailure) async {
         let service = RecordingService(answer: .failure(failure))
