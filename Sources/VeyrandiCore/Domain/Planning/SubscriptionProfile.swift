@@ -34,14 +34,17 @@ public struct SubscriptionProfile: Hashable, Sendable {
     public let kind: SubscriptionKind
     /// The account that pays the charges, for payment exposure and account-expiry decision points.
     public let paymentAccount: ScopedReference<Account>?
+    /// The expense category that colors the mark of the subscription. It changes no charge, payment or total.
+    public let category: ScopedReference<Category>?
     /// The merchant website. Only `https` addresses with a host are kept.
     public let website: URL?
     public let usage: SubscriptionUsageAnswer?
     public let reminder: SubscriptionReminder
 
     public init(
-        kind: SubscriptionKind = .other, paymentAccount: ScopedReference<Account>? = nil, website: URL? = nil,
-        usage: SubscriptionUsageAnswer? = nil, reminder: SubscriptionReminder = .standard
+        kind: SubscriptionKind = .other, paymentAccount: ScopedReference<Account>? = nil,
+        category: ScopedReference<Category>? = nil, website: URL? = nil, usage: SubscriptionUsageAnswer? = nil,
+        reminder: SubscriptionReminder = .standard
     ) throws {
         if let website {
             guard website.scheme?.lowercased() == "https", website.host?.isEmpty == false,
@@ -53,6 +56,7 @@ public struct SubscriptionProfile: Hashable, Sendable {
         }
         self.kind = kind
         self.paymentAccount = paymentAccount
+        self.category = category
         self.website = website
         self.usage = usage
         self.reminder = reminder
@@ -68,12 +72,21 @@ public struct SubscriptionProfile: Hashable, Sendable {
 
     /// A copy with other values. A `nil` argument keeps the current value.
     public func with(
-        kind: SubscriptionKind? = nil, paymentAccount: ScopedReference<Account>?? = nil, website: URL?? = nil,
-        usage: SubscriptionUsageAnswer?? = nil, reminder: SubscriptionReminder? = nil
+        kind: SubscriptionKind? = nil, website: URL?? = nil, usage: SubscriptionUsageAnswer?? = nil,
+        reminder: SubscriptionReminder? = nil
     ) throws -> Self {
         try .init(
-            kind: kind ?? self.kind, paymentAccount: paymentAccount ?? self.paymentAccount,
+            kind: kind ?? self.kind, paymentAccount: paymentAccount, category: category,
             website: website ?? self.website, usage: usage ?? self.usage, reminder: reminder ?? self.reminder)
+    }
+
+    /// A copy that refers to other records, for example after a restore gives them new identities.
+    public func referencing(
+        paymentAccount: ScopedReference<Account>?, category: ScopedReference<Category>?
+    ) throws -> Self {
+        try .init(
+            kind: kind, paymentAccount: paymentAccount, category: category, website: website, usage: usage,
+            reminder: reminder)
     }
 
     /// Reads a website that a person typed. A missing scheme becomes `https`; any other scheme is refused.

@@ -34,7 +34,7 @@ public struct NativePlannedItem: Hashable, Sendable, Identifiable {
         if let identity {
             self.identity = identity
         } else if case .subscription = source {
-            self.identity = .subscription
+            self.identity = .subscription(nil)
         } else {
             self.identity = .uncategorized
         }
@@ -127,7 +127,7 @@ public enum NativePlannedCalendar {
                     status: occurrence.status, category: category(of: occurrence.plan, in: book)?.name,
                     identity: category(of: occurrence.plan, in: book).map(NativeEntityIdentity.of))
             }
-        let charges = try subscriptionItems(plans: book.planning.subscriptions, window: window)
+        let charges = try subscriptionItems(plans: book.planning.subscriptions, window: window, book: book)
         return (payments + charges).sorted {
             $0.date == $1.date ? ($0.name == $1.name ? $0.id < $1.id : $0.name < $1.name) : $0.date < $1.date
         }
@@ -142,18 +142,22 @@ public enum NativePlannedCalendar {
 
     /// A date with no price stays a row with no amount, so an incomplete schedule does not disappear.
     static func subscriptionItems(
-        plans: [SubscriptionPlan], window: FinancialDateRange
+        plans: [SubscriptionPlan], window: FinancialDateRange, book: LedgerBook? = nil
     ) throws -> [NativePlannedItem] {
         try plans.filter { $0.subscription.metadata.state.isActive }.flatMap { plan in
             let expansion = try NativeSubscriptionExpansion(plan: plan, window: window)
             let source = NativePlannedItem.Source.subscription(plan.subscription.id)
+            let category = book.flatMap { NativeEntityIdentity.subscriptionCategory(plan.subscription, in: $0) }
+            let identity = NativeEntityIdentity.subscription(category?.color)
             return expansion.charges.map {
                 NativePlannedItem(
-                    source: source, name: $0.name, date: $0.date, amount: $0.amount, isEstimate: false, status: nil)
+                    source: source, name: $0.name, date: $0.date, amount: $0.amount, isEstimate: false, status: nil,
+                    category: category?.name, identity: identity)
             }
                 + expansion.gaps.map {
                     NativePlannedItem(
-                        source: source, name: $0.name, date: $0.date, amount: nil, isEstimate: false, status: nil)
+                        source: source, name: $0.name, date: $0.date, amount: nil, isEstimate: false, status: nil,
+                        category: category?.name, identity: identity)
                 }
         }
     }

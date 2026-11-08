@@ -36,11 +36,11 @@ struct NativeEntityIdentityTests {
         #expect(NativeEntityIdentity.record(event, in: book) == .uncategorized)
     }
 
-    @Test func aSubscriptionChargeClaimsNoCategory() throws {
+    @Test func aSubscriptionChargeWithoutAStoredCategoryClaimsNone() throws {
         let item = NativePlannedItem(
             source: .subscription(.init()), name: "Service", date: try .init(year: 2026, month: 10, day: 1),
             amount: nil, isEstimate: false, status: nil)
-        #expect(item.identity == .subscription)
+        #expect(item.identity == .subscription(nil))
     }
 
     @Test func aPlannedPaymentKeepsTheCategoryOfItsRule() throws {

@@ -112,7 +112,7 @@ possible. Keys, markers and compaction policy are security/persistence concerns.
 | `Occurrence` | rule/terms record/slot, status, obligation, accepted actual or draft | Processing and retry have one durable occurrence outcome. |
 | `Obligation` | direction, exact due money, due date, terms/plan/subscription/debt owner | Amount, paid coverage, waived/cancelled portions reconcile. |
 | `PaidCoverage` | obligation, actual component, exact obligation money, actual money/rate | Many-to-many; caps apply to both sides; no duplicate forecast deduction. |
-| `Subscription`, `SubscriptionTerms`, `ServiceInterval` | counterparty, type, last usage answer and date, terms revisions, service/trial/prepaid intervals, occurrences | Access dates differ from charge dates and actual payment dates. |
+| `Subscription`, `SubscriptionTerms`, `ServiceInterval` | counterparty, type, optional expense category, last usage answer and date, terms revisions, service/trial/prepaid intervals, occurrences | Access dates differ from charge dates and actual payment dates. |
 | `Budget`, `BudgetPeriod`, `BudgetRule` | mode, date range, inclusion order, rollover policy, optional closed snapshot | An actual split counts once within a budget; overlapping budgets are separate views. |
 | `FundingTarget` | purpose, target money, deadline, priority, policy, links to envelope/goal/plan | One funding identity; shared view references do not copy assignment. |
 | `FundingAllocation` | target, source pool/account unit, exact assigned money, backing basis, period, state | Eligible backing checked; protected release is explicit. |
