@@ -78,6 +78,45 @@ extension NativeEntryTests {
         capture(app, name: "Native Capture planned saved EN")
     }
 
+    func testADuplicateWaitsForKeepBothAndTwoAmountsAskForACheck() async {
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
+        await createFirstAccount(app)
+        func analyze(_ words: String) {
+            app.shellElement("shell.toolbar.add").tap()
+            let method = app.shellElement("native.entry.capture.text")
+            XCTAssertTrue(method.waitForExistence(timeout: shellTimeout))
+            method.tap()
+            let text = app.shellElement("native.capture.text")
+            XCTAssertTrue(text.waitForExistence(timeout: shellTimeout))
+            text.tap(); text.typeText(words)
+            app.buttons["native.capture.analyze"].tap()
+            XCTAssertTrue(app.shellElement("native.capture.summary").waitForExistence(timeout: shellTimeout))
+        }
+        analyze("Coffee 4.50")
+        app.buttons["native.capture.save"].tap()
+        XCTAssertTrue(app.staticTexts["Saved 1 record"].waitForExistence(timeout: shellTimeout))
+        app.buttons["native.capture.done"].tap()
+
+        analyze("Coffee 4.50; lunch 12 or 15")
+        capture(app, name: "Native Capture duplicate and check EN")
+        XCTAssertEqual(app.shellElement("native.capture.selected").label, "Selected 0 of 2")
+        let duplicate = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Possible duplicate"))
+            .firstMatch
+        XCTAssertTrue(duplicate.waitForExistence(timeout: shellTimeout), "The earlier record is named.")
+        let check = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Several amounts found"))
+        lifeReveal(check.firstMatch, in: app, inSheet: true)
+        XCTAssertTrue(check.firstMatch.waitForExistence(timeout: shellTimeout), "Two amounts ask for a check.")
+        let keep = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.capture.keepBoth."))
+            .firstMatch
+        lifeReveal(keep, in: app, inSheet: true)
+        keep.tap()
+        XCTAssertEqual(app.buttons["native.capture.save"].label, "Save selected (1)", "Keep both checks the card.")
+        app.buttons["native.capture.save"].tap()
+        XCTAssertTrue(
+            app.shellElement("native.capture.saved.partial").waitForExistence(timeout: shellTimeout),
+            "The card that needs a check stays for a decision.")
+    }
+
     func testAnOfflineCloudRunSaysSoAndTheNextRunWorks() async {
         let app = launchShell(
             ShellLaunch.english + [
