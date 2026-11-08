@@ -86,7 +86,8 @@ final class NativeCapitalAccessibilityTests: XCTestCase {
         try app.performAccessibilityAudit(for: ShellAccessibilityTests.enforced) { issue in
             let record = XCTAttachment(
                 string: "\(name): \(issue.compactDescription) | \(issue.detailedDescription) | "
-                    + "label=\(issue.element?.label ?? "nil") id=\(issue.element?.identifier ?? "nil")")
+                    + "label=\(issue.element?.label ?? "nil") id=\(issue.element?.identifier ?? "nil") "
+                    + "type=\(issue.element?.elementType.rawValue ?? 0) frame=\(issue.element?.frame ?? .zero)")
             record.name = name + " audit issue"; record.lifetime = .keepAlways; self.add(record)
             return false
         }

@@ -71,6 +71,8 @@
                     }
                 }
             }
+            // On iPad a page-sized sheet keeps every row readable at large text sizes.
+            .presentationSizing(.page)
             .interactiveDismissDisabled(!saved)
             .confirmationDialog(Text.shell("Discard these changes?"), isPresented: $askDiscard) {
                 Button(role: .destructive) {
