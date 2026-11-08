@@ -61,6 +61,9 @@ funding, authority, or retention in a screen or adapter.
 | Manual price freshness (2026-11-08) | A manual price older than the asset's freshness limit is marked stale and still values the holding; the rule and default limit match noncash valuations |
 | Retained Capital snapshots (2026-11-08) | Veyrandi saves a Capital snapshot automatically at the end of each month, and the person can save one at any time; saved snapshots stay as recorded |
 | Personal facts entry (2026-11-08) | The Personal facts row is only in Settings › Privacy, not in Analytics. The hub shows only parts that work today, first Earning and saving equivalents; parts that need a statistical series wait until the owner approves one |
+| Foreign purchase refund (2026-11-08) | A refund of a foreign-currency purchase uses the amount that the bank actually credited to the account. A rate difference stays on the purchase as a gain or loss |
+| Split purchase refund category (2026-11-08) | A refund of a split purchase has the same category shares as the purchase by default. The person can change them |
+| Transfer as a split part (2026-11-08) | A split part can be a transfer to another account of the same person. That part is not spending, and it moves money between the two accounts |
 
 EU names a target region, not identical banking, tax or statistical coverage in
 all member states. Country/territory identity, display language and display locale
