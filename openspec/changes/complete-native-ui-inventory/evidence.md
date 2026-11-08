@@ -1765,3 +1765,19 @@ Limits:
 - The limit is per device and per calendar month; requests on other devices are not counted. Reviews and the limit are device preferences and are not in backups.
 - The Recovery button of a refused send reads "Choose another route"; it opens AI settings, where the limit is.
 - Open for 6.2: run delete, export and Trash in history, the microphone in the composer, the Data scope of spaces and domains, entry from cards, streaming, and the receipt lookup for an unknown charge.
+
+## Subscription category (task 4.6, 2026-11-08)
+
+Covers `ee313b8b` (stored category and mark color) and `52511951` (form and Details). Task 4.6 stays open: merchant logos wait for the owner.
+
+- Owner decision 2026-11-08 ("Store a category"), recorded in `docs/product-decisions.md`; `docs/domain-model.md` and `docs/data-model.md` are updated. The category is optional: a subscription without one keeps the neutral mark, so no current subscription needs a choice.
+- Model: `SubscriptionProfile.category` is a scoped reference to a category of the same space. The unreleased wire format stores it directly, without a migration. Restore maps it to the new category identity. Review refuses a category that is missing, not active, or income only.
+- Marks: `NativeEntityIdentity.subscription` carries the stored category color. Planned charges (rows, rings and calendar discs), the Overview upcoming ring and the title chip use that color with the renewal glyph. The glyph stays `calendar-sync`, because no item glyph set is bundled. Hidden mode shows no category, as before.
+- Page: the form has a Category picker with the active categories that an expense can take; Details shows "Category" with the name or "None". Hidden mode leaves the row out.
+- Red: `swift test --filter NativeSubscriptionCategoryTests` failed to compile ("extra argument 'category' in call"; "enum case 'subscription' has no associated values"). UI: `testStoredCategoryShowsInDetailsAcrossARelaunch` failed with no Category row in Details (`tests-ui-20261108T155358Z-33896`).
+- Green, package: `swift test --filter "Subscription|NativePlannedCalendar|NativeEntityIdentity|LedgerRestore|LedgerArchive"`, exit 0, with `NativeSubscriptionCategoryTests` 4 of 4 (archive and restore, other space refused, income or missing category refused, planned charge color).
+- Green, unit, iPhone 17, iOS 27.0: `NativeEntityMarkTests` and `NativePlannedTextTests`, 17 of 17 (`tests-unit-20261108T160743Z-30094`).
+- Green, UI: `NativeCardSystemTests` 4 of 4 and the three earlier `NativeSubscriptionTests`, in `tests-ui-20261108T160929Z-38373`; the new test then failed because the picker sits in the last lazy section, and the test now scrolls to it. Final run on a fresh store: create a category "Streaming", create a subscription with it, Details reads "Streaming" before and after a relaunch, 1 of 1 (`tests-ui-20261108T164746Z-37515`). The screenshot shows the Category row; the colored title chip is checked by the unit test, not in a screenshot.
+- Lint: `./tools/lint.sh`, exit 0. Russian strings exist for "Category" (Категория) and "None" (Нет).
+- Finding, not changed: editing a subscription of the example book stopped at the review with "Check the subscription fields and current source. Your entries remain available." The cause was not found: a package probe could not build because the disk was full. It is not known whether this happens without the category change; the fresh-store path works.
+- Not run: iPad, Russian, larger text and dark appearance for the new row and the colored marks.
