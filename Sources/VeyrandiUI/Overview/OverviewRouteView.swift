@@ -15,7 +15,7 @@
             switch route {
             case .trips: NativeOverviewTripsList()
             case let .trip(tripID): NativeOverviewTripDetail(tripID: tripID)
-            case .workInsight: NativeOverviewWorkInsightDetail()
+            case .workInsight: NativeOverviewWorkInsightDetail().nativeOpensInsight(.work, spaceID: spaceID)
             case let .emptyOwner(kind): NativeOverviewEmptyOwner(kind: kind)
             case .cashFlowDetail: calculated { NativeOverviewCashFlowDetail(snapshot: $0) }
             case .flowList: calculated { NativeOverviewCashFlowList(snapshot: $0) }

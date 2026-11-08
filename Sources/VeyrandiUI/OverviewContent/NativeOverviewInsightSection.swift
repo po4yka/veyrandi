@@ -11,6 +11,8 @@
         @Environment(\.amountsHidden) private var hidden
         @State private var creating = false
         var showsTitle = true
+        /// Analytics marks the insight New until its page opens.
+        var marksNew = false
 
         var body: some View {
             VStack(alignment: .leading, spacing: 16) {
@@ -21,7 +23,10 @@
                     NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .workInsight)) {
                         VStack(alignment: .leading, spacing: 16) {
                             Label {
-                                if hidden { Text.shell("Work equivalent") } else { Text(verbatim: work.name) }
+                                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                                    if hidden { Text.shell("Work equivalent") } else { Text(verbatim: work.name) }
+                                    if marksNew { NativeInsightNewMark(.work, spaceID: ledger.spaceID.rawValue) }
+                                }
                             } icon: {
                                 Image(systemName: "laptopcomputer")
                             }

@@ -1524,3 +1524,20 @@ Limits:
 - Green, iPhone 17, iOS 26.5, on `9f0571dc` with these edits: `tests-ui-20261108T063443Z-16336`, exit 0, 2 of 2 (with the existing pause test after its setup moved into a helper). `swift test --filter NativePlanningDraft`: 32 tests passed, exit 0.
 
 Limits: the stale pass uses a test writer in the same process, not a second scene or device; no red was observed for the stale pass alone; native abandonment covers an unprepared draft, and abandonment of a retained review is package-level only; no iPad or Russian run.
+
+## New marks on Analytics insights (task 4.4a, 2026-11-08)
+
+- Change: `b9f253e9`. Each unopened insight (the work insight card and Subscriptions a year) shows the word New after its title. Opening the insight page marks it opened. The opened state is kept for each space on this device and survives a restart. Hidden mode keeps the mark, because the mark shows no amount. VoiceOver reads New with the row. The Insights header has no count (handoff AS-14).
+- Red: `NativeAnalyticsInsightMarkTests/testUnopenedInsightsCarryANewMarkUntilTheirPageOpens` failed on iPhone 17 Pro (iOS 27): the unopened work insight read "Laptop plan, 80, Work hours, …, Open the insight", with no New.
+- Green, iPhone 17 Pro: that test and the six `NativeAnalyticsRootTests` passed, 7 of 7 (`tests-ui-20261108T060341Z-27079`). Screenshots: both insights New; hidden mode shows "Work equivalent New" and no amount; after the two pages open and after a restart, no New.
+- Green, iPad Pro 13-inch: the same test and `ShellIPadTests/testAnalyticsStackSurvivesNativeNavigationRotationAndSheets` passed, 2 of 2 (`tests-ui-20261108T061355Z-56853`).
+- Source navigation: the subscription page opens from the Analytics row and returns to Analytics; the work insight page opens from the card and returns to Analytics.
+- Lint: SwiftLint strict and swift-format strict pass on the changed files.
+- Limits: Russian ("Новое") and the largest text size were not observed natively. A page that opens from Overview or Planning also marks its insight opened; no test covers that path.
+- Open, owner decision: the place of the Personal facts row. The mockup shows it on the Analytics root of the Personal space and also in Settings › Privacy, and both open the Personal facts hub. Task 4.4 has not built a native hub yet.
+
+## Personal facts place and the statistical source (task 4.4a, 2026-11-08)
+
+- Owner decision 2026-11-08: the Personal facts row is only in Settings › Privacy, not in Analytics, and first release builds the Personal facts hub. Recorded in `docs/product-decisions.md` and `docs/design/spec/03-information-architecture.md`. The HTML mockup still shows the row in Analytics; it was not changed.
+- Blocked part: no production statistical series is approved. `docs/product-decisions.md` (Statistical fact defaults) requires repository review of terms, coverage, transformations, cadence, retention and revision rules first. The mockup hub used synthetic approved contracts. The comparison profile inputs depend on the metric of the selected series. The ranks, population reach, fact feed, retained facts and cost context depend on its releases.
+- Owner question: which statistical series does Veyrandi approve first (metric, countries, publisher), and may the app download its releases? Until then, should the hub ship with only the parts that need no series?

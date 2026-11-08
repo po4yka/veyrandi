@@ -38,7 +38,8 @@
             case let .budget(root, _, budgetID): NativeBudgetRoutePage(budgetID: .init(budgetID), root: root)
             case let .budgetDays(_, _, budgetID, periodID):
                 NativeBudgetPaceDaysPage(budgetID: .init(budgetID), periodID: .init(periodID))
-            case let .subscriptionCosts(root, _): NativeSubscriptionCostsPage(root: root)
+            case let .subscriptionCosts(root, spaceID):
+                NativeSubscriptionCostsPage(root: root).nativeOpensInsight(.subscriptions, spaceID: spaceID)
             case .purchaseDecisions: NativePurchaseDecisionsPage()
             case .subscriptionReview: NativeSubscriptionReviewPage()
             case let .goal(_, _, goalID): NativeGoalDetail(goalID: .init(goalID))
