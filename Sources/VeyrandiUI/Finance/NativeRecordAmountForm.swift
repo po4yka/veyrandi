@@ -4,8 +4,8 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The amount and date of a linked refund or a deposit settlement. A rule failure keeps both fields. While amounts are
-    /// hidden, the amount field shows only what the person types into it now; the stored amount stays.
+    /// The amount and date of a linked refund or a deposit settlement. A rule failure keeps both fields. While amounts
+    /// are hidden, the amount field shows only what the person types into it now; the stored amount stays.
     struct NativeRecordAmountForm: View {
         let title: LocalizedStringKey
         let help: LocalizedStringKey?
