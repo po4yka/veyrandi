@@ -11,6 +11,7 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @State private var amount = ""
+        @State private var credited = ""
         @State private var date = Date()
         @State private var saving = false
         @State private var failed = false
@@ -34,6 +35,12 @@
                     TextField(text: $amount) { Text.shell("Refund amount") }
                         .keyboardType(.decimalPad)
                         .accessibilityIdentifier("native.purchases.refund.amount")
+                    // Owner decision 2026-11-08: a foreign purchase returns the amount that the bank credited.
+                    if creditCurrency != nil {
+                        TextField(text: $credited) { Text.shell("Credited to the account") }
+                            .keyboardType(.decimalPad)
+                            .accessibilityIdentifier("native.purchases.refund.credited")
+                    }
                     DatePicker(selection: $date, displayedComponents: .date) { Text.shell("Refund date") }
                     Button {
                         Task { await record() }
@@ -52,6 +59,10 @@
 
         private var expense: LedgerEvent? { ledger.book?.events.first { $0.id == event && $0.metadata.state.isActive } }
         private var earlier: [EntityID<LedgerEvent>] { session.book.review(for: event).refunds }
+        private var creditCurrency: Currency? {
+            guard let expense, let book = ledger.book else { return nil }
+            return NativePurchaseRefund.creditCurrency(of: expense, in: book)
+        }
 
         /// Starts with the part of the purchase that is not refunded yet.
         private func fillRemaining() {
@@ -66,8 +77,10 @@
                 let currency = expense.components.first(where: { $0.purpose == .expense })?.amount.currency,
                 let money = try? LocalizedMoneyInput.parse(amount, currency: currency, locale: locale),
                 let command = try? NativePurchaseRefund.prepare(
-                    of: expense, amount: money, on: day, read: read, stamp: (ledger.deviceID, Date()),
-                    earlier: earlier),
+                    of: expense, amount: money,
+                    credited: creditCurrency.flatMap {
+                        try? LocalizedMoneyInput.parse(credited, currency: $0, locale: locale)
+                    }, on: day, read: read, stamp: (ledger.deviceID, Date()), earlier: earlier),
                 case .event(let refund)? = command.operations.first
             else {
                 failed = true

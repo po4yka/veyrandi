@@ -51933,6 +51933,142 @@
           }
         }
       }
+    },
+    "Credited to the account" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Credited to the account"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зачислено на счёт"
+          }
+        }
+      }
+    },
+    "Loss from the rate: %@. It stays on the purchase." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loss from the rate: %@. It stays on the purchase."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Потеря на курсе: %@. Она остаётся на покупке."
+          }
+        }
+      }
+    },
+    "Gain from the rate: %@. It stays on the purchase." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gain from the rate: %@. It stays on the purchase."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выгода на курсе: %@. Она остаётся на покупке."
+          }
+        }
+      }
+    },
+    "The bank credited the purchase rate." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The bank credited the purchase rate."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Банк зачислил по курсу покупки."
+          }
+        }
+      }
+    },
+    "Enter the amount in %@ that the bank credited." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the amount in %@ that the bank credited."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите сумму в %@, которую зачислил банк."
+          }
+        }
+      }
+    },
+    "Category, share %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Category, share %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Категория, доля %lld"
+          }
+        }
+      }
+    },
+    "The refund has the same shares as the purchase." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The refund has the same shares as the purchase."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Возврат делится в тех же долях, что и покупка."
+          }
+        }
+      }
+    },
+    "Transfer to %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transfer to %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевод на %@"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

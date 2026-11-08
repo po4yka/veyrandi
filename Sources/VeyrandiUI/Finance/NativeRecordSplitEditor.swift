@@ -11,7 +11,14 @@
             let id = UUID()
             var amount = ""
             var category: EntityID<VeyrandiCore.Category>?
+            /// Owner decision 2026-11-08: the other account that this part moves money to. It is not spending.
+            var transfer: EntityID<AccountUnit>?
             var note = ""
+        }
+        /// What a part is: spending in a category, or a transfer to another account of the person.
+        private enum Use: Hashable {
+            case category(EntityID<VeyrandiCore.Category>?)
+            case transfer(EntityID<AccountUnit>)
         }
         private enum Field: Hashable { case amount(UUID), note(UUID) }
 
@@ -168,7 +175,8 @@
                 amount.map { amount in
                     NativeRecordSplitPart(
                         amount: amount,
-                        category: part.category.map { .init(spaceID: ledger.spaceID, id: $0) }, note: part.note)
+                        category: part.category.map { .init(spaceID: ledger.spaceID, id: $0) }, note: part.note,
+                        transfer: part.transfer.map { .init(spaceID: ledger.spaceID, id: $0) })
                 }
             }
             Task {
@@ -219,18 +227,26 @@
         }
 
         /// At accessibility text sizes, a menu picker cuts a long category name. There the row shows the label and
-        /// the name on their own wrapped lines, and the same choices open from a menu.
+        /// the name on their own wrapped lines, and the same choices open from a menu. The choices end with the other
+        /// accounts in the same currency, for a part that moves money there.
         @ViewBuilder private func categoryRow(_ index: Int) -> some View {
-            let picker = Picker(selection: $parts[index].category) {
-                Text.shell("Uncategorized").tag(EntityID<VeyrandiCore.Category>?.none)
+            let picker = Picker(selection: use(index)) {
+                Text.shell("Uncategorized").tag(Use.category(nil))
                 ForEach(ledger.book?.catalog.activeCategories(for: .expense) ?? [], id: \.id) { value in
-                    Text(verbatim: value.name).tag(Optional(value.id))
+                    Text(verbatim: value.name).tag(Use.category(value.id))
+                }
+                if !destinations.isEmpty {
+                    Section {
+                        ForEach(destinations, id: \.id) { unit in
+                            Text.shell("Transfer to \(accountName(unit))").tag(Use.transfer(unit.id))
+                        }
+                    }
                 }
             } label: {
                 Text.shell("Category")
             }
             if textSize.isAccessibilitySize {
-                let name = categoryName(parts[index].category)
+                let name = useName(parts[index])
                 Menu {
                     picker.pickerStyle(.inline)
                 } label: {
@@ -249,8 +265,35 @@
             }
         }
 
-        private func categoryName(_ id: EntityID<VeyrandiCore.Category>?) -> Text {
-            if let name = ledger.book?.catalog.categories.first(where: { $0.id == id })?.name {
+        /// Other active accounts in the currency of the record. The account of the record is left out.
+        private var destinations: [AccountUnit] {
+            guard let movement = event.movements.first, let currency else { return [] }
+            return (ledger.book?.units ?? []).filter {
+                $0.metadata.state.isActive && $0.currency == currency && $0.id != movement.accountUnit.id
+            }
+        }
+
+        private func use(_ index: Int) -> Binding<Use> {
+            Binding(
+                get: { parts[index].transfer.map(Use.transfer) ?? .category(parts[index].category) },
+                set: { value in
+                    switch value {
+                    case .category(let id): parts[index].category = id; parts[index].transfer = nil
+                    case .transfer(let id): parts[index].transfer = id; parts[index].category = nil
+                    }
+                })
+        }
+
+        private func accountName(_ unit: AccountUnit) -> String {
+            NativeEntryAccountPresentation.label(
+                name: ledger.book?.accounts.first { $0.id == unit.account.id }?.name ?? "", currency: unit.currency,
+                hidden: hidden, locale: locale)
+        }
+
+        private func useName(_ part: Part) -> Text {
+            if let id = part.transfer, let unit = destinations.first(where: { $0.id == id }) {
+                Text.shell("Transfer to \(accountName(unit))")
+            } else if let name = ledger.book?.catalog.categories.first(where: { $0.id == part.category })?.name {
                 Text(verbatim: name)
             } else {
                 Text.shell("Uncategorized")
