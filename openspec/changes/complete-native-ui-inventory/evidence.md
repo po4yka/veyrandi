@@ -1557,7 +1557,6 @@ Limits:
 - Split form and noncash form audit ("Potentially inaccessible text", no element): on iPad these forms opened as small centred sheets at the largest text size, with clipped rows under the docked button and readable text in the dimmed screen behind. Both forms now use a page-sized sheet on iPad (`.presentationSizing(.page)`); all rows show. `NativeCapitalAccessibilityTests` pass 2 of 2 on iPad. The audit record now also names the element type and frame.
 - Not checked: RU, the largest text size and iPad for the growth, image and snapshot screens.
 
-||||||| 9f0571dc
 
 ## Planning drafts: denied and stale writes, safe abandonment and recovery (task 4.2d, end, 2026-11-08)
 
