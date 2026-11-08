@@ -56,6 +56,7 @@ funding, authority, or retention in a screen or adapter.
 | Tax scope | Recordkeeping, user rates, scenarios and export; no statutory tax engine |
 | External costs | Model both user-funded and application-funded service routes |
 | Noncash archive (2026-11-08) | Net worth stops counting an archived noncash position from its archive date; its valuations and history stay |
+| Capital growth (2026-11-08) | First release includes growth assumptions (return, contributions, fees, tax, inflation, horizon) and the capital growth scenario |
 
 EU names a target region, not identical banking, tax or statistical coverage in
 all member states. Country/territory identity, display language and display locale
