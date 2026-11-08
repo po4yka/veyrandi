@@ -13,6 +13,18 @@ struct NativeImportRepeatTests {
         var settings: NativeImportSettings
 
         var preview: NativeImportPreview { NativeImportEvaluation.evaluate(file, settings: settings, book: book) }
+
+        mutating func commit() throws -> LedgerCommand {
+            let command = try NativeImportCommand.prepare(
+                preview, file: file, read: fixture.read(book), deviceID: fixture.device, instant: fixture.instant,
+                timeZone: .gmt)
+            book = try book.applying(command, at: fixture.instant).book
+            return command
+        }
+
+        func plan(_ name: String) throws -> RepeatingPaymentPlan {
+            try #require(book.planning.repeatingPayments.first { $0.rule.name == name })
+        }
     }
 
     /// The fixture day, 24 Sep 2026, is the import day.
@@ -76,5 +88,61 @@ struct NativeImportRepeatTests {
         #expect(context.preview.createdRepeats.map(\.row) == ["row 1", "row 3"])
         context.settings.excluded = ["row 3"]
         #expect(context.preview.createdRepeats.map(\.row) == ["row 1"])
+    }
+
+    @Test("Each ticked proposal is a repeating payment that starts after its row and on or after today")
+    func createdPlans() throws {
+        var context = try context(
+            """
+            Date,Amount,Payee,Repeat,Account,Currency
+            2026-09-01,-800,Landlord,monthly,,
+            2026-09-24,-9,Gym,weekly,,
+            2026-09-10,-2,Bus,daily,,
+            2026-08-31,-40,Water,quarterly,,
+            2026-01-15,-120,Insurance,annual,,
+            2026-09-24,-3,Coffee,daily,,
+            2026-09-20,-15,Cloud,monthly,Travel card,EUR
+            2026-09-21,-4,Paper,monthly,,
+
+            """)
+        context.settings.repeating = Set((1...7).map { "row \($0)" })
+        let command = try context.commit()
+        let starts: [(String, String, RecurrenceSchedule)] = [
+            ("Landlord", "2026-10-01", .monthly(every: 1, day: 1)),
+            ("Gym", "2026-10-01", .weekly(every: 1, weekdays: [4])),
+            ("Bus", "2026-09-24", .daily(every: 1)),
+            ("Water", "2026-11-30", .monthly(every: 3, day: 31)),
+            ("Insurance", "2027-01-15", .yearly(every: 1, month: 1, day: 15)),
+            ("Coffee", "2026-09-25", .daily(every: 1)),
+            ("Cloud", "2026-10-20", .monthly(every: 1, day: 20)),
+        ]
+        for (name, start, schedule) in starts {
+            let terms = try #require(try context.plan(name).currentTerms)
+            let day = terms.recurrence.terms.effective.start
+            #expect(String(format: "%04d-%02d-%02d", day.year, day.month, day.day) == start, "\(name)")
+            #expect(terms.recurrence.terms.settings.schedule == schedule, "\(name)")
+        }
+        #expect(context.book.planning.repeatingPayments.count == 7)
+        let landlord = try #require(try context.plan("Landlord").currentTerms)
+        #expect(landlord.amount == (try Money("800", currency: .eur)))
+        #expect(landlord.account.id == context.fixture.sourceUnit.id)
+        let card = try #require(context.book.accounts.first { $0.name == "Travel card" })
+        let cloud = try #require(try context.plan("Cloud").currentTerms)
+        #expect(context.book.units.first { $0.id == cloud.account.id }?.account.id == card.id)
+        // The records and the plans are one command, so a failed save leaves neither.
+        let kinds = command.operations.map { operation -> String in
+            if case .event = operation { "event" } else if case .repeatingPayment = operation { "plan" } else { "" }
+        }
+        #expect(kinds.filter { $0 == "event" }.count == 8)
+        #expect(kinds.filter { $0 == "plan" }.count == 7)
+        let rules = try NativeOccurrenceAgenda.rules(in: context.book, asOf: context.fixture.day)
+        #expect(Set(rules.map(\.name)).count == 7)
+    }
+
+    @Test("A commit without ticks creates no repeating payment")
+    func noTicks() throws {
+        var context = try context(rows)
+        _ = try context.commit()
+        #expect(context.book.planning.repeatingPayments.isEmpty)
     }
 }
