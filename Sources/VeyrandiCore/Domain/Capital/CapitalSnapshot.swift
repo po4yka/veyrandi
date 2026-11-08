@@ -1,4 +1,4 @@
-public import Foundation
+import Foundation
 
 public enum CapitalSnapshotOrigin: String, Hashable, Sendable, CaseIterable {
     /// Saved by Veyrandi for the end of a month.
