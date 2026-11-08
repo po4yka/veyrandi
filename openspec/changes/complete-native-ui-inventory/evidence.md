@@ -1496,9 +1496,7 @@ Limits:
 ### Task 4.3 owner decisions
 
 - Decided 2026-11-08 and recorded in `docs/product-decisions.md`: noncash archive ("stop counting at archive") and capital growth ("build it in first release"). Both are implemented below.
-- Holding image: no capital owner can hold an image yet (Core also refuses a goal image).
-- Price freshness: Core limits only provider prices, and providers are deferred; should manual prices get a freshness limit?
-- Retained Capital snapshots: when a snapshot is retained (at each month end, or when the person saves one). The docs decide that retained snapshots stay historical with a stale notice, but not when they are made.
+- Decided 2026-11-08 and recorded in `docs/product-decisions.md` (`0608fa7d`): holding and goal images, manual price freshness, and retained Capital snapshots (month end and on request). All three are implemented below. No 4.3 owner decision remains open.
 
 ### Task 4.3 noncash archive (2026-11-08)
 
@@ -1513,3 +1511,29 @@ Limits:
 - Red: `NativeCapitalGrowthTests` did not compile (`NativeCapitalGrowthInput` and `NativeCapitalGrowthProjection` missing).
 - Green: the 5 new tests and the 11 Core growth tests passed. Expected values come from an independent Python Fraction calculation: 1,000 start, 100 a month, 12 % return, 1.2 % fees, 25 % tax for 1 year gives 2,337.89, fees 20.66, tax 45.96, paid in 2,200.00; zero assumptions keep 100; 12 % return with 12 % inflation keeps 100 in today's money; a withdrawal of 60 from 100 runs out in the second month.
 - Native: `NativeCapitalGrowthTests` passed on iPhone 17 Pro, iOS 26.5; the screen shows the same four values, and a withdrawal of 5,000 states when capital runs out. Not checked: RU, the largest text size and iPad for this screen.
+
+### Task 4.3 manual price freshness (2026-11-08)
+
+- `474da7b5`: `InvestmentAsset.manualFreshnessDays` (default 365, range 0 to 36,500, the same as a noncash valuation). A manual price older than the limit still values the holding; `isStale(_:asOf:)` marks it, and the holding detail shows "This price is older than its freshness limit." under the selected price. The asset details form sets the limit; later prices, the archive and a restore keep it.
+- Red: `NativePriceFreshnessTests` did not compile (`manualFreshnessDays`, `isStale`, `NoncashDefinition.defaultFreshnessDays` missing). Green: 2 tests. The commit alone builds with `swift build --build-tests` in a detached worktree (exit 0).
+- Native: `testAManualPriceOlderThanTheFreshnessLimitIsMarkedStale` (iPhone 17 Pro, iOS 26.5) passed: a limit of 0 days and a price dated yesterday show the stale mark, also after relaunch. First runs failed on the test (the new field had no keyboard Done, and price history shows only with two prices); the mark moved to the selected price row, which always shows.
+
+### Task 4.3 holding and goal images (2026-11-08)
+
+- `f698de93`: `AssetPosition.image` and the existing `SavingsGoal.image` name one photo in the encrypted attachment store. Attachments now have a typed owner (`NativeAttachmentOwner`: a record, a holding or a goal), stored as kind and identity; backups list the attachments of every owner, and a restore binds each file to the restored owner. Goal edits keep the image. A new image is named in the ledger before the earlier file leaves the store; a failed commit removes the new file.
+- Red: `NativeOwnerImageTests` did not compile (`NativeAttachmentOwner`, `NativeOwnerImagePreparation` missing). Green: 3 tests (image through a split, a trade, the archive and a restore with the attachment bound to the restored holding; goal image kept on edit; missing owner, record owner and unchanged image refused). The attachment, backup and capture suites pass with the owner change.
+- Native: `NativeOwnerImageUITests` passed on iPhone: a photo from the Photos picker shows on a holding and on a goal, both stay after relaunch, and Remove image clears the holding image.
+
+### Task 4.3 retained Capital snapshots (2026-11-08)
+
+- `57fb23f5`: `CapitalSnapshot` is a ledger record (date, origin month end or saved, currency, assets, liabilities, net worth). It is saved once and never changes; a month end has one automatic snapshot. Capital has a Snapshots section with Save snapshot and the list; opening Capital saves every completed month end after the last automatic one (the last completed month end on first use). A snapshot whose current figure differs shows "Later records changed this figure."
+- Red: `NativeCapitalSnapshotTests` did not compile (`NativeCapitalSnapshotPreparation` missing). Green: saved figures, archive and restore, retry and repeat refused, first run and catch-up of month ends.
+- `6e3a092d` fix: trade, action, opening and debt repayment projections rebuilt the Capital catalog without snapshots, so these commands failed with `missingReference("revision entity")` once a snapshot existed. Found by `NativeExampleCapitalTests` (two debt tests failed; with the automatic save switched off the test passed). Red: `capitalCommandsKeepTheSnapshotsOfTheBook`; green after the fix.
+- Native: `NativeCapitalSnapshotUITests` passed on iPhone: the example book shows the Aug 31 month end, Save snapshot adds a Saved row, both stay after relaunch, and the month end is saved once.
+
+### Task 4.3 iPad findings fixed (2026-11-08)
+
+- Noncash currency picker: it is now a pushed list (`.pickerStyle(.navigationLink)`), not a menu that opens in its own window over the keyboard. On iPad Air 11-inch (M4), iOS 26.5 the RU largest-text noncash audit (which opens the picker with the keyboard up) and `testValuationCorrectionKeepsTheOriginalAndSurvivesRelaunch` pass; no crash report.
+- Split form and noncash form audit ("Potentially inaccessible text", no element): on iPad these forms opened as small centred sheets at the largest text size, with clipped rows under the docked button and readable text in the dimmed screen behind. Both forms now use a page-sized sheet on iPad (`.presentationSizing(.page)`); all rows show. `NativeCapitalAccessibilityTests` pass 2 of 2 on iPad. The audit record now also names the element type and frame.
+- Not checked: RU, the largest text size and iPad for the growth, image and snapshot screens.
+
