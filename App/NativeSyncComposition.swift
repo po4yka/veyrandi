@@ -217,7 +217,9 @@ enum NativeLedgerComposition {
             repository: repository.ledger,
             draftStore: NativeEntryDraftReadComposition.store(repository.drafts, configuration: configuration),
             entryDefaultsStore: preferences.entryDefaults, reviewStore: repository.reviews,
-            planningDraftStore: repository.planningDrafts, executor: repository.executor,
+            planningDraftStore: NativePlanningDraftWriteComposition.store(
+                repository.planningDrafts, configuration: configuration),
+            executor: repository.executor,
             spaceID: configuration.activeSpaceID, deviceID: configuration.deviceID)
     }
 

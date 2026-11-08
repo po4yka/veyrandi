@@ -860,7 +860,7 @@ Checks on iOS 26.5, dedicated Simulators "Veyrandi 3.2 iPhone" (iPhone 17 Pro) a
 - `./tools/test-ios.sh ui VeyrandiUITests/NativeRecordPageTests` on the iPhone: exit 0, 6/6 at `e5cfbfd7`, and exit 0, 6/6 again after the VoiceOver label change.
 - `swift format lint --strict` and `swiftlint lint` on the changed Swift files: exit 0.
 - One temporary UI test, not kept, in Russian at the largest text size (AccessibilityXXXL), on the iPhone and the iPad: open Split, type an amount and a note, Use remainder, Confirm split, Undo split, open Record a refund. It passed on both. Observed in the screenshots and the accessibility tree:
-  - Text wraps. The only clipped text is the Category picker value on the iPhone, "Без к…ории" ("Без категории" on the iPad). On the iPad the sheet title shows "Разделен…", because Cancel and Confirm split take the bar.
+  - Text wraps. The only clipped text is the Category picker value on the iPhone, "Без к…ории" ("Без категории" on the iPad). Fixed later the same day; see "Record screen largest text follow-up". On the iPad the sheet title shows "Разделен…", because Cancel and Confirm split take the bar.
   - On the iPhone, the system moves Confirm split into the overflow menu of the bar ("Еще"). The menu item shows the full name and has no accessibility identifier.
   - On the iPad, Use remainder fills part 2 and "Разделено полностью" shows. The refund sheet shows the prefilled 60, the date and Save.
 - VoiceOver itself did not run. The accessibility tree gives these names: "Сумма, часть 1", "Заметка, часть 1", "Взять остаток, часть 2", "Категория, Без категории", "Добавить часть", and the headers "Часть 1" and "Часть 2".
@@ -875,7 +875,7 @@ iPad suite: `./tools/test-ios.sh ui VeyrandiUITests/NativeRecordPageTests` on th
 Largest text in `NativeTransactionsTests`:
 
 - `testSavedNoteRetainsEveryExactCompactRecordLeafAndPrivacy`: passed at `e5cfbfd7` with no change, 1/1.
-- `testLargestExactIncomeScrollsWithoutChangingRetainedBalanceOrPrivacy`: fails again, now at line 448 (`extremeIncomeSummaryCell` finds no window with the record page). Observed: after the drags toward the trailing end show "999.99", the first drag back toward the leading end leaves the record page and shows Transactions. A slow drag gives the same result. A temporary UIKit change that made `interactiveContentPopGestureRecognizer` wait for the pan of the amount scroll view did not change the result, so the iOS 26 swipe back from the content is not proven as the cause. Not fixed. A person at the largest text size can lose the record page when they scroll a long amount back. This needs its own investigation.
+- `testLargestExactIncomeScrollsWithoutChangingRetainedBalanceOrPrivacy`: fails again, now at line 448 (`extremeIncomeSummaryCell` finds no window with the record page). Observed: after the drags toward the trailing end show "999.99", the first drag back toward the leading end leaves the record page and shows Transactions. A slow drag gives the same result. A temporary UIKit change that made `interactiveContentPopGestureRecognizer` wait for the pan of the amount scroll view did not change the result, so the iOS 26 swipe back from the content is not proven as the cause. Fixed later the same day; the cause was in the test. See "Record screen largest text follow-up".
 
 Still open for task 3.2, which stays unticked:
 
@@ -884,6 +884,26 @@ Still open for task 3.2, which stays unticked:
 - The category of a refund of a split purchase starts as uncategorized. This is a default, not a contract rule.
 - Shared records at runtime (viewer and shared notice) need a second account.
 - The authority checks listed under "Not observed" and the foreign deposit gap in "Native record page actions".
+
+### Record screen largest text follow-up (task 3.2, 2026-11-08)
+
+Red first: `./tools/test-ios.sh ui VeyrandiUITests/NativeTransactionsTests/testLargestExactIncomeScrollsWithoutChangingRetainedBalanceOrPrivacy` on an iPhone 17 Pro Simulator, iOS 27.0, at `9f0571dc`: exit 1, line 448, `XCTAssertEqual failed: ("0") is not equal to ("1")`. The record page was gone.
+
+Cause, from the gesture screenshots of that run: after the drags toward the end, the amount stays scrolled to "999,999.99", so the scroll offset does not reset. The drag back starts at 15% of the cell width, about 55 pt. The amount scroll view starts after the icon column, at about 83 pt. So the drag starts on the list row, and the iOS 26 content swipe back closes the record page. This is correct system behavior. The defect was in the test. A person who drags on the amount line scrolls it.
+
+Changes:
+
+- `UITests/NativeTransactionsTests.swift`: the drag back starts 0.05 after the leading edge of the observed amount line and ends at 0.95 of the cell.
+- `NativeRecordSplitEditor`: at accessibility text sizes, the Category row is a menu with the label and the category name on their own wrapped lines. The same picker opens inline in the menu. The accessibility label is "Category" and the value is the name. At other sizes the menu picker does not change.
+
+Checks:
+
+- The same income test: exit 0, 1/1 (253 s).
+- `./tools/test-ios.sh ui VeyrandiUITests/NativeRecordPageTests` on the iPhone: exit 0, 6/6, after the Category change.
+- One temporary UI test, not kept, in Russian at AccessibilityXXXL on the iPhone: the Category row shows "Категория" and then "Без категории" in full on two left-aligned lines. The menu opens with "Без категории" checked, and the choice closes it. Accessibility tree: `Button, identifier 'native.record.split.category.0', label 'Категория', value 'Без категории'`.
+- `./tools/lint.sh`: exit 0.
+
+Not changed: on the iPad the Split sheet title shows "Разделен…", because Cancel and Confirm split take the bar. On the iPhone Confirm split moves into the bar overflow menu. Both are system bar behavior. VoiceOver itself did not run; the names come from the accessibility tree. The four iPad failures of `NativeRecordPageTests` above stay as recorded: that suite targets the iPhone stack.
 
 ## Foreign deposit return cash
 
@@ -1513,6 +1533,17 @@ Limits:
 - Red: `NativeCapitalGrowthTests` did not compile (`NativeCapitalGrowthInput` and `NativeCapitalGrowthProjection` missing).
 - Green: the 5 new tests and the 11 Core growth tests passed. Expected values come from an independent Python Fraction calculation: 1,000 start, 100 a month, 12 % return, 1.2 % fees, 25 % tax for 1 year gives 2,337.89, fees 20.66, tax 45.96, paid in 2,200.00; zero assumptions keep 100; 12 % return with 12 % inflation keeps 100 in today's money; a withdrawal of 60 from 100 runs out in the second month.
 - Native: `NativeCapitalGrowthTests` passed on iPhone 17 Pro, iOS 26.5; the screen shows the same four values, and a withdrawal of 5,000 states when capital runs out. Not checked: RU, the largest text size and iPad for this screen.
+
+## Planning drafts: denied and stale writes, safe abandonment and recovery (task 4.2d, end, 2026-11-08)
+
+- Earlier evidence: "Scoped raw Planning draft session" (public session red, revision comparison and pointer guards) and "Native incomplete Planning pause and recovery" (native Pause red, relaunch of raw `12.`, one save of the correction).
+- Missing before this pass: a native draft write that fails. New DEBUG-only hook `App/NativePlanningDraftWriteTesting.swift`, active only in an isolated test store. `-native-test-planning-draft-write-failure` denies each Planning draft write. `-native-test-planning-draft-stale-write` lets a second writer accept the stored draft first, so the editor's write meets a real revision conflict in `SwiftDataPlanningDraftStore`.
+- New UI test `NativePlanningDraftTests.testDeniedAndStaleDraftWritesKeepThePausedDraftUntilItIsDiscarded`. A budget "Paused budget" with raw limit `12.` is paused. For each flag, the draft reopens with `12.`, the limit changes to `20`, the field keeps `20`, the form shows "Draft could not be kept. Keep this form open and try again.", and Pause keeps the form open. After a normal relaunch the draft still reads `12.`. Cancel and "Discard changes" remove it; after a relaunch there is no draft, no budget, and the account reads 500.00.
+- Red: with the hook not wired, the denied pass failed at "the form must report the write" (`tests-ui-20261108T053200Z-7886`). Two later failures were test mechanics: the keyboard covered the form, and a `hittable` query predicate crashed the async runner.
+- Receipt and review recovery: native `NativeExampleCashFundingTests.testFailedReleaseSaveKeepsTheReservationUntilTheKeptReviewSaves` (task 4.2c) saves a kept review once from its draft row. Package `NativePlanningDraftSessionBehaviorTests` covers `resumeAndFinishAccepted`, `finishAcceptedStorageFailure`, `discardPaths`, `discardAfterDispatch` and `discardBlockedOrUnstored`; `NativePlanningDraftSafetyTests.staleAndReadOnlyWritesCannotEraseOrChangeRetainedInput` covers the store.
+- Green, iPhone 17, iOS 26.5, on `9f0571dc` with these edits: `tests-ui-20261108T063443Z-16336`, exit 0, 2 of 2 (with the existing pause test after its setup moved into a helper). `swift test --filter NativePlanningDraft`: 32 tests passed, exit 0.
+
+Limits: the stale pass uses a test writer in the same process, not a second scene or device; no red was observed for the stale pass alone; native abandonment covers an unprepared draft, and abandonment of a retained review is package-level only; no iPad or Russian run.
 
 ## New marks on Analytics insights (task 4.4a, 2026-11-08)
 
