@@ -36,6 +36,12 @@ public enum NativeSubscriptionPreparation {
         }
         let current = read.ledger.planning.subscriptions.first { $0.subscription.id == proposed.subscription.id }
         guard current == original else { throw DomainValidationError.conflict }
+        if let reference = proposed.subscription.profile.category {
+            // Only an active category that an expense can take may color a subscription.
+            guard let category = read.ledger.catalog.categories.first(where: { $0.id == reference.id }),
+                category.metadata.state.isActive, category.applicability != .income
+            else { throw DomainValidationError.invalidValue("subscription category") }
+        }
         let target = LedgerEntityReference.subscription(
             .init(spaceID: read.ledger.spaceID, id: proposed.subscription.id))
         let expected =
@@ -149,6 +155,7 @@ public enum NativeSubscriptionPreparation {
             }
         return [
             value.kind.rawValue, value.paymentAccount?.id.rawValue.uuidString ?? "",
+            value.category?.id.rawValue.uuidString ?? "",
             value.website?.absoluteString ?? "",
             value.usage.map { "\($0.inUse) \(day($0.day))" } ?? "", reminder,
         ]

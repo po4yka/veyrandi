@@ -12,6 +12,12 @@
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @State private var editor: SubscriptionEditorRoute?
         @State private var lifecycle: SubscriptionLifecycleRoute?
+        private func categoryColor(_ owner: SubscriptionPlan) -> Color? {
+            guard let book = ledger.book,
+                let category = NativeEntityIdentity.subscriptionCategory(owner.subscription, in: book)
+            else { return nil }
+            return OverviewColors.category(category.color)
+        }
         private var owner: SubscriptionPlan? {
             ledger.book?.planning.subscriptions.first { $0.subscription.id == ownerID }
         }
@@ -20,7 +26,7 @@
                 if let owner {
                     NativeTitleChip(
                         chip: .init(
-                            kind: .subscription,
+                            kind: .subscription(color: hidden ? nil : categoryColor(owner)),
                             name: hidden ? Localizer(locale: locale)("Subscription") : owner.subscription.name))
                     Text.shell(
                         owner.subscription.metadata.state == .archived

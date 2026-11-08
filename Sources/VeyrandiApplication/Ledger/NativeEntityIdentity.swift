@@ -1,10 +1,24 @@
 public import VeyrandiCore
 
-/// What the leading mark of a row stands for. A subscription has no category in Core, so it has its own case and
-/// never claims one.
+/// What the leading mark of a row stands for. A subscription keeps its renewal glyph and takes the color of its
+/// stored category; without a category it stays neutral.
 public enum NativeEntityIdentity: Hashable, Sendable {
     case category(EntityID<VeyrandiCore.Category>, CategoryIcon, CategoryColor)
-    case uncategorized, income, transfer, subscription
+    case uncategorized, income, transfer
+    case subscription(CategoryColor?)
+
+    /// The color of the stored category of a subscription, when that category is still active.
+    public static func subscription(_ subscription: Subscription, in book: LedgerBook) -> Self {
+        .subscription(subscriptionCategory(subscription, in: book)?.color)
+    }
+
+    /// The active category that a subscription stores, if any.
+    public static func subscriptionCategory(
+        _ subscription: Subscription, in book: LedgerBook
+    ) -> VeyrandiCore.Category? {
+        guard let id = subscription.profile.category?.id else { return nil }
+        return book.catalog.categories.first { $0.id == id && $0.metadata.state.isActive }
+    }
 
     /// The stored icon and color of a category.
     public static func of(_ category: VeyrandiCore.Category) -> Self {

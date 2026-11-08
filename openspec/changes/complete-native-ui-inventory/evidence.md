@@ -707,6 +707,8 @@ Gaps: the three kept renders were not visually inspected. VoiceOver, Dynamic Typ
 - Known gaps: Restore after leaving the page returns to the rule's values and loses an earlier change, because Core rejects a skipped override with values. An edit cannot change the payment day. A covered payment, also a fully paid one, blocks a currency edit from a date on or before it, with only the generic form message.
 - Handoff differences at low severity: Resume has no confirmation; End has one date picker, not After this payment, Today and On a date; the Planning row shows an amount (MA-9 shows none).
 
+## Backup attachments (task 5.2a, 2026-11-05)
+
 - Audit: confirmed. The archive had no attachment field, and the reviews said attachments were excluded. The restore review did warn, so that part of the audit was wrong.
 - Decision: encrypted backups keep attachment content. Readable exports and retained delivery rows do not. Imported source history does not copy content.
 - Red, before the restore install: `swift test --filter NativeBackupAttachment` failed "An attachment returns with its record after an encrypted backup and a private restore" at `attachments.first`.
@@ -739,6 +741,21 @@ Gaps: the three kept renders were not visually inspected. VoiceOver, Dynamic Typ
 - Privacy review: no change to the privacy manifest, usage descriptions, entitlements or Info.plist. The link holds the book name, because the preview must name the space; the link is as private as the channel that the owner selects.
 - Not observed: all real CloudKit sharing. Fakes stand in for participant lookup, share save and URL, `shareMetadata`, `accept` without `CKSharingSupported`, read-only enforcement, the error of a removed person, deletion of a zone-wide share by a participant, `participantID` after save, the `share-directory` record under `.ifServerRecordUnchanged`, and schema creation in the development environment. Two real iCloud accounts are necessary before this task can close.
 - Known gaps: screen controls still show for a Viewer, and the write boundary refuses them (other sessions are changing these screens). A failed join whose cleanup also fails can pass expiry on a later retry. A failed invite cleanup can leave a person on the share without a grant. A member who deletes the local book stays on the share. An owner who turns off sync on the last device strands members until a kit join. An editor can delete zone records or overwrite the directory: authentication detects the overwrite, not a deletion. A link received with no open book, or with the example book, is dropped. Administrator, own-record edit scope, ownership transfer and F-071 quotas do not ship.
+
+## Purchases and access (task 5.2d, 2026-11-06)
+
+- Scope: StoreKit 2 purchase, restore, verification, expiry, grace, billing retry, refund, family and Ask to Buy states behind `NativeAccessStore`. `NativeAccessEvaluation` grants access only through Core `EntitlementEvidence`, and stores no right. The page is Settings, Purchases and access.
+- No capability is gated. `NativeAccessCatalog.release` is empty, so a release build asks the Store nothing and shows "Nothing is for sale yet."
+- Red: `swift test --filter NativeAccessEvaluationTests` with a skeleton rule: 20 issues in 11 tests. StoreKit tests with a stub adapter: 12 tests, 14 issues.
+- Green on merge `e9a1615e`: `swift test --filter NativeAccess -j 4`: exit 0, 23 tests. `tools/test-storekit.sh` on a dedicated iOS 27 Simulator: exit 0, 13 tests, with a verified and an unverified transaction from the local configuration. `./tools/test-ios.sh ui VeyrandiUITests/NativeAccessUITests`: exit 0, 1/1.
+- `swiftlint` and `swift-format` pass on the changed files, except `App/NativeAppView.swift`. Its file length, `mount` body length and line 344 also fail on `main` without this work. `python3 tools/screen_text_lint.py --check`: exit 0.
+- Independent review found defects, now fixed with tests: stale reads, reads lost during the first read, a partial read, a malformed transaction, a trial for a returning subscriber, and the group status of another product. These new tests were not observed red.
+- Privacy review: no change to the privacy manifest, usage descriptions, entitlements or Info.plist. The price follows Hide amounts. No log holds purchase data. The test catalog exists in DEBUG only.
+- Failed run: a simulated `.purchase(.productUnavailable)` error made `product.purchase()` never return, and the run stopped after 91 minutes. The test now uses a simulated network error with a 30 s bound. This StoreKit Test behavior was not investigated further.
+- Not observed: App Store sandbox or real purchases. StoreKit Test cannot simulate a family-shared transaction, so family states are covered at the evaluation level only. The status guard for another product in a subscription group has no multi-product test. RU, largest text, VoiceOver and iPad were not checked for this page.
+- `tools/test-storekit.sh` is not in the `test-ios.sh` lanes or CI.
+- Known gaps: the status can show Active while Core denies the grant if the device clock is behind the purchase date. `product.purchase()` has no explicit scene for iPad windows. Prepaid products grant nothing until a duration is decided.
+- Needs the owner and App Store Connect: product IDs, prices, the capabilities that are paid, the subscription group, the grace period, Family Sharing, offers, terms and privacy links, sandbox verification and the privacy label.
 
 ## Native Shortcuts and Siri actions (task 8.2, 2026-11-06)
 
@@ -1677,7 +1694,41 @@ Dedicated Simulator: iPhone 17 Pro, iOS 26.5. The UI lane uses the real ledger s
 - Setup for the photo and file tests: `xcrun simctl addmedia` adds the synthetic receipt, and `statement.txt`, `invoice.txt` and `bank.csv` go into the `group.com.apple.FileProvider.LocalStorage` storage of the Simulator (On My iPhone). `tools/test-ios.sh` does not do this yet.
 - Needs a physical device: the real microphone permission prompt and denial, SpeechAnalyzer transcription and model install for EN and RU, the document camera and the camera permission. Not run: Russian, the largest text size, VoiceOver and iPad for these screens.
 - Open in 2.3: the Repeat column of Import a bank file (handoff "Categories, groups, emoji, repeat") and a Simulator run of Import a bank file. Found in passing: "lunch 12 or 15" keeps "or" in the card name.
-||||||| ce695c22
+
+## Card system: strip-to-grid motion, snapshot baselines, subscription categories (task 4.6, 2026-11-08)
+
+Covers `0801d1b9` (motion) and `167c7d44` (baselines). Task 4.6 stays open: two parts need the owner.
+
+- Motion plan (ios-motion-design): opening the month sheet happens "sometimes", so DESIGN.md section 10 permits table motion. Purpose: preserve context, so the month opens from the week that the person was reading. The handoff names `matchedGeometryEffect` on the seven tiles, but that effect cannot cross into a sheet, which is a separate presentation. The native source-linked expansion (DESIGN.md section 10, "Card to detail") is used instead: the strip is the `matchedTransitionSource`, and the sheet has `.navigationTransition(.zoom)`. Reduce Motion keeps the default sheet transition, as the handoff asks. Rejected: a custom tile flight in an overlay (it duplicates the tiles above the sheet and fights interactive dismissal); no motion at all (the sheet then loses the link to its week).
+- Red: `./tools/test-ios.sh unit VeyrandiShellTests/NativePlanningCalendarTransitionTests` failed to compile, "cannot find 'NativePlanningCalendarTransition' in scope" (`tests-unit-20261108T145949Z-93308`). Green: 3 of 3 (`tests-unit-20261108T150501Z-42827`).
+- Native observation, iPhone 17, iOS 27.0, example book, a recording with `xcrun simctl io recordVideo` and a temporary test that is not committed, read as frames at 0.05 s:
+  - Reduce Motion off: the first frame after the Expand tap shows the sheet title over the strip; the sheet grows from the strip with side insets to full size in about 0.5 s. Close shrinks it back into the strip in about 0.3 s and ends on the same week, with no jump.
+  - Reduce Motion on: the sheet slides up from the bottom at full width (the default transition), with no growth from the strip.
+- Deviations: the system zoom sets its own timing (about 0.5 s), not the medium duration on the settle curve of the handoff, and the whole sheet grows, not the seven tiles. A change of Reduce Motion while the sheet is open rebuilds the sheet's stack.
+- Snapshot profile: this Mac has Xcode 27.2 build 27B52, SDK 27.2 and the iOS 27.0 runtime 24A434. That is the registered profile `xcode27.1-ios27.0` on an iPhone 17 Simulator; earlier runs used an iPhone 17 Pro, which no profile names. Comparison: 26 of 34, 8 `DifferenceCardSnapshotTests` failed (`tests-snapshot-20261108T145233Z-32856`). Each difference was the chip mark: the restrained sticker replaced the plain glyph. `./tools/record-snapshots.sh` on the same Simulator changed exactly those 8 images. Each new image was inspected (English, Russian, Accessibility 3, dark, estimate, uncategorized, long name, account chip): text, values and wrapping are unchanged and nothing is clipped. The space before the colon after the chip in Russian is also in the old image. Comparison after: 34 of 34 (`tests-snapshot-20261108T150353Z-37398`). The Shell, Overview, Planning and orb images did not change.
+- Lint: `./tools/lint.sh`, exit 0.
+- Owner question, subscription categories: the root screens handoff gives a subscription mark "The tile of the Subscriptions category color with the item Lucide symbol" and a Details row "Category". `docs/domain-model.md` and `docs/data-model.md` give a subscription a type from a fixed list and no category. Should a subscription store an expense category (a new stored field), should every subscription use the color of one Subscriptions category, or do the marks stay neutral?
+- Waits for the owner: merchant logos (no logo or brand color source).
+- Unchanged from the earlier parts: the Recorded cell of `NativeCalendarGrid`, the widget rows and the widget trip sticker; transfer and income use the `wallet` glyph.
+
+## Data, membership, sync, connections and access rollup (task 5.2, 2026-11-08)
+
+Task 5.2 stays open: connections are deferred for the first release, and real CloudKit sharing (5.2c) is not observed.
+
+| Part | Evidence |
+| --- | --- |
+| Export and delivery | "Native scoped local Data and durable original-file delivery"; "Actual local delivery readback"; "Reviewed immutable local delivery"; "Exact readable record CSV projection" |
+| Backup | "Authenticated local backup artifact"; "Backup attachments (task 5.2a)" |
+| Restore | "Original authenticated restore recovery"; "Crash-safe original restore staging"; "Restore retirement and deferred owned-file cleanup"; "Typed retained-ledger restoration foundation" |
+| Deletion | "Space deletion copies (task 5.2b)" with per-copy and unknown outcomes |
+| Membership | "Members, roles and enforced access (task 5.2c)"; "Enforced Viewer read-only and access-changed states (task 5.2c, in-app parts)". Open: real CloudKit sharing on two accounts |
+| Sync | the sync engine and session tests in 5.2b and 5.2c (`NativeSyncEngineTests`, `NativeSyncSessionBehaviorTests`) |
+| Connections | Not started. The owner deferred read connections and provider actions for the first release |
+| Entitlements | "Purchases and access (task 5.2d)" |
+| Private scope and protected data | "Real Simulator Keychain validation host"; the privacy reviews in 5.2a to 5.2d |
+
+- Repair: a merge of `main` had dropped the heading "Backup attachments (task 5.2a, 2026-11-05)" and the whole section "Purchases and access (task 5.2d, 2026-11-06)" from this file. Both are restored from `f5607a4f` and `ca7ee984`; the text is unchanged.
+- No new tests or code for 5.2.
 
 ## Ask AI proposals, periodic reviews and the monthly limit (task 6.2, part, 2026-11-08)
 
@@ -1714,3 +1765,32 @@ Limits:
 - The limit is per device and per calendar month; requests on other devices are not counted. Reviews and the limit are device preferences and are not in backups.
 - The Recovery button of a refused send reads "Choose another route"; it opens AI settings, where the limit is.
 - Open for 6.2: run delete, export and Trash in history, the microphone in the composer, the Data scope of spaces and domains, entry from cards, streaming, and the receipt lookup for an unknown charge.
+
+## Subscription category (task 4.6, 2026-11-08)
+
+Covers `ee313b8b` (stored category and mark color) and `52511951` (form and Details). Task 4.6 stays open: merchant logos wait for the owner.
+
+- Owner decision 2026-11-08 ("Store a category"), recorded in `docs/product-decisions.md`; `docs/domain-model.md` and `docs/data-model.md` are updated. The category is optional: a subscription without one keeps the neutral mark, so no current subscription needs a choice.
+- Model: `SubscriptionProfile.category` is a scoped reference to a category of the same space. The unreleased wire format stores it directly, without a migration. Restore maps it to the new category identity. Review refuses a category that is missing, not active, or income only.
+- Marks: `NativeEntityIdentity.subscription` carries the stored category color. Planned charges (rows, rings and calendar discs), the Overview upcoming ring and the title chip use that color with the renewal glyph. The glyph stays `calendar-sync`, because no item glyph set is bundled. Hidden mode shows no category, as before.
+- Page: the form has a Category picker with the active categories that an expense can take; Details shows "Category" with the name or "None". Hidden mode leaves the row out.
+- Red: `swift test --filter NativeSubscriptionCategoryTests` failed to compile ("extra argument 'category' in call"; "enum case 'subscription' has no associated values"). UI: `testStoredCategoryShowsInDetailsAcrossARelaunch` failed with no Category row in Details (`tests-ui-20261108T155358Z-33896`).
+- Green, package: `swift test --filter "Subscription|NativePlannedCalendar|NativeEntityIdentity|LedgerRestore|LedgerArchive"`, exit 0, with `NativeSubscriptionCategoryTests` 4 of 4 (archive and restore, other space refused, income or missing category refused, planned charge color).
+- Green, unit, iPhone 17, iOS 27.0: `NativeEntityMarkTests` and `NativePlannedTextTests`, 17 of 17 (`tests-unit-20261108T160743Z-30094`).
+- Green, UI: `NativeCardSystemTests` 4 of 4 and the three earlier `NativeSubscriptionTests`, in `tests-ui-20261108T160929Z-38373`; the new test then failed because the picker sits in the last lazy section, and the test now scrolls to it. Final run on a fresh store: create a category "Streaming", create a subscription with it, Details reads "Streaming" before and after a relaunch, 1 of 1 (`tests-ui-20261108T164746Z-37515`). The screenshot shows the Category row; the colored title chip is checked by the unit test, not in a screenshot.
+- Lint: `./tools/lint.sh`, exit 0. Russian strings exist for "Category" (Категория) and "None" (Нет).
+- Finding, not changed: editing a subscription of the example book stopped at the review with "Check the subscription fields and current source. Your entries remain available." The cause was not found: a package probe could not build because the disk was full. It is not known whether this happens without the category change; the fresh-store path works.
+- Not run: iPad, Russian, larger text and dark appearance for the new row and the colored marks.
+
+## Task 8.2 Simulator parts (2026-11-08)
+
+Dedicated Simulator: iPhone 17 Pro, iOS 27.0 (24A434), Xcode 27.2.
+
+- Interruption fix `b3d9da4f`: a Record request waited only in memory, so it was lost when iOS ended the app before the book opened or before the draft was saved. Each request now also waits in a file with complete file protection (`NativeAutomationRequestStore`). It leaves the file when its draft is saved, or when the book refuses it and the person is told; a failed draft save waits for the next launch. Requests carry an identity, so the same action sent twice stays two requests.
+  - Red: `NativeAutomationRequestStoreTests` against an empty skeleton, 2 of 3 tests failed with 4 issues. On the Simulator, `testARequestSurvivesTheEndOfTheAppBeforeTheBookOpens` failed with the file off ("The request opens for review after a relaunch.").
+  - Green: `swift test --filter NativeAutomation`, 17 tests, 0 issues. `NativeAutomationActionTests` 3 of 3: the new test (a DEBUG flag sends one request and ends the app before any book opens; the relaunch opens the draft with 7.25), the lock test (no draft content behind the lock; after unlock the draft is in Add, unsaved), and the hub test in EN and RU. The hub test failed once in shared setup (the currency screen did not appear) and passed alone.
+- Russian phrases `15fc8c34`: `App/SystemSurfaces/AppShortcuts.xcstrings` gives each of the 16 App Shortcut phrases a Russian phrase that names the app. Red: the built `Veyrandi.app/ru.lproj` had no `AppShortcuts.strings`. Green: the rebuilt app has it, and the App Intents metadata step logged no phrase warning.
+- Protected review and host write hand-off: the actions still only hand a validated request to the host; the host saves an unsaved draft and only the form Save writes. The lock removes the catalog, so no entity is offered while the app lock is on.
+- Not observed, blocked by the environment: AppIntentsTesting. Xcode 27.2 links an AppIntentsTesting that needs `AppIntentsTypeSupport.PropertyContainerElement.valueExpression`, which the installed iOS 27.0 Simulator runtime does not have, so the UI test bundle did not load. It needs the iOS 27.2 Simulator runtime, a large download that was not started. The Simulator has no Shortcuts app (only the `ShortcutsActions` service), so the Shortcuts app cannot run the actions here.
+- Not observed, needs a physical device: Siri speech, Siri and Shortcuts entity disambiguation, and local device authentication for `requiresLocalDeviceAuthentication`.
+- Still open from 2026-11-06: no `parameterSummary` on the actions; purchase plans and future-dated records are not in Find.

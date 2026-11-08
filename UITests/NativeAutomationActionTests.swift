@@ -39,6 +39,22 @@ final class NativeAutomationActionTests: XCTestCase {
         XCTAssertEqual(amount.value as? String, "7.25")
     }
 
+    func testARequestSurvivesTheEndOfTheAppBeforeTheBookOpens() async {
+        let app = await launchAcceptedShell(ShellLaunch.english + ["-native-test-auth", "authenticated"])
+        // The first launch writes the action catalog of the open book.
+        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
+        app.terminate()
+        app.launchArguments.append("-native-test-record-action-then-end")
+        app.launch()
+        XCTAssertTrue(app.wait(for: .notRunning, timeout: shellTimeout), "The app ends before any book opens.")
+
+        app.launchArguments.removeAll { $0 == "-native-test-record-action-then-end" }
+        app.launch()
+        let amount = app.textFields["native.entry.amount"]
+        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout), "The request opens for review after a relaunch.")
+        XCTAssertEqual(amount.value as? String, "7.25")
+    }
+
     func testSettingsHubListsTheRealActionsInBothLanguages() async {
         for (launch, title, action) in [
             (ShellLaunch.english, "Shortcuts and Siri", "Record transfer"),

@@ -20,10 +20,16 @@
             #expect(style.glyph == "bus")
         }
 
-        @Test func aSubscriptionHasItsOwnGlyphAndNoCategoryColor() {
-            let style = NativeEntityStyle(.subscription)
+        @Test func aSubscriptionWithoutACategoryHasItsOwnGlyphAndNoCategoryColor() {
+            let style = NativeEntityStyle(.subscription(nil))
             #expect(style.glyph == "calendar-sync")
             #expect(style.color == .primary)
+        }
+
+        @Test func aSubscriptionWithACategoryKeepsItsGlyphAndTakesTheCategoryColor() {
+            let style = NativeEntityStyle(.subscription(.subscriptions))
+            #expect(style.glyph == "calendar-sync")
+            #expect(style.color == OverviewColors.category(.subscriptions))
         }
 
         @Test func uncategorizedUsesTheDashedGlyphAndHiddenModeDoesNot() {

@@ -77,7 +77,8 @@
             case .income: self.init(colored: "wallet", Color("OverviewPositive", bundle: .module))
             case .uncategorized: self.init(neutral: hideCategory ? "tag" : "circle-dashed")
             case .transfer: self.init(neutral: "wallet")
-            case .subscription: self.init(neutral: "calendar-sync")
+            case .subscription(let color?): self.init(colored: "calendar-sync", OverviewColors.category(color))
+            case .subscription(nil): self.init(neutral: "calendar-sync")
             }
         }
 

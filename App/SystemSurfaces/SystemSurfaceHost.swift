@@ -135,17 +135,30 @@ struct SystemSurfaceHost: ViewModifier {
         guard !requests.isEmpty else { return }
         let shell = input.shell
         let locale = input.locale
+        let inbox = entryRequests
         Task {
             var last: UUID?
+            // A request that the book refuses is finished once the person is told; a failed draft save waits for
+            // the next launch.
+            var finished: [NativeAutomationEntryRequest] = []
             for request in requests {
+                let draft: NativeEntryDraft
                 do {
-                    let draft = try request.draft(in: book, locale: locale)
+                    draft = try request.draft(in: book, locale: locale)
+                } catch {
+                    entryRequestFailed = true
+                    finished.append(request)
+                    continue
+                }
+                do {
                     try await ledger.draftStore.save(draft)
                     last = draft.id
+                    finished.append(request)
                 } catch {
                     entryRequestFailed = true
                 }
             }
+            inbox.finished(finished)
             if let last { shell.openEntryReview(draftID: last) }
         }
     }

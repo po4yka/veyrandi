@@ -143,6 +143,7 @@ struct LedgerWireSubscription: Codable {
 struct LedgerWireSubscriptionProfile: Codable {
     let kind: String
     let paymentAccount: LedgerWireReference?
+    let category: LedgerWireReference?
     struct Usage: Codable {
         let inUse: Bool
         let day: LedgerWireDay
@@ -155,6 +156,7 @@ struct LedgerWireSubscriptionProfile: Codable {
     init(_ value: SubscriptionProfile) {
         kind = value.kind.rawValue
         paymentAccount = value.paymentAccount.map(LedgerWireReference.init)
+        category = value.category.map(LedgerWireReference.init)
         website = value.website?.absoluteString
         usage = value.usage.map { Usage(inUse: $0.inUse, day: LedgerWireDay($0.day)) }
         reminder =
@@ -182,7 +184,7 @@ struct LedgerWireSubscriptionProfile: Codable {
             reminder = .daysBefore(days)
         }
         return try .init(
-            kind: kind, paymentAccount: paymentAccount?.value(), website: url,
+            kind: kind, paymentAccount: paymentAccount?.value(), category: category?.value(), website: url,
             usage: usage, reminder: reminder)
     }
 }

@@ -40,7 +40,7 @@
         private static let identities: [NativeEntityIdentity] = [
             .category(category, .shoppingBasket, .groceries), .category(.init(), .bus, .transport), .uncategorized,
             .income, .transfer,
-            .subscription,
+            .subscription(.subscriptions), .subscription(nil),
         ]
         private static var today: FinancialDate {
             guard let date = try? FinancialDate(year: 2026, month: 10, day: 3) else { preconditionFailure("date") }
