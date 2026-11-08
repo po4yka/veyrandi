@@ -46,7 +46,7 @@ extension LedgerBook {
                 budgets: next.budgets, targets: next.targets, goals: next.goals, allocations: next.allocations,
                 uses: next.uses, subscriptions: next.subscriptions, repeatingPayments: next.repeatingPayments,
                 reassignments: next.reassignments),
-            capital: .init(debts: next.debts, assets: next.assets, holdings: next.holdings, noncash: next.noncash),
+            capital: next.capitalCatalog,
             execution: .init(
                 journal: journal + [record], trash: next.trash, revisions: nextRevisions,
                 importedReceipts: execution.importedReceipts))
@@ -155,7 +155,7 @@ extension LedgerBook {
 
     func metadata(for target: LedgerEntityReference) -> RecordMetadata? {
         switch target {
-        case .asset, .assetPosition, .debt, .noncashPosition: capitalMetadata(for: target)
+        case .asset, .assetPosition, .debt, .noncashPosition, .capitalSnapshot: capitalMetadata(for: target)
         case .account(let ref): accounts.first { $0.id == ref.id }?.metadata
         case .unit(let ref): units.first { $0.id == ref.id }?.metadata
         case .opening(let ref): openings.first { $0.id == ref.id }?.metadata
@@ -173,12 +173,7 @@ extension LedgerBook {
         func add(_ reference: LedgerEntityReference, _ metadata: RecordMetadata) {
             if index[reference] == nil { index[reference] = metadata }
         }
-        for value in capital.assets { add(.asset(.init(spaceID: spaceID, id: value.asset.id)), value.asset.metadata) }
-        for value in capital.holdings {
-            add(.assetPosition(.init(spaceID: spaceID, id: value.position.id)), value.position.metadata)
-        }
-        for value in capital.debts { add(.debt(.init(spaceID: spaceID, id: value.debt.id)), value.debt.metadata) }
-        for value in capital.noncash { add(.noncashPosition(.init(spaceID: spaceID, id: value.id)), value.metadata) }
+        for (reference, metadata) in capitalMetadataEntries() { add(reference, metadata) }
         for value in accounts { add(.account(.init(spaceID: spaceID, id: value.id)), value.metadata) }
         for value in units { add(.unit(.init(spaceID: spaceID, id: value.id)), value.metadata) }
         for value in openings { add(.opening(.init(spaceID: spaceID, id: value.id)), value.metadata) }
@@ -186,6 +181,16 @@ extension LedgerBook {
         for (reference, metadata) in catalogMetadataEntries() { add(reference, metadata) }
         for (reference, metadata) in planningMetadataEntries() { add(reference, metadata) }
         return index
+    }
+
+    private func capitalMetadataEntries() -> [(LedgerEntityReference, RecordMetadata)] {
+        capital.assets.map { (.asset(.init(spaceID: spaceID, id: $0.asset.id)), $0.asset.metadata) }
+            + capital.holdings.map {
+                (.assetPosition(.init(spaceID: spaceID, id: $0.position.id)), $0.position.metadata)
+            }
+            + capital.debts.map { (.debt(.init(spaceID: spaceID, id: $0.debt.id)), $0.debt.metadata) }
+            + capital.noncash.map { (.noncashPosition(.init(spaceID: spaceID, id: $0.id)), $0.metadata) }
+            + capital.snapshots.map { (.capitalSnapshot(.init(spaceID: spaceID, id: $0.id)), $0.metadata) }
     }
 
     private func planningMetadataEntries() -> [(LedgerEntityReference, RecordMetadata)] {

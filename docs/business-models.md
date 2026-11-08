@@ -113,6 +113,7 @@ entry. Small embedded values do not require separate database tables.
 | [Installments.swift](../Sources/VeyrandiCore/Domain/Capital/Installments.swift) | `InstallmentAgreement` |
 | [Valuations.swift](../Sources/VeyrandiCore/Domain/Capital/Valuations.swift) | `PriceOrigin`, `PriceBasis`, `PriceObservation` |
 | [NoncashPosition.swift](../Sources/VeyrandiCore/Domain/Capital/NoncashPosition.swift) | `NoncashDirection`, `NoncashValuation`, `NoncashDefinition`, `NoncashPosition` |
+| [CapitalSnapshot.swift](../Sources/VeyrandiCore/Domain/Capital/CapitalSnapshot.swift) | `CapitalSnapshotOrigin`, `CapitalSnapshot` |
 | [ReviewedInvestmentAction.swift](../Sources/VeyrandiCore/Domain/Capital/ReviewedInvestmentAction.swift) | `ReviewedInvestmentAction`, `InvestmentActionProjection` |
 | [AccountBinding.swift](../Sources/VeyrandiCore/Domain/Integration/AccountBinding.swift) | `ExternalAccountBinding` |
 | [AnalysisRecords.swift](../Sources/VeyrandiCore/Domain/Integration/AnalysisRecords.swift) | `AIConversation`, `AnalysisRunState`, `AnalysisRun`, `SnapshotReference`, `ContextManifest`, `ProposalTarget`, `ProposedChange`, `AnalysisProposal`, `ProposalTerms`, `UsageAmounts`, `UsageRecord` |

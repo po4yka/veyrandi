@@ -51834,6 +51834,54 @@
           }
         }
       }
+    },
+    "Save snapshot" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save snapshot"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить снимок"
+          }
+        }
+      }
+    },
+    "Month end" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Month end"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конец месяца"
+          }
+        }
+      }
+    },
+    "Later records changed this figure." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Later records changed this figure."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Более поздние записи изменили эту сумму."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

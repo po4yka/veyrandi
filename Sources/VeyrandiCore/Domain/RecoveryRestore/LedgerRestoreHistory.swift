@@ -35,7 +35,7 @@ extension LedgerRestoreMapper {
     func snapshot(_ value: LedgerRevisionSnapshot) throws -> LedgerRevisionSnapshot {
         switch value {
         case .subscription, .budget, .fundingTarget, .goal, .fundingAllocation: try planningSnapshot(value)
-        case .investmentAsset, .investmentHolding, .debt, .noncashPosition: try capitalSnapshot(value)
+        case .investmentAsset, .investmentHolding, .debt, .noncashPosition, .capitalSnapshot: try capitalSnapshot(value)
         case .event(let value, let dates): try .event(content(value), dates)
         case .opening, .account, .counterparty: value
         case .unit(let account, let currency): try .unit(account: reference(account), currency: currency)

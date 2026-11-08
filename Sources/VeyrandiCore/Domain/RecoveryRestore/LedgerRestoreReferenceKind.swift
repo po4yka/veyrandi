@@ -33,6 +33,7 @@ extension LedgerEntityReference {
         case .repeatingPayment: 28
         case .noncashPosition: 29
         case .place: 30
+        case .capitalSnapshot: 31
         }
     }
 }

@@ -4,6 +4,9 @@ extension LedgerBook {
         guard capital.noncash.count <= 4096 else { throw DomainValidationError.outOfRange("noncash positions") }
         try PlanningValidation.unique(capital.noncash.map(\.id))
         for value in capital.noncash { try value.metadata.require(spaceID: spaceID) }
+        guard capital.snapshots.count <= 4096 else { throw DomainValidationError.outOfRange("capital snapshots") }
+        try PlanningValidation.unique(capital.snapshots.map(\.id))
+        for value in capital.snapshots { try value.metadata.require(spaceID: spaceID) }
         guard capital.debts.count <= 4096 else { throw DomainValidationError.outOfRange("debt portfolio") }
         try PlanningValidation.unique(capital.debts.map { $0.debt.id })
         try PlanningValidation.unique(capital.debts.flatMap { $0.terms.map(\.id) })
@@ -53,6 +56,15 @@ extension LedgerCommandOperation {
             try value.event.metadata.require(spaceID: spaceID)
         } else if case .reviewedDebtSettlementChange(let value) = self {
             try value.source.debt.metadata.require(spaceID: spaceID)
+        } else {
+            try requireRecordOwnerSpace(spaceID)
+        }
+    }
+
+    /// A retained Capital snapshot, or a planning owner.
+    private func requireRecordOwnerSpace(_ spaceID: SpaceID) throws {
+        if case .capitalSnapshot(let value) = self {
+            try value.metadata.require(spaceID: spaceID)
         } else {
             try requirePlanningOwnerSpace(spaceID)
         }

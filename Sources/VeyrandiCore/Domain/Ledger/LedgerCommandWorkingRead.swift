@@ -18,6 +18,7 @@ struct LedgerCommandWorkingRead {
     var assets: [InvestmentAsset]
     var holdings: [InvestmentHoldingPlan]
     var noncash: [NoncashPosition]
+    var snapshots: [CapitalSnapshot]
     var budgets: [BudgetPlan]
     var subscriptions: [SubscriptionPlan]
     var repeatingPayments: [RepeatingPaymentPlan]
@@ -45,6 +46,7 @@ struct LedgerCommandWorkingRead {
         counterparties = book.catalog.counterparties
         debts = book.capital.debts; assets = book.capital.assets; holdings = book.capital.holdings
         noncash = book.capital.noncash
+        snapshots = book.capital.snapshots
         subscriptions = book.planning.subscriptions
         repeatingPayments = book.planning.repeatingPayments
         budgets = book.planning.budgets
@@ -55,7 +57,7 @@ struct LedgerCommandWorkingRead {
 
     func metadata(for target: LedgerEntityReference) -> RecordMetadata? {
         switch target {
-        case .asset, .assetPosition, .debt, .noncashPosition: capitalMetadata(for: target)
+        case .asset, .assetPosition, .debt, .noncashPosition, .capitalSnapshot: capitalMetadata(for: target)
         case .account(let ref): accounts.first { $0.id == ref.id }?.metadata
         case .unit(let ref): units.first { $0.id == ref.id }?.metadata
         case .opening(let ref): openings.first { $0.id == ref.id }?.metadata
@@ -81,6 +83,7 @@ struct LedgerCommandWorkingRead {
         case .reviewedInvestmentActionReversal(let value):
             try acceptInvestmentActionReversal(value, command: command, at: instant)
         case .noncashPosition(let value): try updateNoncash(value, at: instant)
+        case .capitalSnapshot(let value): try insertCapitalSnapshot(value, at: instant)
         case .debt, .reviewedDebtSettlement: try updateCapitalOwner(operation, at: instant)
         case .reviewedDebtSettlementChange(let value):
             try acceptDebtSettlementChange(value, command: command, at: instant)

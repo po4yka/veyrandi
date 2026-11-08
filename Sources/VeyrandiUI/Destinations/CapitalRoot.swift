@@ -47,6 +47,7 @@
                 noncashSection(.asset)
                 debtSection
                 noncashSection(.liability)
+                NativeCapitalSnapshots(snapshot: snapshot)
                 NativeCapitalGrowthLink(netWorth: snapshot?.capital.netWorth)
                 NativeLifeToolsLink(root: .capital)
             }

@@ -21,6 +21,7 @@ public enum LedgerCommandOperation: Hashable, Sendable {
     case investmentAsset(InvestmentAsset)
     case investmentHolding(InvestmentHoldingPlan)
     case noncashPosition(NoncashPosition)
+    case capitalSnapshot(CapitalSnapshot)
     case reviewedInvestmentOpening(ReviewedInvestmentOpening)
     case reviewedInvestmentTrade(ReviewedInvestmentTrade)
     case reviewedInvestmentReversal(ReviewedInvestmentReversal)
@@ -69,6 +70,7 @@ public enum LedgerCommandOperation: Hashable, Sendable {
         case .investmentHolding(let value):
             .assetPosition(.init(spaceID: value.position.metadata.spaceID, id: value.position.id))
         case .noncashPosition(let value): .noncashPosition(.init(spaceID: value.metadata.spaceID, id: value.id))
+        case .capitalSnapshot(let value): .capitalSnapshot(.init(spaceID: value.metadata.spaceID, id: value.id))
         case .debt(let value): .debt(.init(spaceID: value.debt.metadata.spaceID, id: value.debt.id))
         case .goal(let value): .goal(.init(spaceID: value.metadata.spaceID, id: value.id))
         case .repeatingPayment(let value):

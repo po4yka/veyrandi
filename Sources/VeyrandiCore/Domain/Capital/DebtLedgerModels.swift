@@ -54,10 +54,13 @@ public struct LedgerCapitalCatalog: Hashable, Sendable {
     public let assets: [InvestmentAsset]
     public let holdings: [InvestmentHoldingPlan]
     public let noncash: [NoncashPosition]
+    /// Retained Capital snapshots, month ends and the ones the person saved.
+    public let snapshots: [CapitalSnapshot]
     public init(
         debts: [DebtPlan] = [], assets: [InvestmentAsset] = [], holdings: [InvestmentHoldingPlan] = [],
-        noncash: [NoncashPosition] = []
+        noncash: [NoncashPosition] = [], snapshots: [CapitalSnapshot] = []
     ) {
         self.debts = debts; self.assets = assets; self.holdings = holdings; self.noncash = noncash
+        self.snapshots = snapshots
     }
 }

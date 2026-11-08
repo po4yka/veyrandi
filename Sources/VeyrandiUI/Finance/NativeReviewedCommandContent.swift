@@ -53,13 +53,21 @@
             event(value.event)
         }
 
+        @ViewBuilder private func capitalRecord(_ operation: LedgerCommandOperation) -> some View {
+            if case .noncashPosition(let value) = operation {
+                NativeNoncashFacts(value: value, locale: locale)
+            } else if case .capitalSnapshot(let value) = operation {
+                NativeCapitalSnapshotRow(snapshot: value, stale: false)
+            }
+        }
+
         // The public command is a closed enum; display every retained kind exhaustively.
         // swiftlint:disable:next cyclomatic_complexity
         @ViewBuilder private func content(_ operation: LedgerCommandOperation) -> some View {
             switch operation {
             case .investmentAsset(let value): investmentAsset(value)
             case .investmentHolding(let value): investmentHolding(value)
-            case .noncashPosition(let value): NativeNoncashFacts(value: value, locale: locale)
+            case .noncashPosition, .capitalSnapshot: capitalRecord(operation)
             case .reviewedInvestmentOpening: opening()
             case .reviewedInvestmentTrade: trade()
             case .reviewedInvestmentReversal: reversal()
