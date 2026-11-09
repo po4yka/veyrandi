@@ -5,7 +5,7 @@ import XCTest
 @MainActor
 extension XCTestCase {
     func verifiedNativeInputDone(
-        in app: XCUIApplication, identifier: String, capturingWindow: Bool
+        in app: XCUIApplication, identifier: String, capturingWindow: Bool, title: String = "Done"
     ) -> XCUIElement? {
         let buttons = app.buttons.matching(identifier: identifier)
         let done = buttons.firstMatch
@@ -38,17 +38,20 @@ extension XCTestCase {
         let clear =
             window.frame.contains(done.frame) && bar.frame.contains(done.frame)
             && !keyboard.frame.intersects(done.frame)
-        XCTAssertEqual(done.label, "Done")
+        XCTAssertEqual(done.label, title)
         XCTAssertGreaterThanOrEqual(done.frame.width, 44); XCTAssertGreaterThanOrEqual(done.frame.height, 44)
         XCTAssertTrue(done.isEnabled); XCTAssertTrue(done.isHittable); XCTAssertTrue(clear)
-        guard done.label == "Done", done.frame.width >= 44, done.frame.height >= 44,
+        guard done.label == title, done.frame.width >= 44, done.frame.height >= 44,
             done.isEnabled, done.isHittable, clear
         else { return nil }
         return done
     }
 
-    func completeSyntheticNativeInput(in app: XCUIApplication, identifier: String) async -> Bool {
-        guard let done = verifiedNativeInputDone(in: app, identifier: identifier, capturingWindow: true) else {
+    func completeSyntheticNativeInput(
+        in app: XCUIApplication, identifier: String, title: String = "Done"
+    ) async -> Bool {
+        guard let done = verifiedNativeInputDone(in: app, identifier: identifier, capturingWindow: true, title: title)
+        else {
             return false
         }
         done.tap()

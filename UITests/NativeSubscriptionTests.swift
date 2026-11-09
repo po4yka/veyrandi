@@ -106,15 +106,35 @@ final class NativeSubscriptionTests: XCTestCase {
     }
     /// A subscription stores an expense category (owner decision 2026-11-08): Details names it after a relaunch.
     func testStoredCategoryShowsInDetailsAcrossARelaunch() async throws {
-        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
+        try await categoryJourney(ShellLaunch.english, years: "Years", done: "Done", name: "EN")
+    }
+    /// The category mark and the Details row in Russian, in dark mode, at the largest text size (task 4.6).
+    func testStoredCategoryInRussianDarkAtTheLargestTextSize() async throws {
+        let largest = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        try await categoryJourney(
+            ShellLaunch.russian + largest, years: "Годы", done: "Готово", name: "RU dark AX5", dark: "Тёмная")
+    }
+    private func categoryJourney(
+        _ language: [String], years: String, done: String, name: String, dark: String? = nil
+    ) async throws {
+        let args = language + ["-native-test-store", UUID().uuidString]
         let app = launchShell(args)
         await setup(app)
+        if let dark {
+            openShellSheet(from: "shell.toolbar.avatar", in: app)
+            openSettingsPage("appearance", in: app)
+            let mode = app.shellElement("native.settings.appearanceMode")
+            showCoreControl(mode, in: app); mode.tap()
+            app.buttons[dark].firstMatch.tap()
+            XCTAssertTrue(waitForShell(mode, property: "value", equals: dark))
+            closeShellSheet(in: app)
+        }
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         openSettingsPage("catalog", in: app)
         await createCoreCatalogItem("Streaming", button: "native.catalog.category.new", in: app)
         app.navigationBars.buttons.firstMatch.tap()
         closeShellSheet(in: app)
-        _ = try await createAnnualOwner(app)
+        _ = try await createAnnualOwner(app, years: years, done: done)
         // The picker is in the last section of a lazy form, so it exists only after the form scrolls to it.
         let picker = app.buttons["native.subscription.category"]
         let form = app.collectionViews["native.subscription.form"]
@@ -123,12 +143,14 @@ final class NativeSubscriptionTests: XCTestCase {
         await reviewAndSave(app, normalized: "10", button: "native.subscription.save")
         await finish(app)
         openOwner(app)
+        capture(app, name: "\(name) subscription header with the category mark")
         let category = app.shellElement("native.subscription.details.category")
-        lifeReveal(category, in: app)
+        // At the largest text size, Details is far down the page.
+        for _ in 0..<30 where !category.exists || !category.isHittable { app.swipeUp() }
         lifeWaitLabel(category, contains: "Streaming", "Details names the stored category.")
-        capture(app, name: "Subscription with a stored category")
+        capture(app, name: "\(name) subscription with a stored category")
         app.terminate(); app.launchArguments = args; app.launch(); openOwner(app)
-        lifeReveal(category, in: app)
+        for _ in 0..<30 where !category.exists || !category.isHittable { app.swipeUp() }
         lifeWaitLabel(category, contains: "Streaming", "The category survives a relaunch.")
     }
     /// The example subscriptions charge first after the example day, and an unchanged edit still saves.
@@ -167,7 +189,9 @@ final class NativeSubscriptionTests: XCTestCase {
         XCTAssertTrue(custom.waitForExistence(timeout: shellTimeout))
         custom.tap()
     }
-    private func createAnnualOwner(_ app: XCUIApplication) async throws -> (XCUIElement, XCUIElement) {
+    private func createAnnualOwner(
+        _ app: XCUIApplication, years: String = "Years", done: String = "Done"
+    ) async throws -> (XCUIElement, XCUIElement) {
         shellTabButton(.planning, in: app).tap()
         let create = app.buttons["native.subscription.new"]
         for _ in 0..<4 where !create.exists || !create.isHittable { app.swipeUp() }
@@ -180,7 +204,9 @@ final class NativeSubscriptionTests: XCTestCase {
         let amount = app.textFields["native.subscription.amount"]
         amount.tap(); amount.typeText("120")
         let doneInput = app.buttons["native.subscription.inputDone"]
-        guard await completeSyntheticNativeInput(in: app, identifier: "native.subscription.inputDone") else {
+        guard
+            await completeSyntheticNativeInput(in: app, identifier: "native.subscription.inputDone", title: done)
+        else {
             throw NativeSubscriptionFixtureFailure.inputCompletionFailed
         }
         XCTAssertEqual(amount.value as? String, "120")
@@ -191,9 +217,11 @@ final class NativeSubscriptionTests: XCTestCase {
         let form = app.collectionViews["native.subscription.form"]
         let footer = app.buttons["native.subscription.save"]
         // A short held drag: a full swipe can carry the row past the area between the bar and the footer.
-        for _ in 0..<24 where !cycle.exists || !cycle.isHittable || cycle.frame.maxY >= footer.frame.minY {
-            form.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(
-                forDuration: 0.1, thenDragTo: form.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)),
+        // At the largest text size a control can fill the start point and keep the drag, so the start point changes.
+        for step in 0..<60 where !cycle.exists || !cycle.isHittable || cycle.frame.maxY >= footer.frame.minY {
+            let start = [0.5, 0.62, 0.38][step % 3]
+            form.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: start)).press(
+                forDuration: 0.1, thenDragTo: form.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: start - 0.2)),
                 withVelocity: .slow, thenHoldForDuration: 0.1)
         }
         XCTAssertTrue(cycle.exists && cycle.isHittable)
@@ -202,7 +230,7 @@ final class NativeSubscriptionTests: XCTestCase {
             throw NativeSubscriptionFixtureFailure.annualCycleUnavailable
         }
         cycle.tap()
-        app.buttons["Years"].firstMatch.tap()
+        app.buttons[years].firstMatch.tap()
         capture(app, name: "Annual subscription original120 editor")
         return (amount, doneInput)
     }
@@ -258,7 +286,11 @@ final class NativeSubscriptionTests: XCTestCase {
     }
     private func finish(_ app: XCUIApplication) async {
         let done = app.buttons["native.subscription.done"]
-        for _ in 0..<12 where !done.exists || !done.isHittable { app.swipeUp() }
+        // The saved page is long at the largest text size; the whole button must be on the screen.
+        let window = app.windows.firstMatch
+        for _ in 0..<30 where !done.exists || !done.isHittable || done.frame.maxY > window.frame.maxY - 40 {
+            app.swipeUp()
+        }
         let ready = await waitForNativeAction(done, in: app)
         XCTAssertTrue(ready); guard ready else { return }; done.tap()
     }
