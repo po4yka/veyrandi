@@ -97,14 +97,16 @@
 
         private func add() async {
             guard let today else { return }
+            let instant = NativeFinancialDay.instant(referenceDate)
             saving = true
             defer { saving = false }
             failed = false
             for item in found where chosen.contains(item.id) {
                 guard
                     let plan = try? NativeSubscriptionDiscoveryReview.plan(
-                        item, spaceID: ledger.spaceID, today: today, at: Date()),
-                    await NativeSubscriptionQuickSave.save(plan, original: nil, ledger: ledger, today: today)
+                        item, spaceID: ledger.spaceID, today: today, at: instant),
+                    await NativeSubscriptionQuickSave.save(
+                        plan, original: nil, ledger: ledger, today: today, at: instant)
                 else {
                     failed = true
                     continue

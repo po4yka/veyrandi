@@ -100,7 +100,7 @@
             answering.insert(plan.subscription.id)
             Task {
                 let saved = await NativeSubscriptionQuickSave.answerUsage(
-                    plan, inUse: inUse, ledger: ledger, today: today)
+                    plan, inUse: inUse, ledger: ledger, today: today, at: NativeFinancialDay.instant(referenceDate))
                 answerFailed = !saved
                 answering.remove(plan.subscription.id)
             }

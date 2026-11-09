@@ -134,7 +134,8 @@
             guard let today = NativeFinancialDay.current(referenceDate) else { return }
             answering = true
             Task {
-                _ = await NativeSubscriptionQuickSave.answerUsage(plan, inUse: inUse, ledger: ledger, today: today)
+                _ = await NativeSubscriptionQuickSave.answerUsage(
+                    plan, inUse: inUse, ledger: ledger, today: today, at: NativeFinancialDay.instant(referenceDate))
                 answering = false
             }
         }
