@@ -1836,3 +1836,26 @@ Green on the merged tree `fe603404`:
 Not observed: a real microphone and speech model (the test voice source gives the words), the system share sheet after Export, VoiceOver, Russian and the largest text size on the new pages, a live OpenRouter key.
 
 Still open for 6.2: the Data scope of spaces, currencies and domains, and streaming answers.
+
+## Ask AI Data scope and streaming answers (task 6.2, last parts, 2026-11-09)
+
+Owner decision of 2026-11-09 in `docs/product-decisions.md`: "Ask AI spaces in the Data scope" (open space only).
+
+Commits: `b31d5d8d` Data scope domains, `30e6be3a` open space only, `b08d4f25` streaming answers.
+
+- Data scope: the sheet shows the open space locked on with "Other spaces are not read.", the accounts, and a Data section. Records are always on. Budgets, Subscriptions and Planned payments are off until the person turns them on, each with its count. A budget sends the limit and the spending of its current period at the reviewed rates; a budget that is incomplete without a rate is left out, not estimated. A subscription sends its next charge; a planned payment sends its next open payment. Each amount goes to the model as a value token, so the app writes every amount from the ledger. The run scope names the domains, the context manifest has a snapshot for each domain or names it as omitted, the cloud review lists each sent name, a domain change starts a new thread, and the history keeps the lists.
+- Streaming: cloud requests stream server-sent events (OpenAI Responses, Anthropic Messages, OpenRouter); the device route uses Foundation Models `streamResponse`. Each complete sentence shows in order as provisional text with "Not checked yet. Amounts show after the check." Every provisional sentence passes the same amount check as the final answer; a value token shows as "…", and the first sentence that fails the check ends the provisional text. Hidden mode shows no provisional text. The final answer is read from the whole stream with the same checks, usage record and limit hold; the checked answer replaces the provisional text.
+- Privacy review (Data scope and streaming): no findings. The extra names go only to the reviewed route and are listed in the review before Send; hidden mode shows no provisional text; streaming adds no logging and keeps provisional text in memory only. Not traced by the review: the provider error text path, which is unchanged.
+
+Red:
+- `swift test --filter NativeConversationDomainTests`: compile failure (no domains in the request); then `theBudgetsDomainSendsTheLimitAndTheSpendingAsValues` failed at the missing budget, which a USD record without a rate made incomplete.
+- `swift test --filter "NativeConversationStreamTests|NativeAIStreamTests"`: compile failure, no stream API; then `openRouterStreamsChunksAndKeepsTheReportedCostOfTheLastChunk` failed at the cost text of the test fixture.
+
+Green:
+- `swift test --jobs 4 --filter "NativeConversation|NativeAnalysis|AnalysisWire"` on the committed tree `b31d5d8d` in a detached worktree: exit 0.
+- `swift test --jobs 4 --filter "Stream|NativeAI|NativeConversation|NativeAnalysis|FXTransport|AnalysisWire"`: exit 0.
+- iPhone 17 Pro, iOS 27.0, dedicated Simulator: 10 of 10 cloud Ask AI tests passed through the stream path (Data scope with the open space, streamed provisional sentence, request review names, run usage, lost charge, account move, monthly limit, tag proposal, credit failure route, OpenAI route for entry). The account move test failed once at the first-run currency screen before any Ask AI step and passed on the rerun.
+- iPad Pro 13-inch (M5), iOS 27.0, dedicated Simulator: 2 of 2 passed (streamed provisional sentence, Data scope with the open space).
+- The two new UI tests were written with the change and were not run red.
+
+Not observed: a live provider stream, a real on-device model stream, VoiceOver, Russian and the largest text size on the changed pages.
