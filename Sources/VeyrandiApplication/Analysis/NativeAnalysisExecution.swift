@@ -2,7 +2,11 @@ public import Foundation
 public import VeyrandiCore
 
 public extension NativeAnalysisService {
-    func perform(_ prepared: NativeAnalysisPrepared) async throws -> NativeAnalysisDelivery {
+    /// Runs the reviewed turn. `partial` receives the provisional sentences of a streamed answer when they change;
+    /// the delivery holds only the checked answer.
+    func perform(
+        _ prepared: NativeAnalysisPrepared, partial: (@Sendable ([String]) async -> Void)? = nil
+    ) async throws -> NativeAnalysisDelivery {
         _ = try prepared.validatedContext()
         let id = prepared.request.run.id
         guard !pending.contains(id) else { throw NativeAnalysisFailure.alreadyInProgress }
@@ -40,7 +44,7 @@ public extension NativeAnalysisService {
             let failure = error as? NativeAnalysisFailure ?? .accessChanged
             return await retain(.init(prepared: prepared, state: .failed, failure: failure), started: started)
         }
-        let outcome = await executeModel(prepared)
+        let outcome = await executeModel(prepared, partial: partial)
         return await retain(outcome, started: started)
     }
 
@@ -124,9 +128,16 @@ extension NativeAnalysisService {
         return .saved(original, prepared.source.freshness(comparedTo: latest.basis))
     }
 
-    func executeModel(_ prepared: NativeAnalysisPrepared) async -> NativeAnalysisRecord {
+    func executeModel(
+        _ prepared: NativeAnalysisPrepared, partial: (@Sendable ([String]) async -> Void)? = nil
+    ) async -> NativeAnalysisRecord {
         let id = prepared.request.run.id
-        let task = Task { try await model.converse(prepared.conversationInput) }
+        let model = model
+        let task = Task {
+            guard let partial else { return try await model.converse(prepared.conversationInput) }
+            let steps = NativeProvisionalSteps(prepared: prepared, send: partial)
+            return try await model.converse(prepared.conversationInput) { await steps.offer($0) }
+        }
         tasks[id] = task
         do {
             let selection = try await withTaskCancellationHandler(

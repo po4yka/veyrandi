@@ -32,6 +32,22 @@ public struct SecureHTTPResponse: Sendable {
 
 public protocol SecureHTTPTransport: Sendable {
     func send(_ request: SecureHTTPRequest) async throws -> SecureHTTPResponse
+    /// The same send; `received` gets each chunk of the body as it arrives, within the same limits. The
+    /// response still holds the whole body.
+    func send(
+        _ request: SecureHTTPRequest, received: @escaping @Sendable (Data) -> Void
+    ) async throws -> SecureHTTPResponse
+}
+
+extension SecureHTTPTransport {
+    /// A transport without chunks delivers the whole body as one chunk.
+    public func send(
+        _ request: SecureHTTPRequest, received: @escaping @Sendable (Data) -> Void
+    ) async throws -> SecureHTTPResponse {
+        let response = try await send(request)
+        received(response.data)
+        return response
+    }
 }
 
 public struct SecureTransportLimits: Sendable {
@@ -78,6 +94,18 @@ public final class SecureURLSessionTransport: SecureHTTPTransport, Sendable {
     deinit { session.finishTasksAndInvalidate() }
 
     public func send(_ request: SecureHTTPRequest) async throws -> SecureHTTPResponse {
+        try await send(request, chunks: nil)
+    }
+
+    public func send(
+        _ request: SecureHTTPRequest, received: @escaping @Sendable (Data) -> Void
+    ) async throws -> SecureHTTPResponse {
+        try await send(request, chunks: received)
+    }
+
+    private func send(
+        _ request: SecureHTTPRequest, chunks: (@Sendable (Data) -> Void)?
+    ) async throws -> SecureHTTPResponse {
         guard request.url.scheme == "https", request.url.user == nil, request.url.password == nil,
             request.url.port == nil
         else { throw SecureHTTPError.invalidRequest }
@@ -87,7 +115,7 @@ public final class SecureURLSessionTransport: SecureHTTPTransport, Sendable {
         native.allHTTPHeaderFields = request.headers
         native.httpBody = request.body
         let task = session.dataTask(with: native)
-        let collector = SecureBodyCollector(maximumBytes: limits.maximumBytes)
+        let collector = SecureBodyCollector(maximumBytes: limits.maximumBytes, received: chunks)
         task.delegate = collector
         return try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { continuation in
@@ -120,7 +148,12 @@ final class SecureBodyCollector: NSObject, URLSessionDataDelegate, @unchecked Se
     private var body = Data()
     private var failure: SecureHTTPError?
 
-    init(maximumBytes: Int) { self.maximumBytes = maximumBytes }
+    /// Gets each accepted chunk of the body, on the session queue.
+    private let received: (@Sendable (Data) -> Void)?
+
+    init(maximumBytes: Int, received: (@Sendable (Data) -> Void)? = nil) {
+        self.maximumBytes = maximumBytes; self.received = received
+    }
 
     func start(_ continuation: CheckedContinuation<SecureHTTPResponse, any Error>) {
         lock.lock()
@@ -183,6 +216,7 @@ final class SecureBodyCollector: NSObject, URLSessionDataDelegate, @unchecked Se
             failure = .responseTooLarge; dataTask.cancel(); return
         }
         body.append(data)
+        received?(data)
     }
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: (any Error)?) {

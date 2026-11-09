@@ -20,6 +20,8 @@ public final class NativeAnalysisSession {
     public private(set) var isLoading = false
     public private(set) var isRunning = false
     public private(set) var stopRequested = false
+    /// The provisional sentences of a streamed answer while it runs; empty before the first one and after the end.
+    public private(set) var provisional: [String] = []
     /// The visible number of this request's attempt. A retry is a new run with its own possible charge.
     public private(set) var attempt = 1
     /// The conversation on the page. Nil before the first question and after New thread.
@@ -87,8 +89,10 @@ public final class NativeAnalysisSession {
         guard disclosure.permits(prepared.request.selectedUnits) else { return false }
         isRunning = true; stopRequested = false; failure = nil; delivery = nil
         thread = prepared.request.run.conversation.id
-        defer { isRunning = false; stopRequested = false; active = nil }
-        let task = Task { try await service.perform(prepared) }
+        defer { isRunning = false; stopRequested = false; active = nil; provisional = [] }
+        let task = Task { [service] in
+            try await service.perform(prepared) { step in await self.showProvisional(step) }
+        }
         active = task
         do {
             delivery = try await task.value
@@ -106,6 +110,10 @@ public final class NativeAnalysisSession {
             await refreshHistory(spaceID: prepared.source.spaceID, runID: prepared.request.run.id)
             return false
         }
+    }
+
+    private func showProvisional(_ step: [String]) {
+        if isRunning, !stopRequested { provisional = step }
     }
 
     /// The turns of the thread on the page, oldest first. Each turn is a durable run of the history.

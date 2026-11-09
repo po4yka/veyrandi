@@ -251,6 +251,7 @@
         private func running(_ session: NativeAnalysisSession) -> some View {
             Section {
                 VStack(alignment: .leading, spacing: 4) {
+                    if !session.provisional.isEmpty { AskAIProvisionalAnswer(sentences: session.provisional) }
                     ThinkingOrbStatusRow(
                         state: .weaving, label: AskAIRunningLabel.text(session),
                         isActive: !session.stopRequested,

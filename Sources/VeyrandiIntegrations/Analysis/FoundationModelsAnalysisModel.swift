@@ -21,6 +21,21 @@ public actor FoundationModelsAnalysisModel: NativeAnalysisModel {
         }
     }
     public func converse(_ input: NativeConversationInput) async throws -> NativeAnalysisSelection {
+        try await converse(input, partial: nil)
+    }
+
+    /// Streams the reply. A sentence is complete when the model has started the next one; the last waits for the
+    /// whole reply.
+    public func converse(
+        _ input: NativeConversationInput,
+        partial: @escaping @Sendable ([NativeConversationReply.Sentence]) async -> Void
+    ) async throws -> NativeAnalysisSelection {
+        try await converse(input, partial: Optional(partial))
+    }
+
+    private func converse(
+        _ input: NativeConversationInput, partial: (@Sendable ([NativeConversationReply.Sentence]) async -> Void)?
+    ) async throws -> NativeAnalysisSelection {
         switch readiness(language: input.language) {
         case .unavailable(let failure): throw failure
         case .available: break
@@ -37,9 +52,24 @@ public actor FoundationModelsAnalysisModel: NativeAnalysisModel {
                 fallbackBytes: NativeConversationInput.instructions.utf8.count + bytes.count,
                 schema: OnDeviceConversationReply.generationSchema)
             let session = LanguageModelSession(model: model, instructions: instructions)
-            let response = try await session.respond(
-                to: prompt, generating: OnDeviceConversationReply.self,
-                options: GenerationOptions(samplingMode: .greedy, maximumResponseTokens: 1024))
+            let options = GenerationOptions(samplingMode: .greedy, maximumResponseTokens: 1024)
+            let response: LanguageModelSession.Response<OnDeviceConversationReply>
+            if let partial {
+                let stream = session.streamResponse(
+                    to: prompt, generating: OnDeviceConversationReply.self, options: options)
+                for try await snapshot in stream {
+                    let started = snapshot.content.sentences ?? []
+                    let complete = started.dropLast().compactMap { sentence -> NativeConversationReply.Sentence? in
+                        guard let text = sentence.text else { return nil }
+                        return .init(text: text, evidence: sentence.evidence ?? [])
+                    }
+                    await partial(complete)
+                }
+                response = try await stream.collect()
+            } else {
+                response = try await session.respond(
+                    to: prompt, generating: OnDeviceConversationReply.self, options: options)
+            }
             try Task.checkCancellation()
             return .init(
                 reply: .init(

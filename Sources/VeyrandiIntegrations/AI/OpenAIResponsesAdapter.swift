@@ -47,8 +47,7 @@ struct OpenAIResponsesAdapter: NativeAIAdapter {
         return body
     }
 
-    func parseGeneration(_ response: SecureHTTPResponse) throws -> NativeAIStructuredResponse {
-        let body = try requireSuccess(response)
+    func parseGeneration(body: [String: Any], headers: [String: String]) throws -> NativeAIStructuredResponse {
         if let error = body["error"] as? [String: Any], !error.isEmpty { throw failure(status: 500, body: body) }
         let content = (body["output"] as? [[String: Any]] ?? [])
             .filter { $0["type"] as? String == "message" }
@@ -65,7 +64,7 @@ struct OpenAIResponsesAdapter: NativeAIAdapter {
             json: try Self.answer(text), returnedModel: body["model"] as? String,
             usage: .reported(
                 inputTokens: usage?["input_tokens"] as? Int, outputTokens: usage?["output_tokens"] as? Int),
-            requestID: response.headers["x-request-id"])
+            requestID: headers["x-request-id"])
     }
 
     func catalogRequest(key: String, after cursor: String?) throws -> SecureHTTPRequest {

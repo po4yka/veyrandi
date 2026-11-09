@@ -40,6 +40,14 @@ private actor BaseService: NativeAIService {
         calls.append("generate \(provider.rawValue)")
         return .init(json: Data("{}".utf8), returnedModel: request.model, usage: usage)
     }
+    func generate(
+        _ request: NativeAIStructuredRequest, provider: NativeAIProvider,
+        partial: @escaping @Sendable (String) async -> Void
+    ) async -> NativeAIStructuredResponse {
+        calls.append("stream \(provider.rawValue)")
+        await partial("{")
+        return .init(json: Data("{}".utf8), returnedModel: request.model, usage: usage)
+    }
     func countInputTokens(_ request: NativeAIStructuredRequest, provider: NativeAIProvider) -> Int? {
         calls.append("count \(provider.rawValue)")
         return 77
@@ -118,6 +126,18 @@ struct NativeAIMeteredServiceBehaviorTests {
         #expect(await store.recorded == ["openrouter \(novemberKey) 0.00012", "openrouter \(novemberKey) unpriced"])
     }
 
+    @Test func aStreamedSendIsMeteredLikeAWholeOne() async throws {
+        let store = MeterStore()
+        let base = BaseService(usage: .init(inputTokens: 321, outputTokens: 40))
+        let service = NativeAIMeteredService(base, store: store) { november15 }
+        let texts = Texts()
+        let response = try await service.generate(request, provider: .openAI) { await texts.add($0) }
+        #expect(await base.calls == ["stream openai"], "The stream reaches the provider.")
+        #expect(await texts.items == ["{"])
+        #expect(response.usage?.calculatedCostUSD == decimal("0.000521"))
+        #expect(await store.recorded == ["openai \(novemberKey) 0.000521"])
+    }
+
     @Test func failedRecordDoesNotFailThePaidAnswer() async throws {
         let store = MeterStore(recordFails: true)
         let base = BaseService(usage: .init(inputTokens: 321, outputTokens: 40))
@@ -165,4 +185,9 @@ struct NativeAIUsageTotalBehaviorTests {
         let january = NativeAIUsageMonth(instant, calendar: tbilisi)
         #expect(january.key == "2027-01" && january.year == 2027 && january.month == 1)
     }
+}
+
+private actor Texts {
+    private(set) var items: [String] = []
+    func add(_ text: String) { items.append(text) }
 }

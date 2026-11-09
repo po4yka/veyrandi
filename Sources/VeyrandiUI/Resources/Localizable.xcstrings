@@ -21,6 +21,16 @@
         }
       }
     },
+    "Not checked yet. Amounts show after the check." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ещё не проверено. Суммы появятся после проверки."
+          }
+        }
+      }
+    },
     "Data" : {
       "localizations" : {
         "ru" : {

@@ -141,11 +141,24 @@ public protocol NativeAnalysisModel: Sendable {
     func readiness(language: NativeAnalysisLanguage) async -> NativeAnalysisReadiness
     /// One conversation turn. The model gets data only and no write seam; its reply is checked before it shows.
     func converse(_ input: NativeConversationInput) async throws -> NativeAnalysisSelection
+    /// The same turn, streamed: `partial` receives the complete sentences so far, as the model wrote them. They
+    /// have no authority; only the returned reply is checked and kept.
+    func converse(
+        _ input: NativeConversationInput,
+        partial: @escaping @Sendable ([NativeConversationReply.Sentence]) async -> Void
+    ) async throws -> NativeAnalysisSelection
     /// The dated prices of a cloud model, for the estimate before a request; nil when none are known.
     func pricing(model: String, provider: NativeAIProvider) async -> NativeAIPricing?
 }
 
 extension NativeAnalysisModel {
+    /// A model without a stream answers once.
+    public func converse(
+        _ input: NativeConversationInput,
+        partial: @escaping @Sendable ([NativeConversationReply.Sentence]) async -> Void
+    ) async throws -> NativeAnalysisSelection {
+        try await converse(input)
+    }
 
     /// The on-device model has no price.
     public func pricing(model: String, provider: NativeAIProvider) async -> NativeAIPricing? { nil }

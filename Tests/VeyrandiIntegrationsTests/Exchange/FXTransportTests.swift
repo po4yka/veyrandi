@@ -173,6 +173,20 @@ struct FXTransportTests {
         #expect(response.data.count == chunk.count * chunks)
     }
 
+    @Test func eachChunkIsReportedAsItArrives() async throws {
+        let parts = ["data: one\n\n", "data: two\n\n", "data: three\n\n"].map { Data($0.utf8) }
+        let host = FXStubProtocol.register { loader in
+            loader.respond(status: 200)
+            for part in parts { loader.send(part) }
+            loader.finish()
+        }
+        let url = try #require(URL(string: "https://\(host)/stream"))
+        let seen = ChunkLog()
+        let response = try await transport().send(SecureHTTPRequest(url: url)) { seen.add($0) }
+        #expect(seen.joined == parts.reduce(Data(), +), "The chunks add up to the body, in order.")
+        #expect(response.data == parts.reduce(Data(), +), "The response still holds the whole body.")
+    }
+
     @Test func hugeBodyInChunksIsReturnedQuickly() async throws {
         let chunk = Data(count: 65_536)
         let chunks = 366
@@ -241,4 +255,12 @@ struct FXTransportTests {
         while !loader.isStopped { try await Task.sleep(for: .milliseconds(5)) }
         #expect(loader.chunksSent < 100)
     }
+}
+
+/// The chunks that a transport reported, in order.
+private final class ChunkLog: @unchecked Sendable {
+    private let lock = NSLock()
+    private var chunks: [Data] = []
+    func add(_ chunk: Data) { lock.withLock { chunks.append(chunk) } }
+    var joined: Data { lock.withLock { chunks.reduce(Data(), +) } }
 }

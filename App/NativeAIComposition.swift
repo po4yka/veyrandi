@@ -44,11 +44,11 @@ enum NativeAIComposition {
 }
 
 #if DEBUG
-    /// A provider double for an isolated UI test: `-native-test-ai <ready|keyRejected|credit>` with
-    /// `-native-test-store`. Keys stay in memory, and no request leaves the device.
+    /// A provider double for an isolated UI test: `-native-test-ai <mode>` with `-native-test-store`, where the mode
+    /// is ready, keyRejected, credit, lostCharge or slowStream. Keys stay in memory, and no request leaves the device.
     enum NativeAITestComposition {
         /// `lostCharge` times out every generation; the OpenRouter key's usage grows by 0.0375 USD at each read.
-        enum Mode: String { case ready, keyRejected, credit, lostCharge }
+        enum Mode: String { case ready, keyRejected, credit, lostCharge, slowStream }
 
         static func service(_ arguments: [String]) -> (any NativeAIService)? {
             guard let store = arguments.firstIndex(of: "-native-test-store"),
@@ -107,7 +107,68 @@ enum NativeAIComposition {
             if request.url.path.hasSuffix("input_tokens") || request.url.path.hasSuffix("count_tokens") {
                 return reply(200, ["input_tokens": 321])
             }
-            return reply(200, Self.generation(host: host, model: model, answer: Self.answer(body)))
+            let answer = Self.answer(body)
+            guard body["stream"] as? Bool == true else {
+                return reply(200, Self.generation(host: host, model: model, answer: answer))
+            }
+            return SecureHTTPResponse(
+                status: 200, data: Data(Self.events(host: host, model: model, answer: answer).joined().utf8),
+                headers: ["content-type": "text/event-stream"])
+        }
+
+        /// A streamed generation arrives event by event; `slowStream` waits after the first complete sentence,
+        /// so a test can see the provisional text.
+        func send(
+            _ request: SecureHTTPRequest, received: @escaping @Sendable (Data) -> Void
+        ) async throws -> SecureHTTPResponse {
+            let response = try await send(request)
+            guard response.headers["content-type"] == "text/event-stream",
+                let text = String(data: response.data, encoding: .utf8)
+            else {
+                received(response.data)
+                return response
+            }
+            var waited = false
+            for event in text.components(separatedBy: "\n\n") where !event.isEmpty {
+                received(Data((event + "\n\n").utf8))
+                if mode == .slowStream, !waited, event.contains("evidence") {
+                    waited = true
+                    try await Task.sleep(for: .seconds(4))
+                }
+            }
+            return response
+        }
+
+        /// The events of each provider: the answer in two text deltas, then the final event with the usage.
+        private static func events(host: String, model: String, answer: String) -> [String] {
+            let split = answer.range(of: "]}").map(\.upperBound) ?? answer.endIndex
+            let parts = [String(answer[..<split]), String(answer[split...])]
+            let final = generation(host: host, model: model, answer: answer)
+            let items: [[String: Any]]
+            switch host {
+            case "api.openai.com":
+                items =
+                    parts.map { ["type": "response.output_text.delta", "delta": $0] }
+                    + [["type": "response.completed", "response": final]]
+            case "api.anthropic.com":
+                items =
+                    [["type": "message_start", "message": ["model": model, "usage": ["input_tokens": 321]]]]
+                    + parts.map { ["type": "content_block_delta", "delta": ["type": "text_delta", "text": $0]] }
+                    + [["type": "message_delta", "delta": ["stop_reason": "end_turn"], "usage": ["output_tokens": 40]]]
+            default:
+                items =
+                    parts.map { ["model": model, "choices": [["delta": ["content": $0]]]] }
+                    + [
+                        [
+                            "model": model, "provider": "Test", "choices": [["delta": [:], "finish_reason": "stop"]],
+                            "usage": final["usage"] ?? [:],
+                        ]
+                    ]
+            }
+            return items.map { item in
+                let data = (try? JSONSerialization.data(withJSONObject: item)) ?? Data()
+                return "data: " + (String(data: data, encoding: .utf8) ?? "{}") + "\n\n"
+            }
         }
 
         private static func catalog(host: String, path: String) -> [String: Any] {
