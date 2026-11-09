@@ -113,3 +113,4 @@ Status lines dated 2026-11-05 come from static analysis. They do not complete a 
 ## 9. Combined acceptance
 
 - [ ] 9.1 Run repository/analyzer/unsigned build and full dedicated iPhone/iPad Simulator gates, inspect native/mockup comparisons and independent critique; update inventory with exact completed and remaining boundaries.
+  Status 2026-11-10: open. Gate results, fixed defects, open failures and blocked tasks are in evidence "Task 9.1 final gates". It waits for 3.2, 4.4, 5.2, 5.2c and 8.2 (owner resources), a complete analyzer and iPhone UI lane, and the two open UI test failures.
