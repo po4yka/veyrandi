@@ -37,10 +37,10 @@
         @ViewBuilder private func actions(_ store: any NativeAttachmentStore) -> some View {
             // The picker label closure is not main-actor isolated, so it reads a captured bundle.
             let bundle = VeyrandiTypography.localizationBundle
-            let title: LocalizedStringKey = image == nil ? "Add image" : "Replace image"
+            let adding = image == nil
             PhotosPicker(selection: $photo, matching: .images) {
                 Label {
-                    Text(title, bundle: bundle)
+                    Text(adding ? "Add image" : "Replace image", bundle: bundle)
                 } icon: {
                     Image(systemName: "photo.badge.plus")
                 }

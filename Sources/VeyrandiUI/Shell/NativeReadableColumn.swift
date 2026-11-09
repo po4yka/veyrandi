@@ -4,9 +4,9 @@
     /// Keeps a page in one centred column at a regular width (DESIGN.md section 11). The margin is part of the safe
     /// area, so a list or a scroll view keeps its background and scroll gestures across the whole page.
     struct NativeReadableColumn: ViewModifier {
-        static let pageWidth: CGFloat = 720
-        static let askAIWidth: CGFloat = 640
-        static let recordWidth: CGFloat = 600
+        nonisolated static let pageWidth: CGFloat = 720
+        nonisolated static let askAIWidth: CGFloat = 640
+        nonisolated static let recordWidth: CGFloat = 600
 
         let width: CGFloat
         @Environment(\.horizontalSizeClass) private var widthClass

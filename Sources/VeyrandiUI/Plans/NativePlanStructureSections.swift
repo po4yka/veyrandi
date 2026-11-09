@@ -154,7 +154,8 @@
 
         /// Live notes never block a save. A stage total above or below the estimate only informs.
         @ViewBuilder private func stageNotes(_ figures: NativePlanFigures) -> some View {
-            if let total = try? plan.stages.dropFirst().reduce(plan.stages.first?.amount) { try $0?.adding($1.amount) },
+            if let total = try? plan.stages.dropFirst().reduce(
+                plan.stages.first?.amount, { try $0?.adding($1.amount) }),
                 let cash = figures.cost.cash, total.currency == cash.currency
             {
                 if total.amount > cash.amount {

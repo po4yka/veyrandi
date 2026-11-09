@@ -72,6 +72,7 @@ enum SurfaceLink {
     }
 }
 
+@MainActor
 extension XCTestCase {
     /// The test store identity, which is also the space identifier of that store.
     func testStoreIdentity(of app: XCUIApplication) -> String? {

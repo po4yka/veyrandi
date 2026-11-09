@@ -78,6 +78,7 @@ extension NativeEntryTests {
     }
 }
 
+@MainActor
 extension XCTestCase {
     /// Opens a file in On My iPhone from the system document picker, which runs out of process.
     /// The picker opens where it was last, so each step runs only when the file is not listed yet.

@@ -1,6 +1,6 @@
 #if os(iOS)
-    public import Foundation
-    public import Observation
+    import Foundation
+    import Observation
     public import SwiftUI
     import UniformTypeIdentifiers
     public import VeyrandiApplication

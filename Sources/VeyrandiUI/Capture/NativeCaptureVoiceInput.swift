@@ -275,7 +275,7 @@
             return text
         }
 
-        static func masked(_ text: String) -> String {
+        nonisolated static func masked(_ text: String) -> String {
             String(text.map { $0.isNumber ? "•" : $0 })
         }
     }
