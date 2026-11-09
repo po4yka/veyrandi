@@ -206,15 +206,23 @@ public struct SystemSurfaceBudget: Hashable, Sendable, Codable {
     /// Cumulative spending per day of the period through today, as plotted values. Empty while hidden.
     public let cumulative: [Double]
     public let envelopes: [Envelope]
+    /// The even-pace amount of each day of the whole period, as plotted values. Empty while hidden or unknown.
+    public let evenPace: [Double]
+    /// The even-pace amount at today as a share of the limit, for the tick. Nil while hidden or unknown.
+    public let paceShare: Double?
+    /// The amount above the even pace while the limit is not reached. Nil when on pace, over, hidden or unknown.
+    public let aheadBy: SystemSurfaceAmount?
 
     public init(
         budgetID: UUID, name: String, period: FinancialDateRange, daysLeft: Int, limit: SystemSurfaceAmount?,
         spent: SystemSurfaceAmount?, remaining: SystemSurfaceAmount?, isOver: Bool?, cumulative: [Double],
-        envelopes: [Envelope] = []
+        envelopes: [Envelope] = [], evenPace: [Double] = [], paceShare: Double? = nil,
+        aheadBy: SystemSurfaceAmount? = nil
     ) {
         self.budgetID = budgetID; self.name = name; self.period = period; self.daysLeft = daysLeft
         self.limit = limit; self.spent = spent; self.remaining = remaining; self.isOver = isOver
         self.cumulative = cumulative; self.envelopes = envelopes
+        self.evenPace = evenPace; self.paceShare = paceShare; self.aheadBy = aheadBy
     }
 }
 

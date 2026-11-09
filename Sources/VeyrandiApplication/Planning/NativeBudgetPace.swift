@@ -21,9 +21,25 @@ public struct NativeBudgetFigure: Hashable, Sendable {
     public var plotted: Double { NSDecimalNumber(decimal: money.amount.decimalValue).doubleValue }
 }
 
+/// The even pace of the period: the line for each day, the amount at today, and the pace status.
+public struct NativeBudgetEvenPace: Hashable, Sendable {
+    public enum Status: Hashable, Sendable {
+        case onPace
+        case ahead(NativeBudgetFigure)
+        case over
+    }
+    /// The even-pace amount of each day of the whole period, as plot values.
+    public let line: [NativeBudgetPace.Vertex]
+    /// The even-pace amount at today; nil when today is outside the period.
+    public let amount: NativeBudgetFigure?
+    /// The even-pace amount at today as a share of the limit, from 0 to 1, for the tick on a bar.
+    public let share: Double?
+    public let status: Status
+}
+
 /// The projection of the budget pace chart (DESIGN.md section 5, Planning): the cumulative recorded spending of
-/// one period by day, the limit, the today marker, and the readout values. The domain model defines no even-pace
-/// basis, so this projection has none (owner decision recorded in the design of `implement-native-charts`).
+/// one period by day, the limit, the today marker, the even pace, and the readout values. The even pace follows
+/// the owner decision of 2026-11-09: planned payments count in full on their due day, the rest spreads by day.
 public struct NativeBudgetPace: Hashable, Sendable {
     public enum State: Hashable, Sendable {
         /// The values and the series are complete.
@@ -72,6 +88,8 @@ public struct NativeBudgetPace: Hashable, Sendable {
     public let overRuns: [[Vertex]]
     /// The vertical plot domain: the baseline, the limit, and the series, with headroom above.
     public let yDomain: ClosedRange<Double>
+    /// Nil when the period is not ready or a planned payment has no rate.
+    public let even: NativeBudgetEvenPace?
 
     public var isOver: Bool { overBy != nil }
 
@@ -113,9 +131,12 @@ public struct NativeBudgetPace: Hashable, Sendable {
         guard try total.value.compared(to: calculation.spending.value) == .orderedSame else {
             throw DomainValidationError.invalidValue("budget daily spending total")
         }
+        let even = try evenPace(
+            plan: plan, period: period, at: (read, today, rates), figures: (capacity, calculation.spending))
         return try ready(
             period: period, plan: plan, days: days, today: today,
-            figures: (capacity, calculation.spending, remaining))
+            figures: (capacity, calculation.spending, remaining)
+        ).with(even: even)
     }
 
     private static func dailySpending(
@@ -170,14 +191,75 @@ public struct NativeBudgetPace: Hashable, Sendable {
             period: dates, currency: plan.budget.definition.currency, state: .ready,
             today: dates.contains(today) ? today : nil, days: days, limit: limit, spent: spent,
             remaining: remaining, overBy: overBy, overRuns: runs.runs,
-            yDomain: domain(plotted: days.map(\.plotted), limit: limit.plotted))
+            yDomain: domain(plotted: days.map(\.plotted), limit: limit.plotted), even: nil)
+    }
+
+    /// The same projection with its even pace; the plot domain also reaches the even-pace line.
+    private func with(even: NativeBudgetEvenPace?) -> NativeBudgetPace {
+        NativeBudgetPace(
+            period: period, currency: currency, state: state, today: today, days: days, limit: limit, spent: spent,
+            remaining: remaining, overBy: overBy, overRuns: overRuns,
+            yDomain: Self.domain(
+                plotted: days.map(\.plotted) + (even?.line.map(\.value) ?? []), limit: limit?.plotted ?? 0),
+            even: even)
     }
 
     private static func withoutChart(_ period: BudgetPeriod, plan: BudgetPlan, state: State) -> NativeBudgetPace {
         NativeBudgetPace(
             period: period.definition.dates, currency: plan.budget.definition.currency, state: state, today: nil,
             days: [], limit: nil, spent: nil, remaining: nil, overBy: nil, overRuns: [],
-            yDomain: 0...1)
+            yDomain: 0...1, even: nil)
+    }
+
+    /// The even pace from the planned payments of the period that the budget selects. A planned payment without a
+    /// rate leaves the pace unknown, so no line, tick or status shows.
+    private static func evenPace(
+        plan: BudgetPlan, period: BudgetPeriod,
+        at source: (read: FinancialEngineRead, today: FinancialDate, rates: [ExchangeRateBasis]),
+        figures: (capacity: ExactQuantity, spending: ExactQuantity)
+    ) throws -> NativeBudgetEvenPace? {
+        let (read, today, rates) = source
+        let (capacity, spending) = figures
+        let dates = period.definition.dates
+        let book = read.ledger
+        let accounts = Dictionary(uniqueKeysWithValues: book.units.map { ($0.id, $0.account) })
+        let payments = try NativeOccurrenceAgenda.occurrences(in: book, window: dates, asOf: today)
+            .filter { $0.status != .skipped }
+            .compactMap { occurrence -> BudgetPlannedPayment? in
+                guard
+                    let terms = book.planning.repeatingPayments.first(where: { $0.payment.id == occurrence.plan })?
+                        .currentTerms
+                else { return nil }
+                return .init(
+                    day: occurrence.dueDate, amount: occurrence.amount, category: terms.category,
+                    account: accounts[terms.account.id])
+            }
+        let context = try FinancialCalculationContext(
+            basis: read.basis, cutoff: today, reportingCurrency: plan.budget.definition.currency, rates: rates)
+        let selected = try BudgetEvenPace.charges(
+            payments, plan: plan, period: dates, ledger: book, context: context)
+        guard selected.gaps.isEmpty else { return nil }
+        let pace = try BudgetEvenPace(capacity: capacity, period: dates, planned: selected.charges)
+        var line: [Vertex] = []
+        var day = dates.start
+        for value in try pace.line() {
+            guard let figure = NativeBudgetFigure(value) else { return nil }
+            line.append(.init(day: day, value: figure.plotted))
+            day = try day.adding(days: 1)
+        }
+        let inside = dates.contains(today)
+        let amount = try inside ? NativeBudgetFigure(pace.amount(on: today)) : nil
+        let share: Double? =
+            if let amount, let limit = NativeBudgetFigure(capacity), limit.plotted > 0 {
+                min(max(amount.plotted / limit.plotted, 0), 1)
+            } else { nil }
+        let status: NativeBudgetEvenPace.Status =
+            switch try pace.status(spent: spending, on: today) {
+            case .onPace: .onPace
+            case .over: .over
+            case .ahead(let amount): NativeBudgetFigure(amount).map { .ahead($0) } ?? .onPace
+            }
+        return .init(line: line, amount: amount, share: share, status: status)
     }
 
     /// The baseline, the limit, and the series, with a tenth of headroom above the top.
