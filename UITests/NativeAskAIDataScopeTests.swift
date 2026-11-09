@@ -30,6 +30,11 @@ extension NativeEntryTests {
         let scope = app.buttons["native.analysis.scope"]
         XCTAssertTrue(scope.waitForExistence(timeout: shellTimeout))
         scope.tap()
+        let space = app.switches["native.analysis.space.open"]
+        XCTAssertTrue(space.waitForExistence(timeout: shellTimeout), "The open space is in the scope.")
+        XCTAssertEqual(space.value as? String, "1")
+        XCTAssertFalse(space.isEnabled, "Only the open space is read.")
+        XCTAssertTrue(app.staticTexts["Other spaces are not read."].exists)
         let subscriptions = app.switches["native.analysis.domain.subscriptions"]
         for _ in 0..<6 where !subscriptions.isHittable { app.swipeUp() }
         XCTAssertTrue(subscriptions.waitForExistence(timeout: shellTimeout))

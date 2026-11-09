@@ -14,6 +14,7 @@
         @Environment(\.nativeCurrencySession) private var currencySession
         @Environment(\.dismiss) private var dismiss
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(ShellState.self) private var shell
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
 
@@ -23,28 +24,8 @@
                     Section {
                         NativeSpendingPeriodPicker(choice: $period, start: $start, cutoff: Date())
                     }
-                    Section {
-                        if let read = ledger.financialRead {
-                            ForEach(read.ledger.units.filter { $0.metadata.state.isActive }, id: \.id) { unit in
-                                Toggle(isOn: selection(unit.id)) {
-                                    VStack(alignment: .leading) {
-                                        Text(
-                                            verbatim: NativeAnalysisAccountPresentation.name(
-                                                read.ledger.accounts.first(where: { $0.id == unit.account.id })?.name
-                                                    ?? "", hidden: hidden, locale: locale))
-                                        Text(verbatim: unit.currency.code).font(.caption)
-                                            .foregroundStyle(Color.primary)
-                                    }
-                                }
-                                .accessibilityIdentifier("native.analysis.unit.\(unit.id.rawValue)")
-                                .disabled(disclosure?.requiresReveal([unit.id]) ?? true)
-                            }
-                        }
-                    } header: {
-                        Text.shell("Accounts")
-                    } footer: {
-                        if units.isEmpty { Text.shell("Choose at least one account.") }
-                    }
+                    spaceSection
+                    accountsSection
                     dataSection
                 }
                 .navigationTitle(Text.shell("Data scope"))
@@ -59,6 +40,44 @@
                         .accessibilityIdentifier("native.analysis.scope.done")
                     }
                 }
+            }
+        }
+
+        private var accountsSection: some View {
+            Section {
+                if let read = ledger.financialRead {
+                    ForEach(read.ledger.units.filter { $0.metadata.state.isActive }, id: \.id) { unit in
+                        Toggle(isOn: selection(unit.id)) {
+                            VStack(alignment: .leading) {
+                                Text(
+                                    verbatim: NativeAnalysisAccountPresentation.name(
+                                        read.ledger.accounts.first(where: { $0.id == unit.account.id })?.name
+                                            ?? "", hidden: hidden, locale: locale))
+                                Text(verbatim: unit.currency.code).font(.caption)
+                                    .foregroundStyle(Color.primary)
+                            }
+                        }
+                        .accessibilityIdentifier("native.analysis.unit.\(unit.id.rawValue)")
+                        .disabled(disclosure?.requiresReveal([unit.id]) ?? true)
+                    }
+                }
+            } header: {
+                Text.shell("Accounts")
+            } footer: {
+                if units.isEmpty { Text.shell("Choose at least one account.") }
+            }
+        }
+
+        /// Owner decision 2026-11-09: Ask AI reads only the open space.
+        private var spaceSection: some View {
+            Section {
+                Toggle(isOn: .constant(true)) { Text(verbatim: shell.space.name) }
+                    .disabled(true)
+                    .accessibilityIdentifier("native.analysis.space.open")
+            } header: {
+                Text.shell("Space")
+            } footer: {
+                Text.shell("Other spaces are not read.")
             }
         }
 
@@ -83,7 +102,7 @@
             } header: {
                 Text.shell("Data")
             } footer: {
-                Text.shell("Notes, attachments, locations and other spaces are not sent.")
+                Text.shell("Notes, attachments and locations are not sent.")
             }
         }
 

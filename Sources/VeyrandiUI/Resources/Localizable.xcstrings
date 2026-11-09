@@ -1,6 +1,26 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Other spaces are not read." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другие пространства не читаются."
+          }
+        }
+      }
+    },
+    "Notes, attachments and locations are not sent." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заметки, вложения и места не отправляются."
+          }
+        }
+      }
+    },
     "Data" : {
       "localizations" : {
         "ru" : {
