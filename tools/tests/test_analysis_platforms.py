@@ -1,6 +1,7 @@
 """Actual compiler-log platform routing without invoking a compiler or SourceKit."""
 import pathlib
 import shlex
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -124,6 +125,24 @@ class AnalysisPlatformTests(unittest.TestCase):
         result = self.run_plan()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.chosen('host'), self.files[-1:])
+
+    def test_host_only_target_is_analyzed_with_host_evidence_only(self):
+        tool = self.root / 'Tests/VeyrandiCLITests/ToolTests.swift'
+        tool.parent.mkdir(parents=True)
+        tool.write_text('struct ToolTests {}\n')
+        self.select([*self.files, tool])
+        self.host.write_text(self.command([*self.files[1:], tool], 'host'))
+        result = self.run_plan()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(set(self.chosen('host')), {self.files[-1], tool})
+        self.assertNotIn(tool, self.chosen('ios'))
+        self.host.write_text(self.command(self.files[1:], 'host'))
+        for platform in ('host', 'ios'):
+            shutil.rmtree(self.root / platform, ignore_errors=True)
+        missing = self.run_plan()
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertIn('Missing macOS compiler context', missing.stderr)
+        self.assertIn('ToolTests.swift', missing.stderr)
 
     def test_changed_scope_is_not_expanded_or_omitted(self):
         self.select(self.files[2:])

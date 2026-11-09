@@ -20,15 +20,19 @@ echo "Static analysis logs: $analysis_directory"
 python3 tools/analysis_scope.py --output "$analysis_directory/scope" \
     --groups "${VEYRANDI_ANALYSIS_JOBS:-4}" ${scope_arguments[@]+"${scope_arguments[@]}"}
 # Fresh data prevents an incremental build from silently omitting compiler inputs.
-xcodebuild -jobs 4 -project Veyrandi.xcodeproj -scheme Veyrandi \
-    -configuration Debug -destination 'generic/platform=iOS Simulator' \
-    -derivedDataPath "$analysis_directory/DerivedData" \
-    -disableAutomaticPackageResolution -onlyUsePackageVersionsFromResolvedFile \
-    CODE_SIGNING_ALLOWED=NO ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=YES \
-    build-for-testing > "$analysis_directory/build.log" 2>&1 || {
-        tail -80 "$analysis_directory/build.log"
-        exit 1
-    }
+# The StoreKit tests have their own scheme; both schemes write one compiler log.
+: > "$analysis_directory/build.log"
+for scheme in Veyrandi VeyrandiStoreKit; do
+    xcodebuild -jobs 4 -project Veyrandi.xcodeproj -scheme "$scheme" \
+        -configuration Debug -destination 'generic/platform=iOS Simulator' \
+        -derivedDataPath "$analysis_directory/DerivedData" \
+        -disableAutomaticPackageResolution -onlyUsePackageVersionsFromResolvedFile \
+        CODE_SIGNING_ALLOWED=NO ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=YES \
+        build-for-testing >> "$analysis_directory/build.log" 2>&1 || {
+            tail -80 "$analysis_directory/build.log"
+            exit 1
+        }
+done
 python3 tools/verify-analysis.py "$analysis_directory/build.log"
 # Host-only declarations need an actual host SDK and their complete module inputs.
 # A fresh SwiftPM scratch directory prevents omitted incremental invocations.

@@ -209,6 +209,19 @@ class GroupedCoverageTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("No first-party Swift file needs semantic analysis", result.stdout)
 
+    def test_host_only_target_needs_no_ios_compiler_invocation(self):
+        tool = self.root / "Sources/VeyrandiCLI/Main.swift"
+        tool.parent.mkdir(parents=True)
+        tool.write_text("struct Tool {}\n")
+        result = self.verify([])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        other = self.root / "Sources/Shared/Value.swift"
+        other.parent.mkdir(parents=True)
+        other.write_text("struct Value {}\n")
+        missing = self.verify([])
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertIn("Value.swift", missing.stderr)
+
     def test_diagnostic_in_any_group_fails(self):
         result = self.verify([self.done(2), "File2.swift:1:1: error: Unused Import\n" + self.done(1)])
         self.assertNotEqual(result.returncode, 0)

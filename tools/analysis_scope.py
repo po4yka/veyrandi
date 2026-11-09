@@ -23,6 +23,14 @@ def inventory(root):
     return {path.resolve() for name in SOURCE_DIRECTORIES for path in (root / name).rglob("*.swift")}
 
 
+# Package targets that build only for the Mac host: the iOS build has no compiler invocation for them.
+HOST_ONLY_DIRECTORIES = ("Sources/VeyrandiCLI", "Tests/VeyrandiCLITests")
+
+
+def host_only(root, path):
+    return any(path.is_relative_to((root / name).resolve()) for name in HOST_ONLY_DIRECTORIES)
+
+
 def normalized(path):
     """APFS keeps the form a name was created in; git can report the composed form."""
     return unicodedata.normalize("NFC", str(path))

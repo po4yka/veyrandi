@@ -5,7 +5,7 @@ import pathlib
 import re
 
 from analysis_compiler import invocations, option
-from analysis_scope import inventory
+from analysis_scope import host_only, inventory
 
 
 DIRECTIVE = re.compile(r'^\s*#(?:if|elseif)\s+([^\n]+)', re.MULTILINE)
@@ -106,9 +106,11 @@ def plan(root, scope, ios_log, host_log):
     require_clean(ios_text, expected, root); require_clean(host_text, expected, root)
     ios = verified_inputs(ios_text, root, 'ios')
     host = verified_inputs(host_text, root, 'host')
-    if not expected or expected - ios:
-        raise ValueError('Missing iOS compiler context: ' + ', '.join(str(p) for p in sorted(expected - ios)))
-    host_required = {path for path in expected if needs_host(path.read_text())}
+    host_targets = {path for path in expected if host_only(root, path)}
+    if not expected or expected - host_targets - ios:
+        missing = sorted(expected - host_targets - ios)
+        raise ValueError('Missing iOS compiler context: ' + ', '.join(str(p) for p in missing))
+    host_required = host_targets | {path for path in expected if needs_host(path.read_text())}
     if host_required - host:
         raise ValueError('Missing macOS compiler context: ' + ', '.join(str(p) for p in sorted(host_required - host)))
     groups = max(1, len(list(scope.glob('group-*.txt'))))

@@ -5,7 +5,7 @@ import pathlib
 import re
 import sys
 
-from analysis_scope import inventory
+from analysis_scope import host_only, inventory
 from analysis_compiler import invocations
 
 
@@ -29,7 +29,7 @@ def main():
         compiled = compiler_inputs(log, root)
     except (OSError, ValueError) as error:
         parser.exit(1, f"Invalid compiler evidence: {error}\n")
-    missing = expected - compiled
+    missing = {path for path in expected - compiled if not host_only(root, path)}
     if not expected or missing:
         for path in sorted(missing):
             print(f"Missing compiler invocation: {path.relative_to(root)}", file=sys.stderr)
