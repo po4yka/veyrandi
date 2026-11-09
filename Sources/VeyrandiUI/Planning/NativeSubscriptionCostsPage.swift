@@ -269,8 +269,8 @@
                 NativeSubscriptionPlanModeControl(mode: $mode).padding(.horizontal, Self.inset)
                 VStack(alignment: .leading, spacing: 16) {
                     if mode == .subscription, plan.radial != .available {
-                        // With fewer than three subscriptions the rows below are the plan; the note says why.
-                        Text.shell("A radial plot needs at least three subscriptions. The rows below show each cost.")
+                        // With fewer than three subscriptions the rows are the plan; the note says why.
+                        Text.shell("A radial plot needs at least three subscriptions.")
                             .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
                             .padding(.horizontal, Self.inset)
                     } else {

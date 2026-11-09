@@ -33920,19 +33920,19 @@
         }
       }
     },
-    "A radial plot needs at least three subscriptions. The rows below show each cost." : {
+    "A radial plot needs at least three subscriptions." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A radial plot needs at least three subscriptions. The rows below show each cost."
+            "value" : "A radial plot needs at least three subscriptions."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Для радиальной диаграммы нужно не меньше трёх подписок. Стоимость каждой показана в строках ниже."
+            "value" : "Для радиальной диаграммы нужно не меньше трёх подписок."
           }
         }
       }

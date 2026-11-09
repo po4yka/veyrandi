@@ -7,7 +7,6 @@
     {"text": "The total is incomplete. Open Veyrandi to see it.", "kind": "accepted", "reason": "Siri and Shortcuts result; the state comes first and opening the app is the action."},
     {"text": "Add source data to see this block.", "kind": "debt", "reason": "Native empty block; state the missing input."},
     {"text": "Choose a reporting currency to see Overview.", "kind": "debt", "reason": "Native setup gate; state the missing currency."},
-    {"text": "A radial plot needs at least three subscriptions. The rows below show each cost.", "kind": "debt", "reason": "Removed from the mockup on 2026-11-03; the rows carry the values."},
     {"text": "Solid: recorded. Dashed: planned.", "kind": "debt", "reason": "Chart key; DESIGN.md section 5 asks for direct labels."},
     {"text": "Turn a subscription off to see the plan without it.", "kind": "debt", "reason": "Removed from the mockup on 2026-11-03; the toggles name the choice."},
     {"text": "Answer a few Worth it? questions to see patterns.", "kind": "debt", "reason": "Native empty state; state that no answers exist."},
