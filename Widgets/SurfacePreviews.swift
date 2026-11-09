@@ -93,7 +93,8 @@
                 ]
                 .map {
                     .init(id: UUID(), name: $0.0, remaining: value($0.1), isOver: hidden ? nil : $0.2)
-                })
+                },
+                evenPace: hidden ? [] : (1...30).map { 400 * Double($0) / 30 }, paceShare: hidden ? nil : 0.8)
         }
 
         func accounts() -> SystemSurfaceAccounts {

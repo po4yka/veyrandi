@@ -169,6 +169,8 @@ struct SurfaceBar: View {
     let fraction: Double?
     var isOver = false
     var height: CGFloat = 6
+    /// The even-pace share of the limit; a thin tick in the label color. Nil draws no tick.
+    var paceShare: Double?
     @Environment(\.surfacePalette) private var palette
 
     var body: some View {
@@ -186,6 +188,15 @@ struct SurfaceBar: View {
                             .frame(width: proxy.size.width * (isOver ? 1 : min(max(fraction, 0), 1)))
                     }
                     .widgetAccentable()
+                }
+            }
+            .overlay(alignment: .leading) {
+                if let paceShare, !isOver {
+                    GeometryReader { proxy in
+                        Rectangle().fill(.primary).frame(width: 1.5, height: height + 4)
+                            .position(x: proxy.size.width * min(max(paceShare, 0), 1), y: proxy.size.height / 2)
+                    }
+                    .accessibilityHidden(true)
                 }
             }
             .frame(height: height)

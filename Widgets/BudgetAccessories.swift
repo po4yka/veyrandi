@@ -81,8 +81,16 @@ struct BudgetAccessoryView: View {
                         Image(systemName: "exclamationmark.circle")
                     }
                     .privacySensitive(page.isSensitive)
+                } else if let ahead = facts.aheadStatus {
+                    Label {
+                        Text(verbatim: ahead)
+                    } icon: {
+                        Image(systemName: "exclamationmark.triangle")
+                    }
+                    .privacySensitive(page.isSensitive)
                 } else {
-                    SurfaceBar(fraction: facts.fraction, height: 5).privacySensitive(page.isSensitive)
+                    SurfaceBar(fraction: facts.fraction, height: 5, paceShare: facts.paceShare)
+                        .privacySensitive(page.isSensitive)
                 }
             } else {
                 Text(verbatim: facts.daysLeft)
@@ -103,6 +111,7 @@ struct BudgetAccessoryView: View {
         if facts.isOver, let over = facts.overAmount {
             return text("\(name), over by \(text.spoken(over)) in \(month), \(daysPhrase) left")
         }
-        return text("\(name), \(text.spoken(remaining)) remaining in \(month), \(daysPhrase) left")
+        let base = text("\(name), \(text.spoken(remaining)) remaining in \(month), \(daysPhrase) left")
+        return facts.aheadSpoken.map { text.clauses([base, $0]) } ?? base
     }
 }
