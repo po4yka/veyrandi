@@ -1836,3 +1836,24 @@ Green on the merged tree `fe603404`:
 Not observed: a real microphone and speech model (the test voice source gives the words), the system share sheet after Export, VoiceOver, Russian and the largest text size on the new pages, a live OpenRouter key.
 
 Still open for 6.2: the Data scope of spaces, currencies and domains, and streaming answers.
+
+## Task 4.6 rollup and merchant logos (2026-11-08)
+
+Owner decision 2026-11-08 ("No logos; category tile"): the first release has no merchant logos. Each merchant and subscription uses its category tile and glyph, with no logo source and no brand color. Recorded in `docs/product-decisions.md` (Merchant logos), `docs/design/decision-log.md`, the `DECISIONS` list of `docs/design/index.html`, and DESIGN.md section 5 (`spec/05`), which replaces the logo disc of 2026-10-07.
+
+Code check: `rg -n -i "\blogos?\b|logoURL|LogoImage|brand ?colou?r|AsyncImage|favicon|clearbit"` over `Sources`, `App`, `Widgets` and the test targets found no match. No code path draws a merchant logo; `UIImage(data:)` is used only for attachments, owner images and capture input.
+
+| Part | Evidence |
+| --- | --- |
+| Card system beyond Overview | "Card system beyond Overview, second part": summary sentences, title chips, `NativeCardSystemTests` |
+| Entity marks | "Card system beyond Overview (task 4.6, part)": one mark family on records, Overview, planned rows and the record page; "Subscription category (task 4.6)" |
+| Category glyphs | Stored icon (`NativeCategoryIconPersistenceTests`, `NativeEntityMarkTests`); stored category color, second part |
+| Calendar tiles | Tile color and disc, first part; strip-to-grid zoom with Reduce Motion, "Card system: strip-to-grid motion" |
+| Restrained stickers | Sentence chip and trip cover, first part; `DifferenceCardSnapshotTests` baselines recorded and compared 34 of 34 on `xcode27.1-ios27.0` |
+| Merchant logos | None by the owner decision above |
+| Comparison with DESIGN.md | Deviations recorded in each part |
+| Both appearances, Russian, larger text | First part: EN light and dark, RU dark at Accessibility L, mark gallery up to AX3; second part: RU dark xxxL; snapshots: Russian, AX3, dark |
+
+- Gap: the subscription category mark and the Details "Category" row are not inspected in Russian, dark or larger text, or on iPad ("Subscription category", Not run). Task 4.6 stays open for that inspection.
+- Not changed, outside 4.6: the root and Upcoming calendar mockups still draw merchant logos (`test_mockup_design_audit_p2_calendar.py` asserts the white mark). DESIGN.md wins, so the mockups now have a defect.
+- Checks: `python3 -m pytest -q tools/tests/test_design_index.py`, 8 passed.
