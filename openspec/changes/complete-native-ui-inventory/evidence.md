@@ -1866,6 +1866,26 @@ Code check: `rg -n -i "\blogos?\b|logoURL|LogoImage|brand ?colou?r|AsyncImage|fa
 | Comparison with DESIGN.md | Deviations recorded in each part |
 | Both appearances, Russian, larger text | First part: EN light and dark, RU dark at Accessibility L, mark gallery up to AX3; second part: RU dark xxxL; snapshots: Russian, AX3, dark |
 
-- Gap: the subscription category mark and the Details "Category" row are not inspected in Russian, dark or larger text, or on iPad ("Subscription category", Not run). Task 4.6 stays open for that inspection.
+- Closed 2026-11-09: the subscription category mark and the Details "Category" row are inspected in Russian, dark mode and the largest text size; see "Subscription category in Russian, dark, largest text (task 4.6)". iPad is not run; task 4.6 does not name it.
 - Not changed, outside 4.6: the root and Upcoming calendar mockups still draw merchant logos (`test_mockup_design_audit_p2_calendar.py` asserts the white mark). DESIGN.md wins, so the mockups now have a defect.
 - Checks: `python3 -m pytest -q tools/tests/test_design_index.py`, 8 passed.
+
+## Subscription category in Russian, dark, largest text (task 4.6)
+
+Date: 2026-11-09. Base: local main `fb83438d`. Simulator: iPhone 17, iOS 27.0, dedicated to this check.
+
+- New UI test `testStoredCategoryInRussianDarkAtTheLargestTextSize` runs the stored-category journey in Russian, in dark mode (Settings > Appearance), at `UICTContentSizeCategoryAccessibilityXXXL`. It creates the category "Streaming", picks it in the subscription form, saves, and reads the Details "Category" row before and after a relaunch.
+- Observed in the captures "RU dark AX5 subscription header with the category mark" and "RU dark AX5 subscription with a stored category": the header shows the category mark (the calendar glyph in the category color) before the name. Text wraps and is not clipped. The Details section shows "Категория"; in that capture its value is behind the tab bar, and the test reads "Streaming" from the row label. The Planning list row has no mark in English either, so that is not a size defect.
+- No product defect found. The test needed changes for this size: the input Done check takes a localized title ("Готово"); the form needs more drags and a changing drag start point, because at this size the date button fills the center of the form and keeps the drag; the Done button of the saved page must be fully on the screen before the tap.
+- Run: `./tools/test-ios.sh ui VeyrandiUITests/NativeSubscriptionTests/testStoredCategoryInRussianDarkAtTheLargestTextSize`, exit 0 (`tests-ui-20261109T073811Z-83983`). `testStoredCategoryShowsInDetailsAcrossARelaunch` (English) passed after the change (`tests-ui-20261109T072720Z-54092`).
+- Earlier runs of the new test failed during the test fixes. One run did not show "Saved" in 10 seconds while the machine load average was above 100. Two runs could not show the software keyboard; erasing the Simulator cleared that. These are recorded as test environment results, not as product results.
+- Not run: iPad, VoiceOver.
+
+## Quick subscription answers on the book's day (2026-11-09)
+
+"Still using this?" and the found-subscription review saved at the device clock. The example book runs on 24 September 2026, so the review refused both, the same way as the edit form before `06c48d4d`.
+
+- Red: `VeyrandiShellTests/NativeSubscriptionQuickSaveClockTests` with the device clock: "The answer must pass review on the example book." and "The found charge must pass review on a book that runs on a fixed day." (the example book has no found charges, so the second test uses three monthly charges recorded on the example day).
+- Fix `877718e4`: `NativeSubscriptionQuickSave.save` and `answerUsage` take the instant from the caller; the Details section, the review page and the found review give `NativeFinancialDay.instant(referenceDate)`.
+- Green: `./tools/test-ios.sh unit VeyrandiShellTests/NativeSubscriptionQuickSaveClockTests`, exit 0, 2 of 2. The test uses in-memory stores: two SwiftData stores in the iOS test host failed with `loadIssueModelContainer`.
+- `./tools/lint.sh`: the only findings are in `Tests/VeyrandiApplicationTests/Import/NativeImportRepeatTests.swift`, which this change does not touch.
