@@ -28,6 +28,15 @@ public struct NativeSubscriptionDatedChange: Hashable, Sendable {
 }
 
 public enum NativeSubscriptionEditing {
+    /// The first day of a dated edit: today, or the anchor of the current recurrence when the first charge is still
+    /// ahead. Core needs the anchor on or before the start of the terms, so an edit cannot start before it.
+    public static func editStart(_ original: SubscriptionPlan, today: FinancialDate) -> FinancialDate {
+        guard let anchor = original.recurrences.last(where: { $0.terms.metadata.state.isActive })?.anchor else {
+            return today
+        }
+        return max(today, anchor)
+    }
+
     public static func datedChange(
         _ original: SubscriptionPlan, change: NativeSubscriptionDatedChange,
         at instant: Date

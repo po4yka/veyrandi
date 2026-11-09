@@ -145,12 +145,16 @@
             }
         }
         private func act() {
-            if let submission, submission.pending != nil { Task { await submission.submit(at: Date()) }; return }
+            if let submission, submission.pending != nil {
+                let instant = NativeFinancialDay.instant(referenceDate)
+                Task { await submission.submit(at: instant) }; return
+            }
             guard let read = ledger.financialRead, let cutoff = NativeFinancialDay.current(referenceDate) else {
                 invalid = true; return
             }
             do {
-                let instant = Date()
+                // The example book reads a fixed day, so its instant follows that day.
+                let instant = NativeFinancialDay.instant(referenceDate)
                 let action: NativeSubscriptionLifecycle =
                     switch choice {
                     case .pause: .pause(try .init(start: start, end: end))

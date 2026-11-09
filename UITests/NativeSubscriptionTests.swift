@@ -131,6 +131,29 @@ final class NativeSubscriptionTests: XCTestCase {
         lifeReveal(category, in: app)
         lifeWaitLabel(category, contains: "Streaming", "The category survives a relaunch.")
     }
+    /// The example subscriptions charge first after the example day, and an unchanged edit still saves.
+    func testExampleSubscriptionEditSavesBeforeItsFirstCharge() async {
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
+        XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
+        selectShellRoot(.planning, in: app)
+        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.subscription.row."))
+            .firstMatch
+        lifeReveal(row, in: app)
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
+        XCTAssertTrue(app.shellElement("native.subscription.detail").waitForExistence(timeout: shellTimeout))
+        app.buttons["native.subscription.edit"].tap()
+        let save = app.buttons["native.subscription.save"]
+        let saved = app.shellElement("native.subscription.saved")
+        for _ in 0..<2 where !saved.exists {
+            let ready = await waitForNativeAction(save, in: app)
+            XCTAssertTrue(ready); guard ready else { return }; save.tap()
+            _ = saved.waitForExistence(timeout: 3)
+        }
+        XCTAssertFalse(
+            app.staticTexts["Check the subscription fields and current source. Your entries remain available."]
+                .exists, "The review must accept an unchanged edit.")
+        XCTAssertTrue(saved.waitForExistence(timeout: shellTimeout), "The unchanged edit must save.")
+    }
     private func lifecycle(_ choice: String, app: XCUIApplication) async {
         let button = app.buttons["native.subscription.lifecycle.\(choice)"]
         for _ in 0..<10 where !button.exists || !button.isHittable { app.swipeUp() }
