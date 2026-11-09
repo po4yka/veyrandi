@@ -7,7 +7,10 @@ enum NativeAnalysisValidation {
     ) throws {
         let run = request.run, scope = run.request.scope
         // Balances have no period, so the run scope has none; the compared periods come from the cutoff.
-        guard scope.spaces == [source.spaceID], scope.domains == [.accounts, .activity], scope.period == nil,
+        let records: Set<FinancialDomain> = [.accounts, .activity]
+        let optional = Set(NativeConversationDomain.allCases.map(\.financial))
+        guard scope.spaces == [source.spaceID], scope.domains.isSuperset(of: records),
+            scope.domains.subtracting(records).isSubset(of: optional), scope.period == nil,
             !scope.includesPrivateDocuments, !request.selectedUnits.isEmpty,
             routeIsConsistent(request, principal: source.principal)
         else { throw NativeAnalysisFailure.invalidScope }
@@ -71,13 +74,26 @@ public extension NativeAnalysisPrepared {
         }
         let activity = try AnalysisScope(spaces: [source.spaceID], domains: [.activity])
         resolved.append(try ResolvedContextInput(snapshot: makeSpendingSnapshot(spending), disclosure: activity))
+        // A domain that is on but has no complete item sends nothing, and the manifest names it as omitted.
+        var omitted: Set<FinancialDomain> = []
+        let values = conversationValues
+        for (index, domain) in NativeConversationDomain.allCases.enumerated() where request.domains.contains(domain) {
+            let amounts = values.filter { domain.kinds.contains($0.kind) }
+            guard !amounts.isEmpty else {
+                omitted.insert(domain.financial)
+                continue
+            }
+            let disclosure = try AnalysisScope(spaces: [source.spaceID], domains: [domain.financial])
+            let snapshot = try makeDomainSnapshot(domain, amounts: amounts, number: index + 1)
+            resolved.append(try ResolvedContextInput(snapshot: snapshot, disclosure: disclosure))
+        }
         let manifest = try ContextManifest(
             id: manifestID, run: .init(spaceID: source.spaceID, id: request.run.id), cutoff: capturedAt,
             inputs: resolved.map {
                 try SnapshotReference(
                     snapshot: .init(spaceID: source.spaceID, id: $0.snapshot.id),
                     revision: $0.snapshot.metadata.revision, domains: $0.disclosure.domains)
-            })
+            }, omittedDomains: omitted)
         try manifest.validate(run: request.run, resolvedInputs: resolved)
         return manifest
     }
@@ -132,6 +148,41 @@ public extension NativeAnalysisPrepared {
         ).makeSnapshot(
             metadata: RecordMetadata(spaceID: source.spaceID, createdAt: capturedAt),
             id: .init(manifestID.rawValue), currentReadBasis: source)
+    }
+
+    /// The evidence of one Data scope domain: each amount that the run sends for it, by value id. The snapshot id
+    /// derives from the manifest, so a run rebuilt from history names the same snapshot.
+    private func makeDomainSnapshot(
+        _ domain: NativeConversationDomain, amounts: [NativeConversationValue], number: Int
+    ) throws -> CalculationSnapshot {
+        guard let unit = facts.map(\.unit).min(by: { $0.id.rawValue.uuidString < $1.id.rawValue.uuidString }) else {
+            throw NativeAnalysisFailure.invalidOutput
+        }
+        let pointer = EntityPointer(ScopedReference<AccountUnit>(spaceID: source.spaceID, id: unit.id))
+        let provenance = try CalculationProvenance(
+            source: "Core planning read", vintage: String(source.storeGeneration.rawValue), observedAt: capturedAt)
+        let input = try ResolvedCalculationInput(
+            record: .init(
+                reference: pointer, revision: unit.metadata.revision,
+                values: amounts.map { .money(name: $0.id, value: $0.money) }),
+            metadata: unit.metadata, readBasis: source,
+            details: .init(
+                dates: .init(financialDate: request.cutoff), provenance: [provenance],
+                disclosure: .init(domains: [domain.financial])))
+        let query = try CalculationQuery(
+            kind: domain == .budgets ? .budget : .forecast, dates: .init(cutoff: request.cutoff),
+            reportingCurrency: amounts[0].money.currency, selection: [pointer])
+        let basis = try CalculationBasis(query: query, readBasis: source, inputs: [input])
+        let program = try CalculationProgram(
+            formula: "native-\(domain.rawValue)-scope", instructions: [],
+            output: .input(.init(reference: pointer, name: amounts[0].id)))
+        var bytes = manifestID.rawValue.uuid
+        bytes.15 ^= UInt8(number)
+        return try CalculationEvaluator.execute(
+            program: program, basis: basis, currentReadBasis: source, calculatedAt: capturedAt
+        ).makeSnapshot(
+            metadata: RecordMetadata(spaceID: source.spaceID, createdAt: capturedAt), id: .init(UUID(uuid: bytes)),
+            currentReadBasis: source)
     }
 
     private func makeSnapshot(_ fact: NativeAnalysisFact) throws -> CalculationSnapshot {

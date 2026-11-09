@@ -10,6 +10,7 @@ public struct NativeConversationRequest: Hashable, Sendable {
 
 public enum NativeConversationValueKind: String, Hashable, Sendable {
     case balance, spendingCurrent, spendingPrevious, spendingChange, totalCurrent, totalPrevious
+    case budgetLimit, budgetSpent, subscriptionCharge, plannedPayment
 }
 
 /// One amount that Core calculated for this run. A sentence can name it; only the app supplies its digits.
@@ -21,6 +22,8 @@ public struct NativeConversationValue: Hashable, Sendable, Identifiable {
     public let money: Money
     /// The records behind the value, for the Show records action.
     public let records: [ScopedReference<LedgerEvent>]
+    /// The budget, subscription or planned payment of a Data scope value, by its prompt id.
+    public var item: String?
 }
 
 /// A single-category record of the current period, as the run read it.
@@ -92,13 +95,25 @@ public struct NativeConversationContext: Hashable, Sendable {
     public let categories: [NativeConversationCategory]
     public let tags: [NativeConversationTag]
     public let accounts: [NativeConversationAccount]
+    /// The Data scope domains that the person turned on; each list is empty when its domain is off.
+    public let budgets: [NativeConversationBudget]
+    public let subscriptions: [NativeConversationCharge]
+    public let planned: [NativeConversationCharge]
     public init(
         thread: [NativeConversationTurn], records: [NativeConversationRecord],
         categories: [NativeConversationCategory], tags: [NativeConversationTag] = [],
-        accounts: [NativeConversationAccount] = []
+        accounts: [NativeConversationAccount] = [], budgets: [NativeConversationBudget] = [],
+        subscriptions: [NativeConversationCharge] = [], planned: [NativeConversationCharge] = []
     ) {
         self.thread = thread; self.records = records; self.categories = categories; self.tags = tags
-        self.accounts = accounts
+        self.accounts = accounts; self.budgets = budgets; self.subscriptions = subscriptions; self.planned = planned
+    }
+
+    /// The same context with another thread; the domain lists stay.
+    func with(thread: [NativeConversationTurn]) -> Self {
+        .init(
+            thread: thread, records: records, categories: categories, tags: tags, accounts: accounts,
+            budgets: budgets, subscriptions: subscriptions, planned: planned)
     }
 }
 
@@ -194,6 +209,9 @@ public struct NativeConversationInput: Hashable, Sendable {
         Write each amount only as a token: the id of a value or a record in braces, such as {v3} or {r2}. The app \
         replaces the token with the amount. Never write a digit, a currency symbol, a currency code, a currency \
         name or a large number word in the text. Describe periods and counts in words.
+        Budgets, subscriptions and planned payments, when present, name their amounts by value ids: a budget has the \
+        limit and the spending of its current period, a subscription its next charge, a planned payment its next due \
+        payment.
         For each sentence, list the ids of the values and records that support it as evidence.
         Propose a change only when the question asks for a correction or a record is clearly wrong. A change names \
         a record id and one kind. Kind category: a category id; an empty category removes the category. Kind tags: \
@@ -229,7 +247,23 @@ public struct NativeConversationInput: Hashable, Sendable {
                 },
                 categories: context.categories.map { .init(id: $0.id, name: $0.name) },
                 tags: context.tags.map { .init(id: $0.id, name: $0.name) },
-                accounts: context.accounts.map { .init(id: $0.id, name: $0.name, currency: $0.currency.code) }))
+                accounts: context.accounts.map { .init(id: $0.id, name: $0.name, currency: $0.currency.code) },
+                budgets: context.budgets.map { budget in
+                    .init(
+                        id: budget.id, name: budget.name, period: period(budget.period),
+                        limit: token(.budgetLimit, budget.id), spent: token(.budgetSpent, budget.id))
+                },
+                subscriptions: context.subscriptions.map {
+                    .init(id: $0.id, name: $0.name, date: text($0.date), amount: token(.subscriptionCharge, $0.id))
+                },
+                planned: context.planned.map {
+                    .init(id: $0.id, name: $0.name, date: text($0.date), amount: token(.plannedPayment, $0.id))
+                }))
+    }
+
+    /// The value id of a Data scope amount, so the item and its amount share one token.
+    private func token(_ kind: NativeConversationValueKind, _ item: String) -> String {
+        values.first { $0.kind == kind && $0.item == item }?.id ?? ""
     }
 }
 
@@ -240,9 +274,11 @@ public extension NativeAnalysisPrepared {
         var values: [NativeConversationValue] = []
         func add(
             _ kind: NativeConversationValueKind, _ name: String, _ money: Money,
-            _ records: [ScopedReference<LedgerEvent>] = []
+            _ records: [ScopedReference<LedgerEvent>] = [], item: String? = nil
         ) {
-            values.append(.init(id: "v\(values.count + 1)", kind: kind, name: name, money: money, records: records))
+            values.append(
+                .init(
+                    id: "v\(values.count + 1)", kind: kind, name: name, money: money, records: records, item: item))
         }
         for fact in facts {
             if case .anchored(let amount) = fact.balance { add(.balance, fact.accountName, amount) }
@@ -256,6 +292,14 @@ public extension NativeAnalysisPrepared {
             add(.spendingPrevious, fact.name, fact.previous, fact.events)
             if let change = try? fact.change { add(.spendingChange, fact.name, change, fact.events) }
         }
+        for budget in conversation.budgets {
+            add(.budgetLimit, budget.name, budget.limit, item: budget.id)
+            add(.budgetSpent, budget.name, budget.spent, item: budget.id)
+        }
+        for charge in conversation.subscriptions {
+            add(.subscriptionCharge, charge.name, charge.amount, item: charge.id)
+        }
+        for charge in conversation.planned { add(.plannedPayment, charge.name, charge.amount, item: charge.id) }
         return values
     }
 
@@ -339,89 +383,6 @@ public extension NativeAnalysisRecord {
     }
 }
 
-/// Splits a sentence into text and amounts, and refuses any amount that the app did not calculate.
-struct NativeConversationAmountCheck {
-    private let values: [String: NativeConversationValue]
-    private let records: [String: NativeConversationRecord]
-    private let currencies: Set<String>
-
-    /// Whole words: an abbreviation or a currency name that also occurs inside ordinary words.
-    private static let exactWords: Set<String> = [
-        "dollar", "dollars", "euro", "euros", "pound", "pounds", "lari", "ruble", "rubles", "rouble", "roubles",
-        "cent", "cents", "buck", "bucks", "yen", "yuan", "bn", "mn", "евро", "лари", "иен", "йен", "юань", "юаней",
-        "млн", "млрд", "трлн", "тыс", "руб", "долл", "коп",
-    ]
-    /// Parts of a word, so "полмиллиона" and "half-million" are refused too.
-    private static let wordParts = [
-        "hundred", "thousand", "million", "billion", "trillion", "тысяч", "миллион", "миллиард", "триллион", "рубл",
-        "доллар",
-    ]
-    private static let wordStarts = ["сотн", "фунт", "копе", "центов"]
-    /// An upper-case ISO code is a currency in any run. Lower-case codes are ordinary words, such as "all" or "try".
-    private static let isoCodes = Set(Locale.Currency.isoCurrencies.map(\.identifier))
-
-    init(values: [NativeConversationValue], records: [NativeConversationRecord]) {
-        self.values = Dictionary(uniqueKeysWithValues: values.map { ($0.id, $0) })
-        self.records = Dictionary(uniqueKeysWithValues: records.map { ($0.id, $0) })
-        currencies = Set(values.map(\.money.currency.code) + records.map(\.amount.currency.code))
-    }
-
-    func sentence(_ sentence: NativeConversationReply.Sentence) throws -> NativeConversationSentence {
-        guard !sentence.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            throw NativeAnalysisFailure.invalidOutput
-        }
-        var parts: [NativeConversationSentence.Part] = []
-        var evidence: [NativeConversationSentence.Evidence] = []
-        var rest = Substring(sentence.text)
-        while let open = rest.firstIndex(of: "{") {
-            try appendText(rest[..<open], to: &parts)
-            let tail = rest[rest.index(after: open)...]
-            guard let close = tail.firstIndex(of: "}") else { throw NativeAnalysisFailure.unverifiedAmount }
-            let id = String(tail[..<close])
-            if let value = values[id] {
-                parts.append(.amount(value.money))
-                evidence.append(.value(value))
-            } else if let record = records[id] {
-                parts.append(.amount(record.amount))
-                evidence.append(.record(record))
-            } else {
-                throw NativeAnalysisFailure.unverifiedAmount
-            }
-            rest = tail[tail.index(after: close)...]
-        }
-        try appendText(rest, to: &parts)
-        for id in sentence.evidence {
-            if let value = values[id] {
-                evidence.append(.value(value))
-            } else if let record = records[id] {
-                evidence.append(.record(record))
-            } else {
-                throw NativeAnalysisFailure.invalidOutput
-            }
-        }
-        var unique: [NativeConversationSentence.Evidence] = []
-        for item in evidence where !unique.contains(item) { unique.append(item) }
-        return .init(parts: parts, evidence: unique)
-    }
-
-    private func appendText(_ text: Substring, to parts: inout [NativeConversationSentence.Part]) throws {
-        guard !text.isEmpty else { return }
-        guard !containsAmount(text) else { throw NativeAnalysisFailure.unverifiedAmount }
-        parts.append(.text(String(text)))
-    }
-
-    private func containsAmount(_ text: Substring) -> Bool {
-        if text.contains(where: { $0.isNumber || $0 == "}" }) { return true }
-        if text.unicodeScalars.contains(where: { $0.properties.generalCategory == .currencySymbol }) { return true }
-        return text.split(whereSeparator: { !$0.isLetter }).contains { word in
-            let lower = word.lowercased()
-            return Self.isoCodes.contains(String(word)) || currencies.contains(lower.uppercased())
-                || Self.exactWords.contains(lower) || Self.wordParts.contains { lower.contains($0) }
-                || Self.wordStarts.contains { lower.hasPrefix($0) }
-        }
-    }
-}
-
 private struct NativeConversationPrompt: Encodable {
     struct Period: Encodable { let start: String; let end: String }
     struct Value: Encodable {
@@ -435,6 +396,10 @@ private struct NativeConversationPrompt: Encodable {
     struct Tag: Encodable { let id: String; let name: String }
     struct Account: Encodable { let id: String; let name: String; let currency: String }
     struct Turn: Encodable { let question: String; let answer: String }
+    struct Budget: Encodable {
+        let id: String; let name: String; let period: Period; let limit: String; let spent: String
+    }
+    struct Charge: Encodable { let id: String; let name: String; let date: String; let amount: String }
     let question: String
     let language: String
     let currentPeriod: Period
@@ -445,4 +410,7 @@ private struct NativeConversationPrompt: Encodable {
     let categories: [Category]
     let tags: [Tag]
     let accounts: [Account]
+    let budgets: [Budget]
+    let subscriptions: [Charge]
+    let planned: [Charge]
 }

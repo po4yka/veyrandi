@@ -20,6 +20,8 @@
         @State private var periodStart = Calendar.current.date(byAdding: .day, value: -13, to: Date()) ?? Date()
         /// Nil keeps every active account in scope.
         @State private var chosenUnits: Set<EntityID<AccountUnit>>?
+        /// The Data scope domains besides the records; each is off until the person turns it on.
+        @State private var domains: Set<NativeConversationDomain> = []
         @State private var invalid = false
         @State private var scopeSheet = false
         @State private var reviewSheet = false
@@ -110,7 +112,8 @@
             .sheet(isPresented: $routeSettings, onDismiss: reload) { NativeAIRouteSheet() }
             .sheet(isPresented: $scopeSheet) {
                 NativeConversationScopeSheet(
-                    units: unitsBinding, period: $period, start: $periodStart, disclosure: disclosure)
+                    units: unitsBinding, period: $period, start: $periodStart,
+                    domains: $domains, disclosure: disclosure)
             }
             .sheet(isPresented: $reviewSheet) { reviewContent }
             .sheet(isPresented: $voiceSheet) {
@@ -200,16 +203,11 @@
             }
         }
 
-        private struct PreviewItem: Identifiable {
-            let record: NativeAnalysisRecord
-            var id: EntityID<AnalysisRun> { record.prepared.request.run.id }
-        }
-
-        private var previewBinding: Binding<PreviewItem?> {
+        private var previewBinding: Binding<AskAIPreviewItem?> {
             Binding(
                 get: {
                     previewRun.flatMap { id in
-                        session?.turns.first { $0.prepared.request.run.id == id }.map(PreviewItem.init)
+                        session?.turns.first { $0.prepared.request.run.id == id }.map(AskAIPreviewItem.init)
                     }
                 },
                 set: { previewRun = $0?.id })
@@ -408,7 +406,7 @@
                 read: read, units: units, cutoff: cutoff, language: language, model: model,
                 spending: .init(
                     period: chosen, currency: preferences?.reportingCurrency, rates: preferences?.activeRates ?? []),
-                conversation: .init(question: question), thread: thread, review: review)
+                conversation: .init(question: question), thread: thread, review: review, domains: domains)
         }
 
         /// The question of the failure on screen. A retry reads the current records and has its own review.

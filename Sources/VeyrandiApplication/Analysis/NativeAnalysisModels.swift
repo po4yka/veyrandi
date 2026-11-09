@@ -77,9 +77,37 @@ public struct NativeAccountAnalysisRequest: Hashable, Sendable {
         self.cutoff = cutoff; self.language = language; self.spending = spending
     }
 
-    /// The run scope that a reviewed request must name: accounts at the cutoff and their activity.
-    public static func scope(spaceID: SpaceID) throws -> AnalysisScope {
-        try AnalysisScope(spaces: [spaceID], domains: [.accounts, .activity])
+    /// The run scope that a reviewed request must name: accounts at the cutoff, their activity, and the Data scope
+    /// domains that the person turned on.
+    public static func scope(spaceID: SpaceID, domains: Set<NativeConversationDomain> = []) throws -> AnalysisScope {
+        try AnalysisScope(spaces: [spaceID], domains: Set(domains.map(\.financial)).union([.accounts, .activity]))
+    }
+
+    /// The Data scope domains of the run besides the records.
+    public var domains: Set<NativeConversationDomain> {
+        Set(NativeConversationDomain.allCases.filter { run.request.scope.domains.contains($0.financial) })
+    }
+}
+
+/// A Data scope domain besides the records, which every run reads.
+public enum NativeConversationDomain: String, CaseIterable, Hashable, Sendable {
+    case budgets, subscriptions, planned
+
+    public var financial: FinancialDomain {
+        switch self {
+        case .budgets: .budgets
+        case .subscriptions: .subscriptions
+        case .planned: .plans
+        }
+    }
+
+    /// The value kinds that this domain adds to a run.
+    public var kinds: Set<NativeConversationValueKind> {
+        switch self {
+        case .budgets: [.budgetLimit, .budgetSpent]
+        case .subscriptions: [.subscriptionCharge]
+        case .planned: [.plannedPayment]
+        }
     }
 }
 
@@ -118,6 +146,7 @@ public protocol NativeAnalysisModel: Sendable {
 }
 
 extension NativeAnalysisModel {
+
     /// The on-device model has no price.
     public func pricing(model: String, provider: NativeAIProvider) async -> NativeAIPricing? { nil }
 }

@@ -2,6 +2,13 @@
     import Foundation
     import SwiftUI
     import VeyrandiApplication
+    import VeyrandiCore
+
+    /// The run whose change preview is open.
+    struct AskAIPreviewItem: Identifiable {
+        let record: NativeAnalysisRecord
+        var id: EntityID<AnalysisRun> { record.prepared.request.run.id }
+    }
 
     /// The label of the Ask AI progress row: the provider that answers, or this device.
     @MainActor

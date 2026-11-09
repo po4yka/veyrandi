@@ -72,15 +72,20 @@ public actor NativeAnalysisService {
             read: read, limit: small ? 20 : NativeConversationContext.categoryLimit)
         let tags = NativeConversationSource.tags(read: read, limit: small ? 10 : NativeConversationContext.tagLimit)
         let accounts = NativeConversationSource.accounts(draft.facts)
-        let values = draft.conversationValues
+        let context = NativeConversationDomainSource.context(
+            .init(thread: [], records: records, categories: categories, tags: tags, accounts: accounts),
+            domains: request.domains, read: read, cutoff: request.cutoff, rates: request.spending.rates)
+        let values = NativeAnalysisPrepared(
+            request: request, source: draft.source, facts: draft.facts, capturedAt: draft.capturedAt,
+            model: draft.model, spending: draft.spending, conversation: context
+        ).conversationValues
         for prior in earlier {
             let other = prior.prepared
             guard other.source == read.basis, other.model.sameRoute(as: draft.model),
                 other.request.selectedUnits == request.selectedUnits, other.request.cutoff == request.cutoff,
                 other.request.spending == request.spending, other.request.language == request.language,
-                other.conversationValues == values, other.conversation.records == records,
-                other.conversation.categories == categories, other.conversation.tags == tags,
-                other.conversation.accounts == accounts
+                other.request.domains == request.domains, other.conversationValues == values,
+                other.conversation.with(thread: []) == context
             else { throw NativeAnalysisFailure.threadChanged }
         }
         // Every turn on the page shares one context, also a failed turn; only a checked answer goes to the model.
@@ -92,7 +97,7 @@ public actor NativeAnalysisService {
                 question: prior.prepared.request.conversation.question,
                 answer: reply.sentences.map(\.text).joined(separator: " "))
         }
-        return .init(thread: thread, records: records, categories: categories, tags: tags, accounts: accounts)
+        return context.with(thread: thread)
     }
 }
 
