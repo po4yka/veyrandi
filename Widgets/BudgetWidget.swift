@@ -59,9 +59,10 @@ struct BudgetFacts {
     var aheadStatus: String? {
         guard !page.isHidden, !isOver, let ahead = budget.aheadBy else { return nil }
         if page.family == .systemSmall || page.isAccessory { return text("Ahead of pace") }
+        // The medium summary column is narrow, so its status uses whole units, as compact surfaces do.
+        if page.family == .systemMedium { return text("Ahead of pace by \(text.money(ahead, precision: .whole))") }
         guard let amount = page.amount(ahead) else { return nil }
-        return page.family == .systemMedium
-            ? text("Ahead of pace by \(amount)") : text("Ahead of even pace by \(amount)")
+        return text("Ahead of even pace by \(amount)")
     }
 
     /// The spoken ahead clause, with the full amount.
