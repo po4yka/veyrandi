@@ -225,9 +225,9 @@ records and indicate missing or stale valuation/rate inputs.
   is the mockup default. The grid uses square tiles with
   16 pt corners. A tile with an item takes the tile color of the item and holds
   one round disc with a glass rim. A busy day adds a "+N" count. The day number sits
-  small in the bottom-right corner. **Owner decision (2026-10-07):** a subscription
-  with a known merchant shows the merchant logo in white on a disc in the brand
-  color. Every other item shows the category glyph in the on-identity color on a
+  small in the bottom-right corner. **Owner decision (2026-11-08):** no merchant
+  logos in the first release; this replaces the logo disc of the decision of
+  2026-10-07. Every item shows the category glyph in the on-identity color on a
   disc in the category color (section 9). The ring of a planned occurrence stays in
   the list rows. Today shows its number in the on-tint color on the tint pill. Days
   outside the month stay muted and empty. The selected day has a keyline in the
