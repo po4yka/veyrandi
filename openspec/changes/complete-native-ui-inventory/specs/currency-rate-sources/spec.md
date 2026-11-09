@@ -46,3 +46,22 @@ retained by those movements.
 #### Scenario: Same-day correction must name the active fact
 - **WHEN** a new manual fact has the same directional pair and date as an active fact but supplies no matching replacement identity
 - **THEN** acceptance conflicts rather than silently replacing it or feeding conflicting same-day rates into calculation
+
+### Requirement: Opt-in central-bank rate feed
+
+Settings SHALL offer one central-bank rate feed that is off by default. The feed
+SHALL start only after the person accepts a disclosure that names the bank host
+and what the bank sees. A manual rate of the same currencies and day SHALL win
+over a feed rate.
+
+#### Scenario: The feed turns on only after its disclosure
+- **WHEN** the person chooses a bank in Settings > Currency and rates > Rate feed
+- **THEN** a confirmation names the bank host and states that no accounts, records or amounts are sent, and the feed starts only after Turn on
+
+#### Scenario: Feed rates are exact, dated and retained for 400 days
+- **WHEN** the feed reads its bank once a day at launch or on Update now
+- **THEN** each row becomes an exact rate of one unit against the bank currency for its date, and rates older than 400 days are dropped
+
+#### Scenario: Manual wins and Off drops the feed rates
+- **WHEN** a manual rate exists for the same currencies and day as a feed rate, or the person turns the feed off or chooses another bank
+- **THEN** reports use the manual rate, and Off or another bank removes the stored rates of the earlier feed

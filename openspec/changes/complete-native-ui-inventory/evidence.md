@@ -617,6 +617,7 @@ The current investment schema opens a fresh development ledger and space identit
 - Green: `swift test --filter 'NativeAnalysisFailureActionTests|NativeAnalysisRecoveryTests|NativeAIRouter|NativeAnalysis|NativeAISettings|ShellCatalogTests'` exited 0 with 131 tests in four targets.
 - Cancelled and unsupported states: session tests cover a stop after the run is saved, a stop before it is saved, and an unsupported language. These states offer no retry, and a stop before the save leaves no review to send. These states have no Simulator test.
 - Simulator: `tools/test-ios.sh ui` on a dedicated iPhone 17 Pro, iOS 27.0, passed 6 of 6: `testModelDetailAndCreditFailureOfferARouteChoiceOnAskAI`, `testOwnKeyAndModelMakeOpenAITheRouteForEntry`, `testRejectedKeyIsNotStored`, `testAskAIPushesPageAndBackReturns`, `testEnglishReadOnlyAnalysisTextMeetsNormalContrast`, `testCompletedSummaryStartsANewExplicitRequestAndRetainsBothRuns`. Text recognition on the model detail and credit failure captures confirmed their text and order. A provider double replaced real providers, and no real credential was used.
+  Note 2026-11-09: `e2df63f5` (free conversation) removed `testCompletedSummaryStartsANewExplicitRequestAndRetainsBothRuns`; this pass is historical evidence for that revision.
 - Independent review: it found that Retry could send facts to a route with no review, plus smaller recovery defects. All are fixed except the limit below.
 - Limits: AI-assisted entry does not use this model check, so a retired model fails there at the provider. Provider APIs report no workspace name, so the profile shows the payer without a workspace. A stop between the history save and the model call still says the provider may charge. Not run: VoiceOver, iPad, Russian captures, and live providers.
 
@@ -1871,7 +1872,6 @@ Green:
 - The two new UI tests were written with the change and were not run red.
 
 Not observed: a live provider stream, a real on-device model stream, VoiceOver, Russian and the largest text size on the changed pages.
-||||||| 2caf7d9f
 
 ## Task 4.6 rollup and merchant logos (2026-11-08)
 
