@@ -17,7 +17,7 @@ final class AppLifecycleTests: XCTestCase {
         XCTAssertEqual(hide.label, "Hide amounts")
         chooseShellMenuItem(hide, root: .analytics)
         shellContextItem(.analytics, in: app).tap()
-        XCTAssertTrue(app.shellElement("native.analysis.context").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.shellElement("native.analysis.scope").waitForExistence(timeout: shellTimeout))
         attach(app, checkpoint: "Ask AI open with amounts hidden")
 
         XCUIDevice.shared.press(.home)
@@ -36,7 +36,7 @@ final class AppLifecycleTests: XCTestCase {
         app.activate()
         XCTAssertTrue(
             app.wait(for: .runningForeground, timeout: shellTimeout), "The app must be in the foreground at Resume.")
-        XCTAssertTrue(app.shellElement("native.analysis.context").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.shellElement("native.analysis.scope").waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(
             app.shellElement("shell.privacy.cover").waitForNonExistence(timeout: shellTimeout),
             "The privacy cover must fade out after the resume."
@@ -60,7 +60,7 @@ final class AppLifecycleTests: XCTestCase {
             account.exists,
             "The real saved account must remain in the same store after relaunch.")
         XCTAssertFalse(
-            app.shellElement("native.analysis.context").exists, "No page may be open after a relaunch.")
+            app.shellElement("native.analysis.scope").exists, "No page may be open after a relaunch.")
         let relaunched = openShellMoreMenu(root: .overview, in: app)
         XCTAssertEqual(relaunched.label, "Hide amounts", "Amounts must be shown after a relaunch.")
     }
