@@ -221,7 +221,8 @@ class Pipe:
     def close(self) -> None:
         try:
             os.killpg(self.process.pid, signal.SIGKILL)
-        except ProcessLookupError:
+        except (ProcessLookupError, PermissionError):
+            # The group already exited; macOS can report that as EPERM instead of ESRCH.
             pass
         self.process.wait()
         os.close(self.commands)

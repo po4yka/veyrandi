@@ -113,6 +113,21 @@ class CommandTests(unittest.TestCase):
             pipe.close()
         self.assertIsNotNone(pipe.process.returncode)
 
+    def test_close_accepts_a_group_that_already_exited(self):
+        # macOS refuses killpg with EPERM when the group's processes have exited before close.
+        pipe = parity.Pipe([sys.executable, "-I", "-c", "pass"], timeout=20)
+        pipe.process.wait()
+        real = parity.os.killpg
+
+        def refuse(pid, sig):
+            raise PermissionError(1, "Operation not permitted")
+        parity.os.killpg = refuse
+        try:
+            pipe.close()
+        finally:
+            parity.os.killpg = real
+        self.assertIsNotNone(pipe.process.returncode)
+
 
 if __name__ == "__main__":
     unittest.main()
