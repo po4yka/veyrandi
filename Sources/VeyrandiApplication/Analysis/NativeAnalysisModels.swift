@@ -77,9 +77,37 @@ public struct NativeAccountAnalysisRequest: Hashable, Sendable {
         self.cutoff = cutoff; self.language = language; self.spending = spending
     }
 
-    /// The run scope that a reviewed request must name: accounts at the cutoff and their activity.
-    public static func scope(spaceID: SpaceID) throws -> AnalysisScope {
-        try AnalysisScope(spaces: [spaceID], domains: [.accounts, .activity])
+    /// The run scope that a reviewed request must name: accounts at the cutoff, their activity, and the Data scope
+    /// domains that the person turned on.
+    public static func scope(spaceID: SpaceID, domains: Set<NativeConversationDomain> = []) throws -> AnalysisScope {
+        try AnalysisScope(spaces: [spaceID], domains: Set(domains.map(\.financial)).union([.accounts, .activity]))
+    }
+
+    /// The Data scope domains of the run besides the records.
+    public var domains: Set<NativeConversationDomain> {
+        Set(NativeConversationDomain.allCases.filter { run.request.scope.domains.contains($0.financial) })
+    }
+}
+
+/// A Data scope domain besides the records, which every run reads.
+public enum NativeConversationDomain: String, CaseIterable, Hashable, Sendable {
+    case budgets, subscriptions, planned
+
+    public var financial: FinancialDomain {
+        switch self {
+        case .budgets: .budgets
+        case .subscriptions: .subscriptions
+        case .planned: .plans
+        }
+    }
+
+    /// The value kinds that this domain adds to a run.
+    public var kinds: Set<NativeConversationValueKind> {
+        switch self {
+        case .budgets: [.budgetLimit, .budgetSpent]
+        case .subscriptions: [.subscriptionCharge]
+        case .planned: [.plannedPayment]
+        }
     }
 }
 
@@ -113,11 +141,25 @@ public protocol NativeAnalysisModel: Sendable {
     func readiness(language: NativeAnalysisLanguage) async -> NativeAnalysisReadiness
     /// One conversation turn. The model gets data only and no write seam; its reply is checked before it shows.
     func converse(_ input: NativeConversationInput) async throws -> NativeAnalysisSelection
+    /// The same turn, streamed: `partial` receives the complete sentences so far, as the model wrote them. They
+    /// have no authority; only the returned reply is checked and kept.
+    func converse(
+        _ input: NativeConversationInput,
+        partial: @escaping @Sendable ([NativeConversationReply.Sentence]) async -> Void
+    ) async throws -> NativeAnalysisSelection
     /// The dated prices of a cloud model, for the estimate before a request; nil when none are known.
     func pricing(model: String, provider: NativeAIProvider) async -> NativeAIPricing?
 }
 
 extension NativeAnalysisModel {
+    /// A model without a stream answers once.
+    public func converse(
+        _ input: NativeConversationInput,
+        partial: @escaping @Sendable ([NativeConversationReply.Sentence]) async -> Void
+    ) async throws -> NativeAnalysisSelection {
+        try await converse(input)
+    }
+
     /// The on-device model has no price.
     public func pricing(model: String, provider: NativeAIProvider) async -> NativeAIPricing? { nil }
 }

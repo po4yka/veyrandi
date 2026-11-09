@@ -3,9 +3,8 @@ import VeyrandiApplication
 import VeyrandiCore
 import WidgetKit
 
-/// The main budget: what remains, the days left, and the cumulative spending of the period.
-///
-/// The domain defines no even pace, so the widget draws no pace tick and shows no "Ahead of pace" status.
+/// The main budget: what remains, the days left, the cumulative spending of the period, and its even pace (owner
+/// decision 2026-11-09: planned payments count on their due day, the rest spreads by day).
 struct BudgetWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(
@@ -53,6 +52,25 @@ struct BudgetFacts {
         return text("Over \(over)")
     }
 
+    /// The even-pace tick: none while hidden or over (DESIGN.md section 5).
+    var paceShare: Double? { page.isHidden || isOver ? nil : budget.paceShare }
+
+    /// "Ahead of even pace by …", shortened on smaller widgets (DESIGN.md section 16). On pace shows nothing.
+    var aheadStatus: String? {
+        guard !page.isHidden, !isOver, let ahead = budget.aheadBy else { return nil }
+        if page.family == .systemSmall || page.isAccessory { return text("Ahead of pace") }
+        // The medium summary column is narrow, so its status uses whole units, as compact surfaces do.
+        if page.family == .systemMedium { return text("Ahead of pace by \(text.money(ahead, precision: .whole))") }
+        guard let amount = page.amount(ahead) else { return nil }
+        return text("Ahead of even pace by \(amount)")
+    }
+
+    /// The spoken ahead clause, with the full amount.
+    var aheadSpoken: String? {
+        guard !page.isHidden, !isOver, let ahead = budget.aheadBy else { return nil }
+        return text("ahead of even pace by \(text.spoken(ahead))")
+    }
+
     /// The label of a home screen widget.
     var label: String {
         if page.isHidden { return page.hiddenLabel(.budget, period: monthName) }
@@ -63,7 +81,8 @@ struct BudgetFacts {
             return text("\(name), \(page.space): over by \(over) in \(monthName), \(spokenDays) left")
         }
         let remaining = budget.remaining.map { text.spoken($0) } ?? unavailable
-        return text("\(name), \(page.space): \(remaining) remaining in \(monthName), \(spokenDays) left")
+        let base = text("\(name), \(page.space): \(remaining) remaining in \(monthName), \(spokenDays) left")
+        return aheadSpoken.map { text.clauses([base, $0]) } ?? base
     }
 
     /// The label, with the envelopes that are over on a large widget.
@@ -139,11 +158,16 @@ struct BudgetSystemView: View {
                 isCompact: page.family == .systemSmall)
             // Without a chart (hidden mode, or no spending yet) the medium and large layouts keep the bar track.
             if page.family == .systemSmall || !showsChart, !page.dropsDetail {
-                SurfaceBar(fraction: facts.fraction, isOver: facts.isOver).padding(.top, 2)
+                SurfaceBar(fraction: facts.fraction, isOver: facts.isOver, paceShare: facts.paceShare)
+                    .padding(.top, 2)
             }
             if let status = facts.overStatus, !page.dropsDetail {
                 SurfaceStatus(
                     symbol: "exclamationmark.circle", text: status, color: SystemSurfaceColor.negative,
+                    isSensitive: page.isSensitive)
+            } else if let status = facts.aheadStatus, !page.dropsDetail {
+                SurfaceStatus(
+                    symbol: "exclamationmark.triangle", text: status, color: SystemSurfaceColor.warning,
                     isSensitive: page.isSensitive)
             }
         }
@@ -222,18 +246,24 @@ struct BudgetEnvelopeRow: View {
     }
 }
 
-/// The cumulative spending of the period: a line with a light fill and an end dot. The domain reaches the
-/// overspend. There is no even-pace line, because the domain defines no even pace.
+/// The cumulative spending of the period: a line with a light fill and an end dot, over the dashed Even pace line
+/// of the whole period. The domain reaches the overspend.
 struct BudgetPaceChart: View {
     let budget: SystemSurfaceBudget
     @Environment(\.surfacePalette) private var palette
 
     private var slots: Int { budget.period.start.days(to: budget.period.end) + 1 }
-    private var ceiling: Double { max(budget.limit?.plotted ?? 0, budget.cumulative.max() ?? 0, 1) }
+    private var ceiling: Double {
+        max(budget.limit?.plotted ?? 0, budget.cumulative.max() ?? 0, budget.evenPace.max() ?? 0, 1)
+    }
 
     var body: some View {
         let line = SurfaceLine(values: budget.cumulative, slots: slots, ceiling: ceiling, floor: 0)
         ZStack {
+            if !budget.evenPace.isEmpty {
+                SurfaceLine(values: budget.evenPace, slots: slots, ceiling: ceiling, floor: 0)
+                    .stroke(.secondary, style: StrokeStyle(lineWidth: 1, lineCap: .round, dash: [3, 3]))
+            }
             SurfaceLine(values: budget.cumulative, slots: slots, ceiling: ceiling, floor: 0, closed: true)
                 .fill(SystemSurfaceColor.chartInk(palette).opacity(0.08))
             line.stroke(

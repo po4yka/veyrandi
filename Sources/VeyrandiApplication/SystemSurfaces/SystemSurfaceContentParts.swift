@@ -68,6 +68,9 @@ struct SystemSurfaceContentParts {
         let ready = pace.state == .ready
         let estimated = pace.remaining?.isEstimated ?? false
         let envelopes = try NativeBudgetEnvelopeAnalysis.envelopes(plan, period: period, read: read, cutoff: today)
+        let even = ready ? pace.even : nil
+        let ahead: SystemSurfaceAmount? =
+            if case .ahead(let amount) = even?.status { Self.amount(amount) } else { nil }
         return .init(
             budgetID: plan.budget.id.rawValue, name: plan.budget.definition.name, period: pace.period,
             daysLeft: SystemSurfaceDisplay.daysLeft(in: pace.period, on: today), limit: Self.amount(pace.limit),
@@ -78,7 +81,8 @@ struct SystemSurfaceContentParts {
                     id: envelope.ruleID.rawValue, name: envelope.name,
                     remaining: envelope.remaining.map { .init($0, isEstimated: estimated) },
                     isOver: envelope.remaining == nil ? nil : envelope.isOver)
-            })
+            },
+            evenPace: even?.line.map(\.value) ?? [], paceShare: even?.share, aheadBy: ahead)
     }
 
     func accounts() throws -> SystemSurfaceAccounts? {

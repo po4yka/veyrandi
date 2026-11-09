@@ -37,8 +37,7 @@ struct OpenRouterChatAdapter: NativeAIAdapter {
             body: try Self.body(body))
     }
 
-    func parseGeneration(_ response: SecureHTTPResponse) throws -> NativeAIStructuredResponse {
-        let body = try requireSuccess(response)
+    func parseGeneration(body: [String: Any], headers: [String: String]) throws -> NativeAIStructuredResponse {
         // A success status can still carry only an error.
         if let error = body["error"] as? [String: Any] {
             throw failure(status: error["code"] as? Int ?? 500, body: body)

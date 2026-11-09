@@ -36,8 +36,7 @@ struct AnthropicMessagesAdapter: NativeAIAdapter {
         ]
     }
 
-    func parseGeneration(_ response: SecureHTTPResponse) throws -> NativeAIStructuredResponse {
-        let body = try requireSuccess(response)
+    func parseGeneration(body: [String: Any], headers: [String: String]) throws -> NativeAIStructuredResponse {
         switch body["stop_reason"] as? String {
         case "refusal": throw NativeAIFailure.refused
         case "max_tokens", "model_context_window_exceeded", "pause_turn": throw NativeAIFailure.truncated
@@ -50,7 +49,7 @@ struct AnthropicMessagesAdapter: NativeAIAdapter {
             json: try Self.answer(text), returnedModel: body["model"] as? String,
             usage: .reported(
                 inputTokens: usage?["input_tokens"] as? Int, outputTokens: usage?["output_tokens"] as? Int),
-            requestID: response.headers["request-id"])
+            requestID: headers["request-id"])
     }
 
     func catalogRequest(key: String, after cursor: String?) throws -> SecureHTTPRequest {

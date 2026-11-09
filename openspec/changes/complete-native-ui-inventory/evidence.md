@@ -1849,6 +1849,30 @@ Not observed: a real microphone and speech model (the test voice source gives th
 
 Still open for 6.2: the Data scope of spaces, currencies and domains, and streaming answers.
 
+## Ask AI Data scope and streaming answers (task 6.2, last parts, 2026-11-09)
+
+Owner decision of 2026-11-09 in `docs/product-decisions.md`: "Ask AI spaces in the Data scope" (open space only).
+
+Commits: `b31d5d8d` Data scope domains, `30e6be3a` open space only, `b08d4f25` streaming answers.
+
+- Data scope: the sheet shows the open space locked on with "Other spaces are not read.", the accounts, and a Data section. Records are always on. Budgets, Subscriptions and Planned payments are off until the person turns them on, each with its count. A budget sends the limit and the spending of its current period at the reviewed rates; a budget that is incomplete without a rate is left out, not estimated. A subscription sends its next charge; a planned payment sends its next open payment. Each amount goes to the model as a value token, so the app writes every amount from the ledger. The run scope names the domains, the context manifest has a snapshot for each domain or names it as omitted, the cloud review lists each sent name, a domain change starts a new thread, and the history keeps the lists.
+- Streaming: cloud requests stream server-sent events (OpenAI Responses, Anthropic Messages, OpenRouter); the device route uses Foundation Models `streamResponse`. Each complete sentence shows in order as provisional text with "Not checked yet. Amounts show after the check." Every provisional sentence passes the same amount check as the final answer; a value token shows as "…", and the first sentence that fails the check ends the provisional text. Hidden mode shows no provisional text. The final answer is read from the whole stream with the same checks, usage record and limit hold; the checked answer replaces the provisional text.
+- Privacy review (Data scope and streaming): no findings. The extra names go only to the reviewed route and are listed in the review before Send; hidden mode shows no provisional text; streaming adds no logging and keeps provisional text in memory only. Not traced by the review: the provider error text path, which is unchanged.
+
+Red:
+- `swift test --filter NativeConversationDomainTests`: compile failure (no domains in the request); then `theBudgetsDomainSendsTheLimitAndTheSpendingAsValues` failed at the missing budget, which a USD record without a rate made incomplete.
+- `swift test --filter "NativeConversationStreamTests|NativeAIStreamTests"`: compile failure, no stream API; then `openRouterStreamsChunksAndKeepsTheReportedCostOfTheLastChunk` failed at the cost text of the test fixture.
+
+Green:
+- `swift test --jobs 4 --filter "NativeConversation|NativeAnalysis|AnalysisWire"` on the committed tree `b31d5d8d` in a detached worktree: exit 0.
+- `swift test --jobs 4 --filter "Stream|NativeAI|NativeConversation|NativeAnalysis|FXTransport|AnalysisWire"`: exit 0.
+- iPhone 17 Pro, iOS 27.0, dedicated Simulator: 10 of 10 cloud Ask AI tests passed through the stream path (Data scope with the open space, streamed provisional sentence, request review names, run usage, lost charge, account move, monthly limit, tag proposal, credit failure route, OpenAI route for entry). The account move test failed once at the first-run currency screen before any Ask AI step and passed on the rerun.
+- iPad Pro 13-inch (M5), iOS 27.0, dedicated Simulator: 2 of 2 passed (streamed provisional sentence, Data scope with the open space).
+- The two new UI tests were written with the change and were not run red.
+
+Not observed: a live provider stream, a real on-device model stream, VoiceOver, Russian and the largest text size on the changed pages.
+||||||| 2caf7d9f
+
 ## Task 4.6 rollup and merchant logos (2026-11-08)
 
 Owner decision 2026-11-08 ("No logos; category tile"): the first release has no merchant logos. Each merchant and subscription uses its category tile and glyph, with no logo source and no brand color. Recorded in `docs/product-decisions.md` (Merchant logos), `docs/design/decision-log.md`, the `DECISIONS` list of `docs/design/index.html`, and DESIGN.md section 5 (`spec/05`), which replaces the logo disc of 2026-10-07.
@@ -1889,3 +1913,45 @@ Date: 2026-11-09. Base: local main `fb83438d`. Simulator: iPhone 17, iOS 27.0, d
 - Fix `877718e4`: `NativeSubscriptionQuickSave.save` and `answerUsage` take the instant from the caller; the Details section, the review page and the found review give `NativeFinancialDay.instant(referenceDate)`.
 - Green: `./tools/test-ios.sh unit VeyrandiShellTests/NativeSubscriptionQuickSaveClockTests`, exit 0, 2 of 2. The test uses in-memory stores: two SwiftData stores in the iOS test host failed with `loadIssueModelContainer`.
 - `./tools/lint.sh`: the only findings are in `Tests/VeyrandiApplicationTests/Import/NativeImportRepeatTests.swift`, which this change does not touch.
+
+## Budget even pace on widgets (task 8.1, 2026-11-09)
+
+Owner decision of 2026-11-09 in `docs/product-decisions.md`: "Budget even pace" (planned-aware line).
+
+Commits: `1f7bb6cb` decisions, `f81af087` Core even pace, `0cfc5b8f` projection and widget snapshot, `05ffeec5` widget tick, status and line, `de3f1989` medium status in whole units.
+
+- Core `BudgetEvenPace`: each planned payment that the budget rules select counts in full on its due day; the rest of the capacity, never below zero, spreads by calendar day. Over above the capacity; ahead by the exact difference above the even pace while the capacity is not reached; on pace otherwise. A payment without a rate, or a rule that selects by tag or context, leaves the pace unknown, so nothing shows.
+- Money review: no blocking defect. Its findings were fixed before the commit: no zero charge for a payment without a rate, a gap for tag or context rules, no negative planned amount, an independent expected value in the test, boundary tests, and the engine documents.
+- `NativeBudgetPace` reads the period's planned payments from the occurrence agenda (skipped ones excluded) and adds the line, the amount and share at today, and the status. The widget snapshot carries the line, the tick share and the amount ahead; hidden mode carries none.
+- Widgets: the bar and the Lock Screen rectangle draw the tick; an over or hidden budget draws none. Ahead of pace shows the warning symbol: "Ahead of pace" (small, accessory), "Ahead of pace by €50" (medium, whole units), "Ahead of even pace by €50.00" (large). The pace chart draws the dashed Even pace line of the whole period.
+
+Red:
+- `swift test --filter BudgetEvenPaceTests`: compile failure, no `BudgetPlannedCharge`.
+
+Green:
+- `swift test --jobs 4 --filter "BudgetEvenPace|NativeBudget|SystemSurface"`: exit 0 (Core 8 tests, projection 2 tests, existing budget and surface suites).
+- Native, iPhone 17 Pro, iOS 27.0: a snapshot from `SystemSurfaceSnapshotBuilder` (Food, 500.00 EUR, 450.00 spent on 5 September, read on 24 September) in the Simulator App Group; the widget gallery rendered the small Budget widget with the tick at 80 % and "Ahead of pace", the medium widget with the dashed Even pace line, and the large widget with "Ahead of even pace by €50.00" and the line.
+- Defect found natively and fixed: the medium status cut "Ahead of pace by €50.00" off. The fix (`de3f1989`) writes the amount in whole units, as compact surfaces do. After the reinstall the system cancelled the gallery's Budget renders, so the fixed medium text is not observed natively.
+
+Not observed: the fixed medium status, the Lock Screen accessories, iPad widgets, Russian and dark widget renders, and a real budget with a planned payment on a device (the projection test covers it).
+
+## Opt-in central-bank rate feeds (task 5.1, 2026-11-09)
+
+Owner decision of 2026-11-09 in `docs/product-decisions.md`: "Exchange-rate feeds" (opt-in central banks).
+
+Commits: `3f938780` bank reader, `8e0aed95` Settings feed, `aa75a127` title and project file.
+
+- Settings > Currency and rates > Rate feed lists Off, the National Bank of Georgia (GEL), the European Central Bank (EUR) and the Bank of Russia (RUB). Off is the default. Choosing a bank opens a confirmation that names its host and what the bank sees; only Turn on starts the feed. The app then reads that bank once a day at launch (a failed read counts) or on Update now. Each row becomes an exact rate of one unit against the bank currency; a manual rate of the same currencies and day wins. The rates are kept for 400 days and dropped when the feed is off or another bank is chosen. The ECB page shows "Source: European Central Bank" with a link.
+- Privacy review: no manifest change. The requests carry no account, record, amount or identifier (only `Accept` and the app user agent), the banks are not tracking domains, and no required-reason API is added. Its four small findings were fixed: a failed read counts for the daily limit, the disclosure says "the app and system version" instead of "the device type", a 400-day retention window, and the privacy section of `docs/currency-rate-integrations.md`.
+- Open release item: each feed needs a rights check for a paid app before release (`docs/product-decisions.md`, `docs/currency-rate-integrations.md`). Not decided here.
+
+Red:
+- `swift build --build-tests` with the session tests: compile failure, no `NativeRateFeedState`.
+- The reader test and the feed UI test were written with the code and were not run red.
+
+Green:
+- `swift test --jobs 4 --filter "NativeRateFeed|NativeCurrency|NativeCentralBank|CatalogTests"`: exit 0 (reader 4 tests with the documented NBG, CBR and ECB formats; session 3; stored round trip 1; retention 1).
+- iPhone 17 Pro, iOS 27.0: `testARateFeedTurnsOnOnlyAfterItsDisclosureAndOffDropsItsRates` passed (the disclosure names www.ecb.europa.eu and "No accounts, records or amounts"; after Turn on, 2 rates, the update time and the ECB attribution; Off removes them). Two earlier runs failed: one at the shared first-account setup, one at a doubled confirm button that the test now matches with `firstMatch`.
+- iPad Pro 13-inch (M5), iOS 27.0: the same test passed on its second run; the first failed at the shared first-account setup, before any feed step.
+
+Not observed: a live bank response, the launch refresh on a device, Russian and the largest text size on the feed page.

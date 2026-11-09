@@ -198,6 +198,19 @@ day without spending is absent, a day after the cutoff is absent, and a period
 without financial effect gives no value. The native budget pace chart draws its
 cumulative series from it.
 
+`BudgetEvenPace` gives the even pace of one period (owner decision 2026-11-09).
+`BudgetEvenPace.charges` selects the planned payments of the period with the
+budget rules and the conversion of `evaluate`. A payment without a rate adds a
+gap and no charge, and a rule that selects by tag or context adds a gap. A
+planned amount is never negative. The spread is the capacity less all planned
+charges, never below zero. The even-pace amount at the end of a day is the spread
+times the passed days (that day included, 0 before the period, all of it after)
+divided by the period days, plus each planned charge due by that day. Status:
+spending above the capacity is over; spending equal to the capacity is on pace;
+spending above the even-pace amount is ahead by the exact difference; any other
+spending is on pace. Every value is exact, and display rounds. A gap leaves the
+pace unknown, so the app shows no line, tick or status.
+
 A budget result captures, besides record revisions, the date basis, the
 category descendant flag, the tag links, the context links, and per period the
 closed basis and the cash funding target as named input values. Two runs that

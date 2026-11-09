@@ -9,9 +9,12 @@
         @Binding var units: Set<EntityID<AccountUnit>>
         @Binding var period: NativeSpendingPeriodChoice
         @Binding var start: Date
+        @Binding var domains: Set<NativeConversationDomain>
         let disclosure: NativeAnalysisAccountDisclosure?
+        @Environment(\.nativeCurrencySession) private var currencySession
         @Environment(\.dismiss) private var dismiss
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(ShellState.self) private var shell
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
 
@@ -21,29 +24,9 @@
                     Section {
                         NativeSpendingPeriodPicker(choice: $period, start: $start, cutoff: Date())
                     }
-                    Section {
-                        if let read = ledger.financialRead {
-                            ForEach(read.ledger.units.filter { $0.metadata.state.isActive }, id: \.id) { unit in
-                                Toggle(isOn: selection(unit.id)) {
-                                    VStack(alignment: .leading) {
-                                        Text(
-                                            verbatim: NativeAnalysisAccountPresentation.name(
-                                                read.ledger.accounts.first(where: { $0.id == unit.account.id })?.name
-                                                    ?? "", hidden: hidden, locale: locale))
-                                        Text(verbatim: unit.currency.code).font(.caption)
-                                            .foregroundStyle(Color.primary)
-                                    }
-                                }
-                                .accessibilityIdentifier("native.analysis.unit.\(unit.id.rawValue)")
-                                .disabled(disclosure?.requiresReveal([unit.id]) ?? true)
-                            }
-                        }
-                    } header: {
-                        Text.shell("Accounts")
-                    } footer: {
-                        if units.isEmpty { Text.shell("Choose at least one account.") }
-                        Text.shell("Notes, attachments, locations and other spaces are not sent.")
-                    }
+                    spaceSection
+                    accountsSection
+                    dataSection
                 }
                 .navigationTitle(Text.shell("Data scope"))
                 .toolbarTitleDisplayMode(.inline)
@@ -60,10 +43,100 @@
             }
         }
 
+        private var accountsSection: some View {
+            Section {
+                if let read = ledger.financialRead {
+                    ForEach(read.ledger.units.filter { $0.metadata.state.isActive }, id: \.id) { unit in
+                        Toggle(isOn: selection(unit.id)) {
+                            VStack(alignment: .leading) {
+                                Text(
+                                    verbatim: NativeAnalysisAccountPresentation.name(
+                                        read.ledger.accounts.first(where: { $0.id == unit.account.id })?.name
+                                            ?? "", hidden: hidden, locale: locale))
+                                Text(verbatim: unit.currency.code).font(.caption)
+                                    .foregroundStyle(Color.primary)
+                            }
+                        }
+                        .accessibilityIdentifier("native.analysis.unit.\(unit.id.rawValue)")
+                        .disabled(disclosure?.requiresReveal([unit.id]) ?? true)
+                    }
+                }
+            } header: {
+                Text.shell("Accounts")
+            } footer: {
+                if units.isEmpty { Text.shell("Choose at least one account.") }
+            }
+        }
+
+        /// Owner decision 2026-11-09: Ask AI reads only the open space.
+        private var spaceSection: some View {
+            Section {
+                Toggle(isOn: .constant(true)) { Text(verbatim: shell.space.name) }
+                    .disabled(true)
+                    .accessibilityIdentifier("native.analysis.space.open")
+            } header: {
+                Text.shell("Space")
+            } footer: {
+                Text.shell("Other spaces are not read.")
+            }
+        }
+
+        /// Records are always read; each other domain joins only when the person turns it on.
+        private var dataSection: some View {
+            Section {
+                Toggle(isOn: .constant(true)) { Text.shell("Records") }
+                    .disabled(true)
+                    .accessibilityIdentifier("native.analysis.domain.records")
+                ForEach(NativeConversationDomain.allCases, id: \.self) { domain in
+                    Toggle(isOn: domainBinding(domain)) {
+                        VStack(alignment: .leading) {
+                            Text.shell(domain.titleKey)
+                            if let read = ledger.financialRead, let cutoff = NativeAnalysisConsent.day(Date()) {
+                                Text.shell(domain.countKey(domain.count(read: read, cutoff: cutoff, rates: rates)))
+                                    .font(.caption).foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                    .accessibilityIdentifier("native.analysis.domain.\(domain.rawValue)")
+                }
+            } header: {
+                Text.shell("Data")
+            } footer: {
+                Text.shell("Notes, attachments and locations are not sent.")
+            }
+        }
+
+        /// The rates that the request reviews, so a count matches what the request sends.
+        private var rates: [ExchangeRateBasis] { currencySession?.value?.activeRates ?? [] }
+
+        private func domainBinding(_ domain: NativeConversationDomain) -> Binding<Bool> {
+            .init(
+                get: { domains.contains(domain) },
+                set: { isOn in if isOn { domains.insert(domain) } else { domains.remove(domain) } })
+        }
+
         private func selection(_ id: EntityID<AccountUnit>) -> Binding<Bool> {
             .init(
                 get: { units.contains(id) },
                 set: { selected in if selected { units.insert(id) } else { units.remove(id) } })
+        }
+    }
+
+    extension NativeConversationDomain {
+        var titleKey: LocalizedStringKey {
+            switch self {
+            case .budgets: "Budgets"
+            case .subscriptions: "Subscriptions"
+            case .planned: "Planned payments"
+            }
+        }
+
+        func countKey(_ count: Int) -> LocalizedStringKey {
+            switch self {
+            case .budgets: "\(count) budgets"
+            case .subscriptions: "\(count) subscriptions"
+            case .planned: "\(count) planned payments"
+            }
         }
     }
 
@@ -131,7 +204,9 @@
         private var sentSection: some View {
             Section {
                 LabeledContent {
-                    Text(verbatim: String(prepared.conversationValues.count)).monospacedDigit()
+                    let domainKinds = NativeConversationDomain.allCases.reduce(into: Set()) { $0.formUnion($1.kinds) }
+                    Text(verbatim: String(prepared.conversationValues.count { !domainKinds.contains($0.kind) }))
+                        .monospacedDigit()
                 } label: {
                     Text.shell("Account balances and spending by category")
                 }
@@ -148,6 +223,13 @@
                 // The review is where the person agrees to the send, so it lists the exact names, also in hidden mode.
                 names("Account names", prepared.conversation.accounts.map(\.name), id: "accounts")
                 names("Tag names", prepared.conversation.tags.map(\.name), id: "tags")
+                names(
+                    "Budgets: limit and spending", prepared.conversation.budgets.map(\.name), id: "budgets")
+                names(
+                    "Subscriptions: next charge", prepared.conversation.subscriptions.map(\.name),
+                    id: "subscriptions")
+                names(
+                    "Planned payments: next payment", prepared.conversation.planned.map(\.name), id: "planned")
                 LabeledContent {
                     Text(verbatim: String(prepared.conversation.thread.count)).monospacedDigit()
                 } label: {

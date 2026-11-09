@@ -136,7 +136,25 @@ struct AnalysisWireRecordArchiveTests {
                     date: try FinancialDate(year: 2026, month: 11, day: 6), amount: try Money("-1", currency: .usd),
                     counterparty: nil, category: nil),
             ],
-            categories: [.init(id: "k1", category: category, name: "Food")])
+            categories: [.init(id: "k1", category: category, name: "Food")],
+            budgets: [
+                .init(
+                    id: "b1", budget: .init(spaceID: space, id: .init()), name: "Food",
+                    period: try .init(
+                        start: FinancialDate(year: 2026, month: 11, day: 1),
+                        end: FinancialDate(year: 2026, month: 11, day: 30)),
+                    limit: try Money("150.00", currency: .eur), spent: try Money("12.40", currency: .eur))
+            ],
+            subscriptions: [
+                .init(
+                    id: "s1", name: "Music", date: try FinancialDate(year: 2026, month: 11, day: 20),
+                    amount: try Money("9.99", currency: .eur))
+            ],
+            planned: [
+                .init(
+                    id: "p1", name: "Rent", date: try FinancialDate(year: 2026, month: 12, day: 1),
+                    amount: try Money("800.00", currency: .eur))
+            ])
         let data = try JSONEncoder().encode(AnalysisWireConversation(context))
         let decoded = try JSONDecoder().decode(AnalysisWireConversation.self, from: data)
         #expect(try decoded.value(spaceID: space) == context)

@@ -79,11 +79,13 @@ struct NativeImportRepeatTests {
         #expect(preview.readyRows.count == 5)
     }
 
-    @Test("Each repeat word reads as its cadence", arguments: [
-        ("daily", NativeImportRepeat.daily), ("Every day", .daily), ("weekly", .weekly), ("еженедельно", .weekly),
-        ("monthly", .monthly), ("каждый месяц", .monthly), ("quarterly", .quarterly), ("ежеквартально", .quarterly),
-        ("yearly", .yearly), ("annual", .yearly), ("Annually", .yearly), ("ежегодно", .yearly),
-    ])
+    @Test(
+        "Each repeat word reads as its cadence",
+        arguments: [
+            ("daily", NativeImportRepeat.daily), ("Every day", .daily), ("weekly", .weekly), ("еженедельно", .weekly),
+            ("monthly", .monthly), ("каждый месяц", .monthly), ("quarterly", .quarterly), ("ежеквартально", .quarterly),
+            ("yearly", .yearly), ("annual", .yearly), ("Annually", .yearly), ("ежегодно", .yearly),
+        ])
     func words(_ word: String, _ cadence: NativeImportRepeat) {
         #expect(NativeImportRepeat(word: word) == cadence)
     }

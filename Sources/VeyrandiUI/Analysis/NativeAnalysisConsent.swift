@@ -10,11 +10,11 @@
             read: FinancialEngineRead, units: Set<EntityID<AccountUnit>>, cutoff: FinancialDate,
             language: NativeAnalysisLanguage, model: NativeAnalysisModelInfo, spending: NativeSpendingRequest,
             conversation asked: NativeConversationRequest, thread: EntityID<AIConversation>?,
-            review: NativeAIReviewMark? = nil
+            review: NativeAIReviewMark? = nil, domains: Set<NativeConversationDomain> = []
         ) throws -> NativeAccountAnalysisRequest {
             let now = Date(), space = read.basis.spaceID, principal = read.basis.principal
             let metadata = try RecordMetadata(spaceID: space, createdAt: now)
-            let scope = try NativeAccountAnalysisRequest.scope(spaceID: space)
+            let scope = try NativeAccountAnalysisRequest.scope(spaceID: space, domains: domains)
             let funding: ServicePayer = model.provider == nil ? .application : .userAccount(principal)
             let recipients = model.recipients
             let consent = ConsentScope(

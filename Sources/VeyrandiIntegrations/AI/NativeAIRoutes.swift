@@ -78,7 +78,8 @@ extension CloudAnalysisModel {
     ])
 
     func converse(
-        _ input: NativeConversationInput, provider: NativeAIProvider
+        _ input: NativeConversationInput, provider: NativeAIProvider,
+        partial: (@Sendable ([NativeConversationReply.Sentence]) async -> Void)? = nil
     ) async throws -> NativeAnalysisSelection {
         struct Sentence: Decodable { let text: String; let evidence: [String] }
         struct Change: Decodable {
@@ -87,11 +88,17 @@ extension CloudAnalysisModel {
         struct Answer: Decodable { let sentences: [Sentence]; let changes: [Change] }
         do {
             let text = String(data: try input.prompt(), encoding: .utf8) ?? ""
-            let response = try await service.generate(
-                .init(
-                    model: input.modelID, instructions: NativeConversationInput.instructions, input: text,
-                    schemaName: "conversation_reply", schema: Self.conversationSchema),
-                provider: provider)
+            let request = NativeAIStructuredRequest(
+                model: input.modelID, instructions: NativeConversationInput.instructions, input: text,
+                schemaName: "conversation_reply", schema: Self.conversationSchema)
+            let response =
+                if let partial {
+                    try await service.generate(request, provider: provider) { text in
+                        await partial(NativeConversationProvisional.partialReply(text))
+                    }
+                } else {
+                    try await service.generate(request, provider: provider)
+                }
             guard let answer = try? JSONDecoder().decode(Answer.self, from: response.json) else {
                 throw NativeAnalysisFailure.invalidOutput
             }
@@ -190,12 +197,28 @@ public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
     }
 
     public func converse(_ input: NativeConversationInput) async throws -> NativeAnalysisSelection {
-        guard let provider = input.provider else { return try await onDevice.converse(input) }
+        try await route(input, partial: nil)
+    }
+
+    public func converse(
+        _ input: NativeConversationInput,
+        partial: @escaping @Sendable ([NativeConversationReply.Sentence]) async -> Void
+    ) async throws -> NativeAnalysisSelection {
+        try await route(input, partial: partial)
+    }
+
+    private func route(
+        _ input: NativeConversationInput, partial: (@Sendable ([NativeConversationReply.Sentence]) async -> Void)?
+    ) async throws -> NativeAnalysisSelection {
+        guard let provider = input.provider else {
+            guard let partial else { return try await onDevice.converse(input) }
+            return try await onDevice.converse(input, partial: partial)
+        }
         let cloud = await read().cloud
         guard cloud?.provider == provider, cloud?.model == input.modelID else {
             throw NativeAnalysisFailure.routeChanged
         }
-        return try await CloudAnalysisModel(service: service).converse(input, provider: provider)
+        return try await CloudAnalysisModel(service: service).converse(input, provider: provider, partial: partial)
     }
 
     public func pricing(model: String, provider: NativeAIProvider) async -> NativeAIPricing? {

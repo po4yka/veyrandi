@@ -159,6 +159,12 @@ public protocol NativeAIService: Sendable {
     func generate(
         _ request: NativeAIStructuredRequest, provider: NativeAIProvider
     ) async throws -> NativeAIStructuredResponse
+    /// The same generation, streamed: `partial` receives the answer text received so far. Only the returned
+    /// response is complete and checked.
+    func generate(
+        _ request: NativeAIStructuredRequest, provider: NativeAIProvider,
+        partial: @escaping @Sendable (String) async -> Void
+    ) async throws -> NativeAIStructuredResponse
     /// Validates the key with a read that costs nothing and stores it only after the read succeeds.
     func connect(key: String, provider: NativeAIProvider) async throws -> NativeAIAccountFacts
     func account(_ provider: NativeAIProvider) async throws -> NativeAIAccountFacts
@@ -172,6 +178,14 @@ public protocol NativeAIService: Sendable {
 }
 
 extension NativeAIService {
+    /// A service without a stream answers once.
+    public func generate(
+        _ request: NativeAIStructuredRequest, provider: NativeAIProvider,
+        partial: @escaping @Sendable (String) async -> Void
+    ) async throws -> NativeAIStructuredResponse {
+        try await generate(request, provider: provider)
+    }
+
     public func countInputTokens(
         _ request: NativeAIStructuredRequest, provider: NativeAIProvider
     ) async throws -> Int? { nil }

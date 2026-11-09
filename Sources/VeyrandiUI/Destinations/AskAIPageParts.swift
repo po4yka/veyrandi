@@ -2,6 +2,36 @@
     import Foundation
     import SwiftUI
     import VeyrandiApplication
+    import VeyrandiCore
+
+    /// The sentences of a streamed answer before the check, in order. Each amount is a placeholder until the
+    /// check; hidden mode shows none of the text, because the model's prose can name an account.
+    struct AskAIProvisionalAnswer: View {
+        let sentences: [String]
+        @Environment(\.amountsHidden) private var hidden
+
+        var body: some View {
+            if !hidden {
+                VStack(alignment: .leading, spacing: 8) {
+                    ForEach(Array(sentences.enumerated()), id: \.offset) { index, sentence in
+                        Text(verbatim: sentence)
+                            .foregroundStyle(.secondary)
+                            .accessibilityIdentifier("native.analysis.provisional.\(index)")
+                    }
+                    Text.shell("Not checked yet. Amounts show after the check.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                        .accessibilityIdentifier("native.analysis.provisional.note")
+                }
+                .padding(.bottom, 4)
+            }
+        }
+    }
+
+    /// The run whose change preview is open.
+    struct AskAIPreviewItem: Identifiable {
+        let record: NativeAnalysisRecord
+        var id: EntityID<AnalysisRun> { record.prepared.request.run.id }
+    }
 
     /// The label of the Ask AI progress row: the provider that answers, or this device.
     @MainActor

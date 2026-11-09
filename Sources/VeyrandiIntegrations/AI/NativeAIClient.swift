@@ -46,6 +46,43 @@ public actor NativeAIClient: NativeAIService {
         return try await adapter.parseGeneration(send(http, adapter: adapter, retry: true))
     }
 
+    /// Streams the same generation. `partial` gets the answer text after each event; the final response is read
+    /// from the whole stream and passes the same checks as a whole response.
+    public func generate(
+        _ request: NativeAIStructuredRequest, provider: NativeAIProvider,
+        partial: @escaping @Sendable (String) async -> Void
+    ) async throws -> NativeAIStructuredResponse {
+        let adapter = Self.adapter(provider, model: request.model)
+        let key = try await storedKey(provider)
+        let http = try adapter.streamGeneration(request, key: key)
+        let (chunks, feed) = AsyncStream<Data>.makeStream()
+        let reader = Task {
+            var events = NativeAIEventStream()
+            var text = ""
+            for await chunk in chunks {
+                for event in events.append(chunk) {
+                    guard let delta = adapter.streamDelta(event), !delta.isEmpty else { continue }
+                    text += delta
+                    await partial(text)
+                }
+            }
+        }
+        let response: SecureHTTPResponse
+        do {
+            response = try await send(http, adapter: adapter, retry: true) { feed.yield($0) }
+        } catch {
+            feed.finish(); reader.cancel()
+            throw error
+        }
+        feed.finish()
+        await reader.value
+        var events = NativeAIEventStream()
+        let all = events.append(response.data) + events.finish()
+        let text = all.compactMap { adapter.streamDelta($0) }.joined()
+        let body = try adapter.streamResponse(all, text: text)
+        return try adapter.parseGeneration(body: body, headers: response.headers)
+    }
+
     public func countInputTokens(
         _ request: NativeAIStructuredRequest, provider: NativeAIProvider
     ) async throws -> Int? {
@@ -115,21 +152,25 @@ public actor NativeAIClient: NativeAIService {
 
     /// Sends a request. A transient failure with a short retry hint, or none, is sent once more.
     private func send(
-        _ request: SecureHTTPRequest, adapter: any NativeAIAdapter, retry: Bool, checked: Bool = true
+        _ request: SecureHTTPRequest, adapter: any NativeAIAdapter, retry: Bool, checked: Bool = true,
+        received: (@Sendable (Data) -> Void)? = nil
     ) async throws -> SecureHTTPResponse {
-        let response = try await transmit(request)
+        let response = try await transmit(request, received: received)
         guard checked, !(200..<300).contains(response.status) else { return response }
         let failure = adapter.failure(status: response.status, body: OpenAIResponsesAdapter.object(response.data))
         guard retry, failure.isTransient, let wait = Self.retryWait(response.headers["retry-after"]) else {
             throw failure
         }
         do { try await sleep(wait) } catch { throw NativeAIFailure.cancelled }
-        return try await transmit(request)
+        return try await transmit(request, received: received)
     }
 
-    private func transmit(_ request: SecureHTTPRequest) async throws -> SecureHTTPResponse {
+    private func transmit(
+        _ request: SecureHTTPRequest, received: (@Sendable (Data) -> Void)? = nil
+    ) async throws -> SecureHTTPResponse {
         do {
             try Task.checkCancellation()
+            if let received { return try await transport.send(request, received: received) }
             return try await transport.send(request)
         } catch is CancellationError {
             throw NativeAIFailure.cancelled

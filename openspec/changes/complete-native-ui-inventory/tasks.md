@@ -71,8 +71,9 @@ Status lines dated 2026-11-05 come from static analysis. They do not complete a 
 
 ## 5. Scoped native Settings
 
-- [ ] 5.1 Observe red and implement durable appearance/palette, entry defaults/default account, language/region, currency/rates and notification commands; verify scope and restart and commit each behavior.
+- [x] 5.1 Observe red and implement durable appearance/palette, entry defaults/default account, language/region, currency/rates and notification commands; verify scope and restart and commit each behavior.
   Status 2026-11-08: lock timing, week start, and reminder kinds and timing exist. Restart and scope across two real spaces are observed natively (evidence). Open: the exchange-rate source waits for an owner decision, so this task stays open.
+  Status 2026-11-09: the exchange-rate source is built by the owner decision (opt-in central banks, with a disclosure and the ECB attribution); see evidence "Opt-in central-bank rate feeds". Open release item, not blocking: each feed needs a rights check before release.
 - [ ] 5.2 Observe red and implement data export/backup/restore/deletion, membership, sync, connections and entitlement routes with actual positive delivery and authority/unknown recovery; verify private scope and protected data and commit each behavior.
   Status 2026-11-08: each part maps to evidence (see "Data, membership, sync, connections and access rollup (task 5.2)"). Open: connections are deferred for the first release, and real CloudKit sharing (5.2c) is not observed.
   Status 2026-11-05 (static): export, backup, restore, local deletion and iCloud sync exist. Membership, connections and entitlements have no reachable route. See 5.2a and 5.2b.
@@ -86,10 +87,11 @@ Status lines dated 2026-11-05 come from static analysis. They do not complete a 
 
 - [x] 6.1 Observe red and implement configured model readiness/profile, context/recipient consent and real analysis service status; verify cancelled and unsupported states and commit each behavior.
   Status 2026-11-05: done for Ask AI; see evidence "Task 6.1". Limits: AI-assisted entry does not check the model list, and providers report no workspace.
-- [ ] 6.2 Observe red and implement conversations/evidence/apply, follow-ups, reviews, usage/limits and history; verify durable completed history and separate reviewed financial acceptance and commit each behavior.
+- [x] 6.2 Observe red and implement conversations/evidence/apply, follow-ups, reviews, usage/limits and history; verify durable completed history and separate reviewed financial acceptance and commit each behavior.
   Status 2026-11-06: conversations, evidence chips, follow-up threads, reviewed Apply and history are done; see evidence "Ask AI free conversation". Open: periodic reviews, the usage and limits page, and proposal types other than category. The task stays open for these.
   Status 2026-11-08: owner decisions recorded (`docs/product-decisions.md`). Tag and account proposals, manual periodic reviews, the monthly spending limit and per-run usage are done; see evidence "Ask AI proposals, periodic reviews and the monthly limit". Still open: run delete, export and Trash in history, the microphone in the composer, the Data scope of spaces and domains, entry from cards, streaming, and the receipt lookup for an unknown charge.
   Status 2026-11-08 (later): history delete, Trash and export, the voice question, card entry and the OpenRouter lost-charge lookup are done (owner decisions recorded; evidence "Ask AI history Trash, voice question, card entry and lost charge"). Still open: the Data scope of spaces, currencies and domains, and streaming answers.
+  Status 2026-11-09: the Data scope (open space only, by owner decision; Records always on; Budgets, Subscriptions and Planned payments) and streaming answers are done; see evidence "Ask AI Data scope and streaming answers". Every part of 6.2 has evidence.
 
 ## 7. Optional native lock and external privacy
 
@@ -100,8 +102,9 @@ Status lines dated 2026-11-05 come from static analysis. They do not complete a 
 
 ## 8. Native system surfaces
 
-- [ ] 8.1 Observe red and implement widgets and configuration with minimal dated protected snapshots; verify native extension rendering/freshness and host-app routes and commit each behavior.
+- [x] 8.1 Observe red and implement widgets and configuration with minimal dated protected snapshots; verify native extension rendering/freshness and host-app routes and commit each behavior.
   Status 2026-11-05: App Intent configuration, the palette, large budget envelopes, and period links are implemented, and native rendering and freshness are observed. Even pace waits for an owner decision, so this task stays open. On 2026-11-08 the Upcoming link opens the Planning agenda, and a native link to another real space (a restored backup) was observed (evidence). The native Live Activity palette was observed on 2026-11-07 (task 8.3 evidence).
+  Status 2026-11-09: even pace is built by the owner decision (planned-aware line): the Core calculation, the widget tick, the pace status and the Even pace line, natively rendered; see evidence "Budget even pace on widgets". Every part of 8.1 has evidence. Limit: the medium status fix in whole units is not observed natively.
 - [ ] 8.2 Observe red and implement Siri/Shortcuts/App Intents entity selection, protected review, interruption and host write handoff; verify actual system execution and commit each behavior.
   Status 2026-11-08: a Record request now survives the end of the app until its draft is saved, and the App Shortcut phrases have Russian text; see "Task 8.2 Simulator parts". Open: system execution through AppIntentsTesting needs the iOS 27.2 Simulator runtime; Siri speech and device authentication need a physical device; no parameterSummary.
 - [x] 8.3 Observe red and implement Live Activity start/update/end with protected values and safe deep links; verify lifecycle/native surfaces and commit.

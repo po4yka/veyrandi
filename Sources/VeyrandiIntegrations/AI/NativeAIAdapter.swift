@@ -6,7 +6,12 @@ import VeyrandiApplication
 protocol NativeAIAdapter: Sendable {
     var provider: NativeAIProvider { get }
     func generation(_ request: NativeAIStructuredRequest, key: String) throws -> SecureHTTPRequest
-    func parseGeneration(_ response: SecureHTTPResponse) throws -> NativeAIStructuredResponse
+    /// The answer of a successful generation body.
+    func parseGeneration(body: [String: Any], headers: [String: String]) throws -> NativeAIStructuredResponse
+    /// The answer text that one server-sent event of a streamed generation adds.
+    func streamDelta(_ event: [String: Any]) -> String?
+    /// The response that the events of a finished stream describe, in the form that `parseGeneration` reads.
+    func streamResponse(_ events: [[String: Any]], text: String) throws -> [String: Any]
     /// The input-token count of a generation request, or nil when the provider has no count endpoint.
     func countRequest(_ request: NativeAIStructuredRequest, key: String) throws -> SecureHTTPRequest?
     func catalogRequest(key: String, after cursor: String?) throws -> SecureHTTPRequest
@@ -18,6 +23,10 @@ protocol NativeAIAdapter: Sendable {
 }
 
 extension NativeAIAdapter {
+    func parseGeneration(_ response: SecureHTTPResponse) throws -> NativeAIStructuredResponse {
+        try parseGeneration(body: requireSuccess(response), headers: response.headers)
+    }
+
     func countRequest(_ request: NativeAIStructuredRequest, key: String) throws -> SecureHTTPRequest? { nil }
 
     /// Both count endpoints answer with `input_tokens`.

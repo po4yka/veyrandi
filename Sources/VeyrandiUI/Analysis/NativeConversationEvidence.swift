@@ -131,6 +131,10 @@
             case .spendingCurrent, .totalCurrent: "Spending in this period"
             case .spendingPrevious, .totalPrevious: "Spending in the previous period"
             case .spendingChange: "Change in spending"
+            case .budgetLimit: "Budget limit"
+            case .budgetSpent: "Spent of the budget"
+            case .subscriptionCharge: "Next subscription charge"
+            case .plannedPayment: "Next planned payment"
             }
         }
     }

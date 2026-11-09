@@ -57,6 +57,21 @@ public struct NativeAIMeteredService: NativeAIService {
     public func generate(
         _ request: NativeAIStructuredRequest, provider: NativeAIProvider
     ) async throws -> NativeAIStructuredResponse {
+        try await metered(request, provider: provider, partial: nil)
+    }
+
+    /// A streamed send has the same limit check, hold and usage record as a whole one.
+    public func generate(
+        _ request: NativeAIStructuredRequest, provider: NativeAIProvider,
+        partial: @escaping @Sendable (String) async -> Void
+    ) async throws -> NativeAIStructuredResponse {
+        try await metered(request, provider: provider, partial: partial)
+    }
+
+    private func metered(
+        _ request: NativeAIStructuredRequest, provider: NativeAIProvider,
+        partial: (@Sendable (String) async -> Void)?
+    ) async throws -> NativeAIStructuredResponse {
         // One month for the check and the record, so a send at a month end counts in one month only.
         let month = NativeAIUsageMonth(now())
         let catalog = try? await store.catalog(for: provider)
@@ -65,7 +80,12 @@ public struct NativeAIMeteredService: NativeAIService {
         let usageBefore = await keyUsage(provider)
         var response: NativeAIStructuredResponse
         do {
-            response = try await base.generate(request, provider: provider)
+            response =
+                if let partial {
+                    try await base.generate(request, provider: provider, partial: partial)
+                } else {
+                    try await base.generate(request, provider: provider)
+                }
         } catch let failure as NativeAIFailure where !failure.mayHaveCharge {
             if let held { try? await store.release(held, provider: provider, month: month) }
             throw failure

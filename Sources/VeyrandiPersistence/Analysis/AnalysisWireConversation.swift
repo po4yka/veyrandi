@@ -18,14 +18,31 @@ struct AnalysisWireConversation: Codable {
     struct Category: Codable { let id: String; let category: UUID; let name: String }
     struct Tag: Codable { let id: String; let tag: UUID; let name: String }
     struct Account: Codable { let id: String; let unit: UUID; let name: String; let currency: String }
+    struct Budget: Codable {
+        let id: String; let budget: UUID; let name: String; let start: FinancialDate; let end: FinancialDate
+        let limit: LedgerWireMoney; let spent: LedgerWireMoney
+    }
+    struct Charge: Codable { let id: String; let name: String; let date: FinancialDate; let amount: LedgerWireMoney }
 
     let thread: [Turn]
     let records: [Record]
     let categories: [Category]
     let tags: [Tag]
     let accounts: [Account]
+    let budgets: [Budget]
+    let subscriptions: [Charge]
+    let planned: [Charge]
 
     init(_ value: NativeConversationContext) {
+        budgets = value.budgets.map {
+            .init(
+                id: $0.id, budget: $0.budget.id.rawValue, name: $0.name, start: $0.period.start, end: $0.period.end,
+                limit: .init($0.limit), spent: .init($0.spent))
+        }
+        subscriptions = value.subscriptions.map {
+            .init(id: $0.id, name: $0.name, date: $0.date, amount: .init($0.amount))
+        }
+        planned = value.planned.map { .init(id: $0.id, name: $0.name, date: $0.date, amount: .init($0.amount)) }
         thread = value.thread.map { .init(question: $0.question, answer: $0.answer) }
         records = value.records.map {
             .init(
@@ -60,7 +77,17 @@ struct AnalysisWireConversation: Codable {
                 .init(
                     id: $0.id, unit: .init(spaceID: spaceID, id: .init($0.unit)), name: $0.name,
                     currency: try Currency(code: $0.currency))
-            })
+            },
+            budgets: try budgets.map {
+                .init(
+                    id: $0.id, budget: .init(spaceID: spaceID, id: .init($0.budget)), name: $0.name,
+                    period: try .init(start: $0.start, end: $0.end), limit: try $0.limit.value(),
+                    spent: try $0.spent.value())
+            },
+            subscriptions: try subscriptions.map {
+                .init(id: $0.id, name: $0.name, date: $0.date, amount: try $0.amount.value())
+            },
+            planned: try planned.map { .init(id: $0.id, name: $0.name, date: $0.date, amount: try $0.amount.value()) })
     }
 }
 

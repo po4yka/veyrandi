@@ -15,15 +15,33 @@ struct NativeCurrencyWirePreferences: Codable {
         }
     }
 
+    struct Feed: Codable {
+        let feed: String
+        let rates: [LedgerWireRate]
+        let updatedAt: Date?
+        let checkedAt: Date?
+        init(_ value: NativeRateFeedState) {
+            feed = value.feed.rawValue; rates = value.rates.map(LedgerWireRate.init); updatedAt = value.updatedAt
+            checkedAt = value.checkedAt
+        }
+        func value() throws -> NativeRateFeedState {
+            guard let source = NativeRateFeed(rawValue: feed) else { throw LedgerPersistenceError.invalidArchive }
+            return try .init(
+                feed: source, rates: rates.map { try $0.value() }, updatedAt: updatedAt, checkedAt: checkedAt)
+        }
+    }
+
     let format: String
     let reportingCurrency: String?
     let facts: [Fact]
+    let feed: Feed?
     let revision: UInt64
 
     init(_ value: NativeCurrencyPreferences) {
         format = "veyrandi-currency"
         reportingCurrency = value.reportingCurrency?.code
         facts = value.facts.map(Fact.init)
+        feed = value.feedState.map(Feed.init)
         revision = value.revision.rawValue
     }
 
@@ -31,6 +49,6 @@ struct NativeCurrencyWirePreferences: Codable {
         guard format == "veyrandi-currency" else { throw LedgerPersistenceError.invalidArchive }
         return try .init(
             reportingCurrency: reportingCurrency.map { try Currency(code: $0) },
-            facts: facts.map { try $0.value() }, revision: .init(revision))
+            facts: facts.map { try $0.value() }, feedState: feed.map { try $0.value() }, revision: .init(revision))
     }
 }

@@ -93,6 +93,7 @@ entry. Small embedded values do not require separate database tables.
 | [LedgerBook.swift](../Sources/VeyrandiCore/Domain/Ledger/LedgerBook.swift) | `LedgerBook`, `LedgerUnitBalance` |
 | [LedgerCommand.swift](../Sources/VeyrandiCore/Domain/Ledger/LedgerCommand.swift) | `LedgerCommandOperation`, `LedgerCommand`, `LedgerCommandRecord`, `LedgerTrashEntry`, `LedgerCommandApplication`, `LedgerExecutionState`, `LedgerCatalog` |
 | [LedgerProjection.swift](../Sources/VeyrandiCore/Domain/Ledger/LedgerProjection.swift) | `LedgerActivityTotal`, `LedgerActivity` |
+| [BudgetEvenPace.swift](../Sources/VeyrandiCore/Domain/Planning/BudgetEvenPace.swift) | `BudgetPlannedCharge`, `BudgetPaceStatus`, `BudgetEvenPace`, `BudgetPlannedPayment` |
 | [DailyAllowance.swift](../Sources/VeyrandiCore/Domain/Planning/DailyAllowance.swift) | `DailyAllowanceResult`, `DailyAllowance` |
 | [ForecastRun.swift](../Sources/VeyrandiCore/Domain/Planning/ForecastRun.swift) | `ForecastGap`, `ForecastSource`, `ForecastFlow`, `ForecastPoint`, `ForecastCurrencyPath`, `ForecastRun` |
 | [ForecastRunRead.swift](../Sources/VeyrandiCore/Domain/Planning/ForecastRunRead.swift) | `ForecastAssumption`, `ForecastRecords`, `ForecastRead` |

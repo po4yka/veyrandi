@@ -12,7 +12,7 @@
                 Section {
                     if let value = session.value {
                         reportingPicker(session, value: value)
-                        ForEach(value.activeRates, id: \.id) { basis in
+                        ForEach(value.activeRates.filter(\.provenance.manualOverride), id: \.id) { basis in
                             Button {
                                 onEdit(.init(previous: basis))
                             } label: {
@@ -37,13 +37,7 @@
                         .sheet(isPresented: $converting) {
                             NativeConverterSheet(target: value.reportingCurrency)
                         }
-                        if !value.facts.isEmpty {
-                            NavigationLink {
-                                NativeManualRateHistory(value: value)
-                            } label: {
-                                Text.shell("Rate history")
-                            }
-                        }
+                        links(value)
                     }
                     if session.isLoading || session.isSaving { ProgressView() }
                     if session.failed { failure(session) }
@@ -54,6 +48,27 @@
                         "Reports use this currency. Records keep their original currency and amount."
                     )
                     .foregroundStyle(Color("ShellSecondaryLabel", bundle: VeyrandiTypography.localizationBundle))
+                }
+            }
+        }
+
+        @ViewBuilder
+        private func links(_ value: NativeCurrencyPreferences) -> some View {
+            NavigationLink {
+                NativeRateFeedPage()
+            } label: {
+                LabeledContent {
+                    Text.shell(value.feed.map { LocalizedStringKey($0.provenance) } ?? "Off")
+                } label: {
+                    Text.shell("Rate feed")
+                }
+            }
+            .accessibilityIdentifier("native.settings.rateFeed")
+            if !value.facts.isEmpty {
+                NavigationLink {
+                    NativeManualRateHistory(value: value)
+                } label: {
+                    Text.shell("Rate history")
                 }
             }
         }

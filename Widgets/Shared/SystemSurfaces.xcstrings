@@ -1681,6 +1681,60 @@
         }
       }
     },
+    "Ahead of even pace by %@" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahead of even pace by %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Быстрее равномерного темпа на %@"
+          }
+        }
+      }
+    },
+    "Ahead of pace" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahead of pace"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Быстрее плана"
+          }
+        }
+      }
+    },
+    "Ahead of pace by %@" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahead of pace by %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Быстрее плана на %@"
+          }
+        }
+      }
+    },
     "Amounts are hidden" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -2937,6 +2991,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "около %@"
+          }
+        }
+      }
+    },
+    "ahead of even pace by %@" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ahead of even pace by %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "быстрее равномерного темпа на %@"
           }
         }
       }
