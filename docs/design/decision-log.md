@@ -64,3 +64,7 @@ Later on 2026-11-03, the owner accepted two additions from the review of externa
 Also on 2026-11-03, the chart design defaults of section 5 gain a comparator rule: a signed delta names its comparison period, for example "+12% vs August". A signed transaction amount is not a delta. `tools/screen_text_lint.py` enforces the rule on static copy that holds a literal signed percent (`delta-no-comparator`).
 
 Also on 2026-11-03, the owner accepted five additions from a review of an external mobile anti-slop rule set. Section 3 gains the navigation contract: each screen states what opens it and what Back, Close, and the edge swipe do; Back undoes navigation and not data; Back is blocked in two cases only. Section 10 gains the frequency gate for custom motion. Section 6 makes copyable detail values selectable. Reference research starts from three measurable problems of the current screen. One command uses one label; `tools/screen_text_lint.py` enforces the intent groups in `tools/screen-text-rules.json`, and Try again became Retry.
+
+## 2026-11-08
+
+The owner decided that the first release has no merchant logos. Each merchant and subscription uses its category tile and glyph (section 9), with no logo source and no brand color. This replaces the logo disc of the decision of 2026-10-07 in section 5. The record is in `docs/product-decisions.md` (Merchant logos).
