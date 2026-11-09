@@ -3,6 +3,7 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPersistence
+import VeyrandiUI
 
 @testable import VeyrandiIntegrations
 
@@ -613,6 +614,118 @@ extension NativeSharingTests {
         #expect(try device.access.read(spaceID: privateSpace) == nil)
         #expect(await device.keys.key(spaceID: privateSpace) == nil)
         try device.access.require(.create, spaceID: privateSpace, at: now)
+        owner.remove(); device.remove()
+    }
+}
+
+/// The Members page drives the same service; its state shows each result and stays usable after a failure.
+@MainActor
+@Suite("Members page session")
+struct NativeSharingSessionTests {
+    private let records: NativeSyncRecords
+    private let cloud: NativeSharingTestCloud
+    private let owner: SharingDevice
+    private static let person = "person@example.com"
+
+    init() throws {
+        records = try NativeSyncRecords()
+        cloud = NativeSharingTestCloud(zone: NativeSyncTestCloud())
+        owner = try SharingDevice(space: records.space, cloud: cloud, contact: nil)
+    }
+
+    private func page(
+        _ device: SharingDevice,
+        join: @escaping @MainActor (NativeSharingInvitationLink) async -> NativeSharingError? = { _ in nil }
+    ) -> NativeSharingSession {
+        NativeSharingSession(
+            spaceID: records.space, bookName: "Synthetic book", service: device.service, joinBook: join)
+    }
+
+    private func ownerBook() async throws {
+        _ = try await owner.engine.enable()
+        try await owner.commit(records.setup, at: records.start)
+        _ = try await owner.engine.sync(at: records.start)
+    }
+
+    @Test("An invitation before sync shows the failure, and the page stays usable")
+    func inviteNeedsSync() async throws {
+        let ownerPage = page(owner)
+        await ownerPage.invite(contact: Self.person, role: .viewer)
+        #expect(ownerPage.failure == .syncRequired)
+        #expect(ownerPage.createdLink == nil)
+        #expect(!ownerPage.busy)
+        owner.remove()
+    }
+
+    @Test("The owner invites, sees the invitation, and revokes it")
+    func inviteAndRevoke() async throws {
+        try await ownerBook()
+        let ownerPage = page(owner)
+        await ownerPage.load()
+        #expect(ownerPage.overview == .privateBook)
+        await ownerPage.invite(contact: Self.person, role: .editor)
+        #expect(ownerPage.createdLink?.role == .editor)
+        let invitation = try #require(ownerPage.overview.invitations.first)
+        ownerPage.clearCreatedLink()
+        #expect(ownerPage.createdLink == nil)
+        await ownerPage.revoke(invitation)
+        #expect(ownerPage.overview.invitations.isEmpty)
+        #expect(ownerPage.failure == nil)
+        owner.remove()
+    }
+
+    @Test("A person previews a link, joins through the page, gets a new role, and leaves")
+    func joinChangeAndLeave() async throws {
+        try await ownerBook()
+        let ownerPage = page(owner)
+        await ownerPage.invite(contact: Self.person, role: .editor)
+        let link = try #require(ownerPage.createdLink)
+        await cloud.signIn(contact: Self.person)
+        let device = try SharingDevice(space: records.space, cloud: cloud, contact: Self.person)
+        let service = device.service
+        let memberPage = page(device) { link in
+            do {
+                try await service.join(link, at: Date())
+                return nil
+            } catch { return error as? NativeSharingError ?? .transport }
+        }
+        await memberPage.prepareJoin(text: "veyrandi://join")
+        #expect(memberPage.failure == .invalidLink)
+        memberPage.cancelJoin()
+        #expect(memberPage.failure == nil)
+        await memberPage.prepareJoin(text: link.text)
+        #expect(memberPage.joining?.preview.role == .editor)
+        #expect(await memberPage.confirmJoin())
+        #expect(memberPage.joining == nil)
+        #expect(await !memberPage.confirmJoin(), "Nothing waits to join after a join.")
+        await memberPage.reloadAccess()
+        #expect(memberPage.access?.standing == .active)
+
+        await ownerPage.load()
+        let member = try #require(ownerPage.overview.members.first)
+        await ownerPage.setRole(.viewer, member: member)
+        #expect(ownerPage.overview.members.map(\.role) == [.viewer])
+        await memberPage.acknowledgeChange()
+        await memberPage.leave()
+        #expect(memberPage.failure == nil)
+        #expect(memberPage.access?.standing == .left)
+        owner.remove(); device.remove()
+    }
+
+    @Test("The owner removes a member from the page")
+    func removeMember() async throws {
+        try await ownerBook()
+        let ownerPage = page(owner)
+        await ownerPage.invite(contact: Self.person, role: .viewer)
+        let link = try #require(ownerPage.createdLink)
+        await cloud.signIn(contact: Self.person)
+        let device = try SharingDevice(space: records.space, cloud: cloud, contact: Self.person)
+        try await device.service.join(link, at: Date())
+        await ownerPage.load()
+        let member = try #require(ownerPage.overview.members.first)
+        await ownerPage.remove(member)
+        #expect(ownerPage.overview.members.isEmpty)
+        #expect(ownerPage.failure == nil)
         owner.remove(); device.remove()
     }
 }
