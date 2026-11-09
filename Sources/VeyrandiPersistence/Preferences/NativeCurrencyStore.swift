@@ -38,7 +38,8 @@ public actor SwiftDataCurrencyStore: NativeCurrencyStore {
             guard current.value.revision == expectedRevision else { throw DomainValidationError.conflict }
             guard current.value.reportingCurrency != currency else { return current.value }
             let accepted = try NativeCurrencyPreferences(
-                reportingCurrency: currency, facts: current.value.facts, revision: expectedRevision.advanced())
+                reportingCurrency: currency, facts: current.value.facts, feedState: current.value.feedState,
+                revision: expectedRevision.advanced())
             try save(accepted, row: current.row, context: context)
             return accepted
         }
@@ -57,6 +58,21 @@ public actor SwiftDataCurrencyStore: NativeCurrencyStore {
             guard current.value.revision == expectedRevision else { throw DomainValidationError.conflict }
             let accepted = try NativeCurrencyPreferences(
                 reportingCurrency: current.value.reportingCurrency, facts: current.value.facts + [fact],
+                feedState: current.value.feedState, revision: expectedRevision.advanced())
+            try save(accepted, row: current.row, context: context)
+            return accepted
+        }
+    }
+
+    public func saveFeed(
+        _ state: NativeRateFeedState?, expectedRevision: Revision
+    ) throws -> NativeCurrencyPreferences {
+        try gate.criticalSection.withLock { _ in
+            try Task.checkCancellation()
+            let context = makeContext(), current = try load(context)
+            guard current.value.revision == expectedRevision else { throw DomainValidationError.conflict }
+            let accepted = try NativeCurrencyPreferences(
+                reportingCurrency: current.value.reportingCurrency, facts: current.value.facts, feedState: state,
                 revision: expectedRevision.advanced())
             try save(accepted, row: current.row, context: context)
             return accepted

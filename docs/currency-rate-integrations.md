@@ -1,9 +1,30 @@
 # Currency rate integrations
 
-Status: implemented shared API, 2026-10-04. Financial screens do not use these
-services yet. The app needs no application server. Requests go from the device
-straight to each selected provider. See [source research](currency-rate-source-research.md)
-for data rights, coverage, update schedules and official references.
+Status: implemented shared API, 2026-10-04. The app needs no application server.
+Requests go from the device straight to each selected provider. See
+[source research](currency-rate-source-research.md) for data rights, coverage,
+update schedules and official references.
+
+## Central-bank feeds in Settings (2026-11-09)
+
+Owner decision 2026-11-09 ([product decisions](product-decisions.md)): the
+person can turn on one official feed in Settings > Currency and rates > Rate
+feed: the National Bank of Georgia (GEL), the European Central Bank (EUR) or
+the Bank of Russia (RUB). `NativeCentralBankRates` reads the latest table of
+that bank only, with no key, through `FXLiveProviders` and the ephemeral HTTPS
+transport. A confirmation states what the bank sees before the feed turns on.
+The app reads the feed at most once a day at launch, or on Update now; nothing
+is sent while no feed is on. Each row becomes a rate of one unit against the bank
+currency with the bank as its provenance; a row whose nominal is not a power of
+ten is left out. The local currency preferences keep the rates of the feed that
+is on; turning it off, or choosing another bank, drops them. A manual rate of
+the same currencies and day wins over a feed rate. The ECB rates show the
+attribution "Source: European Central Bank" with a link. Isolated UI-test
+stores use fixed rates and never reach a bank.
+
+**Open release item:** each of the three feeds needs a rights check for use in a
+paid app before release (see [rights and release limits](currency-rate-source-research.md#rights-and-release-limits)).
+The owner decision does not settle it, and this work does not decide it.
 
 ## Public modules
 
@@ -246,8 +267,11 @@ The built-in transport uses ephemeral URLSession with normal HTTPS validation,
 no cookies, no URL cache and no redirect following. Requests contain provider
 parameters and credentials where required; they contain no account IDs,
 transactions, holdings or amounts. Providers can observe the connecting IP,
-user agent, requested dates and credentials. This is a direct external connection,
-so future UI must disclose it before activation.
+user agent, requested dates and credentials. This is a direct external connection.
+The central-bank feeds of Settings disclose it in a confirmation before a feed
+turns on; nothing is sent while no feed is on, and a feed is read at most once a
+day (a failed read counts) or on Update now. The kept feed rates cover at most
+400 days before the newest rate and are dropped when the feed is turned off.
 
 Default responses are limited to 4 MB, or 32 MB for ECB history. Requests have
 bounded timeouts. JSON depth and node counts, XML input and row counts, CSV

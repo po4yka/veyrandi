@@ -408,8 +408,7 @@ private extension NativeAppView {
         let interface = NativeInterfaceSession(store: preferences.interface)
         await interface.load()
         self.interface = interface
-        let currencySettings = NativeCurrencySession(store: preferences.currency)
-        await currencySettings.load()
+        let currencySettings = await NativeRateFeedComposition.session(preferences.currency)
         self.currencySettings = currencySettings
         let notifications = NativeNotificationComposition.session(preferences.notifications, namespace: namespace)
         self.notifications = notifications
