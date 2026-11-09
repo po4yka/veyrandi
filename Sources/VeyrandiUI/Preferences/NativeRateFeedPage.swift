@@ -25,7 +25,7 @@
             .navigationTitle(Text.shell("Rate feed"))
             .toolbarTitleDisplayMode(.inline)
             .confirmationDialog(
-                Text.shell(pending.map { "Turn on rates from \(bankName($0))?" } ?? ""),
+                Text.shell(pending.map { "Turn on \(bankName($0)) rates?" } ?? ""),
                 isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }),
                 titleVisibility: .visible, presenting: pending
             ) { feed in

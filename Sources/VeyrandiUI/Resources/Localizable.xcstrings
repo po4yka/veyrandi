@@ -65,12 +65,12 @@
         }
       }
     },
-    "Turn on rates from %@?" : {
+    "Turn on %@ rates?" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Turn on rates from %@?"
+            "value" : "Turn on %@ rates?"
           }
         },
         "ru" : {

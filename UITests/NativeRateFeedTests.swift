@@ -17,7 +17,7 @@ extension NativeEntryTests {
         let ecb = app.buttons["native.settings.rateFeed.ecb"]
         XCTAssertTrue(ecb.waitForExistence(timeout: shellTimeout))
         ecb.tap()
-        let confirm = app.buttons["native.settings.rateFeed.confirm"]
+        let confirm = app.buttons["native.settings.rateFeed.confirm"].firstMatch
         XCTAssertTrue(confirm.waitForExistence(timeout: shellTimeout), "The disclosure comes before the feed.")
         XCTAssertTrue(
             app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "www.ecb.europa.eu")).firstMatch
@@ -32,13 +32,14 @@ extension NativeEntryTests {
         XCTAssertTrue(count.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(count.label.contains("2"), count.label)
         XCTAssertTrue(app.shellElement("native.settings.rateFeed.updated").exists)
-        XCTAssertTrue(app.buttons["native.settings.rateFeed.attribution"].exists, "The ECB attribution shows.")
-        XCTAssertTrue(ecb.isSelected)
         attachFeedScreen("ECB rate feed on", app: app)
+        let attribution = app.descendants(matching: .any)["native.settings.rateFeed.attribution"]
+        XCTAssertTrue(attribution.waitForExistence(timeout: shellTimeout), "The ECB attribution shows.")
+        XCTAssertTrue(ecb.isSelected)
 
         app.buttons["native.settings.rateFeed.off"].tap()
         XCTAssertTrue(count.waitForNonExistence(timeout: shellTimeout), "Off drops the feed and its rates.")
-        XCTAssertFalse(app.buttons["native.settings.rateFeed.attribution"].exists)
+        XCTAssertFalse(attribution.exists)
     }
 
     private func attachFeedScreen(_ name: String, app: XCUIApplication) {
