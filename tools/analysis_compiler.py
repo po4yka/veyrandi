@@ -2,13 +2,16 @@
 import pathlib
 import shlex
 
+# Each forwards its next argument to a linker; that argument is never a Swift input or response file.
+LINKER_FORWARDING = ('-Xlinker', '-Xclang-linker')
+
 
 def expand(arguments, root):
     result = []
     pending = [(argument, ()) for argument in reversed(arguments)]
     while pending:
         argument, ancestry = pending.pop()
-        if argument == '-Xlinker':
+        if argument in LINKER_FORWARDING:
             if not pending:
                 raise ValueError('Missing Swift linker forwarding argument.')
             operand, _ = pending.pop()
@@ -36,7 +39,7 @@ def driver_arguments(arguments):
     """Linker operands cannot supply Swift source or platform evidence."""
     values = iter(arguments)
     for value in values:
-        if value == '-Xlinker':
+        if value in LINKER_FORWARDING:
             if next(values, None) is None:
                 raise ValueError('Missing Swift linker forwarding argument.')
         else:

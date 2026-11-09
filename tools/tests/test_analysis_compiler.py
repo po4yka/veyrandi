@@ -21,6 +21,13 @@ class CompilerArgumentTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             self.assertEqual(expand(arguments, pathlib.Path(directory)), arguments)
 
+    def test_observed_clang_linker_install_name_is_not_a_response_file(self):
+        # Exact operand pattern from the VeyrandiStoreKit scheme build of a package framework.
+        arguments = ['-emit-library', '-Xclang-linker', '-install_name',
+                     '-Xclang-linker', '@rpath/VeyrandiCore.framework/VeyrandiCore']
+        with tempfile.TemporaryDirectory() as directory:
+            self.assertEqual(expand(arguments, pathlib.Path(directory)), arguments)
+
     def test_forwarded_linker_filelist_does_not_replace_actual_swift_response(self):
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory).resolve()
