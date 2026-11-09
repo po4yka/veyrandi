@@ -53,12 +53,13 @@
             Form {
                 content
                 if let message {
-                    Text.shell(message).foregroundStyle(.red).accessibilityIdentifier("native.plan.editor.message")
+                    Text.shell(message).foregroundStyle(Color("OverviewNegative", bundle: .module))
+                        .accessibilityIdentifier("native.plan.editor.message")
                 }
                 // A message says what to fix, so the general failure stays hidden while one shows.
                 if failed && message == nil {
                     Section {
-                        Text.shell("Could not save").foregroundStyle(.red)
+                        Text.shell("Could not save").foregroundStyle(Color("OverviewNegative", bundle: .module))
                         Text.shell("Your entry is kept. Nothing was changed.")
                     }
                     .accessibilityElement(children: .combine)

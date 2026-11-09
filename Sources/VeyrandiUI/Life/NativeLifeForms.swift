@@ -20,7 +20,7 @@
                 Form {
                     content
                     if let error {
-                        Text.shell(error).foregroundStyle(.red)
+                        Text.shell(error).foregroundStyle(Color("OverviewNegative", bundle: .module))
                             .accessibilityFocused($errorFocused)
                             .accessibilityIdentifier("native.life.form.error")
                     }

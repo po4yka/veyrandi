@@ -38,7 +38,8 @@
                         if let prepared { reviewRows(prepared) }
                     }
                     if let error {
-                        Text.shell(error).foregroundStyle(.red).accessibilityFocused($outcomeFocused)
+                        Text.shell(error).foregroundStyle(Color("OverviewNegative", bundle: .module))
+                            .accessibilityFocused($outcomeFocused)
                             .accessibilityIdentifier("native.life.checkout.error")
                     }
                     actions

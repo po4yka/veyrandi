@@ -345,7 +345,7 @@
                         .accessibilityIdentifier("native.life.source.row")
                     }
                     if failed {
-                        Text.shell("Could not save").foregroundStyle(.red)
+                        Text.shell("Could not save").foregroundStyle(Color("OverviewNegative", bundle: .module))
                     }
                 }
                 .navigationTitle(Text.shell(title))

@@ -99,6 +99,15 @@ class NativeDesignRuleTests(unittest.TestCase):
     """The native design gate in .swiftlint.yml (docs/code-quality.md, Native design rules)."""
 
     HITS = {
+        "native_fixed_text_size": [
+            "let caption = Text(name).font(.system(size: 15))",
+            "let cover = Image(systemName: \"calendar\").font( .system(size: 64, weight: .bold))",
+        ],
+        "native_system_red": [
+            "let error = Text(name).foregroundStyle(.red)",
+            "let error = Text(name).foregroundColor(Color.red)",
+            "let error = Text(name).tint( .red )",
+        ],
         "native_gradient": [
             "let fill = LinearGradient(colors: [.red, .blue], startPoint: .top, endPoint: .bottom)",
             "let fill = Rectangle().fill(.linearGradient(colors: [.red, .blue], startPoint: .top, endPoint: .bottom))",
@@ -185,6 +194,10 @@ class NativeDesignRuleTests(unittest.TestCase):
         "let pop = ScaleTransition(Motion.menuFrom)",
         "let move = UIView.animate(withDuration: Motion.seconds(Motion.short)) { view.alpha = 0 }",
         "let style = Font.default",
+        "let caption = Text(name).font(.system(size: coverSize))",
+        "let caption = Text(name).font(.subheadline)",
+        "let error = Text(name).foregroundStyle(Color(\"OverviewNegative\", bundle: .module))",
+        "let swatches: [ColorRole] = [.red, .blue]",
         "let run = ShaderRun(trigger: hidden, duration: NativeShaderPlan.frostDuration)",
         "// .shadow(radius: 4) LinearGradient Color(red: 1) .transition(.scale) .easeIn .animation(nil) .easeOut",
         "/// .spring(duration: 0.4) and #colorLiteral",

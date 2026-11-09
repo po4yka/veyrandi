@@ -13,6 +13,7 @@
         @Environment(\.nativeCaptureServices) private var services
         @Environment(\.dismiss) private var dismiss
         @Environment(\.locale) private var locale
+        @ScaledMetric(relativeTo: .title) private var micSize: CGFloat = 40
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @State private var recorder = NativeCaptureVoiceRecorder()
@@ -76,7 +77,7 @@
                         if listening {
                             ThinkingOrb(state: .listening, size: .regular, isActive: !reduceMotion)
                         } else {
-                            Image(systemName: "mic").font(.system(size: 40)).foregroundStyle(.secondary)
+                            Image(systemName: "mic").font(.system(size: micSize)).foregroundStyle(.secondary)
                         }
                     }
                     .accessibilityHidden(true)

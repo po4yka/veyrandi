@@ -33,7 +33,8 @@
                         Text.shell("The linked expense moves to Trash. The list keeps the reason.")
                     }
                     if let error {
-                        Text.shell(error).foregroundStyle(.red).accessibilityFocused($errorFocused)
+                        Text.shell(error).foregroundStyle(Color("OverviewNegative", bundle: .module))
+                            .accessibilityFocused($errorFocused)
                             .accessibilityIdentifier("native.life.reverse.error")
                     }
                     Section {

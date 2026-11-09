@@ -102,6 +102,18 @@ custom_rules:
     excluded: '\+Previews\.swift$'
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
     message: 'DESIGN.md section 9, Palette and appearance: read a color from Colors.xcassets (tools/color_tokens.py) or a system color.'
+  native_fixed_text_size:
+    name: Native fixed text size
+    regex: '\.font\(\s*\.system\(\s*size:\s*[0-9]'
+    included: '/(App|Sources/VeyrandiUI|Widgets)/'
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    message: 'DESIGN.md section 11, Dynamic Type: use a text style, or a @ScaledMetric size for a symbol.'
+  native_system_red:
+    name: Native system red
+    regex: '\.(?:foregroundStyle|foregroundColor|tint)\(\s*(?:Color)?\.red\s*\)|\bColor\.red\b'
+    included: '/(App|Sources/VeyrandiUI|Widgets)/'
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    message: 'DESIGN.md section 9: an error uses the negative token, Color("OverviewNegative", bundle: .module).'
   native_shadow:
     name: Native shadow
     regex: '\.shadow\('

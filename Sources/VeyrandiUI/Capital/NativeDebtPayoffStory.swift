@@ -9,6 +9,7 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.locale) private var locale
+        @ScaledMetric(relativeTo: .largeTitle) private var glyph: CGFloat = 64
         @Environment(\.amountsHidden) private var hidden
         @ScaledMetric(relativeTo: .title2) private var scale: CGFloat = 1
         let debtID: EntityID<Debt>
@@ -132,11 +133,11 @@
             @ViewBuilder title: () -> Title, @ViewBuilder caption: () -> Caption
         ) -> some View {
             VStack(alignment: .leading, spacing: 8) {
-                Image(systemName: "creditcard").font(.system(size: 64)).foregroundStyle(.primary)
+                Image(systemName: "creditcard").font(.system(size: glyph)).foregroundStyle(.primary)
                     .accessibilityHidden(true)
                 title().font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("native.debt.story.title")
-                caption().font(.system(size: 15)).foregroundStyle(.secondary)
+                caption().font(.subheadline).foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, minHeight: 188, alignment: .leading)
             .padding(16)

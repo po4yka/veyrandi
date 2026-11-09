@@ -96,16 +96,17 @@
     private struct NativeStoryCover: View {
         let month: NativeStoryMonth
         let today: FinancialDate
+        @ScaledMetric(relativeTo: .largeTitle) private var glyph: CGFloat = 64
 
         var body: some View {
             VStack(alignment: .leading, spacing: 8) {
-                Image(systemName: "calendar").font(.system(size: 64)).foregroundStyle(.primary)
+                Image(systemName: "calendar").font(.system(size: glyph)).foregroundStyle(.primary)
                     .accessibilityHidden(true)
                 if let date = month.displayDate(in: .current) {
                     Text(date, format: .dateTime.month(.wide).year()).font(.largeTitle.bold())
                         .accessibilityAddTraits(.isHeader)
                 }
-                caption.font(.system(size: 15)).foregroundStyle(.secondary)
+                caption.font(.subheadline).foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, minHeight: 188, alignment: .leading)
             .padding(16)

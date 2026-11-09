@@ -50,7 +50,7 @@
                     if route.original?.costs.isEmpty != false { estimateSection }
                     if let error {
                         Section {
-                            Text.shell(error).foregroundStyle(.red)
+                            Text.shell(error).foregroundStyle(Color("OverviewNegative", bundle: .module))
                             if error == Self.couldNotSave { Text.shell("Your entry is kept. Nothing was changed.") }
                         }
                         .accessibilityElement(children: .combine)
