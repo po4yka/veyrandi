@@ -473,6 +473,25 @@ extension XCTestCase {
 
     /// Launches the app with the arguments and terminates it when the test ends. A missing element then costs one
     /// bounded wait, because the test stops at its first failure.
+    /// Under load the launch zoom from the Home Screen icon is slow. Until it ends, the window and every control
+    /// report scaled frames (one third of the screen), so a geometry check would measure the animation.
+    func waitForFullScreenWindow(of app: XCUIApplication) {
+        let screen = XCUIApplication(bundleIdentifier: "com.apple.springboard").windows.firstMatch
+        let window = app.windows.firstMatch
+        let full = NSPredicate { _, _ in
+            MainActor.assumeIsolated {
+                window.exists && screen.exists && !window.frame.isEmpty && window.frame == screen.frame
+            }
+        }
+        let result = XCTWaiter.wait(
+            for: [XCTNSPredicateExpectation(predicate: full, object: nil)], timeout: shellTimeout)
+        XCTAssertEqual(
+            result, .completed,
+            "The launch animation must end before geometry checks; window: "
+                + "\(window.exists ? String(describing: window.frame) : "absent"); "
+                + "screen: \(screen.exists ? String(describing: screen.frame) : "absent")")
+    }
+
     func launchShell(_ arguments: [String]) -> XCUIApplication {
         continueAfterFailure = false
         let bundleIdentifier = "dev.po4yka.veyrandi"
@@ -480,6 +499,7 @@ extension XCTestCase {
         app.launchArguments = arguments
         app.launch()
         addTeardownBlock { app.terminate() }
+        waitForFullScreenWindow(of: app)
         let header = String(app.debugDescription.prefix { $0 != "\n" })
         guard header.hasPrefix("Attributes: Application,"), let marker = header.range(of: "pid: "),
             let pid = Int32(header[marker.upperBound...].prefix(while: \.isNumber)), pid > 0
