@@ -4,6 +4,27 @@ This audit compares `docs/design/mockups/` with the native app at `7506a713`. It
 
 A feature counts as implemented only if it is reachable from `NativeAppView` and its action reaches a real command and storage. Classes: MISSING, UI-ONLY, LOGIC-ONLY, UNREACHABLE, PARTIAL, STUBBED. Rows can overlap between areas.
 
+## Refresh at 2026-11-10
+
+The tables below are the record of 2026-11-05. This refresh checks each gap row again against the code of branch `claude/plans-4-2f-95a503` on 2026-11-10. It is static search only: nothing was built or run, and a row marked implemented has its view and its command or storage found, not every sub-feature traced. Row numbers count the data rows of each section's gap table from 1.
+
+- Implemented: the feature is now reachable and wired.
+- Deferred: an open task or an owner decision names it as later.
+- Open: still missing or partial. Each open row stays a gap for task 9.1 until a task implements or defers it.
+- Unchecked: the refresh found no conclusive evidence.
+
+| Section | Implemented | Deferred | Open | Unchecked |
+| --- | --- | --- | --- | --- |
+| Overview, records, entry, capture and import (40) | 1, 3, 4, 6, 9, 10, 11, 13, 14, 21, 22 | 2, 15 (inline edits) and 16 (task 3.2); 40 (task 5.2c) | 5, 7, 8, 12 (month stepper), 17, 18, 19, 23, 25, 26, 27, 28, 31, 32, 33, 34, 36 | 20, 24, 29, 30, 35, 37, 38, 39 |
+| Planning and calendar (36) | 1 to 8, 10 to 15 | none | 9, 16, 17, 18, 19, 21, 22, 23, 24, 25, 27, 28, 31, 32, 35 | 20, 26, 29, 30, 33, 34, 36 |
+| Capital and life tools (27) | 1 to 6, 8 to 12, 14, 16, 17, 18, 26 | none | 7, 19, 20, 21, 22, 23, 24, 25 | 13, 15 |
+| Analytics and purchase decisions (33) | 1, 2, 3, 5, 6, 7, 8, 9, 11, 14, 31 | 4 (task 4.4); 26 (task 5.2c) | 10, 12, 13, 16, 17, 19, 20, 21, 22, 23, 24, 25, 27, 30, 32 | 15, 18, 28, 29, 33 |
+| Ask AI (30) | 1 to 9 (8: OpenRouter usage only), 11, 15, 17, 18, 19, 21, 22, 29 | none | 10, 12, 13, 14, 16, 20, 23, 24, 25, 26, 27, 28, 30 (needs an approved registration) | none |
+| Settings, connections and services (38) | 1, 2, 4 (smaller scope), 8, 9, 18, 24, 25, 26, 33, 34 | 3 (connections, task 5.2); 5 and 6 (task 8.2); 22 (first-release connections); 35 (task 4.4) | 7, 10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23, 27, 28, 29, 30, 31, 32, 36, 37, 38 | 17 |
+| System surfaces, visuals and iPad (36) | 1 to 5, 7 to 14, 26, 31, 32 | none | 6, 15 to 25, 27, 28, 29, 30 (system placement accepted on 2026-10-18), 33 to 36 | none |
+
+Totals: 96 implemented, 11 deferred, 109 open, 23 unchecked, and 1 row that is not a gap (Capital 27). The open rows are product gaps, not defects of the delivered screens. Task 9.1 needs each open and unchecked row implemented or deferred by its owning task before it closes.
+
 ## Overview, records, entry, capture and import
 
 
