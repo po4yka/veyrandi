@@ -146,7 +146,7 @@
                 }
                 .font(.subheadline)
                 .padding(.horizontal, 16)
-                .padding(.vertical, 10)
+                .padding(.vertical, 8)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(.bar)
                 .accessibilityElement(children: .combine)

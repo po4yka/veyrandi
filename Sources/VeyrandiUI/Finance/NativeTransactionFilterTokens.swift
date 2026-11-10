@@ -38,7 +38,7 @@
                 Button {
                     if filter == .day { openCalendar() } else { openFilters() }
                 } label: {
-                    Text(verbatim: value).lineLimit(1).padding(.leading, 14)
+                    Text(verbatim: value).lineLimit(1).padding(.leading, 12)
                 }
                 .accessibilityLabel(Text(verbatim: label))
                 .accessibilityIdentifier("native.transactions.token.\(filter.rawValue)")
