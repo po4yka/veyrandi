@@ -511,6 +511,16 @@ extension XCTestCase {
         return app
     }
 
+    /// Waits for typed text: on a keyboard without the typed letters, the field gets the rest of the text after
+    /// `typeText` returns.
+    func waitForValue(_ text: String, of field: XCUIElement) -> Bool {
+        let predicate = NSPredicate { _, _ in MainActor.assumeIsolated { field.value as? String == text } }
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: nil)
+        let typed = XCTWaiter.wait(for: [expectation], timeout: shellTimeout) == .completed
+        if !typed { print("Field value: \(String(describing: field.value)); expected: \(text)") }
+        return typed
+    }
+
     /// Establishes the accepted shell through native setup in a fresh store retained by this app's launch arguments.
     func launchAcceptedShell(_ arguments: [String]) async -> XCUIApplication {
         let app = launchShell(arguments + ["-native-test-store", UUID().uuidString])
@@ -529,14 +539,14 @@ extension XCTestCase {
         account.tap()
         guard waitForNativeKeyboard(in: app) else { return app }
         account.typeText("Shell fixture account")
-        XCTAssertEqual(account.value as? String, "Shell fixture account")
+        XCTAssertTrue(waitForValue("Shell fixture account", of: account))
         let opening = app.textFields["native.setup.opening"]
         XCTAssertTrue(opening.waitForExistence(timeout: shellTimeout))
         guard await prepareNativeSetupControl(opening, before: "native.setup.save", in: app) else { return app }
         opening.tap()
         guard waitForNativeKeyboard(in: app) else { return app }
         opening.typeText("0")
-        XCTAssertEqual(opening.value as? String, "0")
+        XCTAssertTrue(waitForValue("0", of: opening))
 
         let save = app.buttons["native.setup.save"]
         let ready = await waitForNativeSetupAction("native.setup.save", in: app, requiresVisibleKeyboard: true)
