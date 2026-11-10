@@ -17142,19 +17142,19 @@
         }
       }
     },
-    "Cash flow for %@. Amounts are hidden." : {
+    "Amounts are hidden." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cash flow for %@. Amounts are hidden."
+            "value" : "Amounts are hidden."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Движение денег за %@: суммы скрыты."
+            "value" : "Суммы скрыты."
           }
         }
       }
@@ -17550,19 +17550,19 @@
         }
       }
     },
-    "Records for %@ could not be loaded. Your saved records are unchanged." : {
+    "Records could not be loaded. Your saved records are unchanged." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Records for %@ could not be loaded. Your saved records are unchanged."
+            "value" : "Records could not be loaded. Your saved records are unchanged."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "За %@ не удалось загрузить операции. Сохранённые операции не изменились."
+            "value" : "Не удалось загрузить операции. Сохранённые операции не изменились."
           }
         }
       }

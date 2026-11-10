@@ -23,7 +23,7 @@ struct DifferenceHiddenTests {
     func values() throws {
         let content = try hidden(.loaded(Fixture.referenceTotals()))
         #expect(content.hero == .hidden(Fixture.euro))
-        #expect(content.text == "Cash flow for \(content.period). Amounts are hidden.")
+        #expect(content.text == "Amounts are hidden.")
         #expect(content.chip == nil)
         #expect(content.menu.map(\.intent) == hiddenMenu)
         #expect(content.menu.map(\.title) == ["Open Cash flow", "Show amounts"])
@@ -49,7 +49,7 @@ struct DifferenceHiddenTests {
         )
         let content = try hidden(.loaded(totals))
         #expect(content.hero == .word("Incomplete"))
-        #expect(content.text == "Cash flow for \(content.period). Amounts are hidden.")
+        #expect(content.text == "Amounts are hidden.")
         #expect(content.action?.intent == .addRate)
         #expect(content.menu.map(\.intent) == hiddenMenu)
         #expect(content.accessibilityLabel == "Difference, Incomplete, \(content.period), in progress. \(content.text)")
