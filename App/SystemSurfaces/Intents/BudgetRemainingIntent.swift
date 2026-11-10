@@ -1,5 +1,7 @@
 import AppIntents
 import Foundation
+// swiftlint:disable:next unused_import
+import SwiftUI  // result(dialog:view:); the analyzer does not see this member import.
 import VeyrandiApplication
 import VeyrandiCore
 
