@@ -1,4 +1,3 @@
-import Foundation
 import VeyrandiApplication
 
 /// The rules that decide when a shader effect plays, and the constants of the effects (DESIGN.md section 10).
