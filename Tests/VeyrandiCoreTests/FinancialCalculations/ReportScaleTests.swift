@@ -1,3 +1,5 @@
+// swiftlint:disable:next unused_import
+import Darwin  // clock_gettime_nsec_np; the analyzer does not see this C API use.
 import Testing
 import VeyrandiCore
 
