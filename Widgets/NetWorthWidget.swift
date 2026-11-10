@@ -1,6 +1,5 @@
 import SwiftUI
 import VeyrandiApplication
-import VeyrandiCore
 import WidgetKit
 
 /// Net worth today, the change since the end of the previous month, and the month-end trend.

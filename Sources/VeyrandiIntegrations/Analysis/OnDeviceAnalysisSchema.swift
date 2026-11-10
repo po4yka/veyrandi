@@ -1,5 +1,4 @@
 import FoundationModels
-import VeyrandiApplication
 
 @Generable
 struct OnDeviceConversationSentence {

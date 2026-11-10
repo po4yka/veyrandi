@@ -1,4 +1,3 @@
-import Foundation
 import VeyrandiCore
 
 /// The values of one row before its account and category are resolved.

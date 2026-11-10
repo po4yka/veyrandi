@@ -1,6 +1,5 @@
 import AppIntents
 import Foundation
-import SwiftUI
 import VeyrandiApplication
 
 /// "How many subscriptions?": the number of active subscriptions. The count stays in hidden mode.

@@ -1,7 +1,6 @@
 import AppIntents
 import Foundation
 import VeyrandiApplication
-import WidgetKit
 
 /// What the widget edit sheet offers. Every list comes from the snapshot that the host app wrote, so a locked or
 /// unavailable snapshot offers nothing and a widget keeps its defaults. An empty choice means the default.

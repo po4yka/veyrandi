@@ -1,7 +1,6 @@
 public import Foundation
 import UserNotifications
 public import VeyrandiApplication
-import VeyrandiCore
 
 /// Schedules the upcoming-due, renewal, and monthly review reminders. It is separate from the daily logging center:
 /// it owns only the requests with
