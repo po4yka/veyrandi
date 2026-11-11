@@ -27,6 +27,23 @@ struct NativeDebtPayoffTests {
             ])
     }
 
+    @Test func theNextPaymentIsTheEarliestStepAndSumsDebtsDueThatDay() throws {
+        var scenario = try NativeDebtScenario(fixture: NativeEntryFixture())
+        let pause = try FinancialDateRange(start: day(2026, 10, 1), end: day(2026, 12, 31))
+        let paused = try scenario.debt("Paused", principal: "500", minimum: "100", pause: pause)
+        let loan = try scenario.debt("Loan", principal: "1000", minimum: "250")
+        _ = try scenario.debt("No minimum", principal: "500")
+        let plans = try [scenario.plan(paused), scenario.plan(loan)]
+        let next = try NativeDebtPaymentTimeline.next(of: plans, read: scenario.read, cutoff: scenario.fixture.day)
+        #expect(next == .init(date: try day(2026, 10, 24), amount: try scenario.eur("250")))
+
+        let card = try scenario.debt("Card", principal: "300", minimum: "100")
+        let both = try [scenario.plan(loan), scenario.plan(card)]
+        let sum = try NativeDebtPaymentTimeline.next(of: both, read: scenario.read, cutoff: scenario.fixture.day)
+        #expect(sum == .init(date: try day(2026, 10, 24), amount: try scenario.eur("350")))
+        #expect(try NativeDebtPaymentTimeline.next(of: [], read: scenario.read, cutoff: scenario.fixture.day) == nil)
+    }
+
     @Test func aPauseSkipsPaymentsAndNoMinimumHasNoTimeline() throws {
         var scenario = try NativeDebtScenario(fixture: NativeEntryFixture())
         let pause = try FinancialDateRange(start: day(2026, 11, 1), end: day(2026, 12, 31))

@@ -29,8 +29,13 @@
                 }
                 .buttonStyle(.plain).accessibilityIdentifier("native.overview.tile." + kind.overviewID)
                 scopeCaption
-                OverviewAmount(money: amount, prominent: true, signed: kind == .netWorth, estimated: estimated)
-                    .frostOnShow(hidden: hidden)
+                if let emptySentence {
+                    Text.shell(emptySentence).font(.body).foregroundStyle(OverviewColors.secondaryLabel)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    OverviewAmount(money: amount, prominent: true, signed: kind == .netWorth, estimated: estimated)
+                        .frostOnShow(hidden: hidden)
+                }
                 if kind == .goals, let goalTarget {
                     targetReadout(goalTarget)
                 }
@@ -41,7 +46,7 @@
                             snapshot.firstGoal?.compactPercent, locale: locale, compact: true)
                     ).font(.headline)
                 }
-                if !hidden {
+                if !hidden, emptySentence == nil {
                     caption
                 }
             }
@@ -68,6 +73,25 @@
                 }
             }
             .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+        }
+
+        /// A period tile with no records says so in place of a zero figure.
+        private var emptySentence: LocalizedStringKey? {
+            switch kind {
+            case .week where snapshot.week.days.allSatisfy(\.eventIDs.isEmpty): "No records this week"
+            case .topSpending where snapshot.week.categories.isEmpty: "No spending yet"
+            default: nil
+            }
+        }
+
+        private var goalReached: Bool {
+            guard let needed = completeGoal?.value?.needed else { return false }
+            return needed.value == .zero
+        }
+
+        private var nextDebtPayment: NativeDebtPaymentStep? {
+            guard let read = ledger.financialRead, let plans = ledger.book?.capital.debts else { return nil }
+            return try? NativeDebtPaymentTimeline.next(of: plans, read: read, cutoff: snapshot.query.today)
         }
 
         private var weekPeriod: FinancialDateRange {
@@ -145,6 +169,10 @@
                         "Valuation change", money: snapshot.capital.valuationChange,
                         estimated: snapshot.capital.isEstimated)
                 }
+            case .assets where snapshot.capital.assets.contains { $0.compactPercent == nil }:
+                Text.shell("Shares are not shown: a value is unavailable.")
+                    .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                    .fixedSize(horizontal: false, vertical: true)
             case .assets:
                 ForEach(Array(snapshot.capital.assets.prefix(3).enumerated()), id: \.element.id) { _, asset in
                     HStack {
@@ -159,23 +187,22 @@
                     .font(.caption)
                 }
             case .liabilities:
-                if let change = snapshot.capital.liabilityChange {
-                    let unchanged = change.amount.isZero && !change.isEstimated
-                    if unchanged, let date = NativeFinancialDay.display(change.basisDate) {
-                        Text.shell("Unchanged since \(date.formatted(.dateTime.locale(locale).day().month().year()))")
-                            .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
-                    } else {
-                        VStack(alignment: .leading, spacing: 4) {
-                            OverviewAmount(money: change.amount, signed: true, estimated: change.isEstimated)
-                            if let date = NativeFinancialDay.display(change.basisDate) {
-                                Text.shell(
-                                    "Change since \(date.formatted(.dateTime.locale(locale).day().month().year()))"
-                                )
-                                .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
-                            }
-                        }
+                VStack(alignment: .leading, spacing: 4) {
+                    if let change = snapshot.capital.liabilityChange {
+                        liabilityChange(change)
+                    }
+                    if let next = nextDebtPayment, let date = NativeFinancialDay.display(next.date) {
+                        Text.shell(
+                            "Next payment \(Localizer(locale: locale).money(next.amount)) on \(date.formatted(.dateTime.locale(locale).day().month()))"
+                        )
+                        .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("native.overview.tile.liabilities.next")
                     }
                 }
+            case .goals where goalReached:
+                Label { Text.shell("Reached") } icon: { Image(systemName: "checkmark") }
+                    .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
             case .goals:
                 delta(
                     "To go", money: OverviewPresentation.money(completeGoal?.value?.needed),
@@ -211,6 +238,27 @@
                 Text.shell(label).font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                     .fixedSize(horizontal: false, vertical: true)
                 OverviewAmount(money: money, signed: signed, estimated: estimated)
+            }
+        }
+
+        /// "Down EUR 600.00 since 31 Mar · -24%". A change from zero has no percent.
+        @ViewBuilder func liabilityChange(_ change: NativeOverviewLiabilityChange) -> some View {
+            if let date = NativeFinancialDay.display(change.basisDate) {
+                let text = Localizer(locale: locale)
+                let since = date.formatted(.dateTime.locale(locale).day().month().year())
+                let magnitude = (try? change.amount.isNegative ? change.amount.negated() : change.amount) ?? change.amount
+                let value = (change.isEstimated ? "≈\u{00A0}" : "") + text.money(magnitude)
+                let sentence =
+                    change.amount.isZero && !change.isEstimated
+                    ? text("Unchanged since \(since)")
+                    : change.amount.isNegative ? text("Down \(value) since \(since)") : text("Up \(value) since \(since)")
+                let percent = change.compactPercent.map {
+                    " · " + OverviewPresentation.percentage($0, locale: locale, compact: true)
+                }
+                Text(verbatim: sentence + (change.amount.isZero ? "" : percent ?? ""))
+                    .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("native.overview.tile.liabilities.change")
             }
         }
 

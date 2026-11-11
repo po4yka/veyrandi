@@ -4,6 +4,16 @@ import XCTest
 /// Real local ledger and draft stores. Each journey owns a fresh store identity across app relaunches.
 @MainActor
 final class NativeEntryTests: XCTestCase {
+    func testNewBookWeekTilesSayThereAreNoRecords() async {
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
+        await createFirstAccount(app)
+        let week = app.buttons["native.overview.tile.week"]
+        XCTAssertTrue(week.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.staticTexts["No records this week"].waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.staticTexts["No spending yet"].exists)
+        capture(app, name: "Empty week tiles")
+    }
+
     func testManualCancelKeepsIncompleteRawInputUntilExplicitDiscard() async {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         await createFirstAccount(app)
