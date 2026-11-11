@@ -18,8 +18,8 @@
         func makeBody(configuration: Configuration) -> some View {
             configuration.label
                 .foregroundStyle(labelStyle(role: configuration.role))
-                .padding(.vertical, 6)
-                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .padding(.horizontal, 16)
                 .background {
                     if contrast == .increased {
                         Capsule().strokeBorder(.tint, lineWidth: 1)

@@ -54,7 +54,7 @@ struct DifferenceStateTests {
         let content = DifferenceCardContent(summary: try Fixture.summary(.failed), locale: Fixture.english)
         #expect(content.state == .error)
         #expect(content.hero == .word("Unavailable"))
-        #expect(content.text == "Records for \(content.period) could not be loaded. Your saved records are unchanged.")
+        #expect(content.text == "Records could not be loaded. Your saved records are unchanged.")
         #expect(content.status == nil)
         #expect(content.action?.intent == .retry)
         #expect(content.action?.title == "Retry")

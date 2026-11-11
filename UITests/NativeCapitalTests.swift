@@ -86,7 +86,10 @@ final class NativeCapitalTests: XCTestCase {
             .firstMatch
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
         let identity = account.identifier
-        account.tap(); app.buttons["native.account.edit"].tap()
+        XCTAssertTrue(revealLazyRow(account, in: app))
+        account.tap()
+        XCTAssertTrue(app.buttons["native.account.edit"].waitForExistence(timeout: shellTimeout))
+        app.buttons["native.account.edit"].tap()
         let retainedName = app.textFields["Account name"]
         let nameReady = retainedName.waitForExistence(timeout: shellTimeout)
         let originalNamePixels = XCTAttachment(screenshot: app.screenshot())
@@ -179,7 +182,7 @@ final class NativeCapitalTests: XCTestCase {
         guard app.shellElement("native.accounts").exists else { return }
         let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
             .firstMatch
-        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout)); account.tap()
+        XCTAssertTrue(revealLazyRow(account, in: app)); account.tap()
         XCTAssertTrue(app.buttons["native.account.edit"].waitForExistence(timeout: shellTimeout))
         app.buttons["native.account.edit"].tap()
         let opening = app.textFields["native.accountCorrection.opening"]
@@ -219,7 +222,7 @@ final class NativeCapitalTests: XCTestCase {
         app.buttons["native.accountCorrection.done"].tap()
         app.terminate(); app.launchArguments = arguments; app.launch()
         app.shellRootControl(.capital).tap()
-        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(revealLazyRow(account, in: app))
         XCTAssertTrue(account.label.contains("450.25"))
         let capture = XCTAttachment(screenshot: app.screenshot())
         capture.name = "Native Capital accepted opening correction EN"; capture.lifetime = .keepAlways; add(capture)

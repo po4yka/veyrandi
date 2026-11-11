@@ -1,6 +1,5 @@
 import SwiftUI
 import VeyrandiApplication
-import VeyrandiCore
 import WidgetKit
 
 /// The open trip: days to its start or the day of the trip, with its dates and plan.

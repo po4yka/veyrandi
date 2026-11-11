@@ -1,7 +1,6 @@
 import AppIntents
 import Foundation
 import VeyrandiApplication
-import VeyrandiCore
 
 /// Finds bounded finance items in a selected book. It reads the catalog of the host app and writes nothing.
 struct FindFinanceItemsIntent: AppIntent {

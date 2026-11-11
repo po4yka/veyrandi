@@ -13,3 +13,32 @@ The Ask AI item on Analytics SHALL push a page in the Analytics stack. The page 
 
 - **WHEN** the user activates the back control
 - **THEN** the Analytics root is shown
+
+### Requirement: More menu
+
+The More menu of every root SHALL list Hide amounts or Show amounts as its first item. Overview SHALL add Customize Overview after it. Analytics SHALL add Compare periods and Places report after it, in that order. The other roots SHALL hold only that item. Choosing the item SHALL close the menu and change the state at once.
+
+#### Scenario: First item on every root
+
+- **WHEN** the More menu opens on each of the five roots
+- **THEN** its first item is "Hide amounts" while amounts are shown
+- **AND** Overview also has "Customize Overview", Analytics also has "Compare periods" and "Places report", and the other roots have no other item
+
+#### Scenario: Choose the item
+
+- **WHEN** the user chooses "Hide amounts"
+- **THEN** the menu closes
+- **AND** the item now reads "Show amounts" on every root
+
+#### Scenario: Privacy action reachable on every root
+
+- **WHEN** any root is shown
+- **THEN** Hide amounts or Show amounts is reachable from that root without a pushed page
+- **AND** the Settings switch offers the same state
+
+## REMOVED Requirements
+
+### Requirement: Honest empty roots
+
+**Reason**: Each root now shows its real content: records, plans, capital, analytics, and the Overview blocks. A not-available-yet state is no longer a state of any root, and the snapshot placeholder that showed it is removed.
+**Migration**: The empty state of each root is the empty state of its own content, which the root specifications and the installed-app UI tests define.

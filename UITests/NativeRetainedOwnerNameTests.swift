@@ -18,10 +18,10 @@ final class NativeRetainedOwnerNameTests: XCTestCase {
         app.buttons["shell.sheet.close"].tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", owner.prefix + ".row."))
             .firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(revealLazyRow(row, in: app))
         row.tap()
         let edit = app.buttons[owner.prefix + ".edit"]
-        reveal(edit, in: app)
+        XCTAssertTrue(revealLazyRow(edit, in: app))
         edit.tap()
         let name = app.textFields[owner.prefix + ".name"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
@@ -50,7 +50,7 @@ final class NativeRetainedOwnerNameTests: XCTestCase {
         app.launchArguments = args
         app.launch()
         shellTabButton(owner.root, in: app).tap()
-        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(revealLazyRow(row, in: app))
         XCTAssertTrue(row.label.contains("Saved EUR900 more"))
         XCTAssertFalse(row.label.contains("Replacement"))
         shellTabButton(.overview, in: app).tap()
@@ -63,7 +63,7 @@ final class NativeRetainedOwnerNameTests: XCTestCase {
 
     private func create(_ owner: Owner, _ app: XCUIApplication) async {
         let create = app.buttons[owner.prefix + ".new"]
-        XCTAssertTrue(create.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(revealLazyRow(create, in: app))
         create.tap()
         let name = app.textFields[owner.prefix + ".name"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
@@ -121,15 +121,6 @@ final class NativeRetainedOwnerNameTests: XCTestCase {
         guard ready else { return }
         app.buttons["native.setup.save"].tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
-    }
-
-    private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
-        for _ in 0..<4 {
-            if element.exists && element.isHittable { break }
-            app.swipeUp()
-        }
-        XCTAssertTrue(element.exists)
-        XCTAssertTrue(element.isHittable)
     }
 
     private enum Owner: Equatable {

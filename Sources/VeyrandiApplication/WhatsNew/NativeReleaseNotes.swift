@@ -1,5 +1,3 @@
-import Foundation
-
 /// One visible change of an app version. The keys name String Catalog entries.
 public struct NativeReleaseNote: Hashable, Sendable {
     public let titleKey: String

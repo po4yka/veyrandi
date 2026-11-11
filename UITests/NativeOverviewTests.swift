@@ -233,14 +233,14 @@ extension NativeOverviewTests {
         enterOverviewText("350.25", field: "native.overview.trip.budget", editor: editor, in: app)
         await saveOverviewEditor("native.overview.trip.save", editor: editor, in: app)
         XCTAssertTrue(app.navigationBars["Lake weekend revised"].waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(app.staticTexts["€350.25"].waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(revealLazyRow(app.staticTexts["€350.25"], in: app))
         app.terminate(); app.launchArguments = arguments; app.launch()
         XCTAssertTrue(waitForOverviewInputRoot(largest: largest, in: app))
         openOverviewTrips(in: app, largest: largest)
         let restored = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Lake weekend revised")).firstMatch
         XCTAssertTrue(restored.waitForExistence(timeout: shellTimeout)); restored.tap()
         XCTAssertTrue(app.navigationBars["Lake weekend revised"].waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(app.staticTexts["€350.25"].waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(revealLazyRow(app.staticTexts["€350.25"], in: app))
         app.buttons["native.overview.trip.edit"].tap()
         for (field, value) in [("name", "Lake weekend revised"), ("budget", "350.25")] {
             let input = app.textFields["native.overview.trip." + field]
@@ -684,9 +684,12 @@ private extension NativeOverviewTests {
         let save = app.buttons[saveID]
         let ready = await waitForNativeAction(save, in: app)
         XCTAssertTrue(ready); guard ready else { return }; save.tap()
-        XCTAssertTrue(
-            app.shellElement(editor).waitForNonExistence(timeout: shellTimeout),
-            "The editor dismisses only after durable Overview acceptance.")
+        let dismissed = app.shellElement(editor).waitForNonExistence(timeout: shellTimeout)
+        if !dismissed {
+            let tree = XCTAttachment(string: app.debugDescription)
+            tree.name = "Overview editor after Save"; tree.lifetime = .keepAlways; add(tree)
+        }
+        XCTAssertTrue(dismissed, "The editor dismisses only after durable Overview acceptance.")
     }
 
     func verifiedOverviewDone(field: String, editor: String, in app: XCUIApplication) -> XCUIElement? {
@@ -820,7 +823,7 @@ private extension NativeOverviewTests {
                 .firstMatch
             XCTAssertTrue(trip.waitForExistence(timeout: shellTimeout)); trip.tap()
             XCTAssertTrue(app.navigationBars["Lake weekend revised"].waitForExistence(timeout: shellTimeout))
-            XCTAssertTrue(app.staticTexts["€350.25"].waitForExistence(timeout: shellTimeout))
+            XCTAssertTrue(revealLazyRow(app.staticTexts["€350.25"], in: app))
             app.buttons["native.overview.trip.edit"].tap()
         } else {
             let insight = app.buttons["native.overview.insight.open"]

@@ -23,10 +23,10 @@ extension DifferenceSentence {
             text("No records for \(period). Add a transaction or import a statement.")
         case .future(let month):
             text("\(month) has no records yet. Planned payments are on Planning.")
-        case .error(let period):
-            text("Records for \(period) could not be loaded. Your saved records are unchanged.")
-        case .hidden(let period):
-            text("Cash flow for \(period). Amounts are hidden.")
+        case .error:
+            text("Records could not be loaded. Your saved records are unchanged.")
+        case .hidden:
+            text("Amounts are hidden.")
         }
     }
 

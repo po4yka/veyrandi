@@ -1,5 +1,3 @@
-import Foundation
-
 /// The workbook globals substream: sheets, shared strings, number formats, cell formats, and the date base.
 struct NativeBIFFGlobals {
     var sheets: [(name: String, position: Int)] = []

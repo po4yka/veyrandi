@@ -114,11 +114,11 @@ struct DifferenceRussianTests {
         #expect(empty.hero == .word("Нет операций"))
         #expect(empty.action?.title == "Добавить операцию")
         let error = DifferenceCardContent(summary: try Fixture.summary(.failed), locale: Fixture.russian)
-        #expect(error.text == "За \(error.period) не удалось загрузить операции. Сохранённые операции не изменились.")
+        #expect(error.text == "Не удалось загрузить операции. Сохранённые операции не изменились.")
         #expect(error.hero == .word("Недоступно"))
         #expect(error.action?.title == "Повторить")
         let hidden = try russian(Fixture.referenceTotals(), hidden: true)
-        #expect(hidden.text == "Движение денег за \(hidden.period): суммы скрыты.")
+        #expect(hidden.text == "Суммы скрыты.")
         #expect(hidden.menu.map(\.title) == ["Открыть движение денег", "Показать суммы"])
         let loading = DifferenceCardContent(summary: try Fixture.summary(.loading), locale: Fixture.russian)
         // The period ends with the abbreviation dot of "сент.", so the label does not add a second dot.

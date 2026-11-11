@@ -202,6 +202,9 @@ final class NativePurchaseRateTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.budget.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.budget.done"].tap()
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout))
+        // The undo banner floats above the tab bar and takes taps meant for the rows under it.
+        let close = app.buttons["native.budget.notice.close"]
+        if close.waitForExistence(timeout: 2) { close.tap() }
     }
 
     private func finishInput(in app: XCUIApplication) {

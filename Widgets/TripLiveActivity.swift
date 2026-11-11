@@ -1,7 +1,5 @@
-import ActivityKit
 import SwiftUI
 import VeyrandiApplication
-import VeyrandiCore
 import WidgetKit
 
 /// The trip Live Activity. The host app projects the content for privacy before it submits it, so this view only

@@ -1,6 +1,5 @@
 import Foundation
 import Testing
-import VeyrandiApplication
 import VeyrandiCore
 
 /// The entry fixture with catalog entries and one-part records. Source starts at 500 and destination at 100.
