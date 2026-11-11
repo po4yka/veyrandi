@@ -237,6 +237,7 @@
                             routes.wrappedValue.afterCalendar = step
                             routes.wrappedValue.showsCalendar = false
                         }
+                        .nativeLargeFormSheet()
                     })
         }
     }

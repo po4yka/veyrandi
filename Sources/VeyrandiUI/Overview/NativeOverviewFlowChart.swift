@@ -19,6 +19,27 @@
             (try? NativeOverviewProjection.chartCategories(snapshot.categories)) ?? snapshot.categories
         }
 
+        /// The right-hand tracks in hidden mode: one for each part of the grouping and one for Difference.
+        static func hiddenTrackCount(parts: Int) -> Int { max(2, parts + 1) }
+
+        /// Hidden mode keeps the tracks only (DESIGN.md section 5): one Income track the full plot height, equal
+        /// neutral tracks on the right, and no names, colors, bands, or amounts.
+        private var hiddenTracks: some View {
+            let track = colors.ink.opacity(0.10)
+            return HStack(alignment: .center, spacing: 52) {
+                Capsule().fill(track).frame(width: 10, height: 200).frame(maxWidth: .infinity)
+                VStack(spacing: 6) {
+                    ForEach(0..<Self.hiddenTrackCount(parts: categories.count), id: \.self) { _ in
+                        Capsule().fill(track).frame(width: 10)
+                    }
+                }
+                .frame(height: 200)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text.shell("Amounts are hidden"))
+        }
+
         private var needsList: Bool {
             textSize.isAccessibilitySize || snapshot.report.value?.flowTotalsComplete != true
                 || categories.contains { !$0.complete || $0.amount.value.isNegative }
@@ -27,8 +48,7 @@
         var body: some View {
             Group {
                 if hidden {
-                    RoundedRectangle(cornerRadius: 12).fill(colors.ink.opacity(0.10)).frame(height: 160)
-                        .accessibilityLabel(Text.shell("Amounts are hidden"))
+                    hiddenTracks
                 } else if needsList || flow == nil {
                     VStack(alignment: .leading, spacing: 16) {
                         source; rows

@@ -99,7 +99,7 @@
                 shell.transactions.rememberSearch(query.text, space: ledger.spaceID, amountsHidden: hidden)
             }
             .sheet(isPresented: $filtersPresented) { NativeTransactionFilters(query: $shell.transactions.query) }
-            .sheet(isPresented: $importPresented) { NativeBankImportSheet() }
+            .sheet(isPresented: $importPresented) { NativeBankImportSheet().nativeLargeFormSheet() }
             .sheet(isPresented: $reviewingSelection) {
                 NativeRecordReviewSheet(action: .trash(selected.map { .init(spaceID: ledger.spaceID, id: $0) })) {
                     shell.transactions.selected.removeAll(); shell.transactions.selecting = false

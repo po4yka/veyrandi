@@ -13,10 +13,14 @@
         @Environment(\.dynamicTypeSize) private var dynamicTypeSize
         private var prefix: String { ShellTint.assetName(for: palette).replacingOccurrences(of: "Tint", with: "") }
         private var pale: Color { Color(prefix + "CoverPale", bundle: .module) }
-        private var daysUntilStart: Int? {
-            guard let today = NativeFinancialDay.from(referenceDate ?? Date()), today < trip.definition.dates.start
-            else { return nil }
-            return today.days(to: trip.definition.dates.start)
+        private var phase: SystemSurfaceDisplay.TripPhase {
+            Self.phase(trip.definition.dates, today: NativeFinancialDay.from(referenceDate ?? Date()))
+        }
+
+        /// The hero of the cover: the days to the start, the day of the trip, or, after it, the route to the page.
+        static func phase(_ dates: FinancialDateRange, today: FinancialDate?) -> SystemSurfaceDisplay.TripPhase {
+            guard let today else { return .ended }
+            return SystemSurfaceDisplay.tripPhase(dates, on: today)
         }
 
         var body: some View {
@@ -27,10 +31,10 @@
                 .font(.title2.weight(.semibold))
                 .accessibilityAddTraits(.isHeader)
                 NativeOverviewDateRange(period: trip.definition.dates).font(.subheadline)
-                if let daysUntilStart {
-                    Text.shell("\(daysUntilStart) days to start").font(.title3.bold())
-                } else {
-                    Text.shell("View trip or event").font(.headline)
+                switch phase {
+                case .upcoming(let days): Text.shell("\(days) days to start").font(.title3.bold())
+                case .inProgress(let day, let count): Text.shell("Day \(day) of \(count)").font(.title3.bold())
+                case .ended: Text.shell("View trip or event").font(.headline)
                 }
             }
             .padding(.trailing, dynamicTypeSize.isAccessibilitySize ? 0 : 52)

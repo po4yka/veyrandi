@@ -13,8 +13,12 @@ public enum NativeCheckGap: Hashable, Sendable {
     /// The line needs a conversion or the wait tier, and the currency settings could not be read. A rate can exist.
     case currencySettingsUnavailable
     case setPayBasis
-    /// Goal delay needs a monthly saving amount, which goals do not store.
+    /// The last three whole months have no positive saving: income less spending is zero or below.
+    case noSaving
+    /// The space has no active goal.
     case noGoal
+    /// The goal has no date, or nothing is left to save, so it has no saving rate.
+    case noSavingRate(String)
     case parts(NativePayInPartsGap)
 }
 
@@ -50,9 +54,48 @@ public struct NativeEnvelopeAfter: Hashable, Sendable {
     public let exactAfter: ExactQuantity
 }
 
+/// "62.00 → 53.00 a day": the allowance before and after the price. A purchase over the capacity shows 0.00 a day and
+/// the deficit as `shortBy`.
 public struct NativeAllowanceAfter: Hashable, Sendable {
     public let days: Int
+    public let before: Money
     public let perDay: Money
+    public let shortBy: Money?
+
+    public init(days: Int, before: Money, perDay: Money, shortBy: Money? = nil) {
+        self.days = days; self.before = before; self.perDay = perDay; self.shortBy = shortBy
+    }
+}
+
+/// "1.5 months of saving" (F-145): the price over the average monthly saving of the last three whole months, where
+/// saving is income less net spending. It is an estimate, not a plan, and moves no money.
+public struct NativeSavingTime: Hashable, Sendable {
+    /// Months, rounded half to even to one place.
+    public let months: ExactDecimal
+    public let perMonth: Money
+    public let period: FinancialDateRange
+
+    public init(months: ExactDecimal, perMonth: Money, period: FinancialDateRange) {
+        self.months = months; self.perMonth = perMonth; self.period = period
+    }
+}
+
+/// The cost of a repeated purchase over a horizon at a constant price (F-146).
+public struct NativeRepeatedCost: Hashable, Sendable {
+    public let years: Int
+    public let total: Money
+}
+
+/// "Bike: 9 days later": the price over the saving rate a day that the goal needs to reach its target by its date.
+public struct NativeGoalDelay: Hashable, Sendable {
+    public let goal: String
+    public let days: Int
+    /// The remaining amount of the goal over the days to its date, today included.
+    public let perDay: Money
+
+    public init(goal: String, days: Int, perDay: Money) {
+        self.goal = goal; self.days = days; self.perDay = perDay
+    }
 }
 
 /// The rates that a converted value needs and the rates of today do not hold: from each of `sources`, sorted by code,
@@ -91,13 +134,16 @@ public struct NativePurchaseCheck: Hashable, Sendable {
     public let allowance: NativeCheckLine<NativeAllowanceAfter>
     /// Hours of work at the pay basis, to one decimal place.
     public let workHours: NativeCheckLine<ExactDecimal>
-    public let goalDelay: NativeCheckLine<Int>
+    public let goalDelay: NativeCheckLine<NativeGoalDelay>
     public let similar: NativeCheckLine<NativeSimilarPurchases>
     /// The cost of a year when the purchase repeats.
     public let yearlyCost: Money?
     public let parts: NativeCheckLine<NativePayInPartsPreview>?
     /// The wait that the price and the commitments ask for; zero days or unavailable offers no Wait.
     public let wait: NativeCheckLine<NativeRequiredWait>
+    public var savingTime: NativeCheckLine<NativeSavingTime> = .unavailable(.noSaving)
+    /// 1, 5, and 10 years of a repeated purchase; empty when it does not repeat.
+    public var repeatedCosts: [NativeRepeatedCost] = []
     public var waitDays: NativeCheckLine<Int> {
         switch wait {
         case .value(let wait): .value(wait.days)
@@ -125,11 +171,16 @@ public struct NativePurchaseCheckInput: Hashable, Sendable {
     public var reportingCurrency: Currency?
     public var repeats: NativeRepeat?
     public var parts: NativePayInParts?
+    /// The job of the viewing person whose terms give the pay basis of the work-hours line. Nil uses the typed rate
+    /// of the purchase settings.
+    public var payJob: NativeJob?
 
     public init(
         price: Money, category: EntityID<VeyrandiCore.Category>? = nil, payees: Set<EntityID<Counterparty>> = [],
-        reportingCurrency: Currency? = nil, repeats: NativeRepeat? = nil, parts: NativePayInParts? = nil
+        reportingCurrency: Currency? = nil, repeats: NativeRepeat? = nil, parts: NativePayInParts? = nil,
+        payJob: NativeJob? = nil
     ) {
+        self.payJob = payJob
         self.price = price
         self.category = category
         self.payees = payees
@@ -153,9 +204,9 @@ public enum NativePurchaseChecks {
         let envelope = try envelopeLine(input, read: read, rates: todayRates, today: today)
         return .init(
             price: price, envelope: envelope, allowance: try allowanceLine(envelope, today: today),
-            workHours: try hours(price, basis: book.settings.payPerHour, rates: todayRates),
-            // Goals hold a target and a date but no monthly saving amount, so a delay has no basis yet.
-            goalDelay: .unavailable(.noGoal),
+            workHours: try input.payJob.map { try hours(price, job: $0, today: today, rates: todayRates) }
+                ?? hours(price, basis: book.settings.payPerHour, rates: todayRates),
+            goalDelay: try goalDelay(price, read: read, rates: todayRates, today: today),
             similar: try similar(input, read: read, rates: todayRates, today: today),
             yearlyCost: try input.repeats.map { try yearly(price, $0) },
             parts: try input.parts.map { terms in
@@ -165,7 +216,51 @@ public enum NativePurchaseChecks {
                 }
             },
             wait: try NativeCommitments.wait(
-                for: price, commitments: book.commitments, rates: todayRates, at: now))
+                for: price, commitments: book.commitments, tiers: book.settings.waitTiers, rates: todayRates, at: now),
+            savingTime: try savingTime(price, read: read, rates: todayRates, today: today),
+            repeatedCosts: try input.repeats.map { repeats in
+                let year = try yearly(price, repeats)
+                return try [1, 5, 10].map {
+                    NativeRepeatedCost(years: $0, total: try year.multiplied(by: ExactDecimal(integer: Int64($0))))
+                }
+            } ?? [])
+    }
+
+    /// Income less net spending in the three whole calendar months before the month of today, over three, in the
+    /// reporting currency at the rates of today. Transfers are not counted.
+    static func savingTime(
+        _ price: Money, read: FinancialEngineRead, rates: NativeRatesToday, today: FinancialDate
+    ) throws -> NativeCheckLine<NativeSavingTime> {
+        let target = rates.reportingCurrency
+        let monthStart = try FinancialDate(year: today.year, month: today.month, day: 1)
+        let end = try monthStart.adding(days: -1)
+        var start = monthStart
+        for _ in 0..<3 {
+            let previous = try start.adding(days: -1)
+            start = try FinancialDate(year: previous.year, month: previous.month, day: 1)
+        }
+        let window = try FinancialDateRange(start: start, end: end)
+        var sum = ExactQuantity(value: .zero, unit: .money(target))
+        var missing: Set<Currency> = []
+        for event in read.ledger.events
+        where event.metadata.state.hasFinancialEffect && window.contains(event.dates.financialDate) {
+            for component in event.components where [.income, .expense, .refund].contains(component.purpose) {
+                guard let value = try rates.exact(component.amount, in: target) else {
+                    missing.insert(component.amount.currency)
+                    continue
+                }
+                sum = try component.purpose == .expense ? sum.subtracting(value) : sum.adding(value)
+            }
+        }
+        guard missing.isEmpty else { return .unavailable(rates.gap(Array(missing), to: target)) }
+        let perMonth = try sum.scaled(by: ExactRational(numerator: .one, denominator: ExactDecimal(integer: 3)))
+        guard perMonth.value.isPositive else { return .unavailable(.noSaving) }
+        guard let exact = try rates.exact(price, in: target) else {
+            return .unavailable(rates.gap([price.currency], to: target))
+        }
+        let months = try exact.value.divided(by: perMonth.value).quantized(using: DecimalQuantization(scale: 1))
+        return .value(
+            .init(months: months.value, perMonth: try rates.rounded(perMonth, to: target), period: window))
     }
 
     public static func envelopeLine(
@@ -195,12 +290,82 @@ public enum NativePurchaseChecks {
         // The exact remainder divides, and only the shown value rounds, so there is one rounding.
         let result = try DailyAllowance.evaluate(
             capacity: value.exactAfter, today: today, period: value.envelope.period)
-        guard let quantity = result.allowance else { return .unavailable(.noCurrentPeriod) }
+        let prior = try DailyAllowance.evaluate(
+            capacity: value.envelope.exactRemaining, today: today, period: value.envelope.period)
+        guard let quantity = result.allowance, let before = prior.allowance else {
+            return .unavailable(.noCurrentPeriod)
+        }
         let policy = try DecimalQuantization(scale: value.after.currency.minorUnits)
-        return .value(.init(days: result.days, perDay: try MoneyCalculations.quantize(quantity, using: policy).money))
+        func money(_ quantity: ExactQuantity) throws -> Money {
+            try MoneyCalculations.quantize(quantity, using: policy).money
+        }
+        let short = try money(result.deficit)
+        return .value(
+            .init(
+                days: result.days, before: try money(before), perDay: try money(quantity),
+                shortBy: short.isZero ? nil : short))
+    }
+
+    /// The goal with the nearest date, then by name: its remaining amount over the days to that date, today included,
+    /// is the saving rate a day. The delay is the price over that rate, rounded up to whole days.
+    static func goalDelay(
+        _ price: Money, read: FinancialEngineRead, rates: NativeRatesToday, today: FinancialDate
+    ) throws -> NativeCheckLine<NativeGoalDelay> {
+        let planning = read.ledger.planning
+        let goals = planning.goals.compactMap { goal -> (SavingsGoal, FundingTarget)? in
+            guard goal.metadata.state.isActive,
+                let target = planning.targets.first(where: { $0.id == goal.target.id }), target.metadata.state.isActive
+            else { return nil }
+            return (goal, target)
+        }
+        func deadline(_ target: FundingTarget) -> FinancialDate? {
+            if case .amountByDate(let date) = target.definition.policy, date >= today { return date }
+            return nil
+        }
+        let ordered = goals.sorted { lhs, rhs in
+            switch (deadline(lhs.1), deadline(rhs.1)) {
+            case (let left?, let right?) where left != right: left < right
+            case (.some, nil): true
+            case (nil, .some): false
+            default: lhs.1.name < rhs.1.name
+            }
+        }
+        guard let (goal, target) = ordered.first else { return .unavailable(.noGoal) }
+        guard let date = deadline(target), let currency = target.definition.target?.currency else {
+            return .unavailable(.noSavingRate(target.name))
+        }
+        let progress = try NativeGoalAnalysis.evaluate(
+            goalID: goal.id, read: read, cutoff: today, rates: rates.settingsRates ?? [])
+        guard let needed = progress.progress.value?.needed, needed.value.isPositive else {
+            return .unavailable(.noSavingRate(target.name))
+        }
+        guard let exact = try rates.exact(price, in: currency) else {
+            return .unavailable(rates.gap([price.currency], to: currency))
+        }
+        let days = ExactRational(ExactDecimal(integer: Int64(today.days(to: date) + 1)))
+        let perDay = try needed.value.divided(by: days)
+        let delay = try exact.value.divided(by: perDay).quantized(using: DecimalQuantization(scale: 0, rounding: .ceiling))
+        guard let count = Int(delay.value.canonicalString) else { return .unavailable(.noSavingRate(target.name)) }
+        let rate = try MoneyCalculations.quantize(
+            ExactQuantity(value: perDay, unit: needed.unit), using: DecimalQuantization(scale: currency.minorUnits))
+        return .value(.init(goal: target.name, days: count, perDay: rate.money))
     }
 
     /// The price in the currency of the pay basis stays exact until the quotient rounds, so there is one rounding.
+    /// The price in the job currency over the net pay of an hour on the terms of today, rounded once to one place.
+    static func hours(
+        _ price: Money, job: NativeJob, today: FinancialDate, rates: NativeRatesToday
+    ) throws -> NativeCheckLine<ExactDecimal> {
+        guard case .hours(_, let netPerHour, _) = try NativeWorkRecords.purchaseHours(
+            for: Money(.one, currency: job.currency), job: job, on: today)
+        else { return .unavailable(.setPayBasis) }
+        guard let exact = try rates.exact(price, in: job.currency) else {
+            return .unavailable(rates.gap([price.currency], to: job.currency))
+        }
+        let quotient = try exact.value.divided(by: netPerHour.value)
+        return .value(try quotient.quantized(using: DecimalQuantization(scale: 1)).value)
+    }
+
     static func hours(_ price: Money, basis: Money?, rates: NativeRatesToday) throws -> NativeCheckLine<ExactDecimal> {
         guard let basis, !basis.isZero, !basis.isNegative else { return .unavailable(.setPayBasis) }
         guard let exact = try rates.exact(price, in: basis.currency) else {
@@ -230,6 +395,31 @@ public enum NativePurchaseChecks {
         }
         // After a failed read the reporting currency is unknown, so the total has no currency to be in.
         return .value(.init(count: count, total: try rates.isAvailable ? net.total() : .currencySettingsUnavailable))
+    }
+
+    /// The expense records that the similar purchases line counts, newest first, for its record list.
+    public static func similarRecords(
+        _ input: NativePurchaseCheckInput, ledger: LedgerBook, today: FinancialDate
+    ) throws -> [EntityID<LedgerEvent>] {
+        let window = try FinancialDateRange(start: today.adding(days: -(similarDays - 1)), end: today)
+        return records(input, ledger: ledger, in: window)
+    }
+
+    /// The expense records in `window` with the payee, or with a split in the category or its subcategories, newest
+    /// first. A cap of a commitment opens the same list for its period.
+    public static func records(
+        _ input: NativePurchaseCheckInput, ledger: LedgerBook, in window: FinancialDateRange
+    ) -> [EntityID<LedgerEvent>] {
+        guard input.category != nil || !input.payees.isEmpty else { return [] }
+        let records = Dictionary(uniqueKeysWithValues: ledger.catalog.categories.map { ($0.id, $0) })
+        return ledger.events.filter { event in
+            event.metadata.state.hasFinancialEffect && window.contains(event.dates.financialDate)
+                && event.components.contains { component in
+                    component.purpose == .expense
+                        && !similarAmounts(component, in: event, input, records: records).isEmpty
+                }
+        }
+        .sorted { $0.dates.financialDate > $1.dates.financialDate }.map(\.id)
     }
 
     /// The part of a component that matches: all of it for the payee, otherwise its splits in the category or its

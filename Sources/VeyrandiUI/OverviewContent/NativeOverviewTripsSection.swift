@@ -8,6 +8,7 @@
         @Environment(\.nativeOverviewRouteRoot) private var routeRoot
         @Environment(\.nativeOverviewContentSession) private var content
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.nativeTripZoom) private var zoom
         @State private var creating = false
 
         var body: some View {
@@ -25,6 +26,7 @@
                         NativeOverviewTripCard(trip: trip)
                     }
                     .buttonStyle(.plain)
+                    .nativeTripZoomSource(trip.id, in: zoom)
                     .accessibilityIdentifier("native.overview.trip.card")
                 } else {
                     Text.shell(
@@ -44,7 +46,7 @@
         }
     }
 
-    private struct NativeOverviewTripCard: View {
+    struct NativeOverviewTripCard: View {
         let trip: NativeOverviewTrip
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale

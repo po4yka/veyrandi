@@ -157,6 +157,7 @@
                 }
                 Text.shell("Next 14 days").font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                 NativeOverviewUpcomingSummary(items: snapshot.upcoming)
+                NativeOverviewRunway()
                 Text.shell("\(snapshot.upcoming.count) upcoming items").font(.subheadline)
                 Text.shell("Schedule estimates do not confirm payment.").font(.subheadline).foregroundStyle(
                     OverviewColors.secondaryLabel)

@@ -153,9 +153,17 @@ public struct SystemSurfaceCashFlow: Hashable, Sendable, Codable {
         /// Nil for Uncategorized.
         public let name: String?
         public let amount: SystemSurfaceAmount?
+        /// The asset name of the stored category glyph. Nil for Uncategorized.
+        public let icon: String?
 
-        public init(categoryID: UUID?, name: String?, amount: SystemSurfaceAmount?) {
-            self.categoryID = categoryID; self.name = name; self.amount = amount
+        public init(categoryID: UUID?, name: String?, amount: SystemSurfaceAmount?, icon: String? = nil) {
+            self.categoryID = categoryID; self.name = name; self.amount = amount; self.icon = icon
+        }
+
+        init(_ category: NativeOverviewCategory, amount: SystemSurfaceAmount?) {
+            self.init(
+                categoryID: category.categoryID?.rawValue, name: category.name, amount: amount,
+                icon: category.icon?.rawValue)
         }
     }
 
@@ -295,6 +303,15 @@ public struct SystemSurfaceUpcoming: Hashable, Sendable, Codable {
     public init(horizonEnd: FinancialDate, total: SystemSurfaceAmount?, items: [Item]) {
         self.horizonEnd = horizonEnd; self.total = total; self.items = items
     }
+
+    /// The next occurrence whose title matches `title`, ignoring case: the answer to "When is rent due?".
+    public func next(titled title: String) -> Item? {
+        items.filter { $0.title.compare(title, options: .caseInsensitive) == .orderedSame }
+            .min { ($0.date, $0.id) < ($1.date, $1.id) }
+    }
+
+    /// Each title once, in alphabetical order, for the entity query of the due intent.
+    public var titles: [String] { Set(items.map(\.title)).sorted() }
 }
 
 public struct SystemSurfaceNetWorth: Hashable, Sendable, Codable {

@@ -12,6 +12,11 @@ public enum NativeWaitStatus: Hashable, Sendable { case waiting, readyToDecide, 
 
 /// A wait before a purchase (F-261). The tier and the end are fixed at the start; a later price edit does not
 /// shorten the wait, and only an extension moves the end.
+/// A reason chip of a wait (F-261). The words are neutral; none is a judgment.
+public enum NativeWaitReason: String, CaseIterable, Hashable, Sendable {
+    case need, replacement, gift, sale, want
+}
+
 public struct NativePurchaseWait: Hashable, Sendable, Identifiable {
     public let id: UUID
     /// The purchase plan of this decision. The life book owns the plan; `NativePurchasePlans.sync` keeps it current.
@@ -29,6 +34,9 @@ public struct NativePurchaseWait: Hashable, Sendable, Identifiable {
     public var desireAtStart: Int?
     public var desireAtDecision: Int?
     public var note: String
+    /// Optional reason chips at the start of the wait and at the decision. They never block a decision.
+    public var reasons: Set<NativeWaitReason> = []
+    public var decisionReasons: Set<NativeWaitReason> = []
     /// Stated terms when the purchase is paid in parts; nil for a single payment.
     public var parts: NativePayInParts?
     /// The goal funding that a skipped purchase moved, with its amount. It is funding, not an estimate.
@@ -166,14 +174,20 @@ public struct NativePurchaseSettings: Hashable, Sendable {
     public var smallPurchaseThreshold: Money?
     /// Net pay for one hour of work, the basis of the work-hours line of a purchase check.
     public var payPerHour: Money?
+    /// The wait by price of this space, in the reporting currency.
+    public var waitTiers: NativeWaitTiers
+    /// The job of the viewing person whose terms give the pay basis; it wins over `payPerHour`.
+    public var payJob: EntityID<Job>?
 
     public init(
         reviewCategories: Set<EntityID<VeyrandiCore.Category>> = [], smallPurchaseThreshold: Money? = nil,
-        payPerHour: Money? = nil
+        payPerHour: Money? = nil, waitTiers: NativeWaitTiers = .standard, payJob: EntityID<Job>? = nil
     ) {
+        self.payJob = payJob
         self.reviewCategories = reviewCategories
         self.smallPurchaseThreshold = smallPurchaseThreshold
         self.payPerHour = payPerHour
+        self.waitTiers = waitTiers
     }
 }
 
