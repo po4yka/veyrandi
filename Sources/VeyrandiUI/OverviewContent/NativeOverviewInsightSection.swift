@@ -222,9 +222,9 @@
                     Button {
                         editing = true
                     } label: {
-                        Text.shell("Edit")
+                        Text.shell(content?.value?.workInsight == nil ? "Add" : "Edit")
                     }
-                    .disabled(content?.value?.workInsight == nil)
+                    .disabled(content?.value == nil)
                     .accessibilityIdentifier("native.overview.insight.edit").nativeWriteControl()
                 }
             }

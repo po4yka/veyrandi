@@ -68,6 +68,21 @@ struct NativeTripBalanceTests {
         #expect(ledger.events.count == 1)
     }
 
+    /// The Settled row: the settled part of what the members owe in one currency (DESIGN.md section 8).
+    @Test func settledRowCountsSettledAgainstEverythingOwed() throws {
+        let events = [try expense("90")]
+        let ledger = try book(events)
+        let open = try #require(try NativeTripBalance.balances(try trip(events, payers: [2]), ledger: ledger).first)
+        #expect(open.settled.amount == .zero)
+        #expect(open.owed.amount == (try ExactDecimal("60")))
+        let first = try #require(open.transfers.first)
+        let partly = try trip(events, payers: [2], settlements: [.init(day: fixture.day, transfers: [first])])
+        let after = try #require(try NativeTripBalance.balances(partly, ledger: ledger).first)
+        #expect(after.settled.amount == (try ExactDecimal("30")))
+        #expect(after.owed.amount == (try ExactDecimal("60")))
+        #expect(after.settledShare == 0.5)
+    }
+
     @Test func soloTripHasNoBalanceAndInvalidSharingIsRejected() throws {
         let events = [try expense("10")]
         let solo = try NativeOverviewTrip(

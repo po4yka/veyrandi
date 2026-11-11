@@ -246,7 +246,8 @@
         /// A record that the simple form cannot represent offers neither action.
         @ViewBuilder private func moreMenu(_ event: LedgerEvent) -> some View {
             let actions = NativeRecordMoreActions(event: event, hidden: hidden)
-            if actions.any {
+            let pdf = hidden ? nil : ledger.book.map { NativePDFDocument.record(event, book: $0, locale: locale) }
+            if actions.any || pdf != nil {
                 Menu {
                     if actions.category {
                         menuItem("Change category", symbol: "tag", identifier: "native.transaction.more.category") {
@@ -273,6 +274,16 @@
                         menuItem(
                             "Undo split", symbol: "arrow.uturn.backward", identifier: "native.transaction.split.undo"
                         ) { undoingSplit = true }
+                    }
+                    if let pdf {
+                        ShareLink(item: pdf, preview: SharePreview(pdf.title)) {
+                            Label {
+                                Text.shell("Create PDF")
+                            } icon: {
+                                Image(systemName: "doc.richtext")
+                            }
+                        }
+                        .accessibilityIdentifier("native.transaction.pdf")
                     }
                 } label: {
                     Label {

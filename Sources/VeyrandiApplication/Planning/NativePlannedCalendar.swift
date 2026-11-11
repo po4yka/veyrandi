@@ -182,6 +182,20 @@ public enum NativePlannedCalendar {
             month: month, leadingBlanks: (NativeStoryMonth.weekday(of: start) - firstWeekday + 7) % 7, days: days)
     }
 
+    /// Each of the 14 days from `today` with its items, for the Overview Upcoming runway. A day without an item stays,
+    /// so the runway keeps its columns.
+    public static func runway(_ items: [NativePlannedItem], from today: FinancialDate) throws -> [NativePlannedDay] {
+        try (0..<agendaDays).map { offset in
+            let date = try today.adding(days: offset)
+            return try NativePlannedDay(date: date, items: items.filter { $0.date == date })
+        }
+    }
+
+    public static func runway(in book: LedgerBook, today: FinancialDate) throws -> [NativePlannedDay] {
+        let window = try FinancialDateRange(start: today, end: today.adding(days: agendaDays - 1))
+        return try runway(try items(in: book, window: window, asOf: today), from: today)
+    }
+
     public static func agenda(in book: LedgerBook, today: FinancialDate) throws -> NativePlannedAgenda {
         let window = try FinancialDateRange(start: today, end: today.adding(days: agendaDays - 1))
         return .init(window: window, groups: try groups(try items(in: book, window: window, asOf: today)))

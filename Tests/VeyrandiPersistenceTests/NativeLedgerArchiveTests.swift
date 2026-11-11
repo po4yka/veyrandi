@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPersistence
 
@@ -48,6 +49,23 @@ struct NativeLedgerArchiveTests {
                 == .anchored(Money("200", currency: .eur)))
         #expect(try restored.applying(transfer, at: fixture.instant.addingTimeInterval(4)).replayed)
         #expect(try LedgerArchive.decode(LedgerArchive.encode(restored), spaceID: fixture.space) == restored)
+    }
+
+    @Test("An account out of totals and a chosen account order round-trip, with the order command in history")
+    func accountTotalsAndOrder() throws {
+        let fixture = try NativeLedgerFixture()
+        let first = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
+        let later = fixture.instant.addingTimeInterval(1)
+        let out = try NativeAccountManagement.setInTotals(
+            false, account: fixture.destination.id, book: first, deviceID: UUID(), operationID: UUID(), at: later)
+        let excluded = try first.applying(out, at: later).book
+        let order = try NativeAccountManagement.reorder(
+            excluded.accounts.map(\.id).reversed(), book: excluded, deviceID: UUID(), operationID: UUID(), at: later)
+        let ordered = try excluded.applying(order, at: later).book
+        let decoded = try LedgerArchive.decode(LedgerArchive.encode(ordered), spaceID: fixture.space)
+        #expect(decoded == ordered)
+        #expect(decoded.accounts.first { $0.id == fixture.destination.id }?.inclusion.inTotals == false)
+        #expect(decoded.accounts.map(\.id) == excluded.accounts.map(\.id).reversed())
     }
 
     @Test("Current-format decoding rejects corruption, duplicate units and foreign scope before mutation")

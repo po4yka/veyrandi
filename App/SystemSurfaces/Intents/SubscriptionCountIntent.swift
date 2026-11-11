@@ -60,6 +60,14 @@ struct VeyrandiShortcuts: AppShortcutsProvider {
             shortTitle: LocalizedStringResource("Subscription count", table: "AppIntents"),
             systemImageName: "repeat")
         AppShortcut(
+            intent: UpcomingDueIntent(),
+            phrases: [
+                "When is \(\.$payment) due in \(.applicationName)",
+                "\(.applicationName) when is \(\.$payment) due",
+            ],
+            shortTitle: LocalizedStringResource("Payment due date", table: "AppIntents"),
+            systemImageName: "calendar.badge.clock")
+        AppShortcut(
             intent: RecordExpenseIntent(),
             phrases: ["Record an expense in \(.applicationName)", "\(.applicationName) new expense"],
             shortTitle: LocalizedStringResource("Record expense", table: "AppIntents"),
@@ -74,6 +82,10 @@ struct VeyrandiShortcuts: AppShortcutsProvider {
             phrases: ["Record a transfer in \(.applicationName)", "\(.applicationName) new transfer"],
             shortTitle: LocalizedStringResource("Record transfer", table: "AppIntents"),
             systemImageName: "arrow.left.arrow.right.circle")
+        AppShortcut(
+            intent: CheckPurchaseIntent(),
+            phrases: ["Check a purchase in \(.applicationName)", "\(.applicationName) check a purchase"],
+            shortTitle: LocalizedStringResource("Check a purchase", table: "AppIntents"), systemImageName: "cart")
         AppShortcut(
             intent: FindFinanceItemsIntent(),
             phrases: ["Find finance items in \(.applicationName)", "\(.applicationName) find items"],

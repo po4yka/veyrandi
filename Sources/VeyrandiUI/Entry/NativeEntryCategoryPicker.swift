@@ -54,6 +54,7 @@
                         Text.shell("Category")
                     }
                 } else {
+                    NativeEntryCategoryChipRow(entry: entry)
                     Picker(selection: categoryBinding) {
                         Text.shell("No category").tag(Optional<ScopedReference<VeyrandiCore.Category>>.none)
                         if let retained = unavailableCategory {
@@ -71,7 +72,7 @@
                                         spaceID: entry.ledger.spaceID, id: category.id)))
                         }
                     } label: {
-                        Text.shell("Category")
+                        Text.shell("All categories")
                     }
                     .accessibilityIdentifier("native.entry.category")
                     if retainedArchivedCategory != nil {

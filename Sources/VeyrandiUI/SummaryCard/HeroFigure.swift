@@ -1,3 +1,4 @@
+import Foundation
 public import SwiftUI
 public import VeyrandiCore
 
@@ -33,6 +34,7 @@ public struct HeroFigure: View {
     let size: Size
     @Environment(\.locale) private var locale
     @ScaledMetric(relativeTo: .largeTitle) private var scale: CGFloat = 1
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(_ value: Value, size: Size = .lead) {
         self.value = value
@@ -87,6 +89,19 @@ public struct HeroFigure: View {
             .lineLimit(1)
             .minimumScaleFactor(0.3)
             .fixedSize(horizontal: false, vertical: true)
+            .contentTransition(roll)
+    }
+
+    private var roll: ContentTransition {
+        guard !reduceMotion, let value = Self.rollValue(value) else { return .identity }
+        return .numericText(value: value)
+    }
+
+    /// The value that the digit roll counts to (DESIGN.md section 10, Amount update). Only the changed digits of a
+    /// headline roll. A hidden figure has nothing to roll, so it changes in place.
+    static func rollValue(_ value: Value) -> Double? {
+        guard case .amount(let money) = value else { return nil }
+        return (money.amount.decimalValue as NSDecimalNumber).doubleValue
     }
 
     /// The parts with their fonts, colors, and tracking; `scale` is the Dynamic Type factor of Large Title.

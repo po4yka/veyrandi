@@ -45,19 +45,17 @@ class SeededRecordKindTests(R3BTestCase):
             for (const [id, kind, minor] of kinds) assert.equal(kind, minor > 0 ? 'income' : 'expense', id);
         """)
 
-    def test_business_and_purchase_pickers_list_matching_records(self):
+    def test_owned_item_purchase_picker_lists_matching_records(self):
         self.assert_script("""
-            assert.equal(run("lfBizCompatible(lfRecords().find(r => r.id === 'rent'), 'expense')"), true);
-            assert.equal(run("lfBizCompatible(lfRecords().find(r => r.id === 'salary'), 'income')"), true);
-            assert.equal(run("lfBizCompatible(lfRecords().find(r => r.id === 'salary'), 'expense')"), false);
-            run("lfOpen('business'); LF.draft.form.name = 'Acme'; LF.draft.form.taxRate = '10'; lfReview(); lfApply()");
-            const id = run("lfRows('business')[0].id");
-            run("lfOpen('business', '" + id + "', 'link'); Object.assign(LF.draft.form, {actual: 'rent', kind: 'expense', amount: '100.00'})");
-            assert.equal(run("lfPlan().error || ''"), '', 'an expense allocation links the seeded rent record');
-            run("LF.draft.form.kind = 'income'; LF.draft.form.actual = 'salary'");
-            assert.equal(run("lfPlan().error || ''"), '', 'an income allocation links the seeded salary record');
             const owned = run("LF_OWNED_FIELDS.find(f => f[0] === 'actual')[3]().map(o => o[0])");
             assert.ok(owned.includes('rent') && owned.includes('lunch') && !owned.includes('salary'), owned.join());
+        """)
+
+    def test_the_mockup_has_no_business_tools(self):
+        self.assert_script("""
+            assert.equal(run("typeof lfBusinessPlan"), 'undefined');
+            assert.equal(run("Object.keys(LF.defs).includes('business')"), false);
+            assert.equal(run("Object.keys(LF_TITLES).includes('business')"), false);
         """)
 
 

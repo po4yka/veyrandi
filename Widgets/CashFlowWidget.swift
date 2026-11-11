@@ -128,7 +128,9 @@ struct CashFlowLines {
                 .padding(.bottom, 4)
             ForEach(Array(shownCategories.enumerated()), id: \.offset) { _, category in
                 SurfaceRow(
-                    symbol: "circle.grid.2x2", name: category.name ?? text("Uncategorized"), detail: nil,
+                    symbol: "circle.grid.2x2",
+                    asset: category.icon ?? (category.categoryID == nil ? "circle-dashed" : "tag"),
+                    name: category.name ?? text("Uncategorized"), detail: nil,
                     amount: page.amount(category.amount), isSensitive: page.isSensitive)
             }
             if !otherCategories.isEmpty {

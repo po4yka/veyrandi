@@ -118,7 +118,7 @@ public struct Tag: Hashable, DomainEntity {
     }
 }
 
-public enum CounterpartyRole: String, Hashable, Sendable, CaseIterable { case merchant, recipient, person, client }
+public enum CounterpartyRole: String, Hashable, Sendable, CaseIterable { case merchant, recipient, person }
 
 public struct Counterparty: Hashable, DomainEntity {
     public static let stableTag = "Counterparty"

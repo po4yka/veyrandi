@@ -603,7 +603,10 @@ extension XCTestCase {
     /// launches not on the iOS 27.0 runtime either (design decision 20). The iPad sidebar exposes a cell; its top
     /// tab bar exposes a navigation-bar button. Both accept the identifier or the complete localized label.
     func shellTabButton(_ root: ShellRoot, in app: XCUIApplication) -> XCUIElement {
-        app.shellRootControl(root)
+        // After a launch the tab bar or the sidebar can appear after the first query.
+        let shown = NSPredicate { _, _ in MainActor.assumeIsolated { app.shellRootControl(root).exists } }
+        _ = XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: shown, object: nil)], timeout: shellTimeout)
+        return app.shellRootControl(root)
     }
 
     /// The context item of the root.

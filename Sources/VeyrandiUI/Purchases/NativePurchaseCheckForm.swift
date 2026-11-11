@@ -40,6 +40,8 @@
     struct NativePurchaseCheckForm: View {
         let session: NativePurchaseSession
         var plan: NativePlan?
+        /// The item and price that Shortcuts or Siri passed in; the check writes nothing until a decision.
+        var prefill: NativePurchaseCheckPrefill?
         @Environment(\.nativeLifeSession) private var life
         @Environment(\.amountsHidden) private var hidden
         @Environment(NativeLedgerSession.self) private var ledger
@@ -48,6 +50,8 @@
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.nativeCurrencySession) private var currencySession
         @State private var name = ""
+        /// A product link or a note; it is kept on the wait and fetches nothing.
+        @State private var note = ""
         @State private var amount = ""
         @State private var currency: Currency?
         @State private var category: EntityID<VeyrandiCore.Category>?
@@ -60,6 +64,8 @@
         @State private var waitID = UUID()
         @State private var newPlan = UUID()
         @State private var buying: NativePurchaseWait?
+        @State private var budgetEditor: NativeBudgetInputItem?
+        @State private var payBasis = false
 
         var body: some View {
             let check = self.check
@@ -68,7 +74,11 @@
                     inputSection
                     NativePartsSection(enabled: $inParts, fields: $parts)
                     if let check {
-                        NativePurchaseCheckLines(check: check) { rateEditor = .init(previous: nil, missing: $0) }
+                        NativePurchaseCheckLines(
+                            check: check, similarRecords: similarRecords,
+                            setBudget: { budgetEditor = newBudget() },
+                            setPayBasis: { payBasis = true }
+                        ) { rateEditor = .init(previous: nil, missing: $0) }
                     }
                     decisions(check)
                     if failed { Text.shell("Check the item and the price.") }
@@ -85,6 +95,11 @@
                     }
                 }
                 .onAppear(perform: fill)
+                .navigationDestination(for: ShellRoute.self) { ShellRouteView(route: $0) }
+                .navigationDestination(isPresented: $payBasis) { NativePurchasePatternsPage(session: session) }
+            }
+            .sheet(item: $budgetEditor) { input in
+                NativeBudgetForm(input: input.value, locale: locale, draft: nil)
             }
             .sheet(
                 item: $buying, onDismiss: { dismiss() },
@@ -119,6 +134,9 @@
                     Text.shell("Category")
                 }
                 .accessibilityIdentifier("native.purchases.check.category")
+                TextField(text: $note, axis: .vertical) { Text.shell("Link or note") }
+                    .textContentType(.URL)
+                    .accessibilityIdentifier("native.purchases.check.note")
                 Picker(selection: $repeats) {
                     Text.shell("Does not repeat").tag(NativeRepeat?.none)
                     Text.shell("Every week").tag(Optional(NativeRepeat.weekly))
@@ -185,6 +203,22 @@
             return money
         }
 
+        /// The chosen job of the pay basis, when it is still in the life book and not archived.
+        private var payJob: NativeJob? {
+            guard let id = session.book.settings.payJob else { return nil }
+            return life?.book?.jobs.first { $0.id == id && !$0.archived }
+        }
+
+        /// The records that the similar purchases line counts.
+        private var similarRecords: [EntityID<LedgerEvent>] {
+            guard let price, let book = ledger.book, let today = NativeFinancialDay.current(referenceDate) else {
+                return []
+            }
+            let payees = NativePurchaseEnvelopes.payees(named: name.trimmingCharacters(in: .whitespaces), in: book)
+            let input = NativePurchaseCheckInput(price: price, category: category, payees: payees)
+            return (try? NativePurchaseChecks.similarRecords(input, ledger: book, today: today)) ?? []
+        }
+
         private var terms: NativePayInParts? {
             guard inParts, let price else { return nil }
             return parts.terms(currency: price.currency, locale: locale)
@@ -197,20 +231,42 @@
                 named: name.trimmingCharacters(in: .whitespaces), in: read.ledger)
             let input = NativePurchaseCheckInput(
                 price: price, category: category, payees: payees,
-                reportingCurrency: currencySession?.value?.reportingCurrency, repeats: repeats, parts: terms)
+                reportingCurrency: currencySession?.value?.reportingCurrency, repeats: repeats, parts: terms,
+                payJob: payJob)
             return try? NativePurchaseChecks.evaluate(
                 input, read: read, rates: currencySession?.value?.activeRates, book: session.book, today: today,
                 commitments: Date())
         }
     }
 
+    /// A new budget opened from the "Set a budget" fix of a check.
+    struct NativeBudgetInputItem: Identifiable {
+        let id = UUID()
+        let value: NativeBudgetInput
+    }
+
     extension NativePurchaseCheckForm {
+        /// A budget of one year from today, as Planning starts one.
+        fileprivate func newBudget() -> NativeBudgetInputItem? {
+            guard let day = NativeFinancialDay.current(referenceDate), let end = try? day.adding(days: 365) else {
+                return nil
+            }
+            return .init(value: .init(spaceID: ledger.spaceID, anchor: day, horizonEnd: end))
+        }
+
         private var planID: UUID { plan?.id ?? newPlan }
 
         /// A plan with its own costs or stages keeps them; its payments are edited on the plan page.
         private var canSaveParts: Bool { plan.map { $0.costs.isEmpty && $0.stages.isEmpty } ?? true }
 
         private func fill() {
+            if let prefill, name.isEmpty {
+                name = prefill.name
+                if let price = prefill.price {
+                    currency = price.currency
+                    if !hidden { amount = LocalizedMoneyInput.text(price, locale: locale) }
+                }
+            }
             currency = currency ?? plan?.currency ?? currencies.first
             guard let plan, name.isEmpty else { return }
             name = plan.name
@@ -224,7 +280,8 @@
             let now = Date()
             var wait = try NativePurchaseWait(
                 id: waitID, plan: planID, name: name, price: check.price, category: category, startedAt: now,
-                tierDays: days, timeZoneIdentifier: TimeZone.current.identifier)
+                tierDays: days, timeZoneIdentifier: TimeZone.current.identifier,
+                note: note.trimmingCharacters(in: .whitespacesAndNewlines))
             wait.parts = terms
             if let outcome { try wait.decide(outcome, desire: nil, at: now) }
             return wait

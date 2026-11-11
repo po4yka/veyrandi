@@ -67,7 +67,8 @@
 
         private func save(_ shared: NativeTripSharing) async -> Bool {
             guard let trip else { failed = true; return false }
-            let extras = NativeTripExtras(travelCurrency: trip.extras.travelCurrency, sharing: shared)
+            let extras = NativeTripExtras(
+                travelCurrency: trip.extras.travelCurrency, sharing: shared, categoryPlan: trip.extras.categoryPlan)
             let writer = NativeTripExtrasWriter(content: content, read: ledger.financialRead)
             failed = await !writer.save(trip, extras: extras)
             return !failed
@@ -120,7 +121,9 @@
                         let next = try? NativeTripSharing(
                             members: sharing.members, payers: payers, settlements: sharing.settlements)
                     else { failed = true; return }
-                    let extras = NativeTripExtras(travelCurrency: trip.extras.travelCurrency, sharing: next)
+                    let extras = NativeTripExtras(
+                        travelCurrency: trip.extras.travelCurrency, sharing: next,
+                        categoryPlan: trip.extras.categoryPlan)
                     Task {
                         failed = await !NativeTripExtrasWriter(content: content, read: ledger.financialRead)
                             .save(trip, extras: extras)

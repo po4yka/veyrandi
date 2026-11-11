@@ -102,13 +102,13 @@ public enum NativeOwnedItems {
     /// Purchase components up to `today` in any currency, latest first.
     public static func purchaseSources(
         in book: LedgerBook, today: FinancialDate, limit: Int = 50
-    ) -> [NativeBusinessRecords.Source] {
+    ) -> [NativeSourceRecords.Source] {
         let events = book.events.filter { $0.metadata.state.isActive && $0.dates.financialDate <= today }
             .sorted { ($0.dates.financialDate, $0.dates.recordedAt) > ($1.dates.financialDate, $1.dates.recordedAt) }
         let allowed: Set<ComponentPurpose> = [.expense, .assetPrincipal]
         let sources = events.lazy.flatMap { event in
             event.components.lazy.filter { allowed.contains($0.purpose) && $0.metadata.state.isActive }
-                .map { NativeBusinessRecords.Source(event: event, component: $0) }
+                .map { NativeSourceRecords.Source(event: event, component: $0) }
         }
         return Array(sources.prefix(limit))
     }

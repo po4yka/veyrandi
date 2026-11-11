@@ -1,6 +1,6 @@
 public import Foundation
 
-/// Marker for actual business records that may appear in heterogeneous input manifests.
+/// Marker for actual domain records that may appear in heterogeneous input manifests.
 public protocol DomainEntity: Sendable {
     /// A fixed name of the record type. Orders and text that compare entity types use it, because the name that
     /// the runtime derives from the module and the type changes when a type moves or is renamed.

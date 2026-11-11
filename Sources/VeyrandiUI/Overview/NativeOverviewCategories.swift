@@ -97,19 +97,43 @@
 
     struct NativeOverviewShareStrip: View {
         let categories: [NativeOverviewCategory]
+        @Environment(\.locale) private var locale
+
+        /// The leading segment names its category from this width, when the text fits.
+        static func showsLabel(segmentWidth: CGFloat) -> Bool { segmentWidth >= 90 }
+
         var body: some View {
             GeometryReader { geometry in
                 HStack(spacing: 2) {
-                    ForEach(Array(categories.enumerated()), id: \.offset) { _, category in
-                        let share =
-                            category.percent.map { NSDecimalNumber(decimal: $0.decimalValue).doubleValue / 100 } ?? 0
+                    ForEach(Array(categories.enumerated()), id: \.offset) { index, category in
+                        let width = max(0, geometry.size.width * share(category) - 2)
                         Rectangle().fill(OverviewColors.category(category))
-                            .frame(width: max(0, geometry.size.width * share - 2))
+                            .frame(width: width)
+                            .overlay(alignment: .leading) {
+                                if index == 0, Self.showsLabel(segmentWidth: width) { label(category) }
+                            }
                     }
                 }
                 .clipShape(Capsule())
             }
             .frame(height: 16).accessibilityHidden(true)
+        }
+
+        private func share(_ category: NativeOverviewCategory) -> Double {
+            category.percent.map { NSDecimalNumber(decimal: $0.decimalValue).doubleValue / 100 } ?? 0
+        }
+
+        /// "Housing 54.60%" in the on-identity color; nothing when it does not fit, because the rows name the part.
+        private func label(_ category: NativeOverviewCategory) -> some View {
+            let name = category.name ?? Localizer(locale: locale)(category.isOther ? "Other" : "Uncategorized")
+            let percent = OverviewPresentation.percentage(category.percent, locale: locale)
+            return ViewThatFits(in: .horizontal) {
+                Text(verbatim: "\(name) \(percent)").lineLimit(1).fixedSize()
+                Color.clear.frame(width: 0)
+            }
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(Color("OverviewOnIdentity", bundle: .module))
+            .padding(.horizontal, 8)
         }
     }
 #endif

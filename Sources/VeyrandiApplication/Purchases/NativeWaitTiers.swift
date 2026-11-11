@@ -1,17 +1,41 @@
 public import Foundation
 public import VeyrandiCore
 
-/// Wait tiers by price (F-261): below 25 no wait, from 25 one day, from 100 seven days, from 500 thirty days. A
-/// commitment can require more days; then the larger value applies.
-public enum NativeWaitTiers {
-    public static let tiers: [(from: ExactDecimal, days: Int)] = [
-        (ExactDecimal(integer: 500), 30), (ExactDecimal(integer: 100), 7), (ExactDecimal(integer: 25), 1),
-    ]
-
-    /// The days for an exact price in the currency of the tiers.
-    public static func days(for price: ExactRational) throws -> Int {
-        try tiers.first { try price.compared(to: ExactRational($0.from)) != .orderedAscending }?.days ?? 0
+/// Wait tiers by price in the reporting currency (F-261). The standard tiers are: below 25 no wait, from 25 one day,
+/// from 100 seven days, from 500 thirty days. Each space can edit its tiers. A commitment can require more days; then
+/// the larger value applies.
+public struct NativeWaitTiers: Hashable, Sendable {
+    public struct Row: Hashable, Sendable {
+        public let from: ExactDecimal
+        public let days: Int
+        public init(from: ExactDecimal, days: Int) { self.from = from; self.days = days }
     }
+
+    /// The rows in price order, smallest first. A price below the first row has no wait.
+    public let rows: [Row]
+
+    /// Each row starts above zero at a different price and waits 1 to 365 days; a higher price never waits less.
+    public init(rows: [Row]) throws {
+        let sorted = rows.sorted { $0.from < $1.from }
+        guard sorted.count <= 12, sorted.allSatisfy({ $0.from > .zero && (1...365).contains($0.days) }),
+            Set(sorted.map(\.from)).count == sorted.count,
+            zip(sorted, sorted.dropFirst()).allSatisfy({ $0.days <= $1.days })
+        else { throw DomainValidationError.invalidValue("wait tiers") }
+        self.rows = sorted
+    }
+
+    public static let standard = try! NativeWaitTiers(rows: [  // swiftlint:disable:this force_try
+        .init(from: ExactDecimal(integer: 25), days: 1), .init(from: ExactDecimal(integer: 100), days: 7),
+        .init(from: ExactDecimal(integer: 500), days: 30),
+    ])
+
+    /// The days for an exact price in the currency of the tiers: the row with the largest start at or below it.
+    public func days(for price: ExactRational) throws -> Int {
+        try rows.last { try price.compared(to: ExactRational($0.from)) != .orderedAscending }?.days ?? 0
+    }
+
+    /// The days for a price under the standard tiers.
+    public static func days(for price: ExactRational) throws -> Int { try standard.days(for: price) }
 
     /// The same local time `days` later in the zone of the wait, across clock changes.
     public static func end(of start: Date, days: Int, timeZoneIdentifier: String) throws -> Date {
@@ -88,6 +112,11 @@ public enum NativeWaitDecisions {
     /// Actual minus the last price, after a confirmation.
     public static func variance(_ wait: NativePurchaseWait, actual: Money) throws -> Money {
         try actual.subtracting(wait.price)
+    }
+
+    /// The waits that have no decision yet, the earliest end first, for the Planning block.
+    public static func open(_ waits: [NativePurchaseWait]) -> [NativePurchaseWait] {
+        waits.filter { $0.outcome == nil }.sorted { $0.endsAt < $1.endsAt }
     }
 
     /// The last prices of skipped waits, one total for each currency. They are estimates of money not spent, never

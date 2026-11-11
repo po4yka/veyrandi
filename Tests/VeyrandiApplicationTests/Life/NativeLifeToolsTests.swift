@@ -4,7 +4,7 @@ import VeyrandiCore
 
 @testable import VeyrandiApplication
 
-@Suite("Native life tools: shopping estimate and checkout, weekend spending, business CSV")
+@Suite("Native life tools: shopping estimate and checkout, weekend spending")
 struct NativeLifeToolsTests {
     let fixture: NativePurchaseFixture
 
@@ -143,62 +143,6 @@ struct NativeLifeToolsTests {
         try NativeShoppingCheckoutFlow.check(input, list: life.shoppingLists[0], book: book, today: today)
     }
 
-    @Test("Two businesses share one record's claim cap; an over-cap or missing source is a gap with no totals")
-    func businessClaimCapAndGaps() throws {
-        let (book, events) = try fixture.book([
-            .init(amount: "100.00", day: try fixture.day(9, 26), category: fixture.shopping),
-            .init(amount: "50.00", day: try fixture.day(10, 5), category: fixture.shopping),
-        ])
-        let today = try fixture.day(9, 30)
-        let expense = try #require(book.events.first { $0.id == events[0] })
-        let first = NativeBusinessAllocation(
-            event: expense.id, component: expense.components[0].id, purpose: .expense,
-            amount: try fixture.money("100.00"))
-        let alpha = NativeBusiness(name: "Alpha", currency: .eur, allocations: [first])
-        var beta = NativeBusiness(name: "Beta", currency: .eur)
-        let second = NativeBusinessAllocation(
-            event: expense.id, component: expense.components[0].id, purpose: .expense,
-            amount: try fixture.money("0.01"))
-        #expect(throws: NativeBusinessRecords.AllocationError.exceedsRecord) {
-            try NativeBusinessRecords.check(second, business: beta, in: .init(businesses: [alpha, beta]), book: book)
-        }
-        // Two saves on stale books can still store an over-claim: both businesses show a gap and no totals.
-        beta.allocations = [second]
-        let life = NativeLifeBook(businesses: [alpha, beta])
-        let read = NativeBusinessRecords.read(alpha, in: life, book: book, today: today)
-        #expect(read.rows.isEmpty)
-        #expect(read.gaps == [first.id: .exceedsCoverage])
-        #expect(
-            NativeBusinessRecords.read(beta, in: life, book: book, today: today).gaps == [second.id: .exceedsCoverage])
-        #expect(try NativeBusinessRecords.summary(alpha, in: life, book: book, today: today) == nil)
-        #expect(NativeBusinessCSVEncoder.rowCount(alpha, in: life, book: book, today: today) == 0)
-
-        let gone = NativeBusinessAllocation(
-            event: expense.id, component: .init(), purpose: .expense, amount: try fixture.money("1.00"))
-        let wrongPurpose = NativeBusinessAllocation(
-            event: expense.id, component: expense.components[0].id, purpose: .income,
-            amount: try fixture.money("1.00"))
-        let missing = NativeBusiness(name: "Gamma", currency: .eur, allocations: [gone, wrongPurpose])
-        let missingRead = NativeBusinessRecords.read(
-            missing, in: .init(businesses: [missing]), book: book, today: today)
-        #expect(missingRead.gaps == [gone.id: .sourceUnavailable, wrongPurpose.id: .sourceUnavailable])
-        #expect(missingRead.kinds == [.sourceUnavailable])
-
-        let later = try #require(book.events.first { $0.id == events[1] })
-        let future = NativeBusinessAllocation(
-            event: later.id, component: later.components[0].id, purpose: .expense,
-            amount: try fixture.money("50.00"))
-        let delta = NativeBusiness(name: "Delta", currency: .eur, allocations: [future])
-        let own = NativeLifeBook(businesses: [delta])
-        let before = NativeBusinessRecords.read(delta, in: own, book: book, today: today)
-        #expect(before.rows.isEmpty && before.gaps.isEmpty)
-        #expect(
-            try NativeBusinessRecords.summary(delta, in: own, book: book, today: today)?.expenses
-                == Money(.zero, currency: .eur))
-        let after = NativeBusinessRecords.read(delta, in: own, book: book, today: try fixture.day(10, 5))
-        #expect(after.rows.map(\.allocation.id) == [future.id])
-    }
-
     @Test("A Saturday to Sunday window reads the expense in its dates and category: 32.00 of 50.00 leaves 18.00")
     func weekendSpending() throws {
         let saturday = try fixture.day(9, 26)
@@ -225,55 +169,5 @@ struct NativeLifeToolsTests {
         let later = try #require(
             try NativeWeekendSpending.read(any, read: read, today: try fixture.day(9, 25), currency: .eur))
         #expect(later.recorded == (try fixture.money("0")))
-    }
-
-    @Test("Business CSV: quoted cells, neutralized formula text, exact amounts, CRLF, and the summary")
-    func businessCSV() throws {
-        let (book, events) = try fixture.book([
-            .init(amount: "120.50", day: try fixture.day(9, 26), payee: fixture.store, purpose: .income),
-            .init(amount: "30.00", day: try fixture.day(9, 27), category: fixture.shopping),
-        ])
-        let income = try #require(book.events.first { $0.id == events[0] })
-        let expense = try #require(book.events.first { $0.id == events[1] })
-        let client = NativeBusinessClient(name: "@Client \"A\"")
-        var business = NativeBusiness(name: "Studio", currency: .eur, clients: [client])
-        let paid = NativeBusinessAllocation(
-            event: income.id, component: income.components[0].id, client: client.id, purpose: .income,
-            amount: try fixture.money("120.50"), classification: .taxable, label: "=HYPERLINK(\"x\")")
-        try NativeBusinessRecords.check(paid, business: business, in: .init(), book: book)
-        business.allocations.append(paid)
-        let cost = NativeBusinessAllocation(
-            event: expense.id, component: expense.components[0].id, purpose: .expense,
-            amount: try fixture.money("30.01"), label: "Line\nbreak")
-        #expect(throws: NativeBusinessRecords.AllocationError.exceedsRecord) {
-            try NativeBusinessRecords.check(cost, business: business, in: .init(), book: book)
-        }
-        var fitting = cost
-        fitting.amount = try fixture.money("30.00")
-        #expect(throws: NativeBusinessRecords.AllocationError.chooseRecord) {
-            var wrong = fitting
-            wrong.purpose = .income
-            try NativeBusinessRecords.check(wrong, business: business, in: .init(), book: book)
-        }
-        try NativeBusinessRecords.check(fitting, business: business, in: .init(), book: book)
-        business.allocations.append(fitting)
-        let life = NativeLifeBook(businesses: [business])
-        let today = try fixture.day(9, 30)
-        let text = try #require(
-            String(
-                data: NativeBusinessCSVEncoder.encode(business, in: life, book: book, today: today), encoding: .utf8))
-        #expect(
-            text == "\"Date\",\"Record\",\"Client\",\"Type\",\"Allocated EUR\",\"Classification\",\"Label\"\r\n"
-                + "\"2026-09-26\",\"[text] Store\",\"[text] @Client \"\"A\"\"\",\"income\",\"120.5\",\"taxable\","
-                + "\"[text] =HYPERLINK(\"\"x\"\")\"\r\n"
-                + "\"2026-09-27\",\"\",\"\",\"expense\",\"30\",\"unclassified\",\"[text] Line\nbreak\"\r\n")
-        for cell in text.split(separator: "\r\n").flatMap({ $0.split(separator: ",") }) {
-            #expect(!["=", "+", "@", "-"].contains(cell.dropFirst().first.map(String.init) ?? ""))
-        }
-        #expect(NativeBusinessCSVEncoder.rowCount(business, in: life, book: book, today: today) == 2)
-        let summary = try #require(try NativeBusinessRecords.summary(business, in: life, book: book, today: today))
-        #expect(summary.income == (try fixture.money("120.50")))
-        #expect(summary.expenses == (try fixture.money("30.00")))
-        #expect(summary.profit == (try fixture.money("90.50")))
     }
 }

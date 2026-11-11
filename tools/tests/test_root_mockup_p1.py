@@ -5799,7 +5799,7 @@ console.log(JSON.stringify({closed, open, after: !!q('.aie-covbody'), r: res()})
         self.assertFalse(data['after'])
         self.assertEqual(len(data['r']['assumptions']), 5)
         self.assertEqual(data['r']['coverage']['period'], {'days': 24, 'of': 30, 'label': '1 Sep to 24 Sep'})
-        self.assertEqual([d['id'] for d in data['r']['coverage']['domains']], ['records', 'budgets', 'subs', 'planned', 'goals', 'debts', 'holdings', 'jobs', 'business', 'context'])
+        self.assertEqual([d['id'] for d in data['r']['coverage']['domains']], ['records', 'budgets', 'subs', 'planned', 'goals', 'debts', 'holdings', 'jobs', 'context'])
         states = {d['id']: d['state'] for d in data['r']['coverage']['domains']}
         self.assertEqual((states['records'], states['budgets'], states['goals']), ('included', 'off', 'preview'))
 
@@ -5891,9 +5891,9 @@ console.log(JSON.stringify({first, t, info, groups, period: radios('aie-period')
         self.assertIn('0', space_cells[1][3])
         domain_cells = [s for s in data['switches'] if s[0].startswith('aie-domain:') or s[0] == '']
         self.assertEqual([s[0] for s in domain_cells if s[0]], ['aie-domain:budgets', 'aie-domain:subs', 'aie-domain:planned'])
-        for text in ('Records', 'Budgets', 'Subscriptions', 'Planned payments and plans', 'Goals', 'Debts', 'Holdings', 'Jobs and shifts', 'Business records', 'Purchase context', 'Not available yet', 'Changing the scope starts a new request and needs a new review.', 'Notes on records', 'Not sent by default', 'Other spaces', 'Not selected'):
+        for text in ('Records', 'Budgets', 'Subscriptions', 'Planned payments and plans', 'Goals', 'Debts', 'Holdings', 'Jobs and shifts', 'Purchase context', 'Not available yet', 'Changing the scope starts a new request and needs a new review.', 'Notes on records', 'Not sent by default', 'Other spaces', 'Not selected'):
             self.assertIn(text, data['t'], text)
-        self.assertEqual(data['t'].count('Not available yet'), 6)
+        self.assertEqual(data['t'].count('Not available yet'), 5)
 
     def test_done_applies_the_draft_and_the_capsule_and_focus_follow(self):
         data = browser(EV_PRE + """
@@ -6332,7 +6332,7 @@ console.log(JSON.stringify(out));
     def test_copy_keys_and_messages_have_russian_values(self):
         data = browser("""
 const missing = [];
-const keys = ['Period', 'Spaces', 'Currency', 'Domains', 'Left out', 'Done', 'Cancel', 'This week so far', 'This month so far', 'Last month', 'This year so far', 'All currencies (EUR basis)', 'Only EUR', 'Only GEL (original amounts)', 'Records', 'Budgets', 'Subscriptions', 'Planned payments and plans', 'Included', 'Included, no data', 'Not selected', 'Not available yet', 'Goals', 'Debts', 'Holdings', 'Jobs and shifts', 'Business records', 'Purchase context', 'Not sent by default', 'Not available yet', 'At least one space must be selected.', 'Changing the scope starts a new request and needs a new review.', 'Change scope', 'Evidence', 'Coverage', 'Corrected', 'Checked against your records', 'Corrected from your records', 'Calculation', 'This answer used an earlier scope.', 'Ask again', 'This number could not be checked, so it is not shown.', 'No records in this scope.', 'Planned payments are not counted as spending.', 'Transfers are not spending.', 'Refunds reduce spending in their own period.', 'Records dated after 24 Sep are not counted.', 'Only EUR records are counted. Amounts are in EUR.', 'Amounts are in GEL, the original amounts of the records.', 'Apple on-device model on this iPhone', 'ChatGPT plan', 'OpenAI API', 'Anthropic API', 'OpenRouter', 'Veyrandi, no model', 'Drafts', 'Goals, debts, holdings, jobs, business records, and purchase context', 'Assumptions', 'Amounts are in EUR. GEL records use the accepted rate.'];
+const keys = ['Period', 'Spaces', 'Currency', 'Domains', 'Left out', 'Done', 'Cancel', 'This week so far', 'This month so far', 'Last month', 'This year so far', 'All currencies (EUR basis)', 'Only EUR', 'Only GEL (original amounts)', 'Records', 'Budgets', 'Subscriptions', 'Planned payments and plans', 'Included', 'Included, no data', 'Not selected', 'Not available yet', 'Goals', 'Debts', 'Holdings', 'Jobs and shifts', 'Purchase context', 'Not sent by default', 'Not available yet', 'At least one space must be selected.', 'Changing the scope starts a new request and needs a new review.', 'Change scope', 'Evidence', 'Coverage', 'Corrected', 'Checked against your records', 'Corrected from your records', 'Calculation', 'This answer used an earlier scope.', 'Ask again', 'This number could not be checked, so it is not shown.', 'No records in this scope.', 'Planned payments are not counted as spending.', 'Transfers are not spending.', 'Refunds reduce spending in their own period.', 'Records dated after 24 Sep are not counted.', 'Only EUR records are counted. Amounts are in EUR.', 'Amounts are in GEL, the original amounts of the records.', 'Apple on-device model on this iPhone', 'ChatGPT plan', 'OpenAI API', 'Anthropic API', 'OpenRouter', 'Veyrandi, no model', 'Drafts', 'Goals, debts, holdings, jobs, and purchase context', 'Assumptions', 'Amounts are in EUR. GEL records use the accepted rate.'];
 for (const k of keys) if (!run(`Object.hasOwn(RU_COPY, ${JSON.stringify(k)})`)) missing.push(k);
 for (const k of ['aieScope', 'aieRange', 'aieTotal', 'aieRank', 'aieBudget', 'aieBudgetOver', 'aieSubs', 'aiePlanned', 'aiePlannedOnly', 'aieCorrected', 'aieAssumeRate', 'aieAssumeSpace', 'aieWarnPartial', 'aieWarnHistory', 'aieWarnRate', 'aieCoverageDays', 'aieIdentity', 'aieCalculated', 'aieSource', 'aieSpaceSent', 'aieCurOnly']) if (!run(`!!(MESSAGES.${k} && MESSAGES.${k}[1])`)) missing.push(k);
 console.log(JSON.stringify(missing));

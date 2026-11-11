@@ -111,86 +111,31 @@ public struct NativeShoppingList: Hashable, Sendable, Identifiable {
     public var recordedCheckout: NativeShoppingCheckout? { checkouts.last { $0.state == .recorded } }
 }
 
-/// A weekend budget window. Spending is the recorded expense between its dates in its category.
+/// A weekend budget window. Spending is the recorded expense between its dates in its category. The window can
+/// name the savings goal that it protects and the habit that it follows; neither link moves money.
 public struct NativeWeekendWindow: Hashable, Sendable, Identifiable {
     public let id: UUID
     public var name: String
     public var dates: FinancialDateRange
     public var budget: Money?
     public var category: EntityID<VeyrandiCore.Category>?
+    public var goal: EntityID<SavingsGoal>?
+    /// A habit of the same life book.
+    public var habit: EntityID<HabitRule>?
     public var archived: Bool
 
     public init(
         id: UUID = UUID(), name: String, dates: FinancialDateRange, budget: Money? = nil,
-        category: EntityID<VeyrandiCore.Category>? = nil, archived: Bool = false
+        category: EntityID<VeyrandiCore.Category>? = nil, goal: EntityID<SavingsGoal>? = nil,
+        habit: EntityID<HabitRule>? = nil, archived: Bool = false
     ) {
         self.id = id
         self.name = name
         self.dates = dates
         self.budget = budget
         self.category = category
-        self.archived = archived
-    }
-}
-
-public struct NativeBusinessClient: Hashable, Sendable, Identifiable {
-    public let id: UUID
-    public var name: String
-
-    public init(id: UUID = UUID(), name: String) {
-        self.id = id
-        self.name = name
-    }
-}
-
-/// A share of a source record that belongs to a business, with the person's classification.
-public struct NativeBusinessAllocation: Hashable, Sendable, Identifiable {
-    public enum Classification: String, Hashable, Sendable, CaseIterable { case taxable, excluded, unclassified }
-
-    public let id: UUID
-    public var event: EntityID<LedgerEvent>
-    public var component: EntityID<EventComponent>?
-    /// A client of the same business.
-    public var client: UUID?
-    public var purpose: BusinessPurpose
-    /// More than zero, in the business currency.
-    public var amount: Money
-    public var classification: Classification
-    public var label: String?
-
-    public init(
-        id: UUID = UUID(), event: EntityID<LedgerEvent>, component: EntityID<EventComponent>? = nil,
-        client: UUID? = nil, purpose: BusinessPurpose, amount: Money, classification: Classification = .unclassified,
-        label: String? = nil
-    ) {
-        self.id = id
-        self.event = event
-        self.component = component
-        self.client = client
-        self.purpose = purpose
-        self.amount = amount
-        self.classification = classification
-        self.label = label
-    }
-}
-
-public struct NativeBusiness: Hashable, Sendable, Identifiable {
-    public let id: UUID
-    public var name: String
-    public var currency: Currency
-    public var clients: [NativeBusinessClient]
-    public var allocations: [NativeBusinessAllocation]
-    public var archived: Bool
-
-    public init(
-        id: UUID = UUID(), name: String, currency: Currency, clients: [NativeBusinessClient] = [],
-        allocations: [NativeBusinessAllocation] = [], archived: Bool = false
-    ) {
-        self.id = id
-        self.name = name
-        self.currency = currency
-        self.clients = clients
-        self.allocations = allocations
+        self.goal = goal
+        self.habit = habit
         self.archived = archived
     }
 }
@@ -282,13 +227,12 @@ public struct NativePlan: Hashable, Sendable, Identifiable {
     }
 }
 
-/// The life tools of one book: shopping lists, weekend windows, businesses, plans, jobs, habits, and owned items.
+/// The life tools of one book: shopping lists, weekend windows, plans, jobs, habits, and owned items.
 /// A save replaces the whole book with an expected revision. Only a shopping checkout moves money, through a reviewed
 /// ledger command.
 public struct NativeLifeBook: Hashable, Sendable {
     public var shoppingLists: [NativeShoppingList]
     public var weekendWindows: [NativeWeekendWindow]
-    public var businesses: [NativeBusiness]
     public var plans: [NativePlan]
     public var planTemplates: [NativePlanTemplate]
     public var jobs: [NativeJob]
@@ -300,13 +244,12 @@ public struct NativeLifeBook: Hashable, Sendable {
 
     public init(
         shoppingLists: [NativeShoppingList] = [], weekendWindows: [NativeWeekendWindow] = [],
-        businesses: [NativeBusiness] = [], plans: [NativePlan] = [], planTemplates: [NativePlanTemplate] = [],
-        jobs: [NativeJob] = [], habits: [NativeHabit] = [], ownedItems: [NativeOwnedItem] = [], revision: Int = 0
+        plans: [NativePlan] = [], planTemplates: [NativePlanTemplate] = [], jobs: [NativeJob] = [],
+        habits: [NativeHabit] = [], ownedItems: [NativeOwnedItem] = [], revision: Int = 0
     ) {
         self.planTemplates = planTemplates
         self.shoppingLists = shoppingLists
         self.weekendWindows = weekendWindows
-        self.businesses = businesses
         self.plans = plans
         self.jobs = jobs
         self.habits = habits
@@ -326,18 +269,20 @@ public struct NativeLifeBook: Hashable, Sendable {
         guard revision >= 0 else { throw DomainValidationError.invalidValue("life book revision") }
         try NativeLifeRules.unique(shoppingLists.map(\.id))
         try NativeLifeRules.unique(weekendWindows.map(\.id))
-        try NativeLifeRules.unique(businesses.map(\.id))
         try NativeLifeRules.unique(plans.map(\.id))
         let checkouts = shoppingLists.flatMap { list in list.checkouts + (list.pendingCheckout.map { [$0] } ?? []) }
         try NativeLifeRules.unique(checkouts.map(\.id))
         try NativeLifeRules.unique(checkouts.map(\.operationID))
         try NativeLifeRules.unique(checkouts.map(\.eventID))
         for list in shoppingLists { try NativeLifeRules.validate(list) }
+        let habitIDs = Set(habits.map(\.id))
         for window in weekendWindows {
             try NativeLifeRules.name(window.name)
             try window.budget.map(NativeLifeRules.notNegative)
+            if let habit = window.habit, !habitIDs.contains(habit) {
+                throw DomainValidationError.missingReference("weekend habit")
+            }
         }
-        for business in businesses { try NativeLifeRules.validate(business) }
         for plan in plans { try NativeLifeRules.validate(plan) }
         try NativeLifeRules.unique(planTemplates.map(\.id))
         try NativeLifeRules.unique(planTemplates.map { $0.name.lowercased() })
@@ -431,22 +376,6 @@ enum NativeLifeRules {
         if case .reversed(let reason, _) = checkout.state {
             guard DomainText.label(reason, maximumLength: 200) != nil else {
                 throw DomainValidationError.invalidValue("checkout correction reason")
-            }
-        }
-    }
-
-    static func validate(_ business: NativeBusiness) throws {
-        try name(business.name)
-        try unique(business.clients.map(\.id))
-        try unique(business.allocations.map(\.id))
-        for client in business.clients { try name(client.name) }
-        let clients = Set(business.clients.map(\.id))
-        for allocation in business.allocations {
-            try allocation.amount.require(currency: business.currency)
-            try allocation.amount.requirePositive()
-            try text(allocation.label, maximumLength: 200)
-            guard allocation.client.map(clients.contains) ?? true else {
-                throw DomainValidationError.missingReference("business client")
             }
         }
     }

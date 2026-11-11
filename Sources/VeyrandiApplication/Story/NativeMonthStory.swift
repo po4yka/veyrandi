@@ -23,7 +23,13 @@ public struct NativeMonthStory: Hashable, Sendable {
     /// False when a missing rate leaves an income, expense, or refund row without a value.
     public let isComplete: Bool
 
+    /// The days of the month that the report covers, up to today, and the days of the whole calendar month.
+    public let coveredDays: Int
+    public let monthDays: Int
+
     public var hasRecords: Bool { incomeRecords + spendingRecords > 0 }
+    /// The days of the month after the covered ones; zero for a past month.
+    public var daysLeft: Int { monthDays - coveredDays }
     public var topCategory: NativeOverviewCategory? { categories.first }
 
     /// The covered week with the largest positive spending. The first one wins a tie.
@@ -70,9 +76,13 @@ public enum NativeMonthStoryCalculation {
             weeks.append(.init(firstDay: first, lastDay: last, spending: sum, covered: start <= today))
             first = last + 1
         }
+        let monthDays = (28...31).last { day in
+            (try? FinancialDate(year: period.start.year, month: period.start.month, day: day)) != nil
+        } ?? length
+        let covered = today < period.start ? 0 : period.start.days(to: min(today, period.end)) + 1
         return .init(
             period: period, income: report.totals.income, spending: report.totals.netSpending,
             incomeRecords: incomeRecords, spendingRecords: spendingRecords, categories: categories, weeks: weeks,
-            isComplete: complete)
+            isComplete: complete, coveredDays: covered, monthDays: monthDays)
     }
 }

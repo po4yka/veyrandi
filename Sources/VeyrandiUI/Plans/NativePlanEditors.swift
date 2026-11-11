@@ -18,7 +18,7 @@
             case .stage(let stage, let deposit):
                 NativePlanStageForm(plan: plan, stage: stage, deposit: deposit, locale: locale)
             case .option(let option): NativePlanOptionForm(plan: plan, option: option)
-            case .funding: NativePlanFundingSheet(plan: plan, figures: figures, locale: locale)
+            case .funding: NativePlanFundingSheet(plan: plan, figures: figures, locale: locale).nativeLargeFormSheet()
             case .record(let stage, let role):
                 NativePlanRecordSheet(plan: plan, stage: stage, role: role, locale: locale)
             case .status(let status): NativePlanStatusSheet(plan: plan, status: status, figures: figures)

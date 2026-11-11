@@ -191,7 +191,6 @@ ROOT_TEXT_ACTIONS = {
     'Record selection: Cancel': 'data-action="rec-sel-cancel"',
     'Budget: Cover (overspend row)': 'data-action="cover:${e.c}"',
     'Budget editor: Cover or Move': "data-action=\"${r.mode==='cash'?'bud-move:'+e.id:'cover:'+e.cat}\"",
-    'Business records: Save CSV': 'download="business-records.csv"',
     'Planning: purchase check choices': 'pd-choice',
 }
 INDEX_TEXT_ACTIONS = {'Shape specimen: Show as list': '>Show as list</span>'}

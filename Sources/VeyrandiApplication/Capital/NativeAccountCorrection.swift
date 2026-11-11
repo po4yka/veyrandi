@@ -32,7 +32,8 @@ public struct NativeAccountCorrection: Hashable, Sendable {
             metadata: .init(spaceID: book.spaceID, createdAt: source.account.metadata.createdAt, updatedAt: instant),
             name: terms.name, type: terms.type,
             inclusion: .init(
-                liquidFunding: fundingChoice(source: source.account, terms: terms)),
+                liquidFunding: fundingChoice(source: source.account, terms: terms),
+                inTotals: source.account.inclusion.inTotals),
             expiry: terms.expiry)
         let opening = try AccountOpening(
             id: source.opening.id,

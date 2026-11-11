@@ -27,15 +27,6 @@ The Plans page SHALL show All, Purchases, and Expenses views with search, filter
 - **WHEN** no plan matches the search text
 - **THEN** the page says "No matching plans" and offers Clear filters
 
-### Requirement: Native business CSV export
-
-A business context SHALL export its allocations as a local CSV file with quoted cells, neutralized formula text, and exact amounts. Hidden mode SHALL NOT offer the export.
-
-#### Scenario: Formula text
-
-- **WHEN** an allocation label starts with "="
-- **THEN** the CSV cell does not start with a formula character
-
 ### Requirement: Native investment trade reversal
 
 A trade SHALL be reversible with a reason through one reviewed command that removes its holding effect and its cash record. The reversal SHALL be refused when the holding without the trade is invalid.

@@ -435,14 +435,14 @@ extension NativeOverviewTests {
         return app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout)
     }
 
-    private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
+    func reveal(_ element: XCUIElement, in app: XCUIApplication) {
         for _ in 0..<16 {
             if element.exists && element.isHittable { return }
             if element.exists && element.frame.maxY < app.frame.midY { app.swipeDown() } else { app.swipeUp() }
         }
         XCTAssertTrue(element.exists && element.isHittable)
     }
-    private func capture(_ app: XCUIApplication, name: String) {
+    func capture(_ app: XCUIApplication, name: String) {
         let image = XCTAttachment(screenshot: app.screenshot())
         image.name = name; image.lifetime = .keepAlways; add(image)
     }

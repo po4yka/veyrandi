@@ -1992,35 +1992,203 @@ Not observed: the UI rerun at `f61c3e9d` of the archive and annual journeys, the
 budget tests. Runs stopped while the host was overloaded (load average 250 to 500, xcodebuild found no Simulator).
 Not observed natively: the pace chart, the scope sheet, the cancel flow and the templates sheet on a device.
 
-## Task 9.1 final gates (2026-11-09 to 2026-11-10, open)
+## Task 9.1 final gates (2026-11-09 to 2026-11-11, open)
 
-Base: local main `0074387f`. Fixes on top: `3081d9c2` to `93ffff39`. Dedicated Simulators on iOS 27.0: iPhone 17 and iPad Pro 11-inch (M5). Each run used the shared slot helper, which stops a run after 45 minutes (exit 137 or 124).
+Base: local main `0074387f`. Fixes on top: `3081d9c2` to `c271e0a4`; the last landing is local main `8e854b9f`. Dedicated Simulators on iOS 27.0: iPhone 17 and iPad Pro 11-inch (M5). Each run used the shared slot helper. It stops a run after 45 minutes, or after two hours with `VEYRANDI_SLOT_LIMIT=7200` (exit 137 or 124).
 
 | Gate | Result |
 | --- | --- |
-| `check.sh` | Passed at `f85eb6af`: lint, specs, Python tool tests, package tests, coverage 95.76% (floor 95.75%). The later commit changes one e2e test; `lint.sh` passed on it. |
-| `analyze.sh` | Not completed. Two full runs stopped at the 45-minute slot limit. Before the fixes it failed in under 45 minutes (see below). |
-| `build.sh` (unsigned Simulator build) | Passed at `f5b9e7c2`. |
+| `check.sh` | Passed at `f85eb6af`: lint, specs, Python tool tests, package tests, coverage 95.76% (floor 95.75%). Later commits change tests, lint rules and imports; `lint.sh` passed on each. |
+| `analyze.sh` | Completed in parts. Two full runs with a two-hour limit stopped at the limit after the builds and part of the analysis. A third run with the same limit analyzed the 838 files that neither run reached, with the compiler log of the second run. Together the three runs analyzed every file. They reported 67 unused imports: 61 are removed (`001dee9a`, `c3905b9e`), and 6 stay (see below). No single green run is observed. |
+| `build.sh` (unsigned Simulator build) | Passed at `f5b9e7c2`. The keep-going build of both Xcode schemes passed after the import removals. |
 | iPhone unit lane | Passed at `f5b9e7c2`. |
-| iPhone snapshot lane | Passed at `f5b9e7c2`. |
-| iPhone e2e lane | 15 of 16 pass with `93ffff39`. `ShellPrivacyCoverTests/testAddPrivacyCoverPreservesTheChooserAndUnsavedManualForm` fails; see below. |
-| iPhone UI lane | Not completed. The full lane and five batches of 24 classes each stopped at the 45-minute limit after 25 to 31 tests. In those partial runs, `NativeChartTests/testHiddenAmountsKeepTheChartNamesAndHideTheValues` failed once; not investigated. |
-| iPad lane (registry, 16 tests) | The full lane stopped at the time limit. In batches of four through the ui lane: 15 of 16 pass. `ShellEmptyStateTests/testRussianNoBudgetRecordsIsFullyRendered` fails; see below. |
+| iPhone snapshot lane | Passed at `f5b9e7c2`. After `ad7208fb` and `1d449ea5` the changed baselines were recorded and inspected, and the compare run passed. |
+| iPhone e2e lane | 16 of 16 pass at `dd0ca6cf`. |
+| iPhone UI lane | Run as 34 batches at `dd0ca6cf`. Each failure was diagnosed and fixed, then its class ran again; see the rerun list. Open: the three tests below. |
+| iPad lane (registry, 16 tests) | 16 of 16 pass at `dd0ca6cf`, in batches of four through the ui lane. |
+
+Reruns of the failed UI classes on the fixes, each passed: `NativeCapitalTests`, `NativeEntryTests`, `NativeExampleAssignmentTests`, `NativeExampleCapitalTests`, `NativeChartTests`, `ShellPrivacyTests`, `NativeTypedRouteTests`, `NativeOverviewRouteTests`, `NativeSelectionTests`, `NativePurchaseRateTests`, `NativeGoalFundingTests`, `NativeOverviewTests`, `NativeInterfaceTests`, `NativeInvestmentOpeningTests`, `NativeInvestmentRecoveryTests`, `NativeLifeRecordsTests`, `NativeInvestmentMetadataTests` and `NativeRetainedOwnerNameTests` (`tests-ui-20261111T133003Z-16664`; its cash budget test passed alone, see below). `NativeInvestmentTests` passed apart from three tests that depend on load (see below).
 
 Defects found and fixed, each with red first unless stated:
 
 - `check.sh` failed: `test_color_tokens` did not expect the CoverMid and OverviewOnIdentity color sets from `17a5ea27` (`3081d9c2`). The parity test failed at random when macOS refused `killpg` with EPERM (`f5b9e7c2`, red by a test that raises EPERM). Coverage was 95.61%, below the floor: the Members page session had no test (`f85eb6af`, behavior tests of existing code, so no red).
-- `analyze.sh` failed: it required an iOS compiler invocation for the host CLI and the StoreKit tests. It now builds the VeyrandiStoreKit scheme and treats the CLI target and its tests as host-only (`6d586ba2`). The compiler-log reader read the `-Xclang-linker` operand `@rpath/...` as a response file (`e05849a5`). 28 first-party compiler warnings in 9 files failed the warning check (`cc856ce4`, no red test: the analyzer is the check). A complete analyzer run after these fixes is not observed.
-- Design review: story captions and glyphs and the voice glyphs used fixed sizes, and seven error texts used system red; two lint rules now refuse both (`a08fb682`). The radial plot note pointed at the layout (`108ba8f8`).
+- `analyze.sh` failed: it required an iOS compiler invocation for the host CLI and the StoreKit tests. It now builds the VeyrandiStoreKit scheme and treats the CLI target and its tests as host-only (`6d586ba2`). The compiler-log reader read the `-Xclang-linker` operand `@rpath/...` as a response file (`e05849a5`). 28 first-party compiler warnings in 9 files failed the warning check (`cc856ce4`, no red test: the analyzer is the check). 61 unused imports (`001dee9a`, `c3905b9e`).
+- Analyzer false positives: with `MemberImportVisibility`, five imports that the analyzer reports are necessary: `Darwin` in `ReportScaleTests` (thread CPU clock), `WidgetKit` in the widget bundle (`WidgetBundle.main()`), and `SwiftUI` in three App Intents (`result(dialog:view:)`). Each stays with a reasoned `swiftlint:disable:next unused_import` (`5c69832a`, `662df578`). `Foundation` in `NativeAILiveTests` is used only with `-DVEYRANDI_LIVE_AI`, so it stays too.
+- Design review: story captions and glyphs and the voice glyphs used fixed sizes, and seven error texts used system red; two lint rules now refuse both (`a08fb682`). The radial plot note pointed at the layout (`108ba8f8`). Padding values off the spacing scale; a lint rule now refuses them (`e8392a1b`). The root snapshot baselines showed `RootEmptyState`, which no app view used; the view, its snapshot and the "Honest empty roots" requirement are removed (`ad7208fb`). The card snapshots did not set the palette tint (`1d449ea5`).
 - Spec review: the rate feed had no requirement; two merge markers remained; a cited 6.1 test was removed later (`0330014f`). The green run of "Foreign deposit return cash" is not recorded separately; the package tests in `check.sh` at `f85eb6af` include `DepositReturnCashTests` and `NativeDepositSettlementTests`.
 - e2e: `AppLifecycleTests` waited for `native.analysis.context`, which `e2df63f5` removed (`93ffff39`).
+- `ShellPrivacyCoverTests`: the add sheet grew, so the note field sat below the Save footer and the tap gave it no focus; the lazy form then dropped the kind row, and a swipe carried the chooser past Manual. The test now uses slow drags, which stop where they end, and reveals each row before it uses it (`571ac748`). The failure repeated in every run before the fix.
+- Shared setup: under load the launch zoom animation was still running when the setup read the window (134 x 291 points). `launchShell` now waits until the app window fills the screen (`571ac748`). No deterministic red; the measured window frame is the evidence.
+- `ShellEmptyStateTests` on the iPad, Russian at the largest text size: after rotation the lazy list had not built the empty-budget row, and a momentum swipe carried it away. The test now drags slowly until the row exists (`571ac748`).
+- Shared setup on the Russian keyboard: `LaunchTests/testRussianLaunchShowsRussianShell` read "S" from the account field; XCTest delivers the rest of the text after `typeText` returns. The setup waits for the expected value (`7948feb5`).
+- Lazy root rows under the floating tab bar: XCUITest reports a covered row as hittable, so taps reached the tab bar. `revealLazyRow` drags slowly until the row clears the tab bar; the owner name, overview trip and lazy-list tests use it (`cc1aedff`).
+- `NativeChartTests`: hidden mode now masks subscription names in the cost rows (`095c84bd`); the test expected the real name (`cc1aedff`).
+- `NativeGoalFundingTests`: the bar frames were compared for exact equality after a scroll; the test now allows 0.5 pt and logs the frames (`cc1aedff`).
+- `ShellPrivacyTests`: the Analytics More menu now has Compare periods and Places report (`69fa1eee`, with the More menu spec part).
+- `NativeRetainedOwnerNameTests`, debt: Edit moved into the `native.debt.more` menu in `8c9b0b5c`; the test opens the menu first (`33681449`).
+- `NativeInvestmentMetadataTests`: after a relaunch the tab lookup ran before the tab bar existed and fell back to a label button that does not exist. `shellTabButton` waits for the root control (`c271e0a4`).
+
+Failures that depend on host load, no code change: three `NativeInvestmentTests` failures (the quote canvas appearance, Save readiness with the keyboard, the known-cost switch) passed 3 of 3 alone (`tests-ui-20261111T120748Z-18799`). The cash budget owner name test failed because its readiness wait made its first check 376 seconds late at a load average near 190, while Save was enabled and hittable. Alone, at `8e854b9f`, it passed 1 of 1 (`tests-ui-20261111T141727Z-86656`).
 
 Open, not fixed:
 
-- `ShellPrivacyCoverTests`: the note field sits at the bottom edge of the add sheet (y 874 of 874), so the tap gives it no focus. A scroll fix moved the failure to the next steps (the lazy form drops the kind row; the chooser scrolls Manual away). The edits are not kept.
-- `ShellEmptyStateTests` on the iPad, Russian at the largest text size: after rotation the list returns to the top and the empty-budget row is below the built rows. A scroll-to-row fix reached the row, then the row left the tree while the test revealed it. The edit is not kept.
-- The analyzer and the full iPhone UI lane need longer than one 45-minute slot: the UI lane needs about 15 batches at the current load, and the analyzer cannot be split.
-- Design review findings not fixed: the root snapshot baselines still show `RootEmptyState`, which no app view uses; the Difference card repeats the period in its hidden and error states; the card snapshots do not set the palette tint; padding values off the spacing scale; `mockup-gap-audit-2026-11-05.md` is out of date (rows marked MISSING exist now). Owner questions: whether `.padding(20)` joins the spacing scale; whether the Ask AI reviews note and the plan choice rule note count as content under DESIGN.md section 1.
+- `NativeTransactionsTests/testLargestRussianCompactCommandsAndExactHiddenRecord`: in landscape at the largest Russian text with a submitted search, the list viewport is 126 pt and the row is 218 pt, so the whole row is never on screen. The test or the layout must change; owner decision.
+- `ShellDemoHeaderTests`: `testRussianLargestExampleHeaderAndSearchPreserveTheExistingExit` and `testRussianLargestTransactionsSubmittedSearchDiagnostic` fail with "The complete root control must be reachable within twelve native scroll movements". Same family as the transactions test.
+- The `implement-native-charts` spec delta still says hidden mode keeps subscription names; `095c84bd` masks them. A follow-up change must align the delta.
+- Recording the CI snapshot profiles needs a push; not done.
+- Owner questions: whether `.padding(20)` joins the spacing scale; whether the Ask AI reviews note and the plan choice rule note count as content under DESIGN.md section 1. `mockup-gap-audit-2026-11-05.md` is out of date (rows marked MISSING exist now).
 
-Blocked on owner resources, so 9.1 stays open: 3.2 and 4.4 (a statistical series), 5.2 and 5.2c (two iCloud accounts and a CloudKit container), 8.2 (a physical device).
+9.1 stays open while 4.4 rows 13, 17, 19 and 28, the Planning and Ask AI sessions, and 8.2 are open. Owner resources: 3.2 and 4.4 (a statistical series), 5.2 and 5.2c (two iCloud accounts and a CloudKit container), 8.2 (a physical device).
 
+## Capital and life tools gaps, and business removal (2026-11-11)
+
+Owner decision 2026-11-11: no business tools. Business code, the client payee role, the business mockups, F-055 and
+J-031 are removed; the delta removes the business requirements. Audit rows Capital 19, 20, 24 and 25 are implemented;
+21 to 23 are removed. Capital 7 (account menu) stays open.
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Red, weekend links | `swift test` before the implementation | build failed: `NativeWeekendWindow` had no `goal` or `habit` |
+| Red, goal releases | `swift test --filter NativeGoalContributionTests` after the money review | 3 issues: confirmed reserve release refused; withdrawal kept a reason |
+| Package tests, merged tree | `swift test` | exit 0, 1110 tests in 181 suites |
+| Goal, weekend, trip focus | `swift test --filter 'NativeGoalContributionTests\|NativeGoalLinkedTransferTests\|NativeGoalFieldsTests\|aGoalReversalAndItsReasonSurviveRestart\|NativeFundingUseTests\|NativePlanningDraft'` | exit 0 |
+| Mockup tests | `PYTHONPATH=tools/tests python3 -m unittest` on the 8 changed modules | 637 tests OK |
+| Delta | `./tools/openspec.sh validate complete-native-ui-inventory --strict` | no error in capital-life-models; earlier long-text warnings in other specs remain |
+| iOS build | `veyrandi-ios-slot.sh ./tools/build.sh` | Unsigned Simulator build passed |
+| Money review | read-only reviewer on 6cb64169 | 1 high and 2 low findings fixed in 99928c1e |
+
+Not observed: the native screens were not run in a Simulator. An ordinary release while the space has any funding gap
+is still refused unless confirmed; that rule belongs to the funding engine and is not changed here.
+
+## Task 3.2 shared records and the Overview and entry gaps (2026-11-11)
+
+Commits `c10bba5a`, `fe39bebf`, `6b646da1`, `ae79b38b`, `3cc6bab7`, `820930e8`, `de93d122`, `97dfbd68`, `0ef705e1`,
+`b86ea8fc` and `2dc60fcc`, with main merged in `104090a9`. Shared records use the Application sharing boundary and the
+CloudKit share test double: an editor trashes and restores a shared record and edits its note, and the owner gets each
+change. A viewer cannot trash, and a removed member cannot restore. There is no live iCloud check.
+
+Audit rows 5, 7, 12 (month stepper), 17, 19, 23, 25 to 33 and 35 to 39 are implemented. The owner decisions of
+2026-11-08 apply: a foreign refund uses the credited amount, a split refund follows the split parts, and a split part
+can be a transfer to an account. Rows 8 (Plan ahead), 18 (Analytics report export) and 34 (goal Next line) are open
+and belong to the Planning, Analytics and Capital lanes.
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Red, sharing | `swift test --filter NativeSharingTests` while the tests were written | 2 issues in the trash case |
+| Sharing | `swift test --filter NativeSharingTests` on `2dc60fcc` | exit 0, 41 tests in 2 suites |
+| Red, UI | `./tools/test-ios.sh ui` with the new Overview and account page tests on `c10bba5a` | 3 failures, as expected |
+| Package tests, merged tree | `swift test` on `104090a9` | exit 1: 1129 of 1131 pass; the 2 failures are in `NativeAutomationRequestStoreTests` from main (`.completeFileProtection` on macOS, errno 1) |
+| Format and lint | `xcrun swift-format lint --strict` on changed files; `mise exec -- ./tools/lint.sh` | no violation in this branch's files; 1 line length violation in `SnapshotTests/ShellSnapshotContent.swift:6` comes from main |
+| UI, merged tree | `veyrandi-ios-slot.sh ./tools/test-ios.sh ui` with 9 classes on `104090a9` | stopped at the 2-hour limit after 53 tests, 7 failures: 2 tests fixed in `2dc60fcc`; 4 file and photo tests need the Simulator fixtures; 1 Russian typing case |
+| UI rerun | `veyrandi-ios-slot.sh ./tools/test-ios.sh ui` with the 2 fixed tests, 2 entry tests and 6 classes on `2dc60fcc` | not run: twice `xcodebuild` found no Simulator destination while the host CoreSimulator service was overloaded |
+| iOS build, merged tree | `veyrandi-ios-slot.sh ./tools/build.sh` on `04ac741f` | BUILD SUCCEEDED |
+| Fixed UI tests | `veyrandi-ios-slot.sh ./tools/test-ios.sh ui` with `testAccountPageReconcilesLeavesTotalsAndArchives` and `testExplicitCategorySurvivesDraftAndExpenseCorrection` on `04ac741f`, after the parent session restarted CoreSimulatorService | 2/2 tests passed |
+
+Not observed: the duplicate hint test, and the Overview, record page, record flow, filters,
+records list and voice classes on `2dc60fcc`. The file and photo capture tests need the fixtures that `simctl addmedia`
+and the File Provider store give. The Russian opening-balance typing case is not in a file that this branch changes.
+
+## Task 4.4 rollup
+
+Date: 2026-11-11. Branch `claude/busy-heyrovsky-0e7bb1`.
+
+Statistical sources (owner decision 2026-11-11):
+
+- Settings › Privacy › Personal facts › Sources: Geostat, Eurostat and Rosstat, each off until the person accepts its disclosure, each on and off by itself. Off drops the table; nothing is sent for it after that. Rosstat has no readable channel (the site did not open; its certificate chain is not trusted by default), so it cannot be turned on.
+- Channels were checked with public GET/POST requests on 2026-11-11: Eurostat `ilc_di01` (about 3.5 KB), Geostat PX-Web `income.px` (about 1.2 KB). Contracts and limits: `docs/insights/data-sources.md`, "First-release sources". Rights: `docs/research/data-feed-rights.md`; the Eurostat disclaimer shows with each computed band.
+- Income comparison: Eurostat decile cut-offs give a 10-point band of people with a lower equivalised income; Geostat gives a ratio to the average, never a rank. The private profile (income, currency, household) stays on the device; a source in another currency compares nothing.
+- Saved facts keep source, area, year and release, and read as old after a new release, another area, or a source that is off.
+
+Audit rows of "Analytics and purchase decisions":
+
+| Row | Result |
+| --- | --- |
+| 10, 12 | Already in place after 4.4c (plan Wait section, Check / Decide / Change decision, Add new with a filled expense, Reopen). |
+| 13 | Add chooser, Plans, plan detail in place. Share sheet entry open: no share extension exists; it belongs to F-018 (records lane). |
+| 15, 16 | Work-time inputs from the viewer's own job shifts in a period, cost from a priced plan (default: first priced purchase plan), "Uses your own jobs and pay"; Planning entry "Work-time comparison". |
+| 17 | "Check a purchase" App Intent and Siri phrase open the check with item and price; Shortcuts and Wallet guide page with the "App is opened" recipe. Open: the in-snippet Buy now / Wait / Skip. |
+| 18 | Goal delay: price over the goal's remaining amount a day to its date, rounded up. |
+| 19 | Pay basis from a chosen job; "Set a budget" and "Set a pay basis" fixes; "Shown in money terms". Open: the hours bar in the check line. |
+| 20 | Wait by price editor per space; a higher price never waits less; commitments only lengthen. |
+| 21 | Planning Waiting block: up to 3 waits, empty copy, Not spent and Moved to goals. |
+| 22 | Review, return and wait-ended reminders carry links that open the matching sheet; foreground banners; never before the end in any zone. |
+| 23 | Pattern rows, the leading insight and Small purchases open their records. |
+| 24 | Similar purchases and an over cap open their records. |
+| 25 | Allowance "before → after a day" and "Short by". |
+| 27 | Link or note field; reason chips at wait start and decision. |
+| 28 | Commitments in Settings › This space; challenge page with status, day states, records and Edit. Open: tag scope. |
+| 29 | Wallet reply names what the main budget has left. |
+| 30 | Month story: days left, coverage track, Days covered, Week with the most expense and Cash flow rows. |
+| 32 | Saving time from the last 3 whole months; repeated cost over 1, 5 and 10 years. |
+
+Checks:
+
+- Host: `swift test --jobs 3 --filter 'NativePurchase|NativeWallet|SystemSurfaceLink|PurchaseWireBook|ShellRouteTests|NativeSpendingCommitment|NativeIncomePosition|NativeStatistics|ShellCatalog|NativeStoryTests|NativeLifeRecordsTests|PurchaseReminderText'`: exit 0, 193 tests in 32 suites passed.
+- iOS: `./tools/build.sh` (unsigned Simulator build): exit 0.
+- Red first: the new suites (goal delay, equivalents, statistics, store, offices, session, wallet reply) were written before their types and failed to compile; the first combined build failed on the goal-delay rate type before the fix.
+- Review: two static reviewer passes. Fixed: a turn-off during a read could turn a source back on; repeated reads of one source; a wait-ended reminder could fire early in another zone; the focus sheet could miss a late ledger; comma-decimal tier prices; descending tiers.
+- Not checked: UI and e2e lanes, rendered screens, VoiceOver, Russian layout, live requests from the app (the test store reads fixed tables), real Siri.
+
+## System surfaces, visuals and iPad rows, and task 8.2 (2026-11-11)
+
+Dedicated Simulator: iPhone 17 Pro, iOS 27.0 (24A434), Xcode 27.2. Rows from the mockup gap audit
+(`dd0ca6cf`, section "System surfaces, visuals and iPad"). Owner decisions of 2026-11-11: every open row
+goes into the first release, and a mockup-only proposal gets its DESIGN.md rule first.
+
+DESIGN.md rules added first: §5 (hidden Flow tracks, Categories strip label, Overview Upcoming runway),
+§8 (context card on Planning, cover hero during and after the trip, Settled row), §10 (card to trip page
+zoom), §12 (budget warning, shared-space event, notification inbox).
+
+Package red and green (`swift test --filter <suite>`, macOS host):
+- Row 6, category glyph: `SystemSurfaceCategoryGlyphTests` red 1 of 2 (`row.icon == "bus"`), green 2 of 2; the
+  widget category rows draw the stored Lucide glyph (Uncategorized: `circle-dashed`).
+- Row 35, runway: `NativePlannedRunwayTests` red (count 0, index out of range), green with
+  `NativePlannedCalendarTests`.
+- Row 36, Settled row: `NativeTripBalanceTests/settledRowCountsSettledAgainstEverythingOwed` red 2 issues,
+  green 8 of 8.
+- Row 17, budget warning: `SystemSurfaceBudgetWarningTests` red 3 issues, green 3 of 3;
+  `BudgetWarningTextTests` red 6 issues, green 2 of 2 (EN and RU text).
+- Row 19, "When is rent due?": `SystemSurfaceUpcomingNextTests` red 2 issues, green 1 of 1.
+- Row 20, inbox: `NativeNotificationInboxTests` red 6 issues, green 2 of 2.
+- Regression: `swift test --filter "SystemSurface|NativeTripBalance|NativePlanned|Notification|NativeOverview|NativeAutomation"`,
+  129 tests in 21 suites, exit 0.
+
+Simulator red and green (`tools/test-ios.sh unit VeyrandiShellTests/<suite>`):
+- Red run: 7 tests in 7 suites, 7 issues in 5 suites: `NativeOverviewShareStripLabelTests` (row 28),
+  `NativeOverviewHiddenFlowTests` (row 29), `NativeBudgetLeadBarTests` (row 24), `HeroFigureRollTests` (row 27),
+  `ShellHideOrderTests` (row 34). `NativeContextCoverPhaseTests` (row 23) and `NativeSheetKindTests` (row 15)
+  passed at once; they were written with the code, so they have no red stage.
+- Green run on the final revision (after the review fixes): `tools/test-ios.sh unit` with 18 VeyrandiShellTests
+  suites (the seven above and eleven neighbors: shell state, sheets, routing, commands, iPad workspace,
+  notifications, Planning calendar transition), 65 of 65 tests passed (`tests-unit-20261111T113242Z`). That
+  build also compiled the app and the widget extension.
+
+Rows built without a unit test, by inspection and build only: 18 (card on Planning), 22 (zoom transition),
+25 (scan sweep on the bank file read), 30 (sidebar space button and Settings at the sidebar bottom),
+33 (Live Activity track drops at accessibility sizes).
+
+Independent review (static) found six defects; fixed in `fix(system-surfaces)`: budget warnings were dropped
+in front of the app and still marked sent; the inbox missed the daily logging identifier; the inbox showed
+delivered amounts in hidden mode; the Settled total skipped a transfer on overflow. Known limits, not fixed:
+an in-flight visible snapshot write can still land just after the Hide write until the next publication
+replaces it, and the runway rebuilds its 14 days on each body pass. A budget warning is not sent while
+amounts are hidden, because the hidden snapshot has no over status.
+
+Environment notes: `NativeAutomationRequestStoreTests` (unchanged here) failed twice with POSIX error 1 while
+the Mac was locked; it writes with complete file protection. It passed earlier the same day.
+
+Not built:
+- Row 16: the 2026-10-14 design audit repair (OT-09) removed the Transactions day-total bar, and the current
+  mockup has no bar. It waits for an owner decision.
+- Row 21: the shared-space event needs a member for each synced command. Commands carry a device, and no
+  device maps to a member, so the event cannot name who added the record. It waits for the sync and sharing work.
+
+Task 8.2:
+- `parameterSummary` on Record expense, Record income, and Record transfer, and on the new due intent.
+- Not observed: system execution through Shortcuts in the Simulator. The iOS 27.0 Simulator runtime has no
+  Shortcuts app: its Shortcuts icon opens only the `ShortcutsActions` stub (black screen), and
+  `simctl listapps` lists only `com.apple.ShortcutsActions`. Spotlight gave no App Shortcut result while the
+  machine load average was about 150 to 900. AppIntentsTesting still needs the iOS 27.2 Simulator runtime
+  (evidence "Task 8.2 Simulator parts"). So 8.2 stays open.
+- Open release item: real Siri speech, Siri entity disambiguation, and local device authentication need a
+  physical device before release (owner decision 2026-11-11).

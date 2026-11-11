@@ -117,12 +117,8 @@
             )
             .tabViewStyle(.sidebarAdaptable)
             .defaultAdaptableTabBarPlacement(.automatic)
-            .tabViewSidebarHeader {
-                HStack {
-                    SpaceMonogram(space: state.space, fill: .neutral)
-                    Text(verbatim: state.space.name)
-                }
-            }
+            .tabViewSidebarHeader { SidebarSpaceButton() }
+            .tabViewSidebarBottomBar { SidebarSettingsButton() }
             .nativeAddSheet(
                 isPresented: addRequested,
                 onDismiss: state.sheetDidDismiss,

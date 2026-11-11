@@ -3,12 +3,13 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The lead of Planning: the Remaining hero, the summary sentence and the pace chart of the first expense-limit
+    /// The lead of Planning: the Remaining hero, the summary sentence, the share bar and the pace chart of the first expense-limit
     /// budget, with the scope sheet behind the info button. A space with no budget gets `No budget yet` and the
     /// capsule `Set a budget` instead (root handoff, Planning entry points).
     struct NativePlanningLeadBlock: View {
         let lead: NativePlanningLead
         let plan: BudgetPlan?
+        let shares: NativeBudgetBarShares?
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
@@ -40,6 +41,7 @@
                         .accessibilityIdentifier("native.planning.lead.remaining")
                 }
                 NativePlanningLeadSentence(lead: lead)
+                if let shares { NativeBudgetBar(shares: shares, style: .lead) }
                 NativeBudgetPaceChart(pace: lead.pace)
             }
             .padding(.vertical, 4)

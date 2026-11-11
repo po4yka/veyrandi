@@ -19,6 +19,7 @@
         @State private var payee = ""
         @State private var desire = 0
         @State private var note = ""
+        @State private var reasons: Set<NativeWaitReason> = []
         @State private var failed = false
         @State private var rateEditor: NativeManualRateEditorSelection?
         /// One wait for each open form, so a retry after a failed save writes the same plan and wait.
@@ -100,6 +101,7 @@
                 } label: {
                     Text.shell("How much do you want it?")
                 }
+                NativeWaitReasonChips(selection: $reasons)
                 TextField(text: $note, axis: .vertical) { Text.shell("Note") }
             } footer: {
                 tierText
@@ -125,7 +127,8 @@
                     reportingCurrency: currencySession?.value?.reportingCurrency, today: today)
             else { return nil }
             return try? NativeCommitments.waitDays(
-                for: price, commitments: session.book.commitments, rates: rates, at: Date())
+                for: price, commitments: session.book.commitments, tiers: session.book.settings.waitTiers, rates: rates,
+                at: Date())
         }
 
         /// The days of the wait; zero offers no wait.
@@ -147,11 +150,16 @@
             let days = days
             guard let price, days > 0 else { failed = true; return }
             guard
-                let wait = try? NativePurchaseWait(
+                var wait = try? NativePurchaseWait(
                     id: id, plan: plan, name: name, price: price, category: category, payee: payee, startedAt: Date(),
                     tierDays: days, timeZoneIdentifier: TimeZone.current.identifier,
-                    desireAtStart: desire == 0 ? nil : desire, note: note),
-                await session.save(wait, life: life, ledger: ledger, referenceDate: referenceDate)
+                    desireAtStart: desire == 0 ? nil : desire, note: note)
+            else {
+                failed = true
+                return
+            }
+            wait.reasons = reasons
+            guard await session.save(wait, life: life, ledger: ledger, referenceDate: referenceDate)
             else {
                 failed = true
                 return

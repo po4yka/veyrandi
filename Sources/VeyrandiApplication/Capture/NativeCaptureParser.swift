@@ -82,9 +82,13 @@ public enum NativeCaptureParser {
             }
             let name = cleanName(values, removing: amounts.map(\.range) + dates.map(\.range))
             let single = amounts.count == 1 ? amounts[0] : nil
-            let date = dates.first?.date ?? input.today
+            let assumed = repeatRule == .yearly && dates.isEmpty
+            let date =
+                dates.first?.date
+                ?? (assumed ? (try? FinancialDate(year: input.today.year, month: 12, day: 31)) : nil) ?? input.today
             var issues: [NativeCaptureIssue] = amounts.count > 1 ? [.severalAmounts] : []
             if repeatRule != nil { issues.append(.repeats) } else if date > input.today { issues.append(.futureDate) }
+            if assumed { issues.append(.assumedDate) }
             items.append(
                 .init(
                     kind: isIncome(quote) ? .income : .expense, name: name, amount: single?.value,

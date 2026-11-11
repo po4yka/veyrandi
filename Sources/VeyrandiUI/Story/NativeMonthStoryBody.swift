@@ -22,6 +22,50 @@
                 category(top, percent: percent)
             }
             if let week = story.busiestWeek { busiest(week) }
+            if story.daysLeft > 0 { coverage }
+            sources
+        }
+
+        /// A month in progress: the days left and the share of the month that the records cover.
+        private var coverage: some View {
+            VStack(alignment: .leading, spacing: 12) {
+                Text.shell("\(story.daysLeft) days left, so the month is incomplete.")
+                    .modifier(NativeStoryParagraph())
+                NativeStoryCoverageTrack(covered: story.coveredDays, total: story.monthDays)
+            }
+        }
+
+        /// The rows that open the records and the report behind the paragraphs.
+        private var sources: some View {
+            VStack(spacing: 0) {
+                LabeledContent {
+                    Text.shell("\(story.coveredDays) of \(story.monthDays) days").monospacedDigit()
+                } label: {
+                    Text.shell("Days covered")
+                }
+                .padding(.vertical, 10)
+                .accessibilityIdentifier("native.story.daysCovered")
+                if let week = story.busiestWeek, let start = try? story.period.start.adding(days: week.firstDay - 1),
+                    let end = try? story.period.start.adding(days: week.lastDay - 1)
+                {
+                    Divider()
+                    NavigationLink(value: ShellRoute.analytics(.periodRecords(start: start, end: end))) {
+                        LabeledContent {
+                            span(week.spending)
+                        } label: {
+                            Text.shell("Week with the most expense")
+                        }
+                        .padding(.vertical, 10)
+                    }
+                    .accessibilityIdentifier("native.story.busiestWeek")
+                }
+                Divider()
+                NavigationLink(value: ShellRoute.analytics(.cashFlow)) {
+                    Text.shell("Cash flow").frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 10)
+                }
+                .accessibilityIdentifier("native.story.cashFlow")
+            }
+            .foregroundStyle(.primary)
         }
 
         private var flow: some View {

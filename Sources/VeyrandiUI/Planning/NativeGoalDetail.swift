@@ -32,14 +32,14 @@
                     if source.goal.metadata.state.isActive, source.target.metadata.state.isActive {
                         Section {
                             Button {
-                                guard let day = NativeFinancialDay.current(referenceDate) else { return }
-                                assignment = .init(
-                                    input: .init(
-                                        goal: source, cutoff: day, timeZoneIdentifier: TimeZone.current.identifier))
+                                open(source)
                             } label: {
                                 Text.shell("Assign cash")
                             }
                             .accessibilityIdentifier("native.goal.assign").nativeWriteControl()
+                        }
+                        NativeGoalContributionSection(source: source) { amount, month in
+                            open(source, amount: amount, month: month)
                         }
                     }
                 } else {
@@ -67,8 +67,18 @@
             }
             .sheet(item: $editor) { route in NativeGoalForm(input: route.input, locale: locale, draft: nil) }
             .sheet(item: $assignment) { route in
-                NativeGoalAssignmentForm(input: route.input, locale: locale, draft: nil)
+                NativeGoalAssignmentForm(input: route.input, locale: locale, draft: nil, amount: route.amount)
             }
+        }
+
+        /// A reviewed assignment from the linked savings account, if the goal has one.
+        private func open(_ source: NativeGoalSource, amount: Money? = nil, month: FinancialDateRange? = nil) {
+            guard let day = NativeFinancialDay.current(referenceDate) else { return }
+            var input = NativeGoalAssignmentInput(
+                goal: source, cutoff: day, timeZoneIdentifier: TimeZone.current.identifier)
+            input.source = source.goal.account.map { .accountUnit($0) }
+            input.period = month
+            assignment = .init(input: input, amount: amount.map { NativeGoalForm.text($0, locale: locale) })
         }
 
         private func terms(_ source: NativeGoalSource) -> some View {
@@ -86,6 +96,22 @@
                     } label: {
                         Text.shell("Goal deadline")
                     }
+                }
+                if let account = source.goal.account, let book = ledger.book,
+                    let name = try? NativeAccountUnitLabel.text(for: account, in: book, hidden: hidden, locale: locale)
+                {
+                    LabeledContent {
+                        Text(verbatim: name).foregroundStyle(Color.primary)
+                    } label: {
+                        Text.shell("Savings account")
+                    }
+                    .accessibilityIdentifier("native.goal.account")
+                }
+                if case .recurringContribution(let amount, 1) = source.target.definition.policy {
+                    money("Monthly contribution", amount, identifier: "native.goal.monthly")
+                }
+                if let reserve = source.target.definition.minimumReserve {
+                    money("Minimum reserve", reserve, identifier: "native.goal.reserve")
                 }
                 Text.shell("Saving a goal does not assign cash.").font(.footnote).foregroundStyle(
                     Color("ShellSecondaryLabel", bundle: .module))

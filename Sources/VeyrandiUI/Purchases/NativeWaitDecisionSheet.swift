@@ -15,6 +15,7 @@
         @Environment(\.nativeLifeSession) private var life
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @State private var desire = 0
+        @State private var reasons: Set<NativeWaitReason> = []
         @State private var adding = false
 
         var body: some View {
@@ -131,6 +132,9 @@
                 } label: {
                     Text.shell("How much do you want it now?")
                 }
+                NativeWaitReasonChips(selection: $reasons)
+            } header: {
+                Text.shell("Reasons")
             }
             Section {
                 ForEach(candidates) { candidate in
@@ -188,8 +192,10 @@
         private func decide(_ outcome: NativeWaitOutcome) {
             let rating = desire == 0 ? nil : desire
             Task {
+                let chosen = reasons
                 let saved = await session.change(wait.id, life: life, ledger: ledger, referenceDate: referenceDate) {
                     try $0.decide(outcome, desire: rating, at: Date())
+                    $0.decisionReasons = chosen
                 }
                 if saved, outcome != .skipped { dismiss() }
             }

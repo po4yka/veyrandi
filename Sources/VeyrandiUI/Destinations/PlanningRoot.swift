@@ -46,6 +46,7 @@
             List {
                 NativeRootHeader()
                 NativePlanningAgendaSection(routes: $agenda)
+                NativePlanningContextCard()
                 budgetsSection
                 subscriptionsSection
                 NativeRepeatingPaymentsSection(
@@ -53,6 +54,7 @@
                 Section { NativeOverviewTripsSection() }
                     .environment(\.nativeOverviewRouteRoot, .planning)
                 NativePurchaseDecisionsLink()
+                NativeWorkComparisonLink()
                 NativePlansLink()
                 NativeLifeToolsLink(root: .planning)
                 goalsSection
@@ -165,7 +167,9 @@
         fileprivate var budgetsSection: some View {
             Section {
                 if let lead {
-                    NativePlanningLeadBlock(lead: lead, plan: budgets.first { $0.budget.id == lead.budgetID })
+                    NativePlanningLeadBlock(
+                        lead: lead, plan: budgets.first { $0.budget.id == lead.budgetID },
+                        shares: bars[lead.budgetID])
                     NavigationLink(
                         value: ShellRoute.budget(
                             root: .planning, spaceID: ledger.spaceID.rawValue, budgetID: lead.budgetID.rawValue)
