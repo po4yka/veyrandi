@@ -2193,7 +2193,8 @@ Task 8.2:
   Shortcuts app: its Shortcuts icon opens only the `ShortcutsActions` stub (black screen), and
   `simctl listapps` lists only `com.apple.ShortcutsActions`. Spotlight gave no App Shortcut result while the
   machine load average was about 150 to 900. AppIntentsTesting still needs the iOS 27.2 Simulator runtime
-  (evidence "Task 8.2 Simulator parts"). So 8.2 stays open.
+  (evidence "Task 8.2 Simulator parts"). So 8.2 stays open. Corrected in "Task 8.2 Shortcuts system
+  execution": the iOS 27.0 runtime has the full Shortcuts app, and 8.2 is complete.
 - Open release item: real Siri speech, Siri entity disambiguation, and local device authentication need a
   physical device before release (owner decision 2026-11-11).
 
@@ -2244,3 +2245,56 @@ Gaps:
 - Members of a shared book get no `CKDatabaseSubscription` on the shared database yet, so their background sync runs only on the refresh task.
 - The privacy policy is in the app; it has no hosted URL yet.
 - Open release item: the live check of sharing with two iCloud accounts (owner decision 2026-11-11).
+
+## Task 8.2 Shortcuts system execution (2026-11-11)
+
+Revision: main b5815bef plus `fix(intents): ask for the amount again when Shortcuts sends a wrong one`.
+Simulator: dedicated iPhone 17 Pro, iOS 27.0 (24A434), created for this run and deleted after it. The app was
+the ad-hoc signed Debug build (`CODE_SIGN_IDENTITY=-`); the unsigned build stops at start because CloudKit needs
+its entitlement. Input went through `idb` (tap, swipe, accessibility tree) and `simctl io screenshot`.
+
+The earlier note was wrong: the iOS 27.0 runtime has the full Shortcuts app
+(`Shortcuts.app` with `Metadata.appintents` and `PlugIns`). Shortcuts lists 8 Veyrandi actions under Apps.
+
+Observed system execution, from the Shortcuts app:
+- Read-only action: "Budget left". `BackgroundShortcutRunner` ran it; the app log shows
+  `Invoking BudgetRemainingIntent.perform()`, `perform() finished`, and the return type check.
+- Entity selection: "Record expense" asked for Book (only "Personal"; Example data publishes no catalog, so it
+  offers no book) and then Account ("Main card", EUR), both from the app's entity queries.
+- Interruption: Cancel in the Book list ended the run. The runner log says the shortcut "was cancelled", and
+  `RecordExpenseIntent.perform()` did not run.
+- Defect found and fixed (red test first): Shortcuts did not ask for the required Amount. It sent its default,
+  0 ADP (the first currency A to Z), and the action ended with "Use the currency of the account." Now an amount,
+  currency or unsupported-currency failure throws `needsValueError` with "Enter the amount in EUR." (the
+  account currency), and Shortcuts asks again. Red: `NativeAutomationAmountPromptTests` did not compile
+  (no `asksForAmount`); green: 2 parameterized tests passed.
+- Host write handoff and protected review: after the amount, the app came to the front (`didForeground: YES`)
+  with the normal entry form: Personal, Expense, Main card · EUR, 12.50, and Save. Shortcuts said "Review it in
+  Veyrandi. Not saved yet." Nothing was saved until Save; then the form showed "Saved −€12.50".
+- Local device authentication (`requiresLocalDeviceAuthentication`) passed without a prompt: the Simulator has
+  no passcode. Real Siri speech, Siri entity disambiguation, and device authentication remain the open release
+  item on a physical device (owner decision 2026-11-11).
+
+Observations, not fixed here:
+- Region en_GE (comma decimal): Shortcuts sent 12 for a typed "12,50"; the form showed 12,00. With region
+  en_US the same input arrived as 12.50. The app conversion is correct: a request of "12.5" gives the draft
+  "12,50" in en_GE (temporary probe test, removed). The review form shows the received amount before any save.
+- "Payment due date" is not in the Shortcuts list while the book has no upcoming payment: each of its phrases
+  names a payment, so the system lists it once per payment title.
+
+Checks (exit codes):
+- `./tools/lint.sh`: 0 (before and after the fix).
+- `swift test --filter 'NativeAutomation|SystemSurface|BudgetWarning|NativeNotificationInbox|NativeTripBalance|NativePlannedRunway'`:
+  0, 91 tests.
+- `~/Library/Caches/veyrandi-ios-slot.sh ./tools/build.sh` (unsigned Simulator build): 0 after the fix.
+- `tools/test-ios.sh unit` with the 7 Shell classes of the system surface rows: 0, 7/7.
+- `tools/test-ios.sh ui` with NativeAutomationActionTests, NativeSurfaceLinkTests, NativeNotificationTests,
+  ShellSheetTests, NativeTripLiveActivityTests: 1. All passed except three ShellSheetTests that also failed
+  alone: `testManualChooserTextStaysInsideTheSheetAtTheLargestTextSize`, its Russian variant, and
+  `testAddAndSettingsCloseRetainOriginAndReturnVoiceOverFocusWhenAvailable`. Each fails in the shared setup
+  helper: at the largest text size the currency control stays out of the viewport after 8 scrolls. The cause is
+  outside this change: commit 1dc05405 added the "Choose a currency." line above the docked Continue button.
+- `tools/test-ios.sh ui VeyrandiUITests/NativeAutomationActionTests` after the fix: 0, 3/3, on a fresh
+  Simulator. On the Simulator of the Shortcuts run it failed twice (exit 1): after the manual `idb` input and
+  a region change, the software keyboard stayed below the window (y 918), so every test failed its keyboard
+  check. A new Simulator removed that state.
