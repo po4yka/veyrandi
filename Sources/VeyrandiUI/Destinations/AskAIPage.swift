@@ -221,7 +221,7 @@
                     .lineLimit(1...5)
                     .focused($composing)
                     .textFieldStyle(.plain)
-                    .padding(.horizontal, 14).padding(.vertical, 10)
+                    .padding(.horizontal, 12).padding(.vertical, 8)
                     .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                     .disabled(session == nil || !ready)
                     .accessibilityIdentifier("native.analysis.composer")

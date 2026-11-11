@@ -18640,23 +18640,6 @@
         }
       }
     },
-    "Analytics is not available yet" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Analytics is not available yet"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Аналитика пока недоступна"
-          }
-        }
-      }
-    },
     "Ask AI" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -18691,23 +18674,6 @@
         }
       }
     },
-    "Capital is not available yet" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Capital is not available yet"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Капитал пока недоступен"
-          }
-        }
-      }
-    },
     "Cash flow" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -18725,19 +18691,19 @@
         }
       }
     },
-    "Cash flow for %@. Amounts are hidden." : {
+    "Amounts are hidden." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cash flow for %@. Amounts are hidden."
+            "value" : "Amounts are hidden."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Движение денег за %@: суммы скрыты."
+            "value" : "Суммы скрыты."
           }
         }
       }
@@ -18980,23 +18946,6 @@
         }
       }
     },
-    "Nothing is stored or shown here yet." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nothing is stored or shown here yet."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Здесь пока ничего не хранится и не показывается."
-          }
-        }
-      }
-    },
     "Open %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -19048,23 +18997,6 @@
         }
       }
     },
-    "Overview is not available yet" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Overview is not available yet"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Обзор пока недоступен"
-          }
-        }
-      }
-    },
     "Personal" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -19099,23 +19031,6 @@
         }
       }
     },
-    "Planning is not available yet" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Planning is not available yet"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Планирование пока недоступно"
-          }
-        }
-      }
-    },
     "Privacy" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -19133,19 +19048,19 @@
         }
       }
     },
-    "Records for %@ could not be loaded. Your saved records are unchanged." : {
+    "Records could not be loaded. Your saved records are unchanged." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Records for %@ could not be loaded. Your saved records are unchanged."
+            "value" : "Records could not be loaded. Your saved records are unchanged."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "За %@ не удалось загрузить операции. Сохранённые операции не изменились."
+            "value" : "Не удалось загрузить операции. Сохранённые операции не изменились."
           }
         }
       }
@@ -19333,23 +19248,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Операции"
-          }
-        }
-      }
-    },
-    "Transactions are not available yet" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Transactions are not available yet"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Операции пока недоступны"
           }
         }
       }

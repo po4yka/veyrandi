@@ -40,7 +40,10 @@ final class NativeSelectionTests: XCTestCase {
         select.tap()
         let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.transaction."))
         XCTAssertEqual(rows.count, 2)
-        rows.element(boundBy: 0).tap(); rows.element(boundBy: 1).tap()
+        for index in 0..<2 {
+            let row = rows.element(boundBy: index)
+            XCTAssertTrue(revealLazyRow(row, in: app)); row.tap()
+        }
         app.buttons["native.transactions.trashSelection"].tap()
         let confirmation = app.buttons["native.records.confirm"]
         XCTAssertTrue(confirmation.waitForExistence(timeout: shellTimeout))

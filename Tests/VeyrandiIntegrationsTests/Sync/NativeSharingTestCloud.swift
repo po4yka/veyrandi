@@ -2,8 +2,6 @@ import Foundation
 import VeyrandiApplication
 import VeyrandiCore
 
-@testable import VeyrandiIntegrations
-
 /// A zone share in memory. It enforces what CloudKit enforces for every client: a read-only participant cannot
 /// write, a person off the share cannot read, and a person must accept before they reach the zone.
 actor NativeSharingTestCloud: NativeSharingAuthority {

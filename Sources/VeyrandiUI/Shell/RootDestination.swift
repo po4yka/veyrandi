@@ -17,17 +17,6 @@ public enum RootDestination: String, CaseIterable, Hashable, Codable, Sendable {
         }
     }
 
-    /// The English catalog key of the title of the empty state of the root.
-    var emptyTitleKey: String {
-        switch self {
-        case .overview: "Overview is not available yet"
-        case .transactions: "Transactions are not available yet"
-        case .planning: "Planning is not available yet"
-        case .capital: "Capital is not available yet"
-        case .analytics: "Analytics is not available yet"
-        }
-    }
-
     /// The SF Symbol of the destination. The symbols date from iOS 13 and 14, so each exists on iOS 26.0
     /// (`name_availability.plist` of CoreGlyphs, recorded in `design.md`).
     public var symbolName: String {

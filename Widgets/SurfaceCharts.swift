@@ -73,7 +73,7 @@ struct SurfaceWeekColumns: View {
                     Circle().fill(SystemSurfaceColor.positive).frame(width: 6, height: 6).offset(y: -9)
                 }
             }
-            .padding(.top, 10)
+            .padding(.top, 8)
             .padding(.horizontal, 4)
             .background {
                 if week.isCurrent { RoundedRectangle(cornerRadius: 6).fill(.quaternary.opacity(0.5)) }

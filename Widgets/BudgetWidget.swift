@@ -159,7 +159,7 @@ struct BudgetSystemView: View {
             // Without a chart (hidden mode, or no spending yet) the medium and large layouts keep the bar track.
             if page.family == .systemSmall || !showsChart, !page.dropsDetail {
                 SurfaceBar(fraction: facts.fraction, isOver: facts.isOver, paceShare: facts.paceShare)
-                    .padding(.top, 2)
+                    .padding(.top, 4)
             }
             if let status = facts.overStatus, !page.dropsDetail {
                 SurfaceStatus(

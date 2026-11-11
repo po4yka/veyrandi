@@ -473,6 +473,26 @@ extension XCTestCase {
 
     /// Launches the app with the arguments and terminates it when the test ends. A missing element then costs one
     /// bounded wait, because the test stops at its first failure.
+    /// Under load the launch zoom from the Home Screen icon is slow. Until it ends, the window and every control
+    /// report scaled frames (one third of the screen), so a geometry check would measure the animation.
+    func waitForFullScreenWindow(of app: XCUIApplication) {
+        let screen = XCUIApplication(bundleIdentifier: "com.apple.springboard").windows.firstMatch
+        let window = app.windows.firstMatch
+        let full = NSPredicate { _, _ in
+            MainActor.assumeIsolated {
+                window.exists && screen.exists && !window.frame.isEmpty && window.frame == screen.frame
+            }
+        }
+        // The zoom took longer than shellTimeout at a load average of 135, so this wait has its own limit.
+        let result = XCTWaiter.wait(
+            for: [XCTNSPredicateExpectation(predicate: full, object: nil)], timeout: 60)
+        XCTAssertEqual(
+            result, .completed,
+            "The launch animation must end before geometry checks; window: "
+                + "\(window.exists ? String(describing: window.frame) : "absent"); "
+                + "screen: \(screen.exists ? String(describing: screen.frame) : "absent")")
+    }
+
     func launchShell(_ arguments: [String]) -> XCUIApplication {
         continueAfterFailure = false
         let bundleIdentifier = "dev.po4yka.veyrandi"
@@ -480,6 +500,7 @@ extension XCTestCase {
         app.launchArguments = arguments
         app.launch()
         addTeardownBlock { app.terminate() }
+        waitForFullScreenWindow(of: app)
         let header = String(app.debugDescription.prefix { $0 != "\n" })
         guard header.hasPrefix("Attributes: Application,"), let marker = header.range(of: "pid: "),
             let pid = Int32(header[marker.upperBound...].prefix(while: \.isNumber)), pid > 0
@@ -509,14 +530,14 @@ extension XCTestCase {
         account.tap()
         guard waitForNativeKeyboard(in: app) else { return app }
         account.typeText("Shell fixture account")
-        XCTAssertEqual(account.value as? String, "Shell fixture account")
+        XCTAssertTrue(waitForValue("Shell fixture account", of: account))
         let opening = app.textFields["native.setup.opening"]
         XCTAssertTrue(opening.waitForExistence(timeout: shellTimeout))
         guard await prepareNativeSetupControl(opening, before: "native.setup.save", in: app) else { return app }
         opening.tap()
         guard waitForNativeKeyboard(in: app) else { return app }
         opening.typeText("0")
-        XCTAssertEqual(opening.value as? String, "0")
+        XCTAssertTrue(waitForValue("0", of: opening))
 
         let save = app.buttons["native.setup.save"]
         let ready = await waitForNativeSetupAction("native.setup.save", in: app, requiresVisibleKeyboard: true)

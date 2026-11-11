@@ -8,9 +8,6 @@ private let shellKeys = [
     "Overview", "Transactions", "Planning", "Capital", "Analytics",
     "Add", "More", "Search", "Ask AI", "Settings",
     "Personal", "Settings · %@", "Space: %@",
-    "Overview is not available yet", "Transactions are not available yet", "Planning is not available yet",
-    "Capital is not available yet", "Analytics is not available yet",
-    "Nothing is stored or shown here yet.",
     "Privacy", "Hides amounts across the app. The setting resets when the app restarts.",
 ]
 
@@ -125,17 +122,6 @@ struct ShellCatalogTests {
         let key = String.LocalizationValue(destination.titleKey)
         #expect(Localizer(locale: englishLocale)(key) == english)
         #expect(Localizer(locale: russianLocale)(key) == russian)
-    }
-
-    @Test(
-        "Each empty-state title key is a shell key that resolves in both languages", arguments: RootDestination.allCases
-    )
-    func emptyTitle(destination: RootDestination) throws {
-        let key = destination.emptyTitleKey
-        #expect(shellKeys.contains(key))
-        let russian = try #require(value(key, "ru", in: try catalog()))
-        #expect(Localizer(locale: englishLocale)(String.LocalizationValue(key)) == key)
-        #expect(Localizer(locale: russianLocale)(String.LocalizationValue(key)) == russian)
     }
 
     @Test(

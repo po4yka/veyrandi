@@ -77,7 +77,8 @@ final class ShellSnapshotTests: XCTestCase {
         }
         let text = RecognizedText.reading(lines)
         XCTAssertTrue(
-            text.contains("Overview is not available yet"), "The full empty-state title must be readable. OCR: \(text)")
+            text.contains("Overview") && text.contains("Personal"),
+            "The title and the space name must be readable at the largest text size. OCR: \(text)")
     }
 
     func testRecognizedTextReadsTopToBottomWhateverTheObservationOrder() {

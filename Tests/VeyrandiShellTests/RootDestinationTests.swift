@@ -26,20 +26,6 @@ struct RootDestinationTests {
     }
 
     @Test(
-        "Each destination has the English catalog key of its empty-state title",
-        arguments: [
-            (RootDestination.overview, "Overview is not available yet"),
-            (.transactions, "Transactions are not available yet"),
-            (.planning, "Planning is not available yet"),
-            (.capital, "Capital is not available yet"),
-            (.analytics, "Analytics is not available yet"),
-        ]
-    )
-    func emptyTitleKey(destination: RootDestination, expected: String) {
-        #expect(destination.emptyTitleKey == expected)
-    }
-
-    @Test(
         "Each destination has the tab identifier shell.tab.<name>",
         arguments: [
             (RootDestination.overview, "shell.tab.overview"),

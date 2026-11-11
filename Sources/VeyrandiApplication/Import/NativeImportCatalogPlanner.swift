@@ -1,4 +1,3 @@
-import Foundation
 import VeyrandiCore
 
 /// Maps category and group cells. A category is `Group:Category` in one cell, or a Category cell with a Group

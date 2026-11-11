@@ -1,4 +1,3 @@
-import Foundation
 public import Observation
 public import VeyrandiApplication
 public import VeyrandiCore

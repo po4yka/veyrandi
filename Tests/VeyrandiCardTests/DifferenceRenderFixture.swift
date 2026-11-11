@@ -29,7 +29,7 @@
             case "negative":
                 expected = ["-€412.33", "You earned", "€965.89", "spent", "€1,378.22"]
             case "hidden":
-                expected = ["Cash flow", "Amounts are hidden"]
+                expected = ["Amounts are hidden"]
                 forbidden = ["2,031.78", "3,410.00", "1,378.22", "752.50", "Housing", "earned", "spent"]
             case "incomplete", "multicurrency":
                 let many = name == "multicurrency"

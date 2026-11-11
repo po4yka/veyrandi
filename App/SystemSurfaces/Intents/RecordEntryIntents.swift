@@ -2,7 +2,6 @@ import AppIntents
 import Foundation
 import Observation
 import VeyrandiApplication
-import VeyrandiCore
 
 /// Holds validated record requests until a ledger is mounted. Amounts never travel in a URL. Each request is also
 /// in a protected file until its draft is saved, so the end of the app before that does not lose it.

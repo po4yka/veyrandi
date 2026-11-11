@@ -33,12 +33,10 @@ extension DifferenceSentence {
             Text("No records for \(spans.data(period)). Add a transaction or import a statement.", bundle: .module)
         case .future(let month):
             Text("\(spans.data(month)) has no records yet. Planned payments are on Planning.", bundle: .module)
-        case .error(let period):
-            Text(
-                "Records for \(spans.data(period)) could not be loaded. Your saved records are unchanged.",
-                bundle: .module)
-        case .hidden(let period):
-            Text("Cash flow for \(spans.data(period)). Amounts are hidden.", bundle: .module)
+        case .error:
+            Text("Records could not be loaded. Your saved records are unchanged.", bundle: .module)
+        case .hidden:
+            Text("Amounts are hidden.", bundle: .module)
         }
     }
 

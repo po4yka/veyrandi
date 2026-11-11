@@ -17,7 +17,7 @@
 
         var body: some View {
             NativeConversationQuestionText(question: record.prepared.request.conversation.question)
-                .padding(.horizontal, 14).padding(.vertical, 10)
+                .padding(.horizontal, 12).padding(.vertical, 8)
                 .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .listRowSeparator(.hidden)
