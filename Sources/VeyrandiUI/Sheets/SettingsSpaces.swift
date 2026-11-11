@@ -45,11 +45,10 @@
                 }
                 .disabled(session.isBusy || hidden)
                 .accessibilityIdentifier("native.settings.space.new")
+                .sheet(isPresented: $creating) { NativeSpaceNameSheet(kind: .create, session: session) }
             } footer: {
                 if session.failed { Text.shell("The spaces could not be changed. Your records are kept.") }
             }
-            .task { await session.load() }
-            .sheet(isPresented: $creating) { NativeSpaceNameSheet(kind: .create, session: session) }
         }
 
     }

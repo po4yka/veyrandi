@@ -55,7 +55,6 @@
             .accessibilityLabel(Text.shell("Space: \(state.space.name)"))
             .accessibilityIdentifier("shell.space.menu")
             .returnSheetFocus(destination: destination ?? state.selection, origin: "shell.space.menu")
-            .task { await localBooks?.load() }
         }
 
         private func selection(
