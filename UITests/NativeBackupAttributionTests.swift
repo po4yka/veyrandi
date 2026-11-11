@@ -83,7 +83,7 @@ extension NativeBackupTests {
 
     private func openBookData(in app: XCUIApplication) async -> Bool {
         let data = app.buttons["native.settings.data"]
-        for _ in 0..<8 where !data.isHittable { app.swipeUp() }
+        showCoreControl(data, in: app, searchUpward: true)
         let ready = await waitForNativeAction(data, in: app)
         XCTAssertTrue(ready)
         if ready { data.tap() }

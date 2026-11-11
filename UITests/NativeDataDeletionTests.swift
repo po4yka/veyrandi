@@ -95,7 +95,7 @@ final class NativeDataDeletionTests: XCTestCase {
         for _ in 0..<5 where !existingData.isHittable { app.swipeUp() }
         XCTAssertTrue(existingData.waitForExistence(timeout: shellTimeout))
         let deletion = app.buttons["native.data.delete.open"]
-        for _ in 0..<5 where !deletion.isHittable { app.swipeDown() }
+        showCoreControl(deletion, in: app)
         XCTAssertTrue(deletion.waitForExistence(timeout: shellTimeout))
         deletion.tap()
         let review = app.buttons["native.data.delete.review"]

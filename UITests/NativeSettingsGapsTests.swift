@@ -16,8 +16,8 @@ final class NativeSettingsGapsTests: XCTestCase {
         XCTAssertFalse(app.buttons["native.space.save"].isEnabled, "An empty name cannot create a space.")
         name.typeText("Synthetic home")
         app.buttons["native.space.save"].tap()
-        // The new space opens: the shell mounts it, and the Settings list names it.
-        XCTAssertTrue(app.shellElement("shell.space.menu").waitForExistence(timeout: shellTimeout * 2))
+        // The new space opens empty, so its setup asks for the first account.
+        await setUpNewSpace(in: app)
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         XCTAssertTrue(app.staticTexts["Synthetic home"].waitForExistence(timeout: shellTimeout))
         let rename = app.buttons["native.settings.space.rename"]
@@ -25,11 +25,11 @@ final class NativeSettingsGapsTests: XCTestCase {
         rename.tap()
         let field = app.textFields["native.space.name"]
         XCTAssertTrue(field.waitForExistence(timeout: shellTimeout))
-        field.doubleTap()
-        field.typeText(XCUIKeyboardKey.delete.rawValue)
+        field.tap()
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: "Synthetic home".count + 2))
         field.typeText("Synthetic flat")
         app.buttons["native.space.save"].tap()
-        XCTAssertTrue(app.shellElement("shell.space.menu").waitForExistence(timeout: shellTimeout * 2))
+        XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout * 2))
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         XCTAssertTrue(app.staticTexts["Synthetic flat"].waitForExistence(timeout: shellTimeout))
     }
@@ -48,6 +48,7 @@ final class NativeSettingsGapsTests: XCTestCase {
         app.buttons["native.api.new"].tap()
         let name = app.textFields["native.api.name"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
+        name.tap()
         name.typeText("Synthetic script")
         app.buttons["native.api.create"].tap()
         let token = app.staticTexts["native.api.token"]
@@ -55,7 +56,8 @@ final class NativeSettingsGapsTests: XCTestCase {
         XCTAssertTrue((token.label).hasPrefix("vyr_"))
         app.buttons["Done"].firstMatch.tap()
         XCTAssertTrue(app.shellElement("native.api.grant").waitForExistence(timeout: shellTimeout))
-        returnToSettingsRoot(in: app)
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.shellElement("native.connections").waitForExistence(timeout: shellTimeout))
         returnToSettingsRoot(in: app)
         openSettingsPage("diagnostics", in: app)
         let toggle = app.switches["native.settings.diagnostics.toggle"]
@@ -68,5 +70,20 @@ final class NativeSettingsGapsTests: XCTestCase {
         policy.tap()
         let text = app.shellElement("native.settings.about.privacyPolicyText")
         XCTAssertTrue(text.waitForExistence(timeout: shellTimeout))
+    }
+
+    private func setUpNewSpace(in app: XCUIApplication) async {
+        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout * 2))
+        app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
+        let field = app.textFields["native.setup.account"]
+        XCTAssertTrue(field.waitForExistence(timeout: shellTimeout)); field.tap(); field.typeText("Home cash")
+        let opening = app.textFields["native.setup.opening"]
+        opening.tap()
+        guard waitForNativeKeyboard(in: app) else { return }
+        opening.typeText("10")
+        let save = app.buttons["native.setup.save"]
+        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
+        XCTAssertTrue(ready); guard ready else { return }; save.tap()
+        XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
     }
 }

@@ -28,7 +28,7 @@ struct NativeAutomaticBackupTests {
         let store = AutomaticBackupTestStore()
         let service = NativeAutomaticBackupService(store: store, seal: AutomaticBackupTestSeal.seal)
         #expect(try await service.runIfDue(at: date(11, 4), calendar: calendar) == false)
-        #expect(try await store.backups().isEmpty)
+        #expect(await store.backups().isEmpty)
     }
 
     @Test("A due run keeps one backup with its code, and the newest seven stay")
@@ -38,7 +38,7 @@ struct NativeAutomaticBackupTests {
         try await service.setEnabled(true)
         for day in 1...9 { #expect(try await service.runIfDue(at: date(day, 4), calendar: calendar)) }
         #expect(try await service.runIfDue(at: date(9, 5), calendar: calendar) == false)
-        let kept = try await store.backups()
+        let kept = await store.backups()
         #expect(kept.count == NativeAutomaticBackupService.kept)
         #expect(kept.first?.createdAt == date(9, 4))
         #expect(try await store.recoveryCode(for: #require(kept.first).id) != nil)
@@ -54,7 +54,7 @@ struct NativeAutomaticBackupTests {
         await #expect(throws: AutomaticBackupTestSeal.Failure.self) {
             _ = try await failing.backUpNow(at: date(11, 11))
         }
-        #expect(try await store.backups().map(\.id) == [first.id])
+        #expect(await store.backups().map(\.id) == [first.id])
         #expect(try await service.settings().lastFailure == date(11, 11))
         #expect(try await service.settings().lastBackup == date(11, 10))
     }
