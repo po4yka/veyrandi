@@ -141,7 +141,11 @@ final class NativeAnalysisContrastTests: XCTestCase {
 
     private func createAccount(_ app: XCUIApplication, opening: String) async {
         XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap()
+        // At the largest text size the docked Continue bar covers the EUR row; move the row above the bar first.
+        let euro = app.buttons["EUR"].firstMatch
+        let bar = app.shellElement("native.setup.continue.reason")
+        for _ in 0..<4 where bar.exists && euro.frame.maxY > bar.frame.minY { app.swipeUp(velocity: .slow) }
+        euro.tap()
         app.shellElement("native.setup.continue").tap()
         let account = app.textFields["native.setup.account"]
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
