@@ -2112,3 +2112,50 @@ Task 8.2:
   (evidence "Task 8.2 Simulator parts"). So 8.2 stays open.
 - Open release item: real Siri speech, Siri entity disambiguation, and local device authentication need a
   physical device before release (owner decision 2026-11-11).
+
+## Settings, sync, backup and connections rows (tasks 5.2 and 5.2c, 2026-11-11)
+
+Owner decisions of 2026-11-11: all open mockup-gap rows go into the first release; shared records, members, roles and invitations go behind the Application boundary and are checked against a test double of the CloudKit share; the live check with two iCloud accounts happens before release. Read connections and provider actions stay deferred (row 22 and the read-connection flow of row 3). The Settings structure is in `docs/design/spec/12-setup-spaces-and-privacy.md`; the security facts are in `docs/architecture/security-and-recovery.md`.
+
+| Row | What now exists | Red, then green |
+| --- | --- | --- |
+| 7 Shortcuts actions | Capture a bank message (Message automation), Export records (CSV file after device authentication), Read records with a token, Add an expense with a token. The Shortcuts hub lists them under Data. Profiles, run history, checkpoints and installed shortcuts stay with the system (the hub states this). | `NativeMessageCaptureTests` 3 (red: 7 issues), `NativePersonalAPITests` 3 (red: 3 issues) |
+| 10 Sync delivery detail | The records that wait on this device; iCloud storage full as its own state (`CKError.quotaExceeded`); Low Power Mode stops the periodic sync and says so; the key and access states keep their messages | `CloudKitUploadFailureTests` 2 (red: 2 issues), `NativeSyncScheduleTests` 3 (red: 4 issues) |
+| 11 Conflict choice | Needs review lists each conflict; the page shows both versions of each record (this device, other device) and keeps one. Keeping the rejected version applies its operations again as a new command at the current revisions | `NativeSyncConflictChoiceTests` 3 (red: 5 issues) |
+| 12 Device list | Each syncing device writes an encrypted device record (model name, last sync, account digest). Devices lists this person's devices; Remove asks first; the removed device stops sync at its next download and can join again with the kit | `NativeSyncDevicesTests` 5 (red: 5 issues for the first 3) |
+| 13 Sync banner | One banner on every root for needs review, offline with waiting changes, storage full, signed out, and a removed device, with Details to the sync page | `NativeSyncBannerTests` 4 (red: 5 issues) |
+| 14 Background sync | A refresh task (about every 15 minutes or later) and a silent push from a `CKDatabaseSubscription` sync every book with sync on; Low Power Mode skips them | `NativeSyncScheduleTests` (above) |
+| 15 Automatic backup | Off by default; every night at 03:00 (a processing task, and a check at launch); encrypted; the last 7 stay on this device with their codes in the device-only Keychain; Back up now; the last result and a failure line; restore lists these backups and fills their code | `NativeAutomaticBackupTests` 4 (red: 17 issues), `NativeAutomaticBackupDiskTests` 2 (red: 2 issues) |
+| 16 Replace-current restore | Restore has Replace <space> for a space other than Personal that this person owns: the restored copy takes the name, and the current space stays as "<name> · Recovery copy" | `NativeLocalRegistrySpacesTests` rename (below); no session test, see gaps |
+| 17 Multi-book snapshot | Already present: the export page selects any set of spaces for the encrypted backup; restore makes one new space for each book in the file | existing `NativeLocalDataRegistryTests` and `NativeExportScopeTests` |
+| 19 User-owned file sync | File sync writes the encrypted format under one code to a folder in Files; the code shows once for the other device; a file that another device changed is never overwritten without Replace; restore reads the file of the folder | `NativeFileSyncTests` 3 (red: 3 issues) |
+| 20 Personal data API | Named tokens with rights (read, or read and add) and an expiry; shown once; only a digest is kept; revoke ends a token at once | `NativePersonalAPITests` (above) |
+| 21 Spreadsheet destinations | A folder in Files gets one CSV per month; a new delivery replaces that file and reads it back; cells are quoted and person text cannot start a formula; Forget folder keeps the files | `NativeSpreadsheetDeliveryTests` 3 (red: 4 issues) |
+| 23 Capture rows | Connections › Capture: Apple Pay (last payment or drafts to review), Bank messages (guide for the Message automation), Share sheet (a new share extension `VeyrandiShare` for text and web links). Shared text and messages become unsaved drafts for review | `NativeWalletChannelStatusTests` 2 (red: 2 issues), `NativeMessageCaptureTests` (above) |
+| 27 Setup | Each step's docked button states its reason while it is off; the balance label names its day and currency ("Balance on 11 Nov 2026, EUR") and the help line is gone (DESIGN.md section 12). The two existing screens stay; see gaps | build |
+| 28 Space menu | The space menu lists every space of this device and opens one; Settings starts with the spaces and New space; a space can be made while others exist | `NativeLocalRegistrySpacesTests` 3 (red: 3 issues), `NativeLocalBooksSessionTests` rename (red: create needed the retry seam) |
+| 29 Rename space | Rename space for a space other than Personal; the identity, store and selection stay | `NativeLocalRegistrySpacesTests` (above) |
+| 30 More menu | Per root: Transactions Calendar and Trash; Planning Month calendar, Plans, Purchase decisions; Capital Accounts and Portfolio; Analytics Categories report; outside Personal, Members and space settings | build |
+| 31 About and Help | Help group: What's new, Setup guides (widgets, Shortcuts, Apple Pay, bank messages, shared spaces), Diagnostics (off by default; MetricKit reports stay on the device; each report shows before Send), About with the privacy policy in the app | `NativeDiagnosticsStoreTests` 3 (red: 3 issues) |
+| 32 Appearance | App icon row ("one icon in the first release"); Haptics existed | build |
+| 36 Settings rows | Customize Overview, Spending commitments, and Import and export now sit in the Settings scopes | build |
+| 37 Author of a shared record | "Added by <member>" on the record page of a shared book when another member's device made the record (command author device → device record → share participant) | `NativeSyncDevicesTests` author tests |
+| 38 Local storage full | A save that fails for lack of device storage says so, keeps the entry, and changes no balance; SQLite full and wrapped errors count | `NativeStorageFullTests` 2 (red: 5 issues), `NativeEntrySessionTests.fullDeviceStorageIsItsOwnFailureAndKeepsTheEntry` (red: 1 issue) |
+
+Checks on the merged tree (branch `claude/infallible-haibt-b102b1`, 2026-11-11):
+
+- `./tools/build.sh` through the iOS slot: exit 0.
+- `mise exec -- swift test --filter …` for the changed Application, Persistence, Sync and Shell suites: exit 0 (190, 126, 179, 275 and 285 tests in the five runs).
+- Screen text lint: exit 0. `swift-format lint --strict` and `swiftlint lint --strict` on each changed file: exit 0.
+- `./tools/test-ios.sh ui` on a dedicated iPhone Simulator, in batches: NativeSettingsGapsTests, NativeAutomationActionTests, NativeCatalogTests, NativeSettingsScopeTests, NativeSetupTests, NativeSharedAccessTests, NativeExportScopeTests, NativePendingReviewTests, NativeBackupTests, NativeDataDeletionTests and NativeEntrySettingsTests. The first batch found 8 failures. One was a product defect: the space menu and the Settings spaces list each started a registry read on appear, so the books session was busy and a widget link to another space was dropped (`testSurfaceLinkOpensAnotherRestoredSpace`, `testPersonChoicesFollowEverySpaceAndDefaultAccountStaysInItsSpace`). The fix removes the two reads; the app already reads the spaces when it mounts a book. A second defect: the New space sheet sat on a `Section` and did not present; it now sits on the button. The other failures were tests that expected the old row order or skipped a step (scroll direction, back navigation, focus before typing, setup of the new empty space). After the fixes, each failed test passed in a rerun. `testARequestSurvivesTheEndOfTheAppBeforeTheBookOpens` failed once on the launch-animation wait under a load average above 100 and passed in the rerun without a change.
+
+Gaps:
+
+- Remove device is cooperative: the removed device stops at its next download. It is not a key rotation.
+- The replace restore of row 16 has a registry test, but no session-level test.
+- Setup keeps its two screens (row 27 asked for fewer steps; the reasons and labels are done).
+- The share extension takes text and web links, not images.
+- Members of a shared book get no `CKDatabaseSubscription` on the shared database yet, so their background sync runs only on the refresh task.
+- The privacy policy is in the app; it has no hosted URL yet.
+- Open release item: the live check of sharing with two iCloud accounts (owner decision 2026-11-11).
+- `swiftlint` on main reports findings in 37 files that this change does not touch; they are not fixed here.
