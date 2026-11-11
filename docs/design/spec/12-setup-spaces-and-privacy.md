@@ -46,6 +46,15 @@ Apply privacy to accessibility values, detail popovers, app previews, widgets,
 notifications, and share previews where implemented. A percentile remains
 sensitive even if exact money is hidden.
 
+**Owner decision (2026-11-11):** a notification states one fact about one entity
+in plain text. A budget warning names the envelope and says how much it is over in
+the current period. It comes once for each envelope and period. A shared-space
+event names the space, the member, and the amount. Without the permission for
+names and amounts, each notification gives only the kind of fact. Hidden mode
+replaces each amount before delivery. Settings lists the delivered notifications
+of the app in an inbox: a glyph on a neutral circle names the kind, then the title,
+the time, and the body. A row opens its entity.
+
 **Owner decision (2026-10-04):** hidden mode also hides direction words and the
 sign of a difference, such as "less" or "more". It also hides a chart part that
 shows for only one sign, such as a Difference node that shows only when positive.

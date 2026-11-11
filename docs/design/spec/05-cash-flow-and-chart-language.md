@@ -23,7 +23,10 @@ node. The Income node and the source nodes use the positive color, and category
 nodes use their category colors. The Difference node and a shortfall node are
 neutral and keep their words. The Cash flow report uses the same Flow and Over time
 control and component as the block. It opens in the mode last used on the block.
-In hidden mode, the Difference node and the shortfall node show as one neutral node.
+**Owner decision (2026-11-11):** in hidden mode, Flow shows neutral capsule tracks
+only: one Income track the full plot height and, on the right, equal neutral
+tracks with one Difference track, whatever the sign of the difference. It shows no
+category names, colors, bands, amounts, or Show as list.
 
 **Design default:** each Flow label sits beside its node. A node owns a row as tall
 as its label or its node, and both are centered in that row. The plot can grow by a
@@ -102,6 +105,10 @@ of the day, Show operations, and Clear selection. List rows make the same select
 - A category breakdown shows a share strip above its ranked rows. The strip is one
   row of solid category segments in rank order, with small gaps and rounded ends on
   the whole strip.
+  **Owner decision (2026-11-11):** the leading segment shows its category name and
+  share in the on-identity color when the segment is at least 90 pt wide and the
+  text fits. Otherwise the rows name the segment. The strip stays hidden from
+  VoiceOver; the rows are its equivalent.
 - A budget bar can show an even-pace marker: a thin tick in the label color at the
   share of the period that has passed.
 - A trend line of one measure, such as net worth or a balance, draws the earlier
@@ -215,6 +222,12 @@ records and indicate missing or stale valuation/rate inputs.
 - Upcoming is one agenda: a week strip above the day-grouped list, with Expand for
   the month grid. Selecting a day scrolls the list; list scroll does not change the
   selected day.
+- **Owner decision (2026-11-11):** the Overview Upcoming block leads with a
+  runway: fourteen day tiles from today under the weekday initials, above its
+  rows. A tile uses the month grid tile language. The runway is one accessibility
+  element that names the range and each day with an item, its count, and its total.
+  The rows stay the exact equivalent. Hidden mode drops the totals from the label;
+  the tiles keep the schedule.
 - The month grid is one sheet with two views on the same grid. Planned shows
   scheduled items, subscriptions, the weekly plan, and repayments. Recorded shows
   the expenses of the month. The lead sheet holds the title row with the period
