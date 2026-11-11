@@ -169,7 +169,8 @@
                     members: sharing.members, payers: sharing.payers,
                     settlements: sharing.settlements + [.init(day: day, transfers: transfers)])
             else { failed = true; return }
-            let extras = NativeTripExtras(travelCurrency: trip.extras.travelCurrency, sharing: next)
+            let extras = NativeTripExtras(
+                travelCurrency: trip.extras.travelCurrency, sharing: next, categoryPlan: trip.extras.categoryPlan)
             if await NativeTripExtrasWriter(content: content, read: ledger.financialRead).save(trip, extras: extras) {
                 dismiss()
             } else {

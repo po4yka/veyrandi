@@ -13,13 +13,20 @@ extension NativePlanningDraftContent {
         case .cashBudget(let input, _, _): matches = cashBudgetMatches(input, command: command)
         case .goal(let input, _, _, _): matches = goalMatches(input, command: command)
         case .goalAssignment(let input, _):
+            let transfer = command.operations.contains {
+                if case .event(let event) = $0 { return event.id == input.transferEventID }
+                return false
+            }
             matches =
-                command.operations.count == 1
+                command.operations.count == (input.transferFrom == nil ? 1 : 2)
+                && (input.transferFrom == nil || transfer)
                 && command.operations.contains {
                     if case .receivedCashAssignment(let value) = $0 {
                         return value.allocation.id == input.allocationID
                             && value.allocation.target == input.goal.goal.target
-                            && value.allocation.period == nil && value.allocation.assignment.source == input.source
+                            && value.allocation.period == input.period
+                            && value.allocation.assignment.source == input.source
+                            && value.allocation.assignment.protected == input.protected
                             && value.cutoff == input.cutoff
                             && clocksMatch(value.timeZoneIdentifier, input.timeZoneIdentifier)
                     }

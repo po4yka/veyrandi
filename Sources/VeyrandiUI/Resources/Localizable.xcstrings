@@ -1895,60 +1895,6 @@
         }
       }
     },
-    "%lld business rows" : {
-      "comment" : "Life tools: Business export row count.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld business row"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld business rows"
-                }
-              }
-            }
-          }
-        },
-        "ru" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld бизнес-строка"
-                }
-              },
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld бизнес-строки"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld бизнес-строк"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld бизнес-строки"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld expenses" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2580,24 +2526,6 @@
         }
       }
     },
-    "Add a business record to track income and tax." : {
-      "comment" : "Life tools: Life tools empty text of the business records.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add a business record to track income and tax."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Добавьте запись, чтобы вести доходы и налог."
-          }
-        }
-      }
-    },
     "Add a cost" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2784,24 +2712,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Добавить вариант"
-          }
-        }
-      }
-    },
-    "Add client" : {
-      "comment" : "Life tools: Business page action and form title.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add client"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Добавить клиента"
           }
         }
       }
@@ -3095,96 +3005,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Все"
-          }
-        }
-      }
-    },
-    "Allocate source record" : {
-      "comment" : "Life tools: Business page action and form title.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Allocate source record"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Распределить исходную операцию"
-          }
-        }
-      }
-    },
-    "Allocated amount" : {
-      "comment" : "Life tools: Business allocation row amount.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Allocated amount"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Распределённая сумма"
-          }
-        }
-      }
-    },
-    "Allocated amount · %@" : {
-      "comment" : "Life tools: Business allocation amount field; the argument is the currency code.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Allocated amount · %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Распределённая сумма · %@"
-          }
-        }
-      }
-    },
-    "Allocation exceeds actual coverage" : {
-      "comment" : "Life tools: Business allocation error.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Allocation exceeds actual coverage"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Распределение превышает доступную сумму операции"
-          }
-        }
-      }
-    },
-    "Allocation type" : {
-      "comment" : "Life tools: Business allocation purpose picker.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Allocation type"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Тип распределения"
           }
         }
       }
@@ -3737,24 +3557,6 @@
         }
       }
     },
-    "Asset purchase" : {
-      "comment" : "Life tools: Business allocation type.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Asset purchase"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Покупка актива"
-          }
-        }
-      }
-    },
     "Assign" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4288,78 +4090,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Бюджет удалён"
-          }
-        }
-      }
-    },
-    "Business" : {
-      "comment" : "The title of one business page with its clients and allocations.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Business"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Бизнес"
-          }
-        }
-      }
-    },
-    "Business name" : {
-      "comment" : "Life tools: Business form field.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Business name"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Название бизнеса"
-          }
-        }
-      }
-    },
-    "Business records" : {
-      "comment" : "Life tools: Life tools section of businesses.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Business records"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Бизнес-учёт"
-          }
-        }
-      }
-    },
-    "Business summary" : {
-      "comment" : "Life tools: Business page summary section.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Business summary"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сводка бизнеса"
           }
         }
       }
@@ -7998,24 +7728,6 @@
         }
       }
     },
-    "Choose a client in this business." : {
-      "comment" : "Life tools: Business allocation client error.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose a client in this business."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Выберите клиента этого бизнеса."
-          }
-        }
-      }
-    },
     "Choose a confirmed purchase." : {
       "comment" : "Plans page and plan wishlist.",
       "extractionState" : "manual",
@@ -8065,24 +7777,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выберите корректную дату."
-          }
-        }
-      }
-    },
-    "Choose an eligible actual record." : {
-      "comment" : "Life tools: Business allocation source error.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose an eligible actual record."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Выберите подходящую учтённую операцию."
           }
         }
       }
@@ -8203,60 +7897,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выберите теги для всех выбранных операций."
-          }
-        }
-      }
-    },
-    "Classification" : {
-      "comment" : "Life tools: Business allocation tax classification picker.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Classification"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Классификация"
-          }
-        }
-      }
-    },
-    "Client name" : {
-      "comment" : "Life tools: Business client form field.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Client name"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Имя клиента"
-          }
-        }
-      }
-    },
-    "Clients" : {
-      "comment" : "Life tools: Business page section.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clients"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Клиенты"
           }
         }
       }
@@ -8853,24 +8493,6 @@
         }
       }
     },
-    "Edit business context" : {
-      "comment" : "Life tools: Business page action and form title.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Edit business context"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Изменить бизнес-контекст"
-          }
-        }
-      }
-    },
     "Edit cost" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9275,24 +8897,6 @@
         }
       }
     },
-    "Excluded" : {
-      "comment" : "Life tools: Business allocation classification.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Excluded"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Исключено"
-          }
-        }
-      }
-    },
     "Expected income and credit are not counted." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9341,24 +8945,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Расходы"
-          }
-        }
-      }
-    },
-    "Export business records" : {
-      "comment" : "Life tools: Business page action and export sheet title.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Export business records"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Экспорт бизнес-операций"
           }
         }
       }
@@ -9462,24 +9048,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Из конверта"
-          }
-        }
-      }
-    },
-    "From source allocations only. Nothing is filed or sent." : {
-      "comment" : "Life tools: Business summary footer.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From source allocations only. Nothing is filed or sent."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Только по распределениям операций. Ничего не подаётся и не отправляется."
           }
         }
       }
@@ -9846,7 +9414,7 @@
       }
     },
     "Label" : {
-      "comment" : "Life tools: Business allocation label field.",
+      "comment" : "Life tools: label field.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -9881,7 +9449,7 @@
       }
     },
     "Life tools" : {
-      "comment" : "The title of the Life tools page: shopping lists, weekend windows, and businesses.",
+      "comment" : "The title of the Life tools page: shopping lists, weekend windows, jobs, habits, and owned items.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -10278,24 +9846,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Итого"
-          }
-        }
-      }
-    },
-    "New business context" : {
-      "comment" : "Life tools: Life tools create button and form title.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "New business context"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Новый бизнес-контекст"
           }
         }
       }
@@ -11776,24 +11326,6 @@
         }
       }
     },
-    "Profit" : {
-      "comment" : "Life tools: Business summary row.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Profit"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Прибыль"
-          }
-        }
-      }
-    },
     "Progress" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12342,24 +11874,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Возвраты"
-          }
-        }
-      }
-    },
-    "Reimbursement" : {
-      "comment" : "Life tools: Business allocation type.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reimbursement"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Возмещение"
           }
         }
       }
@@ -13147,24 +12661,6 @@
         }
       }
     },
-    "Save CSV" : {
-      "comment" : "Life tools: Business export action.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Save CSV"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сохранить CSV"
-          }
-        }
-      }
-    },
     "Save selected (%lld)" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13894,24 +13390,6 @@
         }
       }
     },
-    "Source allocations" : {
-      "comment" : "Life tools: Business page allocations section.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Source allocations"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Распределения операций"
-          }
-        }
-      }
-    },
     "Source record" : {
       "comment" : "Life tools: Allocation source picker and the link to a checkout record.",
       "extractionState" : "manual",
@@ -13926,24 +13404,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Исходная операция"
-          }
-        }
-      }
-    },
-    "Source record unavailable" : {
-      "comment" : "Life tools: Business allocation whose record is not active.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Source record unavailable"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Исходная операция недоступна"
           }
         }
       }
@@ -14150,24 +13610,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Налог"
-          }
-        }
-      }
-    },
-    "Taxable" : {
-      "comment" : "Life tools: Business allocation classification.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Taxable"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Для расчёта налога"
           }
         }
       }
@@ -14447,24 +13889,6 @@
         }
       }
     },
-    "The CSV is readable. It contains record names, clients, and labels." : {
-      "comment" : "Life tools: Business export disclosure.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The CSV is readable. It contains record names, clients, and labels."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CSV доступен для чтения. Он содержит названия операций, клиентов и метки."
-          }
-        }
-      }
-    },
     "The currency does not fit" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14583,24 +14007,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Файл больше 10 МБ."
-          }
-        }
-      }
-    },
-    "The file was not saved." : {
-      "comment" : "Life tools: Business export outcome.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The file was not saved."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Файл не сохранён."
           }
         }
       }
@@ -15905,24 +15311,6 @@
         }
       }
     },
-    "Unclassified" : {
-      "comment" : "Life tools: Business allocation classification.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unclassified"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Не классифицировано"
-          }
-        }
-      }
-    },
     "Undo" : {
       "comment" : "Notice action that restores the budget before the last write.",
       "extractionState" : "manual",
@@ -15989,24 +15377,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Единица"
-          }
-        }
-      }
-    },
-    "Unlink allocation" : {
-      "comment" : "Life tools: Business allocation action.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unlink allocation"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Убрать распределение"
           }
         }
       }
@@ -23541,23 +22911,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Человек"
-          }
-        }
-      }
-    },
-    "Client" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Client"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Клиент"
           }
         }
       }
@@ -53681,6 +53034,546 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Перевод на %@"
+          }
+        }
+      }
+    },
+    "Habit" : {
+      "comment" : "Life tools: weekend budget row with the linked habit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habit"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Привычка"
+          }
+        }
+      }
+    },
+    "Goal · optional" : {
+      "comment" : "Life tools: weekend budget goal picker.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goal · optional"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цель · необязательно"
+          }
+        }
+      }
+    },
+    "Habit · optional" : {
+      "comment" : "Life tools: weekend budget habit picker.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habit · optional"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Привычка · необязательно"
+          }
+        }
+      }
+    },
+    "Other categories" : {
+      "comment" : "Trip: spending of linked records outside the planned categories.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other categories"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другие категории"
+          }
+        }
+      }
+    },
+    "Plan by category" : {
+      "comment" : "Trip: button that opens the budget plan by category.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan by category"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спланировать по категориям"
+          }
+        }
+      }
+    },
+    "Budget by category" : {
+      "comment" : "Trip: section and sheet title for the budget plan by category.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budget by category"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бюджет по категориям"
+          }
+        }
+      }
+    },
+    "Protect this money" : {
+      "comment" : "Goal assignment: toggle that makes the assigned money protected.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protect this money"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Защитить эти деньги"
+          }
+        }
+      }
+    },
+    "Contribute monthly" : {
+      "comment" : "Goal form: toggle for a monthly contribution.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contribute monthly"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пополнять каждый месяц"
+          }
+        }
+      }
+    },
+    "Minimum reserve · optional" : {
+      "comment" : "Goal form: minimum reserve amount field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimum reserve · optional"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Минимальный резерв · необязательно"
+          }
+        }
+      }
+    },
+    "Savings account" : {
+      "comment" : "Goal: the linked savings account.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Savings account"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сберегательный счёт"
+          }
+        }
+      }
+    },
+    "Suggested this month" : {
+      "comment" : "Goal: suggested monthly contribution row.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggested this month"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Предложено в этом месяце"
+          }
+        }
+      }
+    },
+    "A suggestion is not assigned until you review it." : {
+      "comment" : "Goal: footer of the monthly suggestion.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A suggestion is not assigned until you review it."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Предложение не резервирует деньги, пока вы его не проверите."
+          }
+        }
+      }
+    },
+    "Contributions" : {
+      "comment" : "Goal: section of contributions.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contributions"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пополнения"
+          }
+        }
+      }
+    },
+    "Protected" : {
+      "comment" : "Goal: a protected contribution.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protected"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Защищено"
+          }
+        }
+      }
+    },
+    "%@ remains" : {
+      "comment" : "Goal: the remaining part of a contribution.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ remains"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остаётся %@"
+          }
+        }
+      }
+    },
+    "Withdraw" : {
+      "comment" : "Goal: action that withdraws part of a contribution.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Withdraw"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Снять"
+          }
+        }
+      }
+    },
+    "Reverse" : {
+      "comment" : "Goal: action that reverses a contribution.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reverse"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменить"
+          }
+        }
+      }
+    },
+    "Withdrawn %@" : {
+      "comment" : "Goal: a withdrawal of a contribution.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Withdrawn %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Снято %@"
+          }
+        }
+      }
+    },
+    "Reversed %@: %@" : {
+      "comment" : "Goal: a reversal of a contribution with its reason.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reversed %@: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменено %1$@: %2$@"
+          }
+        }
+      }
+    },
+    "Contribution remaining" : {
+      "comment" : "Goal release: remaining amount of the contribution.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contribution remaining"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остаток пополнения"
+          }
+        }
+      }
+    },
+    "Release protected or reserved money" : {
+      "comment" : "Goal release: confirmation toggle.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Release protected or reserved money"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Снять защищённые или резервные деньги"
+          }
+        }
+      }
+    },
+    "The cash stays in its account. Only the goal reservation ends." : {
+      "comment" : "Goal release: footer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The cash stays in its account. Only the goal reservation ends."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Деньги остаются на счёте. Заканчивается только резерв цели."
+          }
+        }
+      }
+    },
+    "Reverse contribution" : {
+      "comment" : "Goal release: title of a reversal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reverse contribution"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отмена пополнения"
+          }
+        }
+      }
+    },
+    "Withdraw from goal" : {
+      "comment" : "Goal release: title of a withdrawal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Withdraw from goal"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Снятие с цели"
+          }
+        }
+      }
+    },
+    "Enter a reason." : {
+      "comment" : "Goal release: the reason is missing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a reason."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Укажите причину."
+          }
+        }
+      }
+    },
+    "Check the amount, the protection, and the minimum reserve." : {
+      "comment" : "Goal release: the release is refused.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the amount, the protection, and the minimum reserve."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверьте сумму, защиту и минимальный резерв."
+          }
+        }
+      }
+    },
+    "Release goal money" : {
+      "comment" : "Reviewed command: a goal release.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Release goal money"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Снятие денег с цели"
+          }
+        }
+      }
+    },
+    "Already in the savings account" : {
+      "comment" : "Goal assignment: no transfer before the assignment.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Already in the savings account"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уже на сберегательном счёте"
+          }
+        }
+      }
+    },
+    "Move from" : {
+      "comment" : "Goal assignment: account that moves the amount into the savings account.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move from"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевести со счёта"
+          }
+        }
+      }
+    },
+    "The amount moves into the savings account and is reserved for the goal." : {
+      "comment" : "Goal assignment: footer when a transfer moves the amount first.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The amount moves into the savings account and is reserved for the goal."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сумма переводится на сберегательный счёт и резервируется для цели."
           }
         }
       }

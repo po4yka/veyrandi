@@ -285,7 +285,7 @@
                 let component = event.components.first(where: { $0.id == link.component })
             else { return Localizer(locale: locale)("This record is no longer available.") }
             let parts = [
-                NativeLifeFormat.day(event.dates.financialDate), NativeBusinessRecords.title(of: event, in: book),
+                NativeLifeFormat.day(event.dates.financialDate), NativeSourceRecords.title(of: event, in: book),
                 hidden ? "" : Localizer(locale: locale).money(component.amount),
             ]
             return parts.filter { !$0.isEmpty }.joined(separator: " \u{00B7} ")
