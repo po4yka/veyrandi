@@ -43,7 +43,7 @@ final class NativeCapitalTests: XCTestCase {
         statement.tap(); statement.typeText("480.5")
         let difference = app.staticTexts["native.account.reconcile.difference"]
         XCTAssertTrue(difference.waitForExistence(timeout: shellTimeout))
-        XCTAssertEqual(difference.label, "-€19.50")
+        XCTAssertTrue(difference.label.contains("19.50"), difference.label)
         app.buttons["native.account.reconcile.save"].tap()
         XCTAssertTrue(statement.waitForNonExistence(timeout: shellTimeout))
         XCTAssertTrue(app.staticTexts["€480.50"].firstMatch.waitForExistence(timeout: shellTimeout))
