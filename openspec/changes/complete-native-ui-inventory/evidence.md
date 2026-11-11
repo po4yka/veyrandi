@@ -2048,4 +2048,67 @@ Checks:
 - Red first: the new suites (goal delay, equivalents, statistics, store, offices, session, wallet reply) were written before their types and failed to compile; the first combined build failed on the goal-delay rate type before the fix.
 - Review: two static reviewer passes. Fixed: a turn-off during a read could turn a source back on; repeated reads of one source; a wait-ended reminder could fire early in another zone; the focus sheet could miss a late ledger; comma-decimal tier prices; descending tiers.
 - Not checked: UI and e2e lanes, rendered screens, VoiceOver, Russian layout, live requests from the app (the test store reads fixed tables), real Siri.
-||||||| 1baa17c2
+
+## System surfaces, visuals and iPad rows, and task 8.2 (2026-11-11)
+
+Dedicated Simulator: iPhone 17 Pro, iOS 27.0 (24A434), Xcode 27.2. Rows from the mockup gap audit
+(`dd0ca6cf`, section "System surfaces, visuals and iPad"). Owner decisions of 2026-11-11: every open row
+goes into the first release, and a mockup-only proposal gets its DESIGN.md rule first.
+
+DESIGN.md rules added first: §5 (hidden Flow tracks, Categories strip label, Overview Upcoming runway),
+§8 (context card on Planning, cover hero during and after the trip, Settled row), §10 (card to trip page
+zoom), §12 (budget warning, shared-space event, notification inbox).
+
+Package red and green (`swift test --filter <suite>`, macOS host):
+- Row 6, category glyph: `SystemSurfaceCategoryGlyphTests` red 1 of 2 (`row.icon == "bus"`), green 2 of 2; the
+  widget category rows draw the stored Lucide glyph (Uncategorized: `circle-dashed`).
+- Row 35, runway: `NativePlannedRunwayTests` red (count 0, index out of range), green with
+  `NativePlannedCalendarTests`.
+- Row 36, Settled row: `NativeTripBalanceTests/settledRowCountsSettledAgainstEverythingOwed` red 2 issues,
+  green 8 of 8.
+- Row 17, budget warning: `SystemSurfaceBudgetWarningTests` red 3 issues, green 3 of 3;
+  `BudgetWarningTextTests` red 6 issues, green 2 of 2 (EN and RU text).
+- Row 19, "When is rent due?": `SystemSurfaceUpcomingNextTests` red 2 issues, green 1 of 1.
+- Row 20, inbox: `NativeNotificationInboxTests` red 6 issues, green 2 of 2.
+- Regression: `swift test --filter "SystemSurface|NativeTripBalance|NativePlanned|Notification|NativeOverview|NativeAutomation"`,
+  129 tests in 21 suites, exit 0.
+
+Simulator red and green (`tools/test-ios.sh unit VeyrandiShellTests/<suite>`):
+- Red run: 7 tests in 7 suites, 7 issues in 5 suites: `NativeOverviewShareStripLabelTests` (row 28),
+  `NativeOverviewHiddenFlowTests` (row 29), `NativeBudgetLeadBarTests` (row 24), `HeroFigureRollTests` (row 27),
+  `ShellHideOrderTests` (row 34). `NativeContextCoverPhaseTests` (row 23) and `NativeSheetKindTests` (row 15)
+  passed at once; they were written with the code, so they have no red stage.
+- Green run on the final revision (after the review fixes): `tools/test-ios.sh unit` with 18 VeyrandiShellTests
+  suites (the seven above and eleven neighbors: shell state, sheets, routing, commands, iPad workspace,
+  notifications, Planning calendar transition), 65 of 65 tests passed (`tests-unit-20261111T113242Z`). That
+  build also compiled the app and the widget extension.
+
+Rows built without a unit test, by inspection and build only: 18 (card on Planning), 22 (zoom transition),
+25 (scan sweep on the bank file read), 30 (sidebar space button and Settings at the sidebar bottom),
+33 (Live Activity track drops at accessibility sizes).
+
+Independent review (static) found six defects; fixed in `fix(system-surfaces)`: budget warnings were dropped
+in front of the app and still marked sent; the inbox missed the daily logging identifier; the inbox showed
+delivered amounts in hidden mode; the Settled total skipped a transfer on overflow. Known limits, not fixed:
+an in-flight visible snapshot write can still land just after the Hide write until the next publication
+replaces it, and the runway rebuilds its 14 days on each body pass. A budget warning is not sent while
+amounts are hidden, because the hidden snapshot has no over status.
+
+Environment notes: `NativeAutomationRequestStoreTests` (unchanged here) failed twice with POSIX error 1 while
+the Mac was locked; it writes with complete file protection. It passed earlier the same day.
+
+Not built:
+- Row 16: the 2026-10-14 design audit repair (OT-09) removed the Transactions day-total bar, and the current
+  mockup has no bar. It waits for an owner decision.
+- Row 21: the shared-space event needs a member for each synced command. Commands carry a device, and no
+  device maps to a member, so the event cannot name who added the record. It waits for the sync and sharing work.
+
+Task 8.2:
+- `parameterSummary` on Record expense, Record income, and Record transfer, and on the new due intent.
+- Not observed: system execution through Shortcuts in the Simulator. The iOS 27.0 Simulator runtime has no
+  Shortcuts app: its Shortcuts icon opens only the `ShortcutsActions` stub (black screen), and
+  `simctl listapps` lists only `com.apple.ShortcutsActions`. Spotlight gave no App Shortcut result while the
+  machine load average was about 150 to 900. AppIntentsTesting still needs the iOS 27.2 Simulator runtime
+  (evidence "Task 8.2 Simulator parts"). So 8.2 stays open.
+- Open release item: real Siri speech, Siri entity disambiguation, and local device authentication need a
+  physical device before release (owner decision 2026-11-11).
