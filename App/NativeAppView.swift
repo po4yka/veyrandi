@@ -117,6 +117,7 @@ struct NativeAppView: View {
         .nativeDataRestore(dataRestore)
         .nativeDataDeletion(dataDeletion)
         .nativeOverviewContent(overview)
+        .environment(\.nativeNotificationInbox, UserNotificationsInbox())
         .nativePurchases(purchases)
         .nativePurchaseCheckRequests(purchases)
         .nativeLife(life)

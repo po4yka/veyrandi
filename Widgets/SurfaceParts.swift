@@ -1,5 +1,6 @@
 import SwiftUI
 import VeyrandiApplication
+import VeyrandiUI
 import WidgetKit
 
 /// The header: the block symbol in the secondary label color, the name in Footnote semibold, and the space or a
@@ -106,6 +107,8 @@ struct SurfaceFigurePair: View {
 /// A list row: a glyph on a neutral circle, a name, a secondary line, and a trailing amount. No hairline.
 struct SurfaceRow: View {
     let symbol: String
+    /// A Lucide glyph from the app symbols, such as the stored glyph of a category. It replaces `symbol`.
+    var asset: String?
     var glyphColor: Color = .secondary
     var isPlanned = false
     let name: String
@@ -139,7 +142,10 @@ struct SurfaceRow: View {
         ZStack {
             Circle().fill(.quaternary)
             if isPlanned { Circle().strokeBorder(glyphColor, lineWidth: 1.5) }
-            Image(systemName: symbol).font(.caption2.weight(.semibold)).foregroundStyle(glyphColor)
+            Group {
+                if let asset { Image(asset, bundle: SummaryChip.glyphBundle) } else { Image(systemName: symbol) }
+            }
+            .font(.caption2.weight(.semibold)).foregroundStyle(glyphColor)
         }
         .frame(width: 26, height: 26)
     }
