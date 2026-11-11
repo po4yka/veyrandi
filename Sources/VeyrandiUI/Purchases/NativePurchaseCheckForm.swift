@@ -21,17 +21,17 @@
         }
 
         private func check(_ purchases: NativePurchaseSession) -> some View {
-                    Button {
-                        checking = true
-                    } label: {
-                        Label {
-                            Text.shell("Check a purchase")
-                        } icon: {
-                            Image(systemName: "cart")
-                        }
-                    }
-                    .accessibilityIdentifier("native.entry.checkPurchase")
-                    .sheet(isPresented: $checking) { NativePurchaseCheckForm(session: purchases) }
+            Button {
+                checking = true
+            } label: {
+                Label {
+                    Text.shell("Check a purchase")
+                } icon: {
+                    Image(systemName: "cart")
+                }
+            }
+            .accessibilityIdentifier("native.entry.checkPurchase")
+            .sheet(isPresented: $checking) { NativePurchaseCheckForm(session: purchases) }
         }
     }
 

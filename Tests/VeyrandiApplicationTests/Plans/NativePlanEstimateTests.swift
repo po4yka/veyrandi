@@ -121,8 +121,10 @@ struct NativePlanEstimateTests {
     @Test func aDuplicateKeepsTheSelectedOptionAndTheFormKeepsFeesAndTheItem() throws {
         var plan = try laptop()
         plan.estimate = nil
-        plan.options = [.init(name: "A", costs: [.init(name: "A", price: try eur("10.00"))]),
-            .init(name: "B", costs: [.init(name: "B", price: try eur("20.00"))])]
+        plan.options = [
+            .init(name: "A", costs: [.init(name: "A", price: try eur("10.00"))]),
+            .init(name: "B", costs: [.init(name: "B", price: try eur("20.00"))]),
+        ]
         plan.selectedOption = plan.options[1].id
         let copy = try NativePlanTemplates.duplicate(plan, name: "Copy", at: start)
         #expect(copy.selectedOption == copy.options[1].id)

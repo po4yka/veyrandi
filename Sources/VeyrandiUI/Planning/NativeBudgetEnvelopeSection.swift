@@ -38,7 +38,11 @@
                 .accessibilityIdentifier("native.budget.envelope.add").nativeWriteControl()
                 // Presentations sit on the buttons: on a form section they do not present reliably.
                 .sheet(isPresented: $choosing) {
-                    NativeBudgetEnvelopeCategoryPicker(options: available) { add($0) } create: { addTyped($0) }
+                    NativeBudgetEnvelopeCategoryPicker(options: available) {
+                        add($0)
+                    } create: {
+                        addTyped($0)
+                    }
                 }
             } header: {
                 Text.shell("Envelopes")

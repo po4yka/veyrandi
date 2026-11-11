@@ -170,17 +170,17 @@
         }
 
         @ViewBuilder private var rolloverFields: some View {
-                Picker(selection: $input.rollover) {
-                    Text.shell("No rollover").tag(RolloverMode.none)
-                    Text.shell("Positive rollover").tag(RolloverMode.positiveOnly)
-                    Text.shell("Signed rollover").tag(RolloverMode.signed)
-                } label: {
-                    Text.shell("Rollover")
-                }
-                .accessibilityIdentifier("native.budget.rollover")
-                if input.rollover != .none {
-                    moneyField("Rollover cap", text: $capText, identifier: "native.budget.cap")
-                }
+            Picker(selection: $input.rollover) {
+                Text.shell("No rollover").tag(RolloverMode.none)
+                Text.shell("Positive rollover").tag(RolloverMode.positiveOnly)
+                Text.shell("Signed rollover").tag(RolloverMode.signed)
+            } label: {
+                Text.shell("Rollover")
+            }
+            .accessibilityIdentifier("native.budget.rollover")
+            if input.rollover != .none {
+                moneyField("Rollover cap", text: $capText, identifier: "native.budget.cap")
+            }
         }
 
         /// The envelopes, the Check group, the failures, and, for a saved budget, the last destructive group.
