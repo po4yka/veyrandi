@@ -37,7 +37,8 @@ final class NativeCapitalTests: XCTestCase {
 
         let more = app.buttons["native.account.more"]
         XCTAssertTrue(more.waitForExistence(timeout: shellTimeout))
-        more.tap(); app.buttons["native.account.reconcile"].tap()
+        // Menu items inside a section lose their identifiers, so the test taps the English labels.
+        more.tap(); app.buttons["Reconcile"].firstMatch.tap()
         let statement = app.textFields["native.account.reconcile.statement"]
         XCTAssertTrue(statement.waitForExistence(timeout: shellTimeout))
         statement.tap(); statement.typeText("480.5")
@@ -48,15 +49,15 @@ final class NativeCapitalTests: XCTestCase {
         XCTAssertTrue(statement.waitForNonExistence(timeout: shellTimeout))
         XCTAssertTrue(app.staticTexts["€480.50"].firstMatch.waitForExistence(timeout: shellTimeout))
 
-        more.tap(); app.switches["native.account.totals"].firstMatch.tap()
+        more.tap(); app.buttons["Include in totals"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Not in totals"].firstMatch.waitForExistence(timeout: shellTimeout))
 
-        more.tap(); app.buttons["native.account.archive"].tap()
+        more.tap(); app.buttons["Archive"].firstMatch.tap()
         let confirm = app.buttons["native.account.archive.confirm"]
         XCTAssertTrue(confirm.waitForExistence(timeout: shellTimeout)); confirm.tap()
         XCTAssertTrue(app.buttons["native.account.addRecord"].waitForNonExistence(timeout: shellTimeout))
         more.tap()
-        XCTAssertTrue(app.buttons["native.account.restore"].waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.buttons["Restore"].firstMatch.waitForExistence(timeout: shellTimeout))
     }
 
     func testHiddenAccountDoneAndFailedSaveKeepOriginalOpening() async {
