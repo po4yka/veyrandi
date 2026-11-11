@@ -60,7 +60,7 @@ enum LedgerWireRevisionSnapshot: Codable {
     case fundingTarget(LedgerWireFundingTarget), goal(LedgerWireGoal)
     case event(LedgerWireContent, LedgerWireDates)
     case opening(LedgerWireMoney, LedgerWireDay)
-    case account(String, String, Bool)
+    case account(String, String, Bool, Bool)
     case unit(LedgerWireReference, String)
     case category(String, LedgerWireReference?, String)
     case counterparty(String, [String])
@@ -81,7 +81,8 @@ enum LedgerWireRevisionSnapshot: Codable {
         case .fundingAllocation(let value): self = .fundingAllocation(.init(value))
         case .event(let content, let dates): self = .event(.init(content), .init(dates))
         case .opening(let money, let day): self = .opening(.init(money), .init(day))
-        case .account(let name, let type, let inclusion): self = .account(name, type.rawValue, inclusion.liquidFunding)
+        case .account(let name, let type, let inclusion):
+            self = .account(name, type.rawValue, inclusion.liquidFunding, inclusion.inTotals)
         case .unit(let account, let currency): self = .unit(.init(account), currency.code)
         case .category(let name, let parent, let applicability):
             self = .category(name, parent.map(LedgerWireReference.init), applicability.rawValue)
@@ -108,11 +109,11 @@ enum LedgerWireRevisionSnapshot: Codable {
         case .event(let content, let dates):
             return try .event(content.value(units: units), dates.value())
         case .opening(let money, let day): return try .opening(money.value(), day.value())
-        case .account(let name, let type, let liquid):
+        case .account(let name, let type, let liquid, let inTotals):
             guard let kind = AccountType(rawValue: type) else { throw LedgerPersistenceError.invalidArchive }
             let record = try Account(
                 metadata: RecordMetadata(spaceID: space), name: name, type: kind,
-                inclusion: .init(liquidFunding: liquid))
+                inclusion: .init(liquidFunding: liquid, inTotals: inTotals))
             return .account(name: record.name, type: record.type, inclusion: record.inclusion)
         case .unit(let account, let currency):
             let record = try AccountUnit(

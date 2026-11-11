@@ -133,6 +133,7 @@
                 }
                 .accessibilityIdentifier("native.settings.connections")
                 preferenceLink(.aiAnalysis)
+                NativeSettingsImportButton()
                 if let localBooks {
                     NavigationLink {
                         NativeLocalBooks(session: localBooks)

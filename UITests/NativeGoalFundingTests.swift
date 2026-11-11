@@ -751,8 +751,10 @@ extension NativeGoalFundingTests {
     private func sameFrames(_ frames: [CGRect], _ originals: [CGRect]) -> Bool {
         frames.count == originals.count
             && zip(frames, originals).allSatisfy { frame, original in
-                [frame.minX - original.minX, frame.minY - original.minY, frame.width - original.width,
-                 frame.height - original.height].allSatisfy { abs($0) < 0.5 }
+                [
+                    frame.minX - original.minX, frame.minY - original.minY, frame.width - original.width,
+                    frame.height - original.height,
+                ].allSatisfy { abs($0) < 0.5 }
             }
     }
 

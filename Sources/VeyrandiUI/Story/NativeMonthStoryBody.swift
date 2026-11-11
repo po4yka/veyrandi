@@ -43,7 +43,7 @@
                 } label: {
                     Text.shell("Days covered")
                 }
-                .padding(.vertical, 10)
+                .padding(.vertical, 8)
                 .accessibilityIdentifier("native.story.daysCovered")
                 if let week = story.busiestWeek, let start = try? story.period.start.adding(days: week.firstDay - 1),
                     let end = try? story.period.start.adding(days: week.lastDay - 1)
@@ -55,13 +55,13 @@
                         } label: {
                             Text.shell("Week with the most expense")
                         }
-                        .padding(.vertical, 10)
+                        .padding(.vertical, 8)
                     }
                     .accessibilityIdentifier("native.story.busiestWeek")
                 }
                 Divider()
                 NavigationLink(value: ShellRoute.analytics(.cashFlow)) {
-                    Text.shell("Cash flow").frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 10)
+                    Text.shell("Cash flow").frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 8)
                 }
                 .accessibilityIdentifier("native.story.cashFlow")
             }

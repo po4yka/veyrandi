@@ -11,6 +11,7 @@ public enum LedgerCommandOperation: Hashable, Sendable {
     case rule(ClassificationRule)
     case template(EntryTemplate)
     case reorderCategories([EntityID<Category>])
+    case reorderAccounts([EntityID<Account>])
     case counterparty(Counterparty)
     case budget(BudgetPlan)
     case reviewedSubscription(ReviewedSubscriptionOwner)
@@ -88,7 +89,7 @@ public enum LedgerCommandOperation: Hashable, Sendable {
             .fundingUse(.init(spaceID: value.basis.spaceID, id: value.use.id))
         case .reviewedGoalRelease(let value):
             .fundingUse(.init(spaceID: value.basis.spaceID, id: value.use.id))
-        case .trashEvents, .restore, .reorderCategories: nil
+        case .trashEvents, .restore, .reorderCategories, .reorderAccounts: nil
         }
     }
 }

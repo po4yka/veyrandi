@@ -23,6 +23,7 @@
         @State private var repeatingPayment: NativeRepeatingPaymentRoute?
         @State private var isCreatingRepeatingPayment = false
         @State private var agenda = NativePlanningAgendaRoutes()
+        @State private var planForm: NativePlanFormRoute?
         @Environment(NativeBudgetUndoNotice.self) private var notice: NativeBudgetUndoNotice?
         /// After a restore the Undo button leaves with its notice, so VoiceOver lands on New budget.
         @AccessibilityFocusState private var newBudgetFocused: Bool
@@ -50,6 +51,8 @@
                 subscriptionsSection
                 NativeRepeatingPaymentsSection(
                     selected: $repeatingPayment, isCreating: $isCreatingRepeatingPayment)
+                Section { NativeOverviewTripsSection() }
+                    .environment(\.nativeOverviewRouteRoot, .planning)
                 NativePurchaseDecisionsLink()
                 NativeWorkComparisonLink()
                 NativePlansLink()
@@ -62,6 +65,9 @@
                 if let notice { NativeBudgetUndoBanner(notice: notice) }
             }
             .rootChrome(for: .planning)
+            // After rootChrome, so the toolbar's More menu reads the Planning items.
+            .environment(\.planningMenu, menu)
+            .sheet(item: $planForm) { NativePlanForm(route: $0, locale: locale) }
             .onChange(of: ledger.spaceID) { _, _ in notice?.clear() }
             .onChange(of: notice?.restoredCount) { _, _ in newBudgetFocused = true }
             .task(id: ledger.spaceID) { await reloadDrafts() }
@@ -94,6 +100,24 @@
             }
         }
         private func refreshDrafts() { Task { await reloadDrafts() } }
+
+        /// The Planning items of More open the same forms as the capsules here.
+        private var menu: NativePlanningMenu {
+            NativePlanningMenu(
+                hasBudget: !budgets.isEmpty,
+                budget: {
+                    notice?.clear()
+                    if let day = NativeFinancialDay.current(referenceDate), let end = try? day.adding(days: 365) {
+                        editor = .init(input: .init(spaceID: ledger.spaceID, anchor: day, horizonEnd: end))
+                    }
+                },
+                subscription: {
+                    subscriptionStart = nil
+                    subscriptionPicker = true
+                },
+                purchase: { planForm = .init(original: nil, purchase: true) },
+                expense: { planForm = .init(original: nil, purchase: false) })
+        }
 
         /// The name of a budget, with its bar and status once the current period is calculated. A cash budget keeps
         /// its name only: its remaining amount is the outstanding funded cash, not the limit less the spending.
@@ -144,16 +168,18 @@
         fileprivate var budgetsSection: some View {
             Section {
                 if let lead {
+                    NativePlanningLeadBlock(
+                        lead: lead, plan: budgets.first { $0.budget.id == lead.budgetID },
+                        shares: bars[lead.budgetID])
                     NavigationLink(
                         value: ShellRoute.budget(
                             root: .planning, spaceID: ledger.spaceID.rawValue, budgetID: lead.budgetID.rawValue)
                     ) {
-                        VStack(alignment: .leading, spacing: 12) {
-                            NativePlanningLeadSentence(lead: lead)
-                            if let shares = bars[lead.budgetID] { NativeBudgetBar(shares: shares, style: .lead) }
-                        }
-                        .padding(.vertical, 4)
+                        Text.shell("Open budget")
                     }
+                    .accessibilityIdentifier("native.planning.lead.open")
+                } else if ledger.book != nil, !budgets.contains(where: { $0.budget.definition.mode == .expenseLimit }) {
+                    NativePlanningNoBudget()
                 }
                 Button {
                     notice?.clear()
@@ -161,16 +187,13 @@
                         editor = .init(input: .init(spaceID: ledger.spaceID, anchor: day, horizonEnd: end))
                     }
                 } label: {
-                    Text.shell("New budget")
+                    Text.shell(budgets.isEmpty ? "Set a budget" : "New budget")
                 }
                 .buttonStyle(.actionCapsule)
                 .disabled(ledger.financialRead == nil)
                 .accessibilityFocused($newBudgetFocused)
                 .accessibilityIdentifier("native.budget.new").nativeWriteControl()
                 newCashBudgetButton
-                if ledger.book != nil, budgets.isEmpty {
-                    Text.shell("No budget records yet").accessibilityIdentifier("shell.empty.planning")
-                }
                 ForEach(budgets, id: \.budget.id) { plan in
                     NavigationLink(
                         value: ShellRoute.budget(
@@ -215,16 +238,8 @@
                 .buttonStyle(.actionCapsule)
                 .disabled(ledger.financialRead == nil).accessibilityIdentifier("native.subscription.new")
                 .nativeWriteControl()
-                if ledger.book?.planning.subscriptions.isEmpty == false {
-                    NativeSubscriptionCostsLink(root: .planning)
-                    NavigationLink(
-                        value: ShellRoute.subscriptionReview(root: .planning, spaceID: ledger.spaceID.rawValue)
-                    ) {
-                        Text.shell("Review subscriptions")
-                    }
-                    .accessibilityIdentifier("native.subscription.review.open")
-                }
-                ForEach(ledger.book?.planning.subscriptions ?? [], id: \.subscription.id) { owner in
+                subscriptionLinks
+                ForEach(activeSubscriptions, id: \.subscription.id) { owner in
                     NavigationLink(
                         value: ShellRoute.subscription(
                             root: .planning, spaceID: ledger.spaceID.rawValue, ownerID: owner.subscription.id.rawValue)
@@ -232,9 +247,69 @@
                         SubscriptionOwnerLabel(owner: owner)
                     }.accessibilityIdentifier("native.subscription.row.\(owner.subscription.id.rawValue.uuidString)")
                 }
+                subscriptionListLinks
             } header: {
                 Text.shell("Subscriptions")
             }
+        }
+
+        @ViewBuilder private var subscriptionLinks: some View {
+            if ledger.book?.planning.subscriptions.isEmpty == false {
+                NativeSubscriptionCostsLink(root: .planning)
+                NavigationLink(
+                    value: ShellRoute.subscriptionReview(root: .planning, spaceID: ledger.spaceID.rawValue)
+                ) {
+                    LabeledContent {
+                        if toReview > 0 { Text("\(toReview) to review", bundle: .module) }
+                    } label: {
+                        Text.shell("Review subscriptions")
+                    }
+                }
+                .accessibilityIdentifier("native.subscription.review.open")
+            }
+        }
+
+        @ViewBuilder private var subscriptionListLinks: some View {
+            if otherSubscriptions > 0 {
+                NavigationLink(value: ShellRoute.subscriptions(root: .planning, spaceID: ledger.spaceID.rawValue)) {
+                    LabeledContent {
+                        Text(otherSubscriptions, format: .number)
+                    } label: {
+                        Text.shell("Paused, ending and ended")
+                    }
+                }
+                .accessibilityIdentifier("native.subscriptions.others")
+            }
+            if ledger.book?.planning.subscriptions.isEmpty == false {
+                NavigationLink(value: ShellRoute.subscriptions(root: .planning, spaceID: ledger.spaceID.rawValue)) {
+                    Text.shell("All subscriptions")
+                }
+                .accessibilityIdentifier("native.subscriptions.open")
+            }
+        }
+
+        /// The block lists the active group; the list page shows the rest.
+        private var activeSubscriptions: [SubscriptionPlan] {
+            guard let today = NativeFinancialDay.current(referenceDate) else { return [] }
+            return NativeSubscriptionStatus.groups(ledger.book?.planning.subscriptions ?? [], on: today)
+                .first { $0.group == .active }?.plans ?? []
+        }
+
+        /// Paused, cancelling and ended subscriptions; archived ones stay on the list page only.
+        private var otherSubscriptions: Int {
+            guard let today = NativeFinancialDay.current(referenceDate) else { return 0 }
+            return NativeSubscriptionStatus.groups(ledger.book?.planning.subscriptions ?? [], on: today)
+                .filter { $0.group == .pausedOrEnding || $0.group == .ended }.map(\.plans.count).reduce(0, +)
+        }
+
+        /// The subscriptions with a decision to make or a usage question due.
+        private var toReview: Int {
+            guard let book = ledger.book, let today = NativeFinancialDay.current(referenceDate) else { return 0 }
+            let plans = book.planning.subscriptions.filter { $0.subscription.metadata.state.isActive }
+            let decisions =
+                (try? SubscriptionDecisionPoints.evaluate(plans, accounts: book.accounts, today: today)) ?? []
+            let usage = SubscriptionPortfolio.dueForUsageReview(plans, today: today)
+            return Set(decisions.map(\.subscription) + usage.map(\.subscription.id)).count
         }
 
         /// The picker closes first; the form opens after it, with the chosen start.
@@ -276,12 +351,7 @@
         let owner: SubscriptionPlan
         @Environment(\.amountsHidden) private var hidden
         var body: some View {
-            VStack(alignment: .leading) {
-                if hidden { Text.shell("Subscription") } else { Text(verbatim: owner.subscription.name) }
-                if owner.subscription.metadata.state == .archived {
-                    Text.shell("Archived local tracking").font(.caption).foregroundStyle(.secondary)
-                }
-            }
+            if hidden { Text.shell("Subscription") } else { Text(verbatim: owner.subscription.name) }
         }
     }
 

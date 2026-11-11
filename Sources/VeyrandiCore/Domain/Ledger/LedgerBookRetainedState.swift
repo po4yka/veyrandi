@@ -141,7 +141,7 @@ extension LedgerBook {
                 .reviewedFundingUse, .reviewedPlanFundingUse, .reviewedFundingProposal, .reviewedFundingMove,
                 .reviewedGoalRelease:
                 try operation.requireFinancialOwnerSpace(spaceID)
-            case .trashEvents, .restore, .reorderCategories: break
+            case .trashEvents, .restore, .reorderCategories, .reorderAccounts: break
             }
         }
     }

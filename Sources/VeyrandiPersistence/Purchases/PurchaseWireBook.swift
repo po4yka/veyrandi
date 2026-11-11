@@ -76,10 +76,13 @@ struct PurchaseWireWait: Codable {
         }
         start.rejected = Set(rejected.map { .init($0) })
         func words(_ values: [String]) throws -> Set<NativeWaitReason> {
-            try Set(values.map { word in
-                guard let reason = NativeWaitReason(rawValue: word) else { throw LedgerPersistenceError.invalidArchive }
-                return reason
-            })
+            try Set(
+                values.map { word in
+                    guard let reason = NativeWaitReason(rawValue: word) else {
+                        throw LedgerPersistenceError.invalidArchive
+                    }
+                    return reason
+                })
         }
         start.reasons = try words(reasons)
         start.decisionReasons = try words(decisionReasons)
@@ -277,7 +280,8 @@ struct PurchaseWireBook: Codable {
             settings: .init(
                 reviewCategories: Set(reviewCategories.map { .init($0) }),
                 smallPurchaseThreshold: try smallThreshold?.value(), payPerHour: try payPerHour?.value(),
-                waitTiers: try NativeWaitTiers(rows: waitTiers.map { try .init(from: ExactDecimal($0.from), days: $0.days) }),
+                waitTiers: try NativeWaitTiers(
+                    rows: waitTiers.map { try .init(from: ExactDecimal($0.from), days: $0.days) }),
                 payJob: payJob.map { .init($0) }),
             revision: Revision(revision))
     }

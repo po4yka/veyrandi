@@ -31,6 +31,8 @@ enum ShellRouteFixtures {
             (.subscriptionCosts(root: .overview, spaceID: space), .overview),
             (.purchaseDecisions(root: .planning, spaceID: space), .planning),
             (.subscriptionReview(root: .planning, spaceID: space), .planning),
+            (.subscriptions(root: .planning, spaceID: space), .planning),
+            (.planningOverview(spaceID: space, .trips), .planning),
             (.debt(root: .capital, spaceID: space, debtID: entity), .capital),
             (.debt(root: .overview, spaceID: space, debtID: entity), .overview),
             (.investment(root: .capital, spaceID: space, positionID: entity), .capital),

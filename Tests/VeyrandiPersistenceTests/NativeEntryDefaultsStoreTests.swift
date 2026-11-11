@@ -84,3 +84,21 @@ extension NativeEntryDefaultsStoreTests {
         } catch DomainValidationError.conflict { return "conflict" } catch { return String(describing: error) }
     }
 }
+
+extension NativeEntryDefaultsStoreTests {
+    @Test func everyEntryPreferenceSurvivesTheStore() async throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = try SwiftDataEntryDefaultsStore(storeURL: directory.appending(path: "defaults.store"))
+        let category = ScopedReference<VeyrandiCore.Category>(spaceID: SpaceID(), id: .init())
+        let value = try NativeEntryDefaults(
+            mode: .amountFirst, defaultCategories: [category], dateMode: .lastUsed, keypad: .calculator,
+            arithmetic: true, hiddenFields: [.tags, .location])
+        let accepted = try await store.save(value, expectedRevision: .initial)
+        let read = try await store.read()
+        #expect(read == accepted)
+        #expect(read.defaultCategories == [category] && read.dateMode == .lastUsed && read.keypad == .calculator)
+        #expect(read.arithmetic && read.hiddenFields == [.tags, .location])
+    }
+}

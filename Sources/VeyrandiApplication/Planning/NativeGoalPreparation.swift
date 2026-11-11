@@ -103,18 +103,7 @@ public enum NativeGoalPreparation {
     public static func prepare(
         _ input: NativeGoalInput, amount: Money, read: FinancialEngineRead, deviceID: UUID, at instant: Date
     ) throws -> NativeGoalPrepared {
-        guard input.spaceID == read.ledger.spaceID else { throw DomainValidationError.scopeMismatch }
-        guard let currency = input.currency else { throw DomainValidationError.missingReference("goal currency") }
-        try amount.require(currency: currency); try amount.requireEntryPrecision()
-        if let original = input.original {
-            guard read.ledger.planning.goals.contains(original.goal),
-                read.ledger.planning.targets.contains(original.target),
-                original.goal.metadata.state.isActive, original.target.metadata.state.isActive
-            else { throw DomainValidationError.conflict }
-            guard currency == original.target.definition.target?.currency else {
-                throw DomainValidationError.invalidState("goal target currency requires new target")
-            }
-        }
+        let currency = try requireValid(input, amount: amount, read: read)
         let targetMetadata = try RecordMetadata(
             spaceID: input.spaceID, createdAt: input.original?.target.metadata.createdAt ?? instant,
             updatedAt: instant)
@@ -132,17 +121,7 @@ public enum NativeGoalPreparation {
         let goal = try SavingsGoal(
             id: input.goalID, metadata: goalMetadata, target: .init(spaceID: input.spaceID, id: target.id),
             account: input.account.map { .init(spaceID: input.spaceID, id: $0) }, image: input.original?.goal.image)
-        var expected: [ExpectedLedgerRevision] = []
-        if let original = input.original {
-            expected = [
-                .init(
-                    target: .goal(.init(spaceID: input.spaceID, id: goal.id)), revision: original.goal.metadata.revision
-                ),
-                .init(
-                    target: .fundingTarget(.init(spaceID: input.spaceID, id: target.id)),
-                    revision: original.target.metadata.revision),
-            ]
-        }
+        let expected = expectedRevisions(input, goal: goal, target: target)
         let digest = try payloadDigest(input, amount: amount, deviceID: deviceID, at: instant)
         let command = try LedgerCommand(
             identity: .init(operationID: input.operationID, payloadDigest: digest, expectedRevisions: expected),
@@ -154,6 +133,37 @@ public enum NativeGoalPreparation {
         return try .init(
             command: command, expectedBasis: read.basis,
             source: .init(goal: acceptedGoal, target: acceptedTarget))
+    }
+    private static func requireValid(_ input: NativeGoalInput, amount: Money, read: FinancialEngineRead) throws
+        -> Currency
+    {
+        guard input.spaceID == read.ledger.spaceID else { throw DomainValidationError.scopeMismatch }
+        guard let currency = input.currency else { throw DomainValidationError.missingReference("goal currency") }
+        try amount.require(currency: currency); try amount.requireEntryPrecision()
+        if let original = input.original {
+            guard read.ledger.planning.goals.contains(original.goal),
+                read.ledger.planning.targets.contains(original.target),
+                original.goal.metadata.state.isActive, original.target.metadata.state.isActive
+            else { throw DomainValidationError.conflict }
+            guard currency == original.target.definition.target?.currency else {
+                throw DomainValidationError.invalidState("goal target currency requires new target")
+            }
+        }
+        return currency
+    }
+
+    private static func expectedRevisions(
+        _ input: NativeGoalInput, goal: SavingsGoal, target: FundingTarget
+    ) -> [ExpectedLedgerRevision] {
+        guard let original = input.original else { return [] }
+        return [
+            .init(
+                target: .goal(.init(spaceID: input.spaceID, id: goal.id)), revision: original.goal.metadata.revision
+            ),
+            .init(
+                target: .fundingTarget(.init(spaceID: input.spaceID, id: target.id)),
+                revision: original.target.metadata.revision),
+        ]
     }
     private static func payloadDigest(
         _ input: NativeGoalInput, amount: Money, deviceID: UUID, at instant: Date

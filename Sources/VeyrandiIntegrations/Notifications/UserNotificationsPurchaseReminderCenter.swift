@@ -45,7 +45,8 @@ public actor UserNotificationsPurchaseReminderCenter: NativePurchaseReminderSche
     static func fire(_ request: NativePurchaseReminderRequest, timeZone: TimeZone) -> DateComponents? {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
-        var parts = DateComponents(year: request.day.year, month: request.day.month, day: request.day.day, hour: fireHour)
+        var parts = DateComponents(
+            year: request.day.year, month: request.day.month, day: request.day.day, hour: fireHour)
         guard var date = calendar.date(from: parts) else { return nil }
         if let notBefore = request.notBefore {
             for _ in 0..<3 where date < notBefore {

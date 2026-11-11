@@ -18,59 +18,71 @@
 
         var body: some View {
             List {
-                if let lead = leading {
-                    Section {
-                        NavigationLink {
-                            NativeOverviewSourceRecords(eventIDs: Set(lead.records), title: "Answered purchases")
-                        } label: {
-                            VStack(alignment: .leading, spacing: 4) {
-                                label(lead.key).font(.headline)
-                                Text.shell("\(lead.notWorthIt) of \(lead.answered) purchases were marked not worth it")
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
-                        .accessibilityIdentifier("native.purchases.patterns.insight")
-                    }
-                }
-                Section {
-                    if groups.isEmpty { Text.shell("Answer a few Worth it? questions to see patterns.") }
-                    ForEach(Array(groups.enumerated()), id: \.offset) { index, group in
-                        NavigationLink {
-                            NativeOverviewSourceRecords(eventIDs: Set(group.records), title: "Answered purchases")
-                        } label: {
-                            LabeledContent {
-                                figure(group)
-                            } label: {
-                                label(group.key)
-                            }
-                        }
-                        .accessibilityIdentifier("native.purchases.patterns.group.\(index)")
-                    }
-                } header: {
-                    Text.shell("Not worth it, by group")
-                } footer: {
-                    Text.shell("A rate shows from 5 answers. A deleted record leaves every group.")
-                }
+                leadSection
+                groupsSection
                 smallSection
                 settingsSection
-                if let currency = currencySession?.value?.reportingCurrency
-                    ?? ledger.book?.units.first(where: { $0.metadata.state.isActive })?.currency
-                {
-                    Section {
-                        NavigationLink {
-                            NativeWaitTiersPage(session: session, currency: currency)
-                        } label: {
-                            Text.shell("Wait by price")
-                        }
-                        .accessibilityIdentifier("native.purchases.tiers")
-                    }
-                }
+                tiersSection
             }
             .navigationTitle(Text.shell("Spending patterns"))
             .toolbarTitleDisplayMode(.inline)
             .onAppear {
                 threshold = session.book.settings.smallPurchaseThreshold?.amount.canonicalString ?? ""
                 pay = session.book.settings.payPerHour?.amount.canonicalString ?? ""
+            }
+        }
+
+        @ViewBuilder private var leadSection: some View {
+            if let lead = leading {
+                Section {
+                    NavigationLink {
+                        NativeOverviewSourceRecords(eventIDs: Set(lead.records), title: "Answered purchases")
+                    } label: {
+                        VStack(alignment: .leading, spacing: 4) {
+                            label(lead.key).font(.headline)
+                            Text.shell("\(lead.notWorthIt) of \(lead.answered) purchases were marked not worth it")
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .accessibilityIdentifier("native.purchases.patterns.insight")
+                }
+            }
+        }
+
+        @ViewBuilder private var groupsSection: some View {
+            Section {
+                if groups.isEmpty { Text.shell("Answer a few Worth it? questions to see patterns.") }
+                ForEach(Array(groups.enumerated()), id: \.offset) { index, group in
+                    NavigationLink {
+                        NativeOverviewSourceRecords(eventIDs: Set(group.records), title: "Answered purchases")
+                    } label: {
+                        LabeledContent {
+                            figure(group)
+                        } label: {
+                            label(group.key)
+                        }
+                    }
+                    .accessibilityIdentifier("native.purchases.patterns.group.\(index)")
+                }
+            } header: {
+                Text.shell("Not worth it, by group")
+            } footer: {
+                Text.shell("A rate shows from 5 answers. A deleted record leaves every group.")
+            }
+        }
+
+        @ViewBuilder private var tiersSection: some View {
+            if let currency = currencySession?.value?.reportingCurrency
+                ?? ledger.book?.units.first(where: { $0.metadata.state.isActive })?.currency
+            {
+                Section {
+                    NavigationLink {
+                        NativeWaitTiersPage(session: session, currency: currency)
+                    } label: {
+                        Text.shell("Wait by price")
+                    }
+                    .accessibilityIdentifier("native.purchases.tiers")
+                }
             }
         }
 
@@ -116,10 +128,18 @@
             default: Text.shell("No income before")
             }
         }
+    }
 
+    extension NativePurchasePatternsPage {
         private func smallLine(_ limit: Money) -> NativeSmallPurchases? {
             guard let book = ledger.book, let today = NativeFinancialDay.current(referenceDate) else { return nil }
             return try? NativePurchasePatterns.small(ledger: book, threshold: limit, today: today)
+        }
+
+        private func smallLabel(_ limit: Money, _ line: NativeSmallPurchases) -> Text {
+            Text.shell(
+                "Purchases below \(text.money(limit)) this month: \(line.count), \(text.money(line.total))"
+            )
         }
 
         @ViewBuilder private var smallSection: some View {
@@ -131,9 +151,7 @@
                         if hidden {
                             Text.shell("Purchases: \(line.count)")
                         } else {
-                            Text.shell(
-                                "Purchases below \(text.money(limit)) this month: \(line.count), \(text.money(line.total))"
-                            )
+                            smallLabel(limit, line)
                         }
                     }
                     .accessibilityIdentifier("native.purchases.patterns.small")

@@ -44,7 +44,7 @@ final class NativeEntryCategoryTests: XCTestCase {
         let picker = app.shellElement("native.entry.category")
         XCTAssertTrue(picker.waitForExistence(timeout: shellTimeout))
         guard picker.exists else { return }
-        picker.tap(); app.buttons["Groceries"].tap()
+        app.buttons["native.entry.categoryChip.Groceries"].tap()
         let amount = app.textFields["native.entry.amount"]
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout)); amount.tap(); amount.typeText("30")
         app.shellElement("native.entry.cancel").tap(); app.buttons["Save draft and close"].tap()

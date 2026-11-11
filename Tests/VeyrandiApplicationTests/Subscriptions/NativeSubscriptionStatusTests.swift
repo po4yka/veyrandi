@@ -1,0 +1,169 @@
+import Foundation
+import Testing
+import VeyrandiCore
+
+@testable import VeyrandiApplication
+
+/// The subscription list groups, the page facts, the cancel flow, Keep, Delete, and Apply from the next charge.
+/// Today is 24 September 2026; a monthly subscription charges on the 22nd through 31 August 2027.
+@Suite("Native subscription state")
+struct NativeSubscriptionStatusTests {
+    let engine: SubscriptionReviewEngineTests
+    var fixture: NativeSubscriptionPlanFixture { engine.fixture }
+    var instant: Date { fixture.metadata.createdAt }
+
+    init() throws { engine = try SubscriptionReviewEngineTests() }
+
+    @Test("Cancel is cancelling until its day and ended after it; Keep clears it")
+    func cancelAndKeep() throws {
+        let plan = try engine.monthly("Music", "9.99")
+        #expect(NativeSubscriptionStatus.state(plan, on: fixture.today) == .active)
+        let day = try fixture.day(2026, 10, 21)
+        let cancelled = try NativeSubscriptionEditing.lifecycle(plan, action: .cancel(day), at: instant)
+        #expect(NativeSubscriptionStatus.state(cancelled, on: fixture.today) == .cancelling(day))
+        #expect(NativeSubscriptionStatus.state(cancelled, on: try fixture.day(2026, 10, 22)) == .ended)
+        #expect(try cancelled.chargeDates(in: .init(start: fixture.today, end: fixture.day(2026, 12, 31))) == [])
+        let kept = try NativeSubscriptionEditing.lifecycle(cancelled, action: .keep, at: instant)
+        #expect(kept.subscription.profile.cancelOn == nil)
+        #expect(NativeSubscriptionStatus.state(kept, on: fixture.today) == .active)
+        #expect(
+            try kept.chargeDates(in: .init(start: fixture.today, end: fixture.day(2026, 11, 30))) == [
+                try fixture.day(2026, 10, 22), try fixture.day(2026, 11, 22),
+            ])
+        #expect(throws: DomainValidationError.self) {
+            try NativeSubscriptionEditing.lifecycle(kept, action: .keep, at: instant)
+        }
+    }
+
+    @Test("Only an archived subscription is deleted, and no group lists it")
+    func deletePermanently() throws {
+        let plan = try engine.monthly("Cloud", "2.99")
+        #expect(throws: DomainValidationError.self) {
+            try NativeSubscriptionEditing.lifecycle(plan, action: .delete, at: instant)
+        }
+        let archived = try NativeSubscriptionEditing.lifecycle(plan, action: .archive, at: instant)
+        let deleted = try NativeSubscriptionEditing.lifecycle(archived, action: .delete, at: instant)
+        #expect(NativeSubscriptionStatus.state(deleted, on: fixture.today) == .deleted)
+        let groups = NativeSubscriptionStatus.groups([deleted, archived], on: fixture.today)
+        #expect(groups.map(\.group) == [.archived])
+        #expect(groups.first?.plans.count == 1)
+    }
+
+    @Test("Groups follow the state and search filters by name")
+    func groupsAndSearch() throws {
+        let active = try engine.monthly("Video", "12.99")
+        let paused = try NativeSubscriptionEditing.lifecycle(
+            try engine.monthly("Gym", "30.00"),
+            action: .pause(.init(start: fixture.today, end: fixture.day(2026, 12, 31))), at: instant)
+        let ended = try NativeSubscriptionEditing.lifecycle(
+            try engine.monthly("News", "5.00"), action: .end(fixture.day(2026, 9, 23)), at: instant)
+        let groups = NativeSubscriptionStatus.groups([paused, ended, active], on: fixture.today)
+        #expect(groups.map(\.group) == [.active, .pausedOrEnding, .ended])
+        #expect(groups.map { $0.plans.map(\.subscription.name) } == [["Video"], ["Gym"], ["News"]])
+        #expect(
+            NativeSubscriptionStatus.groups([paused, ended, active], on: fixture.today, matching: "vid").map(\.group)
+                == [.active])
+    }
+
+    @Test("Coming up names the next charge and the end of a trial; the next charge is after today")
+    func comingUp() throws {
+        let trial = try ServiceInterval(
+            metadata: fixture.metadata, subscription: .init(spaceID: fixture.space, id: .init()),
+            dates: .init(start: fixture.day(2026, 9, 1), end: fixture.day(2026, 10, 5)), kind: .trial)
+        let base = try engine.monthly("Learning", "8.00")
+        let plan = try engine.with(
+            base,
+            access: [
+                try ServiceInterval(
+                    id: trial.id, metadata: fixture.metadata,
+                    subscription: .init(spaceID: fixture.space, id: base.subscription.id), dates: trial.dates,
+                    kind: .trial)
+            ])
+        #expect(NativeSubscriptionStatus.state(plan, on: fixture.today) == .trial)
+        let items = try NativeSubscriptionStatus.comingUp(plan, on: fixture.today)
+        #expect(
+            items == [
+                .trialEnds(try fixture.day(2026, 10, 5)),
+                .charge(try fixture.day(2026, 10, 22), amount: try fixture.money("8.00"), first: false),
+            ])
+        let next = try NativeSubscriptionStatus.nextCharge(plan, after: fixture.day(2026, 10, 22))
+        #expect(next == (try fixture.day(2026, 11, 22)))
+    }
+
+    @Test("Paid this year adds this payee's expenses of the year through today")
+    func paidThisYear() throws {
+        let book = try engine.expenses([
+            ("Music", "9.99", fixture.day(2025, 12, 22)),
+            ("Music", "9.99", fixture.day(2026, 7, 22)),
+            ("Music", "9.99", fixture.day(2026, 8, 22)),
+            ("Bakery", "4.00", fixture.day(2026, 8, 23)),
+        ])
+        let plan = try engine.monthly("music", "9.99")
+        let paid = try NativeSubscriptionStatus.paidThisYear(plan, read: book, on: fixture.today)
+        #expect(paid == (try fixture.money("19.98")))
+    }
+
+    @Test("A term that ends before the horizon is a fixed term")
+    func fixedTerm() throws {
+        let plan = try fixture.plan(
+            "Course", .monthly(every: 1, day: 22), anchor: fixture.day(2026, 9, 22), through: fixture.day(2027, 2, 28),
+            prices: [.init(first: fixture.day(2026, 9, 1), last: fixture.day(2027, 2, 28), amount: "20.00")],
+            horizon: .init(start: fixture.day(2026, 9, 1), end: fixture.day(2027, 8, 31)))
+        #expect(NativeSubscriptionStatus.state(plan, on: fixture.today) == .fixedTerm(try fixture.day(2027, 2, 28)))
+        #expect(NativeSubscriptionStatus.state(plan, on: fixture.today).group == .active)
+    }
+
+    @Test("A price edit applies from the next charge, today, or a chosen day")
+    func applyFrom() throws {
+        let plan = try engine.monthly("Music", "9.99")
+        let today = fixture.today
+        #expect(
+            try NativeSubscriptionEditing.applyStart(plan, from: .nextCharge, chosen: today, today: today)
+                == (try fixture.day(2026, 10, 22)))
+        #expect(try NativeSubscriptionEditing.applyStart(plan, from: .today, chosen: today, today: today) == today)
+        let later = try fixture.day(2026, 12, 1)
+        #expect(try NativeSubscriptionEditing.applyStart(plan, from: .date, chosen: later, today: today) == later)
+        #expect(
+            try NativeSubscriptionEditing.applyStart(plan, from: .date, chosen: fixture.day(2026, 9, 1), today: today)
+                == today)
+    }
+
+    @Test("Price varies orders lowest, estimate and highest")
+    func priceRange() throws {
+        let range = try NativeSubscriptionEditing.range(
+            low: fixture.money("8.00"), estimate: fixture.money("9.99"), high: fixture.money("12.00"))
+        #expect(range.low == (try fixture.money("8.00")))
+        #expect(range.high == (try fixture.money("12.00")))
+        #expect(throws: DomainValidationError.self) {
+            try NativeSubscriptionEditing.range(
+                low: fixture.money("10.00"), estimate: fixture.money("9.99"), high: fixture.money("12.00"))
+        }
+    }
+
+    @Test("Keep restores a fixed-term end; a cancel that removed a later price cannot be kept or undone")
+    func keepAndUndoLimits() throws {
+        let fixed = try fixture.plan(
+            "Course", .monthly(every: 1, day: 22), anchor: fixture.day(2026, 9, 22), through: fixture.day(2027, 2, 28),
+            prices: [.init(first: fixture.day(2026, 9, 1), last: fixture.day(2027, 2, 28), amount: "20.00")],
+            horizon: .init(start: fixture.day(2026, 9, 1), end: fixture.day(2027, 8, 31)))
+        let cancelled = try NativeSubscriptionEditing.lifecycle(
+            fixed, action: .cancel(fixture.day(2026, 11, 30)), at: instant)
+        #expect(NativeSubscriptionEditing.canUndo(cancelled, restoring: fixed))
+        let kept = try NativeSubscriptionEditing.lifecycle(cancelled, action: .keep, at: instant)
+        #expect(NativeSubscriptionStatus.state(kept, on: fixture.today) == .fixedTerm(try fixture.day(2027, 2, 28)))
+        let stepped = try fixture.plan(
+            "Video", .monthly(every: 1, day: 22), anchor: fixture.day(2026, 9, 22), through: fixture.day(2027, 8, 31),
+            prices: [
+                .init(first: fixture.day(2026, 9, 1), last: fixture.day(2026, 12, 31), amount: "10.00"),
+                .init(first: fixture.day(2027, 1, 1), last: fixture.day(2027, 8, 31), amount: "12.00"),
+            ],
+            horizon: .init(start: fixture.day(2026, 9, 1), end: fixture.day(2027, 8, 31)))
+        let ended = try NativeSubscriptionEditing.lifecycle(
+            stepped, action: .cancel(fixture.day(2026, 11, 30)), at: instant)
+        #expect(ended.subscription.profile.cancellation?.reversible == false)
+        #expect(!NativeSubscriptionEditing.canUndo(ended, restoring: stepped))
+        #expect(throws: DomainValidationError.self) {
+            try NativeSubscriptionEditing.lifecycle(ended, action: .keep, at: instant)
+        }
+    }
+}

@@ -14,6 +14,7 @@
         case status(NativePlanStatus)
         case comparison
         case scenario(NativePlanScenario?)
+        case estimate
 
         var id: String {
             switch self {
@@ -25,6 +26,7 @@
             case .status(let status): "status.\(status.rawValue)"
             case .comparison: "comparison"
             case .scenario(let value): "scenario.\(String(describing: value?.id))"
+            case .estimate: "estimate"
             }
         }
     }

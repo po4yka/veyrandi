@@ -55,4 +55,45 @@ struct NativeSubscriptionLifecycleTests {
             try NativeSubscriptionPreparation.evaluate(restored, read: read, cutoff: from.adding(days: 1)).value?.actual
                 .value == .zero)
     }
+
+    /// Undo of a saved pause gives the earlier schedule again; Delete permanently needs an archived subscription.
+    @Test func aSavedPauseCanBeUndoneAndAnArchivedSubscriptionDeleted() throws {
+        let fixture = try NativeLedgerFixture()
+        let original = try NativeSubscriptionOwnerTests().annual(fixture)
+        let setup = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
+        let owned = try setup.applying(
+            NativeSubscriptionOwnerTests().ownerCommand(
+                original, original: nil, read: fixture.read(setup), fixture: fixture), at: fixture.instant
+        ).book
+        let stored = owned.planning.subscriptions[0]
+        func save(
+            _ proposed: SubscriptionPlan, over current: SubscriptionPlan, in book: LedgerBook
+        ) throws -> LedgerBook {
+            let prepared = try NativeSubscriptionPreparation.prepare(
+                .init(
+                    proposed: proposed, original: current, operationID: UUID(), cutoff: fixture.day,
+                    timeZoneIdentifier: "UTC"),
+                read: fixture.read(book), deviceID: fixture.device, at: fixture.instant)
+            return try book.applying(prepared.command, at: fixture.instant).book
+        }
+        let paused = try save(
+            NativeSubscriptionEditing.lifecycle(stored, action: .pause(stored.horizon), at: fixture.instant),
+            over: stored, in: owned)
+        let accepted = paused.planning.subscriptions[0]
+        #expect(accepted.recurrences[0].terms.pauses.isEmpty == false)
+        let undone = try save(
+            NativeSubscriptionEditing.undo(accepted, restoring: stored, at: fixture.instant), over: accepted,
+            in: paused)
+        let back = undone.planning.subscriptions[0]
+        #expect(back.recurrences[0].terms.pauses.isEmpty)
+        #expect(back.terms.map(\.effective) == stored.terms.map(\.effective))
+        let archived = try save(
+            NativeSubscriptionEditing.lifecycle(back, action: .archive, at: fixture.instant), over: back, in: undone)
+        let deleted = try save(
+            NativeSubscriptionEditing.lifecycle(
+                archived.planning.subscriptions[0], action: .delete, at: fixture.instant),
+            over: archived.planning.subscriptions[0], in: archived)
+        #expect(
+            NativeSubscriptionStatus.state(deleted.planning.subscriptions[0], on: fixture.day) == .deleted)
+    }
 }

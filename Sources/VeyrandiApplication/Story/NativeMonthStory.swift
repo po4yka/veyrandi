@@ -76,9 +76,10 @@ public enum NativeMonthStoryCalculation {
             weeks.append(.init(firstDay: first, lastDay: last, spending: sum, covered: start <= today))
             first = last + 1
         }
-        let monthDays = (28...31).last { day in
-            (try? FinancialDate(year: period.start.year, month: period.start.month, day: day)) != nil
-        } ?? length
+        let monthDays =
+            (28...31).last { day in
+                (try? FinancialDate(year: period.start.year, month: period.start.month, day: day)) != nil
+            } ?? length
         let covered = today < period.start ? 0 : period.start.days(to: min(today, period.end)) + 1
         return .init(
             period: period, income: report.totals.income, spending: report.totals.netSpending,

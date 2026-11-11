@@ -51,7 +51,8 @@ public enum NativeIncomePosition {
             let annual = try monthly.multiplied(by: ExactRational(ExactDecimal(integer: 12)))
             let equivalised = try annual.divided(by: equivalenceScale(profile))
             let thresholds = try cuts.enumerated().map { index, cut in
-                let share = try ExactRational(numerator: ExactDecimal(integer: Int64(index + 1)), denominator: ExactDecimal(integer: 10))
+                let share = try ExactRational(
+                    numerator: ExactDecimal(integer: Int64(index + 1)), denominator: ExactDecimal(integer: 10))
                 return try DistributionThreshold(
                     value: ExactRational(cut), below: RationalInterval(lower: share, upper: share))
             }

@@ -36,7 +36,9 @@ struct PlanningWireBudgetInput: Codable {
         original = .init(value.original); name = value.name; currency = .init(value.currency)
         anchor = .init(value.anchor); horizon = .init(value.horizonEnd); cycle = .init(value.cycle)
         rollover = value.rollover.rawValue
-        envelopes = value.envelopes.map { .init(rule: $0.ruleID.rawValue, category: $0.categoryID.rawValue) }
+        envelopes = value.envelopes.map {
+            .init(rule: $0.ruleID.rawValue, category: $0.categoryID.rawValue, newCategory: $0.newCategoryName)
+        }
     }
     func value() throws -> NativeBudgetInput {
         guard let rollover = RolloverMode(rawValue: rollover) else { throw LedgerPersistenceError.invalidArchive }
@@ -44,11 +46,14 @@ struct PlanningWireBudgetInput: Codable {
             restoringBudgetID: .init(budget), operationID: operation, spaceID: .init(space),
             original: original.value(), name: name, currency: currency.value(), anchor: anchor.value(),
             horizonEnd: horizon.value(), cycle: cycle.value(), rollover: rollover,
-            envelopes: envelopes.map { .init(ruleID: .init($0.rule), categoryID: .init($0.category)) })
+            envelopes: envelopes.map {
+                .init(ruleID: .init($0.rule), categoryID: .init($0.category), newCategoryName: $0.newCategory)
+            })
     }
 }
 struct PlanningWireEnvelope: Codable {
     let rule: UUID, category: UUID
+    let newCategory: String?
 }
 struct PlanningWireEnvelopeText: Codable {
     let rule: UUID, text: String

@@ -9,17 +9,25 @@
         let accounts: [Account]
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @State private var lifecycle: SubscriptionLifecycleRoute?
 
         var body: some View {
             if !model.couldSave.isEmpty {
                 Section {
                     ForEach(model.couldSave, id: \.subscription) { line in
                         row(line.name, amount: line.yearly, suffix: "each year")
+                            .swipeActions { actions(line.subscription) }
+                            .contextMenu { actions(line.subscription) }
                     }
                 } header: {
                     Text.shell("Could save")
                 } footer: {
                     Text.shell("Subscriptions that you do not use, with their yearly cost.")
+                }
+                .sheet(item: $lifecycle) { route in
+                    NativeSubscriptionLifecycleForm(original: route.original, choice: route.choice, day: route.day)
                 }
             }
             ForEach(model.overlaps, id: \.kind) { overlap in
@@ -97,6 +105,26 @@
                 }
             }
             .accessibilityElement(children: .combine)
+        }
+
+        /// Pause and Cancel open the same reviewed lifecycle form as the subscription page.
+        @ViewBuilder private func actions(_ id: EntityID<Subscription>) -> some View {
+            if let plan = ledger.book?.planning.subscriptions.first(where: { $0.subscription.id == id }),
+                plan.subscription.metadata.state.isActive, let day = NativeFinancialDay.current(referenceDate)
+            {
+                Button {
+                    lifecycle = .init(original: plan, choice: .pause, day: day)
+                } label: {
+                    Text.shell("Pause")
+                }
+                .accessibilityIdentifier("native.subscription.couldSave.pause")
+                Button(role: .destructive) {
+                    lifecycle = .init(original: plan, choice: .cancel, day: day)
+                } label: {
+                    Text.shell("Cancel subscription")
+                }
+                .accessibilityIdentifier("native.subscription.couldSave.cancel")
+            }
         }
     }
 #endif

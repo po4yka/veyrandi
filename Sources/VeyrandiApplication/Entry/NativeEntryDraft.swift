@@ -50,6 +50,8 @@ public struct NativeEntryDraft: Hashable, Sendable {
     /// The Location choice. `nil` keeps the place of the earlier record. A new place stays here until save.
     public var place: NativeRecordPlaceChoice?
     public var overviewTripID: UUID?
+    /// The capture method that made the draft; nil for a form draft.
+    public var captureSource: NativeCaptureSource?
     public var planPayment: NativeEntryPlanPayment?
     public let operationID: UUID
     public let eventID: EntityID<LedgerEvent>

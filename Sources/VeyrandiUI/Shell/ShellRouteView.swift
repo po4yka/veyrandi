@@ -43,6 +43,7 @@
             case .purchaseDecisions: NativePurchaseDecisionsPage()
             case .purchaseFocus(_, _, let focus): NativePurchaseDecisionsPage(focus: focus)
             case .subscriptionReview: NativeSubscriptionReviewPage()
+            case let .subscriptions(root, _): NativeSubscriptionListPage(root: root)
             case let .goal(_, _, goalID): NativeGoalDetail(goalID: .init(goalID))
             case let .subscription(_, _, ownerID): NativeSubscriptionDetail(ownerID: .init(ownerID))
             case let .debt(_, _, debtID): NativeDebtDetail(debtID: .init(debtID))
@@ -58,6 +59,8 @@
             case let .plans(root, _): NativePlansPage(root: root)
             case let .plan(_, _, planID): NativePlanPage(planID: planID)
             case let .overview(spaceID, overview): OverviewRouteView(spaceID: spaceID, route: overview)
+            case let .planningOverview(spaceID, overview):
+                OverviewRouteView(spaceID: spaceID, route: overview).environment(\.nativeOverviewRouteRoot, .planning)
             }
         }
     }

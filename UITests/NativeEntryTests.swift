@@ -4,6 +4,16 @@ import XCTest
 /// Real local ledger and draft stores. Each journey owns a fresh store identity across app relaunches.
 @MainActor
 final class NativeEntryTests: XCTestCase {
+    func testNewBookWeekTilesSayThereAreNoRecords() async {
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
+        await createFirstAccount(app)
+        let week = app.buttons["native.overview.tile.week"]
+        XCTAssertTrue(week.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.staticTexts["No records this week"].waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.staticTexts["No spending yet"].exists)
+        capture(app, name: "Empty week tiles")
+    }
+
     func testManualCancelKeepsIncompleteRawInputUntilExplicitDiscard() async {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         await createFirstAccount(app)
@@ -90,6 +100,36 @@ final class NativeEntryTests: XCTestCase {
         app.shellElement("native.entry.another").tap()
         XCTAssertTrue(app.textFields["native.entry.amount"].waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(app.shellElement("native.entry.save").isEnabled)
+    }
+
+    func testSecondSameAmountShowsDuplicateHintAndSavedShowsTheSignedAmount() async {
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
+        await createFirstAccount(app)
+        app.shellElement("shell.toolbar.add").tap()
+        XCTAssertTrue(app.shellElement("native.entry.chooser").waitForExistence(timeout: shellTimeout))
+        let importFile = app.buttons["native.entry.import"]
+        showCoreControl(importFile, in: app)
+        XCTAssertTrue(importFile.exists)
+        app.shellElement("native.entry.manual").tap()
+        chooseAccount(app)
+        let amount = app.textFields["native.entry.amount"]
+        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
+        amount.tap(); amount.typeText("12.50")
+        await finishAmountInput(in: app)
+        XCTAssertFalse(app.shellElement("native.entry.duplicate").exists)
+        app.shellElement("native.entry.save").tap()
+        XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
+        let signed = app.staticTexts["native.entry.saved.amount"]
+        XCTAssertTrue(signed.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(signed.label.contains("12.50") && signed.label.contains("€"), signed.label)
+        app.shellElement("native.entry.another").tap()
+        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
+        chooseAccount(app)
+        amount.tap(); amount.typeText("12.50")
+        await finishAmountInput(in: app)
+        XCTAssertTrue(app.shellElement("native.entry.duplicate").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.shellElement("native.entry.save").isEnabled)
+        capture(app, name: "Possible duplicate hint")
     }
 
     func testRepeatRecentRequiresConfirmationBeforeCreatingAnotherRecord() async {

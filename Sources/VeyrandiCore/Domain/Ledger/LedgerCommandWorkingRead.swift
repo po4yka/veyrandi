@@ -92,6 +92,7 @@ struct LedgerCommandWorkingRead {
         case .rule(let value): try updateRule(value, at: instant)
         case .template(let value): try updateTemplate(value, at: instant)
         case .reorderCategories(let ids): try reorderCategories(ids, at: instant)
+        case .reorderAccounts(let ids): try reorderAccounts(ids, at: instant)
         case .account, .unit, .opening, .event, .category, .counterparty:
             try updateLedgerOwner(operation, at: instant)
         case .reviewedSubscription, .repeatingPayment, .budget, .fundingTarget, .goal, .receivedCashAssignment,

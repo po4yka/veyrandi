@@ -196,6 +196,7 @@
                         noResults
                     } else {
                         NativeTransactionSummary(count: results.count, totals: results.totals)
+                        if !hidden { NativeRecordsExportSection(records: results.days.flatMap(\.records), book: book) }
                         ForEach(results.days) { day in
                             Section {
                                 ForEach(day.records, id: \.id) { recordRow($0, book: book) }

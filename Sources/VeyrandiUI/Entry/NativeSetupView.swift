@@ -149,6 +149,9 @@
                     Text.shell("Personal")
                 }
                 .disabled(ledger.isSaving || ledger.failure == .unknownOutcome)
+                if purpose == .firstAccount {
+                    NativeSetupImportSection()
+                }
                 failureRecovery
             }
             .navigationTitle(Text.shell(purpose == .firstAccount ? "First account" : "New account"))
@@ -276,6 +279,27 @@
             if await ledger.commit(pending, expectedBasis: pendingBasis, at: saveInstant) {
                 onAccepted()
             }
+        }
+    }
+
+    /// A bank file can create the accounts it names, so the first account can come from it.
+    private struct NativeSetupImportSection: View {
+        @State private var importing = false
+
+        var body: some View {
+            Section {
+                Button {
+                    importing = true
+                } label: {
+                    Label {
+                        Text.shell("Import a bank file")
+                    } icon: {
+                        Image(systemName: "doc.badge.plus")
+                    }
+                }
+                .accessibilityIdentifier("native.setup.import")
+            }
+            .sheet(isPresented: $importing) { NativeBankImportSheet() }
         }
     }
 #endif

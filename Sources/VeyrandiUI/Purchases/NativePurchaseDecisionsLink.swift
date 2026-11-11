@@ -66,7 +66,8 @@
                     }
                     .accessibilityIdentifier("native.purchases.waiting.notSpent")
                 }
-                if let book = ledger.book, let moved = try? NativePurchaseReminders.moved(purchases.book.waits, ledger: book),
+                if let book = ledger.book,
+                    let moved = try? NativePurchaseReminders.moved(purchases.book.waits, ledger: book),
                     !moved.isEmpty
                 {
                     LabeledContent {

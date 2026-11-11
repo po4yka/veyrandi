@@ -14,17 +14,48 @@ The tables below are the record of 2026-11-05. This refresh checks each gap row 
 
 | Section | Implemented | Deferred | Open |
 | --- | --- | --- | --- |
-| Overview, records, entry, capture and import (40) | 1, 3, 4, 6, 9, 10, 11, 13, 14, 20, 21, 22, 24, 38 | 2, 15 (inline edits) and 16 (task 3.2); 40 (task 5.2c) | 5, 7, 8, 12 (month stepper), 17, 18, 19, 23, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 39 |
-| Planning and calendar (36) | 1 to 8, 10 to 15 | none | 9, 16 to 36 |
+| Overview, records, entry, capture and import (40) | 1, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 17, 19, 20, 21, 22, 23, 24, 25 to 33, 35 to 39 | 2, 15 (inline edits) and 16 (task 3.2); 40 (task 5.2c) | 8 (Plan ahead: Planning lane), 18 (Analytics report export: Analytics lane), 34 (goal Next line: Capital lane) |
+| Planning and calendar (36) | 1 to 36 (9 and 16 to 36: see the update of 2026-11-11 below) | none | none |
 | Capital and life tools (27) | 1 to 6, 8 to 20, 24, 25, 26 | none; 21 to 23 removed (owner decision 2026-11-11: no business tools) | 7 |
 | Analytics and purchase decisions (33) | 1, 2, 3, 5, 6, 7, 8, 9, 11, 14, 31, 33 | 4 (task 4.4); 26 (task 5.2c) | 10, 12, 13, 15 to 25, 27 to 30, 32 |
 | Ask AI (30) | 1 to 9 (8: OpenRouter usage only), 11, 15, 17, 18, 19, 21, 22, 29 | none | 10, 12, 13, 14, 16, 20, 23, 24, 25, 26, 27, 28, 30 (needs an approved registration) |
 | Settings, connections and services (38) | 1, 2, 4 (smaller scope), 8, 9, 17, 18, 24, 25, 26, 33, 34 | 3 (connections, task 5.2); 5 and 6 (task 8.2); 22 (first-release connections); 35 (task 4.4) | 7, 10 to 16, 19, 20, 21, 23, 27 to 32, 36, 37, 38 |
 | System surfaces, visuals and iPad (36) | 1 to 5, 7 to 14, 26, 31, 32 | none | 6, 15 to 25, 27, 28, 29, 30 (system placement accepted on 2026-10-18), 33 to 36 |
 
-Totals: 107 implemented, 11 deferred, 118 open, 3 removed by an owner decision (Capital 21 to 23), and 1 row that is not a gap (Capital 27). The open rows are product gaps, not defects of the delivered screens. Analytics 15, 18, 28 and 29 fall under open task 4.4 and Overview 30 under open task 3.2, but those tasks do not name them, so they stay open. Task 9.1 needs each open row implemented or deferred by its owning task before it closes.
+Totals: 148 implemented, 11 deferred, 77 open, 3 removed by an owner decision (Capital 21 to 23), and 1 row that is not a gap (Capital 27). The open rows are product gaps, not defects of the delivered screens. Analytics 15, 18, 28 and 29 fall under open task 4.4 and Overview 30 under open task 3.2, but those tasks do not name them, so they stay open. Task 9.1 needs each open row implemented or deferred by its owning task before it closes.
+
+### Update 2026-11-11: Planning and calendar rows 9 and 16 to 36 (task 4.2i)
+
+Each row now has a view on a native route and a command or a stored field. Rows 9 and 35 were already implemented on main before this update; the other rows were implemented by task 4.2i. Checks are in evidence "Planning and calendar audit rows (task 4.2i, 2026-11-11)".
+
+| # | Native evidence |
+| --- | --- |
+| 9 | Cash budget page, Fund envelopes: `NativeCashBudgetProposalForm` with selected envelopes, Allow partial, and one reviewed command (`NativeCashBudgetProposalPreparation`, task 4.2g). |
+| 16 | Plan page, Estimate or Range and quote: `NativePlanEstimateSheet` with target, range, quote source, observed and valid-until days, confidence, Why it changed and Revisions; `NativePlanEstimates.revise` stores `NativePlan.quote` and `revisions` in the life book. |
+| 17 | New purchase and Edit plan: quantity, Price not known yet, price each, currency, Delivery or fees with Included in the price, live Total, confidence and priority; `NativePlanPurchase` writes the item and fee costs. |
+| 18 | Plan page Duplicate (`NativePlanTemplates.duplicate`, the form with `Links, funding and payments are not copied.`) and Save as template; Plans toolbar Templates with Use and Delete template; Start from a template in the form; `NativeLifeBook.planTemplates` is stored. |
+| 19 | Planning lead: Remaining hero, sentence, pace chart with the planned-aware even-pace line (owner decision 2026-11-09), the scope sheet with Edit budget, and `No budget yet` with the capsule `Set a budget`. |
+| 20 | Cash budget page, Pool sources: included and excluded accounts, deficit, currencies without a rate, and what budgets, goals and plans hold (`NativeCashBudgetPool`); the footnote says that expected income and credit are not counted. |
+| 21 | Edit account: Use for plan funding (`NativeAccountTerms.liquidFunding`); credit and investment accounts never fund. |
+| 22 | Add chooser on Planning: Plan ahead with Subscription, New purchase and New expense or event; Planning More: Set a budget or New budget, Add subscription, New purchase, New expense or event. |
+| 23 | Subscriptions page (`ShellRoute.subscriptions`): Add subscription, search, and the groups Active, Paused and ending, Ended, Archived; the Planning block lists the active group, `Paused, ending and ended` with a count, and All subscriptions. |
+| 24 | Subscription page: charge amount hero (a range when the price varies), state chip, Coming up (Renews or First charge, Trial ends, Access ends) and Paid this year. A native renewal has no occurrence sheet, so the next charge row is a fact and the calendar row opens this page. |
+| 25 | Cancel subscription: end of the period, Today or On a date; the state is cancelling until the day (`SubscriptionProfile.cancelOn`) and ended after it; Keep subscription runs the terms again. |
+| 26 | Undo after a saved subscription change (pause, resume, cancel, keep, archive) through a reviewed command, and Undo after a plan save on the plan page and the Plans page. |
+| 27 | Delete permanently on an archived subscription; recorded payments stay and no list shows it. |
+| 28 | Subscription form: Price varies with Lowest and Highest (lowest, charge, highest in order) and Estimated on renewals; Fixed term with Terms end. |
+| 29 | Edit subscription: Apply from Next charge, Today or On a date (`NativeSubscriptionEditing.applyStart`). |
+| 30 | Review subscriptions, Could save: Pause and Cancel subscription by swipe and context menu open the reviewed lifecycle form. |
+| 31 | Planning: Review subscriptions shows `N to review` (decision points and usage questions). |
+| 32 | Subscription costs, By type: stacked monthly columns by type and the cumulative lines of the next and the last 12 months. |
+| 33 | Budget form: Repeats switch; one cycle uses a custom financial-day period from the start date through the end date. |
+| 34 | Budget envelope category picker: New category with Add category; the save creates the expense category with the budget. |
+| 35 | Settings, Week starts on: the interface preference sets the first weekday of the display locale, which the calendar grid and the Planning agenda use (`ba5c8cd8`). |
+| 36 | Planning: Trips and events block; its pages stay in the Planning stack (`ShellRoute.planningOverview`). |
 
 ## Overview, records, entry, capture and import
+
+Update 2026-11-11 (branch `claude/strange-pike-2a4920`): rows 5, 7, 12 (month stepper), 17, 19, 23, 25 to 33, 35, 36, 37 and 39 are implemented, with tests in evidence "Task 3.2 shared records and the Overview and entry gaps". Rows 8, 18 and 34 are implemented except for one part each, which another lane owns: Plan ahead (Planning), the Analytics report export (Analytics) and the goal Next line (Capital). Row 23 reaches import from Settings, from setup with no account, and from Add; the Overview has no separate capsule.
 
 
 Static analysis at HEAD 7506a713. Nothing was built or run. Handoff = docs/design/mockups/root-screens.handoff.md.

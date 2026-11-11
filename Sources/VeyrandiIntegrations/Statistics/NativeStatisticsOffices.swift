@@ -133,11 +133,13 @@ struct JSONStatNumber: Decodable {
     }
 }
 
+/// The category index of one JSON-stat dimension.
+struct JSONStatCategory: Decodable { let index: [String: Int] }
+
 /// The parts of a JSON-stat 2.0 dataset that the Eurostat reader needs.
 struct JSONStat: Decodable {
     struct Dimension: Decodable {
-        struct Category: Decodable { let index: [String: Int] }
-        let category: Category
+        let category: JSONStatCategory
     }
 
     let id: [String]
@@ -147,38 +149,43 @@ struct JSONStat: Decodable {
     let dimension: [String: Dimension]
 }
 
-/// The parts of a PX-Web JSON-stat 1.0 response that the Geostat reader needs.
-struct GeostatResponse: Decodable {
-    struct Dataset: Decodable {
-        struct Dimensions: Decodable {
-            struct Dimension: Decodable {
-                struct Category: Decodable {
-                    let index: [String: Int]
-                    let label: [String: String]
-                }
-                let category: Category
-            }
+/// The category of one Geostat dimension.
+struct GeostatCategory: Decodable {
+    let index: [String: Int]
+    let label: [String: String]
+}
 
-            let size: [Int]
-            let years: Dimension?
+/// One dimension of a Geostat dataset.
+struct GeostatDimension: Decodable {
+    let category: GeostatCategory
+}
 
-            private struct Key: CodingKey {
-                var stringValue: String
-                var intValue: Int? { nil }
-                init(stringValue: String) { self.stringValue = stringValue }
-                init?(intValue: Int) { nil }
-            }
+/// The dimensions of a Geostat dataset: the size and the years.
+struct GeostatDimensions: Decodable {
+    let size: [Int]
+    let years: GeostatDimension?
 
-            init(from decoder: any Decoder) throws {
-                let container = try decoder.container(keyedBy: Key.self)
-                size = try container.decode([Int].self, forKey: Key(stringValue: "size"))
-                years = try container.decodeIfPresent(Dimension.self, forKey: Key(stringValue: "Year"))
-            }
-        }
-
-        let dimension: Dimensions
-        let value: [JSONStatNumber?]
+    private struct Key: CodingKey {
+        var stringValue: String
+        var intValue: Int? { nil }
+        init(stringValue: String) { self.stringValue = stringValue }
+        init?(intValue: Int) { nil }
     }
 
-    let dataset: Dataset
+    init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: Key.self)
+        size = try container.decode([Int].self, forKey: Key(stringValue: "size"))
+        years = try container.decodeIfPresent(GeostatDimension.self, forKey: Key(stringValue: "Year"))
+    }
+}
+
+/// The dataset of a PX-Web JSON-stat 1.0 response.
+struct GeostatDataset: Decodable {
+    let dimension: GeostatDimensions
+    let value: [JSONStatNumber?]
+}
+
+/// The parts of a PX-Web JSON-stat 1.0 response that the Geostat reader needs.
+struct GeostatResponse: Decodable {
+    let dataset: GeostatDataset
 }

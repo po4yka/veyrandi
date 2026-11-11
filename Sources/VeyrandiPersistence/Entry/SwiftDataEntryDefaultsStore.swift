@@ -36,8 +36,7 @@ public actor SwiftDataEntryDefaultsStore: NativeEntryDefaultsStore {
             guard value.revision == expectedRevision, current.value.revision == expectedRevision else {
                 throw DomainValidationError.conflict
             }
-            let accepted = try NativeEntryDefaults(
-                mode: value.mode, defaultUnits: value.defaultUnits, revision: current.value.revision.advanced())
+            let accepted = try value.with(revision: current.value.revision.advanced())
             let wire = EntryWireDefaults(accepted)
             guard try wire.value() == accepted else { throw LedgerPersistenceError.invalidArchive }
             let bytes = try JSONEncoder().encode(wire)

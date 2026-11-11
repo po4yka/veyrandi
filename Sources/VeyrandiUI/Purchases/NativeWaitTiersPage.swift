@@ -51,7 +51,7 @@
                     }
                     if failed {
                         Text.shell("Enter each price above zero, once. A higher price cannot wait fewer days.")
-                            .foregroundStyle(.red)
+                            .foregroundStyle(Color("OverviewNegative", bundle: .module))
                             .accessibilityIdentifier("native.purchases.tiers.invalid")
                     }
                     if session.failed {

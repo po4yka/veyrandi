@@ -15,11 +15,13 @@
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.nativeCurrencySession) private var currencySession
         @State private var form: NativePlanFormRoute?
+        @State private var undo: NativePlanUndo?
         @State private var structureSheet: NativePlanSheet?
         @State private var choosing = false
         @State private var retry: NativeLifeRetry?
         @State private var recording: NativePlanEntrySeed?
         @State private var decisionSheet: NativePlanDecisionSheet?
+        @State private var savingTemplate = false
         @Environment(\.nativePurchases) private var purchases
         @AccessibilityFocusState private var editFocused: Bool
         @AccessibilityFocusState private var wishlistFocused: Bool
@@ -38,6 +40,7 @@
         var body: some View {
             List {
                 if let plan {
+                    NativePlanUndoRow(undo: $undo)
                     facts(plan)
                     NativePlanStructureSections(
                         plan: plan, figures: figures(plan), sheet: $structureSheet, retry: $retry,
@@ -52,8 +55,11 @@
             }
             .navigationTitle(plan.map { Text(verbatim: $0.name) } ?? Text.shell("Plan"))
             .accessibilityIdentifier("native.plan")
-            .sheet(item: $form, onDismiss: focusEdit) { NativePlanForm(route: $0, locale: locale) }
+            .sheet(item: $form, onDismiss: focusEdit) { route in
+                NativePlanForm(route: withUndo(route), locale: locale)
+            }
             .sheet(isPresented: $choosing, onDismiss: focusWishlist) { NativeWishlistBoughtSheet(planID: planID) }
+            .sheet(isPresented: $savingTemplate) { if let plan { NativePlanTemplateNameSheet(plan: plan) } }
             .sheet(item: $structureSheet) { sheet in
                 if let plan { NativePlanSheetView(sheet: sheet, plan: plan, figures: figures(plan)) }
             }
@@ -168,25 +174,6 @@
             .accessibilityIdentifier("native.plan.wishlist.\(id)")
         }
 
-        private func actions(_ plan: NativePlan) -> some View {
-            Section {
-                Button {
-                    form = .init(original: plan, purchase: plan.kind == .purchase)
-                } label: {
-                    Text.shell("Edit")
-                }
-                .accessibilityFocused($editFocused)
-                .accessibilityIdentifier("native.plan.edit").nativeWriteControl()
-                Button {
-                    Task { await archive(!plan.archived) }
-                } label: {
-                    Text.shell(plan.archived ? "Restore" : "Archive")
-                }
-                .disabled(life?.isSaving != false)
-                .accessibilityIdentifier(plan.archived ? "native.plan.restore" : "native.plan.archive")
-            }
-        }
-
         private func focusEdit() { editFocused = true }
         private func focusWishlist() { wishlistFocused = true }
 
@@ -210,6 +197,47 @@
                 book.plans[index].archived = archived
                 book.plans[index].updatedAt = max(Date(), book.plans[index].createdAt)
             }
+        }
+    }
+
+    extension NativePlanPage {
+        private func actions(_ plan: NativePlan) -> some View {
+            Section {
+                Button {
+                    form = .init(original: plan, purchase: plan.kind == .purchase)
+                } label: {
+                    Text.shell("Edit")
+                }
+                .accessibilityFocused($editFocused)
+                .accessibilityIdentifier("native.plan.edit").nativeWriteControl()
+                Button {
+                    duplicate(plan)
+                } label: {
+                    Text.shell("Duplicate")
+                }
+                .accessibilityIdentifier("native.plan.duplicate").nativeWriteControl()
+                Button {
+                    savingTemplate = true
+                } label: {
+                    Text.shell("Save as template")
+                }
+                .accessibilityIdentifier("native.plan.template").nativeWriteControl()
+                Button {
+                    Task { await archive(!plan.archived) }
+                } label: {
+                    Text.shell(plan.archived ? "Restore" : "Archive")
+                }
+                .disabled(life?.isSaving != false)
+                .accessibilityIdentifier(plan.archived ? "native.plan.restore" : "native.plan.archive")
+            }
+        }
+
+        /// Opens the form with a copy: new identities, no links, funding, payments or revisions.
+        private func duplicate(_ plan: NativePlan) {
+            let localizer = Localizer(locale: locale)
+            let name = String(localizer("Copy of \(plan.name)").prefix(80)).trimmingCharacters(in: .whitespaces)
+            guard let copy = try? NativePlanTemplates.duplicate(plan, name: name, at: Date()) else { return }
+            form = .init(original: nil, purchase: plan.kind == .purchase, copy: copy)
         }
     }
 
@@ -290,6 +318,15 @@
                 try NativeWishlist.set(.bought(event: event), plan: id, in: &$0, read: read, at: (today, Date()))
             }
             if retry == nil { dismiss() }
+        }
+    }
+
+    extension NativePlanPage {
+        /// The form reports its save here, so the page shows Undo.
+        fileprivate func withUndo(_ route: NativePlanFormRoute) -> NativePlanFormRoute {
+            var route = route
+            route.saved = { undo = $0 }
+            return route
         }
     }
 #endif

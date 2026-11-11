@@ -54519,6 +54519,822 @@
         }
       }
     },
+    "No records this week" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No records this week"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За эту неделю записей нет"
+          }
+        }
+      }
+    },
+    "No spending yet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No spending yet"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расходов пока нет"
+          }
+        }
+      }
+    },
+    "Reached" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reached"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Достигнута"
+          }
+        }
+      }
+    },
+    "Shares are not shown: a value is unavailable." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shares are not shown: a value is unavailable."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доли не показаны: одно из значений недоступно."
+          }
+        }
+      }
+    },
+    "Next payment %@ on %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next payment %@ on %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следующий платёж %@, %@"
+          }
+        }
+      }
+    },
+    "Down %@ since %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Down %@ since %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Меньше на %@ с %@"
+          }
+        }
+      }
+    },
+    "Up %@ since %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up %@ since %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Больше на %@ с %@"
+          }
+        }
+      }
+    },
+    "Reconcile" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reconcile"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сверка баланса"
+          }
+        }
+      }
+    },
+    "Include in totals" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Include in totals"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Учитывать в итогах"
+          }
+        }
+      }
+    },
+    "Add currency unit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add currency unit"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить валюту счёта"
+          }
+        }
+      }
+    },
+    "Statement PDF" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Statement PDF"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выписка в PDF"
+          }
+        }
+      }
+    },
+    "Archive this account?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archive this account?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Архивировать счёт?"
+          }
+        }
+      }
+    },
+    "Its records stay. New records cannot use it until you restore it." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its records stay. New records cannot use it until you restore it."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записи останутся. Новые записи не смогут использовать счёт, пока вы его не восстановите."
+          }
+        }
+      }
+    },
+    "Statement balance" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Statement balance"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остаток по выписке"
+          }
+        }
+      }
+    },
+    "Book balance" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Book balance"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остаток в учёте"
+          }
+        }
+      }
+    },
+    "The book matches the statement." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The book matches the statement."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Учёт совпадает с выпиской."
+          }
+        }
+      }
+    },
+    "Record adjustment adds one record for the difference." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record adjustment adds one record for the difference."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Записать корректировку» добавит одну запись на разницу."
+          }
+        }
+      }
+    },
+    "Record adjustment" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record adjustment"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записать корректировку"
+          }
+        }
+      }
+    },
+    "Cover with a transfer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cover with a transfer"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Покрыть переводом"
+          }
+        }
+      }
+    },
+    "Show all records" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show all records"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать все записи"
+          }
+        }
+      }
+    },
+    "Reorder accounts" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reorder accounts"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить порядок счетов"
+          }
+        }
+      }
+    },
+    "Not in totals" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not in totals"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не в итогах"
+          }
+        }
+      }
+    },
+    "Create PDF" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create PDF"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создать PDF"
+          }
+        }
+      }
+    },
+    "Export these records" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export these records"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Экспортировать эти записи"
+          }
+        }
+      }
+    },
+    "Import a bank file" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import a bank file"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Импорт банковского файла"
+          }
+        }
+      }
+    },
+    "All drafts" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All drafts"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все черновики"
+          }
+        }
+      }
+    },
+    "Drafts · %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drafts · %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Черновики · %lld"
+          }
+        }
+      }
+    },
+    "Delete this draft?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this draft?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить черновик?"
+          }
+        }
+      }
+    },
+    "Delete draft" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete draft"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить черновик"
+          }
+        }
+      }
+    },
+    "The draft cannot be restored." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The draft cannot be restored."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Черновик нельзя будет восстановить."
+          }
+        }
+      }
+    },
+    "Text" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текст"
+          }
+        }
+      }
+    },
+    "Document" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Document"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Документ"
+          }
+        }
+      }
+    },
+    "Form" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Form"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Форма"
+          }
+        }
+      }
+    },
+    "More details" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More details"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подробнее"
+          }
+        }
+      }
+    },
+    "%@ is archived. Choose another account." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is archived. Choose another account."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ в архиве. Выберите другой счёт."
+          }
+        }
+      }
+    },
+    "This account is archived. Choose another account." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This account is archived. Choose another account."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот счёт в архиве. Выберите другой счёт."
+          }
+        }
+      }
+    },
+    "Possible duplicate: a record with this amount is saved on this day." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Possible duplicate: a record with this amount is saved on this day."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Возможный дубликат: запись с этой суммой уже есть в этот день."
+          }
+        }
+      }
+    },
+    "No default category" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No default category"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без категории по умолчанию"
+          }
+        }
+      }
+    },
+    "Default category" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Default category"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Категория по умолчанию"
+          }
+        }
+      }
+    },
+    "Last used" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last used"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Последняя дата"
+          }
+        }
+      }
+    },
+    "Decimal pad" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decimal pad"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цифровая клавиатура"
+          }
+        }
+      }
+    },
+    "Calculator" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calculator"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Калькулятор"
+          }
+        }
+      }
+    },
+    "Keypad" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keypad"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавиатура"
+          }
+        }
+      }
+    },
+    "Amount arithmetic" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amount arithmetic"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Арифметика в сумме"
+          }
+        }
+      }
+    },
+    "Amount arithmetic adds and subtracts, as in 12.50+3." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amount arithmetic adds and subtracts, as in 12.50+3."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Арифметика в сумме складывает и вычитает, например 12,50+3."
+          }
+        }
+      }
+    },
+    "Optional fields" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional fields"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дополнительные поля"
+          }
+        }
+      }
+    },
+    "Saves to %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saves to %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранится в %@"
+          }
+        }
+      }
+    },
+    "No date found. The yearly payment starts on 31 December. Check the date." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No date found. The yearly payment starts on 31 December. Check the date."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дата не найдена. Ежегодный платёж начнётся 31 декабря. Проверьте дату."
+          }
+        }
+      }
+    },
     "Habit" : {
       "comment" : "Life tools: weekend budget row with the linked habit.",
       "extractionState" : "manual",
@@ -55178,327 +55994,331 @@
         }
       }
     },
-    "Diagnostics are off until you turn them on." : {
+    "A budget shows what is left to spend in each period." : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diagnostics are off until you turn them on."
+            "value" : "A budget shows what is left to spend in each period."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Диагностика выключена, пока вы её не включите."
+            "value" : "Бюджет показывает, сколько осталось потратить в каждом периоде."
           }
         }
       }
     },
-    "Delivered files stay in the folder." : {
+    "A template with this name exists." : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delivered files stay in the folder."
+            "value" : "A template with this name exists."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Доставленные файлы остаются в папке."
+            "value" : "Шаблон с таким названием уже есть."
           }
         }
       }
     },
-    "Read and add" : {
+    "Add category" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Read and add"
+            "value" : "Add category"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Чтение и добавление"
+            "value" : "Добавить категорию"
           }
         }
       }
     },
-    "Add the Veyrandi action Capture a bank message. Pass it the message text." : {
+    "All subscriptions" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add the Veyrandi action Capture a bank message. Pass it the message text."
+            "value" : "All subscriptions"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Добавьте действие Veyrandi «Записать сообщение банка». Передайте ему текст сообщения."
+            "value" : "Все подписки"
           }
         }
       }
     },
-    "Members and space settings" : {
+    "Budget scope" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Members and space settings"
+            "value" : "Budget scope"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Участники и настройки пространства"
+            "value" : "Охват бюджета"
           }
         }
       }
     },
-    "A record changed on two devices" : {
+    "Cancel subscription" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A record changed on two devices"
+            "value" : "Cancel subscription"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Операция изменена на двух устройствах"
+            "value" : "Отменить подписку"
           }
         }
       }
     },
-    "On" : {
+    "Cancelling on %@" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On"
+            "value" : "Cancelling on %@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вкл."
+            "value" : "Отменяется %@"
           }
         }
       }
     },
-    "The file stays in the folder." : {
+    "Change undone" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The file stays in the folder."
+            "value" : "Change undone"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Файл остаётся в папке."
+            "value" : "Изменение отменено"
           }
         }
       }
     },
-    "One icon in the first release, for the default, dark, clear, and tinted looks." : {
+    "Check the order: lowest, target, highest. Valid until is not before observed." : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "One icon in the first release, for the default, dark, clear, and tinted looks."
+            "value" : "Check the order: lowest, target, highest. Valid until is not before observed."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В первой версии один значок для обычного, тёмного, прозрачного и тонированного вида."
+            "value" : "Проверьте порядок: минимум, цель, максимум. «Действует до» не раньше даты наблюдения."
           }
         }
       }
     },
-    "Default" : {
+    "Coming up" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Default"
+            "value" : "Coming up"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "По умолчанию"
+            "value" : "Скоро"
           }
         }
       }
     },
-    "Add an action, such as Record expense, and fill in its values." : {
+    "Confidence" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add an action, such as Record expense, and fill in its values."
+            "value" : "Confidence"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Добавьте действие, например «Записать расход», и заполните его значения."
+            "value" : "Уверенность"
           }
         }
       }
     },
-    "Read" : {
+    "Copy of %@" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Read"
+            "value" : "Copy of %@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Чтение"
+            "value" : "Копия: %@"
           }
         }
       }
     },
-    "Setup guides" : {
+    "Could not undo. The saved change stays." : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Setup guides"
+            "value" : "Could not undo. The saved change stays."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Руководства по настройке"
+            "value" : "Не удалось отменить. Сохранённое изменение осталось."
           }
         }
       }
     },
-    "App icon" : {
+    "Cycle" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App icon"
+            "value" : "Cycle"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Значок приложения"
+            "value" : "Цикл"
           }
         }
       }
     },
-    "File in %@" : {
+    "Dates, links, funding and history are not saved in a template." : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "File in %@"
+            "value" : "Dates, links, funding and history are not saved in a template."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Файл в папке %@"
+            "value" : "Даты, связи, финансирование и история в шаблон не сохраняются."
           }
         }
       }
     },
-    "Turn on iCloud sync in Sync and backup." : {
+    "Deficit" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Turn on iCloud sync in Sync and backup."
+            "value" : "Deficit"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Включите синхронизацию iCloud в разделе «Синхронизация и копии»."
+            "value" : "Дефицит"
           }
         }
       }
     },
-    "Tap Edit, then Add Widget, and choose Veyrandi." : {
+    "Delete permanently" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap Edit, then Add Widget, and choose Veyrandi."
+            "value" : "Delete permanently"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нажмите «Править», затем «Добавить виджет» и выберите Veyrandi."
+            "value" : "Удалить навсегда"
           }
         }
       }
     },
-    "Change folder" : {
+    "Delete template" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Change folder"
+            "value" : "Delete template"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сменить папку"
+            "value" : "Удалить шаблон"
           }
         }
       }
     },
-    "Backup of %@" : {
+    "Delete this template?" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Backup of %@"
+            "value" : "Delete this template?"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Копия от %@"
-          }
-        }
-      }
-    },
-    "Only your devices and your recovery kit can open it." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Only your devices and your recovery kit can open it."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Открыть их могут только ваши устройства и ваш ключ восстановления."
+            "value" : "Удалить этот шаблон?"
           }
         }
       }
     },
     "Deleted" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -55509,967 +56329,1046 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Удалено"
+            "value" : "Удалена"
           }
         }
       }
     },
-    "Choose a widget and a size, then tap Add Widget." : {
+    "Delivery or fees" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose a widget and a size, then tap Add Widget."
+            "value" : "Delivery or fees"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выберите виджет и размер, затем нажмите «Добавить виджет»."
+            "value" : "Доставка или сборы"
           }
         }
       }
     },
-    "Rename space" : {
+    "End of the period" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rename space"
+            "value" : "End of the period"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Переименовать пространство"
+            "value" : "Конец периода"
           }
         }
       }
     },
-    "This device is out of storage. Nothing was saved; your entry is kept. Free space, then save." : {
+    "Ended" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This device is out of storage. Nothing was saved; your entry is kept. Free space, then save."
+            "value" : "Ended"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "На устройстве закончилось место. Ничего не сохранено, введённое осталось. Освободите место и сохраните."
+            "value" : "Завершена"
           }
         }
       }
     },
-    "Each message waits in Veyrandi as a draft until you review it." : {
+    "First charge" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Each message waits in Veyrandi as a draft until you review it."
+            "value" : "First charge"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Каждое сообщение ждёт в Veyrandi как черновик, пока вы его не проверите."
+            "value" : "Первое списание"
           }
         }
       }
     },
-    "Forget folder" : {
+    "Fixed term" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Forget folder"
+            "value" : "Fixed term"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Забыть папку"
+            "value" : "Фиксированный срок"
           }
         }
       }
     },
-    "New space" : {
+    "Fixed term until %@" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "New space"
+            "value" : "Fixed term until %@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Новое пространство"
+            "value" : "Фиксированный срок до %@"
           }
         }
       }
     },
-    "Capture a bank message" : {
+    "Held by budgets" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Capture a bank message"
+            "value" : "Held by budgets"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Записать сообщение банка"
+            "value" : "Удержано бюджетами"
           }
         }
       }
     },
-    "90 days" : {
+    "Held by goals" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "90 days"
+            "value" : "Held by goals"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "90 дней"
+            "value" : "Удержано целями"
           }
         }
       }
     },
-    "Choose a version" : {
+    "Held by plans" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose a version"
+            "value" : "Held by plans"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выберите версию"
+            "value" : "Удержано планами"
           }
         }
       }
     },
-    "Expires after" : {
+    "High" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Expires after"
+            "value" : "High"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Действует"
+            "value" : "Высокий"
           }
         }
       }
     },
-    "Off by default. A report has no amounts, names, or notes, and you see it before it is sent." : {
+    "Highest" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Off by default. A report has no amounts, names, or notes, and you see it before it is sent."
+            "value" : "Highest"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "По умолчанию выключено. В отчёте нет сумм, имён и заметок, и вы видите его до отправки."
+            "value" : "Максимум"
           }
         }
       }
     },
-    "No backup yet" : {
+    "Keep subscription" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No backup yet"
+            "value" : "Keep subscription"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Копий пока нет"
+            "value" : "Оставить подписку"
           }
         }
       }
     },
-    "Capture" : {
+    "Last day" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Capture"
+            "value" : "Last day"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Захват"
+            "value" : "Последний день"
           }
         }
       }
     },
-    "Revoked" : {
+    "Links, funding and payments are not copied." : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Revoked"
+            "value" : "Links, funding and payments are not copied."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отозван"
+            "value" : "Связи, финансирование и платежи не копируются."
           }
         }
       }
     },
-    "Devices" : {
+    "Low" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Devices"
+            "value" : "Low"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Устройства"
+            "value" : "Низкий"
           }
         }
       }
     },
-    "No account and no server" : {
+    "Lowest" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No account and no server"
+            "value" : "Lowest"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Без учётной записи и сервера"
+            "value" : "Минимум"
           }
         }
       }
     },
-    "Last %@" : {
+    "Medium" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Last %@"
+            "value" : "Medium"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Последний: %@"
+            "value" : "Средний"
           }
         }
       }
     },
-    "Both devices have the same version now." : {
+    "New plan" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Both devices have the same version now."
+            "value" : "New plan"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Теперь на обоих устройствах одна версия."
+            "value" : "Новый план"
           }
         }
       }
     },
-    "Enter the balance." : {
+    "Next charge" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter the balance."
+            "value" : "Next charge"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Введите остаток."
+            "value" : "Следующее списание"
           }
         }
       }
     },
-    "Keep this device's version" : {
+    "No budget yet" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keep this device's version"
+            "value" : "No budget yet"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Оставить версию этого устройства"
+            "value" : "Бюджета пока нет"
           }
         }
       }
     },
-    "Nothing leaves this device unless your shortcut sends it." : {
+    "No matching subscriptions" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nothing leaves this device unless your shortcut sends it."
+            "value" : "No matching subscriptions"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ничего не покидает устройство, если ваша команда это не отправит."
+            "value" : "Подходящих подписок нет"
           }
         }
       }
     },
-    "Rename" : {
+    "No rate for %@. Left out of the pool." : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rename"
+            "value" : "No rate for %@. Left out of the pool."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Переименовать"
+            "value" : "Нет курса для %@. Не входит в пул."
           }
         }
       }
     },
-    "Export records" : {
+    "No subscriptions yet" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Export records"
+            "value" : "No subscriptions yet"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Экспортировать операции"
+            "value" : "Подписок пока нет"
           }
         }
       }
     },
-    "Enter an account name." : {
+    "No templates yet" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter an account name."
+            "value" : "No templates yet"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Введите название счёта."
+            "value" : "Шаблонов пока нет"
           }
         }
       }
     },
-    "A new space starts empty. Your other spaces stay as they are." : {
+    "Normal" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A new space starts empty. Your other spaces stay as they are."
+            "value" : "Normal"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Новое пространство создаётся пустым. Другие пространства не меняются."
+            "value" : "Обычный"
           }
         }
       }
     },
-    "Read records with a token" : {
+    "Not counted" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Read records with a token"
+            "value" : "Not counted"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Прочитать операции по токену"
+            "value" : "Не учитывается"
           }
         }
       }
     },
-    "1 year" : {
+    "Nothing changed." : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1 year"
+            "value" : "Nothing changed."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1 год"
+            "value" : "Ничего не изменилось."
           }
         }
       }
     },
-    "The request contains no records." : {
+    "Observed on" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The request contains no records."
+            "value" : "Observed on"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В запросе нет ваших операций."
+            "value" : "Дата наблюдения"
           }
         }
       }
     },
-    "Connections" : {
+    "Open budget" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connections"
+            "value" : "Open budget"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Подключения"
+            "value" : "Открыть бюджет"
           }
         }
       }
     },
-    "Apple Pay capture" : {
+    "Over" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple Pay capture"
+            "value" : "Over"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Захват Apple Pay"
+            "value" : "Перерасход"
           }
         }
       }
     },
-    "Needs review" : {
+    "Paid this year" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Needs review"
+            "value" : "Paid this year"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нужно проверить"
+            "value" : "Оплачено в этом году"
           }
         }
       }
     },
-    "Read and add · until %@" : {
+    "Paused and ending" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Read and add · until %@"
+            "value" : "Paused and ending"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Чтение и добавление · до %@"
+            "value" : "На паузе и завершаются"
           }
         }
       }
     },
-    "Upload now" : {
+    "Paused, ending and ended" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Upload now"
+            "value" : "Paused, ending and ended"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Загрузить сейчас"
+            "value" : "На паузе, завершаются и завершены"
           }
         }
       }
     },
-    "Exchange rates and statistics" : {
+    "Payments you recorded do not change." : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exchange rates and statistics"
+            "value" : "Payments you recorded do not change."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Курсы валют и статистика"
+            "value" : "Записанные платежи не меняются."
           }
         }
       }
     },
-    "Your iCloud storage is full. Changes wait on this device until there is space." : {
+    "Pool sources" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your iCloud storage is full. Changes wait on this device until there is space."
+            "value" : "Pool sources"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Хранилище iCloud заполнено. Изменения ждут на этом устройстве, пока не появится место."
+            "value" : "Источники пула"
           }
         }
       }
     },
-    "The other person opens the link and taps Join." : {
+    "Price not known yet" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The other person opens the link and taps Join."
+            "value" : "Price not known yet"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Другой человек открывает ссылку и нажимает «Присоединиться»."
+            "value" : "Цена пока неизвестна"
           }
         }
       }
     },
-    "Apple Pay" : {
+    "Price varies" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple Pay"
+            "value" : "Price varies"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple Pay"
+            "value" : "Цена меняется"
           }
         }
       }
     },
-    "Encrypted backup" : {
+    "Quote" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encrypted backup"
+            "value" : "Quote"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Зашифрованная копия"
+            "value" : "Предложение"
           }
         }
       }
     },
-    "Added by" : {
+    "Quote expired %@" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Added by"
+            "value" : "Quote expired %@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Добавил(а)"
+            "value" : "Предложение истекло %@"
           }
         }
       }
     },
-    "Each payment waits in Veyrandi as a draft until you review it." : {
+    "Range" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Each payment waits in Veyrandi as a draft until you review it."
+            "value" : "Range"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Каждый платёж ждёт в Veyrandi как черновик, пока вы его не проверите."
+            "value" : "Диапазон"
           }
         }
       }
     },
-    "Enter a name." : {
+    "Range and quote" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter a name."
+            "value" : "Range and quote"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Введите название."
+            "value" : "Диапазон и предложение"
           }
         }
       }
     },
-    "Restore local backup makes a new space from it." : {
+    "Renewals show the charge amount as an estimate." : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Restore local backup makes a new space from it."
+            "value" : "Renewals show the charge amount as an estimate."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "«Восстановить копию» создаёт из него новое пространство."
+            "value" : "Продления показывают сумму списания как оценку."
           }
         }
       }
     },
-    "Low Power Mode is on. Sync runs after a change and when you tap Sync now." : {
+    "Revisions" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Low Power Mode is on. Sync runs after a change and when you tap Sync now."
+            "value" : "Revisions"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Включён режим энергосбережения. Синхронизация идёт после изменения и по нажатию «Синхронизировать»."
+            "value" : "Пересмотры"
           }
         }
       }
     },
-    "The space was not saved. Your entry is kept." : {
+    "Search subscriptions" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The space was not saved. Your entry is kept."
+            "value" : "Search subscriptions"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пространство не сохранено. Введённое осталось."
+            "value" : "Поиск подписок"
           }
         }
       }
     },
-    "30 days" : {
+    "Start from a template" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "30 days"
+            "value" : "Start from a template"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "30 дней"
+            "value" : "Начать с шаблона"
           }
         }
       }
     },
-    "Hide amounts and the app lock also hide the amounts in widgets." : {
+    "The observed day cannot be after today." : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hide amounts and the app lock also hide the amounts in widgets."
+            "value" : "The observed day cannot be after today."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Скрытие сумм и блокировка приложения скрывают суммы и в виджетах."
+            "value" : "Дата наблюдения не может быть позже сегодняшней."
           }
         }
       }
     },
-    "Rights" : {
+    "The subscription is deleted. Recorded payments stay." : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rights"
+            "value" : "The subscription is deleted. Recorded payments stay."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Права"
+            "value" : "Подписка удаляется. Записанные платежи остаются."
           }
         }
       }
     },
-    "A cloud route sends only the data that you review to the provider that you choose." : {
+    "The target is an assumption between the lowest and the highest price." : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A cloud route sends only the data that you review to the provider that you choose."
+            "value" : "The target is an assumption between the lowest and the highest price."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Облачный вариант отправляет только проверенные вами данные выбранному вами поставщику."
+            "value" : "Цель — это предположение между минимальной и максимальной ценой."
           }
         }
       }
     },
-    "This device was removed from sync. Its records stay here. To sync again, join with the recovery kit." : {
+    "Tracking ends" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This device was removed from sync. Its records stay here. To sync again, join with the recovery kit."
+            "value" : "Tracking ends"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Это устройство удалено из синхронизации. Его операции остаются здесь. Чтобы снова синхронизировать, подключитесь с ключом восстановления."
+            "value" : "Учёт заканчивается"
           }
         }
       }
     },
-    "The last backup failed. The earlier backups are kept." : {
+    "Trial ends" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The last backup failed. The earlier backups are kept."
+            "value" : "Trial ends"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Последняя копия не создана. Прежние копии сохранены."
+            "value" : "Пробный период заканчивается"
           }
         }
       }
     },
-    "Balance on %1$@, %2$@" : {
+    "Use" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Balance on %1$@, %2$@"
+            "value" : "Use"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Остаток на %1$@, %2$@"
+            "value" : "Использовать"
           }
         }
       }
     },
-    "No tokens" : {
+    "Use a range" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No tokens"
+            "value" : "Use a range"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нет токенов"
+            "value" : "Использовать диапазон"
           }
         }
       }
     },
-    "Shortcuts actions use a token to read records or open an expense for review." : {
+    "Use for plan funding" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shortcuts actions use a token to read records or open an expense for review."
+            "value" : "Use for plan funding"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Действия «Команд» используют токен, чтобы читать операции или открыть расход для проверки."
+            "value" : "Использовать для финансирования планов"
           }
         }
       }
     },
-    "Replace the file with this device" : {
+    "Valid until" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Replace the file with this device"
+            "value" : "Valid until"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Заменить файл данными этого устройства"
+            "value" : "Действует до"
           }
         }
       }
     },
-    "The token could not be made." : {
+    "Valid until %@" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The token could not be made."
+            "value" : "Valid until %@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не удалось создать токен."
+            "value" : "Действует до %@"
           }
         }
       }
     },
-    "Every night at 03:00" : {
+    "Veyrandi stops tracking. It does not cancel the service with the provider." : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Every night at 03:00"
+            "value" : "Veyrandi stops tracking. It does not cancel the service with the provider."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Каждую ночь в 03:00"
+            "value" : "Veyrandi прекращает учёт. Подписка у поставщика не отменяется."
           }
         }
       }
     },
-    "Privacy policy" : {
+    "Why it changed" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Privacy policy"
+            "value" : "Why it changed"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Политика конфиденциальности"
+            "value" : "Почему изменилось"
           }
         }
       }
     },
-    "Open the Shortcuts app and tap the plus button." : {
+    "%lld to review" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld to review"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld to review"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld на проверку"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld на проверку"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld на проверку"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld на проверку"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Plan saved" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open the Shortcuts app and tap the plus button."
+            "value" : "Plan saved"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Откройте приложение «Команды» и нажмите кнопку «плюс»."
-          }
-        }
-      }
-    },
-    "Choose folder" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose folder"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Выбрать папку"
-          }
-        }
-      }
-    },
-    "It stops sync when it next connects. Its records stay on it until they are erased." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "It stops sync when it next connects. Its records stay on it until they are erased."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Оно прекратит синхронизацию при следующем подключении. Его операции останутся на нём, пока их не сотрут."
+            "value" : "План сохранён"
           }
         }
       }
@@ -56490,162 +57389,34 @@
         }
       }
     },
-    "Read · until %@" : {
+    "Create" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Read · until %@"
+            "value" : "Create"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Чтение · до %@"
+            "value" : "Создать"
           }
         }
       }
     },
-    "Remove this device?" : {
+    "Both devices have the same version now." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remove this device?"
+            "value" : "Both devices have the same version now."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Удалить это устройство?"
-          }
-        }
-      }
-    },
-    "New token" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "New token"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Новый токен"
-          }
-        }
-      }
-    },
-    "A source that you turn on downloads public data." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A source that you turn on downloads public data."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Включённый вами источник загружает открытые данные."
-          }
-        }
-      }
-    },
-    "This device" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This device"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Это устройство"
-          }
-        }
-      }
-    },
-    "Every device gets the version that you keep." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Every device gets the version that you keep."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Все устройства получат версию, которую вы оставите."
-          }
-        }
-      }
-    },
-    "Another device changed the file." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Another device changed the file."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Другое устройство изменило файл."
-          }
-        }
-      }
-    },
-    "Choose Message, set the sender to your bank, and choose Run Immediately." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose Message, set the sender to your bank, and choose Run Immediately."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Выберите «Сообщение», укажите отправителя — ваш банк — и выберите «Запускать сразу»."
-          }
-        }
-      }
-    },
-    "Shared spaces" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Shared spaces"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Общие пространства"
-          }
-        }
-      }
-    },
-    "Veyrandi has no account and no server of its own." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Veyrandi has no account and no server of its own."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "У Veyrandi нет учётной записи и собственного сервера."
+            "value" : "Теперь на обоих устройствах одна версия."
           }
         }
       }
@@ -56666,18 +57437,50 @@
         }
       }
     },
-    "Sync is off until you turn it on." : {
+    "Revoked" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sync is off until you turn it on."
+            "value" : "Revoked"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Синхронизация выключена, пока вы её не включите."
+            "value" : "Отозван"
+          }
+        }
+      }
+    },
+    "Remove this device?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove this device?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить это устройство?"
+          }
+        }
+      }
+    },
+    "The other person opens the link and taps Join." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The other person opens the link and taps Join."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другой человек открывает ссылку и нажимает «Присоединиться»."
           }
         }
       }
@@ -56698,594 +57501,130 @@
         }
       }
     },
-    "File sync" : {
+    "No backup yet" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "File sync"
+            "value" : "No backup yet"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Синхронизация через файл"
+            "value" : "Копий пока нет"
           }
         }
       }
     },
-    "Folder" : {
+    "Sync is off until you turn it on." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Folder"
+            "value" : "Sync is off until you turn it on."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Папка"
+            "value" : "Синхронизация выключена, пока вы её не включите."
           }
         }
       }
     },
-    "The current records of %1$@ stay on this device as %2$@." : {
+    "Veyrandi has no ads, no analytics, and no tracking." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The current records of %1$@ stay on this device as %2$@."
+            "value" : "Veyrandi has no ads, no analytics, and no tracking."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Текущие операции пространства %1$@ останутся на этом устройстве как %2$@."
+            "value" : "В Veyrandi нет рекламы, аналитики и отслеживания."
           }
         }
       }
     },
-    "When you add a place, Apple Maps receives your position to name it." : {
+    "Export records asks for Face ID or the passcode." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When you add a place, Apple Maps receives your position to name it."
+            "value" : "Export records asks for Face ID or the passcode."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Когда вы добавляете место, Apple Maps получает ваше положение, чтобы назвать его."
+            "value" : "«Экспортировать операции» запрашивает Face ID или код-пароль."
           }
         }
       }
     },
-    "Create" : {
+    "Add an action, such as Record expense, and fill in its values." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Create"
+            "value" : "Add an action, such as Record expense, and fill in its values."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Создать"
+            "value" : "Добавьте действие, например «Записать расход», и заполните его значения."
           }
         }
       }
     },
-    "The tokens could not be changed." : {
+    "The folder can be in iCloud Drive or another provider in Files. It gets only encrypted data." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The tokens could not be changed."
+            "value" : "The folder can be in iCloud Drive or another provider in Files. It gets only encrypted data."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не удалось изменить токены."
+            "value" : "Папка может быть в iCloud Drive или у другого поставщика в «Файлах». Она получает только зашифрованные данные."
           }
         }
       }
     },
-    "Import and export" : {
+    "Your financial data is encrypted on the device before it goes to your private iCloud database." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Import and export"
+            "value" : "Your financial data is encrypted on the device before it goes to your private iCloud database."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Импорт и экспорт"
+            "value" : "Финансовые данные шифруются на устройстве до отправки в вашу личную базу iCloud."
           }
         }
       }
     },
-    "Help" : {
+    "The file stays in the folder." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Help"
+            "value" : "The file stays in the folder."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Справка"
-          }
-        }
-      }
-    },
-    "Other device" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Other device"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Другое устройство"
-          }
-        }
-      }
-    },
-    "The spaces could not be changed. Your records are kept." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The spaces could not be changed. Your records are kept."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Не удалось изменить пространства. Ваши операции сохранены."
-          }
-        }
-      }
-    },
-    "This device was removed from sync" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This device was removed from sync"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Это устройство удалено из синхронизации"
-          }
-        }
-      }
-    },
-    "Your records stay on your devices." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your records stay on your devices."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ваши операции остаются на ваших устройствах."
-          }
-        }
-      }
-    },
-    "Share text with Veyrandi from another app. It waits as a draft until you review it." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Share text with Veyrandi from another app. It waits as a draft until you review it."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Поделитесь текстом с Veyrandi из другого приложения. Он ждёт как черновик, пока вы его не проверите."
-          }
-        }
-      }
-    },
-    "Share sheet" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Share sheet"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Меню «Поделиться»"
-          }
-        }
-      }
-    },
-    "The file was not written. Your records on this device did not change." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The file was not written. Your records on this device did not change."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Файл не записан. Операции на этом устройстве не изменились."
-          }
-        }
-      }
-    },
-    "Another device needs this code to restore the file. Keep it outside the folder." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Another device needs this code to restore the file. Keep it outside the folder."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Другому устройству нужен этот код, чтобы восстановить файл. Храните его вне папки."
-          }
-        }
-      }
-    },
-    "No tracking" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No tracking"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Без отслеживания"
-          }
-        }
-      }
-    },
-    "Show the code" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show the code"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Показать код"
-          }
-        }
-      }
-    },
-    "Add the Veyrandi action Record a Wallet payment. Pass it the amount and the merchant." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add the Veyrandi action Record a Wallet payment. Pass it the amount and the merchant."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Добавьте действие Veyrandi «Записать платёж Wallet». Передайте ему сумму и продавца."
-          }
-        }
-      }
-    },
-    "%@ · Recovery copy" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · Recovery copy"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · Копия для восстановления"
-          }
-        }
-      }
-    },
-    "Choose Transaction, select your cards, and choose Run Immediately." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose Transaction, select your cards, and choose Run Immediately."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Выберите «Транзакция», отметьте карты и выберите «Запускать сразу»."
-          }
-        }
-      }
-    },
-    "Uploaded from this device" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uploaded from this device"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Загружен с этого устройства"
-          }
-        }
-      }
-    },
-    "Portfolio" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Portfolio"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Портфель"
-          }
-        }
-      }
-    },
-    "Bank messages" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bank messages"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сообщения банка"
-          }
-        }
-      }
-    },
-    "Sync and backup" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sync and backup"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Синхронизация и копии"
-          }
-        }
-      }
-    },
-    "A report has no amounts, names, or notes, and you see it before you send it." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A report has no amounts, names, or notes, and you see it before you send it."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "В отчёте нет сумм, имён и заметок, и вы видите его до отправки."
-          }
-        }
-      }
-    },
-    "Automatic backup" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Automatic backup"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Автоматическая копия"
-          }
-        }
-      }
-    },
-    "Sign in to iCloud to sync" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sign in to iCloud to sync"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Войдите в iCloud, чтобы синхронизировать"
-          }
-        }
-      }
-    },
-    "Categories report" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Categories report"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Отчёт по категориям"
-          }
-        }
-      }
-    },
-    "Revoke this token?" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Revoke this token?"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Отозвать этот токен?"
-          }
-        }
-      }
-    },
-    "This token shows only now. Keep it in the shortcut that uses it." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This token shows only now. Keep it in the shortcut that uses it."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Токен показывается только сейчас. Сохраните его в команде, которая его использует."
-          }
-        }
-      }
-    },
-    "Back up now" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Back up now"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Создать копию"
-          }
-        }
-      }
-    },
-    "Diagnostics" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diagnostics"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Диагностика"
-          }
-        }
-      }
-    },
-    "Backup" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Backup"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Резервная копия"
-          }
-        }
-      }
-    },
-    "Choose a currency." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose a currency."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Выберите валюту."
-          }
-        }
-      }
-    },
-    "Keep diagnostics" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keep diagnostics"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сохранять диагностику"
-          }
-        }
-      }
-    },
-    "Waiting on this device" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Waiting on this device"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ждут на этом устройстве"
+            "value" : "Файл остаётся в папке."
           }
         }
       }
@@ -57306,138 +57645,530 @@
         }
       }
     },
-    "%lld to review" : {
+    "Waiting on this device" : {
       "localizations" : {
         "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld to review"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld to review"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting on this device"
           }
         },
         "ru" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld на проверку"
-                }
-              },
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld на проверку"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld на проверку"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld на проверку"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ждут на этом устройстве"
           }
         }
       }
     },
-    "Members of a shared space see only that space." : {
+    "Tap Invite someone, enter an email or phone, choose a role, and share the link." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Members of a shared space see only that space."
+            "value" : "Tap Invite someone, enter an email or phone, choose a role, and share the link."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Участники общего пространства видят только его."
+            "value" : "Нажмите «Пригласить», введите почту или телефон, выберите роль и отправьте ссылку."
           }
         }
       }
     },
-    "Offline. %lld changes wait on this device" : {
+    "The tokens could not be changed." : {
       "localizations" : {
         "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Offline. %lld change waits on this device"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Offline. %lld changes wait on this device"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The tokens could not be changed."
           }
         },
         "ru" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Нет сети. %lld изменение ждёт на этом устройстве"
-                }
-              },
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Нет сети. %lld изменения ждут на этом устройстве"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Нет сети. %lld изменений ждут на этом устройстве"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Нет сети. %lld изменений ждут на этом устройстве"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось изменить токены."
           }
         }
       }
     },
-    "Replace %@" : {
+    "Upload now" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Replace %@"
+            "value" : "Upload now"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Заменить %@"
+            "value" : "Загрузить сейчас"
+          }
+        }
+      }
+    },
+    "Enter the balance." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the balance."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите остаток."
+          }
+        }
+      }
+    },
+    "In the Shortcuts app, open Automation and tap the plus button." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the Shortcuts app, open Automation and tap the plus button."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В приложении «Команды» откройте «Автоматизация» и нажмите кнопку «плюс»."
+          }
+        }
+      }
+    },
+    "30 days" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 days"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 дней"
+          }
+        }
+      }
+    },
+    "Enter an account name." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter an account name."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите название счёта."
+          }
+        }
+      }
+    },
+    "Touch and hold the Home Screen until the apps jiggle." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch and hold the Home Screen until the apps jiggle."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коснитесь экрана «Домой» и удерживайте, пока значки не начнут покачиваться."
+          }
+        }
+      }
+    },
+    "File in %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File in %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл в папке %@"
+          }
+        }
+      }
+    },
+    "Deliver this month" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deliver this month"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отправить этот месяц"
+          }
+        }
+      }
+    },
+    "Choose a version" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a version"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите версию"
+          }
+        }
+      }
+    },
+    "Replace the file with this device" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace the file with this device"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заменить файл данными этого устройства"
+          }
+        }
+      }
+    },
+    "The space was not saved. Your entry is kept." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The space was not saved. Your entry is kept."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пространство не сохранено. Введённое осталось."
+          }
+        }
+      }
+    },
+    "Encrypted backup" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encrypted backup"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зашифрованная копия"
+          }
+        }
+      }
+    },
+    "Backup" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Резервная копия"
+          }
+        }
+      }
+    },
+    "The request contains no records." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The request contains no records."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В запросе нет ваших операций."
+          }
+        }
+      }
+    },
+    "This device was removed from sync. Its records stay here. To sync again, join with the recovery kit." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device was removed from sync. Its records stay here. To sync again, join with the recovery kit."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это устройство удалено из синхронизации. Его операции остаются здесь. Чтобы снова синхронизировать, подключитесь с ключом восстановления."
+          }
+        }
+      }
+    },
+    "Another device changed the file." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another device changed the file."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другое устройство изменило файл."
+          }
+        }
+      }
+    },
+    "Devices" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devices"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Устройства"
+          }
+        }
+      }
+    },
+    "This device is out of storage. Nothing was saved; your entry is kept. Free space, then save." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device is out of storage. Nothing was saved; your entry is kept. Free space, then save."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На устройстве закончилось место. Ничего не сохранено, введённое осталось. Освободите место и сохраните."
+          }
+        }
+      }
+    },
+    "The current records of %1$@ stay on this device as %2$@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The current records of %1$@ stay on this device as %2$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текущие операции пространства %1$@ останутся на этом устройстве как %2$@."
+          }
+        }
+      }
+    },
+    "Choose Message, set the sender to your bank, and choose Run Immediately." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose Message, set the sender to your bank, and choose Run Immediately."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите «Сообщение», укажите отправителя — ваш банк — и выберите «Запускать сразу»."
+          }
+        }
+      }
+    },
+    "Forget folder" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forget folder"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Забыть папку"
+          }
+        }
+      }
+    },
+    "Share sheet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share sheet"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Меню «Поделиться»"
+          }
+        }
+      }
+    },
+    "Keep this device's version" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep this device's version"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оставить версию этого устройства"
+          }
+        }
+      }
+    },
+    "It stops sync when it next connects. Its records stay on it until they are erased." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It stops sync when it next connects. Its records stay on it until they are erased."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оно прекратит синхронизацию при следующем подключении. Его операции останутся на нём, пока их не сотрут."
+          }
+        }
+      }
+    },
+    "Apple Pay" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Pay"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Pay"
+          }
+        }
+      }
+    },
+    "Only your devices and your recovery kit can open it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only your devices and your recovery kit can open it."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть их могут только ваши устройства и ваш ключ восстановления."
+          }
+        }
+      }
+    },
+    "This device" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это устройство"
+          }
+        }
+      }
+    },
+    "Import and export" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import and export"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Импорт и экспорт"
+          }
+        }
+      }
+    },
+    "Sync and backup" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync and backup"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Синхронизация и копии"
+          }
+        }
+      }
+    },
+    "Export records" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export records"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Экспортировать операции"
           }
         }
       }
@@ -57454,6 +58185,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Платежей пока нет"
+          }
+        }
+      }
+    },
+    "Other device" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other device"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другое устройство"
           }
         }
       }
@@ -57510,18 +58257,258 @@
         }
       }
     },
-    "Changed on another device" : {
+    "Choose folder" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Changed on another device"
+            "value" : "Choose folder"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Изменён на другом устройстве"
+            "value" : "Выбрать папку"
+          }
+        }
+      }
+    },
+    "Bank messages" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bank messages"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сообщения банка"
+          }
+        }
+      }
+    },
+    "Each message waits in Veyrandi as a draft until you review it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each message waits in Veyrandi as a draft until you review it."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждое сообщение ждёт в Veyrandi как черновик, пока вы его не проверите."
+          }
+        }
+      }
+    },
+    "Connections" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connections"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключения"
+          }
+        }
+      }
+    },
+    "Exchange rates and statistics" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exchange rates and statistics"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Курсы валют и статистика"
+          }
+        }
+      }
+    },
+    "Balance on %1$@, %2$@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balance on %1$@, %2$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остаток на %1$@, %2$@"
+          }
+        }
+      }
+    },
+    "Members of a shared space see only that space." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Members of a shared space see only that space."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Участники общего пространства видят только его."
+          }
+        }
+      }
+    },
+    "Open the Shortcuts app and tap the plus button." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the Shortcuts app and tap the plus button."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откройте приложение «Команды» и нажмите кнопку «плюс»."
+          }
+        }
+      }
+    },
+    "Portfolio" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Portfolio"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Портфель"
+          }
+        }
+      }
+    },
+    "Spreadsheet destinations" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spreadsheet destinations"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Таблицы"
+          }
+        }
+      }
+    },
+    "Automatic backup" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic backup"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Автоматическая копия"
+          }
+        }
+      }
+    },
+    "Rights" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rights"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Права"
+          }
+        }
+      }
+    },
+    "Veyrandi has no account and no server of its own." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi has no account and no server of its own."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У Veyrandi нет учётной записи и собственного сервера."
+          }
+        }
+      }
+    },
+    "Home Screen widgets" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home Screen widgets"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виджеты экрана «Домой»"
+          }
+        }
+      }
+    },
+    "Off by default. A report has no amounts, names, or notes, and you see it before it is sent." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off by default. A report has no amounts, names, or notes, and you see it before it is sent."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По умолчанию выключено. В отчёте нет сумм, имён и заметок, и вы видите его до отправки."
+          }
+        }
+      }
+    },
+    "Open Members and sharing in the settings of the space." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Members and sharing in the settings of the space."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откройте «Участники и доступ» в настройках пространства."
           }
         }
       }
@@ -57542,6 +58529,330 @@
         }
       }
     },
+    "Members and space settings" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Members and space settings"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Участники и настройки пространства"
+          }
+        }
+      }
+    },
+    "When you add a place, Apple Maps receives your position to name it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you add a place, Apple Maps receives your position to name it."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда вы добавляете место, Apple Maps получает ваше положение, чтобы назвать его."
+          }
+        }
+      }
+    },
+    "Revoke this token?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revoke this token?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отозвать этот токен?"
+          }
+        }
+      }
+    },
+    "Your iCloud storage is full. Changes wait on this device until there is space." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your iCloud storage is full. Changes wait on this device until there is space."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хранилище iCloud заполнено. Изменения ждут на этом устройстве, пока не появится место."
+          }
+        }
+      }
+    },
+    "Change folder" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change folder"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сменить папку"
+          }
+        }
+      }
+    },
+    "Folder" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folder"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Папка"
+          }
+        }
+      }
+    },
+    "1 year" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 year"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 год"
+          }
+        }
+      }
+    },
+    "90 days" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "90 days"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "90 дней"
+          }
+        }
+      }
+    },
+    "The file was not written. Your records on this device did not change." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file was not written. Your records on this device did not change."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл не записан. Операции на этом устройстве не изменились."
+          }
+        }
+      }
+    },
+    "On" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вкл."
+          }
+        }
+      }
+    },
+    "Choose a widget and a size, then tap Add Widget." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a widget and a size, then tap Add Widget."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите виджет и размер, затем нажмите «Добавить виджет»."
+          }
+        }
+      }
+    },
+    "Every night at 03:00" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every night at 03:00"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждую ночь в 03:00"
+          }
+        }
+      }
+    },
+    "This token shows only now. Keep it in the shortcut that uses it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This token shows only now. Keep it in the shortcut that uses it."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Токен показывается только сейчас. Сохраните его в команде, которая его использует."
+          }
+        }
+      }
+    },
+    "A report has no amounts, names, or notes, and you see it before you send it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A report has no amounts, names, or notes, and you see it before you send it."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В отчёте нет сумм, имён и заметок, и вы видите его до отправки."
+          }
+        }
+      }
+    },
+    "Help" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Help"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Справка"
+          }
+        }
+      }
+    },
+    "A new space starts empty. Your other spaces stay as they are." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A new space starts empty. Your other spaces stay as they are."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новое пространство создаётся пустым. Другие пространства не меняются."
+          }
+        }
+      }
+    },
+    "Read and add · until %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read and add · until %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтение и добавление · до %@"
+          }
+        }
+      }
+    },
+    "Offline. %lld changes wait on this device" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Offline. %lld change waits on this device"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Offline. %lld changes wait on this device"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Нет сети. %lld изменение ждёт на этом устройстве"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Нет сети. %lld изменения ждут на этом устройстве"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Нет сети. %lld изменений ждут на этом устройстве"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Нет сети. %lld изменений ждут на этом устройстве"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Keep the other device's version" : {
       "localizations" : {
         "en" : {
@@ -57558,18 +58869,338 @@
         }
       }
     },
-    "Tap Invite someone, enter an email or phone, choose a role, and share the link." : {
+    "Expires after" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap Invite someone, enter an email or phone, choose a role, and share the link."
+            "value" : "Expires after"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нажмите «Пригласить», введите почту или телефон, выберите роль и отправьте ссылку."
+            "value" : "Действует"
+          }
+        }
+      }
+    },
+    "Hide amounts and the app lock also hide the amounts in widgets." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide amounts and the app lock also hide the amounts in widgets."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скрытие сумм и блокировка приложения скрывают суммы и в виджетах."
+          }
+        }
+      }
+    },
+    "Replace %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заменить %@"
+          }
+        }
+      }
+    },
+    "Uploaded from this device" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uploaded from this device"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загружен с этого устройства"
+          }
+        }
+      }
+    },
+    "Replace overwrites it with the records of this device." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace overwrites it with the records of this device."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Заменить» записывает поверх него операции этого устройства."
+          }
+        }
+      }
+    },
+    "Missing from the folder" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Missing from the folder"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет в папке"
+          }
+        }
+      }
+    },
+    "Diagnostics could not be changed." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagnostics could not be changed."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось изменить диагностику."
+          }
+        }
+      }
+    },
+    "Read" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтение"
+          }
+        }
+      }
+    },
+    "Search for Veyrandi. Its actions show in a list." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search for Veyrandi. Its actions show in a list."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Найдите Veyrandi. Его действия появятся списком."
+          }
+        }
+      }
+    },
+    "Default" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Default"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По умолчанию"
+          }
+        }
+      }
+    },
+    "App icon" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App icon"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Значок приложения"
+          }
+        }
+      }
+    },
+    "Changed on another device" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changed on another device"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменён на другом устройстве"
+          }
+        }
+      }
+    },
+    "Delivered files stay in the folder." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delivered files stay in the folder."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доставленные файлы остаются в папке."
+          }
+        }
+      }
+    },
+    "Categories report" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Categories report"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отчёт по категориям"
+          }
+        }
+      }
+    },
+    "Shared spaces" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shared spaces"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Общие пространства"
+          }
+        }
+      }
+    },
+    "Low Power Mode is on. Sync runs after a change and when you tap Sync now." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Low Power Mode is on. Sync runs after a change and when you tap Sync now."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включён режим энергосбережения. Синхронизация идёт после изменения и по нажатию «Синхронизировать»."
+          }
+        }
+      }
+    },
+    "Show the code" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show the code"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать код"
+          }
+        }
+      }
+    },
+    "This device was removed from sync" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device was removed from sync"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это устройство удалено из синхронизации"
+          }
+        }
+      }
+    },
+    "Restore local backup makes a new space from it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore local backup makes a new space from it."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Восстановить копию» создаёт из него новое пространство."
+          }
+        }
+      }
+    },
+    "The last backup failed. The earlier backups are kept." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The last backup failed. The earlier backups are kept."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Последняя копия не создана. Прежние копии сохранены."
+          }
+        }
+      }
+    },
+    "Another device needs this code to restore the file. Keep it outside the folder." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another device needs this code to restore the file. Keep it outside the folder."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другому устройству нужен этот код, чтобы восстановить файл. Храните его вне папки."
           }
         }
       }
@@ -57590,34 +59221,66 @@
         }
       }
     },
-    "Deliver this month" : {
+    "Turn on iCloud sync in Sync and backup." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deliver this month"
+            "value" : "Turn on iCloud sync in Sync and backup."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отправить этот месяц"
+            "value" : "Включите синхронизацию iCloud в разделе «Синхронизация и копии»."
           }
         }
       }
     },
-    "Off by default. An automatic backup is encrypted and stays on this device. The last 7 stay." : {
+    "The spaces could not be changed. Your records are kept." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Off by default. An automatic backup is encrypted and stays on this device. The last 7 stay."
+            "value" : "The spaces could not be changed. Your records are kept."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "По умолчанию выключено. Автоматическая копия зашифрована и остаётся на этом устройстве. Хранятся последние 7."
+            "value" : "Не удалось изменить пространства. Ваши операции сохранены."
+          }
+        }
+      }
+    },
+    "New space" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New space"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новое пространство"
+          }
+        }
+      }
+    },
+    "Capture" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capture"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Захват"
           }
         }
       }
@@ -57674,54 +59337,6 @@
         }
       }
     },
-    "Search for Veyrandi. Its actions show in a list." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Search for Veyrandi. Its actions show in a list."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Найдите Veyrandi. Его действия появятся списком."
-          }
-        }
-      }
-    },
-    "Touch and hold the Home Screen until the apps jiggle." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Touch and hold the Home Screen until the apps jiggle."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Коснитесь экрана «Домой» и удерживайте, пока значки не начнут покачиваться."
-          }
-        }
-      }
-    },
-    "Open Members and sharing in the settings of the space." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open Members and sharing in the settings of the space."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Откройте «Участники и доступ» в настройках пространства."
-          }
-        }
-      }
-    },
     "Not uploaded yet" : {
       "localizations" : {
         "en" : {
@@ -57738,210 +59353,274 @@
         }
       }
     },
-    "The file was not delivered. Check that the folder is still there, then try again." : {
+    "Back up now" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The file was not delivered. Check that the folder is still there, then try again."
+            "value" : "Back up now"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Файл не доставлен. Проверьте, что папка на месте, и попробуйте снова."
+            "value" : "Создать копию"
           }
         }
       }
     },
-    "Your financial data is encrypted on the device before it goes to your private iCloud database." : {
+    "Choose a currency." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your financial data is encrypted on the device before it goes to your private iCloud database."
+            "value" : "Choose a currency."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Финансовые данные шифруются на устройстве до отправки в вашу личную базу iCloud."
+            "value" : "Выберите валюту."
           }
         }
       }
     },
-    "No reports. A report comes after a crash or a hang." : {
+    "Keep diagnostics" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No reports. A report comes after a crash or a hang."
+            "value" : "Keep diagnostics"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отчётов нет. Отчёт появляется после сбоя или зависания."
+            "value" : "Сохранять диагностику"
           }
         }
       }
     },
-    "Diagnostics could not be changed." : {
+    "File sync" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diagnostics could not be changed."
+            "value" : "File sync"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не удалось изменить диагностику."
+            "value" : "Синхронизация через файл"
           }
         }
       }
     },
-    "Add an expense with a token" : {
+    "Each payment waits in Veyrandi as a draft until you review it." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add an expense with a token"
+            "value" : "Each payment waits in Veyrandi as a draft until you review it."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Добавить расход по токену"
+            "value" : "Каждый платёж ждёт в Veyrandi как черновик, пока вы его не проверите."
           }
         }
       }
     },
-    "Missing from the folder" : {
+    "Read · until %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Missing from the folder"
+            "value" : "Read · until %@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нет в папке"
+            "value" : "Чтение · до %@"
           }
         }
       }
     },
-    "Veyrandi has no ads, no analytics, and no tracking." : {
+    "A cloud route sends only the data that you review to the provider that you choose." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veyrandi has no ads, no analytics, and no tracking."
+            "value" : "A cloud route sends only the data that you review to the provider that you choose."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В Veyrandi нет рекламы, аналитики и отслеживания."
+            "value" : "Облачный вариант отправляет только проверенные вами данные выбранному вами поставщику."
           }
         }
       }
     },
-    "Export records asks for Face ID or the passcode." : {
+    "Added by" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Export records asks for Face ID or the passcode."
+            "value" : "Added by"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "«Экспортировать операции» запрашивает Face ID или код-пароль."
+            "value" : "Добавил(а)"
           }
         }
       }
     },
-    "The folder can be in iCloud Drive or another provider in Files. It gets only encrypted data." : {
+    "Capture a bank message" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The folder can be in iCloud Drive or another provider in Files. It gets only encrypted data."
+            "value" : "Capture a bank message"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Папка может быть в iCloud Drive или у другого поставщика в «Файлах». Она получает только зашифрованные данные."
+            "value" : "Записать сообщение банка"
           }
         }
       }
     },
-    "In the Shortcuts app, open Automation and tap the plus button." : {
+    "Off by default. An automatic backup is encrypted and stays on this device. The last 7 stay." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In the Shortcuts app, open Automation and tap the plus button."
+            "value" : "Off by default. An automatic backup is encrypted and stays on this device. The last 7 stay."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В приложении «Команды» откройте «Автоматизация» и нажмите кнопку «плюс»."
+            "value" : "По умолчанию выключено. Автоматическая копия зашифрована и остаётся на этом устройстве. Хранятся последние 7."
           }
         }
       }
     },
-    "Replace overwrites it with the records of this device." : {
+    "No tokens" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Replace overwrites it with the records of this device."
+            "value" : "No tokens"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "«Заменить» записывает поверх него операции этого устройства."
+            "value" : "Нет токенов"
           }
         }
       }
     },
-    "Analysis on this device sends nothing." : {
+    "No tracking" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Analysis on this device sends nothing."
+            "value" : "No tracking"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Анализ на устройстве ничего не отправляет."
+            "value" : "Без отслеживания"
           }
         }
       }
     },
-    "Home Screen widgets" : {
+    "Needs review" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Home Screen widgets"
+            "value" : "Needs review"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Виджеты экрана «Домой»"
+            "value" : "Нужно проверить"
+          }
+        }
+      }
+    },
+    "Setup guides" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setup guides"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Руководства по настройке"
+          }
+        }
+      }
+    },
+    "The token could not be made." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The token could not be made."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось создать токен."
+          }
+        }
+      }
+    },
+    "Apple Pay capture" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Pay capture"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Захват Apple Pay"
+          }
+        }
+      }
+    },
+    "Choose Transaction, select your cards, and choose Run Immediately." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose Transaction, select your cards, and choose Run Immediately."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите «Транзакция», отметьте карты и выберите «Запускать сразу»."
           }
         }
       }
@@ -57962,18 +59641,466 @@
         }
       }
     },
-    "Spreadsheet destinations" : {
+    "Diagnostics are off until you turn them on." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spreadsheet destinations"
+            "value" : "Diagnostics are off until you turn them on."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Таблицы"
+            "value" : "Диагностика выключена, пока вы её не включите."
+          }
+        }
+      }
+    },
+    "One icon in the first release, for the default, dark, clear, and tinted looks." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One icon in the first release, for the default, dark, clear, and tinted looks."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В первой версии один значок для обычного, тёмного, прозрачного и тонированного вида."
+          }
+        }
+      }
+    },
+    "Shortcuts actions use a token to read records or open an expense for review." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shortcuts actions use a token to read records or open an expense for review."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Действия «Команд» используют токен, чтобы читать операции или открыть расход для проверки."
+          }
+        }
+      }
+    },
+    "Read records with a token" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read records with a token"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прочитать операции по токену"
+          }
+        }
+      }
+    },
+    "Add the Veyrandi action Capture a bank message. Pass it the message text." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add the Veyrandi action Capture a bank message. Pass it the message text."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавьте действие Veyrandi «Записать сообщение банка». Передайте ему текст сообщения."
+          }
+        }
+      }
+    },
+    "Diagnostics" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagnostics"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Диагностика"
+          }
+        }
+      }
+    },
+    "Sign in to iCloud to sync" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to iCloud to sync"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Войдите в iCloud, чтобы синхронизировать"
+          }
+        }
+      }
+    },
+    "Your records stay on your devices." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your records stay on your devices."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваши операции остаются на ваших устройствах."
+          }
+        }
+      }
+    },
+    "Add the Veyrandi action Record a Wallet payment. Pass it the amount and the merchant." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add the Veyrandi action Record a Wallet payment. Pass it the amount and the merchant."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавьте действие Veyrandi «Записать платёж Wallet». Передайте ему сумму и продавца."
+          }
+        }
+      }
+    },
+    "No reports. A report comes after a crash or a hang." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No reports. A report comes after a crash or a hang."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отчётов нет. Отчёт появляется после сбоя или зависания."
+          }
+        }
+      }
+    },
+    "The file was not delivered. Check that the folder is still there, then try again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file was not delivered. Check that the folder is still there, then try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл не доставлен. Проверьте, что папка на месте, и попробуйте снова."
+          }
+        }
+      }
+    },
+    "%@ · Recovery copy" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · Recovery copy"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · Копия для восстановления"
+          }
+        }
+      }
+    },
+    "No account and no server" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No account and no server"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без учётной записи и сервера"
+          }
+        }
+      }
+    },
+    "Privacy policy" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy policy"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Политика конфиденциальности"
+          }
+        }
+      }
+    },
+    "Nothing leaves this device unless your shortcut sends it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing leaves this device unless your shortcut sends it."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ничего не покидает устройство, если ваша команда это не отправит."
+          }
+        }
+      }
+    },
+    "Read and add" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read and add"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтение и добавление"
+          }
+        }
+      }
+    },
+    "Enter a name." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a name."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите название."
+          }
+        }
+      }
+    },
+    "Add an expense with a token" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add an expense with a token"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить расход по токену"
+          }
+        }
+      }
+    },
+    "Backup of %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup of %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Копия от %@"
+          }
+        }
+      }
+    },
+    "Analysis on this device sends nothing." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analysis on this device sends nothing."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Анализ на устройстве ничего не отправляет."
+          }
+        }
+      }
+    },
+    "Rename space" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename space"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переименовать пространство"
+          }
+        }
+      }
+    },
+    "Share text with Veyrandi from another app. It waits as a draft until you review it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share text with Veyrandi from another app. It waits as a draft until you review it."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поделитесь текстом с Veyrandi из другого приложения. Он ждёт как черновик, пока вы его не проверите."
+          }
+        }
+      }
+    },
+    "New token" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New token"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новый токен"
+          }
+        }
+      }
+    },
+    "Last %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Последний: %@"
+          }
+        }
+      }
+    },
+    "Tap Edit, then Add Widget, and choose Veyrandi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap Edit, then Add Widget, and choose Veyrandi."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите «Править», затем «Добавить виджет» и выберите Veyrandi."
+          }
+        }
+      }
+    },
+    "Rename" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переименовать"
+          }
+        }
+      }
+    },
+    "A record changed on two devices" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A record changed on two devices"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Операция изменена на двух устройствах"
+          }
+        }
+      }
+    },
+    "Every device gets the version that you keep." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every device gets the version that you keep."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все устройства получат версию, которую вы оставите."
+          }
+        }
+      }
+    },
+    "A source that you turn on downloads public data." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A source that you turn on downloads public data."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включённый вами источник загружает открытые данные."
           }
         }
       }

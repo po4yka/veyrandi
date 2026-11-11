@@ -107,6 +107,7 @@ struct EntryWireDraft: Codable {
     let overviewTripID: UUID?
     let planPayment: EntryWirePlanPayment?
     let place: EntryWirePlaceChoice?
+    let captureSource: String?
     init(_ value: NativeEntryDraft) {
         format = "veyrandi-local-entry"; identity = .init(value); space = value.spaceID.rawValue
         kind = value.kind.rawValue
@@ -130,12 +131,13 @@ struct EntryWireDraft: Codable {
         overviewTripID = value.overviewTripID
         planPayment = value.planPayment.map(EntryWirePlanPayment.init)
         place = value.place.map(EntryWirePlaceChoice.init)
+        captureSource = value.captureSource?.rawValue
     }
     func value(spaceID: SpaceID) throws -> NativeEntryDraft {
         guard format == "veyrandi-local-entry", spaceID.rawValue == space, let kind = NativeEntryKind(rawValue: kind)
         else { throw LedgerPersistenceError.invalidArchive }
         let units = try originalUnits.map { try $0.value() }
-        return try .init(
+        var draft = try NativeEntryDraft(
             id: identity.draft, spaceID: spaceID, kind: kind, inputLocaleIdentifier: locale, amountText: amount,
             receivedText: received,
             feeText: fee, rateText: rate, source: source?.value(), destination: destination?.value(),
@@ -152,5 +154,12 @@ struct EntryWireDraft: Codable {
             excludedFromReports: excluded, ruleChoiceConfirmed: ruleChoiceConfirmed,
             amountCurrency: amountCurrency.value(), foreignCurrency: foreignCurrency.value(),
             namedTemplate: namedTemplate.value(), place: place?.value())
+        if let captureSource {
+            guard let source = NativeCaptureSource(rawValue: captureSource) else {
+                throw LedgerPersistenceError.invalidArchive
+            }
+            draft.captureSource = source
+        }
+        return draft
     }
 }

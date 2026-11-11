@@ -151,9 +151,9 @@ struct LifeWirePlan: Codable {
     }
 
     func value() throws -> NativePlan {
-        guard let kind = PlanKind(rawValue: kind), let status = NativePlanStatus(rawValue: status) else {
-            throw LedgerPersistenceError.invalidArchive
-        }
+        guard let kind = PlanKind(rawValue: kind), let status = NativePlanStatus(rawValue: status),
+            let priority = NativePlanPriority(rawValue: structure.priority)
+        else { throw LedgerPersistenceError.invalidArchive }
         let state: NativeWishlistState?
         switch (wishlist, boughtEvent) {
         case (nil, nil): state = nil
@@ -173,7 +173,9 @@ struct LifeWirePlan: Codable {
             fundingTarget: .init(structure.fundingTarget), history: structure.history.map { try $0.value() },
             fulfilledCosts: Set(structure.fulfilledCosts.map { .init($0) }),
             waivedStages: Set(structure.waivedStages.map { .init($0) }),
-            scenarios: structure.scenarios.map { try $0.value() }, createdAt: createdAt, updatedAt: updatedAt)
+            scenarios: structure.scenarios.map { try $0.value() }, quote: structure.quote.value(),
+            revisions: structure.revisions.map { try $0.value() }, priority: priority, createdAt: createdAt,
+            updatedAt: updatedAt)
     }
 }
 
@@ -182,6 +184,7 @@ struct LifeWireBook: Codable {
     let shoppingLists: [LifeWireList]
     let weekendWindows: [LifeWireWindow]
     let plans: [LifeWirePlan]
+    let planTemplates: [LifeWirePlanTemplate]
     let jobs: [LifeWireJob]
     let habits: [LifeWireHabit]
     let ownedItems: [LifeWireOwnedItem]
@@ -191,6 +194,7 @@ struct LifeWireBook: Codable {
         shoppingLists = value.shoppingLists.map(LifeWireList.init)
         weekendWindows = value.weekendWindows.map(LifeWireWindow.init)
         plans = value.plans.map(LifeWirePlan.init)
+        planTemplates = value.planTemplates.map(LifeWirePlanTemplate.init)
         jobs = value.jobs.map(LifeWireJob.init); habits = value.habits.map(LifeWireHabit.init)
         ownedItems = value.ownedItems.map(LifeWireOwnedItem.init)
         revision = value.revision
@@ -199,7 +203,7 @@ struct LifeWireBook: Codable {
     func value() throws -> NativeLifeBook {
         let book = try NativeLifeBook(
             shoppingLists: shoppingLists.map { try $0.value() }, weekendWindows: weekendWindows.map { try $0.value() },
-            plans: plans.map { try $0.value() },
+            plans: plans.map { try $0.value() }, planTemplates: planTemplates.map { try $0.value() },
             jobs: jobs.map { try $0.value() },
             habits: habits.map { try $0.value() }, ownedItems: ownedItems.map { try $0.value() }, revision: revision)
         try book.validate()

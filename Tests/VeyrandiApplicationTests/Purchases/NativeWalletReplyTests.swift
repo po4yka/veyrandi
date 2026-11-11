@@ -17,10 +17,15 @@ struct NativeWalletReplyTests {
     @Test("The reply names what the budget has left after the payment: 120.00 - 4.50 is 115.50")
     func left() throws {
         let payment = try Money("4.50", currency: .eur)
-        #expect(try NativeWalletReply.left(after: payment, in: budget(.init(Money("120.00", currency: .eur)))) == (try Money("115.50", currency: .eur)))
+        #expect(
+            try NativeWalletReply.left(after: payment, in: budget(.init(Money("120.00", currency: .eur))))
+                == (try Money("115.50", currency: .eur)))
         // Another currency or an estimated remaining amount names no budget.
         #expect(try NativeWalletReply.left(after: payment, in: budget(.init(Money("120.00", currency: .usd)))) == nil)
-        #expect(try NativeWalletReply.left(after: payment, in: budget(.init(Money("120.00", currency: .eur), isEstimated: true))) == nil)
+        #expect(
+            try NativeWalletReply.left(
+                after: payment, in: budget(.init(Money("120.00", currency: .eur), isEstimated: true)))
+                == nil)
         #expect(try NativeWalletReply.left(after: payment, in: budget(nil)) == nil)
     }
 }

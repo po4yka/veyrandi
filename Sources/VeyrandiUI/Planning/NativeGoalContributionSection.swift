@@ -49,6 +49,41 @@
         }
 
         private func row(_ entry: NativeGoalContributions.Entry, book: LedgerBook) -> some View {
+            rowText(entry, book: book)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("native.goal.contribution.\(entry.id.rawValue.uuidString)")
+                .contextMenu {
+                    if entry.remaining.isPositive, source.goal.metadata.state.isActive {
+                        Button {
+                            open(entry, reversal: false)
+                        } label: {
+                            Text.shell("Withdraw")
+                        }
+                        Button(role: .destructive) {
+                            open(entry, reversal: true)
+                        } label: {
+                            Text.shell("Reverse")
+                        }
+                    }
+                }
+                .swipeActions {
+                    if entry.remaining.isPositive, source.goal.metadata.state.isActive {
+                        Button {
+                            open(entry, reversal: true)
+                        } label: {
+                            Text.shell("Reverse")
+                        }
+                        .tint(Color("OverviewNegative", bundle: .module))
+                        Button {
+                            open(entry, reversal: false)
+                        } label: {
+                            Text.shell("Withdraw")
+                        }
+                    }
+                }
+        }
+
+        private func rowText(_ entry: NativeGoalContributions.Entry, book: LedgerBook) -> some View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(verbatim: day(entry.allocation.metadata.createdAt))
@@ -68,37 +103,6 @@
                 } else if entry.remaining != entry.allocation.assignment.money {
                     Text(verbatim: String(localized: "\(shown(entry.remaining)) remains", locale: locale))
                         .font(.footnote).foregroundStyle(.secondary)
-                }
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityIdentifier("native.goal.contribution.\(entry.id.rawValue.uuidString)")
-            .contextMenu {
-                if entry.remaining.isPositive, source.goal.metadata.state.isActive {
-                    Button {
-                        open(entry, reversal: false)
-                    } label: {
-                        Text.shell("Withdraw")
-                    }
-                    Button(role: .destructive) {
-                        open(entry, reversal: true)
-                    } label: {
-                        Text.shell("Reverse")
-                    }
-                }
-            }
-            .swipeActions {
-                if entry.remaining.isPositive, source.goal.metadata.state.isActive {
-                    Button {
-                        open(entry, reversal: true)
-                    } label: {
-                        Text.shell("Reverse")
-                    }
-                    .tint(.red)
-                    Button {
-                        open(entry, reversal: false)
-                    } label: {
-                        Text.shell("Withdraw")
-                    }
                 }
             }
         }
@@ -181,7 +185,11 @@
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button { dismiss() } label: { Text.shell("Cancel") }.disabled(busy)
+                        Button {
+                            dismiss()
+                        } label: {
+                            Text.shell("Cancel")
+                        }.disabled(busy)
                     }
                     ToolbarItem(placement: .confirmationAction) {
                         Button {

@@ -21,8 +21,11 @@ final class NativeRetainedOwnerNameTests: XCTestCase {
         XCTAssertTrue(revealLazyRow(row, in: app))
         row.tap()
         let edit = app.buttons[owner.prefix + ".edit"]
-        XCTAssertTrue(revealLazyRow(edit, in: app))
-        edit.tap()
+        // A debt keeps Edit in its More menu.
+        let opener = owner == .debt ? app.buttons["native.debt.more"] : edit
+        XCTAssertTrue(revealLazyRow(opener, in: app))
+        opener.tap()
+        if owner == .debt { XCTAssertTrue(edit.waitForExistence(timeout: shellTimeout)); edit.tap() }
         let name = app.textFields[owner.prefix + ".name"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         XCTAssertFalse((name.value as? String ?? "").contains("Saved EUR900 more"))
@@ -45,7 +48,7 @@ final class NativeRetainedOwnerNameTests: XCTestCase {
         XCTAssertTrue(discard.waitForExistence(timeout: shellTimeout))
         discard.tap()
         XCTAssertTrue(name.waitForNonExistence(timeout: shellTimeout))
-        XCTAssertTrue(edit.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(opener.waitForExistence(timeout: shellTimeout))
         app.terminate()
         app.launchArguments = args
         app.launch()

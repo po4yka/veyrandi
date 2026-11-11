@@ -38,18 +38,22 @@ struct NativePurchaseDecisionTests {
         #expect(try tiers.days(for: ExactRational(ExactDecimal("240.00"))) == 2)
         #expect(try tiers.days(for: ExactRational(ExactDecimal("1000.00"))) == 14)
         #expect(throws: DomainValidationError.self) {
-            try NativeWaitTiers(rows: [.init(from: ExactDecimal("50"), days: 2), .init(from: ExactDecimal("50"), days: 3)])
+            try NativeWaitTiers(
+                rows: [.init(from: ExactDecimal("50"), days: 2), .init(from: ExactDecimal("50"), days: 3)])
         }
         #expect(throws: DomainValidationError.self) { try NativeWaitTiers(rows: [.init(from: .zero, days: 1)]) }
         #expect(throws: DomainValidationError.self) {
-            try NativeWaitTiers(rows: [.init(from: ExactDecimal("100"), days: 7), .init(from: ExactDecimal("500"), days: 1)])
+            try NativeWaitTiers(
+                rows: [.init(from: ExactDecimal("100"), days: 7), .init(from: ExactDecimal("500"), days: 1)])
         }
         let (ledger, _) = try fixture.book([])
         let rates = try NativeRatesToday(
             read: fixture.entry.read(ledger), rates: [], today: fixture.day(10, 13), reportingCurrency: .eur)
         let now = try fixture.berlin(10, 13, 14, 0)
         let price = try fixture.money("240.00")
-        #expect(try NativeCommitments.waitDays(for: price, commitments: [], tiers: tiers, rates: rates, at: now) == .value(2))
+        #expect(
+            try NativeCommitments.waitDays(for: price, commitments: [], tiers: tiers, rates: rates, at: now)
+                == .value(2))
         let rule = NativeSpendingCommitment(rule: .waitAtOrAbove(try fixture.money("200.00"), days: 5))
         #expect(
             try NativeCommitments.waitDays(for: price, commitments: [rule], tiers: tiers, rates: rates, at: now)

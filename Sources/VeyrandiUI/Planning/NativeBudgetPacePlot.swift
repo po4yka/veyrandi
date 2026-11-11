@@ -8,9 +8,10 @@
 
     /// The plot of the budget pace chart (DESIGN.md section 5, Planning; root mockup `paceChart`): the cumulative
     /// recorded spending as a daily step line in the chart ink, the part above the limit in the negative color, the
-    /// limit as a dashed rule, a thin rule at today, and a baseline. There is no area fill and no even-pace line:
-    /// the domain model defines no even-pace basis. Hidden amounts keep the baseline and two fixed gridlines on a
-    /// fixed scale and remove the series, the limit rule, the today rule, the end dot, and the amount label.
+    /// limit as a dashed rule, a thin rule at today, a baseline, and the planned-aware even-pace line as a thin
+    /// neutral line (owner decision 2026-11-09). There is no area fill. Hidden amounts keep the baseline and two
+    /// fixed gridlines on a fixed scale and remove the series, the limit, today, the even pace, the end dot, and
+    /// the amount label.
     struct NativeBudgetPacePlot: View {
         let pace: NativeBudgetPace
         @Environment(\.amountsHidden) private var hidden
@@ -48,6 +49,7 @@
             Chart {
                 rules
                 if !hidden {
+                    evenLine
                     series
                     overParts
                     endDot
@@ -81,6 +83,22 @@
                     RuleMark(x: .value("Today", todayDate))
                         .foregroundStyle(colors.neutral).lineStyle(.init(lineWidth: NativeChartStyle.ruleWidth))
                         .accessibilityHidden(true)
+                }
+            }
+        }
+
+        /// The even-pace amount of each day: a planned payment counts in full on its due day and the rest of the
+        /// limit spreads by day. The readout carries its value, so the line itself is not spoken.
+        @ChartContentBuilder private var evenLine: some ChartContent {
+            ForEach(Array((pace.even?.line ?? []).enumerated()), id: \.offset) { _, vertex in
+                if let date = NativeFinancialDay.display(vertex.day) {
+                    LineMark(
+                        x: .value("Date", date), y: .value("Even pace", vertex.value),
+                        series: .value("Series", "Even pace")
+                    )
+                    .interpolationMethod(.linear).foregroundStyle(colors.neutral)
+                    .lineStyle(.init(lineWidth: NativeChartStyle.ruleWidth, lineCap: .round))
+                    .accessibilityHidden(true)
                 }
             }
         }

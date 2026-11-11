@@ -22,7 +22,7 @@ struct LedgerWireIdentity: Codable {
 
 enum LedgerWireOperation: Codable {
     case account(LedgerWireAccount), unit(LedgerWireUnit), opening(LedgerWireOpening), event(LedgerWireEvent)
-    case tag(LedgerWireTag), place(LedgerWirePlace), reorderCategories([UUID])
+    case tag(LedgerWireTag), place(LedgerWirePlace), reorderCategories([UUID]), reorderAccounts([UUID])
     case rule(LedgerWireRule)
     case template(LedgerWireTemplate)
     case category(LedgerWireCategory), counterparty(LedgerWireCounterparty)
@@ -62,6 +62,7 @@ enum LedgerWireOperation: Codable {
         case .rule(let record): self = .rule(.init(record))
         case .template(let record): self = .template(.init(record))
         case .reorderCategories(let ids): self = .reorderCategories(ids.map(\.rawValue))
+        case .reorderAccounts(let ids): self = .reorderAccounts(ids.map(\.rawValue))
         case .counterparty(let record): self = .counterparty(.init(record))
         case .reviewedInvestmentOpening(let record): self = .reviewedInvestmentOpening(.init(record))
         case .reviewedInvestmentTrade(let record): self = .reviewedInvestmentTrade(.init(record))
@@ -104,6 +105,7 @@ enum LedgerWireOperation: Codable {
         case .rule(let record): return try .rule(record.value())
         case .template(let record): return try .template(record.value())
         case .reorderCategories(let ids): return .reorderCategories(ids.map { .init($0) })
+        case .reorderAccounts(let ids): return .reorderAccounts(ids.map { .init($0) })
         case .counterparty(let record): return try .counterparty(record.value())
         case .reviewedInvestmentOpening(let record): return try .reviewedInvestmentOpening(record.value())
         case .reviewedInvestmentTrade(let record): return try .reviewedInvestmentTrade(record.value(units: units))

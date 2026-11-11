@@ -5,27 +5,31 @@
 
     struct NativeEntryCatalogFields: View {
         let entry: NativeEntrySession
-        @Environment(\.amountsHidden) private var hidden
+        /// Optional rows that Settings › Entry hides while they are empty.
+        var hidden: Set<NativeEntryOptionalField> = []
+        @Environment(\.amountsHidden) private var amountsHidden
         @State private var failed = false
         var body: some View {
-            if hidden {
+            if amountsHidden {
                 LabeledContent {
                     Text.shell("Amounts are hidden")
                 } label: {
                     Text.shell("Payee and tags")
                 }
             } else if let book = entry.ledger.book {
-                payee(book)
+                if !hidden.contains(.payee) || entry.draft?.counterparty != nil { payee(book) }
                 if unavailablePayee(book) {
                     Text.shell(
                         "This payee is archived or unavailable. Choose an active payee for a new record."
                     )
                 }
-                DisclosureGroup {
-                    NativeCatalogTagSelection(book: book, selected: tags)
-                } label: {
-                    Text.shell("Tags")
-                        .accessibilityIdentifier("native.entry.tags")
+                if !hidden.contains(.tags) || entry.draft?.tags.isEmpty == false {
+                    DisclosureGroup {
+                        NativeCatalogTagSelection(book: book, selected: tags)
+                    } label: {
+                        Text.shell("Tags")
+                            .accessibilityIdentifier("native.entry.tags")
+                    }
                 }
                 Toggle(
                     isOn: .init(

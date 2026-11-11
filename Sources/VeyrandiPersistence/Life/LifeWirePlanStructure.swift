@@ -165,8 +165,13 @@ struct LifeWirePlanStructure: Codable {
     let fulfilledCosts: [UUID]
     let waivedStages: [UUID]
     let scenarios: [LifeWirePlanScenario]
+    let quote: LifeWirePlanQuote
+    let revisions: [LifeWirePlanRevision]
+    let priority: String
 
     init(_ value: NativePlan) {
+        quote = .init(value.quote); revisions = value.revisions.map(LifeWirePlanRevision.init)
+        priority = value.priority.rawValue
         costs = value.costs.map(LifeWirePlanCost.init); stages = value.stages.map(LifeWirePlanStage.init)
         options = value.options.map(LifeWirePlanOption.init); selectedOption = value.selectedOption?.rawValue
         horizonMonths = value.horizonMonths; payments = value.payments.map(LifeWirePlanPayment.init)
@@ -174,5 +179,72 @@ struct LifeWirePlanStructure: Codable {
         fulfilledCosts = value.fulfilledCosts.map(\.rawValue).sorted { $0.uuidString < $1.uuidString }
         waivedStages = value.waivedStages.map(\.rawValue).sorted { $0.uuidString < $1.uuidString }
         scenarios = value.scenarios.map(LifeWirePlanScenario.init)
+    }
+}
+
+struct LifeWirePlanQuote: Codable {
+    let source: String?
+    let observed: LedgerWireDay?
+    let validUntil: LedgerWireDay?
+    let low: PurchaseWireMoney?
+    let high: PurchaseWireMoney?
+    let confidence: String?
+
+    init(_ value: NativePlanQuote) {
+        source = value.source; observed = value.observed.map(LedgerWireDay.init)
+        validUntil = value.validUntil.map(LedgerWireDay.init); low = value.low.map(PurchaseWireMoney.init)
+        high = value.high.map(PurchaseWireMoney.init); confidence = value.confidence?.rawValue
+    }
+
+    func value() throws -> NativePlanQuote {
+        let level = try confidence.map { text in
+            guard let level = NativePlanConfidence(rawValue: text) else { throw LedgerPersistenceError.invalidArchive }
+            return level
+        }
+        return try .init(
+            source: source, observed: observed?.value(), validUntil: validUntil?.value(), low: low?.value(),
+            high: high?.value(), confidence: level)
+    }
+}
+
+struct LifeWirePlanRevision: Codable {
+    let previous: PurchaseWireMoney?
+    let revised: PurchaseWireMoney?
+    let reason: String?
+    let changedAt: Date
+
+    init(_ value: NativePlanEstimateRevision) {
+        previous = value.previous.map(PurchaseWireMoney.init); revised = value.revised.map(PurchaseWireMoney.init)
+        reason = value.reason; changedAt = value.changedAt
+    }
+
+    func value() throws -> NativePlanEstimateRevision {
+        try .init(previous: previous?.value(), revised: revised?.value(), reason: reason, at: changedAt)
+    }
+}
+
+struct LifeWirePlanTemplate: Codable {
+    let id: UUID
+    let name: String
+    let kind: String
+    let category: UUID?
+    let estimate: PurchaseWireMoney?
+    let costs: [LifeWirePlanCost]
+    let priority: String
+    let note: String?
+
+    init(_ value: NativePlanTemplate) {
+        id = value.id; name = value.name; kind = value.kind.rawValue; category = value.category?.rawValue
+        estimate = value.estimate.map(PurchaseWireMoney.init); costs = value.costs.map(LifeWirePlanCost.init)
+        priority = value.priority.rawValue; note = value.note
+    }
+
+    func value() throws -> NativePlanTemplate {
+        guard let kind = PlanKind(rawValue: kind), let priority = NativePlanPriority(rawValue: priority) else {
+            throw LedgerPersistenceError.invalidArchive
+        }
+        return try .init(
+            id: id, name: name, kind: kind, category: category.map { .init($0) }, estimate: estimate?.value(),
+            costs: costs.map { try $0.value() }, priority: priority, note: note)
     }
 }

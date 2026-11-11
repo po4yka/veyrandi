@@ -43,7 +43,7 @@ public final class NativeEntrySession {
 
     public func start(
         date: FinancialDate, kind: NativeEntryKind = .expense, locale: Locale = .current,
-        mode: NativeEntryMode = .fullForm
+        mode: NativeEntryMode = .fullForm, followsDateMode: Bool = false
     ) async {
         guard draftReadState == .ready, !busy, draft == nil || saved else { return }
         busy = true
@@ -58,6 +58,16 @@ public final class NativeEntrySession {
             defaultSelection = .unassigned
         }
         if case .available(let unit) = defaultSelection { value.source = .init(spaceID: ledger.spaceID, id: unit.id) }
+        if loaded, let book = ledger.book, let defaults {
+            // Last used applies only to a new form from Add; a calendar day or a seed keeps its own date.
+            if followsDateMode { value.date = defaults.startDate(today: date, book: book) }
+            if kind != .transfer, let category = defaults.category(in: book),
+                book.catalog.categories.first(where: { $0.id == category.id })?.applicability.permits(
+                    kind.purpose, direction: kind.isIncoming ? .incoming : .outgoing) == true
+            {
+                value.category = category
+            }
+        }
         draft = value; saved = false
         await persist(value)
     }
@@ -248,6 +258,16 @@ extension NativeEntrySession {
 }
 
 extension NativeEntrySession {
+    /// Deletes a saved draft from the list through the same path as Discard, so a reviewed command is abandoned first.
+    public func deleteRetained(_ value: NativeEntryDraft) async -> Bool {
+        guard draft == nil || saved else { return false }
+        await resume(value)
+        guard draft?.id == value.id else { return false }
+        let removed = await discard()
+        await loadDrafts()
+        return removed
+    }
+
     public func loadDrafts() async {
         draftReadState = .notLoaded
         do {

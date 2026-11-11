@@ -8,8 +8,15 @@ public struct NativeAccountTerms: Hashable, Sendable {
     public let opening: Money
     public let date: FinancialDate
     public let expiry: FinancialDate?
+    /// Use for plan funding: the account backs budget, goal and plan assignments. Nil keeps the current setting.
+    /// Credit and investment accounts never fund.
+    public let liquidFunding: Bool?
 
-    public init(name: String, type: AccountType, opening: Money, date: FinancialDate, expiry: FinancialDate? = nil) {
+    public init(
+        name: String, type: AccountType, opening: Money, date: FinancialDate, expiry: FinancialDate? = nil,
+        liquidFunding: Bool? = nil
+    ) {
+        self.liquidFunding = liquidFunding
         self.name = name
         self.type = type
         self.opening = opening
