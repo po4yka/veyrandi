@@ -12,6 +12,8 @@ public enum NativeCaptureRepeat: String, Hashable, Sendable { case weekly, month
 /// A reason why a card needs a decision. A card with an issue starts unchecked.
 public enum NativeCaptureIssue: String, CaseIterable, Hashable, Sendable, Comparable {
     case missingAmount, invalidAmount, severalAmounts, otherCurrency, repeats, missingDate, futureDate, invoice
+    /// A yearly repeat with no date starts on 31 December of this year until the person sets the date.
+    case assumedDate
 
     /// The declaration order is the order of importance on the card.
     public static func < (lhs: Self, rhs: Self) -> Bool {

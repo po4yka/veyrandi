@@ -15,6 +15,7 @@
         var body: some View {
             ScrollView(.horizontal) {
                 HStack(spacing: 8) {
+                    monthStepper
                     ForEach(query.appliedFilters(amountsHidden: hidden)) { token($0) }
                     Button {
                         query = NativeTransactionQuery()
@@ -28,6 +29,35 @@
             }
             .scrollIndicators(.hidden)
             .accessibilityIdentifier("native.transactions.tokens")
+        }
+
+        /// The date filter steps to the whole month before or after.
+        @ViewBuilder private var monthStepper: some View {
+            if let start = query.start, let end = query.end, let range = try? FinancialDateRange(start: start, end: end) {
+                HStack(spacing: 0) {
+                    step(range, by: -1, symbol: "chevron.backward", label: "Previous month", identifier: "previous")
+                    if NativeMonthStep.isWholeMonth(range), let first = NativeFinancialDay.display(range.start) {
+                        Text(first, format: .dateTime.locale(locale).month(.wide).year()).lineLimit(1)
+                            .accessibilityIdentifier("native.transactions.month")
+                    }
+                    step(range, by: 1, symbol: "chevron.forward", label: "Next month", identifier: "next")
+                }
+                .buttonStyle(.plain)
+                .background(Capsule().fill(Color.accentColor.opacity(0.14)))
+            }
+        }
+
+        private func step(
+            _ range: FinancialDateRange, by months: Int, symbol: String, label: LocalizedStringKey, identifier: String
+        ) -> some View {
+            Button {
+                guard let next = try? NativeMonthStep.step(range, by: months) else { return }
+                query.start = next.start; query.end = next.end
+            } label: {
+                Image(systemName: symbol).font(.caption.weight(.semibold)).frame(minWidth: 44, minHeight: 44)
+            }
+            .accessibilityLabel(Text.shell(label))
+            .accessibilityIdentifier("native.transactions.month." + identifier)
         }
 
         private func token(_ filter: NativeTransactionQuery.Filter) -> some View {

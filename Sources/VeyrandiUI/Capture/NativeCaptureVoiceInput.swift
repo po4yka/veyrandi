@@ -188,11 +188,21 @@
                 }
             } footer: {
                 VStack(alignment: .leading, spacing: 4) {
+                    if let saves = savesTo {
+                        Text.shell("Saves to \(saves)").accessibilityIdentifier("native.capture.voice.savesTo")
+                    }
                     NativeCapturePathCaption(session: session)
                     if let failure = recorder.failure { NativeCaptureFailureText(failure: .capture(failure)) }
                     NativeCaptureFailureText(failure: session.failure)
                 }
             }
+        }
+
+        /// The account that the drafts of this transcript save to.
+        private var savesTo: String? {
+            guard let unit = session.unit, let book = session.ledger.book else { return nil }
+            return try? NativeAccountUnitLabel.text(
+                for: .init(spaceID: book.spaceID, id: unit.id), in: book, hidden: hidden, locale: locale)
         }
 
         @ViewBuilder private var readinessText: some View {

@@ -54364,6 +54364,40 @@
           }
         }
       }
+    },
+    "Saves to %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saves to %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранится в %@"
+          }
+        }
+      }
+    },
+    "No date found. The yearly payment starts on 31 December. Check the date." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No date found. The yearly payment starts on 31 December. Check the date."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дата не найдена. Ежегодный платёж начнётся 31 декабря. Проверьте дату."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
