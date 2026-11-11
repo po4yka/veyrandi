@@ -13,6 +13,7 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
         @State private var addingAccount = false
+        @State private var reordering = false
 
         init(
             root: RootDestination, cutoff: FinancialDate? = nil, @ViewBuilder lead: () -> Lead,
@@ -28,7 +29,7 @@
                 lead
                 Section {
                     if let book = ledger.book {
-                        ForEach(book.units.filter { $0.metadata.state.isActive }, id: \.id) { unit in
+                        ForEach(NativeAccountOrderSheet.orderedUnits(book), id: \.id) { unit in
                             Button {
                                 shell.open(
                                     .accountUnit(
@@ -58,12 +59,21 @@
                         Text.shell("Add account")
                     }
                     .accessibilityIdentifier("native.accounts.add").nativeWriteControl()
+                    if (ledger.book?.accounts.count ?? 0) > 1 {
+                        Button {
+                            reordering = true
+                        } label: {
+                            Text.shell("Reorder accounts")
+                        }
+                        .accessibilityIdentifier("native.accounts.reorder").nativeWriteControl()
+                    }
                 }
             }
             .accessibilityIdentifier("native.accounts")
             .sheet(isPresented: $addingAccount) {
                 NativeSetupView(purpose: .additionalAccount, onAccepted: { addingAccount = false })
             }
+            .sheet(isPresented: $reordering) { NativeAccountOrderSheet() }
         }
     }
 
@@ -109,6 +119,10 @@
                 Text(verbatim: rowName)
                 if !hidden {
                     Text(verbatim: unit.currency.code).font(.caption).foregroundStyle(
+                        Color("ShellSecondaryLabel", bundle: .module))
+                }
+                if account?.inclusion.inTotals == false {
+                    Text.shell("Not in totals").font(.caption).foregroundStyle(
                         Color("ShellSecondaryLabel", bundle: .module))
                 }
             }
@@ -217,7 +231,8 @@
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeWindowWidth) private var windowWidth
-        @State private var editing = false
+        @State private var sheet: NativeAccountPageSheet?
+        @State private var add: AddSheet.InitialSource?
         /// `nil` until the first result for the current key, and while the window is too narrow for the history.
         @State private var balanceHistory: NativeBalanceHistoryLoad?
 
@@ -267,17 +282,34 @@
                 if correctionSource != nil {
                     ToolbarItem(placement: .confirmationAction) {
                         Button {
-                            editing = true
+                            sheet = .edit
                         } label: {
                             Text.shell("Edit")
                         }
                         .accessibilityIdentifier("native.account.edit").nativeWriteControl()
                     }
                 }
+                if let (book, unit) = resolved, let account = book.accounts.first(where: { $0.id == unit.account.id }) {
+                    ToolbarItem(placement: .primaryAction) {
+                        NativeAccountMoreMenu(
+                            account: account, unit: unit, statement: statement(book: book, unit: unit), sheet: $sheet)
+                    }
+                }
             }
-            .sheet(isPresented: $editing) {
-                if let source = correctionSource { NativeAccountCorrectionForm(source: source, locale: locale) }
+            .sheet(item: $sheet) { sheet in
+                switch sheet {
+                case .edit:
+                    if let source = correctionSource { NativeAccountCorrectionForm(source: source, locale: locale) }
+                case .reconcile:
+                    if let (_, unit) = resolved { NativeAccountReconcileSheet(unit: unit) }
+                case .unit:
+                    if let (book, unit) = resolved, let account = book.accounts.first(where: { $0.id == unit.account.id }) {
+                        NativeAccountUnitSheet(account: account)
+                    }
+                }
             }
+            .nativeAddSheet(
+                isPresented: Binding(get: { add != nil }, set: { if !$0 { add = nil } }), initial: add)
         }
 
         /// The list of the account. The balance history shows only on a wide page and only after its result, and it
@@ -297,6 +329,9 @@
                 if let opening = book.openings.first(where: { $0.accountUnit.id == unit.id }) {
                     openingSection(opening, unit: unit)
                 }
+                if book.accounts.first(where: { $0.id == unit.account.id })?.metadata.state.isActive == true {
+                    NativeAccountRecordsSection(book: book, unit: unit, deficit: deficit(book: book, unit: unit), add: $add)
+                }
                 if isWideEnoughForHistory, let balanceHistory {
                     NativeBalanceHistorySection(load: balanceHistory)
                 }
@@ -304,6 +339,24 @@
             .task(id: historyKey) {
                 await loadBalanceHistory(historyKey)
             }
+        }
+
+        /// The amount that brings a balance below zero back to zero; nil for zero or more, or an unknown balance.
+        private func deficit(book: LedgerBook, unit: AccountUnit) -> Money? {
+            guard let today = NativeFinancialDay.current(referenceDate),
+                let balance = try? book.balance(for: .init(spaceID: book.spaceID, id: unit.id), asOf: today),
+                case .anchored(let value) = balance.basis, value.isNegative
+            else { return nil }
+            return try? value.negated()
+        }
+
+        /// Hidden amounts share no statement.
+        private func statement(book: LedgerBook, unit: AccountUnit) -> NativePDFDocument? {
+            guard !hidden, let today = NativeFinancialDay.current(referenceDate),
+                let statement = try? NativeRecordListing.statement(
+                    .init(spaceID: book.spaceID, id: unit.id), book: book, through: today)
+            else { return nil }
+            return .statement(statement, accountName: accountName(book: book, unit: unit), through: today, locale: locale)
         }
 
         private func openingSection(_ opening: AccountOpening, unit: AccountUnit) -> some View {

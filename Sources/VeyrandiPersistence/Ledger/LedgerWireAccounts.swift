@@ -7,17 +7,19 @@ struct LedgerWireAccount: Codable {
     let name: String
     let type: String
     let liquid: Bool
+    let inTotals: Bool
     let expiry: LedgerWireDay?
     init(_ value: Account) {
         id = value.id.rawValue; metadata = .init(value.metadata); name = value.name
         type = value.type.rawValue; liquid = value.inclusion.liquidFunding
+        inTotals = value.inclusion.inTotals
         expiry = value.expiry.map(LedgerWireDay.init)
     }
     func value() throws -> Account {
         guard let kind = AccountType(rawValue: type) else { throw LedgerPersistenceError.invalidArchive }
         return try .init(
             id: .init(id), metadata: metadata.value(), name: name,
-            type: kind, inclusion: .init(liquidFunding: liquid), expiry: expiry?.value())
+            type: kind, inclusion: .init(liquidFunding: liquid, inTotals: inTotals), expiry: expiry?.value())
     }
 }
 

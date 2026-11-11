@@ -11,6 +11,8 @@
             case edit(LedgerEvent), draft(UUID), template(EntryTemplate), duplicate(LedgerEvent)
             case planPayment(NativePlanEntrySeed)
             case purchase(NativePurchaseEntrySeed)
+            /// From an account page: an Expense from the account, or with `cover`, a Transfer into it.
+            case account(ScopedReference<AccountUnit>, cover: Money?)
         }
         var initial: InitialSource?
         let close: () -> Void

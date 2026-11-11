@@ -19,6 +19,23 @@
                 if let today { await entry?.startPlanPayment(seed, date: today, locale: locale) }
             case .purchase(let seed):
                 if let today { await entry?.startFilled(seed, date: today, locale: locale) }
+            case .account(let unit, let cover):
+                guard let today, let entry else { return }
+                await entry.start(date: today, kind: cover == nil ? .expense : .transfer, locale: locale)
+                let book = entry.ledger.book
+                entry.updateInput { input in
+                    guard let cover else {
+                        input.source = unit
+                        return
+                    }
+                    input.destination = unit
+                    if input.source == unit {
+                        input.source = book?.units.first { other in
+                            other.id != unit.id && other.currency == cover.currency && other.metadata.state.isActive
+                        }.map { .init(spaceID: unit.spaceID, id: $0.id) }
+                    }
+                    input.amountText = LocalizedMoneyInput.text(cover, locale: locale)
+                }
             }
         }
     }

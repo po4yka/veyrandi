@@ -44,6 +44,12 @@
                         item(value.name, metadata: value.metadata)
                     }
                 }
+            case .reorderAccounts(let ids):
+                ForEach(ids, id: \.self) { id in
+                    if let value = ledger.book?.accounts.first(where: { $0.id == id }) {
+                        item(value.name, metadata: value.metadata)
+                    }
+                }
             default: EmptyView()
             }
         }

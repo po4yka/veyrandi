@@ -140,7 +140,7 @@ extension LedgerBook {
                 .receivedCashAssignment,
                 .reviewedFundingUse, .reviewedPlanFundingUse, .reviewedFundingProposal, .reviewedFundingMove:
                 try operation.requireFinancialOwnerSpace(spaceID)
-            case .trashEvents, .restore, .reorderCategories: break
+            case .trashEvents, .restore, .reorderCategories, .reorderAccounts: break
             }
         }
     }
