@@ -179,7 +179,9 @@
                 saveUnavailable: busy || ledger.isSaving || ledger.isLoading || (prepared == nil && amount == nil),
                 identifier: "native.goal", done: { focused = nil }, save: save)
         }
+    }
 
+    extension NativeGoalForm {
         private var amountField: some View {
             LabeledContent {
                 TextField(
@@ -226,9 +228,7 @@
                 }
             }
         }
-    }
 
-    extension NativeGoalForm {
         private var currency: Binding<String?> {
             Binding(get: { input.currency?.code }, set: { input.currency = $0.flatMap { try? Currency(code: $0) } })
         }

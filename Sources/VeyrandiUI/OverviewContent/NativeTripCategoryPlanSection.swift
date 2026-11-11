@@ -99,7 +99,11 @@
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button { dismiss() } label: { Text.shell("Cancel") }
+                        Button {
+                            dismiss()
+                        } label: {
+                            Text.shell("Cancel")
+                        }
                     }
                     ToolbarItem(placement: .confirmationAction) {
                         Button {

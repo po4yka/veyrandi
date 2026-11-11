@@ -23,7 +23,8 @@ struct NativePurchaseEquivalentTests {
     func savingTime() throws {
         var rows: [NativePurchaseFixture.Row] = []
         for month in 7...9 {
-            rows.append(.init(amount: "3000.00", day: try fixture.day(month, 1), category: fixture.salary, purpose: .income))
+            rows.append(
+                .init(amount: "3000.00", day: try fixture.day(month, 1), category: fixture.salary, purpose: .income))
             rows.append(.init(amount: "2400.00", day: try fixture.day(month, 10), category: fixture.shopping))
         }
         // October is the current month and June is before the window: neither counts.
@@ -31,7 +32,10 @@ struct NativePurchaseEquivalentTests {
         rows.append(.init(amount: "9000.00", day: try fixture.day(6, 5), category: fixture.salary, purpose: .income))
         let line = try check("900.00", rows: rows).savingTime
         let window = try FinancialDateRange(start: fixture.day(7, 1), end: fixture.day(9, 30))
-        #expect(line == .value(.init(months: try ExactDecimal("1.5"), perMonth: try fixture.money("600.00"), period: window)))
+        #expect(
+            line
+                == .value(.init(months: try ExactDecimal("1.5"), perMonth: try fixture.money("600.00"), period: window))
+        )
     }
 
     @Test("No positive saving in the window gives no saving time, never zero months")
@@ -48,7 +52,10 @@ struct NativePurchaseEquivalentTests {
     func repeatedCost() throws {
         let costs = try check("9.99", rows: [], repeats: .monthly).repeatedCosts
         #expect(costs.map(\.years) == [1, 5, 10])
-        #expect(costs.map(\.total) == [try fixture.money("119.88"), try fixture.money("599.40"), try fixture.money("1198.80")])
+        #expect(
+            costs.map(\.total) == [
+                try fixture.money("119.88"), try fixture.money("599.40"), try fixture.money("1198.80"),
+            ])
         #expect(try check("9.99", rows: []).repeatedCosts.isEmpty)
     }
 }

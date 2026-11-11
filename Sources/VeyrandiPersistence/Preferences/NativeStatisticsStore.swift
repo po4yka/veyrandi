@@ -147,7 +147,9 @@ struct NativeStatisticsWire: Codable, Equatable {
 
     func value() throws -> NativeStatisticsPreferences {
         func source(_ word: String) throws -> NativeStatisticalSource {
-            guard let value = NativeStatisticalSource(rawValue: word) else { throw LedgerPersistenceError.invalidArchive }
+            guard let value = NativeStatisticalSource(rawValue: word) else {
+                throw LedgerPersistenceError.invalidArchive
+            }
             return value
         }
         let states = try sources.map { stored in
@@ -185,7 +187,8 @@ struct NativeStatisticsWire: Codable, Equatable {
             sources: states,
             profile: try profile.map {
                 try NativeIncomeProfile(
-                    monthlyHouseholdIncome: Money(ExactDecimal($0.monthlyHouseholdIncome), currency: Currency(code: $0.currency)),
+                    monthlyHouseholdIncome: Money(
+                        ExactDecimal($0.monthlyHouseholdIncome), currency: Currency(code: $0.currency)),
                     adults: $0.adults,
                     children: $0.children)
             }, facts: facts, revision: Revision(revision))

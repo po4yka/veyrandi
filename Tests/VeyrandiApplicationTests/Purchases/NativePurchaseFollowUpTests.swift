@@ -64,10 +64,12 @@ struct NativePurchaseFollowUpTests {
         }
         #expect(envelope.envelope.remaining == (try Money("50", currency: .eur)))
         #expect(envelope.after == (try Money("-40.00", currency: .eur)))
-        #expect(check.allowance == .value(
-                .init(
-                    days: 11, before: try Money("4.55", currency: .eur), perDay: try Money("0.00", currency: .eur),
-                    shortBy: try Money("40.00", currency: .eur))))
+        #expect(
+            check.allowance
+                == .value(
+                    .init(
+                        days: 11, before: try Money("4.55", currency: .eur), perDay: try Money("0.00", currency: .eur),
+                        shortBy: try Money("40.00", currency: .eur))))
         #expect(check.workHours == .value(try ExactDecimal("5")))
         #expect(check.similar == .value(.init(count: 0, total: .value(try Money("0", currency: .eur)))))
         #expect(check.yearlyCost == (try Money("1080.00", currency: .eur)))
@@ -126,7 +128,10 @@ struct NativePurchaseFollowUpTests {
         #expect(requests.map(\.kind) == [.review, .returnWindow])
         #expect(requests.allSatisfy { $0.id.allSatisfy { $0.isLetter || $0.isNumber || $0 == "." || $0 == "-" } })
         // A tap on either reminder opens the review sheet of its record.
-        #expect(requests.map(\.link) == Array(repeating: .purchaseReview(spaceID: book.spaceID.rawValue, eventID: events[0].rawValue), count: 2))
+        #expect(
+            requests.map(\.link)
+                == Array(
+                    repeating: .purchaseReview(spaceID: book.spaceID.rawValue, eventID: events[0].rawValue), count: 2))
     }
 
     @Test("A wait that ends gets one reminder that opens its decide sheet, never before the end")

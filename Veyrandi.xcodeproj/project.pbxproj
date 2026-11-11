@@ -486,6 +486,7 @@
 		6264DC56FE24E585B53A6CE4 /* NativeSubscriptionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46201E8D92BD7AB633A3DF04 /* NativeSubscriptionTests.swift */; };
 		628E01FA3C0D63AE6897522A /* GoalProgressBoundaryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC4234FEF06CB28354A4F7AB /* GoalProgressBoundaryTests.swift */; };
 		62CE4DB37E6C26A60DA4010B /* SurfaceParts.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF257FFD146AA5A1812A14EF /* SurfaceParts.swift */; };
+		63092143FAC966AD0E9D4FCD /* NativeAppViewProtection.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC1846787BB5DA0E896126D2 /* NativeAppViewProtection.swift */; };
 		6383A8F0E2FB11EACB3D02E7 /* NativeTestReviewStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D12F34EC6C74D7ABBBEBE430 /* NativeTestReviewStore.swift */; };
 		63BFD66264536EE0F9F226CD /* RootDestinationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA542629F7713B2C78EC9BBC /* RootDestinationTests.swift */; };
 		63F41355EC4DC45A7A28375E /* VeyrandiApplication in Frameworks */ = {isa = PBXBuildFile; productRef = 63CD746FF16329A84FF4131B /* VeyrandiApplication */; };
@@ -2136,6 +2137,7 @@
 		CBD5F2A9438964E4CF0145D7 /* NativeRestorePreparationRetryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeRestorePreparationRetryTests.swift; sourceTree = "<group>"; };
 		CBEDE6E12BA0877E43E1BC43 /* NativeSharingTestCloud.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeSharingTestCloud.swift; sourceTree = "<group>"; };
 		CBFD45558B095FC8FDBFF570 /* FXAcceptedBasisTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FXAcceptedBasisTests.swift; sourceTree = "<group>"; };
+		CC1846787BB5DA0E896126D2 /* NativeAppViewProtection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeAppViewProtection.swift; sourceTree = "<group>"; };
 		CC468559A26616A86DEEB212 /* NativeCapitalAmountTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeCapitalAmountTests.swift; sourceTree = "<group>"; };
 		CC717262E03BCD237730162E /* NativeOverviewTestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeOverviewTestSupport.swift; sourceTree = "<group>"; };
 		CC82DA458FA0E5F195E0E44D /* NativeInterfaceStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeInterfaceStoreTests.swift; sourceTree = "<group>"; };
@@ -2764,6 +2766,7 @@
 				42FDF4A3BEC328FC30D66504 /* NativeAIComposition.swift */,
 				F2DC27B8E71A23888E602C4D /* NativeAnalysisComposition.swift */,
 				54047656346A0E5CC9676942 /* NativeAppView.swift */,
+				CC1846787BB5DA0E896126D2 /* NativeAppViewProtection.swift */,
 				97D22DA071E8D0DA2D36757B /* NativeCaptureComposition.swift */,
 				BF3188714DB9B30F23A09298 /* NativeEntryDraftReadTesting.swift */,
 				1E1047E6445D046EB89BF239 /* NativeFirstLaunchView.swift */,
@@ -5129,6 +5132,7 @@
 				18406B8BECF2FCA7A1A937BC /* NativeAccessTesting.swift in Sources */,
 				3656468BEA75F9056EF57300 /* NativeAnalysisComposition.swift in Sources */,
 				2AB8F0A91C185439BB143F98 /* NativeAppView.swift in Sources */,
+				63092143FAC966AD0E9D4FCD /* NativeAppViewProtection.swift in Sources */,
 				4AD01A58E2200031C128DC7F /* NativeAutomationCatalogStore.swift in Sources */,
 				F4E52089917768190A775A6C /* NativeAutomationTesting.swift in Sources */,
 				CE5523E6CA925AA2C1B10EE9 /* NativeCaptureComposition.swift in Sources */,

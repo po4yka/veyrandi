@@ -39,8 +39,9 @@ struct SystemSurfaceBudgetWarningTests {
 
     @Test func aWithinOrUnknownEnvelopeDoesNotWarn() throws {
         for value in [try budget(over: false, remaining: "5"), try budget(over: nil, remaining: nil)] {
-            #expect(SystemSurfaceBudgetWarning.warnings([value], spaceID: space, appLocked: false, showAmounts: true)
-                .isEmpty)
+            #expect(
+                SystemSurfaceBudgetWarning.warnings([value], spaceID: space, appLocked: false, showAmounts: true)
+                    .isEmpty)
         }
     }
 }

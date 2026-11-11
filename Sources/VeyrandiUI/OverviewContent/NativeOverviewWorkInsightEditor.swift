@@ -120,7 +120,9 @@
         private var pricedPlans: [NativePlan] {
             life?.book?.plans.filter { !$0.archived && $0.estimate.map { $0.isPositive } == true } ?? []
         }
+    }
 
+    extension NativeOverviewWorkInsightEditor {
         /// The viewer's own jobs and the plans of this space fill the inputs; each value stays editable.
         private var ownInputs: some View {
             Section {

@@ -43,8 +43,10 @@ struct NativeStatisticsOfficesTests {
         let reader = NativeStatisticsOffices(transport: transport)
         let table = try await reader.latest(.eurostat, geography: "DE")
         #expect(table.year == 2025 && table.release == "2026-10-23T23:00:00+0200")
-        let cuts: [ExactDecimal] = try ["14556", "18789", "22240", "25499", "28891", "32676", "37343", "43525", "54971"]
-            .map { try ExactDecimal($0) }
+        let cuts: [ExactDecimal] = try [
+            "14556", "18789", "22240", "25499", "28891", "32676", "37343", "43525", "54971",
+        ]
+        .map { try ExactDecimal($0) }
         #expect(table.values == NativeStatisticalTable.Values.deciles(cuts))
         let request = try #require(await transport.requests.first)
         #expect(request.method == SecureHTTPRequest.Method.get && request.url.host == "ec.europa.eu")
@@ -55,7 +57,8 @@ struct NativeStatisticsOfficesTests {
         #expect(names == ["format", "lang", "geo", "statinfo", "unit", "quant_inc", "lastTimePeriod"])
         // Another area in the response than the one asked for is not accepted.
         await #expect(throws: NativeStatisticsError.invalidResponse) {
-            try await NativeStatisticsOffices(transport: StatisticsTransport(Self.eurostat)).latest(.eurostat, geography: "FR")
+            try await NativeStatisticsOffices(transport: StatisticsTransport(Self.eurostat))
+                .latest(.eurostat, geography: "FR")
         }
     }
 
@@ -82,7 +85,8 @@ struct NativeStatisticsOfficesTests {
         }
         #expect(await transport.requests.isEmpty)
         await #expect(throws: NativeStatisticsError.unavailable) {
-            try await NativeStatisticsOffices(transport: StatisticsTransport("", status: 503)).latest(.eurostat, geography: "DE")
+            try await NativeStatisticsOffices(transport: StatisticsTransport("", status: 503))
+                .latest(.eurostat, geography: "DE")
         }
         await #expect(throws: NativeStatisticsError.invalidResponse) {
             try await NativeStatisticsOffices(transport: StatisticsTransport("{}")).latest(.geostat, geography: "GE")

@@ -43,7 +43,9 @@ struct RecordWalletPaymentIntent: AppIntent {
     /// The amount and the merchant only when the app is unlocked, amounts are shown, and the person chose names and
     /// amounts for system surfaces; otherwise generic text.
     static func reply(merchant: String, amount entry: NativeWalletInboxEntry) -> IntentDialog {
-        guard case .open(let content, let snapshot) = SystemSurfaceIntentAnswer.gate(SystemSurfaceSnapshotReader.read()),
+        guard
+            case .open(let content, let snapshot) = SystemSurfaceIntentAnswer.gate(
+                SystemSurfaceSnapshotReader.read()),
             !snapshot.amountsHidden, snapshot.lockScreenOutput == .namesAndAmounts,
             let money = try? entry.capture().amount
         else {

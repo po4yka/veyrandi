@@ -77,8 +77,9 @@
                         NativePurchaseCheckLines(
                             check: check, similarRecords: similarRecords,
                             setBudget: { budgetEditor = newBudget() },
-                            setPayBasis: { payBasis = true }
-                        ) { rateEditor = .init(previous: nil, missing: $0) }
+                            setPayBasis: { payBasis = true },
+                            addRate: { rateEditor = .init(previous: nil, missing: $0) }
+                        )
                     }
                     decisions(check)
                     if failed { Text.shell("Check the item and the price.") }
