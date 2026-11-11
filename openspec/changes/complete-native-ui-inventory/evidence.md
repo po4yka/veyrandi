@@ -1988,3 +1988,44 @@ Open, not fixed:
 
 Blocked on owner resources, so 9.1 stays open: 3.2 and 4.4 (a statistical series), 5.2 and 5.2c (two iCloud accounts and a CloudKit container), 8.2 (a physical device).
 
+
+## Task 4.4 rollup
+
+Date: 2026-11-11. Branch `claude/busy-heyrovsky-0e7bb1`.
+
+Statistical sources (owner decision 2026-11-11):
+
+- Settings › Privacy › Personal facts › Sources: Geostat, Eurostat and Rosstat, each off until the person accepts its disclosure, each on and off by itself. Off drops the table; nothing is sent for it after that. Rosstat has no readable channel (the site did not open; its certificate chain is not trusted by default), so it cannot be turned on.
+- Channels were checked with public GET/POST requests on 2026-11-11: Eurostat `ilc_di01` (about 3.5 KB), Geostat PX-Web `income.px` (about 1.2 KB). Contracts and limits: `docs/insights/data-sources.md`, "First-release sources". Rights: `docs/research/data-feed-rights.md`; the Eurostat disclaimer shows with each computed band.
+- Income comparison: Eurostat decile cut-offs give a 10-point band of people with a lower equivalised income; Geostat gives a ratio to the average, never a rank. The private profile (income, currency, household) stays on the device; a source in another currency compares nothing.
+- Saved facts keep source, area, year and release, and read as old after a new release, another area, or a source that is off.
+
+Audit rows of "Analytics and purchase decisions":
+
+| Row | Result |
+| --- | --- |
+| 10, 12 | Already in place after 4.4c (plan Wait section, Check / Decide / Change decision, Add new with a filled expense, Reopen). |
+| 13 | Add chooser, Plans, plan detail in place. Share sheet entry open: no share extension exists; it belongs to F-018 (records lane). |
+| 15, 16 | Work-time inputs from the viewer's own job shifts in a period, cost from a priced plan (default: first priced purchase plan), "Uses your own jobs and pay"; Planning entry "Work-time comparison". |
+| 17 | "Check a purchase" App Intent and Siri phrase open the check with item and price; Shortcuts and Wallet guide page with the "App is opened" recipe. Open: the in-snippet Buy now / Wait / Skip. |
+| 18 | Goal delay: price over the goal's remaining amount a day to its date, rounded up. |
+| 19 | Pay basis from a chosen job; "Set a budget" and "Set a pay basis" fixes; "Shown in money terms". Open: the hours bar in the check line. |
+| 20 | Wait by price editor per space; a higher price never waits less; commitments only lengthen. |
+| 21 | Planning Waiting block: up to 3 waits, empty copy, Not spent and Moved to goals. |
+| 22 | Review, return and wait-ended reminders carry links that open the matching sheet; foreground banners; never before the end in any zone. |
+| 23 | Pattern rows, the leading insight and Small purchases open their records. |
+| 24 | Similar purchases and an over cap open their records. |
+| 25 | Allowance "before → after a day" and "Short by". |
+| 27 | Link or note field; reason chips at wait start and decision. |
+| 28 | Commitments in Settings › This space; challenge page with status, day states, records and Edit. Open: tag scope. |
+| 29 | Wallet reply names what the main budget has left. |
+| 30 | Month story: days left, coverage track, Days covered, Week with the most expense and Cash flow rows. |
+| 32 | Saving time from the last 3 whole months; repeated cost over 1, 5 and 10 years. |
+
+Checks:
+
+- Host: `swift test --jobs 3 --filter 'NativePurchase|NativeWallet|SystemSurfaceLink|PurchaseWireBook|ShellRouteTests|NativeSpendingCommitment|NativeIncomePosition|NativeStatistics|ShellCatalog|NativeStoryTests|NativeLifeRecordsTests|PurchaseReminderText'`: exit 0, 193 tests in 32 suites passed.
+- iOS: `./tools/build.sh` (unsigned Simulator build): exit 0.
+- Red first: the new suites (goal delay, equivalents, statistics, store, offices, session, wallet reply) were written before their types and failed to compile; the first combined build failed on the goal-delay rate type before the fix.
+- Review: two static reviewer passes. Fixed: a turn-off during a read could turn a source back on; repeated reads of one source; a wait-ended reminder could fire early in another zone; the focus sheet could miss a late ledger; comma-decimal tier prices; descending tiers.
+- Not checked: UI and e2e lanes, rendered screens, VoiceOver, Russian layout, live requests from the app (the test store reads fixed tables), real Siri.
