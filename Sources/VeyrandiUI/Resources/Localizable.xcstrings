@@ -17057,23 +17057,6 @@
         }
       }
     },
-    "Analytics is not available yet" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Analytics is not available yet"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Аналитика пока недоступна"
-          }
-        }
-      }
-    },
     "Ask AI" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -17104,23 +17087,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Капитал"
-          }
-        }
-      }
-    },
-    "Capital is not available yet" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Capital is not available yet"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Капитал пока недоступен"
           }
         }
       }
@@ -17397,23 +17363,6 @@
         }
       }
     },
-    "Nothing is stored or shown here yet." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nothing is stored or shown here yet."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Здесь пока ничего не хранится и не показывается."
-          }
-        }
-      }
-    },
     "Open %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -17465,23 +17414,6 @@
         }
       }
     },
-    "Overview is not available yet" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Overview is not available yet"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Обзор пока недоступен"
-          }
-        }
-      }
-    },
     "Personal" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -17512,23 +17444,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Планирование"
-          }
-        }
-      }
-    },
-    "Planning is not available yet" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Planning is not available yet"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Планирование пока недоступно"
           }
         }
       }
@@ -17750,23 +17665,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Операции"
-          }
-        }
-      }
-    },
-    "Transactions are not available yet" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Transactions are not available yet"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Операции пока недоступны"
           }
         }
       }

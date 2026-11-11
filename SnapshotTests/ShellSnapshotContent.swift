@@ -2,7 +2,8 @@ import SwiftUI
 import UIKit
 @testable import VeyrandiUI
 
-/// The content of a root that the pixel cases host: the large title, the space name, and the real empty state.
+/// The content of a root that the pixel cases host: the large title and the space name. The root content needs a
+/// ledger session, so the installed-app UI tests check it; a placeholder here would show a screen the app does not have.
 ///
 /// A hosted render cannot draw the system chrome. The software renderer draws no `AppShell` content, no glass, and no
 /// toolbar items, and a prominent toolbar button makes the whole image transparent. So this view has no tab bar, no
@@ -19,7 +20,6 @@ struct ShellSnapshotContent: View {
             Text(verbatim: state.space.name)
                 .font(.subheadline)
                 .foregroundStyle(.tint)
-            RootEmptyState(destination: destination)
         }
         .padding(.horizontal, 20)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

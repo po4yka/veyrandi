@@ -36,3 +36,9 @@ The More menu of every root SHALL list Hide amounts or Show amounts as its first
 - **THEN** Hide amounts or Show amounts is reachable from that root without a pushed page
 - **AND** the Settings switch offers the same state
 
+## REMOVED Requirements
+
+### Requirement: Honest empty roots
+
+**Reason**: Each root now shows its real content: records, plans, capital, analytics, and the Overview blocks. A not-available-yet state is no longer a state of any root, and the snapshot placeholder that showed it is removed.
+**Migration**: The empty state of each root is the empty state of its own content, which the root specifications and the installed-app UI tests define.
