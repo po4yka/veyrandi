@@ -81,15 +81,35 @@ public struct NativeTripSharing: Hashable, Sendable {
     public var isShared: Bool { members.count >= 2 }
 }
 
-/// The optional parts of a trip: a travel currency and the sharing.
+/// The planned part of a trip budget for one category.
+public struct NativeTripCategoryBudget: Hashable, Sendable {
+    public let category: EntityID<VeyrandiCore.Category>
+    /// Zero or more, at entry precision, in the trip budget currency.
+    public let planned: Money
+
+    public init(category: EntityID<VeyrandiCore.Category>, planned: Money) throws {
+        guard !planned.isNegative else { throw DomainValidationError.invalidValue("trip category budget") }
+        try planned.requireEntryPrecision()
+        self.category = category
+        self.planned = planned
+    }
+}
+
+/// The optional parts of a trip: a travel currency, the sharing, and the budget plan by category.
 public struct NativeTripExtras: Hashable, Sendable {
     /// A temporary currency of the trip. It does not change the reporting currency or other records (F-008).
     public let travelCurrency: Currency?
     public let sharing: NativeTripSharing
+    /// At most one row for each category, in the entered order.
+    public let categoryPlan: [NativeTripCategoryBudget]
 
-    public init(travelCurrency: Currency? = nil, sharing: NativeTripSharing = .none) {
+    public init(
+        travelCurrency: Currency? = nil, sharing: NativeTripSharing = .none,
+        categoryPlan: [NativeTripCategoryBudget] = []
+    ) {
         self.travelCurrency = travelCurrency
         self.sharing = sharing
+        self.categoryPlan = categoryPlan
     }
 
     public static let none = Self()

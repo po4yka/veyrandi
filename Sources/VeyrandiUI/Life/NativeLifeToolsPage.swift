@@ -4,8 +4,7 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// Life tools of the current book: shopping lists, weekend budgets, business records, jobs, habits, and owned
-    /// items.
+    /// Life tools of the current book: shopping lists, weekend budgets, jobs, habits, and owned items.
     struct NativeLifeToolsPage: View {
         let root: RootDestination
         @Environment(NativeLedgerSession.self) private var ledger
@@ -22,7 +21,6 @@
                     }
                     shoppingSection(book)
                     weekendSection(book)
-                    businessSection(book)
                     jobSection(book)
                     habitSection(book)
                     ownedSection(book)
@@ -45,7 +43,6 @@
                     switch kind {
                     case .list: NativeShoppingListForm(session: life, existing: nil)
                     case .window: NativeWeekendWindowForm(session: life, existing: nil)
-                    case .business: NativeBusinessForm(session: life, existing: nil)
                     case .job: NativeJobForm(session: life, existing: nil)
                     case .habit: NativeHabitForm(session: life, existing: nil)
                     case .item: NativeOwnedItemForm(session: life, existing: nil)
@@ -87,23 +84,6 @@
                 }
             } header: {
                 Text.shell("Weekend budgets")
-            }
-        }
-
-        private func businessSection(_ book: NativeLifeBook) -> some View {
-            let businesses = book.businesses.filter { visible($0.archived) }
-            return Section {
-                createButton("New business context", kind: .business)
-                if businesses.isEmpty { empty("Add a business record to track income and tax.") }
-                ForEach(businesses) { business in
-                    row(
-                        business.name, archived: business.archived,
-                        route: .business(root: root, spaceID: space, businessID: business.id)
-                    )
-                    .accessibilityIdentifier("native.life.business.row.\(business.id.uuidString)")
-                }
-            } header: {
-                Text.shell("Business records")
             }
         }
 
@@ -191,7 +171,7 @@
 
     /// The kind of record a Life tools create button opens.
     enum NativeLifeCreation: String, Identifiable {
-        case list, window, business, job, habit, item
+        case list, window, job, habit, item
         var id: String { rawValue }
     }
 #endif

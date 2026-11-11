@@ -34,11 +34,11 @@ run("S.screen='planning';render()");click('more');click('pd-hub');click('pd-chal
         self.assertIn('Allowance',d['form'])
         self.assertEqual((d['balance'],d['count']),(100000,0))
 
-    def test_nine_empty_life_contexts_offer_their_first_owned_action(self):
+    def test_eight_empty_life_contexts_offer_their_first_owned_action(self):
         d=browser(CN_SETUP+"""
-const result=[];for(const kind of ['goal','debt','position','asset','job','business','list','habit','item']){home();run("S.screen='planning';render()");click('more');click('lf-hub');click('lf-list:'+kind);const empty=screenText(),first=!!q('[data-action="lf-new:'+kind+'"]');if(first)click('lf-new:'+kind);result.push({kind,empty,first,form:dialog()});}console.log(JSON.stringify({result,balance:balance(),ledger:run('REC.ledger.length')}));
+const result=[];for(const kind of ['goal','debt','position','asset','job','list','habit','item']){home();run("S.screen='planning';render()");click('more');click('lf-hub');click('lf-list:'+kind);const empty=screenText(),first=!!q('[data-action="lf-new:'+kind+'"]');if(first)click('lf-new:'+kind);result.push({kind,empty,first,form:dialog()});}console.log(JSON.stringify({result,balance:balance(),ledger:run('REC.ledger.length')}));
 """)
-        self.assertEqual(len(d['result']),9)
+        self.assertEqual(len(d["result"]),8)
         for item in d['result']:
             self.assertIn('No records yet',item['empty'],item['kind'])
             self.assertTrue(item['first'],item['kind'])

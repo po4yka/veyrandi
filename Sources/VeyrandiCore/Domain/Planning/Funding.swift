@@ -163,12 +163,17 @@ public struct FundingUse: DomainEntity, Hashable, Sendable {
     public let allocation: ScopedReference<FundingAllocation>
     public let money: Money
     public let kind: FundingUseKind
+    /// Why the person released or reversed the money, up to 200 characters.
+    public let reason: String?
 
     public init(
         id: EntityID<Self> = EntityID(), metadata: RecordMetadata,
-        allocation: ScopedReference<FundingAllocation>, money: Money, kind: FundingUseKind
+        allocation: ScopedReference<FundingAllocation>, money: Money, kind: FundingUseKind, reason: String? = nil
     ) throws {
         try allocation.require(spaceID: metadata.spaceID)
+        if let reason, DomainText.label(reason, maximumLength: 200) == nil {
+            throw DomainValidationError.invalidValue("funding use reason")
+        }
         try money.requirePositive()
         try money.requireEntryPrecision()
         switch kind {
@@ -181,6 +186,7 @@ public struct FundingUse: DomainEntity, Hashable, Sendable {
         self.allocation = allocation
         self.money = money
         self.kind = kind
+        self.reason = reason
     }
 }
 

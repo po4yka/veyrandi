@@ -10,10 +10,11 @@ struct LedgerWireFundingUse: Codable {
     let allocation: LedgerWireReference
     let money: LedgerWireMoney
     let kind: Kind
+    let reason: String?
 
     init(_ value: FundingUse) {
         id = value.id.rawValue; metadata = .init(value.metadata); allocation = .init(value.allocation)
-        money = .init(value.money)
+        money = .init(value.money); reason = value.reason
         switch value.kind {
         case .consumed(let reference): kind = .consumed(.init(reference))
         case .released(let confirmed): kind = .released(confirmed)
@@ -30,7 +31,7 @@ struct LedgerWireFundingUse: Codable {
         }
         return try .init(
             id: .init(id), metadata: metadata.value(), allocation: allocation.value(), money: money.value(),
-            kind: resolved)
+            kind: resolved, reason: reason)
     }
 }
 
@@ -68,5 +69,23 @@ struct LedgerWireReviewedPlanUse: Codable {
         try .init(
             basis: basis.value(), cutoff: cutoff.value(), currency: Currency(code: currency), use: use.value(),
             timeZoneIdentifier: timeZone)
+    }
+}
+
+struct LedgerWireReviewedGoalRelease: Codable {
+    let basis: LedgerWireCalculationBasis
+    let cutoff: LedgerWireDay
+    let currency: String
+    let goal: LedgerWireReference
+    let use: LedgerWireFundingUse
+    let timeZone: String
+    init(_ value: ReviewedGoalRelease) {
+        basis = .init(value.basis); cutoff = .init(value.cutoff); currency = value.currency.code
+        goal = .init(value.goal); use = .init(value.use); timeZone = value.timeZoneIdentifier
+    }
+    func value() throws -> ReviewedGoalRelease {
+        try .init(
+            basis: basis.value(), cutoff: cutoff.value(), currency: Currency(code: currency), goal: goal.value(),
+            use: use.value(), timeZoneIdentifier: timeZone)
     }
 }

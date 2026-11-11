@@ -3,7 +3,7 @@ public import VeyrandiCore
 extension NativeLifeBook {
     /// The book of a restored space. Each reference to a record, a component, an account unit, or a category moves to
     /// its restored identity. A reference that the restore did not keep is dropped, so it never attaches to an
-    /// unrelated record: a category becomes nil, a checkout, an allocation, or a receipt leaves the book, a habit
+    /// unrelated record: a category becomes nil, a checkout or a receipt leaves the book, a habit
     /// result or a purchase loses its link, and a bought wishlist state becomes wanted, because bought needs a
     /// confirmed record.
     public func restoring(from source: SpaceID, using restored: LedgerRestoredBook) throws -> Self {
@@ -11,7 +11,7 @@ extension NativeLifeBook {
         let map = NativeLifeRestoreMap(source: source, restored: restored)
         let book = Self(
             shoppingLists: shoppingLists.map(map.list), weekendWindows: weekendWindows.map(map.window),
-            businesses: businesses.map(map.business), plans: plans.map(map.plan), jobs: jobs.map(map.job),
+            plans: plans.map(map.plan), jobs: jobs.map(map.job),
             habits: habits.map(map.habit), ownedItems: ownedItems.map(map.ownedItem))
         try book.validate()
         return book
@@ -50,21 +50,7 @@ struct NativeLifeRestoreMap {
     func window(_ value: NativeWeekendWindow) -> NativeWeekendWindow {
         var copy = value
         copy.category = value.category.flatMap { id($0) }
-        return copy
-    }
-
-    func business(_ value: NativeBusiness) -> NativeBusiness {
-        var copy = value
-        copy.allocations = value.allocations.compactMap { allocation in
-            guard let event = id(allocation.event) else { return nil }
-            var mapped = allocation
-            mapped.event = event
-            if let component = allocation.component {
-                guard let restoredComponent = id(component) else { return nil }
-                mapped.component = restoredComponent
-            }
-            return mapped
-        }
+        copy.goal = value.goal.flatMap { id($0) }
         return copy
     }
 

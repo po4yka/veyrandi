@@ -31,6 +31,7 @@
                 if let trip {
                     Section { NativeOverviewContextCover(trip: trip).listRowInsets(EdgeInsets()) }
                     facts(trip, projection: projection, loading: loading)
+                    NativeTripCategoryPlanSection(trip: trip)
                     sources(trip, projection: projection)
                     NativeTripTravelSection(trip: trip) { sheet = $0 }
                     NativeTripBalanceSection(trip: trip) { sheet = $0 }

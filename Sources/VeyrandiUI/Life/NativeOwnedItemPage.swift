@@ -388,7 +388,7 @@
             }
         }
 
-        private var sources: [NativeBusinessRecords.Source] {
+        private var sources: [NativeSourceRecords.Source] {
             guard let book = ledger.book, let today = NativeFinancialDay.current(referenceDate) else { return [] }
             return NativeOwnedItems.purchaseSources(in: book, today: today)
         }

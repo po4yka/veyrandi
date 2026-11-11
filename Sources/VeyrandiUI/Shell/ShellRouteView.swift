@@ -51,7 +51,6 @@
             case let .lifeTools(root, _): NativeLifeToolsPage(root: root)
             case let .shoppingList(_, _, listID): NativeShoppingListPage(listID: listID)
             case let .weekendWindow(_, _, windowID): NativeWeekendWindowPage(windowID: windowID)
-            case let .business(_, _, businessID): NativeBusinessPage(businessID: businessID)
             case let .job(_, _, jobID): NativeJobPage(jobID: .init(jobID))
             case let .habit(_, _, habitID): NativeHabitPage(habitID: .init(habitID))
             case let .ownedItem(root, _, itemID): NativeOwnedItemPage(root: root, itemID: .init(itemID))

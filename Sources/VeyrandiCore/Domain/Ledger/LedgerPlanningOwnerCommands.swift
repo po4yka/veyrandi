@@ -15,6 +15,7 @@ extension LedgerCommandWorkingRead {
         case .reviewedPlanFundingUse(let value): try acceptPlanFundingUse(value, at: instant)
         case .reviewedFundingProposal(let value): try acceptFundingProposal(value, at: instant)
         case .reviewedFundingMove(let value): try acceptFundingMove(value, at: instant)
+        case .reviewedGoalRelease(let value): try acceptGoalRelease(value, at: instant)
         default: throw DomainValidationError.invalidValue("planning owner operation")
         }
     }
@@ -35,6 +36,7 @@ extension LedgerCommandOperation {
         case .reviewedFundingProposal(let value):
             for allocation in value.allocations { try allocation.metadata.require(spaceID: spaceID) }
         case .reviewedFundingMove(let value): try value.use.metadata.require(spaceID: spaceID)
+        case .reviewedGoalRelease(let value): try value.use.metadata.require(spaceID: spaceID)
         default: throw DomainValidationError.invalidValue("planning owner operation")
         }
     }

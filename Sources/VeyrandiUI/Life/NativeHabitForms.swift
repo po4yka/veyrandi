@@ -224,7 +224,7 @@
         @State private var actual: EntityID<LedgerEvent>?
         @State private var error: LocalizedStringKey?
 
-        private var sources: [NativeBusinessRecords.Source] {
+        private var sources: [NativeSourceRecords.Source] {
             guard let book = ledger.book, let today = NativeFinancialDay.current(referenceDate) else { return [] }
             return NativeHabitRecords.actualSources(for: habit, slot: slot, in: book, today: today)
         }
