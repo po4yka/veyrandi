@@ -8,7 +8,7 @@
 - [x] 2.1 Shopping lists, items, estimate, checkout, and reversal
 - [x] 2.2 Weekend windows with recorded spending
 - [x] 2.3 Plans page with views, search, filters, summary, and the wishlist states
-- [x] 2.4 Business contexts, allocations, and the CSV export
+- [x] 2.4 Business contexts, allocations, and the CSV export (removed on 2026-11-11 by the owner decision "No business tools")
 - [x] 2.5 Trade history and Reverse trade
 
 ## 3. Validation

@@ -66,7 +66,6 @@ separate scope and authority decisions.
 | J-028 | [Explain and correct a reported amount](planning/j-028-report-explanation.md) | Follow a report total to its source records, optionally explain it, and correct a mistaken record. |
 | J-029 | [Plan and close a trip](planning/j-029-trip-completion.md) | Track trip spending in its chosen currency and review the completed trip. |
 | J-030 | [Relate work to a purchase and warranty](planning/j-030-work-purchase.md) | Compare work earnings with an intended purchase, then preserve its actual price and warranty information. |
-| J-031 | [Review a business period](planning/j-031-business-period.md) | Inspect client-related income and costs in a separate context, then produce a user-entered summary. |
 | J-032 | [Finish shopping and confirm checkout](planning/j-032-grocery-checkout.md) | Use a shopping estimate during the trip, then record the real checkout amount once. |
 | J-033 | [Review habit savings and a weekend plan](planning/j-033-habit-weekend.md) | Compare a habit baseline with recorded behavior, then distinguish avoided-cost estimates from actual saved cash. |
 | J-034 | [Fund actual cash and cover overspending](planning/j-034-cash-funding-cover.md) | Assign received cash, then move a category reserve to cover a real expense shortage. |

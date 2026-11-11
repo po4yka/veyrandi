@@ -213,35 +213,6 @@ click('lf-action:hours|'+id);type('lf-price','100.00');save();console.log(JSON.s
         self.assertIn('10',data['text'])
         self.assertEqual(data['balance'],100000)
 
-class BusinessJourneyTests(unittest.TestCase):
-    def test_clients_actuals_invoice_and_tax_summary_exclude_personal_records(self):
-        data=browser(LIFE+"""
-addExpense('Personal basket','30.00');create('business');const available=!!q('#lf-taxRate');if(!available)console.log(JSON.stringify({available}));else{
-type('lf-name','Studio');type('lf-taxRate','10');save();const id=run('LF.by[budKey()].business[0].id');
-click('lf-action:client|'+id);type('lf-clientName','Client A');save();const client=run('LF.by[budKey()].business[0].clients[0].id');
-const actual=(kind,amount)=>{click('lf-action:actual|'+id);type('lf-kind',kind);type('lf-amount',amount);type('lf-client',client);type('lf-classification','taxable');save();};actual('income','100.00');actual('expense','20.00');
-const text=screenText();click('lf-action:invoice|'+id);type('lf-title','Unpaid request');type('lf-amount','200.00');type('lf-client',client);save();const before=balance();click('lf-export:'+id);const csv=dialog();
-console.log(JSON.stringify({available,text,before,after:balance(),csv,count:run('REC.ledger.length')}));}
-""")
-        self.assertTrue(data['available'])
-        for amount in ('€100.00','€20.00','€80.00','€8.00'):
-            self.assertIn(amount,data['text'])
-        self.assertEqual((data['before'],data['after'],data['count']),(105000,105000,3))
-        self.assertNotIn('Personal basket',data['csv'])
-        self.assertIn('Client A',data['csv'])
-
-    def test_explicit_allocation_caps_and_unknown_tax_are_visible(self):
-        data=browser(LIFE+"""
-const actual=addExpense('Shared cost','100.00');create('business');const available=!!q('#lf-taxRate');if(!available)console.log(JSON.stringify({available}));else{
-type('lf-name','First');save();const first=run('LF.by[budKey()].business[0].id');click('lf-action:link|'+first);type('lf-actual',actual);type('lf-amount','70.00');type('lf-kind','expense');type('lf-classification','taxable');save();const one=screenText();
-create('business');type('lf-name','Second');save();const second=run('LF.by[budKey()].business[1].id');click('lf-action:link|'+second);type('lf-actual',actual);type('lf-amount','40.00');type('lf-kind','expense');const bad=q('#rec-why').textContent;
-console.log(JSON.stringify({available,one,bad,balance:balance(),count:run('REC.ledger.length')}));}
-""")
-        self.assertTrue(data['available'])
-        self.assertIn('Tax inputs unresolved',data['one'])
-        self.assertIn('coverage',data['bad'].lower())
-        self.assertEqual((data['balance'],data['count']),(90000,1))
-
 class ShoppingJourneyTests(unittest.TestCase):
     def test_basket_estimate_checkout_failure_retry_and_completion_post_once(self):
         data=browser(LIFE+"""
@@ -384,17 +355,6 @@ for(const [name,order]of [['Second','2'],['First','1']]){create('job');type('lf-
 """)
         self.assertLess(data['before'].index('First'),data['before'].index('Second'))
         self.assertLess(data['after'].index('Second'),data['after'].index('First'))
-
-    def test_excluded_tax_retains_cash_flow_and_client_edit_keeps_links(self):
-        data=browser(LIFE+"""
-create('business');type('lf-name','Studio');type('lf-taxRate','10');save();const id=run('LF.by[budKey()].business[0].id');click('lf-action:client|'+id);type('lf-clientName','Original');save();const client=run('LF.by[budKey()].business[0].clients[0].id');
-for(const [amount,classification]of [['100.00','taxable'],['50.00','excluded']]){click('lf-action:actual|'+id);type('lf-amount',amount);type('lf-client',client);type('lf-classification',classification);save();}const amounts=run('lfBusinessRead(LF.by[budKey()].business[0])');click('lf-client-edit:'+id+'|'+client);type('lf-clientName','Updated');save();
-console.log(JSON.stringify({income:amounts.income,tax:amounts.tax,text:screenText(),balance:balance(),links:run('LF.by[budKey()].business[0].allocations.map(a=>a.client)'),client}));
-""")
-        self.assertEqual((data['income'],data['tax'],data['balance']),(15000,1000,115000))
-        self.assertEqual(data['links'],[data['client'],data['client']])
-        self.assertIn('Updated',data['text'])
-        self.assertNotIn('Original',data['text'])
 
     def test_older_habit_occurrences_are_reachable_and_correctable(self):
         data=browser(LIFE+"""
