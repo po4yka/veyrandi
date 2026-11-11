@@ -6,7 +6,9 @@ extension NativeOverviewSampleLedger {
         let debt = try Debt(
             id: .init(id(40)), metadata: metadata,
             definition: .init(name: "Personal loan", direction: .owed, principal: Money("1920", currency: .eur)))
-        let debtPlan = try DebtPlan(debt: debt, opened: date(4, 1), policy: .init(accrual: .interestFree))
+        let debtPlan = try DebtPlan(
+            debt: debt, opened: date(4, 1), policy: .init(accrual: .interestFree),
+            repayment: .init(minimum: Money("250", currency: .eur)))
         let asset = try Asset(
             id: .init(id(41)), metadata: metadata,
             definition: .init(name: "Global equity index fund", kind: .fund, unitName: "unit", quantityPrecision: 0))

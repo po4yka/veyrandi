@@ -12,16 +12,27 @@
     /// tick because the domain model defines no even-pace basis.
     struct NativeBudgetBar: View {
         let shares: NativeBudgetBarShares
+        let style: Style
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativePalette) private var palette
         @Environment(\.colorScheme) private var scheme
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(NativeLedgerSession.self) private var ledger: NativeLedgerSession?
 
-        fileprivate static let height: CGFloat = 8
+        /// A budget row draws the 8 pt bar. The Planning lead draws the 14 pt bar of the main budget, and only that
+        /// bar plays the ink bleed (DESIGN.md sections 5 and 10).
+        enum Style {
+            case row, lead
 
-        init(shares: NativeBudgetBarShares) {
+            var height: CGFloat { self == .lead ? 14 : 8 }
+            var bleeds: Bool { self == .lead }
+        }
+
+        private var height: CGFloat { style.height }
+
+        init(shares: NativeBudgetBarShares, style: Style = .row) {
             self.shares = shares
+            self.style = style
         }
 
         fileprivate var colors: OverviewColors { .init(palette: palette) }
@@ -42,7 +53,7 @@
                     if !hidden { marks(width: geometry.size.width) }
                 }
             }
-            .frame(height: Self.height)
+            .frame(height: height)
             .animation(reduceMotion ? nil : Motion.settle(), value: shares)
             .animation(reduceMotion || hidden ? nil : Motion.fade, value: hidden)
             .accessibilityHidden(true)
@@ -52,7 +63,7 @@
         /// `NativeBudgetBarShares.segments`, which the host tests check.
         private func marks(width: CGFloat) -> some View {
             let segments = shares.segments(
-                width: Double(width), cap: Double(Self.height), gap: Double(NativeChartStyle.segmentGap))
+                width: Double(width), cap: Double(height), gap: Double(NativeChartStyle.segmentGap))
             return ZStack(alignment: .leading) {
                 if let limit = segments.limit { Capsule().fill(fillColor).frame(width: CGFloat(limit)) }
                 overflowPart(width: CGFloat(segments.overflow ?? 0))
@@ -64,15 +75,24 @@
         /// The over part. Its container stays in the tree, so the ink bleed sees the flip from within to over and
         /// grows the part once from its crossing point (DESIGN.md section 10). A first view shows the static part.
         fileprivate func overflowPart(width: CGFloat) -> some View {
-            ZStack {
-                if width > 0 { Capsule().fill(colors.negative) }
-            }
-            .frame(width: width, height: Self.height)
-            .inkBleedOnFlip(
-                status: shares.status, size: CGSize(width: width, height: Self.height),
-                afterSave: ledger?.justSaved == true
+            bleeding(
+                ZStack {
+                    if width > 0 { Capsule().fill(colors.negative) }
+                }
+                .frame(width: width, height: height),
+                width: width
             )
             .frame(maxWidth: .infinity, alignment: .trailing)
+        }
+
+        @ViewBuilder private func bleeding(_ part: some View, width: CGFloat) -> some View {
+            if style.bleeds {
+                part.inkBleedOnFlip(
+                    status: shares.status, size: CGSize(width: width, height: height),
+                    afterSave: ledger?.justSaved == true)
+            } else {
+                part
+            }
         }
     }
 

@@ -17,6 +17,8 @@
         @State private var templateEditor: NativeCatalogEditorRoute?
         @State private var planning = false
         @State private var planSaved = false
+        @State private var moreDetails = false
+        @State private var attachmentRemoval: NativeAttachmentRemoval?
         @Environment(\.nativeCurrencySession) private var currencySession
         @Environment(\.nativeLifeSession) private var life
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
@@ -33,8 +35,7 @@
                     }
                     NativeEntryConflictSection(entry: entry, amounts: parsedAmounts)
                     saveAsTemplate
-                    reviewSection
-                    failureSection
+                    NativeEntryStatusSections(entry: entry)
                 }
                 .accessibilityIdentifier("native.entry.form")
                 .modifier(NativeReadableColumn(width: NativeReadableColumn.recordWidth))
@@ -72,46 +73,80 @@
                     focusedField = "native.entry.amount"
                 }
             }
-            .onChange(of: focusedField) { _, _ in typedFields.removeAll() }
+            .onChange(of: focusedField) { previous, _ in
+                typedFields.removeAll()
+                if previous == "native.entry.amount" { evaluateArithmetic() }
+            }
+            .nativeAttachmentRemovalQuestion($attachmentRemoval)
             .onChange(of: hidden) { _, _ in
                 focusedField = nil; typedFields.removeAll()
             }
+        }
+
+        private var hiddenFields: Set<NativeEntryOptionalField> { entry.defaults?.hiddenFields ?? [] }
+        private func shows(_ field: NativeEntryOptionalField, filled: Bool) -> Bool {
+            filled || !hiddenFields.contains(field)
         }
 
         @ViewBuilder private var inputSection: some View {
             Section {
                 Text(verbatim: shell.space.name)
                     .accessibilityIdentifier("native.entry.space")
+                NativeEntryArchivedAccountBanner(entry: entry)
                 if entry.inputMode == .amountFirst {
                     amountField("Amount", keyPath: \.amountText, identifier: "native.entry.amount")
+                    // Amount first: the payee follows the amount, and the later fields wait under More details.
+                    NativeEntryCatalogFields(entry: entry, hidden: hiddenFields)
+                    head
+                    DisclosureGroup(isExpanded: $moreDetails) {
+                        rest
+                    } label: {
+                        Text.shell("More details")
+                    }
+                    .accessibilityIdentifier("native.entry.moreDetails")
+                } else {
+                    head
+                    rest
                 }
-                if entry.draft?.planPayment == nil { NativeEntryKindPicker(entry: entry, planned: $planning) }
-                accountPicker("Account", selection: \.source, identifier: "native.entry.account")
-                LabeledContent {
-                    Text(verbatim: inputLocale.decimalSeparator ?? ".")
-                } label: {
-                    Text.shell("Decimal separator")
-                }
-                if entry.inputMode != .amountFirst {
-                    amountField("Amount", keyPath: \.amountText, identifier: "native.entry.amount")
-                }
-                if entry.draft?.planPayment == nil {
-                    NativeEntryConversionRows(entry: entry, rates: rates, inputLocale: inputLocale)
-                }
-                if case .unavailable = entry.defaultSelection {
-                    Text.shell("The default account is unavailable. Choose an active account.")
-                        .font(.footnote).foregroundStyle(.secondary)
-                }
-                if entry.draft?.kind != .transfer || entry.draft?.category != nil {
-                    NativeEntryCategoryPicker(entry: entry)
-                }
-                NativeEntryCatalogFields(entry: entry)
-                transferTerms
-                dateRow
-                NativeEntryLocationRow(entry: entry)
-                noteRow
+                NativeEntryDuplicateHint(entry: entry)
             }
             .disabled(entry.busy || entry.draft?.prepared != nil)
+            if let draft = entry.draft, draft.original == nil {
+                NativeTransactionAttachments(event: draft.eventID) { attachmentRemoval = $0 }
+            }
+        }
+
+        /// The type, the account and the amount of the full form.
+        @ViewBuilder private var head: some View {
+            if entry.draft?.planPayment == nil { NativeEntryKindPicker(entry: entry, planned: $planning) }
+            accountPicker("Account", selection: \.source, identifier: "native.entry.account")
+            LabeledContent {
+                Text(verbatim: inputLocale.decimalSeparator ?? ".")
+            } label: {
+                Text.shell("Decimal separator")
+            }
+            if entry.inputMode != .amountFirst {
+                amountField("Amount", keyPath: \.amountText, identifier: "native.entry.amount")
+            }
+            if entry.draft?.planPayment == nil {
+                NativeEntryConversionRows(entry: entry, rates: rates, inputLocale: inputLocale)
+            }
+            if case .unavailable = entry.defaultSelection {
+                Text.shell("The default account is unavailable. Choose an active account.")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+
+        /// Category, payee and tags, transfer terms, date, location and note.
+        @ViewBuilder private var rest: some View {
+            if entry.draft?.kind != .transfer || entry.draft?.category != nil {
+                NativeEntryCategoryPicker(entry: entry)
+            }
+            if entry.inputMode != .amountFirst { NativeEntryCatalogFields(entry: entry, hidden: hiddenFields) }
+            transferTerms
+            dateRow
+            if shows(.location, filled: entry.draft?.place != nil) { NativeEntryLocationRow(entry: entry) }
+            if shows(.note, filled: entry.draft?.note.isEmpty == false) { noteRow }
         }
 
         @ViewBuilder private var noteRow: some View {
@@ -159,32 +194,6 @@
             templateEditor = .init(prefill: seed, locale: inputLocale)
         }
 
-        @ViewBuilder private var reviewSection: some View {
-            if entry.draft?.prepared != nil {
-                Section {
-                    Text.shell("This reviewed command is retained until its outcome is resolved.")
-                    Button {
-                        Task { await entry.reviewAgain() }
-                    } label: {
-                        Text.shell("Review changes")
-                    }
-                    .buttonStyle(.actionCapsule)
-                    .disabled(entry.busy).accessibilityIdentifier("native.entry.reviewAgain")
-                }
-            }
-        }
-
-        @ViewBuilder private var failureSection: some View {
-            if let failure = entry.failure {
-                Section {
-                    Text.shell(failureKey(failure))
-                        .foregroundStyle(Color("ShellSecondaryLabel", bundle: VeyrandiTypography.localizationBundle))
-                        .accessibilityIdentifier("native.entry.failure")
-                }
-                .id("native.entry.failure")
-            }
-        }
-
         @ViewBuilder private var transferTerms: some View {
             if entry.draft?.kind == .transfer {
                 accountPicker(
@@ -206,6 +215,22 @@
     }
 
     extension NativeEntryForm {
+        /// With amount arithmetic, `12.50+3` becomes the exact sum when the field loses focus.
+        private func evaluateArithmetic() {
+            guard entry.defaults?.arithmetic == true, let draft = entry.draft, let source = unit(draft.source),
+                draft.amountText.dropFirst().contains(where: { "+-\u{2212}".contains($0) })
+            else { return }
+            let currency = draft.foreignCurrency ?? source.currency
+            guard
+                let value = try? NativeEntryArithmetic.evaluate(
+                    draft.amountText, maximumFractionDigits: currency.minorUnits,
+                    localeIdentifier: inputLocale.identifier)
+            else { return }
+            entry.updateInput {
+                $0.amountText = LocalizedMoneyInput.text(Money(value, currency: currency), locale: inputLocale)
+            }
+        }
+
         private var usesCompactInputActions: Bool { verticalSizeClass == .compact && focusedField != nil }
 
         private var inputActions: NativeEntryInputActions {
@@ -216,6 +241,7 @@
         }
 
         private func save() {
+            evaluateArithmetic()
             let amounts = parsedAmounts
             focusedField = nil
             Task { await entry.save(amounts: amounts) }
@@ -373,7 +399,7 @@
             LabeledContent {
                 HStack {
                     TextField(text: projectedInput(keyPath, identifier: identifier)) { Text.shell(title) }
-                        .keyboardType(.numbersAndPunctuation).multilineTextAlignment(.trailing)
+                        .keyboardType(keyboard(for: keyPath)).multilineTextAlignment(.trailing)
                         .accessibilityIdentifier(identifier)
                         .focused($focusedField, equals: identifier).id(identifier)
                     Text(
@@ -388,14 +414,11 @@
             }
             .labeledContentStyle(NativeEntryCompactLabeledContentStyle())
         }
-        private func failureKey(_ failure: NativeEntrySession.Failure) -> LocalizedStringKey {
-            switch failure {
-            case .draftStorage: "Your draft could not be stored. Keep this form open and retry."
-            case .invalidInput: "Check the amounts, accounts and record details. Your entries remain available."
-            case .unresolved: "The save outcome is unknown. Retry the original command or check its outcome."
-            case .changedSource:
-                "The account or record changed, or the save failed. Review before changing this command."
-            }
+        /// The decimal pad has no sign keys, so arithmetic and the calculator keypad use the full keyboard.
+        private func keyboard(for keyPath: WritableKeyPath<NativeEntryDraft, String>) -> UIKeyboardType {
+            guard keyPath == \.amountText, let defaults = entry.defaults else { return .numbersAndPunctuation }
+            return defaults.keypad == .decimal && !defaults.arithmetic ? .decimalPad : .numbersAndPunctuation
         }
+
     }
 #endif

@@ -3,7 +3,7 @@ public struct NativeDataLocalInputs: Hashable, Sendable {
     public let overview: NativeOverviewState
     /// The purchase decisions of the book: waits, answers, commitments, challenges, and Wallet drafts.
     public let purchases: NativePurchaseBook
-    /// The life tools of the book: shopping lists, weekend windows, businesses, and plans.
+    /// The life tools of the book: shopping lists, weekend windows, and plans.
     public let life: NativeLifeBook
     public init(
         cancelledCommands: [NativeCancelledLedgerCommand], overview: NativeOverviewState,

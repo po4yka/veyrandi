@@ -50,7 +50,7 @@ def life_actions(html):
 
 def open_all_forms(html):
     lines = []
-    for kind in ('goal', 'debt', 'position', 'asset', 'job', 'business', 'list', 'habit', 'item'):
+    for kind in ('goal', 'debt', 'position', 'asset', 'job', 'list', 'habit', 'item'):
         lines.append(f"tryOpen('lf:{kind}:new', () => lfOpen('{kind}'));")
         lines.append(f"{{ const rec = lfRows('{kind}')[0]; if (rec) {{ tryOpen('lf:{kind}:edit', () => lfOpen('{kind}', rec.id));")
         lines += [f"tryOpen('lf:{kind}:{a}', () => lfOpen('{kind}', rec.id, '{a}'));" for a in life_actions(html)]

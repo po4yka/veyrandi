@@ -28,6 +28,12 @@ public enum AnalyticsRoute: Hashable, Codable, Sendable {
 }
 
 /// The records that a Places page opens.
+/// What a purchase reminder opens: the decide sheet of a wait, or the review of a purchase record.
+public enum PurchaseFocus: Hashable, Codable, Sendable {
+    case wait(UUID)
+    case review(UUID)
+}
+
 public enum PlacesRecordSource: Hashable, Codable, Sendable {
     case place(UUID)
     case noPlace, noMapPosition
@@ -55,17 +61,18 @@ public enum ShellRoute: Hashable, Codable, Sendable {
     case subscriptionCosts(root: RootDestination, spaceID: UUID)
     /// Purchase decisions: the waiting list, reviews, Wallet payments, commitments, and challenges.
     case purchaseDecisions(root: RootDestination, spaceID: UUID)
+    /// Purchase decisions with the sheet of one wait or one purchase review open, from a reminder.
+    case purchaseFocus(root: RootDestination, spaceID: UUID, focus: PurchaseFocus)
     /// Review subscriptions: decisions, this month's charges, usage, overlaps, and paying accounts.
     case subscriptionReview(root: RootDestination, spaceID: UUID)
     case debt(root: RootDestination, spaceID: UUID, debtID: UUID)
     case investment(root: RootDestination, spaceID: UUID, positionID: UUID)
     case noncash(root: RootDestination, spaceID: UUID, positionID: UUID)
     case portfolio(root: RootDestination, spaceID: UUID)
-    /// Life tools: shopping lists, weekend windows, businesses, jobs, habits, and owned items.
+    /// Life tools: shopping lists, weekend windows, jobs, habits, and owned items.
     case lifeTools(root: RootDestination, spaceID: UUID)
     case shoppingList(root: RootDestination, spaceID: UUID, listID: UUID)
     case weekendWindow(root: RootDestination, spaceID: UUID, windowID: UUID)
-    case business(root: RootDestination, spaceID: UUID, businessID: UUID)
     case job(root: RootDestination, spaceID: UUID, jobID: UUID)
     case habit(root: RootDestination, spaceID: UUID, habitID: UUID)
     case ownedItem(root: RootDestination, spaceID: UUID, itemID: UUID)
@@ -91,6 +98,7 @@ public enum ShellRoute: Hashable, Codable, Sendable {
         case let .subscription(root, _, _): root
         case let .subscriptionCosts(root, _): root
         case let .purchaseDecisions(root, _): root
+        case let .purchaseFocus(root, _, _): root
         case let .subscriptionReview(root, _): root
         case let .debt(root, _, _): root
         case let .investment(root, _, _): root
@@ -99,7 +107,6 @@ public enum ShellRoute: Hashable, Codable, Sendable {
         case let .lifeTools(root, _): root
         case let .shoppingList(root, _, _): root
         case let .weekendWindow(root, _, _): root
-        case let .business(root, _, _): root
         case let .job(root, _, _): root
         case let .habit(root, _, _): root
         case let .ownedItem(root, _, _): root

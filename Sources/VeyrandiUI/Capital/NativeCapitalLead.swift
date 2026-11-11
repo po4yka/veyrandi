@@ -20,7 +20,6 @@
         var body: some View {
             if let snapshot {
                 Section { content(snapshot) }
-                    .sheet(isPresented: $basisPresented) { NativeCapitalBasisSheet(snapshot: snapshot) }
                     .sheet(isPresented: $addingRate) { NativeOverviewCurrencySheet(addRate: true) }
             } else if failed {
                 Section { Text.shell("Unavailable").accessibilityIdentifier("native.capital.lead.unavailable") }
@@ -92,6 +91,9 @@
                         Image(systemName: "info.circle").accessibilityLabel(Text.shell("Valuation basis"))
                     }
                     .buttonStyle(.plain).frame(minWidth: 44, minHeight: 44)
+                    .nativePopoverSheet(isPresented: $basisPresented) {
+                        if let snapshot { NativeCapitalBasisSheet(snapshot: snapshot) }
+                    }
                     .accessibilityIdentifier("native.capital.basis")
                 }
                 if let date = NativeFinancialDay.display(capital.asOf) {

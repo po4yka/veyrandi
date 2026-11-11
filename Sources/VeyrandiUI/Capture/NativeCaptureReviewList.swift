@@ -362,6 +362,7 @@
             case .repeats: repeatMessage
             case .missingDate: "No date found. Today is used."
             case .futureDate: "Dated after today. Check the date before you save."
+            case .assumedDate: "No date found. The yearly payment starts on 31 December. Check the date."
             case .invoice:
                 "This looks like an invoice or a bill. Save it as planned, record it as paid, or edit it in the form."
             }

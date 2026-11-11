@@ -75,7 +75,7 @@ public struct NativeReviewedLedgerCommand: Hashable, Sendable {
         case .place(let value): try value.metadata.require(spaceID: basis.spaceID)
         case .rule(let value): try value.metadata.require(spaceID: basis.spaceID)
         case .template(let value): try value.metadata.require(spaceID: basis.spaceID)
-        case .reorderCategories: break
+        case .reorderCategories, .reorderAccounts: break
         case .counterparty(let value): try value.metadata.require(spaceID: basis.spaceID)
         case .reviewedSubscription(let value):
             guard value.basis == basis else { throw DomainValidationError.conflict }
@@ -92,6 +92,8 @@ public struct NativeReviewedLedgerCommand: Hashable, Sendable {
         case .reviewedFundingProposal(let value):
             guard value.basis == basis else { throw DomainValidationError.conflict }
         case .reviewedFundingMove(let value):
+            guard value.basis == basis else { throw DomainValidationError.conflict }
+        case .reviewedGoalRelease(let value):
             guard value.basis == basis else { throw DomainValidationError.conflict }
         case .trashEvents, .restore: break
         }

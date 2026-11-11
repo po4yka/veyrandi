@@ -24,10 +24,21 @@ struct NativeCaptureParserTests {
     func repeatWordsBecomeARuleAndLeaveTheNameAndAmount(text: String, rule: NativeCaptureRepeat) throws {
         let item = try #require(NativeCaptureParser.parse(try input(text)).items.first)
         #expect(item.repeatRule == rule)
-        #expect(item.issues == [.repeats])
+        #expect(item.issues == (rule == .yearly ? [.repeats, .assumedDate] : [.repeats]))
         #expect(item.quote == text)
         #expect(item.amount != nil)
         #expect(item.name.split(separator: " ").count == 1, "\(item.name)")
+    }
+
+    @Test func aYearlyRepeatWithNoDateIsAssumedOnTheLastDayOfTheYearAndMarked() throws {
+        let undated = try #require(NativeCaptureParser.parse(try input("insurance 400 every year")).items.first)
+        #expect(undated.date == (try day(12, 31)))
+        #expect(undated.issues.contains(.assumedDate))
+        let dated = try #require(NativeCaptureParser.parse(try input("insurance 400 every year tomorrow")).items.first)
+        #expect(dated.date == (try day(9, 25)))
+        #expect(!dated.issues.contains(.assumedDate))
+        let monthly = try #require(NativeCaptureParser.parse(try input("rent 700 every month")).items.first)
+        #expect(monthly.date == (try day()))
     }
 
     @Test func aWordThatOnlyContainsARepeatIsNotARepeat() throws {

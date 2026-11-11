@@ -138,7 +138,7 @@ possible. Keys, markers and compaction policy are security/persistence concerns.
 | Deposits | `DepositAgreement`, effective `DepositTerms`, scenario and interest-actual links | Forecast interest distinct from received interest and liquidity eligibility. |
 | Contexts | `Context`, typed ContextLink, optional apportioned share, `Place` | Full references not added as independent totals; share basis explicitly reconciles. |
 | Work | `Job`, `PayTerms`, `Shift`, `WorkEstimate`, income links | Effective rate/time basis; estimated work does not create income. |
-| Business | Counterparty client role, `BusinessAllocation`, `ManualTaxRule`, summary snapshot | User-entered classification/rate only; no statutory result implied. |
+| Tax | `ManualTaxRule` | User-entered rate or fixed amount only; no statutory result implied. |
 | Shared bills | `SplitBill`, `BillParticipant`, `BillShare`, `BillSettlement`, debt/settlement links | Shares reconcile; cash paid, personal expense and receivable distinct. |
 | Groceries | `ShoppingList`, `ShoppingItem`, checkout actual link | Quantity/unit/discount/tax estimates separate from purchase amount. |
 | Habits | `HabitRule`, `HabitOccurrence`, comparison snapshot | Avoided cost is estimate, not income or funding. |

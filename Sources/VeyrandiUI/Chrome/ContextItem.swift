@@ -16,6 +16,7 @@
                     Text.shell(LocalizedStringKey(command.titleKey(amountsHidden: amountsHidden)))
                 } icon: {
                     Image(systemName: command.symbolName(amountsHidden: amountsHidden))
+                        .contentTransition(.symbolEffect(.replace))
                 }
             }
             .accessibilityIdentifier(command.accessibilityIdentifier)

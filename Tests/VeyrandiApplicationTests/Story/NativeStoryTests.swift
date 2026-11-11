@@ -29,6 +29,8 @@ struct NativeStoryTests {
         #expect(story.weeks.map(\.lastDay) == [7, 14, 21, 28, 30])
         #expect(story.weeks.map(\.spending.value) == [.zero, .zero, .zero, try amount("50"), .zero])
         #expect(story.busiestWeek?.firstDay == 22)
+        // A past month: all 30 days of September are covered.
+        #expect(story.coveredDays == 30 && story.monthDays == 30 && story.daysLeft == 0)
     }
 
     @Test func monthToDateMarksLaterWeeksAsNotCovered() throws {
@@ -39,6 +41,8 @@ struct NativeStoryTests {
         #expect(story.spending.value == (try amount("42.50")))
         #expect(story.weeks.map(\.lastDay) == [7, 14, 21, 25])
         #expect(story.weeks.map(\.covered) == [true, true, true, true])
+        // Month to date on 25 September: 25 of 30 days, 5 left.
+        #expect(story.coveredDays == 25 && story.monthDays == 30 && story.daysLeft == 5)
     }
 
     @Test func calendarGroupsRecordsByFinancialDayAndFutureDaysShowNoSpending() throws {

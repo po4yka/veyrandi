@@ -33,7 +33,8 @@ public struct NativeAccountCorrection: Hashable, Sendable {
             name: terms.name, type: terms.type,
             inclusion: .init(
                 liquidFunding: source.account.inclusion.liquidFunding
-                    && AccountInclusionPolicy.standard(for: terms.type).liquidFunding),
+                    && AccountInclusionPolicy.standard(for: terms.type).liquidFunding,
+                inTotals: source.account.inclusion.inTotals),
             expiry: terms.expiry)
         let opening = try AccountOpening(
             id: source.opening.id,

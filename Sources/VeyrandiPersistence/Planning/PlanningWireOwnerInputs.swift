@@ -89,15 +89,21 @@ struct PlanningWireGoalInput: Codable {
     let name: String
     let currency: PlanningWireCurrency
     let deadline: PlanningWireOptionalDay
+    let account: UUID?
+    let minimumReserve: LedgerWireMoney?
+    let monthlyContribution: LedgerWireMoney?
     init(_ value: NativeGoalInput) {
         space = value.spaceID.rawValue; goal = value.goalID.rawValue; target = value.targetID.rawValue
         operation = value.operationID; original = .init(value.original); name = value.name
-        currency = .init(value.currency); deadline = .init(value.deadline)
+        currency = .init(value.currency); deadline = .init(value.deadline); account = value.account?.rawValue
+        minimumReserve = value.minimumReserve.map(LedgerWireMoney.init)
+        monthlyContribution = value.monthlyContribution.map(LedgerWireMoney.init)
     }
     func value() throws -> NativeGoalInput {
         try .init(
             restoringGoalID: .init(goal), targetID: .init(target), operationID: operation,
             spaceID: .init(space), original: original.value(), name: name, currency: currency.value(),
-            deadline: deadline.value())
+            deadline: deadline.value(), account: account.map { .init($0) }, minimumReserve: minimumReserve?.value(),
+            monthlyContribution: monthlyContribution?.value())
     }
 }

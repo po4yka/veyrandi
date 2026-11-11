@@ -21,9 +21,15 @@ public final class NativeEntrySettingsSession {
 
     @discardableResult
     public func applyMode(_ mode: NativeEntryMode) async -> Bool {
-        await save { value in
-            try .init(mode: mode, defaultUnits: value.defaultUnits, revision: value.revision)
-        }
+        await save { try $0.with(mode: mode) }
+    }
+
+    /// Saves one other entry preference, such as the date or the keypad, on the newest stored preferences: the
+    /// mode page saves through its own session.
+    @discardableResult
+    public func apply(_ change: (NativeEntryDefaults) throws -> NativeEntryDefaults) async -> Bool {
+        await load()
+        return await save(change)
     }
 
     @discardableResult

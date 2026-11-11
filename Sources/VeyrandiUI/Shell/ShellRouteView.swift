@@ -41,6 +41,7 @@
             case let .subscriptionCosts(root, spaceID):
                 NativeSubscriptionCostsPage(root: root).nativeOpensInsight(.subscriptions, spaceID: spaceID)
             case .purchaseDecisions: NativePurchaseDecisionsPage()
+            case .purchaseFocus(_, _, let focus): NativePurchaseDecisionsPage(focus: focus)
             case .subscriptionReview: NativeSubscriptionReviewPage()
             case let .goal(_, _, goalID): NativeGoalDetail(goalID: .init(goalID))
             case let .subscription(_, _, ownerID): NativeSubscriptionDetail(ownerID: .init(ownerID))
@@ -51,7 +52,6 @@
             case let .lifeTools(root, _): NativeLifeToolsPage(root: root)
             case let .shoppingList(_, _, listID): NativeShoppingListPage(listID: listID)
             case let .weekendWindow(_, _, windowID): NativeWeekendWindowPage(windowID: windowID)
-            case let .business(_, _, businessID): NativeBusinessPage(businessID: businessID)
             case let .job(_, _, jobID): NativeJobPage(jobID: .init(jobID))
             case let .habit(_, _, habitID): NativeHabitPage(habitID: .init(habitID))
             case let .ownedItem(root, _, itemID): NativeOwnedItemPage(root: root, itemID: .init(itemID))

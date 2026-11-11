@@ -257,9 +257,9 @@ public enum NativeWorkRecords {
     /// Income components in the job currency that no other receipt of the job names, latest first.
     public static func receiptSources(
         for job: NativeJob, in book: LedgerBook, today: FinancialDate
-    ) -> [NativeBusinessRecords.Source] {
+    ) -> [NativeSourceRecords.Source] {
         let taken = Set(job.receipts.map(\.component))
-        return NativeBusinessRecords.sources(in: book, currency: job.currency, purpose: .income, today: today)
+        return NativeSourceRecords.sources(in: book, currency: job.currency, purpose: .income, today: today)
             .filter { !taken.contains($0.component.id) }
     }
 

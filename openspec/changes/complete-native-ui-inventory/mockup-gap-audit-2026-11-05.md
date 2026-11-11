@@ -14,17 +14,19 @@ The tables below are the record of 2026-11-05. This refresh checks each gap row 
 
 | Section | Implemented | Deferred | Open |
 | --- | --- | --- | --- |
-| Overview, records, entry, capture and import (40) | 1, 3, 4, 6, 9, 10, 11, 13, 14, 20, 21, 22, 24, 38 | 2, 15 (inline edits) and 16 (task 3.2); 40 (task 5.2c) | 5, 7, 8, 12 (month stepper), 17, 18, 19, 23, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 39 |
+| Overview, records, entry, capture and import (40) | 1, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 17, 19, 20, 21, 22, 23, 24, 25 to 33, 35 to 39 | 2, 15 (inline edits) and 16 (task 3.2); 40 (task 5.2c) | 8 (Plan ahead: Planning lane), 18 (Analytics report export: Analytics lane), 34 (goal Next line: Capital lane) |
 | Planning and calendar (36) | 1 to 8, 10 to 15 | none | 9, 16 to 36 |
-| Capital and life tools (27) | 1 to 6, 8 to 18, 26 | none | 7, 19 to 25 |
+| Capital and life tools (27) | 1 to 6, 8 to 20, 24, 25, 26 | none; 21 to 23 removed (owner decision 2026-11-11: no business tools) | 7 |
 | Analytics and purchase decisions (33) | 1, 2, 3, 5, 6, 7, 8, 9, 11, 14, 31, 33 | 4 (task 4.4); 26 (task 5.2c) | 10, 12, 13, 15 to 25, 27 to 30, 32 |
 | Ask AI (30) | 1 to 9 (8: OpenRouter usage only), 11, 15, 17, 18, 19, 21, 22, 29 | none | 10, 12, 13, 14, 16, 20, 23, 24, 25, 26, 27, 28, 30 (needs an approved registration) |
 | Settings, connections and services (38) | 1, 2, 4 (smaller scope), 8, 9, 17, 18, 24, 25, 26, 33, 34 | 3 (connections, task 5.2); 5 and 6 (task 8.2); 22 (first-release connections); 35 (task 4.4) | 7, 10 to 16, 19, 20, 21, 23, 27 to 32, 36, 37, 38 |
 | System surfaces, visuals and iPad (36) | 1 to 5, 7 to 14, 26, 31, 32 | none | 6, 15 to 25, 27, 28, 29, 30 (system placement accepted on 2026-10-18), 33 to 36 |
 
-Totals: 103 implemented, 11 deferred, 125 open, and 1 row that is not a gap (Capital 27). The open rows are product gaps, not defects of the delivered screens. Analytics 15, 18, 28 and 29 fall under open task 4.4 and Overview 30 under open task 3.2, but those tasks do not name them, so they stay open. Task 9.1 needs each open row implemented or deferred by its owning task before it closes.
+Totals: 126 implemented, 11 deferred, 99 open, 3 removed by an owner decision (Capital 21 to 23), and 1 row that is not a gap (Capital 27). The open rows are product gaps, not defects of the delivered screens. Analytics 15, 18, 28 and 29 fall under open task 4.4 and Overview 30 under open task 3.2, but those tasks do not name them, so they stay open. Task 9.1 needs each open row implemented or deferred by its owning task before it closes.
 
 ## Overview, records, entry, capture and import
+
+Update 2026-11-11 (branch `claude/strange-pike-2a4920`): rows 5, 7, 12 (month stepper), 17, 19, 23, 25 to 33, 35, 36, 37 and 39 are implemented, with tests in evidence "Task 3.2 shared records and the Overview and entry gaps". Rows 8, 18 and 34 are implemented except for one part each, which another lane owns: Plan ahead (Planning), the Analytics report export (Analytics) and the goal Next line (Capital). Row 23 reaches import from Settings, from setup with no account, and from Add; the Overview has no separate capsule.
 
 
 Static analysis at HEAD 7506a713. Nothing was built or run. Handoff = docs/design/mockups/root-screens.handoff.md.
@@ -220,13 +222,13 @@ Key: H = handoff line; html = root-screens.html line.
 | Jobs and shifts: terms, shifts, overlap refusal, estimates, receipts, purchase-hours basis | LOGIC-ONLY | High | H2455-2462, H3281, H3342; html 21313-21336 | Core Life/Work*.swift only; 0 type references outside Core. NativeOverviewWorkInsightEditor gives an hours figure from typed inputs, not job records |
 | Habits: schedules, baseline, avoided/consumed/unknown, pauses, streak, avoided cost, corrections | LOGIC-ONLY | High | H2484-2491; html 21379-21386 | Core Life/Habits*.swift only; "habit" 0 hits in UI, Application, Persistence, App |
 | Owned items and warranties: proof, terms, days left, reminders | LOGIC-ONLY | High | H2493-2501; html 21386-21389 | Core Life/Warrant*.swift; OwnedItem and WarrantyTerms 0 references outside Core |
-| Goal fields: starting funds, linked savings account, image, recurring contribution, minimum reserve, protected assignments | PARTIAL | High | H2414-2417; html 21162 | NativeGoalForm.swift:119-134 has name, target, currency, deadline. Model has an optional image, but no form field |
-| Goal contributions: withdrawal, linked two-account transfer, recurrence suggestion, reversal with reason, contribution history | PARTIAL | High | H2416-2419 | NativeGoalDetail.swift:37 "Assign cash" reserves received cash; "reverse/withdraw/history" 0 hits in NativeGoal*. Separate Planning lane may also cover this |
-| Business tax: user rate and basis, tax rule period, tax base, ineffective-period gap | MISSING | Med | H2466-2471; html 21348 | Only `Classification` and label (NativeLifeBook.swift:148-150); Page shows Income, Expenses, Profit. add-capital-life-tools proposal defers tax rules. Open: product still lists user rates (product-decisions.md:56) |
-| Business unpaid requests (invoices), receive request, period summary dates | MISSING | Med | H2466-2467; html 21357 | NativeBusiness has no invoice or period field; "invoice" hits only capture files |
-| Client edit keeping allocation references | PARTIAL | Low | H2470-2471; html lf-client-edit | NativeBusinessPage.swift client rows are plain Text; only Add client |
-| Weekend window to linked goal and habit context | PARTIAL | Low | H2489-2491 | NativeWeekendWindowPage.swift: dates, category, budget, spending; no goal link |
-| Trip plan by category with spent per category | PARTIAL | Med | html 7351 | Native has one "Planned budget" (NativeOverviewTripDetail.swift:88); no category plan hits in OverviewContent |
+| Goal fields: starting funds, linked savings account, image, recurring contribution, minimum reserve, protected assignments | IMPLEMENTED (2026-11-11) | High | H2414-2417; html 21162 | NativeGoalForm: savings account, minimum reserve, monthly contribution (exclusive with the deadline); NativeGoalDetail shows them; image through NativeOwnerImageSection; protected toggle and starting funds through the goal assignment. Tests: NativeGoalFieldsTests |
+| Goal contributions: withdrawal, linked two-account transfer, recurrence suggestion, reversal with reason, contribution history | IMPLEMENTED (2026-11-11) | High | H2416-2419 | NativeGoalContributionSection: history, Withdraw, Reverse with reason (Core reviewedGoalRelease), monthly suggestion accepted once by the assignment month; linked transfer and assignment in one command (Move from). Tests: NativeGoalContributionTests, NativeGoalLinkedTransferTests, aGoalReversalAndItsReasonSurviveRestart |
+| Business tax: user rate and basis, tax rule period, tax base, ineffective-period gap | REMOVED (owner decision 2026-11-11) | Med | H2466-2471; html 21348 | No business tools in the app or the mockups (docs/product-decisions.md) |
+| Business unpaid requests (invoices), receive request, period summary dates | REMOVED (owner decision 2026-11-11) | Med | H2466-2467; html 21357 | No business tools in the app or the mockups (docs/product-decisions.md) |
+| Client edit keeping allocation references | REMOVED (owner decision 2026-11-11) | Low | H2470-2471; html lf-client-edit | No business tools; the client payee role is removed |
+| Weekend window to linked goal and habit context | IMPLEMENTED (2026-11-11) | Low | H2489-2491 | NativeWeekendWindowPage: Goal and Habit pickers and rows; restore drops an unkept goal. Tests: NativeWeekendLinkTests, SwiftDataLifeBookStoreTests |
+| Trip plan by category with spent per category | IMPLEMENTED (2026-11-11) | Med | html 7351 | NativeTripCategoryPlanSection on the trip page: Budget by category, spent of planned, Other categories; editor sheet. Tests: NativeTripCategoryPlanTests, NativeOverviewStoreTests |
 | Automatic rate sources (NBG, ECB, CBR on/off) and provider fetch | LOGIC-ONLY | Med; needs external service | html 8266-8271; H698-700 | FXLiveProviders.swift has no callers in Sources or App; 0 FXSource hits in UI. Converter uses saved or entered rates only. The mockup rate table is a session simulation; the native boundary exists |
 | Life-tool activity fallback copy | Not a gap | Low | H2481, H2491 | Mockup accepts no ActivityKit here; in-app views exist. Native Live Activity exists for trips only |
 
@@ -240,7 +242,7 @@ Key: H = handoff line; html = root-screens.html line.
 - Net worth history chart, range control, two-point comparison, Snapshots list, snapshot detail (Overview route), computed from real ledger (NativeOverviewCapitalSources.swift).
 - Life tools hub reachable from Capital and Planning; persisted through SwiftDataLifeBookStore.
 - Shopping lists, items with discount, tax and category, checkout to a ledger expense, retry, reversal.
-- Weekend windows; business contexts, clients, allocations with claim limit, classification, CSV export with formula escaping.
+- Weekend windows with a goal and a habit; trips with a budget plan by category.
 - Wishlist states through Plans (Plans pages; not traced deeply here).
 - Converter from Settings and Trip page; manual and entered rates, cross rate, age warning.
 - Trips: editor, close/reopen, link records, people, shared balance, settle up, travel currency.

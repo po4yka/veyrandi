@@ -60,6 +60,12 @@
                     Text.shell("Templates")
                 }
                 .accessibilityIdentifier("native.settings.templates")
+                NavigationLink {
+                    NativeCommitmentsPage()
+                } label: {
+                    Text.shell("Commitments")
+                }
+                .accessibilityIdentifier("native.settings.commitments")
                 if let book = ledger.book {
                     NavigationLink {
                         NativeTrashList(spaceID: book.spaceID.rawValue, context: .settings)
@@ -108,6 +114,7 @@
                     }
                     .accessibilityIdentifier("native.settings.data")
                 }
+                NativeSettingsImportButton()
                 if let localBooks {
                     NavigationLink {
                         NativeLocalBooks(session: localBooks)

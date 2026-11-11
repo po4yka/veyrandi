@@ -64,7 +64,10 @@ struct NativePurchaseFollowUpTests {
         }
         #expect(envelope.envelope.remaining == (try Money("50", currency: .eur)))
         #expect(envelope.after == (try Money("-40.00", currency: .eur)))
-        #expect(check.allowance == .value(.init(days: 11, perDay: try Money("0.00", currency: .eur))))
+        #expect(check.allowance == .value(
+                .init(
+                    days: 11, before: try Money("4.55", currency: .eur), perDay: try Money("0.00", currency: .eur),
+                    shortBy: try Money("40.00", currency: .eur))))
         #expect(check.workHours == .value(try ExactDecimal("5")))
         #expect(check.similar == .value(.init(count: 0, total: .value(try Money("0", currency: .eur)))))
         #expect(check.yearlyCost == (try Money("1080.00", currency: .eur)))
@@ -122,6 +125,34 @@ struct NativePurchaseFollowUpTests {
         #expect(requests.map(\.day) == [try fixture.day(10, 24), try fixture.day(10, 28)])
         #expect(requests.map(\.kind) == [.review, .returnWindow])
         #expect(requests.allSatisfy { $0.id.allSatisfy { $0.isLetter || $0.isNumber || $0 == "." || $0 == "-" } })
+        // A tap on either reminder opens the review sheet of its record.
+        #expect(requests.map(\.link) == Array(repeating: .purchaseReview(spaceID: book.spaceID.rawValue, eventID: events[0].rawValue), count: 2))
+    }
+
+    @Test("A wait that ends gets one reminder that opens its decide sheet, never before the end")
+    func waitEnded() throws {
+        let (book, _) = try fixture.book([])
+        // A 7-day wait from 22 Oct 19:30 in Berlin ends on 29 Oct 19:30, after 09:00, so the notice is on 30 Oct.
+        let evening = try NativePurchaseWait(
+            name: "Lamp", price: fixture.money("240.00"), startedAt: fixture.berlin(10, 22, 19, 30), tierDays: 7,
+            timeZoneIdentifier: "Europe/Berlin")
+        // A wait that ends at 08:00 gets its notice at 09:00 the same day.
+        let morning = try NativePurchaseWait(
+            name: "Desk", price: fixture.money("240.00"), startedAt: fixture.berlin(10, 21, 8, 0), tierDays: 1,
+            timeZoneIdentifier: "Europe/Berlin")
+        var decided = try NativePurchaseWait(
+            name: "Chair", price: fixture.money("240.00"), startedAt: fixture.berlin(10, 22, 8, 0), tierDays: 1,
+            timeZoneIdentifier: "Europe/Berlin")
+        try decided.decide(.skipped, desire: nil, at: try fixture.berlin(10, 22, 9, 0))
+        let purchases = NativePurchaseBook(waits: [evening, morning, decided])
+        let requests = try NativePurchaseReminders.requests(ledger: book, book: purchases, today: fixture.day(10, 20))
+        #expect(requests.map(\.day) == [try fixture.day(10, 22), try fixture.day(10, 30)])
+        #expect(requests.map(\.kind) == [.waitEnded, .waitEnded])
+        let space = book.spaceID.rawValue
+        #expect(
+            requests.map(\.link) == [
+                .purchaseWait(spaceID: space, waitID: morning.id), .purchaseWait(spaceID: space, waitID: evening.id),
+            ])
     }
 
     @Test("Restore moves every reference to its new identity and drops what the restore did not keep")

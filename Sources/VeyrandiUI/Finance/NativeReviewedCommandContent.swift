@@ -81,7 +81,7 @@
                 money(value.amount)
                 date(value.date)
             case .event(let value): event(value)
-            case .category, .tag, .place, .rule, .template, .counterparty, .reorderCategories:
+            case .category, .tag, .place, .rule, .template, .counterparty, .reorderCategories, .reorderAccounts:
                 NativeCatalogCommandContent(operation: operation)
             case .reviewedSubscription(let value):
                 subscription(value)
@@ -105,6 +105,10 @@
                 }
             case .reviewedFundingMove(let value):
                 Text.shell("Reassign funding")
+                money(value.use.money)
+                date(value.cutoff)
+            case .reviewedGoalRelease(let value):
+                Text.shell("Release goal money")
                 money(value.use.money)
                 date(value.cutoff)
             case .trashEvents(let ids):

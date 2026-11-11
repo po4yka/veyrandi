@@ -27,6 +27,52 @@ struct NativePurchaseDecisionTests {
         #expect(days == .value(1))
     }
 
+    @Test("Edited tiers of a space set the wait by price; a commitment can only make the wait longer")
+    func editedTiers() throws {
+        let tiers = try NativeWaitTiers(rows: [
+            .init(from: ExactDecimal("50"), days: 2), .init(from: ExactDecimal("1000"), days: 14),
+        ])
+        // The rows are kept in price order, smallest first.
+        #expect(tiers.rows.map(\.days) == [2, 14])
+        #expect(try tiers.days(for: ExactRational(ExactDecimal("49.99"))) == 0)
+        #expect(try tiers.days(for: ExactRational(ExactDecimal("240.00"))) == 2)
+        #expect(try tiers.days(for: ExactRational(ExactDecimal("1000.00"))) == 14)
+        #expect(throws: DomainValidationError.self) {
+            try NativeWaitTiers(rows: [.init(from: ExactDecimal("50"), days: 2), .init(from: ExactDecimal("50"), days: 3)])
+        }
+        #expect(throws: DomainValidationError.self) { try NativeWaitTiers(rows: [.init(from: .zero, days: 1)]) }
+        #expect(throws: DomainValidationError.self) {
+            try NativeWaitTiers(rows: [.init(from: ExactDecimal("100"), days: 7), .init(from: ExactDecimal("500"), days: 1)])
+        }
+        let (ledger, _) = try fixture.book([])
+        let rates = try NativeRatesToday(
+            read: fixture.entry.read(ledger), rates: [], today: fixture.day(10, 13), reportingCurrency: .eur)
+        let now = try fixture.berlin(10, 13, 14, 0)
+        let price = try fixture.money("240.00")
+        #expect(try NativeCommitments.waitDays(for: price, commitments: [], tiers: tiers, rates: rates, at: now) == .value(2))
+        let rule = NativeSpendingCommitment(rule: .waitAtOrAbove(try fixture.money("200.00"), days: 5))
+        #expect(
+            try NativeCommitments.waitDays(for: price, commitments: [rule], tiers: tiers, rates: rates, at: now)
+                == .value(5))
+        let shorter = NativeSpendingCommitment(rule: .waitAtOrAbove(try fixture.money("200.00"), days: 1))
+        #expect(
+            try NativeCommitments.waitDays(for: price, commitments: [shorter], tiers: tiers, rates: rates, at: now)
+                == .value(2))
+    }
+
+    @Test("The Planning block lists the waits without a decision, the earliest end first")
+    func openWaits() throws {
+        func wait(_ name: String, days: Int) throws -> NativePurchaseWait {
+            try NativePurchaseWait(
+                name: name, price: fixture.money("240.00"), startedAt: fixture.berlin(10, 22, 19, 30), tierDays: days,
+                timeZoneIdentifier: "Europe/Berlin")
+        }
+        let late = try wait("Desk", days: 30), soon = try wait("Lamp", days: 1)
+        var decided = try wait("Chair", days: 7)
+        try decided.decide(.skipped, desire: nil, at: try fixture.berlin(10, 23, 9, 0))
+        #expect(NativeWaitDecisions.open([late, decided, soon]).map(\.name) == ["Lamp", "Desk"])
+    }
+
     @Test("A 7-day wait keeps its local end across the clock change; an early decision is recorded")
     func waitAcrossClockChange() throws {
         let start = try fixture.berlin(10, 22, 19, 30)

@@ -39,6 +39,17 @@ public struct NativeDebtPaymentTimeline: Hashable, Sendable {
         guard !steps.isEmpty else { return nil }
         return .init(steps: steps, clears: outcome.completed && outcome.paymentShortfall.isEmpty)
     }
+
+    /// The earliest planned payment of these debts. Debts due on that day in the same currency add up.
+    public static func next(
+        of plans: [DebtPlan], read: FinancialEngineRead, cutoff: FinancialDate
+    ) throws -> NativeDebtPaymentStep? {
+        let firsts = try plans.compactMap { try evaluate($0, read: read, cutoff: cutoff)?.steps.first }
+        guard let earliest = firsts.min(by: { $0.date < $1.date }) else { return nil }
+        let due = firsts.filter { $0.date == earliest.date && $0.amount.currency == earliest.amount.currency }
+        let total = try due.dropFirst().reduce(earliest.amount) { try $0.adding($1.amount) }
+        return .init(date: earliest.date, amount: total)
+    }
 }
 
 public enum NativeDebtPayoffDates {
