@@ -5,7 +5,9 @@
 
     extension AddSheet.InitialSource {
         /// Opens the entry form on this source. A source that needs a date does nothing without one.
-        @MainActor func begin(in entry: NativeEntrySession?, today: FinancialDate?, locale: Locale) async {
+        @MainActor func begin(  // swiftlint:disable:this cyclomatic_complexity
+            in entry: NativeEntrySession?, today: FinancialDate?, locale: Locale
+        ) async {
             switch self {
             case .edit(let event):
                 await entry?.beginEdit(event, locale: locale)
@@ -21,21 +23,29 @@
                 if let today { await entry?.startFilled(seed, date: today, locale: locale) }
             case .account(let unit, let cover):
                 guard let today, let entry else { return }
-                await entry.start(date: today, kind: cover == nil ? .expense : .transfer, locale: locale)
-                let book = entry.ledger.book
-                entry.updateInput { input in
-                    guard let cover else {
-                        input.source = unit
-                        return
-                    }
-                    input.destination = unit
-                    if input.source == unit {
-                        input.source = book?.units.first { other in
-                            other.id != unit.id && other.currency == cover.currency && other.metadata.state.isActive
-                        }.map { .init(spaceID: unit.spaceID, id: $0.id) }
-                    }
-                    input.amountText = LocalizedMoneyInput.text(cover, locale: locale)
+                await Self.beginAccount(unit, cover: cover, in: entry, today: today, locale: locale)
+            }
+        }
+
+        /// A record of the account page: an expense from the unit, or a transfer that covers its deficit.
+        @MainActor private static func beginAccount(
+            _ unit: ScopedReference<AccountUnit>, cover: Money?, in entry: NativeEntrySession, today: FinancialDate,
+            locale: Locale
+        ) async {
+            await entry.start(date: today, kind: cover == nil ? .expense : .transfer, locale: locale)
+            let book = entry.ledger.book
+            entry.updateInput { input in
+                guard let cover else {
+                    input.source = unit
+                    return
                 }
+                input.destination = unit
+                if input.source == unit {
+                    input.source = book?.units.first { other in
+                        other.id != unit.id && other.currency == cover.currency && other.metadata.state.isActive
+                    }.map { .init(spaceID: unit.spaceID, id: $0.id) }
+                }
+                input.amountText = LocalizedMoneyInput.text(cover, locale: locale)
             }
         }
     }

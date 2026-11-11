@@ -1,6 +1,7 @@
 #if os(iOS)
     import CoreTransferable
     import Foundation
+    import SwiftUI
     import UIKit
     import UniformTypeIdentifiers
     import VeyrandiApplication
@@ -34,31 +35,37 @@
             let bodyFont = UIFont.preferredFont(forTextStyle: .body)
             let captionFont = UIFont.preferredFont(forTextStyle: .footnote)
             return UIGraphicsPDFRenderer(bounds: page).pdfData { context in
-                var y = page.height
+                var top = page.height
                 func newPage() {
-                    context.beginPage(); y = margin
+                    context.beginPage(); top = margin
                 }
-                func draw(_ text: String, font: UIFont, x: CGFloat, width: CGFloat, alignment: NSTextAlignment) -> CGFloat {
+                func draw(_ text: String, font: UIFont, left: CGFloat, width: CGFloat, alignment: NSTextAlignment)
+                    -> CGFloat
+                {
                     let style = NSMutableParagraphStyle(); style.alignment = alignment
                     let value = NSAttributedString(
-                        string: text, attributes: [.font: font, .paragraphStyle: style, .foregroundColor: UIColor.black])
+                        string: text,
+                        attributes: [.font: font, .paragraphStyle: style, .foregroundColor: UIColor.black])
                     let height = ceil(
                         value.boundingRect(
                             with: CGSize(width: width, height: .greatestFiniteMagnitude),
                             options: [.usesLineFragmentOrigin], context: nil
                         ).height)
-                    value.draw(with: CGRect(x: x, y: y, width: width, height: height), options: [.usesLineFragmentOrigin], context: nil)
+                    value.draw(
+                        with: CGRect(x: left, y: top, width: width, height: height), options: [.usesLineFragmentOrigin],
+                        context: nil)
                     return height
                 }
                 newPage()
-                y += draw(title, font: titleFont, x: margin, width: width, alignment: .natural) + 4
-                y += draw(subtitle, font: captionFont, x: margin, width: width, alignment: .natural) + 16
+                top += draw(title, font: titleFont, left: margin, width: width, alignment: .natural) + 4
+                top += draw(subtitle, font: captionFont, left: margin, width: width, alignment: .natural) + 16
                 for row in rows {
-                    if y > page.height - margin - 40 { newPage() }
-                    let left = draw(row.label, font: bodyFont, x: margin, width: width * 0.62, alignment: .natural)
-                    let right = draw(
-                        row.value, font: bodyFont, x: margin + width * 0.64, width: width * 0.36, alignment: .right)
-                    y += max(left, right) + 8
+                    if top > page.height - margin - 40 { newPage() }
+                    let labelHeight = draw(
+                        row.label, font: bodyFont, left: margin, width: width * 0.62, alignment: .natural)
+                    let valueHeight = draw(
+                        row.value, font: bodyFont, left: margin + width * 0.64, width: width * 0.36, alignment: .right)
+                    top += max(labelHeight, valueHeight) + 8
                 }
             }
         }
@@ -74,7 +81,11 @@
                 NativeFinancialDay.display(date).map { $0.formatted(.dateTime.locale(locale).day().month().year()) }
                     ?? ""
             }
-            var rows = [Row(label: text("Opening balance") + " · " + day(statement.openingDate), value: text.money(statement.opening))]
+            var rows = [
+                Row(
+                    label: text("Opening balance") + " · " + day(statement.openingDate),
+                    value: text.money(statement.opening))
+            ]
             rows += statement.lines.map { line in
                 Row(
                     label: day(line.event.dates.financialDate) + " · " + (line.event.content.note ?? text("Record")),
@@ -109,8 +120,12 @@
             let categories = event.content.classifications.compactMap(\.category).compactMap { reference in
                 book.catalog.categories.first { $0.id == reference.id }?.name
             }
-            if !categories.isEmpty { rows.append(.init(label: text("Category"), value: categories.joined(separator: ", "))) }
-            let tags = event.content.tagLinks.compactMap { link in book.catalog.tags.first { $0.id == link.tag.id }?.name }
+            if !categories.isEmpty {
+                rows.append(.init(label: text("Category"), value: categories.joined(separator: ", ")))
+            }
+            let tags = event.content.tagLinks.compactMap { link in
+                book.catalog.tags.first { $0.id == link.tag.id }?.name
+            }
             if !tags.isEmpty { rows.append(.init(label: text("Tags"), value: tags.joined(separator: ", "))) }
             if let note = event.content.note, !note.isEmpty { rows.append(.init(label: text("Note"), value: note)) }
             let title = event.content.note.flatMap { $0.isEmpty ? nil : $0 } ?? text("Record")
@@ -128,6 +143,31 @@
                 let url = FileManager.default.temporaryDirectory.appending(path: document.fileName + ".csv")
                 try Data(document.text.utf8).write(to: url, options: .atomic)
                 return SentTransferredFile(url)
+            }
+        }
+    }
+
+    /// Shares the records that the filters show as one CSV file.
+    struct NativeRecordsExportSection: View {
+        @Environment(\.locale) private var locale
+        let records: [LedgerEvent]
+        let book: LedgerBook
+
+        var body: some View {
+            if let csv = try? NativeRecordListing.csv(records, book: book) {
+                Section {
+                    ShareLink(
+                        item: NativeCSVDocument(fileName: Localizer(locale: locale)("Records"), text: csv),
+                        preview: SharePreview(Localizer(locale: locale)("Records"))
+                    ) {
+                        Label {
+                            Text.shell("Export these records")
+                        } icon: {
+                            Image(systemName: "square.and.arrow.up")
+                        }
+                    }
+                    .accessibilityIdentifier("native.transactions.export")
+                }
             }
         }
     }

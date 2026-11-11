@@ -11,7 +11,8 @@ struct NativeEntryDuplicateTests {
     init() throws {
         fixture = try NativeEntryFixture()
         let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)
-        let component = try EventComponent(metadata: metadata, purpose: .expense, amount: Money("12.50", currency: .eur))
+        let component = try EventComponent(
+            metadata: metadata, purpose: .expense, amount: Money("12.50", currency: .eur))
         let move = try AccountMovement(
             metadata: metadata, component: .init(spaceID: fixture.space, id: component.id), unit: fixture.sourceUnit,
             amount: Money("-12.50", currency: .eur))
@@ -32,7 +33,9 @@ struct NativeEntryDuplicateTests {
     @Test func aSameDaySameAmountExpenseFromTheAccountIsAPossibleDuplicate() throws {
         #expect(NativeEntryDuplicate.match(draft("12.50"), book: book)?.id == existing.id)
         #expect(NativeEntryDuplicate.match(draft("12.51"), book: book) == nil)
-        #expect(NativeEntryDuplicate.match(draft("12.50", day: try .init(year: 2026, month: 9, day: 25)), book: book) == nil)
+        #expect(
+            NativeEntryDuplicate.match(draft("12.50", day: try .init(year: 2026, month: 9, day: 25)), book: book) == nil
+        )
         var income = draft("12.50"); income.kind = .income
         #expect(NativeEntryDuplicate.match(income, book: book) == nil)
     }

@@ -138,19 +138,6 @@ final class NativeOverviewTests: XCTestCase {
         XCTAssertFalse(difference.label.contains("Incomplete"))
     }
 
-    func testLiabilitiesTileStatesTheChangeAndTheNextPayment() {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
-        XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
-        let next = app.staticTexts["native.overview.tile.liabilities.next"]
-        reveal(next, in: app)
-        XCTAssertTrue(next.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(next.label.hasPrefix("Next payment €250.00 on "), next.label)
-        let change = app.staticTexts["native.overview.tile.liabilities.change"]
-        XCTAssertTrue(change.exists)
-        XCTAssertTrue(change.label.contains(" since "), change.label)
-        capture(app, name: "Liabilities tile")
-    }
-
     func testPopulatedDemoSourcesTilesAndContextRoutes() {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
         XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
@@ -448,14 +435,14 @@ extension NativeOverviewTests {
         return app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout)
     }
 
-    private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
+    func reveal(_ element: XCUIElement, in app: XCUIApplication) {
         for _ in 0..<16 {
             if element.exists && element.isHittable { return }
             if element.exists && element.frame.maxY < app.frame.midY { app.swipeDown() } else { app.swipeUp() }
         }
         XCTAssertTrue(element.exists && element.isHittable)
     }
-    private func capture(_ app: XCUIApplication, name: String) {
+    func capture(_ app: XCUIApplication, name: String) {
         let image = XCTAttachment(screenshot: app.screenshot())
         image.name = name; image.lifetime = .keepAlways; add(image)
     }

@@ -33,7 +33,11 @@
                             Button(role: .destructive) {
                                 deleting = draft
                             } label: {
-                                Label { Text.shell("Delete") } icon: { Image(systemName: "trash") }
+                                Label {
+                                    Text.shell("Delete")
+                                } icon: {
+                                    Image(systemName: "trash")
+                                }
                             }
                             .accessibilityIdentifier("native.entry.draft.delete")
                         }
@@ -83,21 +87,30 @@
                         Text.shell("Record")
                     } else {
                         Text.shell(LocalizedStringKey(draft.kind.rawValue.capitalized))
-                        Text(verbatim: draft.note.isEmpty ? untitled : draft.note).lineLimit(2).foregroundStyle(.secondary)
+                        Text(verbatim: draft.note.isEmpty ? untitled : draft.note).lineLimit(2).foregroundStyle(
+                            .secondary)
                     }
                 }
                 Spacer(minLength: 8)
                 if let source = draft.captureSource {
-                    Label { Text.shell(source.badge) } icon: { Image(systemName: source.symbol) }
-                        .font(.caption).foregroundStyle(.secondary).labelStyle(.titleAndIcon)
-                        .accessibilityIdentifier("native.entry.draft.source")
+                    Label {
+                        Text.shell(source.badge)
+                    } icon: {
+                        Image(systemName: source.symbol)
+                    }
+                    .font(.caption).foregroundStyle(.secondary).labelStyle(.titleAndIcon)
+                    .accessibilityIdentifier("native.entry.draft.source")
                 }
             }
         }
 
         private var untitled: String {
-            let day = NativeFinancialDay.display(draft.date).map { $0.formatted(.dateTime.locale(locale).day().month()) } ?? ""
-            let source = draft.captureSource.map { Localizer(locale: locale)(String.LocalizationValue(stringLiteral: $0.badgeKey)) }
+            let day =
+                NativeFinancialDay.display(draft.date).map { $0.formatted(.dateTime.locale(locale).day().month()) }
+                ?? ""
+            let source = draft.captureSource.map {
+                Localizer(locale: locale)(String.LocalizationValue(stringLiteral: $0.badgeKey))
+            }
             return [source ?? Localizer(locale: locale)("Form"), day].filter { !$0.isEmpty }.joined(separator: " · ")
         }
     }

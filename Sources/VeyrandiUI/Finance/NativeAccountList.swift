@@ -13,7 +13,6 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
         @State private var addingAccount = false
-        @State private var reordering = false
 
         init(
             root: RootDestination, cutoff: FinancialDate? = nil, @ViewBuilder lead: () -> Lead,
@@ -59,21 +58,13 @@
                         Text.shell("Add account")
                     }
                     .accessibilityIdentifier("native.accounts.add").nativeWriteControl()
-                    if (ledger.book?.accounts.count ?? 0) > 1 {
-                        Button {
-                            reordering = true
-                        } label: {
-                            Text.shell("Reorder accounts")
-                        }
-                        .accessibilityIdentifier("native.accounts.reorder").nativeWriteControl()
-                    }
+                    if (ledger.book?.accounts.count ?? 0) > 1 { NativeAccountReorderButton() }
                 }
             }
             .accessibilityIdentifier("native.accounts")
             .sheet(isPresented: $addingAccount) {
                 NativeSetupView(purpose: .additionalAccount, onAccepted: { addingAccount = false })
             }
-            .sheet(isPresented: $reordering) { NativeAccountOrderSheet() }
         }
     }
 
@@ -303,7 +294,9 @@
                 case .reconcile:
                     if let (_, unit) = resolved { NativeAccountReconcileSheet(unit: unit) }
                 case .unit:
-                    if let (book, unit) = resolved, let account = book.accounts.first(where: { $0.id == unit.account.id }) {
+                    if let (book, unit) = resolved,
+                        let account = book.accounts.first(where: { $0.id == unit.account.id })
+                    {
                         NativeAccountUnitSheet(account: account)
                     }
                 }
@@ -330,7 +323,8 @@
                     openingSection(opening, unit: unit)
                 }
                 if book.accounts.first(where: { $0.id == unit.account.id })?.metadata.state.isActive == true {
-                    NativeAccountRecordsSection(book: book, unit: unit, deficit: deficit(book: book, unit: unit), add: $add)
+                    NativeAccountRecordsSection(
+                        book: book, unit: unit, deficit: deficit(book: book, unit: unit), add: $add)
                 }
                 if isWideEnoughForHistory, let balanceHistory {
                     NativeBalanceHistorySection(load: balanceHistory)
@@ -356,7 +350,8 @@
                 let statement = try? NativeRecordListing.statement(
                     .init(spaceID: book.spaceID, id: unit.id), book: book, through: today)
             else { return nil }
-            return .statement(statement, accountName: accountName(book: book, unit: unit), through: today, locale: locale)
+            return .statement(
+                statement, accountName: accountName(book: book, unit: unit), through: today, locale: locale)
         }
 
         private func openingSection(_ opening: AccountOpening, unit: AccountUnit) -> some View {

@@ -277,7 +277,11 @@
                     }
                     if let pdf {
                         ShareLink(item: pdf, preview: SharePreview(pdf.title)) {
-                            Label { Text.shell("Create PDF") } icon: { Image(systemName: "doc.richtext") }
+                            Label {
+                                Text.shell("Create PDF")
+                            } icon: {
+                                Image(systemName: "doc.richtext")
+                            }
                         }
                         .accessibilityIdentifier("native.transaction.pdf")
                     }

@@ -26,7 +26,11 @@
                                 if entry.draft != nil, !entry.saved { open() }
                             }
                         } label: {
-                            Label { Text(verbatim: template.name) } icon: { Image(systemName: "square.on.square") }
+                            Label {
+                                Text(verbatim: template.name)
+                            } icon: {
+                                Image(systemName: "square.on.square")
+                            }
                         }
                         .accessibilityIdentifier("native.entry.template.\(template.id.rawValue.uuidString)")
                         .disabled(entry.busy || entry.draftReadState != .ready)
@@ -47,7 +51,11 @@
                 Button {
                     importing = true
                 } label: {
-                    Label { Text.shell("Import a bank file") } icon: { Image(systemName: "doc.badge.plus") }
+                    Label {
+                        Text.shell("Import a bank file")
+                    } icon: {
+                        Image(systemName: "doc.badge.plus")
+                    }
                 }
                 .accessibilityIdentifier("native.entry.import")
                 .sheet(isPresented: $importing) { NativeBankImportSheet() }

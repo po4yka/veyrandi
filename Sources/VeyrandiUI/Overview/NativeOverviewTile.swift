@@ -75,25 +75,6 @@
             .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
         }
 
-        /// A period tile with no records says so in place of a zero figure.
-        private var emptySentence: LocalizedStringKey? {
-            switch kind {
-            case .week where snapshot.week.days.allSatisfy(\.eventIDs.isEmpty): "No records this week"
-            case .topSpending where snapshot.week.categories.isEmpty: "No spending yet"
-            default: nil
-            }
-        }
-
-        private var goalReached: Bool {
-            guard let needed = completeGoal?.value?.needed else { return false }
-            return needed.value == .zero
-        }
-
-        private var nextDebtPayment: NativeDebtPaymentStep? {
-            guard let read = ledger.financialRead, let plans = ledger.book?.capital.debts else { return nil }
-            return try? NativeDebtPaymentTimeline.next(of: plans, read: read, cutoff: snapshot.query.today)
-        }
-
         private var weekPeriod: FinancialDateRange {
             let period = snapshot.week.period
             guard snapshot.query.today >= period.start else { return period }
@@ -192,17 +173,21 @@
                         liabilityChange(change)
                     }
                     if let next = nextDebtPayment, let date = NativeFinancialDay.display(next.date) {
-                        Text.shell(
-                            "Next payment \(Localizer(locale: locale).money(next.amount)) on \(date.formatted(.dateTime.locale(locale).day().month()))"
-                        )
-                        .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityIdentifier("native.overview.tile.liabilities.next")
+                        let amount = Localizer(locale: locale).money(next.amount)
+                        let day = date.formatted(.dateTime.locale(locale).day().month())
+                        Text.shell("Next payment \(amount) on \(day)")
+                            .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("native.overview.tile.liabilities.next")
                     }
                 }
             case .goals where goalReached:
-                Label { Text.shell("Reached") } icon: { Image(systemName: "checkmark") }
-                    .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                Label {
+                    Text.shell("Reached")
+                } icon: {
+                    Image(systemName: "checkmark")
+                }
+                .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
             case .goals:
                 delta(
                     "To go", money: OverviewPresentation.money(completeGoal?.value?.needed),
@@ -230,6 +215,27 @@
         }
     }
 
+    extension NativeOverviewTile {
+        /// A period tile with no records says so in place of a zero figure.
+        private var emptySentence: LocalizedStringKey? {
+            switch kind {
+            case .week where snapshot.week.days.allSatisfy(\.eventIDs.isEmpty): "No records this week"
+            case .topSpending where snapshot.week.categories.isEmpty: "No spending yet"
+            default: nil
+            }
+        }
+
+        private var goalReached: Bool {
+            guard let needed = completeGoal?.value?.needed else { return false }
+            return needed.value == .zero
+        }
+
+        private var nextDebtPayment: NativeDebtPaymentStep? {
+            guard let read = ledger.financialRead, let plans = ledger.book?.capital.debts else { return nil }
+            return try? NativeDebtPaymentTimeline.next(of: plans, read: read, cutoff: snapshot.query.today)
+        }
+    }
+
     private extension NativeOverviewTile {
         func delta(
             _ label: LocalizedStringKey, money: Money?, estimated: Bool = false, signed: Bool = true
@@ -246,12 +252,14 @@
             if let date = NativeFinancialDay.display(change.basisDate) {
                 let text = Localizer(locale: locale)
                 let since = date.formatted(.dateTime.locale(locale).day().month().year())
-                let magnitude = (try? change.amount.isNegative ? change.amount.negated() : change.amount) ?? change.amount
+                let magnitude =
+                    (try? change.amount.isNegative ? change.amount.negated() : change.amount) ?? change.amount
                 let value = (change.isEstimated ? "≈\u{00A0}" : "") + text.money(magnitude)
                 let sentence =
                     change.amount.isZero && !change.isEstimated
                     ? text("Unchanged since \(since)")
-                    : change.amount.isNegative ? text("Down \(value) since \(since)") : text("Up \(value) since \(since)")
+                    : change.amount.isNegative
+                        ? text("Down \(value) since \(since)") : text("Up \(value) since \(since)")
                 let percent = change.compactPercent.map {
                     " · " + OverviewPresentation.percentage($0, locale: locale, compact: true)
                 }

@@ -81,8 +81,7 @@
                 money(value.amount)
                 date(value.date)
             case .event(let value): event(value)
-            case .category, .tag, .place, .rule, .template, .counterparty, .reorderCategories,
-                .reorderAccounts:
+            case .category, .tag, .place, .rule, .template, .counterparty, .reorderCategories, .reorderAccounts:
                 NativeCatalogCommandContent(operation: operation)
             case .reviewedSubscription(let value):
                 subscription(value)

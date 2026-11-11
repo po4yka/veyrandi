@@ -14,7 +14,8 @@ struct NativeMonthStepTests {
         #expect(next == (try FinancialDateRange(start: day(2026, 10, 1), end: day(2026, 10, 31))))
         let previous = try NativeMonthStep.step(next, by: -1)
         #expect(previous == (try FinancialDateRange(start: day(2026, 9, 1), end: day(2026, 9, 30))))
-        let january = try NativeMonthStep.step(try FinancialDateRange(start: day(2026, 12, 5), end: day(2026, 12, 9)), by: 1)
+        let january = try NativeMonthStep.step(
+            try FinancialDateRange(start: day(2026, 12, 5), end: day(2026, 12, 9)), by: 1)
         #expect(january == (try FinancialDateRange(start: day(2027, 1, 1), end: day(2027, 1, 31))))
         let february = try NativeMonthStep.step(january, by: 1)
         #expect(february.end == (try day(2027, 2, 28)))

@@ -35,8 +35,7 @@
                     }
                     NativeEntryConflictSection(entry: entry, amounts: parsedAmounts)
                     saveAsTemplate
-                    reviewSection
-                    failureSection
+                    NativeEntryStatusSections(entry: entry)
                 }
                 .accessibilityIdentifier("native.entry.form")
                 .modifier(NativeReadableColumn(width: NativeReadableColumn.recordWidth))
@@ -150,20 +149,6 @@
             if shows(.note, filled: entry.draft?.note.isEmpty == false) { noteRow }
         }
 
-        /// With amount arithmetic, `12.50+3` becomes the exact sum when the field loses focus.
-        private func evaluateArithmetic() {
-            guard entry.defaults?.arithmetic == true, let draft = entry.draft, let source = unit(draft.source),
-                draft.amountText.dropFirst().contains(where: { "+-\u{2212}".contains($0) })
-            else { return }
-            let currency = draft.foreignCurrency ?? source.currency
-            guard
-                let value = try? NativeEntryArithmetic.evaluate(
-                    draft.amountText, maximumFractionDigits: currency.minorUnits,
-                    localeIdentifier: inputLocale.identifier)
-            else { return }
-            entry.updateInput { $0.amountText = LocalizedMoneyInput.text(Money(value, currency: currency), locale: inputLocale) }
-        }
-
         @ViewBuilder private var noteRow: some View {
             if hidden {
                 LabeledContent {
@@ -209,32 +194,6 @@
             templateEditor = .init(prefill: seed, locale: inputLocale)
         }
 
-        @ViewBuilder private var reviewSection: some View {
-            if entry.draft?.prepared != nil {
-                Section {
-                    Text.shell("This reviewed command is retained until its outcome is resolved.")
-                    Button {
-                        Task { await entry.reviewAgain() }
-                    } label: {
-                        Text.shell("Review changes")
-                    }
-                    .buttonStyle(.actionCapsule)
-                    .disabled(entry.busy).accessibilityIdentifier("native.entry.reviewAgain")
-                }
-            }
-        }
-
-        @ViewBuilder private var failureSection: some View {
-            if let failure = entry.failure {
-                Section {
-                    Text.shell(failureKey(failure))
-                        .foregroundStyle(Color("ShellSecondaryLabel", bundle: VeyrandiTypography.localizationBundle))
-                        .accessibilityIdentifier("native.entry.failure")
-                }
-                .id("native.entry.failure")
-            }
-        }
-
         @ViewBuilder private var transferTerms: some View {
             if entry.draft?.kind == .transfer {
                 accountPicker(
@@ -256,6 +215,22 @@
     }
 
     extension NativeEntryForm {
+        /// With amount arithmetic, `12.50+3` becomes the exact sum when the field loses focus.
+        private func evaluateArithmetic() {
+            guard entry.defaults?.arithmetic == true, let draft = entry.draft, let source = unit(draft.source),
+                draft.amountText.dropFirst().contains(where: { "+-\u{2212}".contains($0) })
+            else { return }
+            let currency = draft.foreignCurrency ?? source.currency
+            guard
+                let value = try? NativeEntryArithmetic.evaluate(
+                    draft.amountText, maximumFractionDigits: currency.minorUnits,
+                    localeIdentifier: inputLocale.identifier)
+            else { return }
+            entry.updateInput {
+                $0.amountText = LocalizedMoneyInput.text(Money(value, currency: currency), locale: inputLocale)
+            }
+        }
+
         private var usesCompactInputActions: Bool { verticalSizeClass == .compact && focusedField != nil }
 
         private var inputActions: NativeEntryInputActions {
@@ -445,14 +420,5 @@
             return defaults.keypad == .decimal && !defaults.arithmetic ? .decimalPad : .numbersAndPunctuation
         }
 
-        private func failureKey(_ failure: NativeEntrySession.Failure) -> LocalizedStringKey {
-            switch failure {
-            case .draftStorage: "Your draft could not be stored. Keep this form open and retry."
-            case .invalidInput: "Check the amounts, accounts and record details. Your entries remain available."
-            case .unresolved: "The save outcome is unknown. Retry the original command or check its outcome."
-            case .changedSource:
-                "The account or record changed, or the save failed. Review before changing this command."
-            }
-        }
     }
 #endif

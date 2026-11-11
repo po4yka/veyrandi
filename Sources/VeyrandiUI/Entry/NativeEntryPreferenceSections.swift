@@ -15,77 +15,13 @@
             Group {
                 if let value, let session {
                     Section {
-                        if let book = ledger.book {
-                            Picker(
-                                selection: Binding(
-                                    get: { value.category(in: book) },
-                                    set: { reference in
-                                        Task { await session.apply { try $0.selectingCategory(reference, in: book) } }
-                                    })
-                            ) {
-                                Text.shell("No default category").tag(Optional<ScopedReference<VeyrandiCore.Category>>.none)
-                                ForEach(book.catalog.categories.filter { $0.metadata.state.isActive }, id: \.id) {
-                                    category in
-                                    Text(verbatim: category.name)
-                                        .tag(Optional(ScopedReference<VeyrandiCore.Category>(spaceID: book.spaceID, id: category.id)))
-                                }
-                            } label: {
-                                Text.shell("Default category")
-                            }
-                            .accessibilityIdentifier("native.settings.defaultCategory")
-                        }
-                        Picker(
-                            selection: Binding(
-                                get: { value.dateMode },
-                                set: { mode in Task { await session.apply { try $0.with(dateMode: mode) } } })
-                        ) {
-                            Text.shell("Today").tag(NativeEntryDateMode.today)
-                            Text.shell("Last used").tag(NativeEntryDateMode.lastUsed)
-                        } label: {
-                            Text.shell("Date")
-                        }
-                        .accessibilityIdentifier("native.settings.entryDate")
-                        Picker(
-                            selection: Binding(
-                                get: { value.keypad },
-                                set: { keypad in Task { await session.apply { try $0.with(keypad: keypad) } } })
-                        ) {
-                            Text.shell("Decimal pad").tag(NativeEntryKeypad.decimal)
-                            Text.shell("Calculator").tag(NativeEntryKeypad.calculator)
-                        } label: {
-                            Text.shell("Keypad")
-                        }
-                        .accessibilityIdentifier("native.settings.entryKeypad")
-                        Toggle(
-                            isOn: Binding(
-                                get: { value.arithmetic },
-                                set: { on in Task { await session.apply { try $0.with(arithmetic: on) } } })
-                        ) {
-                            Text.shell("Amount arithmetic")
-                        }
-                        .accessibilityIdentifier("native.settings.entryArithmetic")
+                        if let book = ledger.book { categoryPicker(value, session: session, book: book) }
+                        entryPickers(value, session: session)
                     } footer: {
                         Text.shell("Amount arithmetic adds and subtracts, as in 12.50+3.")
                     }
                     Section {
-                        ForEach(NativeEntryOptionalField.allCases, id: \.self) { field in
-                            Toggle(
-                                isOn: Binding(
-                                    get: { !value.hiddenFields.contains(field) },
-                                    set: { shown in
-                                        Task {
-                                            await session.apply { current in
-                                                var fields = current.hiddenFields
-                                                if shown { fields.remove(field) } else { fields.insert(field) }
-                                                return try current.with(hiddenFields: fields)
-                                            }
-                                        }
-                                    })
-                            ) {
-                                Text.shell(field.title)
-                            }
-                            .accessibilityIdentifier("native.settings.entryField.\(field.rawValue)")
-                        }
+                        fieldToggles(value, session: session)
                     } header: {
                         Text.shell("Optional fields")
                     } footer: {
@@ -97,6 +33,83 @@
             .task {
                 if session == nil { session = NativeEntrySettingsSession(store: ledger.entryDefaultsStore) }
                 await session?.load()
+            }
+        }
+
+        private func categoryPicker(
+            _ value: NativeEntryDefaults, session: NativeEntrySettingsSession, book: LedgerBook
+        ) -> some View {
+            Picker(
+                selection: Binding(
+                    get: { value.category(in: book) },
+                    set: { reference in
+                        Task { await session.apply { try $0.selectingCategory(reference, in: book) } }
+                    })
+            ) {
+                Text.shell("No default category").tag(Optional<ScopedReference<VeyrandiCore.Category>>.none)
+                ForEach(book.catalog.categories.filter(\.metadata.state.isActive), id: \.id) { category in
+                    Text(verbatim: category.name)
+                        .tag(Optional(ScopedReference<VeyrandiCore.Category>(spaceID: book.spaceID, id: category.id)))
+                }
+            } label: {
+                Text.shell("Default category")
+            }
+            .accessibilityIdentifier("native.settings.defaultCategory")
+        }
+
+        @ViewBuilder private func entryPickers(_ value: NativeEntryDefaults, session: NativeEntrySettingsSession)
+            -> some View
+        {
+            Picker(
+                selection: Binding(
+                    get: { value.dateMode },
+                    set: { mode in Task { await session.apply { try $0.with(dateMode: mode) } } })
+            ) {
+                Text.shell("Today").tag(NativeEntryDateMode.today)
+                Text.shell("Last used").tag(NativeEntryDateMode.lastUsed)
+            } label: {
+                Text.shell("Date")
+            }
+            .accessibilityIdentifier("native.settings.entryDate")
+            Picker(
+                selection: Binding(
+                    get: { value.keypad },
+                    set: { keypad in Task { await session.apply { try $0.with(keypad: keypad) } } })
+            ) {
+                Text.shell("Decimal pad").tag(NativeEntryKeypad.decimal)
+                Text.shell("Calculator").tag(NativeEntryKeypad.calculator)
+            } label: {
+                Text.shell("Keypad")
+            }
+            .accessibilityIdentifier("native.settings.entryKeypad")
+            Toggle(
+                isOn: Binding(
+                    get: { value.arithmetic },
+                    set: { isOn in Task { await session.apply { try $0.with(arithmetic: isOn) } } })
+            ) {
+                Text.shell("Amount arithmetic")
+            }
+            .accessibilityIdentifier("native.settings.entryArithmetic")
+        }
+
+        private func fieldToggles(_ value: NativeEntryDefaults, session: NativeEntrySettingsSession) -> some View {
+            ForEach(NativeEntryOptionalField.allCases, id: \.self) { field in
+                Toggle(
+                    isOn: Binding(
+                        get: { !value.hiddenFields.contains(field) },
+                        set: { shown in
+                            Task {
+                                await session.apply { current in
+                                    var fields = current.hiddenFields
+                                    if shown { fields.remove(field) } else { fields.insert(field) }
+                                    return try current.with(hiddenFields: fields)
+                                }
+                            }
+                        })
+                ) {
+                    Text.shell(field.title)
+                }
+                .accessibilityIdentifier("native.settings.entryField.\(field.rawValue)")
             }
         }
     }

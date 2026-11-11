@@ -44,7 +44,7 @@ public struct NativeEntryDefaults: Hashable, Sendable {
     }
 
     /// The same preferences with another mode, units or revision.
-    public func with(
+    public func with(  // swiftlint:disable:this function_parameter_count
         mode: NativeEntryMode? = nil, defaultUnits: [ScopedReference<AccountUnit>]? = nil,
         defaultCategories: [ScopedReference<VeyrandiCore.Category>]? = nil, dateMode: NativeEntryDateMode? = nil,
         keypad: NativeEntryKeypad? = nil, arithmetic: Bool? = nil, hiddenFields: Set<NativeEntryOptionalField>? = nil,
@@ -65,7 +65,9 @@ public struct NativeEntryDefaults: Hashable, Sendable {
         return selected
     }
 
-    public func selectingCategory(_ category: ScopedReference<VeyrandiCore.Category>?, in book: LedgerBook) throws -> Self {
+    public func selectingCategory(_ category: ScopedReference<VeyrandiCore.Category>?, in book: LedgerBook) throws
+        -> Self
+    {
         if let category {
             try category.require(spaceID: book.spaceID)
             guard book.catalog.categories.contains(where: { $0.id == category.id && $0.metadata.state.isActive })

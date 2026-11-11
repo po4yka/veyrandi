@@ -92,8 +92,6 @@ public enum NativeAccountManagement {
             operationID: operationID, at: instant)
     }
 
-    // swiftlint:enable function_parameter_count
-
     private static func change(
         _ id: EntityID<Account>, to state: LifecycleState, book: LedgerBook, deviceID: UUID, operationID: UUID,
         at instant: Date
@@ -163,4 +161,5 @@ public enum NativeAccountManagement {
         _ = try book.applying(command, at: instant)
         return command
     }
+    // swiftlint:enable function_parameter_count
 }

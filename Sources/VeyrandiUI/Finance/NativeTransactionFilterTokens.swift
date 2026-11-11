@@ -33,7 +33,9 @@
 
         /// The date filter steps to the whole month before or after.
         @ViewBuilder private var monthStepper: some View {
-            if let start = query.start, let end = query.end, let range = try? FinancialDateRange(start: start, end: end) {
+            if let start = query.start, let end = query.end,
+                let range = try? FinancialDateRange(start: start, end: end)
+            {
                 HStack(spacing: 0) {
                     step(range, by: -1, symbol: "chevron.backward", label: "Previous month", identifier: "previous")
                     if NativeMonthStep.isWholeMonth(range), let first = NativeFinancialDay.display(range.start) {

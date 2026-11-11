@@ -38,7 +38,9 @@ struct NativeAccountManagementTests {
         let back = try NativeAccountManagement.setInTotals(
             true, account: fixture.destination.id, book: excluded, deviceID: fixture.device, operationID: UUID(),
             at: later)
-        #expect(try overview(excluded.applying(back, at: later).book).capital.assetTotal == (try Money("600", currency: .eur)))
+        #expect(
+            try overview(excluded.applying(back, at: later).book).capital.assetTotal
+                == (try Money("600", currency: .eur)))
     }
 
     @Test func archiveKeepsTheRecordsAndRestoreBringsTheAccountBack() throws {
@@ -85,7 +87,8 @@ struct NativeAccountManagementTests {
         #expect(check.difference == (try Money("-19.50", currency: .eur)))
         let command = try #require(check.command)
         let adjusted = try book.applying(command, at: later).book
-        #expect(try adjusted.balance(for: unit, asOf: fixture.day).basis == .anchored(try Money("480.50", currency: .eur)))
+        #expect(
+            try adjusted.balance(for: unit, asOf: fixture.day).basis == .anchored(try Money("480.50", currency: .eur)))
         let same = try NativeAccountManagement.reconcile(
             unit, asOf: fixture.day, statement: Money("480.50", currency: .eur), book: adjusted,
             deviceID: fixture.device, operationID: UUID(), at: later)

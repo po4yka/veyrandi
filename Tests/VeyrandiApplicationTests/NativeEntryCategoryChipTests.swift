@@ -12,7 +12,8 @@ struct NativeEntryCategoryChipTests {
         let salary = try VeyrandiCore.Category(
             metadata: metadata, name: "Salary", applicability: .income, color: .housing)
         func expense(_ category: VeyrandiCore.Category) throws -> LedgerEvent {
-            let component = try EventComponent(metadata: metadata, purpose: .expense, amount: Money("1", currency: .eur))
+            let component = try EventComponent(
+                metadata: metadata, purpose: .expense, amount: Money("1", currency: .eur))
             let move = try AccountMovement(
                 metadata: metadata, component: .init(spaceID: fixture.space, id: component.id),
                 unit: fixture.sourceUnit, amount: Money("-1", currency: .eur))
