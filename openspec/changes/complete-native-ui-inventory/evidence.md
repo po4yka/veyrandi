@@ -1956,6 +1956,42 @@ Green:
 
 Not observed: a live bank response, the launch refresh on a device, Russian and the largest text size on the feed page.
 
+## Planning and calendar audit rows (task 4.2i, 2026-11-11)
+
+Owner decisions: "Budget even pace" (planned-aware line) and one stored category per subscription, no merchant logos.
+
+Commits: `7f6c37c6` rows 16 to 34 and 36, `f61c3e9d` archive journey on the All subscriptions page. Rows 9 and 35 were
+already on `main` (task 4.2g and `ba5c8cd8`). The row-by-row evidence is in `mockup-gap-audit-2026-11-05.md`, update
+2026-11-11.
+
+- Application: plan estimate revisions and quotes, purchase lines with fees, Duplicate and plan templates, the cash
+  pool breakdown, subscription states and groups, coming up and paid this year, the cancel flow with Keep and Undo,
+  Delete permanently (archived only, ledger rule), Apply from, price range, typed envelope categories, a single-cycle
+  budget, monthly and cumulative type columns.
+- UI: the Planning lead (Remaining, sentence, pace chart with the even-pace line, scope sheet), No budget yet, the
+  Planning More items and Plan ahead tiles, Use for plan funding, the subscription list page and page sections, the
+  Trips and events block in the Planning stack.
+- Independent review: its findings were fixed before `7f6c37c6` (Keep kept later terms, visible Undo failure, stale
+  cancel day, stale plan in the estimate sheet, option mapping on Duplicate, purchase fees and names, deposit funding,
+  trashed terms in the hero, the Deficit row with hidden amounts, the period-end charge).
+
+Red: each new Application test failed to compile or failed its expectation before its implementation (estimate,
+template, pool, status, cancellation, cycle, envelope, funding, lead and type-cost suites).
+
+Green:
+- `swift test --filter "Subscription|NativePlan|Budget|Ledger|NativeAccountCorrection|SwiftDataLifeBookStore|ShellCatalog|ShellRoute|NativeInterfacePreferences"`
+  at `7f6c37c6`: exit 0, 876 tests. An earlier wider run: exit 0, 944 tests.
+- `./tools/build.sh` (unsigned Simulator build) at `7f6c37c6`: exit 0.
+- `swiftlint lint --strict` and `xcrun swift-format lint --strict` on the changed files: exit 0.
+- UI, iPhone Simulator `veyrandi-planning-4-2i`: `NativeSubscriptionTests/testExampleSubscriptionEditSavesBeforeItsFirstCharge`
+  passed. `testArchivedSubscriptionStaysReadOnlyAcrossRelaunchUntilItIsRestored` failed at `7f6c37c6` because Planning
+  no longer lists an archived subscription; `f61c3e9d` opens the list page. `testAnnualOwner…` timed out in the system
+  Settings app during appearance setup (host load average above 170).
+
+Not observed: the UI rerun at `f61c3e9d` of the archive and annual journeys, the More menu, toolbar and Russian No
+budget tests. Runs stopped while the host was overloaded (load average 250 to 500, xcodebuild found no Simulator).
+Not observed natively: the pace chart, the scope sheet, the cancel flow and the templates sheet on a device.
+
 ## Task 9.1 final gates (2026-11-09 to 2026-11-10, open)
 
 Base: local main `0074387f`. Fixes on top: `3081d9c2` to `93ffff39`. Dedicated Simulators on iOS 27.0: iPhone 17 and iPad Pro 11-inch (M5). Each run used the shared slot helper, which stops a run after 45 minutes (exit 137 or 124).
