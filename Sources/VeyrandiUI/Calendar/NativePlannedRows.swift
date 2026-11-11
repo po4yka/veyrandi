@@ -184,7 +184,7 @@
                             number
                         }
                     }
-                    .padding(5)
+                    .padding(4)
                     if isSelected {
                         RoundedRectangle(cornerRadius: 16, style: .continuous)
                             .strokeBorder(Color.primary.opacity(0.55), lineWidth: 2)

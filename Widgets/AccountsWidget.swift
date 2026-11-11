@@ -1,6 +1,5 @@
 import SwiftUI
 import VeyrandiApplication
-import VeyrandiCore
 import WidgetKit
 
 /// The total of the active accounts in the reporting currency, with the largest accounts.

@@ -205,7 +205,7 @@
                 if !hidden, let total = amount {
                     Text(verbatim: total)
                         .font(.caption2.weight(.semibold)).monospacedDigit().lineLimit(1)
-                        .padding(.horizontal, 6).padding(.vertical, 2)
+                        .padding(.horizontal, 8).padding(.vertical, 4)
                         .foregroundStyle(selected ? Color(uiColor: .systemBackground) : .primary)
                         .background(selected ? AnyShapeStyle(.primary) : AnyShapeStyle(.regularMaterial), in: .capsule)
                 }

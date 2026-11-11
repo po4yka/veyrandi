@@ -36,10 +36,13 @@ final class ShellEmptyStateTests: XCTestCase {
                 XCTAssertTrue(waitForShellWindow(in: app, landscape: landscape))
                 XCTAssertTrue(shellTabButton(root, in: app).isSelected, "Rotation must keep the selected root.")
                 let message = app.staticTexts[title].firstMatch
-                XCTAssertTrue(message.waitForExistence(timeout: shellTimeout))
-                XCTAssertEqual(message.label, title)
                 let nativeScroll = app.collectionViews.matching(identifier: root.acceptedContentIdentifier).firstMatch
                 let scroll = nativeScroll.exists ? nativeScroll : nil
+                // A rotation returns the list to its top, and the lazy list builds a row only near the window.
+                // Slow drags stop where they end, so the row stays in the tree.
+                for _ in 0..<12 where !message.waitForExistence(timeout: 1) { dragTowardEnd(in: app) }
+                XCTAssertTrue(message.waitForExistence(timeout: shellTimeout))
+                XCTAssertEqual(message.label, title)
                 let titleViewport = try revealRootText(message, in: scroll, app: app)
                 attachRootScreen(
                     named: "Current \(language) empty state \(appearance) \(landscape ? "landscape" : "portrait")")
@@ -93,6 +96,12 @@ final class ShellEmptyStateTests: XCTestCase {
         var frames: [String] = []
         for _ in 0..<6 {
             let viewport = rootViewport(in: scroll, app: app)
+            // A row that left the lazy list has no frame; it is further down.
+            guard text.exists else {
+                frames.append("text: not in the list; unobscured viewport: \(viewport)")
+                dragTowardEnd(in: app)
+                continue
+            }
             let frame = text.frame
             frames.append("text: \(frame); unobscured viewport: \(viewport)")
             if !frame.isEmpty, viewport.contains(frame) {
@@ -128,6 +137,13 @@ final class ShellEmptyStateTests: XCTestCase {
         return try XCTUnwrap(
             text.frame.intersects(viewport) ? viewport : nil,
             "Native text pixels must reach the unobscured viewport before the complete phrase is checked.")
+    }
+
+    private func dragTowardEnd(in app: XCUIApplication) {
+        let window = app.windows.firstMatch
+        window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.65)).press(
+            forDuration: 0.1, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)),
+            withVelocity: .slow, thenHoldForDuration: 0.1)
     }
 
     private func rootViewport(in scroll: XCUIElement?, app: XCUIApplication) -> CGRect {

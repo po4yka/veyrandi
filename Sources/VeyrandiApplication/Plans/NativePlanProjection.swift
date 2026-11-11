@@ -1,4 +1,3 @@
-import Foundation
 import VeyrandiCore
 
 /// Reads a stored plan as the Core plan records, so one set of engines computes every plan figure.

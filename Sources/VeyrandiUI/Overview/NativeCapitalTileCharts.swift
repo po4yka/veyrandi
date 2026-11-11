@@ -118,7 +118,7 @@
         var body: some View {
             NativeTrendLineChart(points: points, compact: true)
                 // The line and the end dot keep clear of the edge of the frame.
-                .padding(.vertical, 6)
+                .padding(.vertical, 8)
                 .background(alignment: .center) {
                     Capsule().fill(OverviewColors(palette: palette).ink.opacity(NativeChartStyle.trackOpacity(scheme)))
                         .frame(height: hidden ? 3 : 0)

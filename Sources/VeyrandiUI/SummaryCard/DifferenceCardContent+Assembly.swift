@@ -28,7 +28,7 @@ extension DifferenceCardContent {
                 accessibilityLabel = Localizer.endingOnce(text("Difference, Loading, \(period)."))
                 return
             case .failed:
-                noFigure(.error, word: text("Unavailable"), sentence: .error(period: period))
+                noFigure(.error, word: text("Unavailable"), sentence: .error)
                 action = Action(intent: .retry, title: text("Retry"), glyph: .system("arrow.clockwise"))
             case .loaded(let totals):
                 if let missing = totals.missingRates {
@@ -68,10 +68,10 @@ extension DifferenceCardContent {
             switch state {
             case .values, .estimate:
                 hero = .hidden(currency)
-                sentences = [.hidden(period: period)]
+                sentences = [.hidden]
                 chip = nil
             case .incomplete:
-                sentences = [.hidden(period: period)]
+                sentences = [.hidden]
             case .empty, .future, .error, .loading:
                 break
             }

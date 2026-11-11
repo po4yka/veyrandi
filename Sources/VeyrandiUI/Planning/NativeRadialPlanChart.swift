@@ -88,7 +88,7 @@
                 ForEach(Array(amounts.enumerated()), id: \.offset) { index, amount in
                     Text(verbatim: NativeRadialPlanText.ringText(amount, currency: currency, locale: locale))
                         .font(.caption2).monospacedDigit().foregroundStyle(OverviewColors.secondaryLabel)
-                        .padding(.horizontal, 2).background(.background.opacity(0.7), in: Capsule())
+                        .padding(.horizontal, 4).background(.background.opacity(0.7), in: Capsule())
                         .position(x: layout.center.x, y: layout.center.y - layout.plotRadius * CGFloat(index + 1) / 3)
                         .accessibilityHidden(true)
                 }

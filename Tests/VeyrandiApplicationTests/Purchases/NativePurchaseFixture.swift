@@ -2,8 +2,6 @@ import Foundation
 import Testing
 import VeyrandiCore
 
-@testable import VeyrandiApplication
-
 /// A EUR book with the categories Shopping, its subcategory Clothes, and Eating out, the payees Store and Cafe, and USD
 /// and GBP units on the second account. Each expense is written by hand, so every expected value comes from the amounts
 /// in the test.

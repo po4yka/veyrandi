@@ -273,6 +273,7 @@ targets:
         excludes: [.swiftlint.yml]
       # The shell helpers (launch, tab lookup, bounded waits) are shared with the UI tests.
       - path: UITests/ShellUITestSupport.swift
+      - path: UITests/ShellUITestWaits.swift
       - path: UITests/NativeActionReadinessObservation.swift
       - path: UITests/ShellSetupReadiness.swift
       - path: UITests/ShellMenuClosureObservation.swift

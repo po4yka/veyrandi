@@ -614,8 +614,8 @@ const MSG = {
   empty: ['Nothing is recorded for {period} yet. Add a record or import a statement.', 'За {period} ничего не записано. Добавьте операцию или импортируйте выписку.'],
   future: ['Nothing is recorded for {month} yet. Planned payments are on Planning.', 'За {month} ничего не записано. Плановые платежи находятся в разделе «Планирование».'],
   incomplete: ['You earned {income}. The expense is incomplete: no current rate for {count}.', 'Вы получили {income}. Расход неполный: нет текущего курса для {count}.'],
-  error: ['Records for {period} could not be loaded. Your saved records are unchanged.', 'За {period} не удалось загрузить операции. Сохранённые операции не изменились.'],
-  hidden: ['Cash flow: amounts for {period} are hidden.', 'Движение денег: суммы за {period} скрыты.'],
+  error: ['Records could not be loaded. Your saved records are unchanged.', 'Не удалось загрузить операции. Сохранённые операции не изменились.'],
+  hidden: ['Amounts are hidden.', 'Суммы скрыты.'],
   recordGel: ['1 record in GEL', '1 операции в GEL'],
 };
 function msg(key, lang, vars) { return MSG[key][lang === 'ru' ? 1 : 0].replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? ''); }
@@ -1323,8 +1323,8 @@ function renderNotes() {
       <tr><td>Empty</td><td>No records for <b>P</b>. Add a record or import a statement.</td></tr>
       <tr><td>Future</td><td><b>October</b> has no records yet. Planned payments are on Planning.</td></tr>
       <tr><td>Incomplete</td><td>You earned <b>I</b>. The expense is incomplete: no current rate for <b>1 record in GEL</b>.</td></tr>
-      <tr><td>Error</td><td>Records for <b>P</b> could not be loaded. Your saved records are unchanged.</td></tr>
-      <tr><td>Hidden</td><td>Cash flow for <b>P</b>. Amounts are hidden.</td></tr>
+      <tr><td>Error</td><td>Records could not be loaded. Your saved records are unchanged.</td></tr>
+      <tr><td>Hidden</td><td>Amounts are hidden.</td></tr>
     </table>
     <h2>Motion (§10)</h2><p>A value change rolls only the changed digits. A sign, currency, Incomplete, or Estimate change crossfades the whole figure; a state change crossfades the whole sentence; a replaced chip crossfades. Hiding amounts replaces the values at once; showing them fades them in over about 0.2 s with no roll. No motion on first view, tab return, space change, or show after hidden mode. This page shows final values only.</p>
     <h2>Accessibility</h2><p>The card is one element. The VoiceOver line under each board is the proposed label: Difference, the signed exact value, the period and status, then the sentence with exact values and no icon names. The chip destination is a custom action. Text wraps at every size; names and amounts do not truncate.</p>
@@ -1346,7 +1346,7 @@ function renderNotes() {
       <li>Chip baselines (CC-19): the text of a chip sits on the baseline of its sentence in every chip style (before: flat 2.2 pt above, outline 1.1 pt below, sticker 0.8 pt above). The test measures the offset from the font ascent of each text run, for the eight style boards and the chip kinds.</li>
       <li>Lari sign (CC-18): Geist has no glyph for ₾, so the browser took it from a fallback font and it touched the digit. Every lari sign of a board is its own span with the system font and a gap of 0.08 em before the digits. The native text keeps the system fallback of the platform.</li>
       <li>Decided boards (CC-17): the review key <code>show=decided</code> (panel group Boards) hides every board tagged Open, Proposal, or Not accepted and every group left without a board. The default <code>show=all</code> is not written to the address. The key is specific to the card catalogs.</li>
-      <li>Hidden and empty sentences (CC-12): the hidden sentence is one whole sentence ("Cash flow: amounts for 1–24 Sep are hidden."), and the empty and future sentences do not repeat the state word of the hero ("Nothing is recorded for 1–24 Sep yet.").</li>
+      <li>Hidden and empty sentences (CC-12): the hidden and error sentences do not repeat the period, because the caption already shows it ("Amounts are hidden."), and the empty and future sentences do not repeat the state word of the hero ("Nothing is recorded for 1–24 Sep yet.").</li>
     </ul>
     <h2>Audit of 2026-10-07, applied</h2>
     <ul>

@@ -1,4 +1,3 @@
-import Foundation
 import VeyrandiApplication
 
 /// OpenRouter Chat Completions. OpenRouter receives the request and forwards it to an upstream endpoint. The

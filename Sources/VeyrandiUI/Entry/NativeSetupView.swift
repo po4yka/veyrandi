@@ -205,7 +205,7 @@
             Button(action: action) {
                 Text.shell(key).font(.headline.weight(.bold))
                     .foregroundStyle(ShellTint.ink(for: palette))
-                    .frame(maxWidth: .infinity).padding(.vertical, 6)
+                    .frame(maxWidth: .infinity).padding(.vertical, 8)
             }
             .buttonStyle(.borderedProminent).disabled(!enabled)
             .accessibilityIdentifier(identifier)

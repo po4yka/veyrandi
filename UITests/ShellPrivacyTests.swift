@@ -55,6 +55,10 @@ final class ShellPrivacyTests: XCTestCase {
         XCTAssertTrue(["Hide amounts", "Show amounts"].contains(privacy))
         var expected = [("shell.more.amounts", privacy)]
         if root == .overview { expected.append(("native.overview.customize", "Customize Overview")) }
+        if root == .analytics {
+            expected.append(("native.analytics.comparePeriods", "Compare periods"))
+            expected.append(("native.analytics.placesReport", "Places report"))
+        }
         XCTAssertEqual(menu.cells.count, expected.count, "The More menu must keep its exact commands on \(root).")
         guard menu.cells.count == expected.count else { return }
         for (index, command) in expected.enumerated() {

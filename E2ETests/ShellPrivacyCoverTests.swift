@@ -121,7 +121,11 @@ final class ShellPrivacyCoverTests: XCTestCase {
             try captureCard(in: app, checkpoint: "Hidden Add chooser · cycle \(cycle)").assertCover()
             restore(app)
             XCTAssertTrue(chooser.waitForExistence(timeout: shellTimeout))
-            XCTAssertTrue(app.buttons["native.entry.manual"].isHittable)
+            // The chooser is scrolled to the draft; Manual is at its top.
+            let manual = app.buttons["native.entry.manual"]
+            for _ in 0..<12 where !manual.exists || !manual.isHittable { slowDrag(in: app, from: 0.4, to: 0.6) }
+            XCTAssertTrue(manual.isHittable)
+            XCTAssertTrue(revealDraft(draft, in: app))
             XCTAssertTrue(draft.isHittable)
             XCTAssertFalse(draft.label.contains("Synthetic private note"))
             XCTAssertFalse(draft.label.contains("Expense"))
@@ -248,8 +252,10 @@ extension ShellPrivacyCoverTests {
     /// Drafts follow every method row, so on a half-height chooser they start below the fold and are not realized.
     private func revealDraft(_ draft: XCUIElement, in app: XCUIApplication) -> Bool {
         let chooser = app.shellElement("native.entry.chooser")
-        for _ in 0..<4 where !draft.exists {
-            chooser.swipeUp()
+        // Slow drags stop where they end; a swipe keeps moving and can carry the draft past the window.
+        for _ in 0..<12 where !draft.exists || !draft.isHittable {
+            XCTAssertTrue(chooser.exists)
+            slowDrag(in: app, from: 0.65, to: 0.45)
         }
         return draft.waitForExistence(timeout: shellTimeout)
     }
@@ -268,6 +274,11 @@ extension ShellPrivacyCoverTests {
         finishAddInput(in: app)
         let note = app.textFields["native.entry.note"]
         XCTAssertTrue(note.waitForExistence(timeout: shellTimeout))
+        // The form has grown, so the note starts below the Save footer, where a tap gives it no focus.
+        let save = app.buttons["native.entry.save"]
+        for _ in 0..<8 where !note.isHittable || note.frame.maxY > save.frame.minY {
+            slowDrag(in: app, from: 0.6, to: 0.45)
+        }
         note.tap()
         note.typeText("Synthetic private note")
         finishAddInput(in: app)
@@ -288,6 +299,8 @@ extension ShellPrivacyCoverTests {
         XCTAssertEqual(app.textFields["native.entry.amount"].value as? String, "12.50")
         XCTAssertEqual(app.textFields["native.entry.note"].value as? String, "Synthetic private note")
         let kind = app.shellElement("native.entry.kind")
+        // The note was scrolled into view, so the lazy form can drop the top row; slow drags bring it back.
+        for _ in 0..<8 where !kind.exists { slowDrag(in: app, from: 0.4, to: 0.55) }
         let spokenKind = kind.label + " " + (kind.value as? String ?? "")
         XCTAssertTrue(spokenKind.contains("Expense"), "Resume must preserve the accepted draft direction.")
         XCTAssertTrue(app.shellElement("native.entry.account").label.contains("Shell fixture account"))
@@ -304,6 +317,8 @@ extension ShellPrivacyCoverTests {
         XCTAssertFalse((amount.value as? String ?? "").contains("12.50"))
         XCTAssertFalse(app.textFields["native.entry.note"].exists)
         let kind = app.shellElement("native.entry.kind")
+        // The note was scrolled into view, so the lazy form can drop the top row; slow drags bring it back.
+        for _ in 0..<8 where !kind.exists { slowDrag(in: app, from: 0.4, to: 0.55) }
         let spokenKind = kind.label + " " + (kind.value as? String ?? "")
         XCTAssertTrue(spokenKind.contains("Record type"))
         XCTAssertFalse(spokenKind.contains("Expense"))
@@ -516,6 +531,13 @@ extension ShellPrivacyCoverTests {
         hierarchy.lifetime = .keepAlways
         add(hierarchy)
         attach(XCUIScreen.main.screenshot(), name: checkpoint + " · screen")
+    }
+
+    private func slowDrag(in app: XCUIApplication, from start: CGFloat, to end: CGFloat) {
+        let window = app.windows.firstMatch
+        window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: start)).press(
+            forDuration: 0.1, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: end)),
+            withVelocity: .slow, thenHoldForDuration: 0.1)
     }
 
     private func restore(_ app: XCUIApplication) {

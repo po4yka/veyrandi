@@ -122,6 +122,11 @@ class NativeDesignRuleTests(unittest.TestCase):
             "let ink = #colorLiteral(red: 0.1, green: 0.2, blue: 0.3, alpha: 1)",
         ],
         "native_shadow": ["let card = Rectangle().shadow(radius: 4)"],
+        "native_spacing_scale": [
+            "let row = Text(name).padding(6)",
+            "let row = Text(name).padding(.horizontal, 14)",
+            "let row = Text(name).padding( .vertical , 10 )",
+        ],
         "native_bare_scale_transition": [
             "let row = Text(name).transition(.scale)",
             "let row = Text(name).transition(.scale.combined(with: .opacity))",
@@ -162,6 +167,8 @@ class NativeDesignRuleTests(unittest.TestCase):
         "let mask = Color.clear.mask { LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom) }",
         "let mask = Color.clear.mask {\n    LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)\n}",
         "let ink = Color(uiColor: .systemBackground)",
+        "let row = Text(name).padding(4).padding(.horizontal, 12).padding(.vertical, 8)",
+        "let row = Text(name).padding(16).padding(.bottom, 24).padding(.top, 32)",
         "let row = Text(name).transition(.scale(Motion.menuFrom).combined(with: .opacity))",
         "let row = Text(name).transition(.opacity)",
         "let move = Text(name).animation(reduceMotion ? nil : Motion.settle(Motion.fast), value: name)",

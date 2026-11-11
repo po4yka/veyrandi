@@ -54,6 +54,7 @@ section and the token to use.
 | `native_gradient` | A SwiftUI gradient type, `Gradient(`, `.conicGradient(` or `.gradient` | A gradient directly in `.mask`: the alpha masks of the 2026-10-12 and 2026-10-17 owner decisions |
 | `native_color_literal` | `Color(red:`, `Color(.sRGB`, `Color(hex:`, `UIColor(red:`, `#colorLiteral` | `*+Previews.swift` sample data |
 | `native_shadow` | `.shadow(` | None; the sticker modifier gets an exemption when it exists |
+| `native_spacing_scale` | `.padding(` with a value outside the scale 4, 8, 12, 16, 24, 32 (DESIGN.md section 9) | An inset that follows a stroke or mark size, with a `swiftlint:disable:next` reason; 20 waits for an owner decision |
 | `native_bare_scale_transition` | A scale transition that does not start from a `Motion` value, also in a ternary, an `AnyTransition` value or `ScaleTransition(` | None |
 | `native_ease_in` | `.easeIn` or `.curveEaseIn` as a whole token | None |
 | `native_animation_without_value` | A modifier `.animation(` with no `value:` and no `body` closure | `TimelineView(.animation(...))`; a binding (`$flag.animation(`) and a transition (`.opacity.animation(`), which take no `value:` |

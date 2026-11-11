@@ -19,7 +19,7 @@ final class NativeTypedRouteTests: XCTestCase {
         XCTAssertFalse(before.isEmpty, "The category must list its records.")
 
         XCUIDevice.shared.press(.home)
-        XCTAssertTrue(app.wait(for: .runningBackground, timeout: shellTimeout))
+        XCTAssertTrue(waitForBackground(app), "The app must enter the background.")
         app.activate()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: shellTimeout))
 

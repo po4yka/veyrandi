@@ -38,7 +38,7 @@ final class NativeBudgetInputTests: XCTestCase {
         let app = await launchAcceptedShell(ShellLaunch.english)
         shellTabButton(.planning, in: app).tap()
         let create = app.buttons["native.budget.new"]
-        XCTAssertTrue(create.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(revealLazyRow(create, in: app))
         create.tap()
         let form = app.shellElement("native.budget.form")
         XCTAssertTrue(form.waitForExistence(timeout: shellTimeout))
@@ -104,7 +104,7 @@ final class NativeBudgetInputTests: XCTestCase {
         let app = await launchAcceptedShell(arguments)
         shellTabButton(.planning, in: app).tap()
         let create = app.buttons["native.budget.new"]
-        XCTAssertTrue(create.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(revealLazyRow(create, in: app))
         create.tap()
         let form = app.shellElement("native.budget.form")
         XCTAssertTrue(form.waitForExistence(timeout: shellTimeout))
@@ -145,7 +145,7 @@ final class NativeBudgetInputTests: XCTestCase {
         let app = await launchAcceptedShell(arguments)
         shellTabButton(.planning, in: app).tap()
         let create = app.buttons["native.budget.new"]
-        XCTAssertTrue(create.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(revealLazyRow(create, in: app))
         create.tap()
         let form = app.shellElement("native.budget.form")
         XCTAssertTrue(form.waitForExistence(timeout: shellTimeout))
@@ -272,7 +272,7 @@ final class NativeBudgetInputTests: XCTestCase {
         let app = await launchAcceptedShell(arguments)
         shellTabButton(.planning, in: app).tap()
         let create = app.buttons["native.budget.new"]
-        XCTAssertTrue(create.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(revealLazyRow(create, in: app))
         create.tap()
         let form = app.shellElement("native.budget.form")
         XCTAssertTrue(form.waitForExistence(timeout: shellTimeout))

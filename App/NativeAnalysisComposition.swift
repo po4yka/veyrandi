@@ -1,6 +1,5 @@
 import Foundation
 import VeyrandiApplication
-import VeyrandiCore
 import VeyrandiIntegrations
 
 /// The shipping composition always uses the real on-device model.

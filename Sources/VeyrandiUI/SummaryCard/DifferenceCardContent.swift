@@ -26,8 +26,8 @@ public enum DifferenceSentence: Hashable, Sendable {
     case incomplete(DifferenceTotals.MissingRates)
     case empty(period: String)
     case future(month: String)
-    case error(period: String)
-    case hidden(period: String)
+    case error
+    case hidden
 }
 
 /// What the Difference card shows for one summary and locale. The views only render this value.
