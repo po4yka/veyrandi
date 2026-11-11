@@ -2030,8 +2030,10 @@ and belong to the Planning, Analytics and Capital lanes.
 | Format and lint | `xcrun swift-format lint --strict` on changed files; `mise exec -- ./tools/lint.sh` | no violation in this branch's files; 1 line length violation in `SnapshotTests/ShellSnapshotContent.swift:6` comes from main |
 | UI, merged tree | `veyrandi-ios-slot.sh ./tools/test-ios.sh ui` with 9 classes on `104090a9` | stopped at the 2-hour limit after 53 tests, 7 failures: 2 tests fixed in `2dc60fcc`; 4 file and photo tests need the Simulator fixtures; 1 Russian typing case |
 | UI rerun | `veyrandi-ios-slot.sh ./tools/test-ios.sh ui` with the 2 fixed tests, 2 entry tests and 6 classes on `2dc60fcc` | not run: twice `xcodebuild` found no Simulator destination while the host CoreSimulator service was overloaded |
+| iOS build, merged tree | `veyrandi-ios-slot.sh ./tools/build.sh` on `04ac741f` | BUILD SUCCEEDED |
+| Fixed UI tests | `veyrandi-ios-slot.sh ./tools/test-ios.sh ui` with `testAccountPageReconcilesLeavesTotalsAndArchives` and `testExplicitCategorySurvivesDraftAndExpenseCorrection` on `04ac741f`, after the parent session restarted CoreSimulatorService | 2/2 tests passed |
 
-Not observed: the 2 fixed UI tests, the duplicate hint test, and the Overview, record page, record flow, filters,
+Not observed: the duplicate hint test, and the Overview, record page, record flow, filters,
 records list and voice classes on `2dc60fcc`. The file and photo capture tests need the fixtures that `simctl addmedia`
 and the File Provider store give. The Russian opening-balance typing case is not in a file that this branch changes.
 
