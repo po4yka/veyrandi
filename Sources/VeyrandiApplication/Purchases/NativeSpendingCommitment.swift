@@ -137,9 +137,10 @@ public struct NativeRequiredWait: Hashable, Sendable {
 public enum NativeCommitments {
     /// The days of the wait for a price. See `wait(for:commitments:rates:at:)`.
     public static func waitDays(
-        for price: Money, commitments: [NativeSpendingCommitment], rates: NativeRatesToday, at now: Date
+        for price: Money, commitments: [NativeSpendingCommitment], tiers: NativeWaitTiers = .standard,
+        rates: NativeRatesToday, at now: Date
     ) throws -> NativeCheckLine<Int> {
-        switch try wait(for: price, commitments: commitments, rates: rates, at: now) {
+        switch try wait(for: price, commitments: commitments, tiers: tiers, rates: rates, at: now) {
         case .value(let wait): .value(wait.days)
         case .unavailable(let gap): .unavailable(gap)
         }
@@ -151,14 +152,15 @@ public enum NativeCommitments {
     /// unavailable and names that rate, the tier first and then the rules by currency code. Other rules need no rate.
     /// After a failed read of the currency settings the line is unavailable.
     public static func wait(
-        for price: Money, commitments: [NativeSpendingCommitment], rates: NativeRatesToday, at now: Date
+        for price: Money, commitments: [NativeSpendingCommitment], tiers: NativeWaitTiers = .standard,
+        rates: NativeRatesToday, at now: Date
     ) throws -> NativeCheckLine<NativeRequiredWait> {
         guard rates.isAvailable else { return .unavailable(.currencySettingsUnavailable) }
         let reporting = rates.reportingCurrency
         guard let tierValue = try rates.exact(price, in: reporting) else {
             return .unavailable(.missingRate(rates.missing([price.currency], to: reporting)))
         }
-        let tier = try NativeWaitTiers.days(for: tierValue.value)
+        let tier = try tiers.days(for: tierValue.value)
         let rules = commitments.compactMap { commitment -> (threshold: Money, days: Int)? in
             guard case .waitAtOrAbove(let threshold, let days) = commitment.effectiveRule(at: now), days > tier
             else { return nil }

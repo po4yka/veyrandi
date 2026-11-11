@@ -24,12 +24,14 @@ final class SystemSurfaceLinkInbox {
     }
 }
 
-/// Opens the link of a tapped upcoming-due reminder and shows those reminders while the app is in front.
+/// Opens the link of a tapped upcoming-due or purchase reminder and shows those reminders while the app is in front.
 final class SystemSurfaceNotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
     func userNotificationCenter(
         _ center: UNUserNotificationCenter, willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
-        notification.request.identifier.hasPrefix("dev.po4yka.veyrandi.upcoming-due.") ? [.banner, .list, .sound] : []
+        let identifier = notification.request.identifier
+        return identifier.hasPrefix("dev.po4yka.veyrandi.upcoming-due.")
+            || identifier.hasPrefix("dev.po4yka.veyrandi.purchase.") ? [.banner, .list, .sound] : []
     }
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {

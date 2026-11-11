@@ -14,6 +14,10 @@ public enum SystemSurfaceLink: Hashable, Sendable {
     case trip(spaceID: UUID, tripID: UUID)
     case record(spaceID: UUID, eventID: UUID)
     case subscription(spaceID: UUID, subscriptionID: UUID)
+    /// Opens the decide sheet of a wait in Purchase decisions.
+    case purchaseWait(spaceID: UUID, waitID: UUID)
+    /// Opens the Worth it? sheet of a purchase record in Purchase decisions.
+    case purchaseReview(spaceID: UUID, eventID: UUID)
     /// Opens entry in the current space. The space is nil when the surface does not know it.
     case add(spaceID: UUID?)
 
@@ -35,6 +39,8 @@ public enum SystemSurfaceLink: Hashable, Sendable {
             case .trip(let space, let id): ("trip", space, id)
             case .record(let space, let id): ("record", space, id)
             case .subscription(let space, let id): ("subscription", space, id)
+            case .purchaseWait(let space, let id): ("wait", space, id)
+            case .purchaseReview(let space, let id): ("review", space, id)
             case .add(let space): ("add", space, nil)
             }
         components.path = "/" + path
@@ -87,6 +93,8 @@ public enum SystemSurfaceLink: Hashable, Sendable {
         case ("/trip", let id?): self = .trip(spaceID: space, tripID: id)
         case ("/record", let id?): self = .record(spaceID: space, eventID: id)
         case ("/subscription", let id?): self = .subscription(spaceID: space, subscriptionID: id)
+        case ("/wait", let id?): self = .purchaseWait(spaceID: space, waitID: id)
+        case ("/review", let id?): self = .purchaseReview(spaceID: space, eventID: id)
         default: return nil
         }
     }

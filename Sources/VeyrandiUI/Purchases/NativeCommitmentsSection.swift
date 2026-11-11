@@ -39,7 +39,13 @@
             session.book.commitments.filter { !$0.isDeleted(at: Date()) }
         }
 
-        private func row(_ commitment: NativeSpendingCommitment) -> some View {
+        /// The rule, then its own row with the records when a cap is over, so each row has one action.
+        @ViewBuilder private func row(_ commitment: NativeSpendingCommitment) -> some View {
+            rule(commitment)
+            overRecords(commitment)
+        }
+
+        private func rule(_ commitment: NativeSpendingCommitment) -> some View {
             VStack(alignment: .leading, spacing: 4) {
                 Button {
                     present(.commitment(commitment))
@@ -88,10 +94,27 @@
                 today: today)
         }
 
+        /// "Over by … (actual)" opens the records of the category in the cap period.
+        @ViewBuilder private func overRecords(_ commitment: NativeSpendingCommitment) -> some View {
+            if let status = capProgress(commitment), let over = status.over,
+                case .cap(let category, _, let limit)? = commitment.effectiveRule(at: Date()), let book = ledger.book
+            {
+                let input = NativePurchaseCheckInput(price: limit, category: category)
+                NavigationLink {
+                    NativeOverviewSourceRecords(
+                        eventIDs: Set(NativePurchaseChecks.records(input, ledger: book, in: status.period)),
+                        title: "Source records")
+                } label: {
+                    Text.shell("Over by \(text.money(over)) (actual)").font(.footnote)
+                }
+                .accessibilityIdentifier("native.purchases.commitment.records")
+            }
+        }
+
         @ViewBuilder private func capStatus(_ commitment: NativeSpendingCommitment) -> some View {
             if let status = capProgress(commitment) {
-                if let over = status.over {
-                    Text.shell("Over by \(text.money(over)) (actual)").font(.footnote)
+                if status.over != nil {
+                    EmptyView()
                 } else if let left = status.left {
                     Text.shell("\(text.money(left)) left").font(.footnote)
                 } else if case .missingRate(let rate) = status.spent {

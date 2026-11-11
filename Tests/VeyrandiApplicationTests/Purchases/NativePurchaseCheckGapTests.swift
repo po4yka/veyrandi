@@ -41,7 +41,7 @@ struct NativePurchaseCheckGapTests {
     @Test("Similar purchases: a refund in the category reduces the net total and does not add to the count")
     func similarRefunds() throws {
         // The worked example of the calculation rules: 30.00 + 45.00 + 25.00 - 25.00 = 75.00, count 3.
-        let (book, _) = try fixture.book([
+        let (book, ids) = try fixture.book([
             .init(amount: "30.00", day: fixture.day(9, 2), category: fixture.shopping),
             .init(amount: "45.00", day: fixture.day(9, 20), category: fixture.shopping),
             .init(amount: "25.00", day: fixture.day(10, 5), category: fixture.shopping),
@@ -54,6 +54,10 @@ struct NativePurchaseCheckGapTests {
             input, read: try fixture.entry.read(book), rates: [], book: NativePurchaseBook(),
             today: fixture.day(10, 22), commitments: Date())
         #expect(check.similar == .value(.init(count: 3, total: .value(try fixture.money("75.00")))))
+        // The record list of the line holds the three counted expenses, newest first, and no refund.
+        #expect(
+            try NativePurchaseChecks.similarRecords(input, ledger: book, today: fixture.day(10, 22))
+                == [ids[2], ids[1], ids[0]])
 
         // A refund larger than the expenses in the window floors the net total at 0.00.
         let (larger, _) = try fixture.book([

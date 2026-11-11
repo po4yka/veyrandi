@@ -41,6 +41,7 @@
             case let .subscriptionCosts(root, spaceID):
                 NativeSubscriptionCostsPage(root: root).nativeOpensInsight(.subscriptions, spaceID: spaceID)
             case .purchaseDecisions: NativePurchaseDecisionsPage()
+            case .purchaseFocus(_, _, let focus): NativePurchaseDecisionsPage(focus: focus)
             case .subscriptionReview: NativeSubscriptionReviewPage()
             case let .goal(_, _, goalID): NativeGoalDetail(goalID: .init(goalID))
             case let .subscription(_, _, ownerID): NativeSubscriptionDetail(ownerID: .init(ownerID))

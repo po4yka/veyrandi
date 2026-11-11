@@ -50,6 +50,7 @@
                 NativeRepeatingPaymentsSection(
                     selected: $repeatingPayment, isCreating: $isCreatingRepeatingPayment)
                 NativePurchaseDecisionsLink()
+                NativeWorkComparisonLink()
                 NativePlansLink()
                 NativeLifeToolsLink(root: .planning)
                 goalsSection

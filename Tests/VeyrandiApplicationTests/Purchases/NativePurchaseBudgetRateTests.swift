@@ -52,7 +52,7 @@ struct NativePurchaseBudgetRateTests {
         }
         #expect(envelope.envelope.remaining == (try fixture.money("40.80")))
         #expect(envelope.after == (try fixture.money("30.80")))
-        #expect(line.allowance == .value(.init(days: 11, perDay: try fixture.money("2.80"))))
+        #expect(line.allowance == .value(.init(days: 11, before: try fixture.money("3.71"), perDay: try fixture.money("2.80"))))
     }
 
     @Test("Without a rate the budget is not 'no budget': the lines name each currency of its records")
@@ -102,7 +102,7 @@ struct NativePurchaseBudgetRateTests {
             return
         }
         #expect(envelope.after == (try fixture.money("7.67")))
-        #expect(line.allowance == .value(.init(days: 2, perDay: try fixture.money("3.83"))))
+        #expect(line.allowance == .value(.init(days: 2, before: try fixture.money("8.44"), perDay: try fixture.money("3.83"))))
     }
 
     @Test("A failed currency read names no rate; lines in one currency work; the wait and the total are unavailable")

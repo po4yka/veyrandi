@@ -43,15 +43,21 @@ struct RecordWalletPaymentIntent: AppIntent {
     /// The amount and the merchant only when the app is unlocked, amounts are shown, and the person chose names and
     /// amounts for system surfaces; otherwise generic text.
     static func reply(merchant: String, amount entry: NativeWalletInboxEntry) -> IntentDialog {
-        guard case .open(_, let snapshot) = SystemSurfaceIntentAnswer.gate(SystemSurfaceSnapshotReader.read()),
+        guard case .open(let content, let snapshot) = SystemSurfaceIntentAnswer.gate(SystemSurfaceSnapshotReader.read()),
             !snapshot.amountsHidden, snapshot.lockScreenOutput == .namesAndAmounts,
             let money = try? entry.capture().amount
         else {
             return IntentDialog(
                 LocalizedStringResource("Payment saved for review. Not confirmed.", table: "AppIntents"))
         }
-        let text = money.amount.decimalValue.formatted(
-            .currency(code: money.currency.code).locale(Locale(identifier: snapshot.localeIdentifier)))
+        let locale = Locale(identifier: snapshot.localeIdentifier)
+        let text = money.amount.decimalValue.formatted(.currency(code: money.currency.code).locale(locale))
+        if let budget = content.budget, let left = try? NativeWalletReply.left(after: money, in: budget) {
+            let leftText = left.amount.decimalValue.formatted(.currency(code: left.currency.code).locale(locale))
+            return IntentDialog(
+                LocalizedStringResource(
+                    "\(text) at \(merchant) · \(leftText) left in \(budget.name) · Not confirmed", table: "AppIntents"))
+        }
         return IntentDialog(
             LocalizedStringResource("\(text) at \(merchant) · Not confirmed", table: "AppIntents"))
     }

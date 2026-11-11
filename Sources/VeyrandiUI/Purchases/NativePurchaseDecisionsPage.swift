@@ -7,9 +7,12 @@
     /// commitments, challenges, and patterns. Nothing here moves money; only a confirmed Wallet payment adds a
     /// record, through the normal entry path.
     struct NativePurchaseDecisionsPage: View {
+        /// The sheet that a reminder asks for. It opens once, when the decisions have loaded.
+        var focus: PurchaseFocus?
         @Environment(\.nativePurchases) private var purchases
         @Environment(NativeLedgerSession.self) private var ledger
         @State private var sheet: NativePurchaseSheet?
+        @State private var focused = false
 
         var body: some View {
             List {
@@ -35,6 +38,12 @@
                             Text.shell("Spending patterns")
                         }
                         .accessibilityIdentifier("native.purchases.patterns")
+                        NavigationLink {
+                            NativeShortcutsRecipePage()
+                        } label: {
+                            Text.shell("Shortcuts and Wallet")
+                        }
+                        .accessibilityIdentifier("native.purchases.shortcuts.open")
                     }
                     if purchases.failed {
                         Text.shell("Could not save. Your last change was not kept. Try again.")
@@ -50,8 +59,25 @@
             .navigationTitle(Text.shell("Purchase decisions"))
             .toolbarTitleDisplayMode(.inline)
             .task { await purchases?.receiveWalletPayments() }
+            .task(id: purchases?.loaded == true && ledger.book != nil) { openFocus() }
             .sheet(item: $sheet) { sheet in
                 if let purchases { content(sheet, session: purchases) }
+            }
+        }
+
+        /// The sheet of the focus: the decide sheet of an open wait, or the review of a purchase that can be reviewed.
+        /// A wait or a purchase that no longer exists opens nothing.
+        private func openFocus() {
+            guard let focus, !focused, let purchases, purchases.loaded, let book = ledger.book else { return }
+            focused = true
+            switch focus {
+            case .wait(let id):
+                if let wait = purchases.book.waits.first(where: { $0.id == id }) { sheet = .decide(wait) }
+            case .review(let event):
+                let purchase = (try? NativePurchaseReviews.eligible(ledger: book, book: purchases.book))?.first {
+                    $0.event.rawValue == event
+                }
+                if let purchase { sheet = .review(purchase) }
             }
         }
 
