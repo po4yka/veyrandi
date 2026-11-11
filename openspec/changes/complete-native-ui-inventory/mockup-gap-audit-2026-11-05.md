@@ -14,7 +14,7 @@ The tables below are the record of 2026-11-05. This refresh checks each gap row 
 
 | Section | Implemented | Deferred | Open |
 | --- | --- | --- | --- |
-| Overview, records, entry, capture and import (40) | 1, 3, 4, 6, 9, 10, 11, 13, 14, 20, 21, 22, 24, 38 | 2, 15 (inline edits) and 16 (task 3.2); 40 (task 5.2c) | 5, 7, 8, 12 (month stepper), 17, 18, 19, 23, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 39 |
+| Overview, records, entry, capture and import (40) | 1, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 17, 19, 20, 21, 22, 23, 24, 25 to 33, 35 to 39 | 2, 15 (inline edits) and 16 (task 3.2); 40 (task 5.2c) | 8 (Plan ahead: Planning lane), 18 (Analytics report export: Analytics lane), 34 (goal Next line: Capital lane) |
 | Planning and calendar (36) | 1 to 8, 10 to 15 | none | 9, 16 to 36 |
 | Capital and life tools (27) | 1 to 6, 8 to 18, 26 | none | 7, 19 to 25 |
 | Analytics and purchase decisions (33) | 1, 2, 3, 5, 6, 7, 8, 9, 11, 14, 31, 33 | 4 (task 4.4); 26 (task 5.2c) | 10, 12, 13, 15 to 25, 27 to 30, 32 |
@@ -22,9 +22,11 @@ The tables below are the record of 2026-11-05. This refresh checks each gap row 
 | Settings, connections and services (38) | 1, 2, 4 (smaller scope), 8, 9, 17, 18, 24, 25, 26, 33, 34 | 3 (connections, task 5.2); 5 and 6 (task 8.2); 22 (first-release connections); 35 (task 4.4) | 7, 10 to 16, 19, 20, 21, 23, 27 to 32, 36, 37, 38 |
 | System surfaces, visuals and iPad (36) | 1 to 5, 7 to 14, 26, 31, 32 | none | 6, 15 to 25, 27, 28, 29, 30 (system placement accepted on 2026-10-18), 33 to 36 |
 
-Totals: 103 implemented, 11 deferred, 125 open, and 1 row that is not a gap (Capital 27). The open rows are product gaps, not defects of the delivered screens. Analytics 15, 18, 28 and 29 fall under open task 4.4 and Overview 30 under open task 3.2, but those tasks do not name them, so they stay open. Task 9.1 needs each open row implemented or deferred by its owning task before it closes.
+Totals: 122 implemented, 11 deferred, 106 open, and 1 row that is not a gap (Capital 27). The open rows are product gaps, not defects of the delivered screens. Analytics 15, 18, 28 and 29 fall under open task 4.4 and Overview 30 under open task 3.2, but those tasks do not name them, so they stay open. Task 9.1 needs each open row implemented or deferred by its owning task before it closes.
 
 ## Overview, records, entry, capture and import
+
+Update 2026-11-11 (branch `claude/strange-pike-2a4920`): rows 5, 7, 12 (month stepper), 17, 19, 23, 25 to 33, 35, 36, 37 and 39 are implemented, with tests in evidence "Task 3.2 shared records and the Overview and entry gaps". Rows 8, 18 and 34 are implemented except for one part each, which another lane owns: Plan ahead (Planning), the Analytics report export (Analytics) and the goal Next line (Capital). Row 23 reaches import from Settings, from setup with no account, and from Add; the Overview has no separate capsule.
 
 
 Static analysis at HEAD 7506a713. Nothing was built or run. Handoff = docs/design/mockups/root-screens.handoff.md.
