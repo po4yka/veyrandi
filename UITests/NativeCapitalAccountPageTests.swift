@@ -42,7 +42,7 @@ extension NativeCapitalTests {
         XCTAssertTrue(app.staticTexts["Not in totals"].firstMatch.waitForExistence(timeout: shellTimeout))
 
         more.tap(); app.buttons["Archive"].firstMatch.tap()
-        let confirm = app.buttons["native.account.archive.confirm"]
+        let confirm = app.buttons["native.account.archive.confirm"].firstMatch
         XCTAssertTrue(confirm.waitForExistence(timeout: shellTimeout)); confirm.tap()
         XCTAssertTrue(app.buttons["native.account.addRecord"].waitForNonExistence(timeout: shellTimeout))
         more.tap()
