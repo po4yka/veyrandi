@@ -2008,3 +2008,29 @@ J-031 are removed; the delta removes the business requirements. Audit rows Capit
 
 Not observed: the native screens were not run in a Simulator. An ordinary release while the space has any funding gap
 is still refused unless confirmed; that rule belongs to the funding engine and is not changed here.
+
+## Task 3.2 shared records and the Overview and entry gaps (2026-11-11)
+
+Commits `c10bba5a`, `fe39bebf`, `6b646da1`, `ae79b38b`, `3cc6bab7`, `820930e8`, `de93d122`, `97dfbd68`, `0ef705e1`,
+`b86ea8fc` and `2dc60fcc`, with main merged in `104090a9`. Shared records use the Application sharing boundary and the
+CloudKit share test double: an editor trashes and restores a shared record and edits its note, and the owner gets each
+change. A viewer cannot trash, and a removed member cannot restore. There is no live iCloud check.
+
+Audit rows 5, 7, 12 (month stepper), 17, 19, 23, 25 to 33 and 35 to 39 are implemented. The owner decisions of
+2026-11-08 apply: a foreign refund uses the credited amount, a split refund follows the split parts, and a split part
+can be a transfer to an account. Rows 8 (Plan ahead), 18 (Analytics report export) and 34 (goal Next line) are open
+and belong to the Planning, Analytics and Capital lanes.
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Red, sharing | `swift test --filter NativeSharingTests` while the tests were written | 2 issues in the trash case |
+| Sharing | `swift test --filter NativeSharingTests` on `2dc60fcc` | exit 0, 41 tests in 2 suites |
+| Red, UI | `./tools/test-ios.sh ui` with the new Overview and account page tests on `c10bba5a` | 3 failures, as expected |
+| Package tests, merged tree | `swift test` on `104090a9` | exit 1: 1129 of 1131 pass; the 2 failures are in `NativeAutomationRequestStoreTests` from main (`.completeFileProtection` on macOS, errno 1) |
+| Format and lint | `xcrun swift-format lint --strict` on changed files; `mise exec -- ./tools/lint.sh` | no violation in this branch's files; 1 line length violation in `SnapshotTests/ShellSnapshotContent.swift:6` comes from main |
+| UI, merged tree | `veyrandi-ios-slot.sh ./tools/test-ios.sh ui` with 9 classes on `104090a9` | stopped at the 2-hour limit after 53 tests, 7 failures: 2 tests fixed in `2dc60fcc`; 4 file and photo tests need the Simulator fixtures; 1 Russian typing case |
+| UI rerun | `veyrandi-ios-slot.sh ./tools/test-ios.sh ui` with the 2 fixed tests, 2 entry tests and 6 classes on `2dc60fcc` | not run: twice `xcodebuild` found no Simulator destination while the host CoreSimulator service was overloaded |
+
+Not observed: the 2 fixed UI tests, the duplicate hint test, and the Overview, record page, record flow, filters,
+records list and voice classes on `2dc60fcc`. The file and photo capture tests need the fixtures that `simctl addmedia`
+and the File Provider store give. The Russian opening-balance typing case is not in a file that this branch changes.
