@@ -714,10 +714,9 @@ extension NativeGoalFundingTests {
         var observations = ["original window/detail/nav/tabs: \(originals); clear viewport: \(viewport)"]
         var clear = false
         for attempt in 0...8 {
-            let stable =
-                details.count == 1 && bars.count == 1 && windows.count == 1
-                && [window.frame, detail.frame, bar.frame]
-                    + app.tabBars.allElementsBoundByIndex.map(\.frame) == originals
+            let current = [window.frame, detail.frame, bar.frame] + app.tabBars.allElementsBoundByIndex.map(\.frame)
+            let counts = [details.count, bars.count, windows.count]
+            let stable = counts == [1, 1, 1] && sameFrames(current, originals)
             let scoped = detail.descendants(matching: type).matching(identifier: identifier)
             let global = app.descendants(matching: type).matching(identifier: identifier)
             let count = scoped.count, globalCount = global.count
@@ -732,7 +731,8 @@ extension NativeGoalFundingTests {
                 && scoped.firstMatch.isEnabled && scoped.firstMatch.isHittable
             observations.append(
                 "attempt: \(attempt); stable owner: \(stable); scoped/global: \(count)/\(globalCount); "
-                    + "identifier: \(identifier); frame: \(frame); clear/enabled/hittable: \(clear)")
+                    + "identifier: \(identifier); frame: \(frame); clear/enabled/hittable: \(clear)"
+                    + (stable ? "" : "; detail/nav/window counts: \(counts); frames: \(current)"))
             if clear { break }
             guard attempt < 8, stable, count <= 1, globalCount == count,
                 !viewport.isNull, !viewport.isEmpty, !viewport.isInfinite
@@ -744,6 +744,16 @@ extension NativeGoalFundingTests {
         XCTAssertTrue(
             clear, "The unique complete element must be clear in its own Goal detail before the original action/read.")
         return clear
+    }
+
+    /// After a scroll the bars can sit a fraction of a point from their first frames, so equal frames match to half a
+    /// point.
+    private func sameFrames(_ frames: [CGRect], _ originals: [CGRect]) -> Bool {
+        frames.count == originals.count
+            && zip(frames, originals).allSatisfy { frame, original in
+                [frame.minX - original.minX, frame.minY - original.minY, frame.width - original.width,
+                 frame.height - original.height].allSatisfy { abs($0) < 0.5 }
+            }
     }
 
     private func goalDetailViewport(_ frames: [CGRect]) -> CGRect {

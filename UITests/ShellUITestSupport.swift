@@ -483,8 +483,9 @@ extension XCTestCase {
                 window.exists && screen.exists && !window.frame.isEmpty && window.frame == screen.frame
             }
         }
+        // The zoom took longer than shellTimeout at a load average of 135, so this wait has its own limit.
         let result = XCTWaiter.wait(
-            for: [XCTNSPredicateExpectation(predicate: full, object: nil)], timeout: shellTimeout)
+            for: [XCTNSPredicateExpectation(predicate: full, object: nil)], timeout: 60)
         XCTAssertEqual(
             result, .completed,
             "The launch animation must end before geometry checks; window: "
@@ -509,16 +510,6 @@ extension XCTestCase {
         }
         print("VEYRANDI_AUT_PID bundle=\(bundleIdentifier) pid=\(pid) origin=launchShell")
         return app
-    }
-
-    /// Waits for typed text: on a keyboard without the typed letters, the field gets the rest of the text after
-    /// `typeText` returns.
-    func waitForValue(_ text: String, of field: XCUIElement) -> Bool {
-        let predicate = NSPredicate { _, _ in MainActor.assumeIsolated { field.value as? String == text } }
-        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: nil)
-        let typed = XCTWaiter.wait(for: [expectation], timeout: shellTimeout) == .completed
-        if !typed { print("Field value: \(String(describing: field.value)); expected: \(text)") }
-        return typed
     }
 
     /// Establishes the accepted shell through native setup in a fresh store retained by this app's launch arguments.

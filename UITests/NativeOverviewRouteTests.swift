@@ -19,7 +19,7 @@ final class NativeOverviewRouteTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Operations"].exists, "The day records page must show its title.")
 
         XCUIDevice.shared.press(.home)
-        XCTAssertTrue(app.wait(for: .runningBackground, timeout: shellTimeout), "The app must enter the background.")
+        XCTAssertTrue(waitForBackground(app), "The app must enter the background.")
         app.activate()
         XCTAssertTrue(
             app.wait(for: .runningForeground, timeout: shellTimeout), "The app must return to the foreground.")

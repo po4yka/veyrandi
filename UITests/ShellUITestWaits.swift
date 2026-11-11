@@ -1,0 +1,45 @@
+import XCTest
+
+/// Waits that tolerate slow input and lazy lists.
+@MainActor
+extension XCTestCase {
+    /// Reaches an element of a lazy root list. At the largest text size the rows above can fill the window, and
+    /// the list builds a row only near the window. Slow drags have no momentum, so the row stays where they end.
+    /// The floating tab bar covers the list end, and XCUITest still reports a covered row as hittable, so the row
+    /// must end above the tab bar.
+    func revealLazyRow(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
+        let window = app.windows.firstMatch
+        func clear() -> Bool {
+            guard element.exists, element.isHittable else { return false }
+            let bar = app.tabBars.firstMatch
+            return !bar.exists || bar.frame.isEmpty || element.frame.maxY <= bar.frame.minY
+        }
+        for _ in 0..<12 {
+            if element.waitForExistence(timeout: 1), clear() { return true }
+            window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7)).press(
+                forDuration: 0.1, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)),
+                withVelocity: .slow, thenHoldForDuration: 0.1)
+        }
+        return clear()
+    }
+
+    /// Waits for typed text: on a keyboard without the typed letters, the field gets the rest of the text after
+    /// `typeText` returns.
+    func waitForValue(_ text: String, of field: XCUIElement) -> Bool {
+        let predicate = NSPredicate { _, _ in MainActor.assumeIsolated { field.value as? String == text } }
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: nil)
+        let typed = XCTWaiter.wait(for: [expectation], timeout: shellTimeout) == .completed
+        if !typed { print("Field value: \(String(describing: field.value)); expected: \(text)") }
+        return typed
+    }
+
+    /// Waits for the app to leave the foreground. Under load the app can reach the suspended state before a slow
+    /// poll sees `.runningBackground`.
+    func waitForBackground(_ app: XCUIApplication) -> Bool {
+        let predicate = NSPredicate { _, _ in
+            MainActor.assumeIsolated { [.runningBackground, .runningBackgroundSuspended].contains(app.state) }
+        }
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: nil)
+        return XCTWaiter.wait(for: [expectation], timeout: shellTimeout) == .completed
+    }
+}
