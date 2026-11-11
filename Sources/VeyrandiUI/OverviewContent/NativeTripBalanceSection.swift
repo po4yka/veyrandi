@@ -63,6 +63,9 @@
                         }
                     }
                 }
+                ForEach(balances.filter { $0.settledShare != nil }, id: \.currency) { balance in
+                    NativeTripSettledRow(balance: balance)
+                }
                 if balances.allSatisfy(\.isSettled) {
                     Text.shell("Everyone is settled up").accessibilityIdentifier("native.overview.trip.settled")
                 } else {
@@ -176,6 +179,37 @@
             } else {
                 failed = true
             }
+        }
+    }
+    /// The settled part of what the members owe in one currency, on a 4 pt neutral track with a label-color fill
+    /// (DESIGN.md section 8). Hidden mode keeps the empty track and the word only.
+    struct NativeTripSettledRow: View {
+        let balance: NativeTripCurrencyBalance
+        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var locale
+
+        var body: some View {
+            VStack(alignment: .leading, spacing: 6) {
+                if hidden {
+                    Text.shell("Settled")
+                } else {
+                    let localizer = Localizer(locale: locale)
+                    Text.shell("Settled \(localizer.money(balance.settled)) of \(localizer.money(balance.owed))")
+                        .monospacedDigit()
+                }
+                GeometryReader { geometry in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(.quaternary)
+                        if !hidden, let share = balance.settledShare, share > 0 {
+                            Capsule().fill(.primary).frame(width: max(4, geometry.size.width * share))
+                        }
+                    }
+                }
+                .frame(height: 4)
+                .accessibilityHidden(true)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("native.overview.trip.settledRow.\(balance.currency.code)")
         }
     }
 #endif

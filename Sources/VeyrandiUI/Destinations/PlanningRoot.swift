@@ -45,6 +45,7 @@
             List {
                 NativeRootHeader()
                 NativePlanningAgendaSection(routes: $agenda)
+                NativePlanningContextCard()
                 budgetsSection
                 subscriptionsSection
                 NativeRepeatingPaymentsSection(
@@ -147,7 +148,11 @@
                         value: ShellRoute.budget(
                             root: .planning, spaceID: ledger.spaceID.rawValue, budgetID: lead.budgetID.rawValue)
                     ) {
-                        NativePlanningLeadSentence(lead: lead).padding(.vertical, 4)
+                        VStack(alignment: .leading, spacing: 12) {
+                            NativePlanningLeadSentence(lead: lead)
+                            if let shares = bars[lead.budgetID] { NativeBudgetBar(shares: shares, style: .lead) }
+                        }
+                        .padding(.vertical, 4)
                     }
                 }
                 Button {

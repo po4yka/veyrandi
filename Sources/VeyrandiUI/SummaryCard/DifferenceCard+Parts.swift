@@ -58,10 +58,6 @@ struct DifferenceCardHero: View {
             switch content.hero {
             case .value(let money):
                 HeroFigure(.amount(money), size: large ? .lead : .card)
-                    .contentTransition(
-                        reduceMotion
-                            ? .identity
-                            : .numericText(value: (money.amount.decimalValue as NSDecimalNumber).doubleValue))
             case .hidden(let currency):
                 HeroFigure(.hidden(currency), size: large ? .lead : .card)
             case .word(let word):

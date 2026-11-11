@@ -1,3 +1,4 @@
+import Foundation
 public import VeyrandiCore
 
 /// What each member paid and owes in one currency, after the confirmed settlements.
@@ -10,8 +11,23 @@ public struct NativeTripCurrencyBalance: Hashable, Sendable {
     /// Payments that bring every net to zero: the largest debt pays the largest credit first, so there are at most
     /// one fewer payments than people. This is not always the smallest possible number.
     public let transfers: [NativeTripTransfer]
+    /// The confirmed settlements in this currency.
+    public let settled: Money
 
     public var isSettled: Bool { transfers.isEmpty }
+
+    /// Everything the members owe in this currency: the settled part and the payments still open.
+    public var owed: Money {
+        let open = transfers.reduce(settled.amount) { (try? $0.adding($1.amount.amount)) ?? $0 }
+        return Money(open, currency: currency)
+    }
+
+    /// The settled part of `owed`, from 0 to 1, for the 4 pt track. Nil when nothing is owed.
+    public var settledShare: Double? {
+        let total = (owed.amount.decimalValue as NSDecimalNumber).doubleValue
+        guard total > 0 else { return nil }
+        return min(1, (settled.amount.decimalValue as NSDecimalNumber).doubleValue / total)
+    }
 }
 
 /// The balance of a shared trip (the Balance card and Settle up). Each linked expense is split equally among the
@@ -67,7 +83,10 @@ public enum NativeTripBalance {
         let money = { (value: ExactDecimal) in Money(value, currency: currency) }
         return .init(
             currency: currency, paid: paid.map(money), share: share.map(money), net: net.map(money),
-            transfers: try transfers(net, currency: currency))
+            transfers: try transfers(net, currency: currency),
+            settled: money(
+                try settlements.flatMap(\.transfers).filter { $0.amount.currency == currency }
+                    .reduce(ExactDecimal.zero) { try $0.adding($1.amount.amount) }))
     }
 
     /// Expense minus refund of one record, for each currency.

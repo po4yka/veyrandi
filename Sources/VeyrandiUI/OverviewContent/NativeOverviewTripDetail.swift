@@ -13,6 +13,7 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Environment(\.dismiss) private var dismiss
+        @Environment(\.nativeTripZoom) private var zoom
         @State private var editing = false
         @State private var removing = false
         @State private var removalRevision: Revision?
@@ -24,6 +25,7 @@
             NativeOverviewTripCostView(trip: trip, attempt: costAttempt) { current, loading in
                 screen(projection: current, loading: loading)
             }
+            .nativeTripZoomDestination(tripID, in: zoom)
         }
 
         private func screen(projection: NativeOverviewTripProjection?, loading: Bool) -> some View {
