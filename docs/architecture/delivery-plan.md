@@ -43,7 +43,7 @@ to complete one slice.
 
 | Area | Architectural owner and entry condition |
 | --- | --- |
-| Work, business, shopping, habits, warranty, bill splitting | Core rules and relevant screens; define tax, estimate, settlement semantics per flow |
+| Work, shopping, habits, warranty, bill splitting | Core rules and relevant screens; define tax, estimate, settlement semantics per flow |
 | Appearance, navigation, accessibility, locales, setup | UI and App; follow current design and inspect changed states |
 | Backup, deletion, privacy | Persistence/application commands; verify coverage and consequences |
 | Search, widgets, automation, companions | Scoped commands/queries and chosen platform adapter; companions need separate scope |

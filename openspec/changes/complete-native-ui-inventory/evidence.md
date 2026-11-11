@@ -1989,6 +1989,25 @@ Open, not fixed:
 Blocked on owner resources, so 9.1 stays open: 3.2 and 4.4 (a statistical series), 5.2 and 5.2c (two iCloud accounts and a CloudKit container), 8.2 (a physical device).
 
 
+## Capital and life tools gaps, and business removal (2026-11-11)
+
+Owner decision 2026-11-11: no business tools. Business code, the client payee role, the business mockups, F-055 and
+J-031 are removed; the delta removes the business requirements. Audit rows Capital 19, 20, 24 and 25 are implemented;
+21 to 23 are removed. Capital 7 (account menu) stays open.
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Red, weekend links | `swift test` before the implementation | build failed: `NativeWeekendWindow` had no `goal` or `habit` |
+| Red, goal releases | `swift test --filter NativeGoalContributionTests` after the money review | 3 issues: confirmed reserve release refused; withdrawal kept a reason |
+| Package tests, merged tree | `swift test` | exit 0, 1110 tests in 181 suites |
+| Goal, weekend, trip focus | `swift test --filter 'NativeGoalContributionTests\|NativeGoalLinkedTransferTests\|NativeGoalFieldsTests\|aGoalReversalAndItsReasonSurviveRestart\|NativeFundingUseTests\|NativePlanningDraft'` | exit 0 |
+| Mockup tests | `PYTHONPATH=tools/tests python3 -m unittest` on the 8 changed modules | 637 tests OK |
+| Delta | `./tools/openspec.sh validate complete-native-ui-inventory --strict` | no error in capital-life-models; earlier long-text warnings in other specs remain |
+| iOS build | `veyrandi-ios-slot.sh ./tools/build.sh` | Unsigned Simulator build passed |
+| Money review | read-only reviewer on 6cb64169 | 1 high and 2 low findings fixed in 99928c1e |
+
+Not observed: the native screens were not run in a Simulator. An ordinary release while the space has any funding gap
+is still refused unless confirmed; that rule belongs to the funding engine and is not changed here.
 ## Task 4.4 rollup
 
 Date: 2026-11-11. Branch `claude/busy-heyrovsky-0e7bb1`.
@@ -2029,3 +2048,4 @@ Checks:
 - Red first: the new suites (goal delay, equivalents, statistics, store, offices, session, wallet reply) were written before their types and failed to compile; the first combined build failed on the goal-delay rate type before the fix.
 - Review: two static reviewer passes. Fixed: a turn-off during a read could turn a source back on; repeated reads of one source; a wait-ended reminder could fire early in another zone; the focus sheet could miss a late ledger; comma-decimal tier prices; descending tiers.
 - Not checked: UI and e2e lanes, rendered screens, VoiceOver, Russian layout, live requests from the app (the test store reads fixed tables), real Siri.
+||||||| 1baa17c2

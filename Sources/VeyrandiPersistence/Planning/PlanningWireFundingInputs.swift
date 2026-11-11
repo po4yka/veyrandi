@@ -18,14 +18,24 @@ struct PlanningWireGoalAssignment: Codable {
     let cutoff: LedgerWireDay
     let timeZone: String
     let source: PlanningWireFundingSource
+    let protected: Bool
+    let period: LedgerWireDateRange?
+    let transferFrom: UUID?
+    let transferEvent: UUID
+    let transferComponent: UUID
     init(_ value: NativeGoalAssignmentInput) {
         goal = .init(value.goal); allocation = value.allocationID.rawValue; operation = value.operationID
         cutoff = .init(value.cutoff); timeZone = value.timeZoneIdentifier; source = .init(value.source)
+        protected = value.protected; period = value.period.map(LedgerWireDateRange.init)
+        transferFrom = value.transferFrom?.rawValue; transferEvent = value.transferEventID.rawValue
+        transferComponent = value.transferComponentID.rawValue
     }
     func value() throws -> NativeGoalAssignmentInput {
         try .init(
             restoringAllocationID: .init(allocation), operationID: operation, goal: goal.value(),
-            cutoff: cutoff.value(), timeZoneIdentifier: timeZone, source: source.value)
+            cutoff: cutoff.value(), timeZoneIdentifier: timeZone, source: source.value, protected: protected,
+            period: period?.value(), transferFrom: transferFrom.map { .init($0) }, transferEventID: .init(transferEvent),
+            transferComponentID: .init(transferComponent))
     }
 }
 struct PlanningWireCashAssignment: Codable {

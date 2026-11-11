@@ -107,6 +107,10 @@
                 Text.shell("Reassign funding")
                 money(value.use.money)
                 date(value.cutoff)
+            case .reviewedGoalRelease(let value):
+                Text.shell("Release goal money")
+                money(value.use.money)
+                date(value.cutoff)
             case .trashEvents(let ids):
                 Text.shell("Move selected records to Trash")
                 records(ledger.book?.events.filter { ids.contains($0.id) } ?? [])

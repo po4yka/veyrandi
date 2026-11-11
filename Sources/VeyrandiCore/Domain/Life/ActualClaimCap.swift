@@ -1,4 +1,4 @@
-/// The cap that bill settlements and business allocations share when they claim one actual component.
+/// The cap that bill settlements use when they claim one actual component.
 enum ActualClaimCap {
     /// True when the aggregate native claim, quantized to the limit currency's minor units with half-even
     /// rounding, does not exceed the limit. The caller keeps the exact claim so later claims add exactly.

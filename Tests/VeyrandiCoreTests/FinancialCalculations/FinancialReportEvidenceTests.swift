@@ -5,7 +5,7 @@ import VeyrandiCore
     @Test func ledgerCaptureRetainsAccountUnitOpeningAndMovementRevisions() throws {
         let base = try FinancialEngineFixture()
         let event = try base.expense("20")
-        let counterparty = try Counterparty(metadata: base.metadata, name: "Synthetic client", roles: [.client])
+        let counterparty = try Counterparty(metadata: base.metadata, name: "Synthetic payee", roles: [.person])
         let ledger = try LedgerBook(
             spaceID: base.metadata.spaceID, accounts: [base.account], units: [base.unit],
             openings: [base.opening], events: [event], catalog: .init(counterparties: [counterparty]))

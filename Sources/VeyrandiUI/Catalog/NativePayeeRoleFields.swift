@@ -27,7 +27,6 @@
             case .merchant: "Merchant"
             case .recipient: "Recipient"
             case .person: "Person"
-            case .client: "Client"
             }
         }
     }

@@ -161,7 +161,7 @@ extension NativeRuleRepositoryTests {
             deviceID: fixture.device, instant: fixture.instant)
         let posted = try await store.commit(entry.command, expectedBasis: created.read.basis, at: fixture.instant)
         let renamed = try Counterparty(
-            id: payee.id, metadata: payee.metadata, name: "Renamed shop", roles: [.recipient, .client])
+            id: payee.id, metadata: payee.metadata, name: "Renamed shop", roles: [.recipient, .person])
         let edit = try command(renamed, read: posted.read)
         let changed = try await store.commit(edit, expectedBasis: posted.read.basis, at: fixture.instant)
         #expect(throws: DomainValidationError.conflict) {
@@ -186,7 +186,7 @@ extension NativeRuleRepositoryTests {
         let retained = try #require(read.ledger.catalog.counterparties.first)
         #expect(retained.id == payee.id)
         #expect(retained.name == "Renamed shop")
-        #expect(retained.roles == [.recipient, .client])
+        #expect(retained.roles == [.recipient, .person])
         #expect(retained.metadata.state == .archived)
         #expect(read.ledger.events == posted.read.ledger.events)
         #expect(throws: DomainValidationError.self) {
