@@ -45,6 +45,7 @@
 
     private struct NativeNotificationInboxRow: View {
         let entry: NativeInboxEntry
+        @Environment(\.amountsHidden) private var hidden
 
         private var symbol: String {
             switch entry.kind {
@@ -70,7 +71,12 @@
                         Text(entry.date, format: .relative(presentation: .named)).font(.footnote)
                             .foregroundStyle(.secondary)
                     }
-                    Text(verbatim: entry.body).font(.subheadline)
+                    // A delivered body can hold an amount, so hidden mode shows the kind and the title only.
+                    if hidden {
+                        Text.shell("Amounts are hidden").font(.subheadline).foregroundStyle(.secondary)
+                    } else {
+                        Text(verbatim: entry.body).font(.subheadline)
+                    }
                 }
             }
             .contentShape(.rect)

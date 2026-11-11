@@ -18,7 +18,7 @@
     }
 
     extension View {
-        /// A large form sheet on iPad: the page sizing, 720 pt wide at most.
+        /// A large form sheet on iPad: the system page size, wider than the form sheet.
         func nativeLargeFormSheet() -> some View {
             presentationSizing(.page)
         }

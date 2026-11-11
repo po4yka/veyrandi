@@ -17,10 +17,7 @@ public struct NativeTripCurrencyBalance: Hashable, Sendable {
     public var isSettled: Bool { transfers.isEmpty }
 
     /// Everything the members owe in this currency: the settled part and the payments still open.
-    public var owed: Money {
-        let open = transfers.reduce(settled.amount) { (try? $0.adding($1.amount.amount)) ?? $0 }
-        return Money(open, currency: currency)
-    }
+    public let owed: Money
 
     /// The settled part of `owed`, from 0 to 1, for the 4 pt track. Nil when nothing is owed.
     public var settledShare: Double? {
@@ -81,12 +78,17 @@ public enum NativeTripBalance {
             net[transfer.recipient] = try net[transfer.recipient].subtracting(transfer.amount.amount)
         }
         let money = { (value: ExactDecimal) in Money(value, currency: currency) }
+        let open = try transfers(net, currency: currency)
+        let settled = try settledTotal(settlements, currency: currency)
         return .init(
             currency: currency, paid: paid.map(money), share: share.map(money), net: net.map(money),
-            transfers: try transfers(net, currency: currency),
-            settled: money(
-                try settlements.flatMap(\.transfers).filter { $0.amount.currency == currency }
-                    .reduce(ExactDecimal.zero) { try $0.adding($1.amount.amount) }))
+            transfers: open, settled: money(settled),
+            owed: money(try open.reduce(settled) { try $0.adding($1.amount.amount) }))
+    }
+
+    private static func settledTotal(_ settlements: [NativeTripSettlement], currency: Currency) throws -> ExactDecimal {
+        try settlements.flatMap(\.transfers).filter { $0.amount.currency == currency }
+            .reduce(ExactDecimal.zero) { try $0.adding($1.amount.amount) }
     }
 
     /// Expense minus refund of one record, for each currency.

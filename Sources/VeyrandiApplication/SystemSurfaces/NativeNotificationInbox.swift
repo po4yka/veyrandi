@@ -16,7 +16,7 @@ public struct NativeInboxEntry: Hashable, Sendable, Identifiable {
                 self = .due
             } else if owner.hasPrefix("budget-warning.") {
                 self = .budget
-            } else if owner.hasPrefix("daily-logging.") {
+            } else if owner == "daily-logging" || owner.hasPrefix("daily-logging.") {
                 self = .logging
             } else if owner.hasPrefix("purchase.") || owner.hasPrefix("warranty.") {
                 self = .purchase

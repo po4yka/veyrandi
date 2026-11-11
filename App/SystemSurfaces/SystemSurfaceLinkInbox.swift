@@ -24,14 +24,16 @@ final class SystemSurfaceLinkInbox {
     }
 }
 
-/// Opens the link of a tapped upcoming-due or purchase reminder and shows those reminders while the app is in front.
+/// Opens the link of a tapped reminder, and shows upcoming-due and purchase reminders and budget warnings while the
+/// app is in front. A budget warning usually comes right after a save, so the app is open then.
 final class SystemSurfaceNotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
     func userNotificationCenter(
         _ center: UNUserNotificationCenter, willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
-        let identifier = notification.request.identifier
-        return identifier.hasPrefix("dev.po4yka.veyrandi.upcoming-due.")
-            || identifier.hasPrefix("dev.po4yka.veyrandi.purchase.") ? [.banner, .list, .sound] : []
+        let shown = [
+            "dev.po4yka.veyrandi.upcoming-due.", "dev.po4yka.veyrandi.purchase.", "dev.po4yka.veyrandi.budget-warning.",
+        ]
+        return shown.contains { notification.request.identifier.hasPrefix($0) } ? [.banner, .list, .sound] : []
     }
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {

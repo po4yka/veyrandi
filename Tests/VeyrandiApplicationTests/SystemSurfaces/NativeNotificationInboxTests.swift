@@ -7,10 +7,12 @@ struct NativeNotificationInboxTests {
     @Test func eachOwnedRequestHasItsKind() {
         #expect(NativeInboxEntry.Kind(identifier: "dev.po4yka.veyrandi.upcoming-due.due.x") == .due)
         #expect(NativeInboxEntry.Kind(identifier: "dev.po4yka.veyrandi.budget-warning.warn.y") == .budget)
+        #expect(NativeInboxEntry.Kind(identifier: "dev.po4yka.veyrandi.daily-logging") == .logging)
         #expect(NativeInboxEntry.Kind(identifier: "dev.po4yka.veyrandi.daily-logging.z") == .logging)
         #expect(NativeInboxEntry.Kind(identifier: "dev.po4yka.veyrandi.purchase.a") == .purchase)
         #expect(NativeInboxEntry.Kind(identifier: "dev.po4yka.veyrandi.warranty.b") == .purchase)
         #expect(NativeInboxEntry.Kind(identifier: "other") == nil)
+        #expect(NativeInboxEntry.Kind(identifier: "dev.po4yka.veyrandi.daily-loggingx") == nil)
     }
 
     @Test func entriesShowTheNewestFirst() {
