@@ -64,8 +64,9 @@
             .safeAreaInset(edge: .bottom) {
                 if let notice { NativeBudgetUndoBanner(notice: notice) }
             }
-            .environment(\.planningMenu, menu)
             .rootChrome(for: .planning)
+            // After rootChrome, so the toolbar's More menu reads the Planning items.
+            .environment(\.planningMenu, menu)
             .sheet(item: $planForm) { NativePlanForm(route: $0, locale: locale) }
             .onChange(of: ledger.spaceID) { _, _ in notice?.clear() }
             .onChange(of: notice?.restoredCount) { _, _ in newBudgetFocused = true }

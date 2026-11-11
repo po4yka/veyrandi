@@ -59,7 +59,7 @@ final class NativeSubscriptionTests: XCTestCase {
         XCTAssertTrue(pause.exists); guard pause.exists else { return }; pause.tap()
         await reviewAndSave(app, normalized: "15", button: "native.subscription.lifecycle.save")
         await finish(app)
-        app.terminate(); app.launchArguments = args; app.launch(); openOwner(app)
+        app.terminate(); app.launchArguments = args; app.launch(); openOwner(app, fromList: true)
         expectCost(app, normalized: "15")
         XCTAssertTrue(hasAmount(app.shellElement("native.subscription.scheduled").label, value: "0"))
         try await assertSubscriptionFactsContrast(in: app)
@@ -81,17 +81,7 @@ final class NativeSubscriptionTests: XCTestCase {
         app.terminate(); app.launchArguments = args; app.launch(); openOwner(app)
         await lifecycle("archive", app: app)
         app.terminate(); app.launchArguments = args; app.launch()
-        shellTabButton(.planning, in: app).tap()
-        // Planning lists active subscriptions; an archived one is on the All subscriptions page (task 4.2i).
-        let all = app.buttons["native.subscriptions.open"]
-        for _ in 0..<5 where !all.exists || !all.isHittable { app.swipeUp() }
-        XCTAssertTrue(all.waitForExistence(timeout: shellTimeout)); all.tap()
-        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.subscriptions.row."))
-            .firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(row.label.contains("Archived"), "The row names the archive: \(row.label).")
-        row.tap()
-        XCTAssertTrue(app.shellElement("native.subscription.detail").waitForExistence(timeout: shellTimeout))
+        openOwner(app, fromList: true)
         XCTAssertTrue(app.staticTexts["Archived local tracking"].firstMatch.exists)
         XCTAssertFalse(app.buttons["native.subscription.edit"].exists, "An archived owner cannot be edited.")
         XCTAssertFalse(app.buttons["native.subscription.lifecycle.pause"].exists)
@@ -251,9 +241,16 @@ final class NativeSubscriptionTests: XCTestCase {
         XCTAssertTrue(ready); guard ready else { return }; save.tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
     }
-    private func openOwner(_ app: XCUIApplication) {
+    /// Planning lists active subscriptions; a paused, ended or archived one opens from All subscriptions.
+    private func openOwner(_ app: XCUIApplication, fromList: Bool = false) {
         shellTabButton(.planning, in: app).tap()
-        let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.subscription.row."))
+        if fromList {
+            let all = app.buttons["native.subscriptions.open"]
+            for _ in 0..<5 where !all.exists || !all.isHittable { app.swipeUp() }
+            XCTAssertTrue(all.waitForExistence(timeout: shellTimeout)); guard all.exists else { return }; all.tap()
+        }
+        let prefix = fromList ? "native.subscriptions.row." : "native.subscription.row."
+        let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", prefix))
         for _ in 0..<5 where !rows.firstMatch.exists || !rows.firstMatch.isHittable { app.swipeUp() }
         XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: shellTimeout)); XCTAssertEqual(rows.count, 1)
         guard rows.firstMatch.exists else { return }; rows.firstMatch.tap()

@@ -19,12 +19,10 @@
         let menu: NativePlanningMenu
 
         var body: some View {
-            Section {
-                item(menu.hasBudget ? "New budget" : "Set a budget", symbol: "chart.bar", id: "budget", menu.budget)
-                item("Add subscription", symbol: "repeat", id: "subscription", menu.subscription)
-                item("New purchase", symbol: "bag", id: "purchase", menu.purchase)
-                item("New expense or event", symbol: "calendar", id: "expense", menu.expense)
-            }
+            item(menu.hasBudget ? "New budget" : "Set a budget", symbol: "chart.bar", id: "budget", menu.budget)
+            item("Add subscription", symbol: "repeat", id: "subscription", menu.subscription)
+            item("New purchase", symbol: "bag", id: "purchase", menu.purchase)
+            item("New expense or event", symbol: "calendar", id: "expense", menu.expense)
         }
 
         private func item(
