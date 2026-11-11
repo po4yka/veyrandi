@@ -176,6 +176,28 @@
           }
         }
       }
+    },
+    "When is ${payment} due in ${applicationName}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда срок платежа ${payment} в ${applicationName}"
+          }
+        }
+      }
+    },
+    "${applicationName} when is ${payment} due" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} когда срок платежа ${payment}"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

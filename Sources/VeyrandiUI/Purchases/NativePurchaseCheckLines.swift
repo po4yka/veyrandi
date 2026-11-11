@@ -63,6 +63,9 @@
     /// The effects of a checked purchase. A line without a basis says why and how to fix it, never 0.
     struct NativePurchaseCheckLines: View {
         let check: NativePurchaseCheck
+        var similarRecords: [EntityID<LedgerEvent>] = []
+        var setBudget: (() -> Void)?
+        var setPayBasis: (() -> Void)?
         let addRate: (NativeMissingRate) -> Void
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
@@ -72,11 +75,21 @@
                 row("Envelope after") { envelope }
                 row("Daily allowance after") { allowance }
                 row("Work hours") { hours }
-                row("Goal delay") { gap(.noGoal) }
-                row("Similar purchases in 90 days") { similar }
-                if let yearly = check.yearlyCost {
-                    row("A year") {
-                        if hidden { Text.shell("Amounts are hidden") } else { Text(verbatim: text.money(yearly)) }
+                row("Goal delay") { goalDelay }
+                if similarRecords.isEmpty {
+                    row("Similar purchases in 90 days") { similar }
+                } else {
+                    NavigationLink {
+                        NativeOverviewSourceRecords(eventIDs: Set(similarRecords), title: "Similar purchases")
+                    } label: {
+                        row("Similar purchases in 90 days") { similar }
+                    }
+                    .accessibilityIdentifier("native.purchases.check.similar")
+                }
+                row("Saving time") { savingTime }
+                ForEach(check.repeatedCosts, id: \.years) { cost in
+                    row(cost.years == 1 ? "A year" : "\(cost.years) years") {
+                        if hidden { Text.shell("Amounts are hidden") } else { Text(verbatim: text.money(cost.total)) }
                     }
                 }
                 if !hidden, case .value(let wait) = check.wait, let threshold = wait.threshold {
@@ -84,6 +97,16 @@
                 }
                 if let rate = check.missingRate(includingTotal: !hidden) {
                     NativeAddRateButton(rate: rate, action: addRate)
+                }
+                if check.envelope == .unavailable(.noBudget), let setBudget {
+                    Button(action: setBudget) { Text.shell("Set a budget") }
+                        .buttonStyle(.actionCapsule)
+                        .accessibilityIdentifier("native.purchases.check.setBudget")
+                }
+                if check.workHours == .unavailable(.setPayBasis), let setPayBasis {
+                    Button(action: setPayBasis) { Text.shell("Set a pay basis") }
+                        .buttonStyle(.actionCapsule)
+                        .accessibilityIdentifier("native.purchases.check.setPayBasis")
                 }
             } header: {
                 Text.shell("Before you buy")
@@ -120,8 +143,38 @@
             case .value(let value):
                 if hidden {
                     Text.shell("Amounts are hidden")
+                } else if let short = value.shortBy {
+                    Text.shell("\(text.money(value.perDay)) a day · Short by \(text.money(short))")
                 } else {
-                    Text.shell("\(text.money(value.perDay)) a day for \(value.days) days")
+                    Text.shell("\(text.money(value.before)) → \(text.money(value.perDay)) a day")
+                }
+            case .unavailable(let reason): gap(reason)
+            }
+        }
+
+        @ViewBuilder private var savingTime: some View {
+            switch check.savingTime {
+            case .value(let value):
+                VStack(alignment: .trailing) {
+                    Text.shell("\(NativeOverviewInputText.number(value.months, locale: locale)) months of saving")
+                    if !hidden {
+                        Text.shell("At \(text.money(value.perMonth)) a month, the last 3 months")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+            case .unavailable(let reason): gap(reason)
+            }
+        }
+
+        @ViewBuilder private var goalDelay: some View {
+            switch check.goalDelay {
+            case .value(let value):
+                VStack(alignment: .trailing) {
+                    Text.shell("\(value.goal): \(value.days) days later")
+                    if !hidden {
+                        Text.shell("At \(text.money(value.perDay)) a day")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
                 }
             case .unavailable(let reason): gap(reason)
             }
@@ -133,7 +186,10 @@
                 if hidden {
                     Text.shell("Amounts are hidden")
                 } else {
-                    Text.shell("\(NativeOverviewInputText.number(value, locale: locale)) hours")
+                    VStack(alignment: .trailing) {
+                        Text.shell("\(NativeOverviewInputText.number(value, locale: locale)) hours")
+                        Text.shell("Shown in money terms").font(.caption).foregroundStyle(.secondary)
+                    }
                 }
             case .unavailable(let reason): gap(reason)
             }
@@ -235,7 +291,9 @@
             case .missingRate(let rate): notAvailable(rate, text)
             case .currencySettingsUnavailable: Text.shell("Currency settings could not be opened.")
             case .setPayBasis: Text.shell("Not available: Set a pay basis")
-            case .noGoal: Text.shell("Not available: Goals have no monthly saving amount")
+            case .noGoal: Text.shell("Not available: No goal")
+            case .noSaving: Text.shell("Not available: No saving in the last 3 months")
+            case .noSavingRate(let goal): Text.shell("Not available: No saving rate for \(goal)")
             case .parts(.enterFees): Text.shell("Not available: Enter fees or 0")
             case .parts(.enterInterest): Text.shell("Not available: Enter interest or 0")
             case .parts(.otherCurrency): Text.shell("Not available: Use the currency of the price")

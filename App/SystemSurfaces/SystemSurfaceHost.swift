@@ -189,13 +189,26 @@ struct SystemSurfaceHost: ViewModifier {
     }
 
     private func publish() {
+        // Each publication refreshes the hook, so Hide builds from the current inputs.
+        input.shell.willHideAmounts = publishHiddenNow
+        guard let publication = publication(hidden: input.shell.amountsHidden) else { return }
+        publisher.publish(publication, preferences: session.preferences, locale: input.locale)
+    }
+
+    /// Hide writes the hidden snapshot before the flag changes the screen (DESIGN.md section 12). The usual
+    /// publication follows the flag change and brings the Live Activity and the reminders.
+    private func publishHiddenNow() {
+        guard let publication = publication(hidden: true) else { return }
+        publisher.publishNow(publication)
+    }
+
+    private func publication(hidden: Bool) -> SystemSurfacePublication? {
         NSTimeZone.resetSystemTimeZone()
         let now = Date()
         let timeZone = TimeZone.current
-        guard let today = SystemSurfaceDisplay.financialDay(now, timeZone: timeZone) else { return }
+        guard let today = SystemSurfaceDisplay.financialDay(now, timeZone: timeZone) else { return nil }
         let preferences = session.preferences
         let appLocked = input.lock.preference.isEnabled
-        let hidden = input.shell.amountsHidden
         if input.ledger != nil { mountedBook = true }
         let publication: SystemSurfacePublication
         if !input.example, let read = input.ledger?.financialRead, let currency = input.currency?.value {
@@ -216,7 +229,7 @@ struct SystemSurfaceHost: ViewModifier {
                     keepsCatalog: !appLocked && !input.example && (input.ledger != nil || !mountedBook),
                     palette: input.palette))
         }
-        publisher.publish(publication, preferences: preferences, locale: input.locale)
+        return publication
     }
 }
 
@@ -225,10 +238,19 @@ struct SystemSurfaceHost: ViewModifier {
 final class SystemSurfacePublisher {
     private let writer = SystemSurfaceSnapshotWriter()
     private let reminders: any NativeUpcomingDueCenter
+    private let warnings: any NativeBudgetWarningCenter
     private var task: Task<Void, Never>?
 
     init(namespace: UUID?) {
         reminders = UserNotificationsUpcomingDueCenter(isolatedTestNamespace: namespace)
+        warnings = UserNotificationsBudgetWarningCenter(isolatedTestNamespace: namespace)
+    }
+
+    /// Writes `publication` on the main actor before it returns, and cancels the older publication first. Hide uses it,
+    /// so the widgets read the hidden snapshot before the screen changes.
+    func publishNow(_ publication: SystemSurfacePublication) {
+        task?.cancel()
+        SystemSurfaceSnapshotWriter.writeNow(publication)
     }
 
     func publish(_ publication: SystemSurfacePublication, preferences: SystemSurfacePreferences, locale: Locale) {
@@ -238,6 +260,7 @@ final class SystemSurfacePublisher {
         previous?.cancel()
         let writer = self.writer
         let reminders = self.reminders
+        let warnings = self.warnings
         task = Task {
             await previous?.value
             guard !Task.isCancelled, let published = try? await writer.publish(publication), !Task.isCancelled
@@ -264,6 +287,12 @@ final class SystemSurfacePublisher {
                 published.content, day: snapshot.day, amountsHidden: snapshot.amountsHidden,
                 appLocked: appLocked, showAmounts: preferences.notificationAmounts, plan: .init(preferences))
             try? await reminders.replaceUpcomingDue(due, locale: locale, timeZone: timeZone, now: snapshot.generatedAt)
+            if preferences.budgetWarnings, let content = published.content, !Task.isCancelled {
+                let over = SystemSurfaceBudgetWarning.warnings(
+                    content.budgets, spaceID: content.spaceID, appLocked: appLocked,
+                    showAmounts: preferences.notificationAmounts)
+                try? await warnings.send(over, locale: locale)
+            }
         }
     }
 }

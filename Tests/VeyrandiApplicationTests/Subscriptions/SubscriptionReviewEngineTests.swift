@@ -2,8 +2,6 @@ import Foundation
 import Testing
 import VeyrandiCore
 
-@testable import VeyrandiApplication
-
 /// The planning-models scenarios of subscription tracking. Today is 24 September 2026; every expected value is
 /// worked out by hand from the prices.
 @Suite("Subscription review engine")

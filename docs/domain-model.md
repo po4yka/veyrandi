@@ -146,7 +146,7 @@ accepted display order. Creation appends; correction and archive retain position
 An explicit reorder includes every current category exactly once and advances
 all category revisions atomically. Settings and entry use that same order.
 Tags are many-to-many.
-Counterparties use one identity with merchant, recipient, person, or client roles;
+Counterparties use one identity with merchant, recipient, or person roles;
 confirmed aliases merge only after review. Ordered classification rules use an explicit rank where the lowest rank wins, and only active rules apply;
 an archived rule is disabled. Budget rules use a `rank` in the same direction. Only the funding `priority`
 orders the other way: the highest priority is served first. Equal-rank actions merge field by field: tags are united, exclusion is on when any action is on, and
@@ -358,9 +358,7 @@ no background tracking is implied. Retain supplied accuracy and deletion scope.
 
 Jobs and shifts use effective-dated pay terms, fixed/hourly/piece amounts,
 unpaid breaks, optional overtime multipliers, and user-entered deductions.
-Work estimates remain separate from paid income. Business summaries use client
-roles, user labels and rates, explicit allocations, and record-linked exports;
-no country-specific tax filing is implied. Split bills separate cash paid,
+Work estimates remain separate from paid income. Split bills separate cash paid,
 personal consumed share, participant receivables and settlements. Reimbursement
 reduces the receivable, not new income or a second reduction of personal expense.
 Disputed or forgiven shares need explicit settlement revisions. The disputed amounts of a share at the cutoff must not exceed the share amount. The disputed value in a summary is the lesser of the disputes and the outstanding amount, so a later payment or forgiveness supersedes a dispute.

@@ -94,6 +94,7 @@
                         Text.shell(LocalizedStringKey(ContextCommand.amounts.titleKey(amountsHidden: amountsHidden)))
                     } icon: {
                         Image(systemName: ContextCommand.amounts.symbolName(amountsHidden: amountsHidden))
+                            .contentTransition(.symbolEffect(.replace))
                     }
                 }
                 .accessibilityIdentifier("shell.more.amounts")

@@ -78,6 +78,7 @@
 
         private var ring: some View {
             ZStack {
+                // swiftlint:disable:next native_spacing_scale - a stroke inset, not spacing.
                 Circle().stroke(colors.ink.opacity(0.10), lineWidth: 13).padding(9)
                 if !hidden, snapshot.week.categories.allSatisfy({ $0.complete && !$0.amount.value.isNegative }) {
                     Chart {
@@ -146,11 +147,13 @@
                 let diameter = Double(min(geometry.size.width, geometry.size.height) - 12)
                 let trim = OverviewChartGeometry.progressRingTrim(fraction: fraction, diameter: diameter, lineWidth: 10)
                 ZStack {
+                    // swiftlint:disable:next native_spacing_scale - a stroke inset, not spacing.
                     Circle().stroke(colors.ink.opacity(0.10), lineWidth: 10).padding(6)
                     if !hidden {
                         if trim > 0 {
                             Circle().trim(from: 0, to: trim)
                                 .stroke(colors.ink, style: .init(lineWidth: 10, lineCap: .round))
+                                // swiftlint:disable:next native_spacing_scale - a stroke inset, not spacing.
                                 .rotationEffect(.degrees(-90)).padding(6)
                         }
                         if !dynamicTypeSize.isAccessibilitySize {

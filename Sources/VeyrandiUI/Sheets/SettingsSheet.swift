@@ -69,9 +69,9 @@
                 }
                 .accessibilityIdentifier("native.settings.payees")
                 NavigationLink {
-                    NativePurchaseDecisionsPage(commitmentsOnly: true)
+                    NativeCommitmentsPage()
                 } label: {
-                    Text.shell("Spending commitments")
+                    Text.shell("Commitments")
                 }
                 .accessibilityIdentifier("native.settings.commitments")
                 spaceRows

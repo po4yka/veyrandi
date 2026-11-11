@@ -102,7 +102,7 @@ Missing origin, missing price or missing denominator is not known zero.
 | Statistical facts | `StatisticalComparisonEngine.compare`, `PopulationReachEngine.evaluate` | Complete metric contract, approved transformations and population |
 | Cash retention | `CashRetentionEngine.evaluate` | Per-unit FIFO history, window, purposes and transfer evidence |
 | Reports | `FinancialReportEngine.calculate`, `compare`; `FinancialReport.grouped` | One scoped selection, date role, rows and comparison bases |
-| Life tools | `LifeCalculationEngine.work`, `business`, `tax`, `bill`, `shopping`, `habit`, `warranty` | Scoped records, effective terms and typed requests |
+| Life tools | `LifeCalculationEngine.work`, `tax`, `bill`, `shopping`, `habit`, `warranty` | Scoped records, effective terms and typed requests |
 | Evidence review | `EvidenceMatchingEngine.candidates` | Stable evidence identities, fingerprints and explicit decisions |
 
 Ledger execution, obligation expansion, projection and funding are the existing
@@ -729,9 +729,7 @@ and user deductions. Hourly gross is
 `base rate * (regular hours + overtime hours * multiplier)`;
 `net = gross * (1 - user deduction rate)`.
 Paid time is whole milliseconds, rounded half-even from the shift timing, so a span below half a millisecond pays zero hours and no exact value comes from binary noise. Quantities must match the pay basis. Hourly pay accepts no pieces and no fixed periods. Fixed pay needs positive fixed periods and accepts no pieces and no overtime. Piece pay needs positive pieces and accepts no fixed periods and no overtime. A violation fails with `invalidValue("fixed pay periods")`, `invalidValue("piece count")` or `invalidValue("unused work quantity")`. Effective shifts of one job must not overlap. Intervals are half open, so a shift may start when another ends, and a zero-length shift never overlaps. Overlapping shifts fail with `invalidValue("overlapping work shifts")`, because paying both would invent pay.
-Business allocations validate every client and actual cap. A client must be an effective counterparty with the client role. A refund allocated as expense reduces expenses on a cash basis. If expenses become negative, the result carries the gap `business-net-negative-expense`, and a positive-profit tax base uses `income - max(expenses, 0)` so that a refund never raises a tax estimate. A business tax choice whose rule is removed is skipped. A rule that does not cover the period end adds zero tax and the gap `business-tax-rule-not-effective`. Both rule records stay in the captured inputs. `LifeCalculationEngine.tax` still throws for a rule that is not effective on the given date. Income, expense,
-reimbursement and asset purchase stay distinct. User tax uses a selected income,
-positive profit or manual base. Estimates are not statutory filing calculations.
+User tax uses a manual rule and a selected base. `LifeCalculationEngine.tax` throws for a rule that is not effective on the given date. Estimates are not statutory filing calculations.
 
 Bills reconcile original expense, personal consumed share, participant receivables,
 dated actual reimbursements, forgiveness and disputes. Receivable debts are
@@ -750,11 +748,11 @@ Bill validation checks the space and bill identity of every supplied share, incl
 
 A bill summary reports `receivedTotal` and `forgivenTotal` of the non-personal shares next to `personalCost` and `receivable`. Forgiven and received amounts leave the receivable, so `personalCost + receivable + receivedTotal + forgivenTotal` equals the sum of the converted share amounts, also after conversion to the reporting currency.
 
-A bill received settlement and a business reimbursement accept a repayment actual with all positive movements, or a debtPrincipal component whose movements net to zero. For a bill share that links a receivable Debt with a linked position account, the claim limit of the balanced shape is the amount on that linked side. Without a linked account, and for a business reimbursement, the limit is the sum of the positive movements. Other mixed shapes fail with an invalid-value error. A Debt calculation still requires the linked liability account for a balanced principal.
+A bill received settlement accepts a repayment actual with all positive movements, or a debtPrincipal component whose movements net to zero. For a bill share that links a receivable Debt with a linked position account, the claim limit of the balanced shape is the amount on that linked side. Without a linked account, the limit is the sum of the positive movements. Other mixed shapes fail with an invalid-value error. A Debt calculation still requires the linked liability account for a balanced principal.
 
-When a bill settlement or business allocation needs the accepted conversion of its actual's event and that event has no eligible rate for the currency pair at its financial date, the calculation fails with `missingReference("accepted conversion basis")`. A rate dated after the event's financial date is not eligible. A currency mismatch error stays for real mismatches only.
+When a bill settlement needs the accepted conversion of its actual's event and that event has no eligible rate for the currency pair at its financial date, the calculation fails with `missingReference("accepted conversion basis")`. A rate dated after the event's financial date is not eligible. A currency mismatch error stays for real mismatches only.
 
-A bill or business cap check converts each claim to the currency of the actual component at the event's accepted rate and keeps the exact sum per component. Before it compares the sum with the component limit, it quantizes the sum to the component currency's minor units with half-even rounding. The quantization applies to the aggregate claim, not to each claim.
+A bill cap check converts each claim to the currency of the actual component at the event's accepted rate and keeps the exact sum per component. Before it compares the sum with the component limit, it quantizes the sum to the component currency's minor units with half-even rounding. The quantization applies to the aggregate claim, not to each claim.
 
 A bill summary orders its participant rows by participant ID, then share ID, whatever the input order.
 
@@ -806,7 +804,7 @@ are captured inputs.
 | Cash retention | Requested events 1...100000; 100000 total movements |
 | Report read | 100000 events, tag links and context links per collection |
 | Report validation and row selection | Linear: one `ReportIndex` per calculation; a descendant category match is a set lookup; cancellation is checked per event |
-| Card links, business allocations, bill settlements | 100000 per collection |
+| Card links, bill settlements | 100000 per collection |
 | Work entries, shopping items, habit slots | 10000 per collection |
 | Subscription access horizon | Fewer than 36600 elapsed days |
 | Evidence candidates | 4096 observations; default 10000 candidates, maximum 100000 |

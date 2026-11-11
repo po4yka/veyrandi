@@ -36,6 +36,14 @@ struct SystemSurfaceLinkRoutingTests {
             ),
             (.add(spaceID: space), .add),
             (.add(spaceID: nil), .add),
+            (
+                .purchaseWait(spaceID: space, waitID: item),
+                .route(.purchaseFocus(root: .planning, spaceID: space, focus: .wait(item)))
+            ),
+            (
+                .purchaseReview(spaceID: space, eventID: item),
+                .route(.purchaseFocus(root: .planning, spaceID: space, focus: .review(item)))
+            ),
         ]
         for (link, target) in cases {
             #expect(SystemSurfaceLinkTarget.resolve(link, mountedSpaceID: space) == target)

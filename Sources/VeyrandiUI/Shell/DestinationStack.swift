@@ -8,6 +8,7 @@
         @Environment(ShellState.self) private var state
         @Environment(\.horizontalSizeClass) private var widthClass
         @Environment(\.dynamicTypeSize) private var textSize
+        @Namespace private var tripZoom
 
         var body: some View {
             if destination == .analytics {
@@ -28,6 +29,7 @@
                         ShellRouteView(route: route)
                     }
             }
+            .environment(\.nativeTripZoom, tripZoom)
             .safeAreaInset(edge: .bottom) { NativeRecordUndoBanner() }
         }
 

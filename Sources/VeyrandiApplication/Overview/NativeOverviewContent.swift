@@ -29,6 +29,11 @@ public struct NativeOverviewTrip: Identifiable, Hashable, Sendable {
         isClosed: Bool = false, extras: NativeTripExtras = .none
     ) throws {
         guard linkedEventIDs.count <= 10000 else { throw DomainValidationError.outOfRange("overview links") }
+        let planned = extras.categoryPlan
+        guard Set(planned.map(\.category)).count == planned.count, planned.count <= 100 else {
+            throw DomainValidationError.invalidValue("trip category plan")
+        }
+        for row in planned { try row.planned.require(currency: definition.budget.currency) }
         self.id = id; self.definition = definition; self.linkedEventIDs = linkedEventIDs; self.isClosed = isClosed
         self.extras = extras
     }
@@ -44,7 +49,7 @@ public struct NativeOverviewTrip: Identifiable, Hashable, Sendable {
             settlements: base.sharing.settlements)
         return try .init(
             id: id, definition: definition, linkedEventIDs: links, isClosed: closed ?? isClosed,
-            extras: .init(travelCurrency: base.travelCurrency, sharing: sharing))
+            extras: .init(travelCurrency: base.travelCurrency, sharing: sharing, categoryPlan: base.categoryPlan))
     }
 
     public func requireValidLinks(in read: FinancialEngineRead, scope: NativeOverviewScope) throws {

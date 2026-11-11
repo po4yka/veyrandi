@@ -1,4 +1,3 @@
-import Foundation
 import VeyrandiCore
 
 /// Owner decision 2026-11-08: a split part can move money to another account of the person. The expense keeps its

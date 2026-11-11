@@ -124,7 +124,6 @@ need concrete evidence before activation.
 | F-052 | [Trips, travel budgets, and currency](planning/f-052-trip-budget-currency.md) | Plan and review a trip independently from routine spending while preserving each purchase's original currency and date. |
 | F-053 | [Spending maps and merchant visits](planning/f-053-spending-maps-merchant-visits.md) | Add a location-based view of recorded spending that remains useful when location access is unavailable. |
 | F-054 | [Jobs, shifts, and pay estimates](planning/f-054-jobs-shifts-pay.md) | Connect recorded work to estimated earnings without implying that a shift proves an actual income payment. |
-| F-055 | [Business records, clients, and tax summaries](planning/f-055-business-client-summaries.md) | Separate user-recorded business activity from personal spending and provide inspectable summaries for later review. |
 | F-056 | [Grocery lists and running totals](planning/f-056-grocery-list-running-total.md) | Help the user manage a shopping list and estimate the basket cost before recording a confirmed purchase. |
 | F-057 | [Split bills and settlement](planning/f-057-split-bills-settlement.md) | Allocate a shared bill and track repayments without confusing each person's share with cash paid by the recorder. |
 | F-058 | [Habit savings and weekend plans](planning/f-058-habit-weekend-savings.md) | Help the user compare an intentional spending habit with recorded behavior while labeling avoided costs as estimates. |

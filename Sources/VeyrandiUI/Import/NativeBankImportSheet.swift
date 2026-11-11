@@ -84,7 +84,8 @@
                     .disabled(session.isReading)
                     .accessibilityIdentifier("native.import.choose")
                     if session.isReading {
-                        ProgressView()
+                        // The bank file read shares the scan sweep of receipts and photos (DESIGN.md section 10).
+                        ProgressView().frame(maxWidth: .infinity, minHeight: 44).scanSweep(active: true)
                     }
                     if let failure = session.readFailure {
                         Text.shell(Self.sentence(failure))

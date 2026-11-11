@@ -95,7 +95,7 @@
                         .annotation(position: .overlay, alignment: .trailing) {
                             if !textSize.isAccessibilitySize {
                                 Text.shell("avg").font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
-                                    .padding(.horizontal, 6).padding(.vertical, 2)
+                                    .padding(.horizontal, 8).padding(.vertical, 4)
                                     .background(.background.secondary, in: Capsule()).padding(.trailing, 4)
                             }
                         }
@@ -282,6 +282,7 @@
         }
 
         func incomeDot(_ day: NativeOverviewDay) -> some View {
+            // swiftlint:disable:next native_spacing_scale - a dot inset, not spacing.
             Circle().fill(colors.positive).frame(width: 5, height: 5).padding(3)
                 .overlay {
                     if displayedDay == day.date {

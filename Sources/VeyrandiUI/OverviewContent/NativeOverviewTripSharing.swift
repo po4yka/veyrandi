@@ -112,7 +112,8 @@
                 get: { trip.extras.travelCurrency?.code },
                 set: { code in
                     let chosen = code.flatMap { try? Currency(code: $0) }
-                    let extras = NativeTripExtras(travelCurrency: chosen, sharing: trip.extras.sharing)
+                    let extras = NativeTripExtras(
+                        travelCurrency: chosen, sharing: trip.extras.sharing, categoryPlan: trip.extras.categoryPlan)
                     Task {
                         failed = await !NativeTripExtrasWriter(content: content, read: ledger.financialRead)
                             .save(trip, extras: extras)

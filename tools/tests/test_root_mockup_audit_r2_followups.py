@@ -101,7 +101,7 @@ class LifeFormBuilderTests(unittest.TestCase):
 
     def test_every_life_and_capital_form_is_a_grouped_form(self):
         self.assert_script("""
-            const forms = [['goal'], ['debt'], ['position'], ['asset'], ['job'], ['business'], ['list'], ['habit'], ['item']];
+            const forms = [['goal'], ['debt'], ['position'], ['asset'], ['job'], ['list'], ['habit'], ['item']];
             for (const [kind] of forms) {
               run("S.screen='planning'; UI.page=null; render()"); run("closeSheet(true)");
               run("lfOpen('" + kind + "')");

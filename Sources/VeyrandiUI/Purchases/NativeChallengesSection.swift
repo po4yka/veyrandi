@@ -22,7 +22,13 @@
                 }
                 .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.purchases.challenge.add").nativeWriteControl()
-                ForEach(session.book.challenges) { challenge in row(challenge) }
+                ForEach(session.book.challenges) { challenge in
+                    NavigationLink {
+                        NativeChallengePage(session: session, id: challenge.id)
+                    } label: {
+                        row(challenge)
+                    }
+                }
             } header: {
                 Text.shell("Challenges")
             }
@@ -36,7 +42,7 @@
                 Text(verbatim: "\(text.day(challenge.period.start)) – \(text.day(challenge.period.end))")
                     .font(.footnote).foregroundStyle(.secondary)
                 if let book = ledger.book, let today = NativeFinancialDay.current(referenceDate) {
-                    status(challenge, book: book, today: today)
+                    NativeChallengeStatusText(session: session, challenge: challenge, book: book, today: today)
                     days(challenge, book: book, today: today)
                 }
             }
@@ -50,9 +56,32 @@
             .accessibilityIdentifier("native.purchases.challenge.\(challenge.id.uuidString)")
         }
 
-        @ViewBuilder private func status(
+        @ViewBuilder private func days(
             _ challenge: NativeSpendingChallenge, book: LedgerBook, today: FinancialDate
         ) -> some View {
+            let captures = session.book.captures
+            let result = try? NativeChallenges.days(challenge, ledger: book, captures: captures, today: today)
+            if let states = result {
+                let avoided = states.filter { $0.state == .avoided }.count
+                let consumed = states.filter { $0.state == .consumed }.count
+                Text.shell("Days without spending: \(avoided). Days with spending: \(consumed).")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    /// The status of a challenge: Over with its records, Unknown with drafts to review, or On track.
+    struct NativeChallengeStatusText: View {
+        let session: NativePurchaseSession
+        let challenge: NativeSpendingChallenge
+        let book: LedgerBook
+        let today: FinancialDate
+        @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
+
+        private var text: NativePurchaseText { .init(locale: locale, hidden: hidden) }
+
+        var body: some View {
             let captures = session.book.captures
             switch try? NativeChallenges.status(challenge, ledger: book, captures: captures, today: today) {
             case .over(let spent, let records)?:
@@ -70,24 +99,13 @@
                 Text.shell("Unavailable")
             }
         }
-
-        @ViewBuilder private func days(
-            _ challenge: NativeSpendingChallenge, book: LedgerBook, today: FinancialDate
-        ) -> some View {
-            let captures = session.book.captures
-            let result = try? NativeChallenges.days(challenge, ledger: book, captures: captures, today: today)
-            if let states = result {
-                let avoided = states.filter { $0.state == .avoided }.count
-                let consumed = states.filter { $0.state == .consumed }.count
-                Text.shell("Days without spending: \(avoided). Days with spending: \(consumed).")
-                    .font(.footnote).foregroundStyle(.secondary)
-            }
-        }
     }
 
     /// Adds a challenge with a period, a scope of categories or payees, and an allowance (zero for no spending).
     struct NativeChallengeForm: View {
         let session: NativePurchaseSession
+        /// The challenge to edit; nil adds one.
+        var original: NativeSpendingChallenge?
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
         @Environment(\.locale) private var locale
@@ -108,7 +126,7 @@
                     payeesSection
                     if failed { Text.shell("Enter a name, choose a category or a payee, and an allowance.") }
                 }
-                .navigationTitle(Text.shell("Add challenge"))
+                .navigationTitle(Text.shell(original == nil ? "Add challenge" : "Edit challenge"))
                 .toolbarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
@@ -128,7 +146,7 @@
                         .accessibilityIdentifier("native.purchases.challenge.save")
                     }
                 }
-                .onAppear { currency = currency ?? currencies.first }
+                .onAppear(perform: fill)
             }
         }
 
@@ -180,15 +198,32 @@
                 set: { if $0 { set.wrappedValue.insert(id) } else { set.wrappedValue.remove(id) } })
         }
 
+        private func fill() {
+            guard let original, name.isEmpty else {
+                currency = currency ?? currencies.first
+                return
+            }
+            name = original.name
+            start = NativeFinancialDay.display(original.period.start) ?? start
+            end = NativeFinancialDay.display(original.period.end) ?? end
+            categories = original.categories; payees = original.payees
+            currency = original.allowance.currency
+            allowance = LocalizedMoneyInput.text(original.allowance, locale: locale)
+        }
+
         private func save() async {
             guard let currency, let first = NativeFinancialDay.from(start), let last = NativeFinancialDay.from(end),
                 let money = try? LocalizedMoneyInput.parse(allowance, currency: currency, locale: locale)
             else { failed = true; return }
             let saved = await session.update { book in
-                book.challenges.append(
-                    try NativeSpendingChallenge(
-                        name: name, period: .init(start: first, end: last), categories: categories, payees: payees,
-                        allowance: money))
+                let challenge = try NativeSpendingChallenge(
+                    id: original?.id ?? UUID(), name: name, period: .init(start: first, end: last),
+                    categories: categories, payees: payees, allowance: money)
+                if let index = book.challenges.firstIndex(where: { $0.id == challenge.id }) {
+                    book.challenges[index] = challenge
+                } else {
+                    book.challenges.append(challenge)
+                }
             }
             if saved { dismiss() } else { failed = true }
         }

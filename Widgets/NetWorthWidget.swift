@@ -1,6 +1,5 @@
 import SwiftUI
 import VeyrandiApplication
-import VeyrandiCore
 import WidgetKit
 
 /// Net worth today, the change since the end of the previous month, and the month-end trend.
@@ -108,7 +107,7 @@ struct NetWorthTrend: View {
                         SystemSurfaceColor.chartNeutral(palette), style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
                 current
             }
-            .padding(6)
+            .padding(8)
         } else {
             RoundedRectangle(cornerRadius: 8).fill(.quaternary.opacity(0.4))
         }

@@ -26,6 +26,7 @@ struct NativeOverviewWireTrip: Codable {
     let members: [String]
     let payers: [NativeOverviewWirePayer]
     let settlements: [NativeOverviewWireSettlement]
+    let categoryPlan: [NativeOverviewWireCategoryBudget]
     init(_ value: NativeOverviewTrip) {
         id = value.id; name = value.definition.name; kind = value.definition.kind.rawValue
         dates = .init(value.definition.dates); budget = .init(value.definition.budget)
@@ -35,6 +36,9 @@ struct NativeOverviewWireTrip: Codable {
         payers = sharing.payers.sorted { $0.key.uuidString < $1.key.uuidString }
             .map { .init(event: $0.key, member: $0.value) }
         settlements = sharing.settlements.map(NativeOverviewWireSettlement.init)
+        categoryPlan = value.extras.categoryPlan.map {
+            .init(category: $0.category.rawValue, planned: .init($0.planned))
+        }
     }
     func value() throws -> NativeOverviewTrip {
         guard let kind = ContextKind(rawValue: kind), Set(events).count == events.count else {
@@ -47,8 +51,17 @@ struct NativeOverviewWireTrip: Codable {
         return try .init(
             id: id, definition: .init(name: name, kind: kind, dates: dates.value(), budget: budget.value()),
             linkedEventIDs: Set(events), isClosed: closed,
-            extras: .init(travelCurrency: travel.map { try Currency(code: $0) }, sharing: sharing))
+            extras: .init(
+                travelCurrency: travel.map { try Currency(code: $0) }, sharing: sharing,
+                categoryPlan: categoryPlan.map {
+                    try .init(category: .init($0.category), planned: $0.planned.value())
+                }))
     }
+}
+
+struct NativeOverviewWireCategoryBudget: Codable {
+    let category: UUID
+    let planned: LedgerWireMoney
 }
 
 struct NativeOverviewWirePayer: Codable {

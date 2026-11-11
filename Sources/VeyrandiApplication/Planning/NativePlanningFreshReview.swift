@@ -20,6 +20,7 @@ extension NativeGoalInput {
     public func startingFreshReview() throws -> Self {
         try .init(
             restoringGoalID: goalID, targetID: targetID, operationID: UUID(), spaceID: spaceID, original: original,
-            name: name, currency: currency, deadline: deadline)
+            name: name, currency: currency, deadline: deadline, account: account, minimumReserve: minimumReserve,
+            monthlyContribution: monthlyContribution)
     }
 }

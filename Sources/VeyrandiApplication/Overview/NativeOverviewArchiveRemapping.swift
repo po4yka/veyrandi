@@ -22,9 +22,16 @@ public extension NativeOverviewState {
             let payers = Dictionary(
                 sharing.payers.compactMap { key, member in mapped[key].map { ($0, member) } },
                 uniquingKeysWith: { first, _ in first })
+            // A planned category that the restore did not keep leaves the plan.
+            let plan = try trip.extras.categoryPlan.compactMap { row -> NativeTripCategoryBudget? in
+                let source = ScopedReference<VeyrandiCore.Category>(spaceID: scope.spaceID, id: row.category)
+                guard restored.identityBindings[EntityPointer(source)] != nil else { return nil }
+                return try .init(category: restored.reference(for: source).id, planned: row.planned)
+            }
             let extras = NativeTripExtras(
                 travelCurrency: trip.extras.travelCurrency,
-                sharing: try .init(members: sharing.members, payers: payers, settlements: sharing.settlements))
+                sharing: try .init(members: sharing.members, payers: payers, settlements: sharing.settlements),
+                categoryPlan: plan)
             return try NativeOverviewTrip(
                 id: trip.id, definition: trip.definition, linkedEventIDs: Set(mapped.values), isClosed: trip.isClosed,
                 extras: extras)

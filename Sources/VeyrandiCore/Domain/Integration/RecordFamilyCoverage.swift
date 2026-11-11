@@ -120,7 +120,6 @@ extension EntityPointer {
             isTarget(BillParticipant.self),
             isTarget(BillShare.self),
             isTarget(BillSettlement.self),
-            isTarget(BusinessAllocation.self),
             isTarget(Context.self),
             isTarget(ContextLink.self),
             isTarget(HabitOccurrence.self),

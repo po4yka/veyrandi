@@ -142,6 +142,7 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
                 case .receivedCashAssignment(let review): review.basis
                 case .reviewedFundingUse(let review): review.basis
                 case .reviewedPlanFundingUse(let review): review.basis
+                case .reviewedGoalRelease(let review): review.basis
                 default: nil
                 }
             if let reviewedBasis, reviewedBasis != currentBasis { throw DomainValidationError.conflict }

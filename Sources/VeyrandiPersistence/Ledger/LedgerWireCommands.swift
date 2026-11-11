@@ -45,6 +45,7 @@ enum LedgerWireOperation: Codable {
     case reviewedPlanFundingUse(LedgerWireReviewedPlanUse)
     case reviewedFundingProposal(LedgerWireReviewedProposal)
     case reviewedFundingMove(LedgerWireReviewedMove)
+    case reviewedGoalRelease(LedgerWireReviewedGoalRelease)
     case fundingTarget(LedgerWireFundingTarget), goal(LedgerWireGoal)
     case trashEvents([UUID]), restore(UUID)
     // The closed Codable representation must map every typed Core case exhaustively.
@@ -84,6 +85,7 @@ enum LedgerWireOperation: Codable {
         case .reviewedPlanFundingUse(let record): self = .reviewedPlanFundingUse(.init(record))
         case .reviewedFundingProposal(let record): self = .reviewedFundingProposal(.init(record))
         case .reviewedFundingMove(let record): self = .reviewedFundingMove(.init(record))
+        case .reviewedGoalRelease(let record): self = .reviewedGoalRelease(.init(record))
         case .trashEvents(let ids): self = .trashEvents(ids.map(\.rawValue).sorted { $0.uuidString < $1.uuidString })
         case .restore(let id): self = .restore(id.rawValue)
         }
@@ -125,6 +127,7 @@ enum LedgerWireOperation: Codable {
         case .reviewedFundingUse(let record): return try .reviewedFundingUse(record.value())
         case .reviewedFundingProposal(let record): return try .reviewedFundingProposal(record.value())
         case .reviewedFundingMove(let record): return try .reviewedFundingMove(record.value())
+        case .reviewedGoalRelease(let record): return try .reviewedGoalRelease(record.value())
         case .trashEvents(let ids):
             guard Set(ids).count == ids.count else { throw LedgerPersistenceError.invalidArchive }
             return .trashEvents(Set(ids.map { EntityID<LedgerEvent>($0) }))

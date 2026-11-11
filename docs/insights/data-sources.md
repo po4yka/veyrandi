@@ -12,6 +12,27 @@ Status: Planned. Source review date: 2026-10-03.
 
 This document defines candidate data routes for personal financial facts. It does not enable a provider, approve every series from an institution, or claim a working application integration. [F-150](../features/insights/f-150-statistical-source-contracts.md) requires an explicit contract for each accepted metric. [F-151](../features/insights/f-151-statistical-data-retrieval.md) controls retrieval; [F-152](../features/insights/f-152-statistical-comparability.md) controls transformations; [F-153](../features/insights/f-153-statistical-provenance-and-availability.md) controls evidence and suppression.
 
+## First-release sources (owner decision 2026-11-11)
+
+The owner selected three offices. Each one is off until the person turns it on in
+Settings › Privacy › Personal facts › Sources and accepts its disclosure. Each one
+turns off by itself, and turning it off drops its table. The rights findings are in
+[data feed rights](../research/data-feed-rights.md); the owner decides each feed
+before release.
+
+| Source | Series and request | Contract | Limits |
+| --- | --- | --- | --- |
+| Eurostat | `ilc_di01`, GET with `geo`, `statinfo=TC`, `unit=EUR`, `quant_inc=D1`…`D9`, `lastTimePeriod=1` | Top cut-offs of deciles 1–9 of annual equivalised net income of persons (modified OECD scale), EUR, latest year. The `updated` stamp is the release. A value between two cut-offs gives a 10-point band; below D1 is 0–10 %, above D9 is 90–100 %. | 64 KB response, 25 s timeout, no retry, at most one read a day. About 3.5 KB observed on 2026-11-11 (Germany, 2025). |
+| Geostat | PX-Web `income.px`, POST, Target = per capita, Source = total income, Area = Georgia, `json-stat` | Average monthly total income per person, GEL. The latest year with a value. The table has no useful update stamp, so the release is the year and the value. An average gives a ratio only, never a rank. | 64 KB response, 25 s timeout, no retry, at most one read a day. About 1.2 KB observed on 2026-11-11 (2025: 630.7). The table path needs a trailing slash. |
+| Rosstat | None | No channel: `rosstat.gov.ru` did not open from the development network, and its certificate chain is not trusted by default. The source shows as not available and cannot be turned on. | — |
+
+A request names the series and the area only. The income profile (monthly
+household income, its currency, people of 14 and over, children under 14) stays on
+the device and is compared only with a source in the same currency. A saved fact
+keeps its source, area, year and release; a newer release, another area or a source
+that is off marks it as old. Eurostat results say that Veyrandi computed them and
+that Eurostat is not responsible for them.
+
 ## Candidate sources and access
 
 | Institution and channel | Candidate use | Important boundary |

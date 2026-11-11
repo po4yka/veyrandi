@@ -23,6 +23,12 @@ public struct NativeGoalInput: Hashable, Sendable {
     public var name: String
     public var currency: Currency?
     public var deadline: FinancialDate?
+    /// The savings account unit that holds the goal money, in the goal currency.
+    public var account: EntityID<AccountUnit>?
+    /// The amount that a release must keep in the goal unless the person confirms it.
+    public var minimumReserve: Money?
+    /// A contribution that the goal suggests once each month. A goal has a deadline or a monthly contribution.
+    public var monthlyContribution: Money?
 
     public init(spaceID: SpaceID) {
         self.spaceID = spaceID; goalID = .init(); targetID = .init(); operationID = UUID()
@@ -36,37 +42,50 @@ public struct NativeGoalInput: Hashable, Sendable {
         switch source.target.definition.policy {
         case .manual: deadline = nil
         case .amountByDate(let date): deadline = date
+        case .recurringContribution(let amount, 1): deadline = nil; monthlyContribution = amount
         default: throw DomainValidationError.invalidState("unsupported goal contribution policy")
         }
-        guard source.goal.account == nil,
-            source.target.definition.minimumReserve == nil, source.target.definition.priority == 0
-        else { throw DomainValidationError.invalidState("unsupported goal context") }
+        guard source.target.definition.priority == 0 else {
+            throw DomainValidationError.invalidState("unsupported goal context")
+        }
         spaceID = source.goal.metadata.spaceID; goalID = source.goal.id; targetID = source.target.id
         original = source; operationID = UUID(); name = source.target.name
         currency = source.target.definition.target?.currency
+        account = source.goal.account?.id
+        minimumReserve = source.target.definition.minimumReserve
     }
     public init(
         restoringGoalID: EntityID<SavingsGoal>, targetID: EntityID<FundingTarget>, operationID: UUID,
-        spaceID: SpaceID, original: NativeGoalSource?, name: String, currency: Currency?, deadline: FinancialDate?
+        spaceID: SpaceID, original: NativeGoalSource?, name: String, currency: Currency?, deadline: FinancialDate?,
+        account: EntityID<AccountUnit>? = nil, minimumReserve: Money? = nil, monthlyContribution: Money? = nil
     ) throws {
         if let original {
             try original.goal.metadata.require(spaceID: spaceID)
             guard original.goal.id == restoringGoalID, original.target.id == targetID,
-                original.goal.account == nil,
-                original.target.definition.minimumReserve == nil, original.target.definition.priority == 0,
-                original.target.definition.purpose == .goal
+                original.target.definition.priority == 0, original.target.definition.purpose == .goal
             else {
                 throw DomainValidationError.conflict
             }
         }
         if let original {
             switch original.target.definition.policy {
-            case .manual, .amountByDate: break
+            case .manual, .amountByDate, .recurringContribution(_, 1): break
             default: throw DomainValidationError.invalidState("unsupported goal contribution policy")
             }
         }
         self.spaceID = spaceID; goalID = restoringGoalID; self.targetID = targetID; self.operationID = operationID
         self.original = original; self.name = name; self.currency = currency; self.deadline = deadline
+        self.account = account; self.minimumReserve = minimumReserve; self.monthlyContribution = monthlyContribution
+    }
+
+    /// The contribution policy: a deadline, a monthly contribution, or manual contributions.
+    func policy() throws -> ContributionPolicy {
+        switch (deadline, monthlyContribution) {
+        case (let date?, nil): return .amountByDate(date)
+        case (nil, let amount?): return .recurringContribution(amount, everyCycles: 1)
+        case (nil, nil): return .manual
+        case (_?, _?): throw DomainValidationError.invalidValue("goal deadline or monthly contribution")
+        }
     }
 
 }
@@ -102,13 +121,17 @@ public enum NativeGoalPreparation {
         let goalMetadata = try RecordMetadata(
             spaceID: input.spaceID, createdAt: input.original?.goal.metadata.createdAt ?? instant,
             updatedAt: instant)
+        if let account = input.account {
+            try NativeGoalAssignmentPreparation.requireSource(
+                .accountUnit(.init(spaceID: input.spaceID, id: account)), currency: currency, book: read.ledger)
+        }
         let target = try FundingTarget(
             id: input.targetID, metadata: targetMetadata, name: input.name,
             definition: .init(
-                purpose: .goal, target: amount, policy: input.deadline.map(ContributionPolicy.amountByDate) ?? .manual))
+                purpose: .goal, target: amount, policy: try input.policy(), minimumReserve: input.minimumReserve))
         let goal = try SavingsGoal(
             id: input.goalID, metadata: goalMetadata, target: .init(spaceID: input.spaceID, id: target.id),
-            image: input.original?.goal.image)
+            account: input.account.map { .init(spaceID: input.spaceID, id: $0) }, image: input.original?.goal.image)
         var expected: [ExpectedLedgerRevision] = []
         if let original = input.original {
             expected = [
@@ -139,6 +162,9 @@ public enum NativeGoalPreparation {
             input.spaceID.rawValue.uuidString, input.goalID.rawValue.uuidString, input.targetID.rawValue.uuidString,
             input.name, amount.currency.code, amount.amount.canonicalString,
             input.deadline.map { "\($0.year)-\($0.month)-\($0.day)" } ?? "manual",
+            input.account?.rawValue.uuidString ?? "no-account",
+            input.minimumReserve?.amount.canonicalString ?? "no-reserve",
+            input.monthlyContribution?.amount.canonicalString ?? "no-monthly",
             deviceID.uuidString, String(instant.timeIntervalSinceReferenceDate),
         ]
         return SHA256.hash(data: try JSONEncoder().encode(values)).map { String(format: "%02x", $0) }.joined()

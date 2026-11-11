@@ -11,6 +11,8 @@ struct SystemSurfaceSnippetView: View {
         /// Nil asks for the expense of the month in all categories.
         case categorySpending(categoryID: UUID?)
         case subscriptionCount
+        /// "When is rent due?": the next occurrence with this title.
+        case due(title: String)
     }
 
     let snapshot: SystemSurfaceSnapshot?
@@ -84,6 +86,8 @@ struct SystemSurfaceSnippetAnswer {
             }
             .font(.title2.weight(.semibold))
             Text(verbatim: text("Open to unlock")).font(.footnote).foregroundStyle(.secondary)
+        } else if case .due(let title) = kind, let content {
+            dueView(content.upcoming.next(titled: title), title: title)
         } else if let content, let hero = hero(content) {
             if let count = hero.count {
                 Text(verbatim: count).font(SystemSurfaceFigure.font(face: "Geist-Bold", size: 34)).lineLimit(1)
@@ -109,6 +113,7 @@ struct SystemSurfaceSnippetAnswer {
     var label: String {
         if case .locked = snapshot?.state { return text("locked") }
         guard let content else { return text("No data yet") }
+        if case .due(let title) = kind { return dueLabel(content.upcoming.next(titled: title), title: title) }
         if let hero = hero(content) { return isHidden ? hero.hiddenSaid : hero.said }
         guard let sentence = sentence(content) else { return text("No data yet") }
         if isHidden { return text("\(sentence.category ?? text("Expense")) this month, amounts hidden") }
@@ -125,7 +130,7 @@ struct SystemSurfaceSnippetAnswer {
         switch kind {
         case .budgetRemaining: budgetHero(content)
         case .subscriptionCount: subscriptionHero(content)
-        case .categorySpending: nil
+        case .categorySpending, .due: nil
         }
     }
 
@@ -189,6 +194,47 @@ struct SystemSurfaceSnippetAnswer {
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }
+    }
+
+    /// "Rent of €702.00 is due on 1 Oct from Everyday." with the date as a chip; the day and the month stay together.
+    /// Hidden mode keeps the title, the date, and the account and drops the amount.
+    @ViewBuilder private func dueView(_ item: SystemSurfaceUpcoming.Item?, title: String) -> some View {
+        if let item {
+            Text(dueSentence(item))
+            if isHidden {
+                Text(verbatim: text("Amounts are hidden")).font(.footnote).foregroundStyle(.secondary)
+            }
+        } else {
+            Text(verbatim: text("Nothing named \(title) is due in the next 14 days.")).font(.title3.weight(.semibold))
+        }
+    }
+
+    private func dueSentence(_ item: SystemSurfaceUpcoming.Item) -> AttributedString {
+        let date = text.dayMonth(item.date)
+        let value = isHidden ? nil : item.amount.map { text.money($0, precision: .exact) }
+        let plain =
+            switch (value, item.accountName) {
+            case (let value?, let account?): text("\(item.title) of \(value) is due on \(date) from \(account).")
+            case (let value?, nil): text("\(item.title) of \(value) is due on \(date).")
+            case (nil, let account?): text("\(item.title) is due on \(date) from \(account).")
+            case (nil, nil): text("\(item.title) is due on \(date).")
+            }
+        var sentence = AttributedString(plain)
+        sentence.font = SystemSurfaceFigure.font(face: "Geist-SemiBold", size: 22)
+        if let range = sentence.range(of: date) {
+            sentence[range].font = SystemSurfaceFigure.font(face: "Geist-Medium", size: 19)
+            sentence[range].backgroundColor = SystemSurfaceColor.tint(snapshot?.palette ?? .slate).opacity(0.15)
+        }
+        return sentence
+    }
+
+    private func dueLabel(_ item: SystemSurfaceUpcoming.Item?, title: String) -> String {
+        guard let item else { return text("Nothing named \(title) is due in the next 14 days.") }
+        let date = text.dayMonth(item.date)
+        guard !isHidden, let amount = item.amount else {
+            return text("\(item.title) is due on \(date)") + (isHidden ? ", " + text("amounts hidden") : "")
+        }
+        return text("\(item.title) of \(text.spoken(amount)) is due on \(date)")
     }
 
     /// The sentence at Title 2 in Geist, with the category as a decorative chip on a light tint fill.

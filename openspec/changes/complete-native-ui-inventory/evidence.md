@@ -1988,3 +1988,127 @@ Open, not fixed:
 
 Blocked on owner resources, so 9.1 stays open: 3.2 and 4.4 (a statistical series), 5.2 and 5.2c (two iCloud accounts and a CloudKit container), 8.2 (a physical device).
 
+
+## Capital and life tools gaps, and business removal (2026-11-11)
+
+Owner decision 2026-11-11: no business tools. Business code, the client payee role, the business mockups, F-055 and
+J-031 are removed; the delta removes the business requirements. Audit rows Capital 19, 20, 24 and 25 are implemented;
+21 to 23 are removed. Capital 7 (account menu) stays open.
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Red, weekend links | `swift test` before the implementation | build failed: `NativeWeekendWindow` had no `goal` or `habit` |
+| Red, goal releases | `swift test --filter NativeGoalContributionTests` after the money review | 3 issues: confirmed reserve release refused; withdrawal kept a reason |
+| Package tests, merged tree | `swift test` | exit 0, 1110 tests in 181 suites |
+| Goal, weekend, trip focus | `swift test --filter 'NativeGoalContributionTests\|NativeGoalLinkedTransferTests\|NativeGoalFieldsTests\|aGoalReversalAndItsReasonSurviveRestart\|NativeFundingUseTests\|NativePlanningDraft'` | exit 0 |
+| Mockup tests | `PYTHONPATH=tools/tests python3 -m unittest` on the 8 changed modules | 637 tests OK |
+| Delta | `./tools/openspec.sh validate complete-native-ui-inventory --strict` | no error in capital-life-models; earlier long-text warnings in other specs remain |
+| iOS build | `veyrandi-ios-slot.sh ./tools/build.sh` | Unsigned Simulator build passed |
+| Money review | read-only reviewer on 6cb64169 | 1 high and 2 low findings fixed in 99928c1e |
+
+Not observed: the native screens were not run in a Simulator. An ordinary release while the space has any funding gap
+is still refused unless confirmed; that rule belongs to the funding engine and is not changed here.
+## Task 4.4 rollup
+
+Date: 2026-11-11. Branch `claude/busy-heyrovsky-0e7bb1`.
+
+Statistical sources (owner decision 2026-11-11):
+
+- Settings › Privacy › Personal facts › Sources: Geostat, Eurostat and Rosstat, each off until the person accepts its disclosure, each on and off by itself. Off drops the table; nothing is sent for it after that. Rosstat has no readable channel (the site did not open; its certificate chain is not trusted by default), so it cannot be turned on.
+- Channels were checked with public GET/POST requests on 2026-11-11: Eurostat `ilc_di01` (about 3.5 KB), Geostat PX-Web `income.px` (about 1.2 KB). Contracts and limits: `docs/insights/data-sources.md`, "First-release sources". Rights: `docs/research/data-feed-rights.md`; the Eurostat disclaimer shows with each computed band.
+- Income comparison: Eurostat decile cut-offs give a 10-point band of people with a lower equivalised income; Geostat gives a ratio to the average, never a rank. The private profile (income, currency, household) stays on the device; a source in another currency compares nothing.
+- Saved facts keep source, area, year and release, and read as old after a new release, another area, or a source that is off.
+
+Audit rows of "Analytics and purchase decisions":
+
+| Row | Result |
+| --- | --- |
+| 10, 12 | Already in place after 4.4c (plan Wait section, Check / Decide / Change decision, Add new with a filled expense, Reopen). |
+| 13 | Add chooser, Plans, plan detail in place. Share sheet entry open: no share extension exists; it belongs to F-018 (records lane). |
+| 15, 16 | Work-time inputs from the viewer's own job shifts in a period, cost from a priced plan (default: first priced purchase plan), "Uses your own jobs and pay"; Planning entry "Work-time comparison". |
+| 17 | "Check a purchase" App Intent and Siri phrase open the check with item and price; Shortcuts and Wallet guide page with the "App is opened" recipe. Open: the in-snippet Buy now / Wait / Skip. |
+| 18 | Goal delay: price over the goal's remaining amount a day to its date, rounded up. |
+| 19 | Pay basis from a chosen job; "Set a budget" and "Set a pay basis" fixes; "Shown in money terms". Open: the hours bar in the check line. |
+| 20 | Wait by price editor per space; a higher price never waits less; commitments only lengthen. |
+| 21 | Planning Waiting block: up to 3 waits, empty copy, Not spent and Moved to goals. |
+| 22 | Review, return and wait-ended reminders carry links that open the matching sheet; foreground banners; never before the end in any zone. |
+| 23 | Pattern rows, the leading insight and Small purchases open their records. |
+| 24 | Similar purchases and an over cap open their records. |
+| 25 | Allowance "before → after a day" and "Short by". |
+| 27 | Link or note field; reason chips at wait start and decision. |
+| 28 | Commitments in Settings › This space; challenge page with status, day states, records and Edit. Open: tag scope. |
+| 29 | Wallet reply names what the main budget has left. |
+| 30 | Month story: days left, coverage track, Days covered, Week with the most expense and Cash flow rows. |
+| 32 | Saving time from the last 3 whole months; repeated cost over 1, 5 and 10 years. |
+
+Checks:
+
+- Host: `swift test --jobs 3 --filter 'NativePurchase|NativeWallet|SystemSurfaceLink|PurchaseWireBook|ShellRouteTests|NativeSpendingCommitment|NativeIncomePosition|NativeStatistics|ShellCatalog|NativeStoryTests|NativeLifeRecordsTests|PurchaseReminderText'`: exit 0, 193 tests in 32 suites passed.
+- iOS: `./tools/build.sh` (unsigned Simulator build): exit 0.
+- Red first: the new suites (goal delay, equivalents, statistics, store, offices, session, wallet reply) were written before their types and failed to compile; the first combined build failed on the goal-delay rate type before the fix.
+- Review: two static reviewer passes. Fixed: a turn-off during a read could turn a source back on; repeated reads of one source; a wait-ended reminder could fire early in another zone; the focus sheet could miss a late ledger; comma-decimal tier prices; descending tiers.
+- Not checked: UI and e2e lanes, rendered screens, VoiceOver, Russian layout, live requests from the app (the test store reads fixed tables), real Siri.
+
+## System surfaces, visuals and iPad rows, and task 8.2 (2026-11-11)
+
+Dedicated Simulator: iPhone 17 Pro, iOS 27.0 (24A434), Xcode 27.2. Rows from the mockup gap audit
+(`dd0ca6cf`, section "System surfaces, visuals and iPad"). Owner decisions of 2026-11-11: every open row
+goes into the first release, and a mockup-only proposal gets its DESIGN.md rule first.
+
+DESIGN.md rules added first: §5 (hidden Flow tracks, Categories strip label, Overview Upcoming runway),
+§8 (context card on Planning, cover hero during and after the trip, Settled row), §10 (card to trip page
+zoom), §12 (budget warning, shared-space event, notification inbox).
+
+Package red and green (`swift test --filter <suite>`, macOS host):
+- Row 6, category glyph: `SystemSurfaceCategoryGlyphTests` red 1 of 2 (`row.icon == "bus"`), green 2 of 2; the
+  widget category rows draw the stored Lucide glyph (Uncategorized: `circle-dashed`).
+- Row 35, runway: `NativePlannedRunwayTests` red (count 0, index out of range), green with
+  `NativePlannedCalendarTests`.
+- Row 36, Settled row: `NativeTripBalanceTests/settledRowCountsSettledAgainstEverythingOwed` red 2 issues,
+  green 8 of 8.
+- Row 17, budget warning: `SystemSurfaceBudgetWarningTests` red 3 issues, green 3 of 3;
+  `BudgetWarningTextTests` red 6 issues, green 2 of 2 (EN and RU text).
+- Row 19, "When is rent due?": `SystemSurfaceUpcomingNextTests` red 2 issues, green 1 of 1.
+- Row 20, inbox: `NativeNotificationInboxTests` red 6 issues, green 2 of 2.
+- Regression: `swift test --filter "SystemSurface|NativeTripBalance|NativePlanned|Notification|NativeOverview|NativeAutomation"`,
+  129 tests in 21 suites, exit 0.
+
+Simulator red and green (`tools/test-ios.sh unit VeyrandiShellTests/<suite>`):
+- Red run: 7 tests in 7 suites, 7 issues in 5 suites: `NativeOverviewShareStripLabelTests` (row 28),
+  `NativeOverviewHiddenFlowTests` (row 29), `NativeBudgetLeadBarTests` (row 24), `HeroFigureRollTests` (row 27),
+  `ShellHideOrderTests` (row 34). `NativeContextCoverPhaseTests` (row 23) and `NativeSheetKindTests` (row 15)
+  passed at once; they were written with the code, so they have no red stage.
+- Green run on the final revision (after the review fixes): `tools/test-ios.sh unit` with 18 VeyrandiShellTests
+  suites (the seven above and eleven neighbors: shell state, sheets, routing, commands, iPad workspace,
+  notifications, Planning calendar transition), 65 of 65 tests passed (`tests-unit-20261111T113242Z`). That
+  build also compiled the app and the widget extension.
+
+Rows built without a unit test, by inspection and build only: 18 (card on Planning), 22 (zoom transition),
+25 (scan sweep on the bank file read), 30 (sidebar space button and Settings at the sidebar bottom),
+33 (Live Activity track drops at accessibility sizes).
+
+Independent review (static) found six defects; fixed in `fix(system-surfaces)`: budget warnings were dropped
+in front of the app and still marked sent; the inbox missed the daily logging identifier; the inbox showed
+delivered amounts in hidden mode; the Settled total skipped a transfer on overflow. Known limits, not fixed:
+an in-flight visible snapshot write can still land just after the Hide write until the next publication
+replaces it, and the runway rebuilds its 14 days on each body pass. A budget warning is not sent while
+amounts are hidden, because the hidden snapshot has no over status.
+
+Environment notes: `NativeAutomationRequestStoreTests` (unchanged here) failed twice with POSIX error 1 while
+the Mac was locked; it writes with complete file protection. It passed earlier the same day.
+
+Not built:
+- Row 16: the 2026-10-14 design audit repair (OT-09) removed the Transactions day-total bar, and the current
+  mockup has no bar. It waits for an owner decision.
+- Row 21: the shared-space event needs a member for each synced command. Commands carry a device, and no
+  device maps to a member, so the event cannot name who added the record. It waits for the sync and sharing work.
+
+Task 8.2:
+- `parameterSummary` on Record expense, Record income, and Record transfer, and on the new due intent.
+- Not observed: system execution through Shortcuts in the Simulator. The iOS 27.0 Simulator runtime has no
+  Shortcuts app: its Shortcuts icon opens only the `ShortcutsActions` stub (black screen), and
+  `simctl listapps` lists only `com.apple.ShortcutsActions`. Spotlight gave no App Shortcut result while the
+  machine load average was about 150 to 900. AppIntentsTesting still needs the iOS 27.2 Simulator runtime
+  (evidence "Task 8.2 Simulator parts"). So 8.2 stays open.
+- Open release item: real Siri speech, Siri entity disambiguation, and local device authentication need a
+  physical device before release (owner decision 2026-11-11).

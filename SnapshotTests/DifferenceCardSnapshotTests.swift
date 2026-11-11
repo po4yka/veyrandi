@@ -1,8 +1,9 @@
 import SnapshotTesting
 import SwiftUI
 import UIKit
+import VeyrandiApplication
 import VeyrandiCore
-import VeyrandiUI
+@testable import VeyrandiUI
 import XCTest
 
 /// Reviewed renders of the Difference card (openspec/specs/summary-card). Synthetic data only.
@@ -133,6 +134,8 @@ final class DifferenceCardSnapshotTests: XCTestCase {
             .frame(width: width, alignment: .leading)
             .padding(16)
             .background(Color(uiColor: .systemGroupedBackground))
+            // The app shell tints controls with the palette color (AppShell), so the card buttons show it here too.
+            .tint(ShellTint.color(for: .slate))
             .environment(\.locale, locale)
             .environment(\.timeZone, .gmt)
             .environment(\.dynamicTypeSize, dynamicTypeSize)

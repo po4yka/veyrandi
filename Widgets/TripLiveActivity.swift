@@ -1,7 +1,5 @@
-import ActivityKit
 import SwiftUI
 import VeyrandiApplication
-import VeyrandiCore
 import WidgetKit
 
 /// The trip Live Activity. The host app projects the content for privacy before it submits it, so this view only
@@ -101,6 +99,8 @@ struct TripActivityModel {
 /// The spent figure, its caption, and the spent-of-planned track.
 struct TripActivityFigure: View {
     let model: TripActivityModel
+    /// At accessibility text sizes the figure and the caption stay and the track drops (DESIGN.md section 16).
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -112,7 +112,9 @@ struct TripActivityFigure: View {
                     precision: .exact, size: 36)
             }
             Text(verbatim: model.caption).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-            SurfaceBar(fraction: model.fraction, isOver: (model.fraction ?? 0) > 1)
+            if !typeSize.isAccessibilitySize {
+                SurfaceBar(fraction: model.fraction, isOver: (model.fraction ?? 0) > 1)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)

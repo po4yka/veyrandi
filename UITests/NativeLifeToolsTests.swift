@@ -1,7 +1,7 @@
 import XCTest
 
-/// Life tools on the example store: a shopping checkout and its reversal, a weekend budget that reads recorded
-/// spending, and a business allocation with the local CSV export.
+/// Life tools on the example store: a shopping checkout and its reversal, and a weekend budget that reads recorded
+/// spending.
 @MainActor
 final class NativeLifeToolsTests: XCTestCase {
     /// Two priced items and one item with no price leave the estimate incomplete. The explicit checkout amount is
@@ -97,50 +97,6 @@ final class NativeLifeToolsTests: XCTestCase {
             app.shellElement("native.life.window.remaining"), contains: "€56.73",
             "The remaining budget subtracts the recorded spending.")
         lifeRetain("Weekend budget with recorded spending", in: app)
-    }
-
-    /// A business allocates the 19 September income with a label that starts with "=", and its export sheet
-    /// offers Save CSV. The system file exporter is not opened.
-    func testBusinessAllocationShowsInSummaryAndOffersCSVExport() {
-        let app = launchLifeExample()
-        openPlanningLink("native.life.open", page: "native.life.tools", in: app)
-        lifeTap(app.buttons["native.life.new.business"], in: app)
-        lifeType("Studio work", into: app.textFields["native.life.business.name"], in: app)
-        lifeTap(app.buttons["native.life.business.save"], in: app)
-        let business = lifeRow("native.life.business.row.", containing: "Studio work", in: app)
-        lifeReveal(business, in: app)
-        XCTAssertTrue(business.waitForExistence(timeout: shellTimeout)); business.tap()
-        XCTAssertTrue(app.shellElement("native.life.business").waitForExistence(timeout: shellTimeout))
-
-        lifeTap(app.buttons["native.life.allocation.add"], in: app)
-        lifeChoose(
-            app.buttons["native.life.allocation.source"],
-            option: NSPredicate(format: "label CONTAINS %@", "€1,210.00"), in: app)
-        let amount = app.textFields["native.life.allocation.amount"]
-        XCTAssertEqual(amount.value as? String, "1210.00", "The source record prefills its amount.")
-        lifeType("=SUM(A1)", into: app.textFields["Label"], in: app)
-        lifeTap(app.buttons["native.life.allocation.save"], in: app)
-        XCTAssertTrue(
-            app.buttons["native.life.allocation.save"].waitForNonExistence(timeout: shellTimeout),
-            "The allocation must save. Error: \(app.shellElement("native.life.form.error").label)")
-        let allocation = app.descendants(matching: .any).matching(
-            NSPredicate(format: "identifier BEGINSWITH %@ AND label CONTAINS %@", "native.life.allocation.", "Income")
-        ).firstMatch
-        XCTAssertTrue(allocation.waitForExistence(timeout: shellTimeout), "The allocation row must show.")
-        lifeWaitLabel(
-            app.shellElement("native.life.business.income"), contains: "€1,210.00",
-            "The summary adds the allocated income.")
-        lifeRetain("Business with one allocation", in: app)
-
-        lifeTap(app.buttons["native.life.business.export"], in: app)
-        XCTAssertTrue(app.navigationBars["Export business records"].waitForExistence(timeout: shellTimeout))
-        lifeWaitLabel(app.shellElement("native.life.export.count"), contains: "1", "The export counts one row.")
-        let save = app.buttons["native.life.export.save"]
-        XCTAssertTrue(save.waitForExistence(timeout: shellTimeout), "The export sheet must offer Save CSV.")
-        XCTAssertEqual(save.label, "Save CSV")
-        XCTAssertTrue(save.isEnabled && save.isHittable)
-        XCTAssertGreaterThanOrEqual(save.frame.height, 44)
-        lifeRetain("Export business records", in: app)
     }
 
     /// Adds one item through the item form. A nil price leaves the price unknown.

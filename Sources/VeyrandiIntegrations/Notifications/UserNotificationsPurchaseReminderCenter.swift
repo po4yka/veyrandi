@@ -8,7 +8,7 @@ import VeyrandiCore
 /// A pending request is not delivery evidence.
 public actor UserNotificationsPurchaseReminderCenter: NativePurchaseReminderScheduler {
     static let prefix = "dev.po4yka.veyrandi.purchase."
-    static let fireHour = 9
+    static let fireHour = NativePurchaseReminders.fireHour
     private let center = UNUserNotificationCenter.current()
     private let locale: Locale
     private let timeZone: TimeZone
@@ -29,10 +29,8 @@ public actor UserNotificationsPurchaseReminderCenter: NativePurchaseReminderSche
             content.title = Self.title(request.kind, russian: russian)
             content.body = Self.body(request.kind, russian: russian)
             content.sound = .default
-            var components = DateComponents(
-                calendar: Calendar(identifier: .gregorian), timeZone: timeZone, year: request.day.year,
-                month: request.day.month, day: request.day.day, hour: Self.fireHour, minute: 0)
-            components.calendar?.timeZone = timeZone
+            content.userInfo = ["link": request.link.url.absoluteString]
+            guard let components = Self.fire(request, timeZone: timeZone) else { continue }
             let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
             guard trigger.nextTriggerDate() != nil else { continue }
             let notification = UNNotificationRequest(
@@ -40,6 +38,26 @@ public actor UserNotificationsPurchaseReminderCenter: NativePurchaseReminderSche
             try? await center.add(notification)
         }
         return true
+    }
+
+    /// The fire hour on the request day in `timeZone`. A request with `notBefore` that this falls before moves day
+    /// by day until it is at or after that instant, so a wait-ended notice never comes before the end.
+    static func fire(_ request: NativePurchaseReminderRequest, timeZone: TimeZone) -> DateComponents? {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        var parts = DateComponents(year: request.day.year, month: request.day.month, day: request.day.day, hour: fireHour)
+        guard var date = calendar.date(from: parts) else { return nil }
+        if let notBefore = request.notBefore {
+            for _ in 0..<3 where date < notBefore {
+                guard let next = calendar.date(byAdding: .day, value: 1, to: date) else { return nil }
+                date = next
+            }
+            guard date >= notBefore else { return nil }
+        }
+        parts = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: date)
+        parts.calendar = calendar
+        parts.timeZone = timeZone
+        return parts
     }
 
     static func permits(_ status: UNAuthorizationStatus) -> Bool {
@@ -60,6 +78,8 @@ public actor UserNotificationsPurchaseReminderCenter: NativePurchaseReminderSche
         case (.review, true): "Проверка покупки"
         case (.returnWindow, false): "Return window"
         case (.returnWindow, true): "Срок возврата"
+        case (.waitEnded, false): "Wait ended"
+        case (.waitEnded, true): "Ожидание закончилось"
         }
     }
 
@@ -69,6 +89,8 @@ public actor UserNotificationsPurchaseReminderCenter: NativePurchaseReminderSche
         case (.review, true): "Покупка ждёт вопроса «Стоило того?»."
         case (.returnWindow, false): "A return window closes in 2 days."
         case (.returnWindow, true): "Срок возврата заканчивается через 2 дня."
+        case (.waitEnded, false): "A purchase is ready to decide."
+        case (.waitEnded, true): "Покупка готова к решению."
         }
     }
 }
