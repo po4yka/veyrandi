@@ -2233,6 +2233,8 @@ Checks on the merged tree (branch `claude/infallible-haibt-b102b1`, 2026-11-11):
 - Screen text lint: exit 0. `swift-format lint --strict` and `swiftlint lint --strict` on each changed file: exit 0.
 - `./tools/test-ios.sh ui` on a dedicated iPhone Simulator, in batches: NativeSettingsGapsTests, NativeAutomationActionTests, NativeCatalogTests, NativeSettingsScopeTests, NativeSetupTests, NativeSharedAccessTests, NativeExportScopeTests, NativePendingReviewTests, NativeBackupTests, NativeDataDeletionTests and NativeEntrySettingsTests. The first batch found 8 failures. One was a product defect: the space menu and the Settings spaces list each started a registry read on appear, so the books session was busy and a widget link to another space was dropped (`testSurfaceLinkOpensAnotherRestoredSpace`, `testPersonChoicesFollowEverySpaceAndDefaultAccountStaysInItsSpace`). The fix removes the two reads; the app already reads the spaces when it mounts a book. A second defect: the New space sheet sat on a `Section` and did not present; it now sits on the button. The other failures were tests that expected the old row order or skipped a step (scroll direction, back navigation, focus before typing, setup of the new empty space). After the fixes, each failed test passed in a rerun. `testARequestSurvivesTheEndOfTheAppBeforeTheBookOpens` failed once on the launch-animation wait under a load average above 100 and passed in the rerun without a change.
 
+After the second merge of main (merge commit `3198051a`): `./tools/build.sh` through the iOS slot exit 0; `swift test --filter "NativeEntry|NativeLocalBooks|NativeStorageFull|NativeSync"` exit 0 (66 tests); `./tools/lint.sh` exit 0. `./tools/openspec.sh validate complete-native-ui-inventory --strict` exits 1 only for long-requirement warnings in spec files that this change does not touch.
+
 Gaps:
 
 - Remove device is cooperative: the removed device stops at its next download. It is not a key rotation.
@@ -2242,4 +2244,3 @@ Gaps:
 - Members of a shared book get no `CKDatabaseSubscription` on the shared database yet, so their background sync runs only on the refresh task.
 - The privacy policy is in the app; it has no hosted URL yet.
 - Open release item: the live check of sharing with two iCloud accounts (owner decision 2026-11-11).
-- `swiftlint` on main reports findings in 37 files that this change does not touch; they are not fixed here.
