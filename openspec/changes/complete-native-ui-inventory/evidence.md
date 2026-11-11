@@ -1956,38 +1956,53 @@ Green:
 
 Not observed: a live bank response, the launch refresh on a device, Russian and the largest text size on the feed page.
 
-## Task 9.1 final gates (2026-11-09 to 2026-11-10, open)
+## Task 9.1 final gates (2026-11-09 to 2026-11-11, open)
 
-Base: local main `0074387f`. Fixes on top: `3081d9c2` to `93ffff39`. Dedicated Simulators on iOS 27.0: iPhone 17 and iPad Pro 11-inch (M5). Each run used the shared slot helper, which stops a run after 45 minutes (exit 137 or 124).
+Base: local main `0074387f`. Fixes on top: `3081d9c2` to `c271e0a4`; the last landing is local main `8e854b9f`. Dedicated Simulators on iOS 27.0: iPhone 17 and iPad Pro 11-inch (M5). Each run used the shared slot helper. It stops a run after 45 minutes, or after two hours with `VEYRANDI_SLOT_LIMIT=7200` (exit 137 or 124).
 
 | Gate | Result |
 | --- | --- |
-| `check.sh` | Passed at `f85eb6af`: lint, specs, Python tool tests, package tests, coverage 95.76% (floor 95.75%). The later commit changes one e2e test; `lint.sh` passed on it. |
-| `analyze.sh` | Not completed. Two full runs stopped at the 45-minute slot limit. Before the fixes it failed in under 45 minutes (see below). |
-| `build.sh` (unsigned Simulator build) | Passed at `f5b9e7c2`. |
+| `check.sh` | Passed at `f85eb6af`: lint, specs, Python tool tests, package tests, coverage 95.76% (floor 95.75%). Later commits change tests, lint rules and imports; `lint.sh` passed on each. |
+| `analyze.sh` | Completed in parts. Two full runs with a two-hour limit stopped at the limit after the builds and part of the analysis. A third run with the same limit analyzed the 838 files that neither run reached, with the compiler log of the second run. Together the three runs analyzed every file. They reported 67 unused imports: 61 are removed (`001dee9a`, `c3905b9e`), and 6 stay (see below). No single green run is observed. |
+| `build.sh` (unsigned Simulator build) | Passed at `f5b9e7c2`. The keep-going build of both Xcode schemes passed after the import removals. |
 | iPhone unit lane | Passed at `f5b9e7c2`. |
-| iPhone snapshot lane | Passed at `f5b9e7c2`. |
-| iPhone e2e lane | 15 of 16 pass with `93ffff39`. `ShellPrivacyCoverTests/testAddPrivacyCoverPreservesTheChooserAndUnsavedManualForm` fails; see below. |
-| iPhone UI lane | Not completed. The full lane and five batches of 24 classes each stopped at the 45-minute limit after 25 to 31 tests. In those partial runs, `NativeChartTests/testHiddenAmountsKeepTheChartNamesAndHideTheValues` failed once; not investigated. |
-| iPad lane (registry, 16 tests) | The full lane stopped at the time limit. In batches of four through the ui lane: 15 of 16 pass. `ShellEmptyStateTests/testRussianNoBudgetRecordsIsFullyRendered` fails; see below. |
+| iPhone snapshot lane | Passed at `f5b9e7c2`. After `ad7208fb` and `1d449ea5` the changed baselines were recorded and inspected, and the compare run passed. |
+| iPhone e2e lane | 16 of 16 pass at `dd0ca6cf`. |
+| iPhone UI lane | Run as 34 batches at `dd0ca6cf`. Each failure was diagnosed and fixed, then its class ran again; see the rerun list. Open: the three tests below. |
+| iPad lane (registry, 16 tests) | 16 of 16 pass at `dd0ca6cf`, in batches of four through the ui lane. |
+
+Reruns of the failed UI classes on the fixes, each passed: `NativeCapitalTests`, `NativeEntryTests`, `NativeExampleAssignmentTests`, `NativeExampleCapitalTests`, `NativeChartTests`, `ShellPrivacyTests`, `NativeTypedRouteTests`, `NativeOverviewRouteTests`, `NativeSelectionTests`, `NativePurchaseRateTests`, `NativeGoalFundingTests`, `NativeOverviewTests`, `NativeInterfaceTests`, `NativeInvestmentOpeningTests`, `NativeInvestmentRecoveryTests`, `NativeLifeRecordsTests`, `NativeInvestmentMetadataTests` and `NativeRetainedOwnerNameTests` (`tests-ui-20261111T133003Z-16664`; its cash budget test passed alone, see below). `NativeInvestmentTests` passed apart from three tests that depend on load (see below).
 
 Defects found and fixed, each with red first unless stated:
 
 - `check.sh` failed: `test_color_tokens` did not expect the CoverMid and OverviewOnIdentity color sets from `17a5ea27` (`3081d9c2`). The parity test failed at random when macOS refused `killpg` with EPERM (`f5b9e7c2`, red by a test that raises EPERM). Coverage was 95.61%, below the floor: the Members page session had no test (`f85eb6af`, behavior tests of existing code, so no red).
-- `analyze.sh` failed: it required an iOS compiler invocation for the host CLI and the StoreKit tests. It now builds the VeyrandiStoreKit scheme and treats the CLI target and its tests as host-only (`6d586ba2`). The compiler-log reader read the `-Xclang-linker` operand `@rpath/...` as a response file (`e05849a5`). 28 first-party compiler warnings in 9 files failed the warning check (`cc856ce4`, no red test: the analyzer is the check). A complete analyzer run after these fixes is not observed.
-- Design review: story captions and glyphs and the voice glyphs used fixed sizes, and seven error texts used system red; two lint rules now refuse both (`a08fb682`). The radial plot note pointed at the layout (`108ba8f8`).
+- `analyze.sh` failed: it required an iOS compiler invocation for the host CLI and the StoreKit tests. It now builds the VeyrandiStoreKit scheme and treats the CLI target and its tests as host-only (`6d586ba2`). The compiler-log reader read the `-Xclang-linker` operand `@rpath/...` as a response file (`e05849a5`). 28 first-party compiler warnings in 9 files failed the warning check (`cc856ce4`, no red test: the analyzer is the check). 61 unused imports (`001dee9a`, `c3905b9e`).
+- Analyzer false positives: with `MemberImportVisibility`, five imports that the analyzer reports are necessary: `Darwin` in `ReportScaleTests` (thread CPU clock), `WidgetKit` in the widget bundle (`WidgetBundle.main()`), and `SwiftUI` in three App Intents (`result(dialog:view:)`). Each stays with a reasoned `swiftlint:disable:next unused_import` (`5c69832a`, `662df578`). `Foundation` in `NativeAILiveTests` is used only with `-DVEYRANDI_LIVE_AI`, so it stays too.
+- Design review: story captions and glyphs and the voice glyphs used fixed sizes, and seven error texts used system red; two lint rules now refuse both (`a08fb682`). The radial plot note pointed at the layout (`108ba8f8`). Padding values off the spacing scale; a lint rule now refuses them (`e8392a1b`). The root snapshot baselines showed `RootEmptyState`, which no app view used; the view, its snapshot and the "Honest empty roots" requirement are removed (`ad7208fb`). The card snapshots did not set the palette tint (`1d449ea5`).
 - Spec review: the rate feed had no requirement; two merge markers remained; a cited 6.1 test was removed later (`0330014f`). The green run of "Foreign deposit return cash" is not recorded separately; the package tests in `check.sh` at `f85eb6af` include `DepositReturnCashTests` and `NativeDepositSettlementTests`.
 - e2e: `AppLifecycleTests` waited for `native.analysis.context`, which `e2df63f5` removed (`93ffff39`).
+- `ShellPrivacyCoverTests`: the add sheet grew, so the note field sat below the Save footer and the tap gave it no focus; the lazy form then dropped the kind row, and a swipe carried the chooser past Manual. The test now uses slow drags, which stop where they end, and reveals each row before it uses it (`571ac748`). The failure repeated in every run before the fix.
+- Shared setup: under load the launch zoom animation was still running when the setup read the window (134 x 291 points). `launchShell` now waits until the app window fills the screen (`571ac748`). No deterministic red; the measured window frame is the evidence.
+- `ShellEmptyStateTests` on the iPad, Russian at the largest text size: after rotation the lazy list had not built the empty-budget row, and a momentum swipe carried it away. The test now drags slowly until the row exists (`571ac748`).
+- Shared setup on the Russian keyboard: `LaunchTests/testRussianLaunchShowsRussianShell` read "S" from the account field; XCTest delivers the rest of the text after `typeText` returns. The setup waits for the expected value (`7948feb5`).
+- Lazy root rows under the floating tab bar: XCUITest reports a covered row as hittable, so taps reached the tab bar. `revealLazyRow` drags slowly until the row clears the tab bar; the owner name, overview trip and lazy-list tests use it (`cc1aedff`).
+- `NativeChartTests`: hidden mode now masks subscription names in the cost rows (`095c84bd`); the test expected the real name (`cc1aedff`).
+- `NativeGoalFundingTests`: the bar frames were compared for exact equality after a scroll; the test now allows 0.5 pt and logs the frames (`cc1aedff`).
+- `ShellPrivacyTests`: the Analytics More menu now has Compare periods and Places report (`69fa1eee`, with the More menu spec part).
+- `NativeRetainedOwnerNameTests`, debt: Edit moved into the `native.debt.more` menu in `8c9b0b5c`; the test opens the menu first (`33681449`).
+- `NativeInvestmentMetadataTests`: after a relaunch the tab lookup ran before the tab bar existed and fell back to a label button that does not exist. `shellTabButton` waits for the root control (`c271e0a4`).
+
+Failures that depend on host load, no code change: three `NativeInvestmentTests` failures (the quote canvas appearance, Save readiness with the keyboard, the known-cost switch) passed 3 of 3 alone (`tests-ui-20261111T120748Z-18799`). The cash budget owner name test failed because its readiness wait made its first check 376 seconds late at a load average near 190, while Save was enabled and hittable. Alone, at `8e854b9f`, it passed 1 of 1 (`tests-ui-20261111T141727Z-86656`).
 
 Open, not fixed:
 
-- `ShellPrivacyCoverTests`: the note field sits at the bottom edge of the add sheet (y 874 of 874), so the tap gives it no focus. A scroll fix moved the failure to the next steps (the lazy form drops the kind row; the chooser scrolls Manual away). The edits are not kept.
-- `ShellEmptyStateTests` on the iPad, Russian at the largest text size: after rotation the list returns to the top and the empty-budget row is below the built rows. A scroll-to-row fix reached the row, then the row left the tree while the test revealed it. The edit is not kept.
-- The analyzer and the full iPhone UI lane need longer than one 45-minute slot: the UI lane needs about 15 batches at the current load, and the analyzer cannot be split.
-- Design review findings not fixed: the root snapshot baselines still show `RootEmptyState`, which no app view uses; the Difference card repeats the period in its hidden and error states; the card snapshots do not set the palette tint; padding values off the spacing scale; `mockup-gap-audit-2026-11-05.md` is out of date (rows marked MISSING exist now). Owner questions: whether `.padding(20)` joins the spacing scale; whether the Ask AI reviews note and the plan choice rule note count as content under DESIGN.md section 1.
+- `NativeTransactionsTests/testLargestRussianCompactCommandsAndExactHiddenRecord`: in landscape at the largest Russian text with a submitted search, the list viewport is 126 pt and the row is 218 pt, so the whole row is never on screen. The test or the layout must change; owner decision.
+- `ShellDemoHeaderTests`: `testRussianLargestExampleHeaderAndSearchPreserveTheExistingExit` and `testRussianLargestTransactionsSubmittedSearchDiagnostic` fail with "The complete root control must be reachable within twelve native scroll movements". Same family as the transactions test.
+- The `implement-native-charts` spec delta still says hidden mode keeps subscription names; `095c84bd` masks them. A follow-up change must align the delta.
+- Recording the CI snapshot profiles needs a push; not done.
+- Owner questions: whether `.padding(20)` joins the spacing scale; whether the Ask AI reviews note and the plan choice rule note count as content under DESIGN.md section 1. `mockup-gap-audit-2026-11-05.md` is out of date (rows marked MISSING exist now).
 
-Blocked on owner resources, so 9.1 stays open: 3.2 and 4.4 (a statistical series), 5.2 and 5.2c (two iCloud accounts and a CloudKit container), 8.2 (a physical device).
-
+9.1 stays open while 4.4 rows 13, 17, 19 and 28, the Planning and Ask AI sessions, and 8.2 are open. Owner resources: 3.2 and 4.4 (a statistical series), 5.2 and 5.2c (two iCloud accounts and a CloudKit container), 8.2 (a physical device).
 
 ## Capital and life tools gaps, and business removal (2026-11-11)
 
