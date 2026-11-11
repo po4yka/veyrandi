@@ -105,7 +105,8 @@ public enum NativeGoalReleasePreparation {
             allocation.target == input.goal.goal.target, allocation.metadata.state.isActive
         else { throw DomainValidationError.conflict }
         let remaining = try allocation.remaining(after: book.planning.uses.filter { $0.allocation.id == allocation.id })
-        let reason = input.reason.flatMap { DomainText.label($0, maximumLength: 200) }
+        // Only a reversal keeps a reason, so a withdrawal of everything stays a withdrawal.
+        let reason = amount == nil ? input.reason.flatMap { DomainText.label($0, maximumLength: 200) } : nil
         let money: Money
         if let amount {
             try amount.require(currency: currency)
@@ -137,7 +138,9 @@ public enum NativeGoalReleasePreparation {
             review.basis.storeID.uuidString, String(review.basis.storeGeneration.rawValue),
             review.goal.id.rawValue.uuidString, review.use.id.rawValue.uuidString,
             review.use.allocation.id.rawValue.uuidString, review.use.money.amount.canonicalString, review.currency.code,
-            review.use.reason ?? "", "\(review.cutoff.year)-\(review.cutoff.month)-\(review.cutoff.day)",
+            review.use.reason ?? "",
+            review.use.kind == .released(confirmedProtectedRelease: true) ? "confirmed" : "open",
+            "\(review.cutoff.year)-\(review.cutoff.month)-\(review.cutoff.day)",
             review.timeZoneIdentifier, deviceID.uuidString,
             String(review.use.metadata.createdAt.timeIntervalSinceReferenceDate),
         ]

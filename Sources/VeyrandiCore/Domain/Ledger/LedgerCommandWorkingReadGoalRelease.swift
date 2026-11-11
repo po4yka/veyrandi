@@ -21,6 +21,12 @@ extension LedgerCommandWorkingRead {
             cutoff: review.cutoff, reportingCurrency: review.currency, records: records)
         let run = try FundingEngine.evaluate(read: captured, currentReadBasis: review.basis)
         var mutation = FundingMutation(); mutation.uses = [use]
+        // One confirmation covers a protected assignment and a reduction below the goal minimum reserve.
+        if case .released(confirmedProtectedRelease: true) = use.kind,
+            let goal = sourceBook.planning.goals.first(where: { $0.id == review.goal.id })
+        {
+            mutation.confirmedReserveReductions = [goal.target]
+        }
         let accepted = try FundingEngine.accept(run: run, mutation: mutation, currentReadBasis: review.basis)
         guard accepted.basis.storeGeneration == (try sourceBook.generation.advanced()) else {
             throw DomainValidationError.conflict

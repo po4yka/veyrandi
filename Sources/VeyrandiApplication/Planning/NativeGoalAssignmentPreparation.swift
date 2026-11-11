@@ -138,7 +138,9 @@ public enum NativeGoalAssignmentPreparation {
             review.allocation.target.id.rawValue.uuidString, source, review.currency.code,
             review.allocation.assignment.money.amount.canonicalString,
             review.allocation.assignment.protected ? "protected" : "open",
-            review.allocation.period.map { "\($0.start.year)-\($0.start.month)-\($0.start.day)" } ?? "no-period",
+            review.allocation.period.map {
+                "\($0.start.year)-\($0.start.month)-\($0.start.day)/\($0.end.year)-\($0.end.month)-\($0.end.day)"
+            } ?? "no-period",
             transfer?.rawValue.uuidString ?? "no-transfer",
             "\(review.cutoff.year)-\(review.cutoff.month)-\(review.cutoff.day)", review.timeZoneIdentifier,
             deviceID.uuidString, String(review.allocation.metadata.createdAt.timeIntervalSinceReferenceDate),
