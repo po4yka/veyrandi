@@ -3,9 +3,9 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// The lead of Planning: the Remaining hero, the summary sentence, the share bar and the pace chart of the first expense-limit
-    /// budget, with the scope sheet behind the info button. A space with no budget gets `No budget yet` and the
-    /// capsule `Set a budget` instead (root handoff, Planning entry points).
+    /// The lead of Planning: the Remaining hero, the summary sentence, the share bar and the pace chart of the first
+    /// expense-limit budget, with the scope sheet behind the info button. A space with no budget gets `No budget yet`
+    /// and the capsule `Set a budget` instead (root handoff, Planning entry points).
     struct NativePlanningLeadBlock: View {
         let lead: NativePlanningLead
         let plan: BudgetPlan?
