@@ -32,6 +32,21 @@ unit for this person in this space; it includes the currency. Selecting it requi
 an active unit and account. If it later becomes unavailable, entry asks for a new
 choice. Saving either preference preserves the other scopes.
 
+**Owner decision (2026-11-11), mockup gaps in the first release:** Settings starts with the
+spaces of this device and New space; a space other than Personal has Rename space. Then come
+Hide amounts, This space (Members and sharing, Categories and tags, Payees and rules, Spending
+commitments, Templates, Trash, Import and export), You in this space (Customize Overview, Default
+account), You across all spaces, and Help (What's new, Setup guides, Diagnostics, About Veyrandi).
+Sync and backup is the first person-wide row. It holds the sync status, a conflict choice with
+both versions, the devices of this person with Remove, the records that wait, the nightly
+encrypted backup (off by default, kept on this device, the last 7), Back up now, restore, and
+file sync to a folder in Files. Connections holds Apple Pay, bank messages through a Shortcuts
+automation, the share sheet for text, Shortcuts and Siri, the Personal data API with named
+tokens, and spreadsheet delivery to a folder. Read connections to banks stay out of the first
+release. Diagnostics is off by default; a report stays on the device until the person sends it.
+About holds the version, the privacy policy in the app, and the licenses. The app icon row
+names the one icon of the first release.
+
 Space membership follows [shared-book authority](../../features/experience/f-070-shared-books.md).
 Show members and permitted actions. Invite previews identify the exact space and
 rights. Read-only or revoked access changes the available controls and explains
