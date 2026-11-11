@@ -12,6 +12,10 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Environment(\.dismiss) private var dismiss
+        @Environment(\.nativeLifeSession) private var life
+        @Environment(NativeLedgerSession.self) private var ledger
+        @State private var job: EntityID<Job>?
+        @State private var noShifts = false
         @State private var name: String
         @State private var currencyCode: String
         @State private var payCurrencyCode: String
@@ -112,8 +116,86 @@
             .interactiveDismissDisabled()
         }
 
+        private var jobs: [NativeJob] { life?.book?.jobs.filter { !$0.archived } ?? [] }
+        private var pricedPlans: [NativePlan] {
+            life?.book?.plans.filter { !$0.archived && $0.estimate.map { $0.isPositive } == true } ?? []
+        }
+    }
+
+    extension NativeOverviewWorkInsightEditor {
+        /// The viewer's own jobs and the plans of this space fill the inputs; each value stays editable.
+        private var ownInputs: some View {
+            Section {
+                if !pricedPlans.isEmpty {
+                    Menu {
+                        ForEach(pricedPlans) { plan in
+                            Button {
+                                useCost(of: plan)
+                            } label: {
+                                Text(verbatim: plan.name)
+                            }
+                        }
+                    } label: {
+                        Text.shell("Cost from a plan")
+                    }
+                    .accessibilityIdentifier("native.overview.insight.plan")
+                }
+                if jobs.isEmpty {
+                    Text.shell("Add a job in Life tools to use its pay and shifts.")
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("native.overview.insight.noJob")
+                } else {
+                    Picker(selection: $job) {
+                        Text.shell("None").tag(EntityID<Job>?.none)
+                        ForEach(jobs) { Text(verbatim: $0.name).tag(Optional($0.id)) }
+                    } label: {
+                        Text.shell("Job")
+                    }
+                    .accessibilityIdentifier("native.overview.insight.job")
+                    Button {
+                        usePay()
+                    } label: {
+                        Text.shell("Use the pay and shifts of these dates")
+                    }
+                    .disabled(job == nil)
+                    .accessibilityIdentifier("native.overview.insight.useJob")
+                    if noShifts {
+                        Text.shell("This job has no shifts in these dates. Choose other dates or add a shift.")
+                            .accessibilityIdentifier("native.overview.insight.noShifts")
+                    }
+                }
+            } footer: {
+                Text.shell("Uses your own jobs and pay")
+            }
+        }
+
+        private func useCost(of plan: NativePlan) {
+            guard let estimate = plan.estimate else { return }
+            name = plan.name
+            currencyCode = estimate.currency.code
+            cost = NativeOverviewInputText.number(estimate.amount, locale: locale)
+        }
+
+        /// The net pay and paid hours of the chosen job's shifts from the From date through the To date.
+        private func usePay() {
+            noShifts = false
+            guard let chosen = jobs.first(where: { $0.id == job }), let read = ledger.financialRead,
+                let first = NativeFinancialDay.from(start), let last = NativeFinancialDay.from(end),
+                let period = try? FinancialDateRange(start: first, end: last),
+                let earnings = try? NativeWorkComparison.earnings(job: chosen, period: period, read: read)
+            else { noShifts = true; return }
+            switch earnings {
+            case .value(let netPay, let paidHours, _):
+                payCurrencyCode = netPay.currency.code
+                pay = NativeOverviewInputText.number(netPay.amount, locale: locale)
+                hours = NativeOverviewInputText.number(paidHours, locale: locale)
+            case .noShifts: noShifts = true
+            }
+        }
+
         private var fields: some View {
             Group {
+                ownInputs
                 Section {
                     NativeOverviewPrivateField(
                         title: "Name", text: $name, identifier: "native.overview.insight.name", focus: $focused)
@@ -160,7 +242,10 @@
             guard !initialized else { return }
             initialized = true
             editRevision = content?.value?.revision
-            guard let original else { return }
+            guard let original else {
+                if let plan = life?.book.flatMap({ NativeWorkComparison.defaultCost($0.plans) }) { useCost(of: plan) }
+                return
+            }
             cost = NativeOverviewInputText.number(original.cost.amount, locale: locale)
             pay = NativeOverviewInputText.number(original.netPay.amount, locale: locale)
             hours = NativeOverviewInputText.number(original.paidHours, locale: locale)

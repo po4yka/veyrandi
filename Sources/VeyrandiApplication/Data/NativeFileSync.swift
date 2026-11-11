@@ -1,0 +1,44 @@
+import CryptoKit
+public import Foundation
+
+public enum NativeFileSyncError: Error, Hashable, Sendable { case changedElsewhere, unreadable }
+
+/// What this device last wrote: the digest of the file and when.
+public struct NativeFileSyncState: Hashable, Sendable, Codable {
+    public let digest: String
+    public let uploadedAt: Date
+}
+
+public enum NativeFileSyncStatus: Hashable, Sendable { case upToDate, changedElsewhere, missing, neverUploaded }
+
+/// User-owned file sync (F-115): one encrypted backup file in a folder that the person picks in Files. The
+/// provider of the folder stores and moves the file; it gets only ciphertext. A file that another device changed
+/// is never overwritten without an explicit Replace, and no retry deletes the file.
+public enum NativeFileSync {
+    public static let fileName = "Veyrandi.veyrandisync"
+
+    public static func status(in folder: URL, after state: NativeFileSyncState?) -> NativeFileSyncStatus {
+        guard let data = try? Data(contentsOf: folder.appending(path: fileName)) else {
+            return state == nil ? .neverUploaded : .missing
+        }
+        guard let state else { return .changedElsewhere }
+        return digest(data) == state.digest ? .upToDate : .changedElsewhere
+    }
+
+    /// Writes the file, reads it back, and returns the new state. `replacing` is the person's choice after a conflict.
+    public static func upload(
+        _ sealed: Data, to folder: URL, after state: NativeFileSyncState?, at instant: Date, replacing: Bool = false
+    ) throws -> NativeFileSyncState {
+        let url = folder.appending(path: fileName)
+        if !replacing, status(in: folder, after: state) == .changedElsewhere {
+            throw NativeFileSyncError.changedElsewhere
+        }
+        try sealed.write(to: url, options: .atomic)
+        guard let written = try? Data(contentsOf: url), written == sealed else { throw NativeFileSyncError.unreadable }
+        return .init(digest: digest(written), uploadedAt: instant)
+    }
+
+    static func digest(_ data: Data) -> String {
+        SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+    }
+}

@@ -63,7 +63,9 @@ enum NativeOverviewCapitalSources {
         let balances = try read.balances(asOf: context.cutoff)
         return try read.ledger.units.filter { $0.metadata.state.hasFinancialEffect && !linked.contains($0.id) }
             .compactMap { unit in
-                guard let account = accounts[unit.account.id], account.metadata.state.hasFinancialEffect else {
+                guard let account = accounts[unit.account.id], account.metadata.state.hasFinancialEffect,
+                    account.inclusion.inTotals
+                else {
                     return nil
                 }
                 let reference = ScopedReference<AccountUnit>(spaceID: read.ledger.spaceID, id: unit.id)

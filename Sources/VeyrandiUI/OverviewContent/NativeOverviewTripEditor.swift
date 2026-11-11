@@ -173,6 +173,14 @@
             }
         }
 
+        /// The saved extras. A plan by category in another currency than the new budget leaves the trip.
+        static func extras(_ saved: NativeTripExtras?, currency: Currency) -> NativeTripExtras {
+            guard let saved else { return .none }
+            return .init(
+                travelCurrency: saved.travelCurrency, sharing: saved.sharing,
+                categoryPlan: saved.categoryPlan.filter { $0.planned.currency == currency })
+        }
+
         private func save() async {
             failure = nil
             guard let content, let read = ledger.financialRead, let editRevision else { failure = .save; return }
@@ -188,7 +196,7 @@
                     id: tripID,
                     definition: .init(name: name, kind: kind, dates: .init(start: first, end: last), budget: amount),
                     linkedEventIDs: links, isClosed: saved?.isClosed ?? false
-                ).with(extras: saved?.extras ?? NativeTripExtras.none)
+                ).with(extras: Self.extras(saved?.extras, currency: currency))
                 if await content.saveTrip(trip, read: read, expectedRevision: editRevision) {
                     dismiss()
                 } else {

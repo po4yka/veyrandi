@@ -6,7 +6,7 @@
     /// The budget pace chart: the Health-style readout, then the plot (DESIGN.md section 5, Planning). The
     /// readout shows the spending, the dates and the currency of the period, and what is left or how far over the
     /// limit the budget is; VoiceOver reads it before the plot. A period with incomplete inputs shows its state
-    /// text and no chart. The even-pace line and tick stay out until the domain model defines the basis.
+    /// text and no chart. The plot draws the planned-aware even-pace line.
     struct NativeBudgetPaceChart: View {
         let pace: NativeBudgetPace
         @Environment(\.locale) private var locale

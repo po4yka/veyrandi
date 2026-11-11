@@ -32,6 +32,68 @@ struct NativeBudgetPreparationTests {
         #expect(accepted.events.isEmpty)
     }
 
+    /// A custom one-cycle budget: 10 financial days from the anchor make one period that ends on the horizon.
+    @Test func aSingleCycleBudgetHasOnePeriodOfItsCustomDays() throws {
+        let fixture = try NativeEntryFixture()
+        let book = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
+        let owner = try LocalIdentity(displayName: "Synthetic budget owner")
+        let read = try FinancialEngineRead(
+            ledger: book,
+            basis: .init(
+                spaceID: book.spaceID, principal: owner.id, storeID: UUID(), storeGeneration: book.generation,
+                accessRevision: .init(spaceID: book.spaceID, generation: .initial)))
+        var input = NativeBudgetInput(
+            spaceID: book.spaceID, anchor: fixture.day, horizonEnd: try fixture.day.adding(days: 9))
+        input.name = "Trip"; input.currency = .eur
+        #expect(!input.isSingleCycle)
+        input.cycle = input.singleCycle
+        #expect(input.cycle == .days(10) && input.isSingleCycle)
+        let prepared = try NativeBudgetPreparation.prepare(
+            input, amounts: .init(limit: Money("300", currency: .eur)), read: read, deviceID: fixture.device,
+            at: fixture.instant)
+        #expect(prepared.plan.periods.count == 1)
+        let dates = try FinancialDateRange(start: fixture.day, end: fixture.day.adding(days: 9))
+        #expect(prepared.plan.periods[0].definition.dates == dates)
+        #expect(try NativeBudgetInput(editing: prepared.plan).isSingleCycle)
+    }
+
+    /// A typed category and a native category use the same envelope editor; the save creates the typed one.
+    @Test func aTypedEnvelopeCategoryIsCreatedWithTheBudget() throws {
+        let fixture = try NativeEntryFixture()
+        let book = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
+        let owner = try LocalIdentity(displayName: "Synthetic budget owner")
+        let read = try FinancialEngineRead(
+            ledger: book,
+            basis: .init(
+                spaceID: book.spaceID, principal: owner.id, storeID: UUID(), storeGeneration: book.generation,
+                accessRevision: .init(spaceID: book.spaceID, generation: .initial)))
+        var input = NativeBudgetInput(
+            spaceID: book.spaceID, anchor: fixture.day, horizonEnd: try fixture.day.adding(days: 27))
+        input.name = "Month"; input.currency = .eur
+        let typed = NativeBudgetEnvelopeInput(categoryID: .init(), newCategoryName: "Pets")
+        input.envelopes = [typed]
+        let prepared = try NativeBudgetPreparation.prepare(
+            input,
+            amounts: .init(limit: Money("0", currency: .eur), envelopes: [typed.ruleID: Money("80", currency: .eur)]),
+            read: read, deviceID: fixture.device, at: fixture.instant)
+        let accepted = try book.applying(prepared.command, at: fixture.instant).book
+        let category = try #require(accepted.catalog.categories.first { $0.id == typed.categoryID })
+        #expect(category.name == "Pets" && category.applicability == .expense)
+        #expect(prepared.plan.rules.first?.selection.categories.first?.id == typed.categoryID)
+        // A name that an active category has is refused, so the envelope chooses that category instead.
+        let again = NativeBudgetEnvelopeInput(categoryID: .init(), newCategoryName: "pets")
+        var second = NativeBudgetInput(
+            spaceID: book.spaceID, anchor: fixture.day, horizonEnd: try fixture.day.adding(days: 27))
+        second.name = "Other"; second.currency = .eur; second.envelopes = [again]
+        #expect(throws: DomainValidationError.self) {
+            try NativeBudgetPreparation.prepare(
+                second,
+                amounts: .init(
+                    limit: Money("0", currency: .eur), envelopes: [again.ruleID: Money("80", currency: .eur)]),
+                read: fixture.read(accepted), deviceID: fixture.device, at: fixture.instant)
+        }
+    }
+
     @Test func correctionRetainsIdentitiesAndRejectsChangedOriginal() throws {
         let fixture = try NativeEntryFixture()
         let start = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book

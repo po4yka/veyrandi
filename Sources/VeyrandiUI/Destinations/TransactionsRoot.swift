@@ -99,7 +99,7 @@
                 shell.transactions.rememberSearch(query.text, space: ledger.spaceID, amountsHidden: hidden)
             }
             .sheet(isPresented: $filtersPresented) { NativeTransactionFilters(query: $shell.transactions.query) }
-            .sheet(isPresented: $importPresented) { NativeBankImportSheet() }
+            .sheet(isPresented: $importPresented) { NativeBankImportSheet().nativeLargeFormSheet() }
             .sheet(isPresented: $reviewingSelection) {
                 NativeRecordReviewSheet(action: .trash(selected.map { .init(spaceID: ledger.spaceID, id: $0) })) {
                     shell.transactions.selected.removeAll(); shell.transactions.selecting = false
@@ -196,6 +196,7 @@
                         noResults
                     } else {
                         NativeTransactionSummary(count: results.count, totals: results.totals)
+                        if !hidden { NativeRecordsExportSection(records: results.days.flatMap(\.records), book: book) }
                         ForEach(results.days) { day in
                             Section {
                                 ForEach(day.records, id: \.id) { recordRow($0, book: book) }

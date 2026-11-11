@@ -36,7 +36,9 @@ struct PlanningWireBudgetInput: Codable {
         original = .init(value.original); name = value.name; currency = .init(value.currency)
         anchor = .init(value.anchor); horizon = .init(value.horizonEnd); cycle = .init(value.cycle)
         rollover = value.rollover.rawValue
-        envelopes = value.envelopes.map { .init(rule: $0.ruleID.rawValue, category: $0.categoryID.rawValue) }
+        envelopes = value.envelopes.map {
+            .init(rule: $0.ruleID.rawValue, category: $0.categoryID.rawValue, newCategory: $0.newCategoryName)
+        }
     }
     func value() throws -> NativeBudgetInput {
         guard let rollover = RolloverMode(rawValue: rollover) else { throw LedgerPersistenceError.invalidArchive }
@@ -44,11 +46,14 @@ struct PlanningWireBudgetInput: Codable {
             restoringBudgetID: .init(budget), operationID: operation, spaceID: .init(space),
             original: original.value(), name: name, currency: currency.value(), anchor: anchor.value(),
             horizonEnd: horizon.value(), cycle: cycle.value(), rollover: rollover,
-            envelopes: envelopes.map { .init(ruleID: .init($0.rule), categoryID: .init($0.category)) })
+            envelopes: envelopes.map {
+                .init(ruleID: .init($0.rule), categoryID: .init($0.category), newCategoryName: $0.newCategory)
+            })
     }
 }
 struct PlanningWireEnvelope: Codable {
     let rule: UUID, category: UUID
+    let newCategory: String?
 }
 struct PlanningWireEnvelopeText: Codable {
     let rule: UUID, text: String
@@ -89,15 +94,21 @@ struct PlanningWireGoalInput: Codable {
     let name: String
     let currency: PlanningWireCurrency
     let deadline: PlanningWireOptionalDay
+    let account: UUID?
+    let minimumReserve: LedgerWireMoney?
+    let monthlyContribution: LedgerWireMoney?
     init(_ value: NativeGoalInput) {
         space = value.spaceID.rawValue; goal = value.goalID.rawValue; target = value.targetID.rawValue
         operation = value.operationID; original = .init(value.original); name = value.name
-        currency = .init(value.currency); deadline = .init(value.deadline)
+        currency = .init(value.currency); deadline = .init(value.deadline); account = value.account?.rawValue
+        minimumReserve = value.minimumReserve.map(LedgerWireMoney.init)
+        monthlyContribution = value.monthlyContribution.map(LedgerWireMoney.init)
     }
     func value() throws -> NativeGoalInput {
         try .init(
             restoringGoalID: .init(goal), targetID: .init(target), operationID: operation,
             spaceID: .init(space), original: original.value(), name: name, currency: currency.value(),
-            deadline: deadline.value())
+            deadline: deadline.value(), account: account.map { .init($0) }, minimumReserve: minimumReserve?.value(),
+            monthlyContribution: monthlyContribution?.value())
     }
 }

@@ -20,12 +20,16 @@
         @State private var wishlistOnly = false
         @State private var filtering = false
         @State private var form: NativePlanFormRoute?
+        @State private var undo: NativePlanUndo?
         @State private var checking = false
+        @State private var templates = false
+        @State private var chosen: NativePlan?
         @AccessibilityFocusState private var filtersFocused: Bool
 
         var body: some View {
             List {
                 if let book = life?.book {
+                    NativePlanUndoRow(undo: $undo)
                     content(book)
                 } else if life?.failure == .load {
                     Text.shell("Plans could not be opened.").accessibilityIdentifier("native.plans.failed")
@@ -70,12 +74,23 @@
                     }
                 }
                 ToolbarItem(placement: .secondaryAction) {
+                    Button {
+                        templates = true
+                    } label: {
+                        Text.shell("Templates")
+                    }
+                    .accessibilityIdentifier("native.plans.templates")
+                }
+                ToolbarItem(placement: .secondaryAction) {
                     Toggle(isOn: $filters.showCancelled) { Text.shell("Show cancelled plans") }
                         .accessibilityIdentifier("native.plans.showCancelled")
                 }
             }
             .sheet(isPresented: $filtering, onDismiss: focusFilters) { NativePlanFilterSheet(filters: $filters) }
-            .sheet(item: $form) { NativePlanForm(route: $0, locale: locale) }
+            .sheet(item: $form) { route in
+                NativePlanForm(route: withUndo(route), locale: locale)
+            }
+            .sheet(isPresented: $templates, onDismiss: openChosen) { NativePlanTemplatesSheet { chosen = $0 } }
             .sheet(isPresented: $checking) {
                 if let purchases { NativePurchaseCheckForm(session: purchases) }
             }
@@ -275,6 +290,13 @@
             .accessibilityIdentifier("native.plans.row.\(plan.id.uuidString)")
         }
 
+        /// The templates sheet closes first; the form opens after it with the new plan of the template.
+        private func openChosen() {
+            guard let plan = chosen else { return }
+            chosen = nil
+            form = .init(original: nil, purchase: plan.kind == .purchase, copy: plan)
+        }
+
         private func details(_ plan: NativePlan) -> Text {
             Text(verbatim: NativePlanText.details(plan, locale: locale).joined(separator: " · "))
         }
@@ -313,6 +335,15 @@
                     .accessibilityIdentifier("native.plans.new.expense").nativeWriteControl()
                 }
             }
+        }
+    }
+
+    extension NativePlansPage {
+        /// The form reports its save here, so the page shows Undo.
+        fileprivate func withUndo(_ route: NativePlanFormRoute) -> NativePlanFormRoute {
+            var route = route
+            route.saved = { undo = $0 }
+            return route
         }
     }
 #endif

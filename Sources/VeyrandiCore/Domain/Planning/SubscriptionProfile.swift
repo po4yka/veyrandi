@@ -29,6 +29,21 @@ public enum SubscriptionReminder: Hashable, Sendable {
     public static let maximumDays = 30
 }
 
+/// A cancel of local tracking: the last tracked day, the end of the terms before the cancel, and whether Keep can
+/// restore them. A cancel that removed a later term or pause cannot be kept.
+public struct SubscriptionCancellation: Hashable, Sendable {
+    public let day: FinancialDate
+    public let previousEnd: FinancialDate
+    public let reversible: Bool
+
+    public init(day: FinancialDate, previousEnd: FinancialDate, reversible: Bool) throws {
+        guard previousEnd >= day else { throw DomainValidationError.invalidValue("subscription cancellation") }
+        self.day = day
+        self.previousEnd = previousEnd
+        self.reversible = reversible
+    }
+}
+
 /// Tracking facts of a subscription that are not money: none of them changes a charge, a payment, or a state.
 public struct SubscriptionProfile: Hashable, Sendable {
     public let kind: SubscriptionKind
@@ -40,11 +55,14 @@ public struct SubscriptionProfile: Hashable, Sendable {
     public let website: URL?
     public let usage: SubscriptionUsageAnswer?
     public let reminder: SubscriptionReminder
+    /// The cancel in place: the terms end on its day; the subscription is cancelling until then and ended after it.
+    public let cancellation: SubscriptionCancellation?
+    public var cancelOn: FinancialDate? { cancellation?.day }
 
     public init(
         kind: SubscriptionKind = .other, paymentAccount: ScopedReference<Account>? = nil,
         category: ScopedReference<Category>? = nil, website: URL? = nil, usage: SubscriptionUsageAnswer? = nil,
-        reminder: SubscriptionReminder = .standard
+        reminder: SubscriptionReminder = .standard, cancellation: SubscriptionCancellation? = nil
     ) throws {
         if let website {
             guard website.scheme?.lowercased() == "https", website.host?.isEmpty == false,
@@ -60,6 +78,7 @@ public struct SubscriptionProfile: Hashable, Sendable {
         self.website = website
         self.usage = usage
         self.reminder = reminder
+        self.cancellation = cancellation
     }
 
     public static let empty = Self.plain()
@@ -73,11 +92,12 @@ public struct SubscriptionProfile: Hashable, Sendable {
     /// A copy with other values. A `nil` argument keeps the current value.
     public func with(
         kind: SubscriptionKind? = nil, website: URL?? = nil, usage: SubscriptionUsageAnswer?? = nil,
-        reminder: SubscriptionReminder? = nil
+        reminder: SubscriptionReminder? = nil, cancellation: SubscriptionCancellation?? = nil
     ) throws -> Self {
         try .init(
             kind: kind ?? self.kind, paymentAccount: paymentAccount, category: category,
-            website: website ?? self.website, usage: usage ?? self.usage, reminder: reminder ?? self.reminder)
+            website: website ?? self.website, usage: usage ?? self.usage, reminder: reminder ?? self.reminder,
+            cancellation: cancellation ?? self.cancellation)
     }
 
     /// A copy that refers to other records, for example after a restore gives them new identities.
@@ -86,7 +106,7 @@ public struct SubscriptionProfile: Hashable, Sendable {
     ) throws -> Self {
         try .init(
             kind: kind, paymentAccount: paymentAccount, category: category, website: website, usage: usage,
-            reminder: reminder)
+            reminder: reminder, cancellation: cancellation)
     }
 
     /// Reads a website that a person typed. A missing scheme becomes `https`; any other scheme is refused.

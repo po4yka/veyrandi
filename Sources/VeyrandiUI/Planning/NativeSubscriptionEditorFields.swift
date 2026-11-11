@@ -1,6 +1,7 @@
 #if os(iOS)
     import Foundation
     import SwiftUI
+    import VeyrandiApplication
     import VeyrandiCore
 
     struct NativeSubscriptionEditorFields: View {
@@ -33,13 +34,20 @@
                     .accessibilityIdentifier("native.subscription.unknown")
                 if !fields.unknownCharge {
                     field("Charge amount", text: $fields.amount, id: "native.subscription.amount", money: true)
+                    Toggle(isOn: $fields.priceVaries) { Text.shell("Price varies") }
+                        .accessibilityIdentifier("native.subscription.varies")
+                    if fields.priceVaries {
+                        field("Lowest", text: $fields.lowest, id: "native.subscription.lowest", money: true)
+                        field("Highest", text: $fields.highest, id: "native.subscription.highest", money: true)
+                        Text.shell("Renewals show the charge amount as an estimate.").font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
                 }
                 Text.shell("Forecasts and declared access do not record a payment.").font(.footnote).foregroundStyle(
                     .secondary)
             }
             Section {
-                date("Apply from", path: \.start, id: "native.subscription.start")
-                date("Terms end", path: \.end, id: "native.subscription.end")
+                termFields
                 date("Anchor date", path: \.anchor, id: "native.subscription.anchor")
                 if fields.original == nil { date("Horizon end", path: \.horizonEnd, id: "native.subscription.horizon") }
                 Picker(selection: $fields.cycle) {
@@ -75,6 +83,26 @@
                 Text.shell("Renewal schedule")
             }
             if fields.original == nil { access }
+        }
+        @ViewBuilder private var termFields: some View {
+            if fields.original != nil, !fields.reactivating {
+                Picker(selection: $fields.applyFrom) {
+                    Text.shell("Next charge").tag(NativeSubscriptionApplyFrom.nextCharge)
+                    Text.shell("Today").tag(NativeSubscriptionApplyFrom.today)
+                    Text.shell("On a date").tag(NativeSubscriptionApplyFrom.date)
+                } label: {
+                    Text.shell("Apply from")
+                }
+                .accessibilityIdentifier("native.subscription.applyFrom")
+                if fields.applyFrom == .date {
+                    date("Date", path: \.start, id: "native.subscription.start")
+                }
+            } else {
+                date("Apply from", path: \.start, id: "native.subscription.start")
+            }
+            Toggle(isOn: $fields.fixedTerm) { Text.shell("Fixed term") }
+                .accessibilityIdentifier("native.subscription.fixedTerm")
+            if fields.fixedTerm { date("Terms end", path: \.end, id: "native.subscription.end") }
         }
         private var scheduleDays: some View {
             Group {

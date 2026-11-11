@@ -15,7 +15,7 @@ extension SwiftDataLocalDataRegistry {
         let registry = try await read()
         let book = try NativeLocalBook(
             spaceID: spaceID, storeID: UUID(), name: name, location: .restored(directoryID: UUID()))
-        return try .init(registry: registry, book: book, joiningSync: true)
+        return try .init(registry: registry, book: book)
     }
     public func create(
         _ review: NativeReviewedLocalBookCreation, at instant: Date
@@ -43,7 +43,9 @@ extension SwiftDataLocalDataRegistry {
         else { throw DomainValidationError.conflict }
         let digest = try NativeLocalCreationReviewWire(review).digest()
         if let prior = retained.value.creations.first(where: { $0.operationID == review.operationID }) {
-            guard prior.canonicalDigest == digest, retained.value.read.books.contains(prior.book) else {
+            guard prior.canonicalDigest == digest,
+                retained.value.read.books.contains(where: { $0.spaceID == prior.book.spaceID })
+            else {
                 throw DomainValidationError.conflict
             }
             return .init(receipt: prior, registry: retained.value.read)

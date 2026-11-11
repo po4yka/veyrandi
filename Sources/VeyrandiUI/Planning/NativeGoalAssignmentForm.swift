@@ -77,6 +77,7 @@
             .onChange(of: hidden) { _, _ in
                 focused = false; typedAmount = false
             }
+            .onChange(of: input.source) { _, _ in if linkedAccount == nil { input.transferFrom = nil } }
             .onChange(of: sourceKey) { _, key in
                 focused = false
                 if key == "pool" {
@@ -101,51 +102,6 @@
                 } label: {
                     Text.shell("Keep editing")
                 }
-            }
-        }
-
-        private var editor: some View {
-            Form {
-                Section {
-                    Text(verbatim: shell.space.name)
-                    Text(
-                        verbatim: NativePlanningOwnerLabel.text(
-                            input.goal.target.name, kind: .goal, hidden: hidden, locale: displayLocale))
-                    LabeledContent {
-                        Text(verbatim: currency?.code ?? "")
-                    } label: {
-                        Text.shell("Currency")
-                    }
-                    sourcePicker
-                    LabeledContent {
-                        Text(verbatim: inputLocale.decimalSeparator ?? ".")
-                    } label: {
-                        Text.shell("Decimal separator")
-                    }
-                    amountField
-                    LabeledContent {
-                        if let date = NativeFinancialDay.display(input.cutoff) {
-                            Text(verbatim: date.formatted(.dateTime.locale(inputLocale).year().month().day()))
-                        } else {
-                            Text.shell("Unavailable")
-                        }
-                    } label: {
-                        Text.shell("Reviewed day")
-                    }
-                    LabeledContent {
-                        Text(verbatim: input.timeZoneIdentifier)
-                    } label: {
-                        Text.shell("Financial timezone")
-                    }
-                    Text.shell("Assignments reserve received cash without moving it.")
-                        .font(.footnote).foregroundStyle(.secondary)
-                }.disabled(busy || prepared != nil)
-                NativePlanningDraftFailure(recovery: recovery)
-                if invalid || failure != nil { failureSection }
-            }
-            .accessibilityIdentifier("native.goal.assignment.form")
-            .safeAreaInset(edge: .bottom) {
-                if !usesCompactInputActions { inputActions }
             }
         }
 
@@ -176,6 +132,26 @@
             .accessibilityIdentifier("native.goal.assignment.source")
         }
 
+        /// The linked savings account of the goal, when it is the chosen funding source.
+        private var linkedAccount: EntityID<AccountUnit>? {
+            guard let account = input.goal.goal.account, input.source == .accountUnit(account) else { return nil }
+            return account.id
+        }
+
+        /// Another account that first moves the amount into the savings account, in the same save.
+        private func transferPicker(_ linked: EntityID<AccountUnit>) -> some View {
+            Picker(selection: $input.transferFrom) {
+                Text.shell("Already in the savings account").tag(EntityID<AccountUnit>?.none)
+                ForEach(eligibleUnits.filter { $0.id != linked }, id: \.id) { unit in
+                    Text(verbatim: accountName(unit)).tag(Optional(unit.id))
+                }
+            } label: {
+                Text.shell("Move from")
+            }
+            .frame(minHeight: 44)
+            .accessibilityIdentifier("native.goal.assignment.transferFrom")
+        }
+
         private var amountField: some View {
             LabeledContent {
                 TextField(
@@ -192,10 +168,71 @@
                 Text.shell("Assignment amount")
             }
         }
-
     }
 
     extension NativeGoalAssignmentForm {
+        private var editor: some View {
+            Form {
+                detailsSection
+                NativePlanningDraftFailure(recovery: recovery)
+                if invalid || failure != nil { failureSection }
+            }
+            .accessibilityIdentifier("native.goal.assignment.form")
+            .safeAreaInset(edge: .bottom) {
+                if !usesCompactInputActions { inputActions }
+            }
+        }
+
+        private var detailsSection: some View {
+            Section {
+                Text(verbatim: shell.space.name)
+                Text(
+                    verbatim: NativePlanningOwnerLabel.text(
+                        input.goal.target.name, kind: .goal, hidden: hidden, locale: displayLocale))
+                LabeledContent {
+                    Text(verbatim: currency?.code ?? "")
+                } label: {
+                    Text.shell("Currency")
+                }
+                sourcePicker
+                if let linked = linkedAccount {
+                    transferPicker(linked)
+                }
+                LabeledContent {
+                    Text(verbatim: inputLocale.decimalSeparator ?? ".")
+                } label: {
+                    Text.shell("Decimal separator")
+                }
+                amountField
+                Toggle(isOn: $input.protected) { Text.shell("Protect this money") }
+                    .accessibilityIdentifier("native.goal.assignment.protected")
+                reviewedRows
+                Text.shell(
+                    input.transferFrom == nil
+                        ? "Assignments reserve received cash without moving it."
+                        : "The amount moves into the savings account and is reserved for the goal."
+                )
+                .font(.footnote).foregroundStyle(.secondary)
+            }.disabled(busy || prepared != nil)
+        }
+
+        @ViewBuilder private var reviewedRows: some View {
+            LabeledContent {
+                if let date = NativeFinancialDay.display(input.cutoff) {
+                    Text(verbatim: date.formatted(.dateTime.locale(inputLocale).year().month().day()))
+                } else {
+                    Text.shell("Unavailable")
+                }
+            } label: {
+                Text.shell("Reviewed day")
+            }
+            LabeledContent {
+                Text(verbatim: input.timeZoneIdentifier)
+            } label: {
+                Text.shell("Financial timezone")
+            }
+        }
+
         private var failureSection: some View {
             Section {
                 Text.shell(
@@ -227,7 +264,6 @@
                 }
             }
         }
-
     }
 
     extension NativeGoalAssignmentForm {
@@ -262,11 +298,13 @@
                 let owner = try? NativeGoalSource(goal: goal, target: target)
             else { invalid = true; return }
             let source = input.source
+            let protected = input.protected, period = input.period, transferFrom = input.transferFrom
             if let submission, !(await submission.reviewAgain()) { return }
             guard await recovery?.discard() == true else { return }
             if owner.target.definition.target?.currency != currency { amountText = ""; sourceKey = nil }
             input = .init(goal: owner, cutoff: day, timeZoneIdentifier: TimeZone.current.identifier)
             input.source = sourceKey == nil ? nil : source; invalid = false
+            input.protected = protected; input.period = period; input.transferFrom = transferFrom
             if let rawContent {
                 let model = NativePlanningDraftSession(ledger: ledger)
                 recovery = model
@@ -303,6 +341,8 @@
 
     struct GoalAssignmentRoute: Identifiable {
         let input: NativeGoalAssignmentInput
+        /// The amount text that the form starts with, for example a monthly suggestion.
+        var amount: String?
         var id: UUID { input.operationID }
     }
 #endif

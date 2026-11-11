@@ -24,7 +24,7 @@
         /// Made on use, so a book with sync off never touches CloudKit.
         private var container: CKContainer { CKContainer(identifier: identifier) }
 
-        private var database: CKDatabase {
+        var database: CKDatabase {
             zoneOwner == nil ? container.privateCloudDatabase : container.sharedCloudDatabase
         }
 
@@ -88,6 +88,9 @@
             do {
                 let result = try await database.modifyRecords(
                     saving: records, deleting: [], savePolicy: .allKeys, atomically: false)
+                if let failure = Self.uploadFailure(codes: result.saveResults.values.compactMap(\.failureCode)) {
+                    throw failure
+                }
                 var acknowledged: Set<UUID> = []
                 for (id, outcome) in result.saveResults {
                     let exists =
@@ -96,8 +99,12 @@
                     if exists, let operation = UUID(uuidString: id.recordName) { acknowledged.insert(operation) }
                 }
                 return acknowledged
+            } catch let error as NativeSyncError {
+                throw error
             } catch  where Self.isAbsent(error) {
                 throw NativeSyncError.cloudCopyRemoved
+            } catch let error as CKError where error.code == .quotaExceeded {
+                throw NativeSyncError.storageFull
             } catch { throw NativeSyncError.transport }
         }
 

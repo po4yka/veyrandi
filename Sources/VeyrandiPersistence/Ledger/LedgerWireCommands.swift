@@ -22,7 +22,7 @@ struct LedgerWireIdentity: Codable {
 
 enum LedgerWireOperation: Codable {
     case account(LedgerWireAccount), unit(LedgerWireUnit), opening(LedgerWireOpening), event(LedgerWireEvent)
-    case tag(LedgerWireTag), place(LedgerWirePlace), reorderCategories([UUID])
+    case tag(LedgerWireTag), place(LedgerWirePlace), reorderCategories([UUID]), reorderAccounts([UUID])
     case rule(LedgerWireRule)
     case template(LedgerWireTemplate)
     case category(LedgerWireCategory), counterparty(LedgerWireCounterparty)
@@ -45,6 +45,7 @@ enum LedgerWireOperation: Codable {
     case reviewedPlanFundingUse(LedgerWireReviewedPlanUse)
     case reviewedFundingProposal(LedgerWireReviewedProposal)
     case reviewedFundingMove(LedgerWireReviewedMove)
+    case reviewedGoalRelease(LedgerWireReviewedGoalRelease)
     case fundingTarget(LedgerWireFundingTarget), goal(LedgerWireGoal)
     case trashEvents([UUID]), restore(UUID)
     // The closed Codable representation must map every typed Core case exhaustively.
@@ -61,6 +62,7 @@ enum LedgerWireOperation: Codable {
         case .rule(let record): self = .rule(.init(record))
         case .template(let record): self = .template(.init(record))
         case .reorderCategories(let ids): self = .reorderCategories(ids.map(\.rawValue))
+        case .reorderAccounts(let ids): self = .reorderAccounts(ids.map(\.rawValue))
         case .counterparty(let record): self = .counterparty(.init(record))
         case .reviewedInvestmentOpening(let record): self = .reviewedInvestmentOpening(.init(record))
         case .reviewedInvestmentTrade(let record): self = .reviewedInvestmentTrade(.init(record))
@@ -84,6 +86,7 @@ enum LedgerWireOperation: Codable {
         case .reviewedPlanFundingUse(let record): self = .reviewedPlanFundingUse(.init(record))
         case .reviewedFundingProposal(let record): self = .reviewedFundingProposal(.init(record))
         case .reviewedFundingMove(let record): self = .reviewedFundingMove(.init(record))
+        case .reviewedGoalRelease(let record): self = .reviewedGoalRelease(.init(record))
         case .trashEvents(let ids): self = .trashEvents(ids.map(\.rawValue).sorted { $0.uuidString < $1.uuidString })
         case .restore(let id): self = .restore(id.rawValue)
         }
@@ -102,6 +105,7 @@ enum LedgerWireOperation: Codable {
         case .rule(let record): return try .rule(record.value())
         case .template(let record): return try .template(record.value())
         case .reorderCategories(let ids): return .reorderCategories(ids.map { .init($0) })
+        case .reorderAccounts(let ids): return .reorderAccounts(ids.map { .init($0) })
         case .counterparty(let record): return try .counterparty(record.value())
         case .reviewedInvestmentOpening(let record): return try .reviewedInvestmentOpening(record.value())
         case .reviewedInvestmentTrade(let record): return try .reviewedInvestmentTrade(record.value(units: units))
@@ -125,6 +129,7 @@ enum LedgerWireOperation: Codable {
         case .reviewedFundingUse(let record): return try .reviewedFundingUse(record.value())
         case .reviewedFundingProposal(let record): return try .reviewedFundingProposal(record.value())
         case .reviewedFundingMove(let record): return try .reviewedFundingMove(record.value())
+        case .reviewedGoalRelease(let record): return try .reviewedGoalRelease(record.value())
         case .trashEvents(let ids):
             guard Set(ids).count == ids.count else { throw LedgerPersistenceError.invalidArchive }
             return .trashEvents(Set(ids.map { EntityID<LedgerEvent>($0) }))

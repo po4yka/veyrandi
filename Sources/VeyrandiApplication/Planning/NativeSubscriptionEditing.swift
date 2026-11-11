@@ -7,6 +7,12 @@ public enum NativeSubscriptionLifecycle: Hashable, Sendable {
     case end(FinancialDate)
     case archive
     case restore
+    /// Stops local tracking after this day: the subscription is cancelling until then and ended after it.
+    case cancel(FinancialDate)
+    /// Clears a cancel that is still ahead: the terms run to the end of the horizon again.
+    case keep
+    /// Deletes an archived subscription. Recorded payments stay.
+    case delete
 }
 
 public struct NativeSubscriptionDatedChange: Hashable, Sendable {
@@ -26,6 +32,9 @@ public struct NativeSubscriptionDatedChange: Hashable, Sendable {
         self.dates = dates; self.priceID = priceID; self.recurrenceID = recurrenceID
     }
 }
+
+/// The first day of a price edit: the next charge, today, or a chosen day.
+public enum NativeSubscriptionApplyFrom: String, Hashable, Sendable, CaseIterable { case nextCharge, today, date }
 
 public enum NativeSubscriptionEditing {
     /// The first day of a dated edit: today, or the anchor of the current recurrence when the first charge is still
@@ -77,6 +86,7 @@ public enum NativeSubscriptionEditing {
             terms: terms, access: original.access, reportingCurrency: original.reportingCurrency,
             horizon: original.horizon)
     }
+    // swiftlint:disable:next cyclomatic_complexity
     public static func lifecycle(
         _ original: SubscriptionPlan, action: NativeSubscriptionLifecycle,
         at instant: Date
@@ -102,6 +112,8 @@ public enum NativeSubscriptionEditing {
             guard state.isActive, original.horizon.contains(through) else { throw DomainValidationError.conflict }
             terms = try terms.map { try trim($0, through: through, at: instant) }
             recurrences = try recurrences.map { try trim($0, through: through, at: instant) }
+        default:
+            return try cancellation(original, action: action, at: instant)
         }
         let metadata = try RecordMetadata(
             spaceID: owner.metadata.spaceID, revision: owner.metadata.revision,
@@ -150,7 +162,7 @@ public enum NativeSubscriptionEditing {
         let start = max(first.start, second.start); let end = min(first.end, second.end)
         return start <= end ? try? .init(start: start, end: end) : nil
     }
-    private static func trim(
+    static func trim(
         _ term: SubscriptionTerms, through date: FinancialDate?, at instant: Date
     ) throws -> SubscriptionTerms {
         guard term.metadata.state.hasFinancialEffect else { return term }
@@ -163,7 +175,7 @@ public enum NativeSubscriptionEditing {
             id: term.id, metadata: state, subscription: term.subscription, effective: dates ?? term.effective,
             currency: term.currency, charge: term.charge)
     }
-    private static func trim(
+    static func trim(
         _ item: AnchoredRecurrenceTerms, through date: FinancialDate?, at instant: Date
     ) throws -> AnchoredRecurrenceTerms {
         let term = item.terms

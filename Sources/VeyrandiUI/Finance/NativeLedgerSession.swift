@@ -23,6 +23,8 @@ public final class NativeLedgerSession {
     public private(set) var isLoading = false
     public private(set) var isSaving = false
     public private(set) var failure: Failure?
+    /// The last failed save ran out of device storage. The failure stays `.save`; this names the cause.
+    public private(set) var storageFull = false
     public private(set) var lastChange: ChangeOrigin = .reload
     public private(set) var lastChangeAt = Date.distantPast
     /// True only right after a person's save, so a later rate change or sync does not count as that save.
@@ -100,6 +102,7 @@ public final class NativeLedgerSession {
                 failure = .conflict
             } else if failure != .unknownOutcome {
                 failure = .save
+                storageFull = NativeStorageFull.matches(error)
             }
             return false
         }
@@ -137,7 +140,7 @@ public final class NativeLedgerSession {
         do {
             let accepted = try await executor.execute(review, at: instant)
             financialRead = accepted.read
-            failure = nil
+            failure = nil; storageFull = false
             await reconcileReviews(accepted.read)
             return true
         } catch {
@@ -151,6 +154,7 @@ public final class NativeLedgerSession {
                     return true
                 }
                 failure = (error as? DomainValidationError) == .conflict ? .conflict : .save
+                storageFull = NativeStorageFull.matches(error)
             } catch {
                 failure = .unknownOutcome
             }

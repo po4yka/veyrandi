@@ -103,6 +103,11 @@
                     Text.shell("Budget source inputs are incomplete.")
                 }
             }
+            if let funding, let book = ledger.book,
+                let pool = try? NativeCashBudgetPool.make(run: funding, book: book)
+            {
+                poolSources(pool)
+            }
         }
         private func periods(_ plan: BudgetPlan, results: [BudgetPeriodCalculation]?) -> some View {
             ForEach(Array(plan.periods.enumerated()), id: \.element.id) { index, period in
@@ -189,6 +194,43 @@
     }
 
     extension NativeCashBudgetDetail {
+        /// Where the pool comes from. Expected income and credit are never counted.
+        private func poolSources(_ pool: NativeCashBudgetPool) -> some View {
+            Section {
+                ForEach(pool.included) { account in
+                    LabeledContent {
+                        if hidden {
+                            Text.shell("Amounts are hidden")
+                        } else if let balance = account.balance {
+                            Text(verbatim: Localizer(locale: locale).money(balance)).monospacedDigit()
+                        }
+                    } label: {
+                        Text(verbatim: account.name)
+                    }
+                    .accessibilityElement(children: .combine).accessibilityIdentifier("native.budget.cash.pool.in")
+                }
+                ForEach(pool.excluded) { account in
+                    LabeledContent {
+                        Text.shell("Not counted")
+                    } label: {
+                        Text(verbatim: account.name)
+                    }
+                    .accessibilityElement(children: .combine).accessibilityIdentifier("native.budget.cash.pool.out")
+                }
+                // The row stays at zero too, so hidden amounts do not tell that the net cash is negative.
+                money("Deficit", pool.deficit, identifier: "native.budget.cash.pool.deficit")
+                ForEach(pool.unknownRates, id: \.code) { currency in
+                    Text.shell("No rate for \(currency.code). Left out of the pool.")
+                }
+                money("Held by budgets", pool.heldByBudgets, identifier: "native.budget.cash.pool.budgets")
+                money("Held by goals", pool.heldByGoals, identifier: "native.budget.cash.pool.goals")
+                money("Held by plans", pool.heldByPlans, identifier: "native.budget.cash.pool.plans")
+            } header: {
+                Text.shell("Pool sources")
+            } footer: {
+                Text.shell("Expected income and credit are not counted.")
+            }
+        }
         private func periodTitle(_ range: FinancialDateRange) -> String? {
             guard let start = NativeFinancialDay.display(range.start), let end = NativeFinancialDay.display(range.end)
             else { return nil }

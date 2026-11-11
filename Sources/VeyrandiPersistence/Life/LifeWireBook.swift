@@ -100,70 +100,20 @@ struct LifeWireWindow: Codable {
     let end: LedgerWireDay
     let budget: PurchaseWireMoney?
     let category: UUID?
+    let goal: UUID?
+    let habit: UUID?
     let archived: Bool
 
     init(_ value: NativeWeekendWindow) {
         id = value.id; name = value.name; start = .init(value.dates.start); end = .init(value.dates.end)
         budget = value.budget.map(PurchaseWireMoney.init); category = value.category?.rawValue
-        archived = value.archived
+        goal = value.goal?.rawValue; habit = value.habit?.rawValue; archived = value.archived
     }
 
     func value() throws -> NativeWeekendWindow {
         try .init(
             id: id, name: name, dates: .init(start: start.value(), end: end.value()), budget: budget?.value(),
-            category: category.map { .init($0) }, archived: archived)
-    }
-}
-
-struct LifeWireAllocation: Codable {
-    let id: UUID
-    let event: UUID
-    let component: UUID?
-    let client: UUID?
-    let purpose: String
-    let amount: PurchaseWireMoney
-    let classification: String
-    let label: String?
-
-    init(_ value: NativeBusinessAllocation) {
-        id = value.id; event = value.event.rawValue; component = value.component?.rawValue; client = value.client
-        purpose = value.purpose.rawValue; amount = .init(value.amount)
-        classification = value.classification.rawValue; label = value.label
-    }
-
-    func value() throws -> NativeBusinessAllocation {
-        guard let purpose = BusinessPurpose(rawValue: purpose),
-            let classification = NativeBusinessAllocation.Classification(rawValue: classification)
-        else { throw LedgerPersistenceError.invalidArchive }
-        return try .init(
-            id: id, event: .init(event), component: component.map { .init($0) }, client: client, purpose: purpose,
-            amount: amount.value(), classification: classification, label: label)
-    }
-}
-
-struct LifeWireClient: Codable {
-    let id: UUID
-    let name: String
-}
-
-struct LifeWireBusiness: Codable {
-    let id: UUID
-    let name: String
-    let currency: String
-    let clients: [LifeWireClient]
-    let allocations: [LifeWireAllocation]
-    let archived: Bool
-
-    init(_ value: NativeBusiness) {
-        id = value.id; name = value.name; currency = value.currency.code
-        clients = value.clients.map { .init(id: $0.id, name: $0.name) }
-        allocations = value.allocations.map(LifeWireAllocation.init); archived = value.archived
-    }
-
-    func value() throws -> NativeBusiness {
-        try .init(
-            id: id, name: name, currency: Currency(code: currency),
-            clients: clients.map { .init(id: $0.id, name: $0.name) }, allocations: allocations.map { try $0.value() },
+            category: category.map { .init($0) }, goal: goal.map { .init($0) }, habit: habit.map { .init($0) },
             archived: archived)
     }
 }
@@ -201,9 +151,9 @@ struct LifeWirePlan: Codable {
     }
 
     func value() throws -> NativePlan {
-        guard let kind = PlanKind(rawValue: kind), let status = NativePlanStatus(rawValue: status) else {
-            throw LedgerPersistenceError.invalidArchive
-        }
+        guard let kind = PlanKind(rawValue: kind), let status = NativePlanStatus(rawValue: status),
+            let priority = NativePlanPriority(rawValue: structure.priority)
+        else { throw LedgerPersistenceError.invalidArchive }
         let state: NativeWishlistState?
         switch (wishlist, boughtEvent) {
         case (nil, nil): state = nil
@@ -223,7 +173,9 @@ struct LifeWirePlan: Codable {
             fundingTarget: .init(structure.fundingTarget), history: structure.history.map { try $0.value() },
             fulfilledCosts: Set(structure.fulfilledCosts.map { .init($0) }),
             waivedStages: Set(structure.waivedStages.map { .init($0) }),
-            scenarios: structure.scenarios.map { try $0.value() }, createdAt: createdAt, updatedAt: updatedAt)
+            scenarios: structure.scenarios.map { try $0.value() }, quote: structure.quote.value(),
+            revisions: structure.revisions.map { try $0.value() }, priority: priority, createdAt: createdAt,
+            updatedAt: updatedAt)
     }
 }
 
@@ -231,8 +183,8 @@ struct LifeWirePlan: Codable {
 struct LifeWireBook: Codable {
     let shoppingLists: [LifeWireList]
     let weekendWindows: [LifeWireWindow]
-    let businesses: [LifeWireBusiness]
     let plans: [LifeWirePlan]
+    let planTemplates: [LifeWirePlanTemplate]
     let jobs: [LifeWireJob]
     let habits: [LifeWireHabit]
     let ownedItems: [LifeWireOwnedItem]
@@ -241,7 +193,8 @@ struct LifeWireBook: Codable {
     init(_ value: NativeLifeBook) {
         shoppingLists = value.shoppingLists.map(LifeWireList.init)
         weekendWindows = value.weekendWindows.map(LifeWireWindow.init)
-        businesses = value.businesses.map(LifeWireBusiness.init); plans = value.plans.map(LifeWirePlan.init)
+        plans = value.plans.map(LifeWirePlan.init)
+        planTemplates = value.planTemplates.map(LifeWirePlanTemplate.init)
         jobs = value.jobs.map(LifeWireJob.init); habits = value.habits.map(LifeWireHabit.init)
         ownedItems = value.ownedItems.map(LifeWireOwnedItem.init)
         revision = value.revision
@@ -250,7 +203,7 @@ struct LifeWireBook: Codable {
     func value() throws -> NativeLifeBook {
         let book = try NativeLifeBook(
             shoppingLists: shoppingLists.map { try $0.value() }, weekendWindows: weekendWindows.map { try $0.value() },
-            businesses: businesses.map { try $0.value() }, plans: plans.map { try $0.value() },
+            plans: plans.map { try $0.value() }, planTemplates: planTemplates.map { try $0.value() },
             jobs: jobs.map { try $0.value() },
             habits: habits.map { try $0.value() }, ownedItems: ownedItems.map { try $0.value() }, revision: revision)
         try book.validate()

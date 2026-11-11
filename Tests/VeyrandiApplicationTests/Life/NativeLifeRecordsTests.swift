@@ -71,6 +71,37 @@ struct NativeLifeRecordsTests {
         #expect(summary.net == (try fixture.money("81.00")), "A receipt does not change the estimate.")
     }
 
+    @Test("The work comparison takes net pay and paid hours from the shifts of one job in the chosen period")
+    func workComparisonUsesOwnShifts() throws {
+        let (book, _) = try fixture.book([])
+        let start = try fixture.day(9, 1)
+        var job = NativeJob(name: "Cafe", currency: .eur, terms: [try hourly(from: start)], createdAt: instant)
+        // Two 8-hour shifts at 10.00 with a 10 percent deduction: 160.00 gross, 144.00 net, 16 hours. The shift on
+        // 25 September is outside the period.
+        job.shifts = [
+            .init(details: try shift(10, from: 8, to: 16)), .init(details: try shift(11, from: 8, to: 16)),
+            .init(details: try shift(25, from: 8, to: 16)),
+        ]
+        let period = try FinancialDateRange(start: fixture.day(9, 1), end: fixture.day(9, 15))
+        #expect(
+            try NativeWorkComparison.earnings(job: job, period: period, read: read(book))
+                == .value(netPay: try fixture.money("144.00"), paidHours: ExactDecimal(integer: 16), shifts: 2))
+        let empty = try FinancialDateRange(start: fixture.day(9, 12), end: fixture.day(9, 20))
+        #expect(try NativeWorkComparison.earnings(job: job, period: empty, read: read(book)) == .noShifts)
+    }
+
+    @Test("The default cost is the first active purchase plan with a price")
+    func workComparisonDefaultCost() throws {
+        let event = NativePlan(
+            name: "Trip", kind: .event, estimate: try fixture.money("900"), createdAt: instant, updatedAt: instant)
+        let noPrice = NativePlan(name: "Desk", kind: .purchase, createdAt: instant, updatedAt: instant)
+        let laptop = NativePlan(
+            name: "Laptop", kind: .purchase, estimate: try fixture.money("1200"), createdAt: instant, updatedAt: instant
+        )
+        #expect(NativeWorkComparison.defaultCost([event, noPrice, laptop])?.name == "Laptop")
+        #expect(NativeWorkComparison.defaultCost([event, noPrice]) == nil)
+    }
+
     @Test("A correction recalculates, retains the replaced values, and keeps receipts")
     func correctionRetainsHistory() throws {
         let (ledger, _) = try fixture.book([])

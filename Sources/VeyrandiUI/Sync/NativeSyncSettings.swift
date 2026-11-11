@@ -1,6 +1,7 @@
 #if os(iOS)
     import SwiftUI
     import VeyrandiApplication
+    import VeyrandiCore
 
     /// The iCloud sync page of the open book.
     struct NativeSyncSettings: View {
@@ -9,19 +10,28 @@
         @State private var confirmingOff = false
         @State private var joining = false
         @Environment(\.nativeSharingSession) private var sharing
+        @Environment(\.nativeAutomaticBackupSession) private var backup
 
         /// A member reads the owner's zone with an invitation key: the recovery kit and Turn off are the owner's.
         private var isMember: Bool { sharing?.access?.isMember == true }
 
         var body: some View {
             List {
-                if session.status.enabled { enabled } else { disabled }
                 if let failure = session.failure {
                     Section { Text.shell(Self.message(failure)) }
                         .accessibilityIdentifier("native.sync.failure")
                 }
+                if session.status.enabled { enabled } else { disabled }
+                if ProcessInfo.processInfo.isLowPowerModeEnabled, session.status.enabled {
+                    Section {
+                        Text.shell("Low Power Mode is on. Sync runs after a change and when you tap Sync now.")
+                    }
+                    .accessibilityIdentifier("native.sync.lowPower")
+                }
+                if session.status.enabled { NativeSyncDevicesSection(session: session) }
+                if let backup { NativeAutomaticBackupSection(session: backup) }
             }
-            .navigationTitle(Text.shell("iCloud sync"))
+            .navigationTitle(Text.shell("Sync and backup"))
             .accessibilityIdentifier("native.sync")
             .sheet(isPresented: kitShown) {
                 if let kit = session.revealedKit { NativeSyncKitSheet(kit: kit) { session.hideKit() } }
@@ -102,6 +112,7 @@
                 if session.busy { ProgressView() }
             }
             if !session.status.conflicts.isEmpty { conflicts }
+            NativeSyncWaitingRecords(events: session.status.waitingEvents)
             if !isMember { ownerActions }
         }
 
@@ -140,31 +151,26 @@
         private var conflicts: some View {
             Section {
                 ForEach(session.status.conflicts) { conflict in
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text.shell(
-                            conflict.origin == .thisDevice
-                                ? "A change from this device was not applied: another device changed the record first."
-                                : "A change from another device was not applied: the record changed here first.")
-                        Text(conflict.committedAt, format: .dateTime.day().month().hour().minute())
-                            .font(.caption).foregroundStyle(.secondary)
-                        Button {
-                            Task { await session.dismiss(conflict) }
-                        } label: {
-                            Text.shell("Dismiss")
+                    NavigationLink {
+                        NativeSyncConflictPage(session: session, conflict: conflict)
+                    } label: {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text.shell("A record changed on two devices")
+                            Text(conflict.committedAt, format: .dateTime.day().month().hour().minute())
+                                .font(.caption).foregroundStyle(.secondary)
                         }
-                        .buttonStyle(.borderless)
                     }
+                    .accessibilityIdentifier("native.sync.conflict")
                 }
             } header: {
-                Text.shell("Sync conflicts")
-            } footer: {
-                Text.shell("Every device keeps the same version. Make the change again if you still need it.")
+                Text.shell("Needs review")
             }
         }
 
         static func message(_ failure: NativeSyncError) -> LocalizedStringKey {
             switch failure {
-            case .accountUnavailable, .cloudCopyRemoved, .transport: iCloudMessage(failure)
+            case .accountUnavailable, .cloudCopyRemoved, .transport, .storageFull, .deviceRemoved:
+                iCloudMessage(failure)
             case .accessEnded: "You no longer have access to this space. This copy stays on this device."
             case .alreadyEnabled: "This book is already in iCloud. Join it with its recovery kit."
             case .notEnabled: "iCloud has no copy of this book yet. Turn on sync on the device that has it."
@@ -183,6 +189,9 @@
             case .accountUnavailable: "Sign in to iCloud in Settings to sync."
             case .cloudCopyRemoved:
                 "This iCloud account has no copy of this book. Your records stay here. Turn sync off and on to resync."
+            case .storageFull: "Your iCloud storage is full. Changes wait on this device until there is space."
+            case .deviceRemoved:
+                "This device was removed from sync. Its records stay here. To sync again, join with the recovery kit."
             default: "iCloud is not available now. Your records are saved on this device."
             }
         }
@@ -297,7 +306,7 @@
                     LabeledContent {
                         Text.shell(session.status.enabled ? "Turned on" : "Turned off")
                     } label: {
-                        Text.shell("iCloud sync")
+                        Text.shell("Sync and backup")
                     }
                 }
                 .accessibilityIdentifier("native.settings.sync")

@@ -116,6 +116,15 @@ struct RecordExpenseIntent: AppIntent {
     @Parameter(title: LocalizedStringResource("Note", table: "AppIntents"))
     var note: String?
 
+    /// The Shortcuts sentence: the required values first, the optional ones under it.
+    static var parameterSummary: some ParameterSummary {
+        Summary("Record \(\.$amount) from \(\.$account) in \(\.$book)", table: "AppIntents") {
+            \.$category
+            \.$date
+            \.$note
+        }
+    }
+
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         .result(
@@ -145,6 +154,14 @@ struct RecordIncomeIntent: AppIntent {
     @Parameter(title: LocalizedStringResource("Note", table: "AppIntents"))
     var note: String?
 
+    static var parameterSummary: some ParameterSummary {
+        Summary("Record \(\.$amount) to \(\.$account) in \(\.$book)", table: "AppIntents") {
+            \.$category
+            \.$date
+            \.$note
+        }
+    }
+
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         .result(
@@ -173,6 +190,13 @@ struct RecordTransferIntent: AppIntent {
     var date: Date?
     @Parameter(title: LocalizedStringResource("Note", table: "AppIntents"))
     var note: String?
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("Move \(\.$amount) from \(\.$source) to \(\.$destination) in \(\.$book)", table: "AppIntents") {
+            \.$date
+            \.$note
+        }
+    }
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {

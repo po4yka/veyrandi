@@ -69,7 +69,12 @@
     }
 
     extension SubscriptionKind {
-        var label: LocalizedStringKey {
+        var label: LocalizedStringKey { LocalizedStringKey(englishName) }
+
+        /// The type name in the locale, for a chart legend.
+        func name(locale: Locale) -> String { Localizer(locale: locale)(String.LocalizationValue(englishName)) }
+
+        private var englishName: String {
             switch self {
             case .video: "Video"
             case .music: "Music"

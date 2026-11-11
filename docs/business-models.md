@@ -141,7 +141,7 @@ entry. Small embedded values do not require separate database tables.
 | [ReconciliationModels.swift](../Sources/VeyrandiCore/Domain/Ledger/ReconciliationModels.swift) | `LedgerDateBasis`, `ReconciliationBasis`, `Reconciliation` |
 | [RefundModels.swift](../Sources/VeyrandiCore/Domain/Ledger/RefundModels.swift) | `RefundCoverageBasis`, `RefundAllocation`, `RefundLink` |
 | [BillSettlementCalculation.swift](../Sources/VeyrandiCore/Domain/Life/BillSettlementCalculation.swift) | `BillSettlementKind`, `BillSettlement`, `BillParties`, `BillCalculationRead`, `BillParticipantSummary`, `BillSummary` |
-| [Business.swift](../Sources/VeyrandiCore/Domain/Life/Business.swift) | `BusinessPurpose`, `BusinessAllocation`, `BusinessAllocationDefinition`, `ManualTaxMethod`, `ManualTaxRule` |
+| [ManualTaxRule.swift](../Sources/VeyrandiCore/Domain/Life/ManualTaxRule.swift) | `ManualTaxMethod`, `ManualTaxRule` |
 | [CalculationSnapshots.swift](../Sources/VeyrandiCore/Domain/Life/CalculationSnapshots.swift) | `CalculationKind`, `CalculationDateBasis`, `CalculationDateScope`, `CalculationQuery`, `CalculationDefinition`, `CalculationInputValue`, `CalculationInputRevision`, `CalculationCoverage`, `CalculationValue`, `CalculationResult`, `CalculationSnapshot` |
 | [Contexts.swift](../Sources/VeyrandiCore/Domain/Life/Contexts.swift) | `ContextKind`, `ContextDefinition`, `Context`, `ContextTarget`, `ContextAttribution`, `ContextLink`, `GeoLocation`, `Place` |
 | [Habits.swift](../Sources/VeyrandiCore/Domain/Life/Habits.swift) | `HabitRule`, `HabitOutcome`, `HabitOccurrence` |

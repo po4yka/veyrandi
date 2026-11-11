@@ -53,6 +53,10 @@ public enum SystemSurfaceLinkTarget: Hashable, Sendable {
             (.transactions, .transactionEvent(root: .transactions, spaceID: space, eventID: id))
         case .subscription(let space, let id):
             (.planning, .subscription(root: .planning, spaceID: space, ownerID: id))
+        case .purchaseWait(let space, let id):
+            (.planning, .purchaseFocus(root: .planning, spaceID: space, focus: .wait(id)))
+        case .purchaseReview(let space, let id):
+            (.planning, .purchaseFocus(root: .planning, spaceID: space, focus: .review(id)))
         }
     }
 }
@@ -65,7 +69,7 @@ extension SystemSurfaceLink {
         case .planning(let space), .upcoming(let space), .capital(let space), .accounts(let space):
             space
         case .budget(let space, _), .account(let space, _), .trip(let space, _), .record(let space, _),
-            .subscription(let space, _):
+            .subscription(let space, _), .purchaseWait(let space, _), .purchaseReview(let space, _):
             space
         case .add(let space): space
         }

@@ -43,6 +43,12 @@ enum NativeOpenSourceLicense: String, CaseIterable, Identifiable {
                     Text.shell("Version")
                 }
                 .accessibilityIdentifier("native.settings.about.version")
+                NavigationLink {
+                    NativePrivacyPolicy()
+                } label: {
+                    Text.shell("Privacy policy")
+                }
+                .accessibilityIdentifier("native.settings.about.privacyPolicy")
             }
             Section {
                 ForEach(NativeOpenSourceLicense.allCases) { license in
@@ -61,6 +67,59 @@ enum NativeOpenSourceLicense: String, CaseIterable, Identifiable {
         private var version: String {
             let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String
             return [NativeReleaseNotes.currentVersion, build.map { "(\($0))" }].compactMap { $0 }.joined(separator: " ")
+        }
+    }
+
+    /// The privacy policy ships in the app, so it opens without a network.
+    private struct NativePrivacyPolicy: View {
+        private static let sections: [(LocalizedStringKey, [LocalizedStringKey])] = [
+            (
+                "No account and no server",
+                ["Veyrandi has no account and no server of its own.", "Your records stay on your devices."]
+            ),
+            (
+                "iCloud sync",
+                [
+                    "Sync is off until you turn it on.",
+                    "Your financial data is encrypted on the device before it goes to your private iCloud database.",
+                    "Only your devices and your recovery kit can open it.",
+                ]
+            ),
+            ("Shared spaces", ["Members of a shared space see only that space.", "Your other spaces stay private."]),
+            (
+                "AI analysis",
+                [
+                    "Analysis on this device sends nothing.",
+                    "A cloud route sends only the data that you review to the provider that you choose.",
+                ]
+            ),
+            (
+                "Exchange rates and statistics",
+                ["A source that you turn on downloads public data.", "The request contains no records."]
+            ),
+            ("Places", ["When you add a place, Apple Maps receives your position to name it."]),
+            (
+                "Diagnostics",
+                [
+                    "Diagnostics are off until you turn them on.",
+                    "A report has no amounts, names, or notes, and you see it before you send it.",
+                ]
+            ),
+            ("No tracking", ["Veyrandi has no ads, no analytics, and no tracking."]),
+        ]
+
+        var body: some View {
+            Form {
+                ForEach(Array(Self.sections.enumerated()), id: \.offset) { _, section in
+                    Section {
+                        ForEach(Array(section.1.enumerated()), id: \.offset) { _, line in Text.shell(line) }
+                    } header: {
+                        Text.shell(section.0)
+                    }
+                }
+            }
+            .navigationTitle(Text.shell("Privacy policy")).toolbarTitleDisplayMode(.inline)
+            .accessibilityIdentifier("native.settings.about.privacyPolicyText")
         }
     }
 

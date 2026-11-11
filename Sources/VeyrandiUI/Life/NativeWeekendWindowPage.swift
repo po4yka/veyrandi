@@ -4,7 +4,8 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    /// One weekend budget: its dates and category, the recorded spending through today, and the remaining budget.
+    /// One weekend budget: its dates and category, the goal and the habit that it names, the recorded spending through
+    /// today, and the remaining budget.
     struct NativeWeekendWindowPage: View {
         let windowID: UUID
         @Environment(NativeLedgerSession.self) private var ledger
@@ -14,29 +15,51 @@
         @State private var editing = false
         @State private var retry: NativeLifeRetry?
 
+        private func details(_ window: NativeWeekendWindow) -> some View {
+            Section {
+                LabeledContent {
+                    Text(verbatim: NativeLifeFormat.range(window.dates))
+                } label: {
+                    Text.shell("Dates")
+                }
+                .accessibilityElement(children: .combine)
+                LabeledContent {
+                    if let name = NativePurchaseCatalog.categoryName(window.category, in: ledger.book) {
+                        Text(verbatim: name)
+                    } else {
+                        Text.shell("All categories")
+                    }
+                } label: {
+                    Text.shell("Window category")
+                }
+                .accessibilityElement(children: .combine)
+                if let goal = NativeLifeGoals.name(window.goal, in: ledger.book) {
+                    LabeledContent {
+                        Text(verbatim: goal)
+                    } label: {
+                        Text.shell("Goal")
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("native.life.window.goal")
+                }
+                if let habit = life?.book?.habits.first(where: { $0.id == window.habit }) {
+                    LabeledContent {
+                        Text(verbatim: habit.name)
+                    } label: {
+                        Text.shell("Habit")
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("native.life.window.habit")
+                }
+            }
+        }
+
         private var window: NativeWeekendWindow? { life?.book?.weekendWindows.first { $0.id == windowID } }
 
         var body: some View {
             List {
                 if let window {
-                    Section {
-                        LabeledContent {
-                            Text(verbatim: NativeLifeFormat.range(window.dates))
-                        } label: {
-                            Text.shell("Dates")
-                        }
-                        .accessibilityElement(children: .combine)
-                        LabeledContent {
-                            if let name = NativePurchaseCatalog.categoryName(window.category, in: ledger.book) {
-                                Text(verbatim: name)
-                            } else {
-                                Text.shell("All categories")
-                            }
-                        } label: {
-                            Text.shell("Window category")
-                        }
-                        .accessibilityElement(children: .combine)
-                    }
+                    details(window)
                     spendingSection(window)
                     actions(window)
                 } else {
@@ -108,8 +131,8 @@
         }
     }
 
-    /// Creates or edits a weekend budget: name, from and through dates, an optional budget, and an optional
-    /// category.
+    /// Creates or edits a weekend budget: name, from and through dates, an optional budget, an optional category, and
+    /// an optional goal and habit.
     struct NativeWeekendWindowForm: View {
         let session: NativeLifeSession
         let existing: NativeWeekendWindow?
@@ -123,6 +146,8 @@
         @State private var budget = ""
         @State private var currency: Currency?
         @State private var category: EntityID<VeyrandiCore.Category>?
+        @State private var goal: EntityID<SavingsGoal>?
+        @State private var habit: EntityID<HabitRule>?
         @State private var error: LocalizedStringKey?
         @State private var loaded = false
 
@@ -141,6 +166,12 @@
                 NativeLifeCurrencyPicker(currency: $currency, fallback: currencySession?.value?.reportingCurrency)
                 NativeLifeCategoryPicker(
                     title: "Window category \u{00B7} optional", none: "All categories", category: $category)
+                NativeLifeGoalPicker(title: "Goal \u{00B7} optional", goal: $goal)
+                    .accessibilityIdentifier("native.life.window.goal.input")
+                NativeLifeHabitPicker(
+                    title: "Habit \u{00B7} optional", habits: session.book?.habits ?? [], habit: $habit
+                )
+                .accessibilityIdentifier("native.life.window.habit.input")
             }
             .onAppear(perform: load)
         }
@@ -155,6 +186,8 @@
                 budget = existing.budget.map { NativeLifeFormat.input($0, locale: locale) } ?? ""
                 currency = existing.budget?.currency
                 category = existing.category
+                goal = existing.goal
+                habit = existing.habit
             } else {
                 let calendar = Calendar.current
                 let today = referenceDate ?? Date()
@@ -189,8 +222,12 @@
                     book.weekendWindows[index].dates = dates
                     book.weekendWindows[index].budget = amount
                     book.weekendWindows[index].category = category
+                    book.weekendWindows[index].goal = goal
+                    book.weekendWindows[index].habit = habit
                 } else {
-                    book.weekendWindows.append(.init(name: valid, dates: dates, budget: amount, category: category))
+                    book.weekendWindows.append(
+                        .init(
+                            name: valid, dates: dates, budget: amount, category: category, goal: goal, habit: habit))
                 }
             }
             if saved { dismiss() } else { error = "Could not save" }

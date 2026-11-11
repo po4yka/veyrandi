@@ -24,6 +24,35 @@ struct NativeAccountCorrectionTests {
         #expect(replay == accepted)
     }
 
+    @Test func useForPlanFundingFollowsTheSettingAndNeverFundsCredit() throws {
+        let fixture = try NativeEntryFixture()
+        let original = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
+        #expect(fixture.source.inclusion.liquidFunding)
+        let source = try NativeAccountCorrectionSource(
+            account: fixture.source, opening: fixture.sourceOpening, read: read(original))
+        let off = NativeAccountTerms(
+            name: "Bank", type: fixture.source.type, opening: fixture.sourceOpening.amount, date: fixture.day,
+            liquidFunding: false)
+        let accepted = try original.applying(
+            NativeAccountCorrection().prepare(
+                source: source, terms: off, deviceID: fixture.device, at: fixture.instant),
+            at: fixture.instant
+        ).book
+        let account = try #require(accepted.accounts.first { $0.id == fixture.source.id })
+        #expect(account.inclusion.liquidFunding == false)
+        let back = NativeAccountTerms(
+            name: "Bank", type: account.type, opening: fixture.sourceOpening.amount, date: fixture.day,
+            liquidFunding: true)
+        let opening = try #require(accepted.openings.first { $0.id == fixture.sourceOpening.id })
+        let restored = try accepted.applying(
+            NativeAccountCorrection().prepare(
+                source: .init(account: account, opening: opening, read: read(accepted)), terms: back,
+                deviceID: fixture.device, at: fixture.instant.addingTimeInterval(1)),
+            at: fixture.instant.addingTimeInterval(1)
+        ).book
+        #expect(restored.accounts.first { $0.id == fixture.source.id }?.inclusion.liquidFunding == true)
+    }
+
     @Test func changedCurrencyIsRejected() throws {
         let fixture = try NativeEntryFixture()
         let original = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book

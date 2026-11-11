@@ -11,6 +11,8 @@
             case edit(LedgerEvent), draft(UUID), template(EntryTemplate), duplicate(LedgerEvent)
             case planPayment(NativePlanEntrySeed)
             case purchase(NativePurchaseEntrySeed)
+            /// From an account page: an Expense from the account, or with `cover`, a Transfer into it.
+            case account(ScopedReference<AccountUnit>, cover: Money?)
         }
         var initial: InitialSource?
         let close: () -> Void
@@ -156,9 +158,11 @@
                 }
                 parkedReview
                 captureMethods(entry)
-                NativeEntryRetainedDrafts(entry: entry, hidden: hidden) { resumeDraft($0, in: entry) }
+                NativeAddTemplatesSection(entry: entry, today: today, locale: locale, open: openForm)
+                NativeEntryRetainedDrafts(entry: entry, hidden: hidden, limit: 3) { resumeDraft($0, in: entry) }
                 if let date = today { NativeEntryRecentList(entry: entry, date: date, open: openForm) }
                 NativePurchaseCheckEntry()
+                NativeAddImportSection()
                 defaultsRecovery(entry)
             }
             .listSectionSpacing(.compact)
@@ -191,7 +195,7 @@
             appliedOpeningDefault = true
             let loaded = await entry?.loadDefaults() == true
             if loaded, let mode = entry?.defaults?.mode, mode != .chooseMethod, let date = today {
-                await entry?.start(date: date, locale: locale, mode: mode)
+                await entry?.start(date: date, locale: locale, mode: mode, followsDateMode: shell.addDate == nil)
                 if entry?.draft != nil, entry?.saved == false { openForm() }
             }
         }
@@ -219,7 +223,7 @@
         private func startManual(_ entry: NativeEntrySession) {
             Task {
                 guard let date = today else { return }
-                await entry.start(date: date, locale: locale)
+                await entry.start(date: date, locale: locale, followsDateMode: shell.addDate == nil)
                 if entry.draft != nil, !entry.saved { openForm() }
             }
         }
@@ -239,6 +243,8 @@
             _ draft: NativeEntryDraft, entry: NativeEntrySession, adopted: @escaping @MainActor () -> Void
         ) {
             Task {
+                var draft = draft
+                draft.captureSource = capture?.source
                 await entry.adopt(draft)
                 guard entry.draft?.id == draft.id, !entry.saved else { return }
                 adopted()
@@ -328,7 +334,7 @@
                 }
                 .accessibilityIdentifier("native.entry.saved")
             } description: {
-                Text.shell("Your record is stored in this space.")
+                NativeEntrySavedSummary(entry: entry)
             } actions: {
                 if contextLinkFailed {
                     NativeEntryContextLinkFailure(
@@ -358,7 +364,7 @@
                         .buttonStyle(.actionCapsule)
                 }
             }
-            .navigationTitle(Text.shell("Saved"))
+            .navigationTitle(Text.shell(LocalizedStringKey(entry.draft?.kind.rawValue.capitalized ?? "Saved")))
             .task(id: entry.draft?.eventID) { await finishContextLink(entry) }
         }
 

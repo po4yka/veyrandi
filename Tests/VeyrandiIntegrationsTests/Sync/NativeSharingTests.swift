@@ -48,6 +48,10 @@ private struct SharingDevice {
         _ = try await ledger.commit(command, expectedBasis: read.basis, at: instant)
     }
 
+    func commit(_ command: LedgerCommand, at instant: Date) async throws {
+        _ = try await ledger.commit(command, expectedBasis: try await ledger.read(spaceID: space).basis, at: instant)
+    }
+
     func book() async throws -> LedgerBook { try await ledger.read(spaceID: space).ledger }
     func remove() { try? FileManager.default.removeItem(at: directory) }
 }
@@ -450,7 +454,9 @@ struct NativeSharingTests {
         try await owner.service.remove(participantID: person, spaceID: records.space, at: now)
         try await other.commit([.event(try records.expense("10"))], at: later)
         _ = try await other.engine.sync(at: now)
+        // Device records are rewritten under the newest key at each sync; the check is about book records.
         let latest = try await zone.fetch(spaceID: records.space, after: nil).envelopes
+            .filter { $0.header.format == NativeSyncHeader.format }
         #expect(latest.contains { $0.header.epoch == 2 })
         #expect(!latest.contains { $0.header.epoch == 1 && $0.header.objectID != latest.first?.header.objectID })
         owner.remove(); other.remove(); member.remove()
@@ -727,5 +733,101 @@ struct NativeSharingSessionTests {
         #expect(ownerPage.overview.members.isEmpty)
         #expect(ownerPage.failure == nil)
         owner.remove(); device.remove()
+    }
+}
+
+extension NativeSharingTests {
+    // MARK: Shared records
+
+    /// After the shared record, so that a replay keeps the order of the two commands.
+    private var afterRecord: Date { later.addingTimeInterval(60) }
+
+    private func sharedRecord(_ amount: String) async throws -> LedgerEvent {
+        let record = try records.expense(amount)
+        try await owner.commit([.event(record)], at: later)
+        _ = try await owner.engine.sync(at: now)
+        return record
+    }
+
+    @Test("An editor trashes and restores a shared record, and the owner receives both changes")
+    func editorTrashesAndRestores() async throws {
+        try await ownerBook()
+        let record = try await sharedRecord("10")
+        let editor = try await joined(.editor)
+        let reference = ScopedReference<LedgerEvent>(spaceID: records.space, id: record.id)
+        try await editor.commit(
+            NativeRecordActions.trash(
+                [reference], book: try await editor.book(), deviceID: editor.deviceID, operationID: UUID(),
+                at: afterRecord),
+            at: afterRecord)
+        _ = try await editor.engine.sync(at: now)
+        _ = try await owner.engine.sync(at: now)
+        let trashed = try await owner.book()
+        #expect(trashed.events.first { $0.id == record.id }?.metadata.state.isActive == false)
+        let group = try #require(trashed.trash.first)
+
+        let restore = try NativeRecordActions.restore(
+            .init(spaceID: records.space, id: group.group.id), book: try await editor.book(),
+            deviceID: editor.deviceID, operationID: UUID(), at: afterRecord.addingTimeInterval(60))
+        try await editor.commit(restore, at: afterRecord.addingTimeInterval(60))
+        _ = try await editor.engine.sync(at: now)
+        _ = try await owner.engine.sync(at: now)
+        #expect(try await owner.book().events.first { $0.id == record.id }?.metadata.state.isActive == true)
+        owner.remove(); editor.remove()
+    }
+
+    @Test("An editor's note on a shared record reaches the owner")
+    func editorEditsNote() async throws {
+        try await ownerBook()
+        let record = try await sharedRecord("10")
+        let editor = try await joined(.editor)
+        let current = try #require(try await editor.book().events.first { $0.id == record.id })
+        let (edited, expected) = try records.edit(current, note: "Shared lunch")
+        let command = try LedgerCommand(
+            identity: .init(operationID: UUID(), payloadDigest: UUID().uuidString, expectedRevisions: expected),
+            operations: [.event(edited)], authorDeviceID: editor.deviceID)
+        try await editor.commit(command, at: afterRecord)
+        _ = try await editor.engine.sync(at: now)
+        _ = try await owner.engine.sync(at: now)
+        let note = try await owner.book().events.first { $0.id == record.id }?.content.annotations.note
+        #expect(note == "Shared lunch")
+        owner.remove(); editor.remove()
+    }
+
+    @Test("A viewer cannot trash a shared record, and the owner's record stays active")
+    func viewerCannotTrash() async throws {
+        try await ownerBook()
+        let record = try await sharedRecord("10")
+        let viewer = try await joined(.viewer)
+        let command = try NativeRecordActions.trash(
+            [.init(spaceID: records.space, id: record.id)], book: try await viewer.book(),
+            deviceID: viewer.deviceID, operationID: UUID(), at: afterRecord)
+        await #expect(throws: NativeSpaceAccessError.notAllowed) { try await viewer.commit(command, at: afterRecord) }
+        #expect(try await viewer.book().events.first { $0.id == record.id }?.metadata.state.isActive == true)
+        #expect(try await viewer.engine.status().waitingCommands == 0)
+        owner.remove(); viewer.remove()
+    }
+
+    @Test("A removed member cannot restore a shared record from Trash")
+    func removedMemberCannotRestore() async throws {
+        try await ownerBook()
+        let record = try await sharedRecord("10")
+        try await owner.commit(
+            NativeRecordActions.trash(
+                [.init(spaceID: records.space, id: record.id)], book: try await owner.book(),
+                deviceID: owner.deviceID, operationID: UUID(), at: afterRecord),
+            at: afterRecord)
+        _ = try await owner.engine.sync(at: now)
+        let member = try await joined(.editor)
+        let group = try #require(try await member.book().trash.first)
+        let person = try #require(await cloud.people.first?.key)
+        try await owner.service.remove(participantID: person, spaceID: records.space, at: now)
+        await #expect(throws: NativeSyncError.accessEnded) { try await member.engine.sync(at: now) }
+        let restore = try NativeRecordActions.restore(
+            .init(spaceID: records.space, id: group.group.id), book: try await member.book(),
+            deviceID: member.deviceID, operationID: UUID(), at: afterRecord)
+        await #expect(throws: NativeSpaceAccessError.accessEnded) { try await member.commit(restore, at: afterRecord) }
+        #expect(try await member.book().events.first { $0.id == record.id }?.metadata.state.isActive == false)
+        owner.remove(); member.remove()
     }
 }

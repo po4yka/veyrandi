@@ -1,0 +1,46 @@
+import Foundation
+import Testing
+import VeyrandiApplication
+import VeyrandiCore
+
+@Suite("Spreadsheet destination in a folder that the person picks")
+struct NativeSpreadsheetDeliveryTests {
+    private let folder = FileManager.default.temporaryDirectory.appending(path: "sheets-\(UUID().uuidString)")
+    private let row = NativePersonalAPIRecord(
+        id: "1", date: "2026-11-02", kind: "expense", amount: "-12.5", currency: "EUR", account: "Synthetic bank",
+        category: nil, note: "=SUM(A1)")
+
+    @Test("The CSV quotes each cell and keeps a note from starting a formula")
+    func csv() {
+        let text = String(bytes: NativeSpreadsheetDelivery.csv([row]), encoding: .utf8) ?? ""
+        let lines = text.split(separator: "\n")
+        #expect(lines.first == "\"Date\",\"Kind\",\"Amount\",\"Currency\",\"Account\",\"Note\"")
+        let expected = #""2026-11-02","expense","-12.5","EUR","[text] Synthetic bank","[text] =SUM(A1)""#
+        #expect(lines.last.map(String.init) == expected)
+    }
+
+    @Test("A second delivery of the same period replaces one stable file and checks what it wrote")
+    func stableCopy() throws {
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let first = try NativeSpreadsheetDelivery.deliver(
+            [row], space: "Home", period: "2026-11", to: folder, at: Date(timeIntervalSince1970: 1))
+        let second = try NativeSpreadsheetDelivery.deliver(
+            [row, row], space: "Home", period: "2026-11", to: folder, at: Date(timeIntervalSince1970: 2))
+        #expect(first.fileName == second.fileName)
+        #expect(second.rows == 2)
+        #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path) == [second.fileName])
+        let written = try Data(contentsOf: folder.appending(path: second.fileName))
+        #expect(written == NativeSpreadsheetDelivery.csv([row, row]))
+    }
+
+    @Test("A name with a path character stays inside the folder")
+    func safeName() throws {
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let delivered = try NativeSpreadsheetDelivery.deliver(
+            [row], space: "../Home/x", period: "2026-11", to: folder, at: Date())
+        #expect(!delivered.fileName.contains("/"))
+        #expect(FileManager.default.fileExists(atPath: folder.appending(path: delivered.fileName).path))
+    }
+}

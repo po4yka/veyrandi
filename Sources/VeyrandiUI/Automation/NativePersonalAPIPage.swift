@@ -1,0 +1,173 @@
+#if os(iOS)
+    import SwiftUI
+    import VeyrandiApplication
+
+    /// Tokens for personal tools. A token shows once after it is made; revoke ends it at once.
+    struct NativePersonalAPIPage: View {
+        let store: NativePersonalAPIStore
+        @State private var grants: [NativePersonalAPIGrant] = []
+        @State private var creating = false
+        @State private var revoking: NativePersonalAPIGrant?
+        @State private var failed = false
+
+        var body: some View {
+            Form {
+                Section {
+                    if grants.isEmpty { Text.shell("No tokens").foregroundStyle(.secondary) }
+                    ForEach(grants) { grant in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: grant.name)
+                            Text.shell(state(grant)).font(.footnote).foregroundStyle(.secondary)
+                        }
+                        .swipeActions {
+                            if grant.revokedAt == nil {
+                                Button(role: .destructive) {
+                                    revoking = grant
+                                } label: {
+                                    Text.shell("Revoke")
+                                }
+                            }
+                        }
+                        .accessibilityIdentifier("native.api.grant")
+                    }
+                    Button {
+                        creating = true
+                    } label: {
+                        Label {
+                            Text.shell("New token")
+                        } icon: {
+                            Image(systemName: "plus")
+                        }
+                    }
+                    .accessibilityIdentifier("native.api.new")
+                } footer: {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text.shell("Shortcuts actions use a token to read records or open an expense for review.")
+                        Text.shell("Nothing leaves this device unless your shortcut sends it.")
+                    }
+                }
+                if failed { Text.shell("The tokens could not be changed.") }
+            }
+            .navigationTitle(Text.shell("Personal data API")).toolbarTitleDisplayMode(.inline)
+            .onAppear(perform: reload)
+            .sheet(isPresented: $creating, onDismiss: reload) { NativePersonalAPINewToken(store: store) }
+            .confirmationDialog(
+                Text.shell("Revoke this token?"), isPresented: revokingShown, titleVisibility: .visible,
+                presenting: revoking
+            ) { grant in
+                Button(role: .destructive) {
+                    do { try store.revoke(grant.id, at: Date()); failed = false } catch { failed = true }
+                    reload()
+                } label: {
+                    Text.shell("Revoke")
+                }
+            } message: { _ in
+                Text.shell("Shortcuts that use it stop at once.")
+            }
+        }
+
+        private var revokingShown: Binding<Bool> {
+            Binding(get: { revoking != nil }, set: { if !$0 { revoking = nil } })
+        }
+
+        private func reload() { grants = store.grants() }
+
+        private func state(_ grant: NativePersonalAPIGrant) -> LocalizedStringKey {
+            if grant.revokedAt != nil { return "Revoked" }
+            if grant.expiresAt <= Date() { return "Expired" }
+            return grant.scope == .read
+                ? "Read · until \(grant.expiresAt, format: .dateTime.day().month().year())"
+                : "Read and add · until \(grant.expiresAt, format: .dateTime.day().month().year())"
+        }
+    }
+
+    private struct NativePersonalAPINewToken: View {
+        let store: NativePersonalAPIStore
+        @Environment(\.dismiss) private var dismiss
+        @State private var name = ""
+        @State private var scope = NativePersonalAPIScope.read
+        @State private var days = 30
+        @State private var issued: NativePersonalAPIIssued?
+        @State private var failed = false
+
+        var body: some View {
+            NavigationStack {
+                Form {
+                    tokenForm
+                }
+                .navigationTitle(Text.shell("New token")).toolbarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        if issued == nil {
+                            Button {
+                                dismiss()
+                            } label: {
+                                Text.shell("Cancel")
+                            }
+                        }
+                    }
+                    ToolbarItem(placement: .confirmationAction) {
+                        if issued == nil {
+                            Button {
+                                do {
+                                    issued = try store.issue(
+                                        name: name, scope: scope, lifetime: .days(days), at: Date())
+                                    failed = false
+                                } catch { failed = true }
+                            } label: {
+                                Text.shell("Create")
+                            }
+                            .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                            .accessibilityIdentifier("native.api.create")
+                        } else {
+                            Button {
+                                dismiss()
+                            } label: {
+                                Text.shell("Done")
+                            }
+                        }
+                    }
+                }
+                .interactiveDismissDisabled(issued != nil)
+            }
+        }
+        @ViewBuilder private var tokenForm: some View {
+            if let issued {
+                Section {
+                    Text(verbatim: issued.token).font(.body.monospaced()).textSelection(.enabled)
+                        .accessibilityIdentifier("native.api.token")
+                    Button {
+                        UIPasteboard.general.setItems(
+                            [[UIPasteboard.typeAutomatic: issued.token]],
+                            options: [.localOnly: true, .expirationDate: Date().addingTimeInterval(120)])
+                    } label: {
+                        Text.shell("Copy")
+                    }
+                } footer: {
+                    Text.shell("This token shows only now. Keep it in the shortcut that uses it.")
+                }
+            } else {
+                Section {
+                    TextField(text: $name) { Text.shell("Name") }
+                        .accessibilityIdentifier("native.api.name")
+                    Picker(selection: $scope) {
+                        Text.shell("Read").tag(NativePersonalAPIScope.read)
+                        Text.shell("Read and add").tag(NativePersonalAPIScope.readAndAdd)
+                    } label: {
+                        Text.shell("Rights")
+                    }
+                    Picker(selection: $days) {
+                        Text.shell("30 days").tag(30)
+                        Text.shell("90 days").tag(90)
+                        Text.shell("1 year").tag(365)
+                    } label: {
+                        Text.shell("Expires after")
+                    }
+                } footer: {
+                    if failed { Text.shell("The token could not be made.") }
+                }
+            }
+        }
+
+    }
+#endif

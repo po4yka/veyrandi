@@ -43,24 +43,21 @@ public struct NativeReviewedLedgerCommand: Hashable, Sendable {
             && read.ledger.journal.contains { $0.command == command }
     }
 
+    private static func requireBasis(_ actual: CalculationReadBasis, _ expected: CalculationReadBasis) throws {
+        guard actual == expected else { throw DomainValidationError.conflict }
+    }
+
     // The closed review representation checks each command operation without granting write permission.
     // swiftlint:disable:next cyclomatic_complexity
     private static func requireScope(_ operation: LedgerCommandOperation, basis: CalculationReadBasis) throws {
         switch operation {
-        case .reviewedInvestmentOpening(let value):
-            guard value.basis == basis else { throw DomainValidationError.conflict }
-        case .reviewedInvestmentTrade(let value):
-            guard value.basis == basis else { throw DomainValidationError.conflict }
-        case .reviewedInvestmentReversal(let value):
-            guard value.basis == basis else { throw DomainValidationError.conflict }
-        case .reviewedInvestmentAction(let value):
-            guard value.basis == basis else { throw DomainValidationError.conflict }
-        case .reviewedInvestmentActionReversal(let value):
-            guard value.basis == basis else { throw DomainValidationError.conflict }
-        case .reviewedDebtSettlement(let value):
-            guard value.basis == basis else { throw DomainValidationError.conflict }
-        case .reviewedDebtSettlementChange(let value):
-            guard value.basis == basis else { throw DomainValidationError.conflict }
+        case .reviewedInvestmentOpening(let value): try requireBasis(value.basis, basis)
+        case .reviewedInvestmentTrade(let value): try requireBasis(value.basis, basis)
+        case .reviewedInvestmentReversal(let value): try requireBasis(value.basis, basis)
+        case .reviewedInvestmentAction(let value): try requireBasis(value.basis, basis)
+        case .reviewedInvestmentActionReversal(let value): try requireBasis(value.basis, basis)
+        case .reviewedDebtSettlement(let value): try requireBasis(value.basis, basis)
+        case .reviewedDebtSettlementChange(let value): try requireBasis(value.basis, basis)
         case .investmentAsset(let value): try value.asset.metadata.require(spaceID: basis.spaceID)
         case .noncashPosition(let value): try value.metadata.require(spaceID: basis.spaceID)
         case .capitalSnapshot(let value): try value.metadata.require(spaceID: basis.spaceID)
@@ -75,24 +72,19 @@ public struct NativeReviewedLedgerCommand: Hashable, Sendable {
         case .place(let value): try value.metadata.require(spaceID: basis.spaceID)
         case .rule(let value): try value.metadata.require(spaceID: basis.spaceID)
         case .template(let value): try value.metadata.require(spaceID: basis.spaceID)
-        case .reorderCategories: break
+        case .reorderCategories, .reorderAccounts: break
         case .counterparty(let value): try value.metadata.require(spaceID: basis.spaceID)
-        case .reviewedSubscription(let value):
-            guard value.basis == basis else { throw DomainValidationError.conflict }
+        case .reviewedSubscription(let value): try requireBasis(value.basis, basis)
         case .budget(let value): try value.budget.metadata.require(spaceID: basis.spaceID)
         case .fundingTarget(let value): try value.metadata.require(spaceID: basis.spaceID)
         case .goal(let value): try value.metadata.require(spaceID: basis.spaceID)
         case .repeatingPayment(let value): try value.payment.metadata.require(spaceID: basis.spaceID)
-        case .receivedCashAssignment(let value):
-            guard value.basis == basis else { throw DomainValidationError.conflict }
-        case .reviewedFundingUse(let value):
-            guard value.basis == basis else { throw DomainValidationError.conflict }
-        case .reviewedPlanFundingUse(let value):
-            guard value.basis == basis else { throw DomainValidationError.conflict }
-        case .reviewedFundingProposal(let value):
-            guard value.basis == basis else { throw DomainValidationError.conflict }
-        case .reviewedFundingMove(let value):
-            guard value.basis == basis else { throw DomainValidationError.conflict }
+        case .receivedCashAssignment(let value): try requireBasis(value.basis, basis)
+        case .reviewedFundingUse(let value): try requireBasis(value.basis, basis)
+        case .reviewedPlanFundingUse(let value): try requireBasis(value.basis, basis)
+        case .reviewedFundingProposal(let value): try requireBasis(value.basis, basis)
+        case .reviewedFundingMove(let value): try requireBasis(value.basis, basis)
+        case .reviewedGoalRelease(let value): try requireBasis(value.basis, basis)
         case .trashEvents, .restore: break
         }
     }

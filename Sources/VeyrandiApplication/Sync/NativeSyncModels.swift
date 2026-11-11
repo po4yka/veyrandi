@@ -23,6 +23,10 @@ public enum NativeSyncError: Error, Equatable, Sendable {
     case cloudCopyRemoved
     /// The owner removed this person from a shared book, or this person left it.
     case accessEnded
+    /// Another device of the person removed this device from sync.
+    case deviceRemoved
+    /// The iCloud storage of the person is full. Changes wait on this device.
+    case storageFull
     case transport
 }
 
@@ -87,6 +91,8 @@ public struct NativeSyncKeyRecord: Hashable, Sendable, Codable {
 /// Authenticated, unencrypted header of one record. It binds the ciphertext to its book, object, and key epoch.
 public struct NativeSyncHeader: Hashable, Sendable {
     public static let format = "veyrandi-sync-command-1"
+    /// A device record: the name and the last sync of one device, encrypted like a command.
+    public static let deviceFormat = "veyrandi-sync-device-1"
     public let spaceID: SpaceID
     public let objectID: UUID
     public let epoch: Int
@@ -164,6 +170,21 @@ public struct NativeSyncConflict: Hashable, Sendable, Identifiable {
     }
 }
 
+/// Both versions of the records that a rejected command changes: the version in the book now, and the version that
+/// the rejected command would give. A nil version means the record does not exist in that version.
+public struct NativeSyncConflictVersions: Hashable, Sendable {
+    public struct Record: Hashable, Sendable {
+        public let current: LedgerEvent?
+        public let rejected: LedgerEvent?
+        public init(current: LedgerEvent?, rejected: LedgerEvent?) {
+            self.current = current
+            self.rejected = rejected
+        }
+    }
+    public let records: [Record]
+    public init(records: [Record]) { self.records = records }
+}
+
 /// The result of merging commands into the local book.
 public struct NativeSyncMerge: Hashable, Sendable {
     /// Commands that the fixed order rejected, from this device and from others.
@@ -188,6 +209,11 @@ public protocol NativeSyncLedger: Sendable {
     func journalEvents(spaceID: SpaceID) async throws -> [(operationID: UUID, events: Set<UUID>)]
     /// Throws `notRebuildable` when the command history cannot rebuild every record of the book.
     func requireRebuildable(spaceID: SpaceID) async throws
+    /// The two versions of the records that the held command changes. Nothing is saved.
+    func versions(of command: NativeSyncCommand, spaceID: SpaceID) async throws -> NativeSyncConflictVersions
+    /// Applies the operations of the held command again on the current book as a new local command, so the rejected
+    /// version wins on every device. Throws when the book refuses it, for example after a deletion.
+    func reapply(_ command: NativeSyncCommand, spaceID: SpaceID, at instant: Date) async throws
 }
 
 /// Encryption of envelopes and of the book key. Implementations use authenticated encryption only.
@@ -211,6 +237,44 @@ public protocol NativeSyncKeyStore: Sendable {
     func remove(spaceID: SpaceID) async throws
 }
 
+/// One device that syncs the book. The name is the model name that the device gives, such as iPhone or iPad.
+/// The account is a digest of the iCloud account identity, so the list shows only the devices of this person, not
+/// the devices of members of a shared book.
+public struct NativeSyncDevice: Hashable, Sendable, Identifiable, Codable {
+    public let id: UUID
+    public let name: String
+    public let lastSync: Date
+    public let removed: Bool
+    public let account: String
+    /// The share participant of the person on this device, in a shared book. It names the author of a record.
+    public let participant: String?
+    public init(
+        id: UUID, name: String, lastSync: Date, removed: Bool = false, account: String, participant: String? = nil
+    ) {
+        self.id = id
+        self.name = name
+        self.lastSync = lastSync
+        self.removed = removed
+        self.account = account
+        self.participant = participant
+    }
+}
+
+/// How this device appears in the zone. The ledger device ID is the author of each command of this device, so a
+/// record can name the person who added it.
+public struct NativeSyncDeviceIdentity: Sendable {
+    public let id: UUID?
+    public let name: String
+    public let participant: @Sendable () async -> String?
+    public init(
+        id: UUID? = nil, name: String = "Device", participant: @escaping @Sendable () async -> String? = { nil }
+    ) {
+        self.id = id
+        self.name = name
+        self.participant = participant
+    }
+}
+
 /// Local progress of one book: acknowledged uploads, the change token, and commands that the order rejected.
 public struct NativeSyncState: Hashable, Sendable {
     public var uploaded: Set<UUID>
@@ -227,12 +291,18 @@ public struct NativeSyncState: Hashable, Sendable {
     /// Conflicts that the person dismissed; their commands stay in `held`.
     public var dismissed: Set<UUID>
     public var lastSync: Date?
+    /// The identity of this device in the zone of the book. It is new for each turn-on or join.
+    public var deviceID: UUID
+    /// The devices that announced themselves, this one included.
+    public var devices: [NativeSyncDevice]
 
     public init(
         uploaded: Set<UUID> = [], received: Set<UUID> = [], unreadable: Set<UUID> = [], token: Data? = nil,
         held: [NativeSyncCommand] = [], conflicts: [NativeSyncConflict] = [], dismissed: Set<UUID> = [],
-        lastSync: Date? = nil
+        lastSync: Date? = nil, deviceID: UUID = UUID(), devices: [NativeSyncDevice] = []
     ) {
+        self.deviceID = deviceID
+        self.devices = devices
         self.uploaded = uploaded
         self.received = received
         self.unreadable = unreadable
@@ -260,14 +330,23 @@ public struct NativeSyncStatus: Hashable, Sendable {
     public let lastSync: Date?
     /// Records from iCloud that failed authentication or had an unknown format in the last sync.
     public let damaged: Int
+    /// The devices that sync the book and were not removed, this one included.
+    public let devices: [NativeSyncDevice]
+    public let deviceID: UUID?
+    /// The share participant of each device that ever synced the book, by ledger device ID.
+    public let authors: [UUID: String]
 
     public static let off = Self(
         enabled: false, waitingEvents: [], waitingCommands: 0, conflicts: [], lastSync: nil, damaged: 0)
 
     public init(
         enabled: Bool, waitingEvents: Set<UUID>, waitingCommands: Int, conflicts: [NativeSyncConflict],
-        lastSync: Date?, damaged: Int
+        lastSync: Date?, damaged: Int, devices: [NativeSyncDevice] = [], deviceID: UUID? = nil,
+        authors: [UUID: String] = [:]
     ) {
+        self.devices = devices
+        self.deviceID = deviceID
+        self.authors = authors
         self.enabled = enabled
         self.waitingEvents = waitingEvents
         self.waitingCommands = waitingCommands
@@ -295,4 +374,17 @@ public protocol NativeSyncTransport: Sendable {
     func deleteCloudCopy(spaceID: SpaceID) async throws
     /// True when iCloud holds the zone of the book.
     func holdsCloudCopy(spaceID: SpaceID) async throws -> Bool
+}
+
+/// The device that added a record: the author device of the command that first committed the record.
+public enum NativeRecordAuthor {
+    public static func deviceID(of event: EntityID<LedgerEvent>, in book: LedgerBook) -> UUID? {
+        book.journal.first { record in
+            guard case .committed(let references) = record.result.outcome else { return false }
+            return references.contains { reference in
+                if case .event(let scoped) = reference { return scoped.id == event }
+                return false
+            }
+        }?.command.authorDeviceID
+    }
 }

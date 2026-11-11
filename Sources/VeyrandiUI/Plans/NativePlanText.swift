@@ -60,6 +60,28 @@
             }
         }
 
+        static func confidence(_ value: NativePlanConfidence) -> String {
+            switch value {
+            case .low: "Low"
+            case .medium: "Medium"
+            case .high: "High"
+            }
+        }
+
+        static func priority(_ value: NativePlanPriority) -> String {
+            switch value {
+            case .low: "Low"
+            case .normal: "Normal"
+            case .high: "High"
+            }
+        }
+
+        /// A change with its sign: a rise starts with a plus.
+        static func signed(_ value: Money, locale: Locale) -> String {
+            let text = Localizer(locale: locale).money(value)
+            return value.amount.isPositive ? "+" + text : text
+        }
+
         static func wishlist(_ state: NativeWishlistState) -> String {
             switch state {
             case .wanted: "Wanted"

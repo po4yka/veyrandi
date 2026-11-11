@@ -19,6 +19,7 @@
         @State private var warnings: [NativeBudgetWarning]?
         @State private var interval: Int
         @State private var cycleUnit: BudgetCycleUnit
+        @State private var repeats: Bool
         @State private var submission: NativeBudgetSubmission?
         @State private var invalid = false
         @State private var askDiscard = false
@@ -47,6 +48,7 @@
                 initialValue: limits.filter { id, _ in input.envelopes.contains { $0.ruleID == id } })
             let cycle = BudgetCycleUnit.split(input.cycle)
             _interval = State(initialValue: cycle.1); _cycleUnit = State(initialValue: cycle.0)
+            _repeats = State(initialValue: input.original == nil || !input.isSingleCycle)
             if case .budget(_, let limit, let cap, let envelopes) = draft?.content {
                 _limitText = State(initialValue: limit); _capText = State(initialValue: cap)
                 _envelopeTexts = State(initialValue: envelopes)
@@ -152,43 +154,33 @@
     }
 
     extension NativeBudgetForm {
+        /// A repeating budget uses its unit and interval; one cycle covers the start through the end date.
+        private func effectiveCycle(_ value: NativeBudgetInput) -> BudgetCycle {
+            repeats ? cycleUnit.cycle(interval) : value.singleCycle
+        }
+
         private var scheduleSection: some View {
             Section {
-                Picker(selection: $cycleUnit) {
-                    ForEach(BudgetCycleUnit.allCases, id: \.self) { unit in
-                        Text.shell(LocalizedStringKey(unit.rawValue)).tag(unit)
-                    }
-                } label: {
-                    Text.shell("Cycle unit")
-                }
-                .accessibilityIdentifier("native.budget.cycle")
-                Stepper(value: $interval, in: 1...1000) {
-                    LabeledContent {
-                        Text(interval, format: .number)
-                    } label: {
-                        Text.shell("Interval")
-                    }
-                }
-                .accessibilityIdentifier("native.budget.interval")
-                NativeBudgetDatePicker(title: "Anchor date", selection: date(\.anchor), day: input.anchor)
-                    .accessibilityIdentifier("native.budget.anchor")
-                NativeBudgetDatePicker(title: "Horizon end", selection: date(\.horizonEnd), day: input.horizonEnd)
-                    .accessibilityIdentifier("native.budget.horizon")
-                Text.shell("Complete cycles may end after the selected horizon.")
-                    .font(.footnote).foregroundStyle(.secondary)
-                Picker(selection: $input.rollover) {
-                    Text.shell("No rollover").tag(RolloverMode.none)
-                    Text.shell("Positive rollover").tag(RolloverMode.positiveOnly)
-                    Text.shell("Signed rollover").tag(RolloverMode.signed)
-                } label: {
-                    Text.shell("Rollover")
-                }
-                .accessibilityIdentifier("native.budget.rollover")
-                if input.rollover != .none {
-                    moneyField("Rollover cap", text: $capText, identifier: "native.budget.cap")
-                }
+                NativeBudgetCycleFields(
+                    repeats: $repeats, unit: $cycleUnit, interval: $interval, anchor: date(\.anchor),
+                    horizonEnd: date(\.horizonEnd), input: input)
+                rolloverFields
             }
             .disabled(busy || prepared != nil)
+        }
+
+        @ViewBuilder private var rolloverFields: some View {
+            Picker(selection: $input.rollover) {
+                Text.shell("No rollover").tag(RolloverMode.none)
+                Text.shell("Positive rollover").tag(RolloverMode.positiveOnly)
+                Text.shell("Signed rollover").tag(RolloverMode.signed)
+            } label: {
+                Text.shell("Rollover")
+            }
+            .accessibilityIdentifier("native.budget.rollover")
+            if input.rollover != .none {
+                moneyField("Rollover cap", text: $capText, identifier: "native.budget.cap")
+            }
         }
 
         /// The envelopes, the Check group, the failures, and, for a saved budget, the last destructive group.
@@ -342,12 +334,12 @@
         private var saveReason: String? { NativeBudgetFormAmounts.first(saveReasons, in: input) }
 
         private var rawContent: NativePlanningDraftContent? {
-            var value = input; value.cycle = cycleUnit.cycle(interval)
+            var value = input; value.cycle = effectiveCycle(value)
             return .budget(value, limitText: limitText, capText: capText, envelopeTexts: envelopeTexts)
         }
 
         private var checkInput: NativeBudgetInput {
-            var value = input; value.cycle = cycleUnit.cycle(interval)
+            var value = input; value.cycle = effectiveCycle(value)
             return value
         }
 
@@ -392,7 +384,7 @@
                 submission = model
                 if prepared == nil {
                     guard let read = ledger.financialRead, let amounts else { invalid = true; return }
-                    input.cycle = cycleUnit.cycle(interval)
+                    input.cycle = effectiveCycle(input)
                     let review = try NativeBudgetPreparation.prepare(
                         input, amounts: amounts, read: read,
                         deviceID: ledger.deviceID, at: Date())

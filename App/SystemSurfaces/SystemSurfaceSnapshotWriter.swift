@@ -80,6 +80,28 @@ actor SystemSurfaceSnapshotWriter {
         return published
     }
 
+    /// Builds and writes the snapshot of `publication` at once on the caller's actor, for Hide. It writes the file
+    /// only; the action catalog and the Live Activity follow with the next ordinary publication.
+    nonisolated static func writeNow(_ publication: SystemSurfacePublication) {
+        let snapshot: SystemSurfaceSnapshot
+        switch publication {
+        case .space(let input): snapshot = SystemSurfaceSnapshotBuilder.snapshot(input)
+        case .unavailable(let reason, let context):
+            snapshot = SystemSurfaceSnapshotBuilder.unavailable(
+                reason, appLocked: context.appLocked, day: context.day, timeZone: context.timeZone,
+                now: context.now, localeIdentifier: context.localeIdentifier, amountsHidden: context.amountsHidden,
+                lockScreenOutput: context.lockScreenOutput, palette: context.palette)
+        }
+        guard let container = SystemSurfaceSnapshotReader.containerURL(),
+            let data = try? SystemSurfaceSnapshotFile.encode(snapshot)
+        else { return }
+        let url = SystemSurfaceSnapshotFile.url(in: container)
+        if (try? data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])) == nil {
+            try? FileManager.default.removeItem(at: url)
+        }
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
     private func removeSnapshot() {
         guard let container = SystemSurfaceSnapshotReader.containerURL() else { return }
         try? FileManager.default.removeItem(at: SystemSurfaceSnapshotFile.url(in: container))

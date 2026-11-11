@@ -11,7 +11,7 @@ final class StoredLifeBook {
     init(id: String, contents: Data) { self.id = id; self.contents = contents }
 }
 
-/// The life tools of one book: shopping lists, weekend windows, businesses, and plans. It is separate from the
+/// The life tools of one book: shopping lists, weekend windows, and plans. It is separate from the
 /// ledger; a shopping checkout records its expense through a reviewed ledger command.
 public actor SwiftDataLifeBookStore: NativeLifeBookStore {
     private let container: ModelContainer

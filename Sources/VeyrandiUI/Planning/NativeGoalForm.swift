@@ -14,6 +14,9 @@
         @State private var amountText: String
         @State private var deadlineDate: Date
         @State private var showDeadline: Bool
+        @State private var showMonthly: Bool
+        @State private var reserveText: String
+        @State private var monthlyText: String
         @State private var submission: NativeGoalSubmission?
         @State private var invalid = false
         @State private var askDiscard = false
@@ -35,6 +38,9 @@
                 initialValue: amount?.amount.decimalValue.formatted(
                     .number.locale(locale).precision(.fractionLength(amount?.currency.minorUnits ?? 2))) ?? "")
             _showDeadline = State(initialValue: input.deadline != nil)
+            _showMonthly = State(initialValue: input.monthlyContribution != nil)
+            _reserveText = State(initialValue: Self.text(input.minimumReserve, locale: locale))
+            _monthlyText = State(initialValue: Self.text(input.monthlyContribution, locale: locale))
             _deadlineDate = State(initialValue: input.deadline.flatMap(NativeFinancialDay.display) ?? Date())
             if case .goal(_, let text, let enabled, let day) = draft?.content {
                 _amountText = State(initialValue: text); _showDeadline = State(initialValue: enabled)
@@ -80,8 +86,19 @@
             .onChange(of: hidden) { _, _ in
                 focused = nil; typedAmount = false; nameDisplay.reset()
             }
-            .onChange(of: input.currency) { _, _ in focused = nil }
-            .onChange(of: showDeadline) { _, enabled in input.deadline = enabled ? day(deadlineDate) : nil }
+            .onChange(of: input.currency) { _, _ in
+                focused = nil
+                if let account = input.account,
+                    !savingsUnits.contains(where: { $0.id == account && $0.currency == input.currency })
+                {
+                    input.account = nil
+                }
+            }
+            .onChange(of: showDeadline) { _, enabled in
+                input.deadline = enabled ? day(deadlineDate) : nil
+                if enabled { showMonthly = false }
+            }
+            .onChange(of: showMonthly) { _, enabled in if enabled { showDeadline = false } }
             .onChange(of: deadlineDate) { _, value in if showDeadline { input.deadline = day(value) } }
             .confirmationDialog(Text.shell("Discard these changes?"), isPresented: $askDiscard) {
                 Button(role: .destructive) {
@@ -131,7 +148,18 @@
                         DatePicker(selection: $deadlineDate, displayedComponents: .date) { Text.shell("Goal deadline") }
                             .accessibilityIdentifier("native.goal.deadline")
                     }
+                    Toggle(isOn: $showMonthly) { Text.shell("Contribute monthly") }
+                        .accessibilityIdentifier("native.goal.hasMonthly")
+                    if showMonthly {
+                        moneyField("Monthly contribution", text: $monthlyText, identifier: "native.goal.monthly")
+                    }
                     Text.shell("Saving a goal does not assign cash.").font(.footnote).foregroundStyle(.secondary)
+                }
+                .disabled(busy || prepared != nil)
+                Section {
+                    accountPicker
+                    moneyField(
+                        "Minimum reserve \u{00B7} optional", text: $reserveText, identifier: "native.goal.reserve")
                 }
                 .disabled(busy || prepared != nil)
                 NativePlanningDraftFailure(recovery: recovery)
@@ -151,7 +179,9 @@
                 saveUnavailable: busy || ledger.isSaving || ledger.isLoading || (prepared == nil && amount == nil),
                 identifier: "native.goal", done: { focused = nil }, save: save)
         }
+    }
 
+    extension NativeGoalForm {
         private var amountField: some View {
             LabeledContent {
                 TextField(
@@ -198,17 +228,41 @@
                 }
             }
         }
-    }
 
-    extension NativeGoalForm {
         private var currency: Binding<String?> {
             Binding(get: { input.currency?.code }, set: { input.currency = $0.flatMap { try? Currency(code: $0) } })
         }
         private var amount: Money? {
             guard let currency = input.currency, !input.name.trimmingCharacters(in: .whitespaces).isEmpty,
-                !showDeadline || input.deadline != nil
+                !showDeadline || input.deadline != nil, extras != nil
             else { return nil }
             return try? LocalizedMoneyInput.parse(amountText, currency: currency, locale: inputLocale)
+        }
+        /// The minimum reserve and the monthly contribution, or nil when a typed amount is not valid.
+        private var extras: (reserve: Money?, monthly: Money?)? {
+            guard let currency = input.currency else { return nil }
+            func parse(_ text: String, required: Bool) -> Money?? {
+                guard !text.trimmingCharacters(in: .whitespaces).isEmpty else { return required ? nil : .some(nil) }
+                guard let money = try? LocalizedMoneyInput.parse(text, currency: currency, locale: inputLocale),
+                    !money.isNegative
+                else { return nil }
+                return .some(money)
+            }
+            guard let reserve = parse(reserveText, required: false) else { return nil }
+            guard showMonthly else { return (reserve, nil) }
+            guard let monthly = parse(monthlyText, required: true), monthly?.isPositive == true else { return nil }
+            return (reserve, monthly)
+        }
+        /// The input with the typed reserve and monthly contribution.
+        private var completeInput: NativeGoalInput {
+            var value = input
+            value.minimumReserve = extras?.reserve
+            value.monthlyContribution = showMonthly ? extras?.monthly : nil
+            return value
+        }
+        static func text(_ money: Money?, locale: Locale) -> String {
+            money?.amount.decimalValue.formatted(
+                .number.locale(locale).precision(.fractionLength(money?.currency.minorUnits ?? 2))) ?? ""
         }
         private func day(_ date: Date) -> FinancialDate? {
             let parts = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: date)
@@ -217,7 +271,7 @@
         }
         private var rawContent: NativePlanningDraftContent? {
             guard let date = day(deadlineDate) else { return nil }
-            var value = input; value.deadline = showDeadline ? date : nil
+            var value = completeInput; value.deadline = showDeadline ? date : nil
             return .goal(value, amountText: amountText, deadlineEnabled: showDeadline, deadlineDate: date)
         }
 
@@ -242,7 +296,7 @@
                 if prepared == nil {
                     guard let read = ledger.financialRead, let amount else { invalid = true; return }
                     let review = try NativeGoalPreparation.prepare(
-                        input, amount: amount, read: read, deviceID: ledger.deviceID, at: Date())
+                        completeInput, amount: amount, read: read, deviceID: ledger.deviceID, at: Date())
                     guard model.prepare(review) else { invalid = true; return }
                 }
                 focused = nil; invalid = false
@@ -264,6 +318,56 @@
         var id: UUID { input.operationID }
     }
     private extension NativeGoalForm {
+        /// Active liquid account units in the goal currency.
+        var savingsUnits: [AccountUnit] {
+            guard let book = ledger.book, let currency = input.currency else { return [] }
+            return book.units.filter { unit in
+                (unit.metadata.state.isActive && unit.currency == currency
+                    && book.accounts.contains {
+                        $0.id == unit.account.id && $0.metadata.state.isActive && $0.inclusion.liquidFunding
+                    }) || unit.id == input.account
+            }
+        }
+
+        var accountPicker: some View {
+            Picker(selection: $input.account) {
+                Text.shell("None").tag(EntityID<AccountUnit>?.none)
+                ForEach(savingsUnits, id: \.id) { unit in
+                    Text(verbatim: accountName(unit)).tag(Optional(unit.id))
+                }
+            } label: {
+                Text.shell("Savings account")
+            }
+            .frame(minHeight: 44)
+            .accessibilityIdentifier("native.goal.account")
+        }
+
+        func accountName(_ unit: AccountUnit) -> String {
+            guard let book = ledger.book,
+                let name = try? NativeAccountUnitLabel.text(
+                    for: .init(spaceID: unit.metadata.spaceID, id: unit.id), in: book, hidden: hidden,
+                    locale: inputLocale)
+            else { return unit.currency.code }
+            return name
+        }
+
+        func moneyField(_ title: LocalizedStringKey, text: Binding<String>, identifier: String) -> some View {
+            LabeledContent {
+                TextField(
+                    text: Binding(
+                        get: { !hidden || focused == identifier ? text.wrappedValue : "" },
+                        set: { value in
+                            guard !hidden || focused == identifier else { return }
+                            text.wrappedValue = value
+                        })
+                ) { Text.shell(title) }
+                .keyboardType(.numbersAndPunctuation).autocorrectionDisabled().multilineTextAlignment(.trailing)
+                .focused($focused, equals: identifier).accessibilityIdentifier(identifier)
+            } label: {
+                Text.shell(title)
+            }
+        }
+
         var currencyPicker: some View {
             Menu {
                 Picker(selection: currency) {

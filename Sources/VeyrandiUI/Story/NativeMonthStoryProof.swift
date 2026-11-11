@@ -12,6 +12,25 @@
         return min(1, top / bottom)
     }
 
+    /// The days of the month that the records cover, as a track from the first to the last day.
+    struct NativeStoryCoverageTrack: View {
+        let covered: Int
+        let total: Int
+
+        var body: some View {
+            GeometryReader { proxy in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color(uiColor: .tertiarySystemFill))
+                    Capsule().fill(Color.primary)
+                        .frame(width: max(10, proxy.size.width * Double(covered) / Double(max(total, 1))))
+                }
+            }
+            .frame(height: 10)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text.shell("\(covered) of \(total) days covered"))
+        }
+    }
+
     /// Two capsule tracks: income and spending, drawn against the larger of the two.
     struct NativeStoryFlowTracks: View {
         let story: NativeMonthStory

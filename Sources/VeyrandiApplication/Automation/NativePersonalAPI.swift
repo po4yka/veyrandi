@@ -1,0 +1,167 @@
+import CryptoKit
+public import Foundation
+import Security
+public import VeyrandiCore
+
+public enum NativePersonalAPIError: Error, Hashable, Sendable { case unknown, expired, revoked, scope }
+
+public enum NativePersonalAPIScope: String, Codable, Hashable, Sendable, CaseIterable {
+    case read, readAndAdd
+}
+
+public enum NativePersonalAPIRight: Hashable, Sendable { case read, add }
+
+public enum NativePersonalAPILifetime: Hashable, Sendable {
+    case days(Int)
+    public var seconds: TimeInterval {
+        switch self {
+        case .days(let days): Double(days) * 86_400
+        }
+    }
+}
+
+public struct NativePersonalAPIGrant: Hashable, Sendable, Codable, Identifiable {
+    public let id: UUID
+    public let name: String
+    public let scope: NativePersonalAPIScope
+    public let createdAt: Date
+    public let expiresAt: Date
+    public var revokedAt: Date?
+    let digest: String
+}
+
+public struct NativePersonalAPIIssued: Hashable, Sendable {
+    public let grant: NativePersonalAPIGrant
+    public let token: String
+}
+
+/// Grants of the Personal data API in one protected file. A token is shown once; the file keeps only its SHA-256
+/// digest. The grant gives no bank authority and reaches only the open book of this device.
+public struct NativePersonalAPIStore: Sendable {
+    let url: URL
+    public init(url: URL) { self.url = url }
+
+    /// Newest first.
+    public func grants() -> [NativePersonalAPIGrant] {
+        guard let data = try? Data(contentsOf: url),
+            let values = try? JSONDecoder().decode([NativePersonalAPIGrant].self, from: data)
+        else { return [] }
+        return values.sorted { $0.createdAt > $1.createdAt }
+    }
+
+    public func issue(
+        name: String, scope: NativePersonalAPIScope, lifetime: NativePersonalAPILifetime, at instant: Date
+    ) throws -> NativePersonalAPIIssued {
+        guard let label = DomainText.label(name, maximumLength: 60) else {
+            throw DomainValidationError.invalidValue("grant name")
+        }
+        var bytes = [UInt8](repeating: 0, count: 32)
+        guard SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes) == errSecSuccess else {
+            throw NativePersonalAPIError.unknown
+        }
+        let token =
+            "vyr_"
+            + Data(bytes).base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: "=", with: "")
+        let grant = NativePersonalAPIGrant(
+            id: UUID(), name: label, scope: scope, createdAt: instant,
+            expiresAt: instant.addingTimeInterval(lifetime.seconds), revokedAt: nil, digest: Self.digest(token))
+        try write(grants() + [grant])
+        return .init(grant: grant, token: token)
+    }
+
+    /// The grant of a token that is known, not revoked, not expired, and has the right.
+    public func authorize(_ token: String, for right: NativePersonalAPIRight, at instant: Date) throws
+        -> NativePersonalAPIGrant
+    {
+        let digest = Self.digest(token.trimmingCharacters(in: .whitespacesAndNewlines))
+        guard let grant = grants().first(where: { $0.digest == digest }) else { throw NativePersonalAPIError.unknown }
+        if grant.revokedAt != nil { throw NativePersonalAPIError.revoked }
+        guard instant < grant.expiresAt else { throw NativePersonalAPIError.expired }
+        if right == .add, grant.scope != .readAndAdd { throw NativePersonalAPIError.scope }
+        return grant
+    }
+
+    public func revoke(_ id: UUID, at instant: Date) throws {
+        try write(
+            grants().map { grant in
+                var value = grant
+                if value.id == id, value.revokedAt == nil { value.revokedAt = instant }
+                return value
+            })
+    }
+
+    private static func digest(_ token: String) -> String {
+        SHA256.hash(data: Data(token.utf8)).map { String(format: "%02x", $0) }.joined()
+    }
+
+    private func write(_ grants: [NativePersonalAPIGrant]) throws {
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try JSONEncoder().encode(grants).write(to: url, options: [.atomic, .completeFileProtection])
+    }
+}
+
+public struct NativePersonalAPIRecord: Hashable, Sendable, Codable {
+    public let id: String
+    public let date: String
+    public let kind: String
+    public let amount: String
+    public let currency: String
+    public let account: String
+    public let category: String?
+    public let note: String?
+    public init(
+        id: String, date: String, kind: String, amount: String, currency: String, account: String, category: String?,
+        note: String?
+    ) {
+        self.id = id; self.date = date; self.kind = kind; self.amount = amount; self.currency = currency
+        self.account = account; self.category = category; self.note = note
+    }
+}
+
+public enum NativePersonalAPIRecords {
+    /// One row per account movement of each active record in the period, in date order. Exact amounts as text.
+    public static func rows(
+        in book: LedgerBook, from: FinancialDate, through: FinancialDate
+    ) -> [NativePersonalAPIRecord] {
+        let units = Dictionary(book.units.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let accounts = Dictionary(book.accounts.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+        return book.events
+            .filter { event in
+                event.metadata.state.isActive && event.dates.financialDate >= from
+                    && event.dates.financialDate <= through
+            }
+            .sorted { $0.dates.financialDate < $1.dates.financialDate }
+            .flatMap { event in
+                event.movements.map { movement in
+                    let component = event.components.first { $0.id == movement.component.id }
+                    let account = units[movement.accountUnit.id].flatMap { accounts[$0.account.id] } ?? ""
+                    return NativePersonalAPIRecord(
+                        id: movement.id.rawValue.uuidString, date: dateText(event.dates.financialDate),
+                        kind: component.map { "\($0.purpose)" } ?? "", amount: movement.amount.amount.canonicalString,
+                        currency: movement.amount.currency.code, account: account, category: nil,
+                        note: event.content.note)
+                }
+            }
+    }
+
+    public static func json(_ rows: [NativePersonalAPIRecord]) throws -> Data {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        return try encoder.encode(rows)
+    }
+
+    public static func dateText(_ date: FinancialDate) -> String {
+        String(format: "%04d-%02d-%02d", date.year, date.month, date.day)
+    }
+}
+
+extension NativePersonalAPIStore {
+    /// The grants of this device. They are device data, not book data, so no backup or sync holds them.
+    public static var standard: NativePersonalAPIStore? {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first.map {
+            NativePersonalAPIStore(url: $0.appending(path: "Automation").appending(path: "api-grants.json"))
+        }
+    }
+}

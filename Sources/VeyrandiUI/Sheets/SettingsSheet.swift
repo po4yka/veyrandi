@@ -10,13 +10,24 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeLocalBooksSession) private var localBooks
         @Environment(\.nativeDataExportSession) private var dataExport
+        @Environment(\.nativeOverviewContentSession) private var overviewContent
         @State private var pendingReviews = false
+        @State private var customizing = false
 
         var body: some View {
             Form {
+                if let localBooks { SettingsSpacesSection(session: localBooks) }
                 privacyQuickAction
                 catalogLinks
                 Section {
+                    if overviewContent != nil, ledger.book != nil {
+                        Button {
+                            customizing = true
+                        } label: {
+                            Text.shell("Customize Overview")
+                        }
+                        .accessibilityIdentifier("native.settings.customizeOverview")
+                    }
                     if let book = ledger.book {
                         NavigationLink {
                             Form { NativeEntrySettings(page: .account(book.spaceID)) }
@@ -32,16 +43,19 @@
                         .accessibilityIdentifier("native.settings.scope.personHere")
                 }
                 personSettings
+                help
             }
             .accessibilityIdentifier("native.settings.form")
             .navigationTitle(Text.shell("Settings"))
             .sheet(isPresented: $pendingReviews) {
                 NavigationStack { NativePendingReviews() }
             }
+            .sheet(isPresented: $customizing) { NativeOverviewCustomization() }
         }
 
         private var catalogLinks: some View {
             Section {
+                NativeMembersLink()
                 NavigationLink {
                     NativeCatalogList()
                 } label: {
@@ -55,27 +69,12 @@
                 }
                 .accessibilityIdentifier("native.settings.payees")
                 NavigationLink {
-                    NativeTemplateList()
+                    NativeCommitmentsPage()
                 } label: {
-                    Text.shell("Templates")
+                    Text.shell("Commitments")
                 }
-                .accessibilityIdentifier("native.settings.templates")
-                if let book = ledger.book {
-                    NavigationLink {
-                        NativeTrashList(spaceID: book.spaceID.rawValue, context: .settings)
-                    } label: {
-                        Text.shell("Trash")
-                    }
-                    .accessibilityIdentifier("native.settings.trash")
-                }
-                Button {
-                    pendingReviews = true
-                } label: {
-                    Text.shell("Unfinished changes")
-                }
-                .accessibilityIdentifier("native.settings.reviews")
-                NativeSyncLink()
-                NativeMembersLink()
+                .accessibilityIdentifier("native.settings.commitments")
+                spaceRows
             } header: {
                 VStack(alignment: .leading) {
                     Text.shell("This space")
@@ -85,29 +84,56 @@
             }
         }
 
+        @ViewBuilder private var spaceRows: some View {
+            NavigationLink {
+                NativeTemplateList()
+            } label: {
+                Text.shell("Templates")
+            }
+            .accessibilityIdentifier("native.settings.templates")
+            if let book = ledger.book {
+                NavigationLink {
+                    NativeTrashList(spaceID: book.spaceID.rawValue, context: .settings)
+                } label: {
+                    Text.shell("Trash")
+                }
+                .accessibilityIdentifier("native.settings.trash")
+            }
+            if let dataExport {
+                NavigationLink {
+                    NativeDataExport(session: dataExport)
+                } label: {
+                    Text.shell("Import and export")
+                }
+                .accessibilityIdentifier("native.settings.data")
+            }
+            Button {
+                pendingReviews = true
+            } label: {
+                Text.shell("Unfinished changes")
+            }
+            .accessibilityIdentifier("native.settings.reviews")
+            if let localBooks { SettingsRenameSpaceRow(session: localBooks) }
+        }
+
         private var personSettings: some View {
             Section {
+                NativeSyncLink()
                 preferenceLink(.appearance)
                 preferenceLink(.entryMode)
                 preferenceLink(.currency)
-                preferenceLink(.aiAnalysis)
                 preferenceLink(.privacy)
+                NativeAccessLink()
                 preferenceLink(.interface)
                 preferenceLink(.notifications)
                 NavigationLink {
-                    NativeShortcutsHub()
+                    NativeConnectionsPage()
                 } label: {
-                    Text.shell("Shortcuts and Siri")
+                    Text.shell("Connections")
                 }
-                .accessibilityIdentifier("native.settings.shortcuts")
-                if let dataExport {
-                    NavigationLink {
-                        NativeDataExport(session: dataExport)
-                    } label: {
-                        Text.shell("Local data")
-                    }
-                    .accessibilityIdentifier("native.settings.data")
-                }
+                .accessibilityIdentifier("native.settings.connections")
+                preferenceLink(.aiAnalysis)
+                NativeSettingsImportButton()
                 if let localBooks {
                     NavigationLink {
                         NativeLocalBooks(session: localBooks)
@@ -117,17 +143,30 @@
                     .accessibilityIdentifier("native.settings.localBooks")
                 }
                 NativeDataDeletionLink()
-                NativeAccessLink()
+            } header: {
+                Text.shell("You across all spaces").foregroundStyle(Color.primary)
+                    .accessibilityIdentifier("native.settings.scope.personAll")
+            }
+        }
+
+        private var help: some View {
+            Section {
                 NavigationLink {
                     NativeWhatsNewList(version: NativeReleaseNotes.currentVersion ?? "")
                 } label: {
                     Text.shell("What's new")
                 }
                 .accessibilityIdentifier("native.settings.whatsNew")
+                NavigationLink {
+                    NativeSetupGuides()
+                } label: {
+                    Text.shell("Setup guides")
+                }
+                .accessibilityIdentifier("native.settings.guides")
+                NativeDiagnosticsLink()
                 preferenceLink(.about)
             } header: {
-                Text.shell("You across all spaces").foregroundStyle(Color.primary)
-                    .accessibilityIdentifier("native.settings.scope.personAll")
+                Text.shell("Help").foregroundStyle(Color.primary)
             }
         }
 

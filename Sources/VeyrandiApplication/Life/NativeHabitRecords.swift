@@ -129,13 +129,13 @@ public enum NativeHabitRecords {
     /// Effective expenses up to `today` that no other result of the habit names, latest first.
     public static func actualSources(
         for habit: NativeHabit, slot: FinancialDate, in book: LedgerBook, today: FinancialDate
-    ) -> [NativeBusinessRecords.Source] {
+    ) -> [NativeSourceRecords.Source] {
         let taken = Set(
             habit.occurrences.compactMap { occurrence -> EntityID<LedgerEvent>? in
                 guard occurrence.slot != slot, case .consumed(let actual?) = occurrence.outcome else { return nil }
                 return actual
             })
-        return NativeBusinessRecords.sources(in: book, currency: habit.currency, purpose: .expense, today: today)
+        return NativeSourceRecords.sources(in: book, currency: habit.currency, purpose: .expense, today: today)
             .filter { !taken.contains($0.event.id) }
     }
 

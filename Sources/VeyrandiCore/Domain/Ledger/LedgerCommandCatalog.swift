@@ -31,6 +31,22 @@ extension LedgerCommandWorkingRead {
     }
 }
 
+extension LedgerCommandWorkingRead {
+    /// The order of every account, archived ones included, as the account lists show it.
+    mutating func reorderAccounts(_ ids: [EntityID<Account>], at instant: Date) throws {
+        guard !ids.isEmpty, ids.count == accounts.count, Set(ids) == Set(accounts.map(\.id)) else {
+            throw DomainValidationError.invalidValue("account order")
+        }
+        let lookup = Dictionary(uniqueKeysWithValues: accounts.map { ($0.id, $0) })
+        accounts = try ids.map { id in
+            guard let value = lookup[id] else { throw DomainValidationError.missingReference("ordered account") }
+            return try Account(
+                id: id, metadata: rebasedMetadata(value.metadata, previous: value.metadata, at: instant),
+                name: value.name, type: value.type, inclusion: value.inclusion, expiry: value.expiry)
+        }
+    }
+}
+
 extension LedgerBook {
     func catalogMetadataEntries() -> [(LedgerEntityReference, RecordMetadata)] {
         catalog.categories.map { (.category(.init(spaceID: spaceID, id: $0.id)), $0.metadata) }

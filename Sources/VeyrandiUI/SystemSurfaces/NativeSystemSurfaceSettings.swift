@@ -83,12 +83,31 @@
                 Toggle(isOn: $session.preferences.notificationAmounts) {
                     Text.shell("Show amounts in notifications")
                 }
-                .disabled(!session.preferences.upcomingReminders && !session.preferences.renewalReminders)
+                .disabled(!sendsAmounts)
                 .accessibilityIdentifier("native.settings.notificationAmounts")
             } footer: {
                 Text.shell("Hidden mode and the app lock take priority.")
                     .foregroundStyle(Color("ShellSecondaryLabel", bundle: .module))
             }
+            Section {
+                Toggle(isOn: toggle(\.budgetWarnings)) {
+                    Text.shell("Budget warnings")
+                    Text.shell("When an envelope goes over")
+                }
+                .accessibilityIdentifier("native.settings.budgetWarnings")
+                NavigationLink {
+                    NativeNotificationInboxPage()
+                } label: {
+                    Text.shell("Inbox")
+                }
+                .accessibilityIdentifier("native.settings.inbox")
+            }
+        }
+
+        /// Amounts can show only in a notification that names an entity.
+        private var sendsAmounts: Bool {
+            session.preferences.upcomingReminders || session.preferences.renewalReminders
+                || session.preferences.budgetWarnings
         }
 
         private func lead(_ days: Int) -> Text {

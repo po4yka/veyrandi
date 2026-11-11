@@ -40,7 +40,6 @@ struct SwiftDataLifeBookStoreTests {
         event: EntityID<LedgerEvent> = .init(), unit: EntityID<AccountUnit> = .init()
     ) throws -> NativeLifeBook {
         let day = try FinancialDate(year: 2026, month: 10, day: 10)
-        let client = NativeBusinessClient(name: "Synthetic client")
         let reversed = NativeShoppingCheckout(
             operationID: UUID(), eventID: event, amount: try Money("19.80", currency: .eur), unit: unit, date: day,
             estimate: try Money("19.80", currency: .eur), state: .reversed(reason: "Duplicate entry", at: instant),
@@ -67,27 +66,31 @@ struct SwiftDataLifeBookStoreTests {
                     name: "First weekend", dates: try .init(start: day, end: day.adding(days: 1)),
                     budget: try Money("50.00", currency: .eur), category: .init(), archived: false)
             ],
-            businesses: [
-                .init(
-                    name: "Synthetic studio", currency: .eur, clients: [client],
-                    allocations: [
-                        .init(
-                            event: event, component: .init(), client: client.id, purpose: .assetPurchase,
-                            amount: try Money("120.00", currency: .eur), classification: .excluded, label: "=SUM(A1)"),
-                        .init(event: .init(), purpose: .reimbursement, amount: try Money("1.5", currency: .eur)),
-                    ], archived: true)
-            ],
             plans: [
                 .init(
                     name: "Bike", kind: .purchase, status: .active, targetDate: day,
                     estimate: try Money("400", currency: .eur), category: .init(), note: "Road",
-                    wishlist: .bought(event: event), createdAt: instant, updatedAt: instant.addingTimeInterval(60)),
+                    wishlist: .bought(event: event),
+                    quote: .init(
+                        source: "Shop quote", observed: day, validUntil: day, low: try Money("350", currency: .eur),
+                        high: try Money("450", currency: .eur), confidence: .medium),
+                    revisions: [
+                        .init(
+                            previous: try Money("380", currency: .eur), revised: try Money("400", currency: .eur),
+                            reason: "New price", at: instant)
+                    ], priority: .high, createdAt: instant, updatedAt: instant.addingTimeInterval(60)),
                 try structuredPlan(event: event, day: day),
                 .init(name: "Lamp", kind: .purchase, wishlist: .postponed, createdAt: instant, updatedAt: instant),
                 .init(name: "Chair", kind: .purchase, wishlist: .removed, createdAt: instant, updatedAt: instant),
                 .init(
                     name: "Move", kind: .relocation, status: .cancelled, archived: true, createdAt: instant,
                     updatedAt: instant),
+            ],
+            planTemplates: [
+                .init(
+                    name: "Bike kit", kind: .purchase, category: .init(),
+                    costs: [.init(name: "Helmet", quantity: 2, price: try Money("40", currency: .eur))],
+                    priority: .low, note: "Synthetic")
             ])
     }
 
@@ -171,13 +174,18 @@ struct SwiftDataLifeBookStoreTests {
             warranty: .init(
                 starts: day, expires: try day.adding(days: 365), conditions: "Store terms", reminderDaysBefore: 30),
             archived: true, createdAt: Self.instant)
+        let window = NativeWeekendWindow(
+            name: "Quiet weekend", dates: try .init(start: day, end: day.adding(days: 1)), goal: .init(),
+            habit: habit.id)
         let book = NativeLifeBook(
-            jobs: [job], habits: [habit], ownedItems: [item, .init(name: "Lamp", createdAt: Self.instant)])
+            weekendWindows: [window], jobs: [job], habits: [habit],
+            ownedItems: [item, .init(name: "Lamp", createdAt: Self.instant)])
 
         let saved = try await SwiftDataLifeBookStore(storeURL: url, spaceID: space).save(book, expectedRevision: 0)
         let reopened = try await SwiftDataLifeBookStore(storeURL: url, spaceID: space).read()
         #expect(reopened == saved)
         #expect(reopened.jobs == [job] && reopened.habits == [habit] && reopened.ownedItems.first == item)
+        #expect(reopened.weekendWindows == [window])
     }
 
     @Test func anotherSpaceCannotReadTheBook() async throws {
@@ -247,8 +255,6 @@ struct SwiftDataLifeBookStoreTests {
         #expect(restored.shoppingLists.first?.pendingCheckout == nil)
         #expect(restored.shoppingLists.first?.items.map(\.category) == [nil, nil, nil])
         #expect(restored.shoppingLists.first?.items.map(\.name) == ["Apples", "Bread", "Water"])
-        #expect(restored.businesses.first?.allocations.isEmpty == true)
-        #expect(restored.businesses.first?.clients == accepted.businesses.first?.clients)
         #expect(restored.plans.first?.wishlist == .bought(event: restoredEvent))
         #expect(restored.plans.map(\.name) == accepted.plans.map(\.name))
         #expect(restoredEvent != event.id)

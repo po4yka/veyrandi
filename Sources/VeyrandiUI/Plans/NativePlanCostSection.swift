@@ -21,6 +21,66 @@
         }
     }
 
+    /// The range, the quote and the priority of a plan. An expired quote keeps its total and is named.
+    struct NativePlanQuoteRows: View {
+        let plan: NativePlan
+        @Environment(\.locale) private var locale
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+
+        var body: some View {
+            let quote = plan.quote
+            if let low = quote.low, let high = quote.high {
+                LabeledContent {
+                    HStack(spacing: 4) {
+                        NativePlanAmount(value: low)
+                        Text(verbatim: "–")
+                        NativePlanAmount(value: high)
+                    }
+                } label: {
+                    Text.shell("Range")
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("native.plan.quote.range")
+            }
+            if let source = quote.source {
+                LabeledContent {
+                    Text(verbatim: source)
+                } label: {
+                    Text.shell("Source")
+                }
+                .accessibilityElement(children: .combine)
+            }
+            if let until = quote.validUntil {
+                let date = NativePlanText.day(until, locale: locale)
+                Group {
+                    if let today = NativeFinancialDay.current(referenceDate), quote.expired(on: today) {
+                        Text.shell("Quote expired \(date)")
+                    } else {
+                        Text.shell("Valid until \(date)")
+                    }
+                }
+                .accessibilityIdentifier("native.plan.quote.until")
+            }
+            if let confidence = quote.confidence {
+                LabeledContent {
+                    Text.shell(LocalizedStringKey(NativePlanText.confidence(confidence)))
+                } label: {
+                    Text.shell("Confidence")
+                }
+                .accessibilityElement(children: .combine)
+            }
+            if plan.priority != .normal {
+                LabeledContent {
+                    Text.shell(LocalizedStringKey(NativePlanText.priority(plan.priority)))
+                } label: {
+                    Text.shell("Priority")
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("native.plan.priority")
+            }
+        }
+    }
+
     /// The costs of a plan, its chosen option and their totals. The List of the page hosts the sheet.
     struct NativePlanCostSection: View {
         let plan: NativePlan
@@ -33,31 +93,13 @@
 
         var body: some View {
             Section {
-                if plan.usesStatedEstimate {
-                    LabeledContent {
-                        if let estimate = plan.estimate {
-                            NativePlanAmount(value: estimate)
-                        } else {
-                            Text.shell("Price not set")
-                        }
-                    } label: {
-                        Text.shell("Estimate")
-                    }
-                    .accessibilityElement(children: .combine)
-                    .accessibilityIdentifier("native.plan.estimate")
-                }
+                if plan.usesStatedEstimate { estimateRow }
+                NativePlanQuoteRows(plan: plan)
                 ForEach(plan.costs) { costRow($0, figures: figures, option: nil) }
                 if let chosen = plan.options.first(where: { $0.id == plan.selectedOption }) {
                     ForEach(chosen.costs) { costRow($0, figures: figures, option: chosen.id) }
                 }
-                if writable {
-                    Button {
-                        sheet = .cost(nil, option: nil)
-                    } label: {
-                        Text.shell("Add a cost")
-                    }
-                    .accessibilityIdentifier("native.plan.cost.add").nativeWriteControl()
-                }
+                if writable { addButtons }
                 if let cost = figures?.cost, !plan.usesStatedEstimate || !plan.stages.isEmpty {
                     totals(cost)
                 }
@@ -67,6 +109,42 @@
                 if plan.selectedCosts.contains(where: { $0.frequency != .once }) {
                     Text.shell("Monthly and yearly costs count over \(plan.horizonMonths) months.")
                 }
+            }
+        }
+
+        private var estimateRow: some View {
+            Button {
+                sheet = .estimate
+            } label: {
+                LabeledContent {
+                    if let estimate = plan.estimate {
+                        NativePlanAmount(value: estimate)
+                    } else {
+                        Text.shell("Price not set")
+                    }
+                } label: {
+                    Text.shell("Estimate")
+                }
+            }
+            .foregroundStyle(.primary)
+            .disabled(!writable)
+            .accessibilityIdentifier("native.plan.estimate")
+        }
+
+        @ViewBuilder private var addButtons: some View {
+            Button {
+                sheet = .cost(nil, option: nil)
+            } label: {
+                Text.shell("Add a cost")
+            }
+            .accessibilityIdentifier("native.plan.cost.add").nativeWriteControl()
+            if !plan.usesStatedEstimate {
+                Button {
+                    sheet = .estimate
+                } label: {
+                    Text.shell("Range and quote")
+                }
+                .accessibilityIdentifier("native.plan.estimate.open").nativeWriteControl()
             }
         }
 

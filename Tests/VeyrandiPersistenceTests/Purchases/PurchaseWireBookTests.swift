@@ -44,7 +44,9 @@ struct PurchaseWireBookTests {
         var removed = try wait("Chair")
         removed.parts = try NativePayInParts(count: 2, firstPayment: day(11, 1), fees: nil, interest: nil)
         try removed.decide(.removed, desire: nil, at: start.addingTimeInterval(7_200))
-        let waiting = try wait("Desk")
+        var waiting = try wait("Desk")
+        waiting.reasons = [.need, .sale]
+        waiting.decisionReasons = [.want]
         let category = EntityID<VeyrandiCore.Category>()
         var raised = NativeSpendingCommitment(rule: .cap(category: category, period: .monthly, limit: try eur("200")))
         raised.change(to: .cap(category: category, period: .monthly, limit: try eur("300")), paused: true, at: start)
@@ -72,7 +74,8 @@ struct PurchaseWireBookTests {
             ],
             settings: .init(
                 reviewCategories: [.init(), .init()], smallPurchaseThreshold: try eur("10"),
-                payPerHour: try eur("18.00")),
+                payPerHour: try eur("18.00"),
+                waitTiers: try NativeWaitTiers(rows: [.init(from: ExactDecimal("40.50"), days: 3)]), payJob: .init()),
             revision: Revision(3))
 
         let read = try roundTrip(PurchaseWireBook(book)).value()
@@ -81,6 +84,8 @@ struct PurchaseWireBookTests {
         #expect(read.waits[2].parts?.fees == nil)
         #expect(read.commitments[0].pending?.paused == true)
         #expect(read.revision == Revision(3))
+        #expect(read.waits[3].reasons == [.need, .sale] && read.waits[3].decisionReasons == [.want])
+        #expect(read.settings.waitTiers.rows == [.init(from: try ExactDecimal("40.50"), days: 3)])
     }
 
     @Test("An unknown wait outcome or review answer is an invalid archive")
@@ -89,6 +94,8 @@ struct PurchaseWireBookTests {
         try decided.decide(.skipped, desire: nil, at: start)
         let outcome = try edited(PurchaseWireWait(decided)) { $0["outcome"] = "lost" }
         #expect(throws: LedgerPersistenceError.invalidArchive) { try outcome.value() }
+        let reason = try edited(PurchaseWireWait(decided)) { $0["reasons"] = ["lazy"] }
+        #expect(throws: LedgerPersistenceError.invalidArchive) { try reason.value() }
         let review = NativePurchaseReview(event: .init(), answer: .worthIt)
         let answer = try edited(PurchaseWireReview(review)) { $0["answer"] = "maybe" }
         #expect(throws: LedgerPersistenceError.invalidArchive) { try answer.value() }

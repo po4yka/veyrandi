@@ -6,7 +6,11 @@ public import VeyrandiCore
 /// One recoverable form. Financial state is published only by the shared accepted-ledger session.
 @MainActor @Observable
 public final class NativeEntrySession {
-    public enum Failure: Hashable, Sendable { case draftStorage, invalidInput, unresolved, changedSource }
+    public enum Failure: Hashable, Sendable {
+        case draftStorage, invalidInput, unresolved, changedSource
+        /// The device storage is full. Nothing was saved and the entered values stay.
+        case storageFull
+    }
     public enum DraftReadState: Hashable, Sendable { case notLoaded, ready, failed }
     public private(set) var draftReadState: DraftReadState = .notLoaded
     public private(set) var defaults: NativeEntryDefaults?
@@ -39,7 +43,7 @@ public final class NativeEntrySession {
 
     public func start(
         date: FinancialDate, kind: NativeEntryKind = .expense, locale: Locale = .current,
-        mode: NativeEntryMode = .fullForm
+        mode: NativeEntryMode = .fullForm, followsDateMode: Bool = false
     ) async {
         guard draftReadState == .ready, !busy, draft == nil || saved else { return }
         busy = true
@@ -54,6 +58,16 @@ public final class NativeEntrySession {
             defaultSelection = .unassigned
         }
         if case .available(let unit) = defaultSelection { value.source = .init(spaceID: ledger.spaceID, id: unit.id) }
+        if loaded, let book = ledger.book, let defaults {
+            // Last used applies only to a new form from Add; a calendar day or a seed keeps its own date.
+            if followsDateMode { value.date = defaults.startDate(today: date, book: book) }
+            if kind != .transfer, let category = defaults.category(in: book),
+                book.catalog.categories.first(where: { $0.id == category.id })?.applicability.permits(
+                    kind.purpose, direction: kind.isIncoming ? .incoming : .outgoing) == true
+            {
+                value.category = category
+            }
+        }
         draft = value; saved = false
         await persist(value)
     }
@@ -172,11 +186,15 @@ public final class NativeEntrySession {
                         failure = .draftStorage
                     }
                 }
+            } else if ledger.storageFull {
+                failure = .storageFull
             } else {
                 failure = ledger.failure == .unknownOutcome ? .unresolved : .changedSource
             }
         } catch {
-            failure = error is DomainValidationError ? .invalidInput : .draftStorage
+            failure =
+                NativeStorageFull.matches(error)
+                ? .storageFull : error is DomainValidationError ? .invalidInput : .draftStorage
         }
     }
 
@@ -240,6 +258,16 @@ extension NativeEntrySession {
 }
 
 extension NativeEntrySession {
+    /// Deletes a saved draft from the list through the same path as Discard, so a reviewed command is abandoned first.
+    public func deleteRetained(_ value: NativeEntryDraft) async -> Bool {
+        guard draft == nil || saved else { return false }
+        await resume(value)
+        guard draft?.id == value.id else { return false }
+        let removed = await discard()
+        await loadDrafts()
+        return removed
+    }
+
     public func loadDrafts() async {
         draftReadState = .notLoaded
         do {

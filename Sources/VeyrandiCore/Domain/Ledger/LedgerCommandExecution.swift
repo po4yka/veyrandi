@@ -110,6 +110,8 @@ extension LedgerBook {
             return [debt, .event(.init(spaceID: spaceID, id: event.id))]
         case .reorderCategories(let ids):
             return ids.map { .category(.init(spaceID: spaceID, id: $0)) }
+        case .reorderAccounts(let ids):
+            return ids.map { .account(.init(spaceID: spaceID, id: $0)) }
         case .trashEvents(let ids):
             guard !ids.isEmpty else { throw DomainValidationError.invalidValue("empty event removal") }
             return ids.sorted { $0.rawValue.uuidString < $1.rawValue.uuidString }.map {

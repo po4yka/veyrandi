@@ -16,6 +16,16 @@
                     Text.shell("Appearance").foregroundStyle(Color.primary)
                         .accessibilityIdentifier("native.settings.appearance.header")
                 }
+                Section {
+                    LabeledContent {
+                        Text.shell("Default")
+                    } label: {
+                        Text.shell("App icon")
+                    }
+                    .accessibilityIdentifier("native.settings.appIcon")
+                } footer: {
+                    Text.shell("One icon in the first release, for the default, dark, clear, and tinted looks.")
+                }
             }
         }
 

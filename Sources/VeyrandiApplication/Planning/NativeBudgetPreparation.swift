@@ -23,6 +23,12 @@ public struct NativeBudgetInput: Hashable, Sendable {
         cycle = .months(1); rollover = .none; envelopes = []
     }
 
+    /// One cycle of custom financial days: the anchor through the horizon end, inclusive, as one period.
+    public var singleCycle: BudgetCycle { .days(max(1, anchor.days(to: horizonEnd) + 1)) }
+
+    /// The budget has exactly one period: a day cycle that covers the anchor through the horizon end.
+    public var isSingleCycle: Bool { cycle == singleCycle }
+
     public init(editing original: BudgetPlan) throws {
         guard original.budget.definition.mode == .expenseLimit, original.budget.metadata.state.isActive else {
             throw DomainValidationError.invalidState("inactive or unsupported budget")
@@ -109,10 +115,12 @@ public enum NativeBudgetPreparation {
             rules: rules(input, amounts: amounts, at: instant))
         let expected = expectedRevisions(input)
         let digest = try payloadDigest(input, plan: plan, deviceID: deviceID, at: instant)
+        let categories = try typedCategories(input, read: read, at: instant)
         let command = try LedgerCommand(
             identity: .init(
                 operationID: input.operationID,
-                payloadDigest: digest, expectedRevisions: expected), operations: [.budget(plan)],
+                payloadDigest: digest, expectedRevisions: expected),
+            operations: categories.map { .category($0) } + [.budget(plan)],
             authorDeviceID: deviceID, detailedHistory: true)
         let trial = try read.ledger.applying(command, at: instant)
         guard let accepted = trial.book.planning.budgets.first(where: { $0.budget.id == input.budgetID }) else {
@@ -184,6 +192,26 @@ public enum NativeBudgetPreparation {
         }
     }
 
+    /// The expense categories that the envelopes typed by name. A name of an active expense category is refused,
+    /// so the envelope chooses that category instead.
+    private static func typedCategories(
+        _ input: NativeBudgetInput, read: FinancialEngineRead, at instant: Date
+    ) throws -> [VeyrandiCore.Category] {
+        let taken = Set(
+            read.ledger.catalog.categories.filter { $0.metadata.state.isActive }.map { $0.name.lowercased() })
+        var names: Set<String> = []
+        return try input.envelopes.compactMap { envelope in
+            guard let typed = envelope.newCategoryName else { return nil }
+            guard let name = DomainText.label(typed, maximumLength: 80), !taken.contains(name.lowercased()),
+                names.insert(name.lowercased()).inserted,
+                !read.ledger.catalog.categories.contains(where: { $0.id == envelope.categoryID })
+            else { throw DomainValidationError.invalidValue("envelope category name") }
+            return try .init(
+                id: envelope.categoryID, metadata: .init(spaceID: input.spaceID, createdAt: instant), name: name,
+                applicability: .expense, color: read.ledger.catalog.nextCategoryColor)
+        }
+    }
+
     private static func rolloverRevision(_ input: NativeBudgetInput, amounts: NativeBudgetAmounts) throws -> Revision {
         guard let prior = input.original?.schedule.rollover else { return .initial }
         return prior.mode == input.rollover && prior.cap == amounts.cap ? prior.revision : try prior.revision.advanced()
@@ -210,6 +238,7 @@ public enum NativeBudgetPreparation {
                 rule.id.rawValue.uuidString + "=" + (rule.selection.categories.first?.id.rawValue.uuidString ?? "")
                     + ":" + (rule.limit?.amount.canonicalString ?? "")
             }.joined(separator: ";"),
+            input.envelopes.compactMap(\.newCategoryName).joined(separator: ";"),
             deviceID.uuidString, String(instant.timeIntervalSinceReferenceDate),
         ]
         return SHA256.hash(data: try JSONEncoder().encode(values)).map { String(format: "%02x", $0) }.joined()

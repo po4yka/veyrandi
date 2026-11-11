@@ -157,8 +157,13 @@ public final class ShellState {
         addDate = day
     }
 
+    /// Runs before Hide changes the flag, so the system surfaces are hidden before the screen changes (DESIGN.md
+    /// section 12). Show runs no hook: the surfaces follow the screen.
+    @ObservationIgnored public var willHideAmounts: (@MainActor () -> Void)?
+
     /// The one writer of the Hide amounts flag.
     public func setAmountsHidden(_ hidden: Bool) {
+        if hidden, !amountsHidden { willHideAmounts?() }
         amountsHidden = hidden
     }
 

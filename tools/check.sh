@@ -28,7 +28,7 @@ for page in docs/design/index.html docs/design/mockups/{root-screens,upcoming-ca
     exit 1
   fi
 done
-plutil -lint App/PrivacyInfo.xcprivacy Widgets/PrivacyInfo.xcprivacy
+plutil -lint App/PrivacyInfo.xcprivacy Widgets/PrivacyInfo.xcprivacy Share/PrivacyInfo.xcprivacy
 ./tools/lint.sh
 # Concurrent cases must not lose increments in shared profile counters.
 swift test --jobs 4 --experimental-maximum-parallelization-width 4 --enable-code-coverage \

@@ -147,3 +147,14 @@ public struct NativeWalletInbox: Sendable {
         return added
     }
 }
+
+/// The budget line of a Wallet tap reply (F-268): what the main budget would have left after the payment. It needs
+/// an exact remaining amount in the currency of the payment; otherwise the reply names no budget.
+public enum NativeWalletReply {
+    public static func left(after payment: Money, in budget: SystemSurfaceBudget) throws -> Money? {
+        guard let remaining = budget.remaining, !remaining.isEstimated,
+            remaining.money.currency == payment.currency
+        else { return nil }
+        return try remaining.money.subtracting(payment)
+    }
+}

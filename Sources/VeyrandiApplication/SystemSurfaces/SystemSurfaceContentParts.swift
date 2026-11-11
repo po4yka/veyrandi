@@ -25,7 +25,7 @@ struct SystemSurfaceContentParts {
             : nil
         let categories = try overview.categories.filter { !$0.isOther }.map { category in
             SystemSurfaceCashFlow.Category(
-                categoryID: category.categoryID?.rawValue, name: category.name,
+                category,
                 amount: try category.complete ? Self.amount(category.amount, estimated: category.isEstimated) : nil)
         }
         return .init(

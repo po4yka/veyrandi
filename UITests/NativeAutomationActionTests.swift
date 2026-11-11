@@ -62,7 +62,10 @@ final class NativeAutomationActionTests: XCTestCase {
         ] {
             let app = await launchAcceptedShell(launch)
             openShellSheet(from: "shell.toolbar.avatar", in: app)
-            openSettingsPage("shortcuts", in: app)
+            openSettingsPage("connections", in: app)
+            let hub = app.buttons["native.settings.shortcuts"]
+            XCTAssertTrue(hub.waitForExistence(timeout: shellTimeout))
+            hub.tap()
             XCTAssertTrue(app.shellElement("native.settings.shortcuts.hub").waitForExistence(timeout: shellTimeout))
             XCTAssertTrue(app.navigationBars[title].exists)
             XCTAssertTrue(app.staticTexts[action].exists)

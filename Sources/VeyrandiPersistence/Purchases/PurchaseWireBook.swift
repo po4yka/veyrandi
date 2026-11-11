@@ -33,6 +33,8 @@ struct PurchaseWireWait: Codable {
     let partsInterest: PurchaseWireMoney?
     let partsEvery: String?
     let rejected: [UUID]
+    let reasons: [String]
+    let decisionReasons: [String]
     let movedAllocation: UUID?
     let movedAmount: PurchaseWireMoney?
 
@@ -47,6 +49,8 @@ struct PurchaseWireWait: Codable {
         partsInterest = value.parts?.interest.map(PurchaseWireMoney.init)
         partsEvery = value.parts?.every.rawValue
         rejected = value.rejected.map(\.rawValue).sorted { $0.uuidString < $1.uuidString }
+        reasons = value.reasons.map(\.rawValue).sorted()
+        decisionReasons = value.decisionReasons.map(\.rawValue).sorted()
         movedAllocation = value.movedToGoal?.allocation.rawValue
         movedAmount = value.movedToGoal.map { PurchaseWireMoney($0.amount) }
         switch value.outcome {
@@ -71,6 +75,17 @@ struct PurchaseWireWait: Codable {
                 interest: partsInterest?.value(), every: every)
         }
         start.rejected = Set(rejected.map { .init($0) })
+        func words(_ values: [String]) throws -> Set<NativeWaitReason> {
+            try Set(
+                values.map { word in
+                    guard let reason = NativeWaitReason(rawValue: word) else {
+                        throw LedgerPersistenceError.invalidArchive
+                    }
+                    return reason
+                })
+        }
+        start.reasons = try words(reasons)
+        start.decisionReasons = try words(decisionReasons)
         if let movedAllocation, let movedAmount {
             start.movedToGoal = .init(allocation: .init(movedAllocation), amount: try movedAmount.value())
         }
@@ -240,6 +255,8 @@ struct PurchaseWireBook: Codable {
     let reviewCategories: [UUID]
     let smallThreshold: PurchaseWireMoney?
     let payPerHour: PurchaseWireMoney?
+    let waitTiers: [PurchaseWireTier]
+    let payJob: UUID?
     let revision: UInt64
 
     init(_ value: NativePurchaseBook) {
@@ -250,6 +267,8 @@ struct PurchaseWireBook: Codable {
         reviewCategories = value.settings.reviewCategories.map(\.rawValue).sorted { $0.uuidString < $1.uuidString }
         smallThreshold = value.settings.smallPurchaseThreshold.map(PurchaseWireMoney.init)
         payPerHour = value.settings.payPerHour.map(PurchaseWireMoney.init)
+        payJob = value.settings.payJob?.rawValue
+        waitTiers = value.settings.waitTiers.rows.map { .init(from: $0.from.canonicalString, days: $0.days) }
         revision = value.revision.rawValue
     }
 
@@ -260,7 +279,16 @@ struct PurchaseWireBook: Codable {
             captures: captures.map { try $0.value() },
             settings: .init(
                 reviewCategories: Set(reviewCategories.map { .init($0) }),
-                smallPurchaseThreshold: try smallThreshold?.value(), payPerHour: try payPerHour?.value()),
+                smallPurchaseThreshold: try smallThreshold?.value(), payPerHour: try payPerHour?.value(),
+                waitTiers: try NativeWaitTiers(
+                    rows: waitTiers.map { try .init(from: ExactDecimal($0.from), days: $0.days) }),
+                payJob: payJob.map { .init($0) }),
             revision: Revision(revision))
     }
+}
+
+/// One wait tier: the price where it starts, as an exact decimal string, and its days.
+struct PurchaseWireTier: Codable, Equatable {
+    let from: String
+    let days: Int
 }

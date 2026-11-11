@@ -29,6 +29,9 @@ public final class NativeDataRestoreSession {
     public private(set) var isBusy = false
     public private(set) var failed = false
     public private(set) var unknown = false
+    /// Set before the restore opens: the space that the restored copy replaces. It stays on this device under the
+    /// recovery name, so no current record is lost.
+    public var replacing: (spaceID: SpaceID, recoveryName: String)?
     private var candidate: NativeRestoreCandidate?
     private var pendingOpening: NativeReviewedLocalBookSelection?
     private let services: NativeDataRestoreServices
@@ -136,6 +139,13 @@ public final class NativeDataRestoreSession {
             guard selected.selectedSpaceID == destination.spaceID, selected.books.contains(destination),
                 try await services.registry.read() == selected, mayDisclose()
             else { throw DomainValidationError.conflict }
+            if let replacing, replacing.spaceID != destination.spaceID,
+                let renamed = try? await services.registry.rename(
+                    spaceID: replacing.spaceID, to: replacing.recoveryName, from: selected)
+            {
+                selected = renamed
+                self.replacing = nil
+            }
             self.accepted = .init(receipt: accepted.receipt, registry: selected)
             pendingOpening = nil
             await onAccepted(selected)

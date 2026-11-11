@@ -69,6 +69,29 @@ amounts, dates, names, notes, or any other record content. Not in this
 construction: key rotation, device revocation, shared books, attachments, and
 the per-person side stores (Overview, purchase decisions, preferences).
 
+Device records, conflict choice, and background sync (2026-11-11): each device
+that syncs writes one device record in the zone, sealed under the book key like
+a command (format `veyrandi-sync-device-1`). It holds the model name, the last
+sync time, a removed flag, the SHA-256 digest of the iCloud account identity,
+and, in a shared book, the share participant. The list shows only the devices
+whose account digest matches this device. Remove device is cooperative: the
+removed device stops sync, deletes its book key and kit, and keeps its records
+when it next downloads; it rejoins only with the kit. It is not a key
+rotation, so a device that ignores the flag can still read records sealed under
+the current key. A conflict choice applies the rejected operations again as a
+new command against the current revisions; the book refuses them when they no
+longer apply. Background sync uses a refresh task and a silent push from a
+`CKDatabaseSubscription` of the private database; the push has no content.
+Low Power Mode skips both.
+
+Automatic backup and file sync (2026-11-11): the nightly backup is the encrypted
+backup format with a new code each time. The file and its code stay on this
+device: the code is in the device-only Keychain (`AfterFirstUnlockThisDeviceOnly`,
+not synchronizable). File sync writes the same format under one code to a folder
+that the person picks; the provider gets ciphertext only. The person shows the
+code once and enters it on the other device. A file that changed since this
+device wrote it is never overwritten without an explicit Replace.
+
 ## Space deletion and copies
 
 Deleting a space removes the local store first, under its durable receipt. The
@@ -232,6 +255,13 @@ Diagnostics are off by default and optional diagnostics contain redacted status
 only. Notifications use generic wording by default. Native authorization and a
 separate explicit shared book are the selected paths; personal cloud sync cannot
 automatically expose private records to a participant.
+
+Personal data API (2026-11-11): a token is 32 random bytes, shown once. The
+device keeps only its SHA-256 digest with a name, the rights (read, or read and
+add), the expiry, and the revocation time, in a protected file that no backup or
+sync holds. The Shortcuts actions check the token before they read the open book
+or open an expense for review. There is no network endpoint; a shortcut that
+sends the result elsewhere is the person's choice.
 
 ## Required implementation evidence
 

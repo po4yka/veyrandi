@@ -16,7 +16,7 @@
                     Text.shell(LocalizedStringKey(command.titleKey(amountsHidden: amountsHidden)))
                 } icon: {
                     switch command.mark(amountsHidden: amountsHidden) {
-                    case .symbol(let name): Image(systemName: name)
+                    case .symbol(let name): Image(systemName: name).contentTransition(.symbolEffect(.replace))
                     case .orb: ThinkingOrbMark()
                     }
                 }

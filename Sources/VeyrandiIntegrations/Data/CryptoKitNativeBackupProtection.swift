@@ -9,9 +9,18 @@ public struct CryptoKitNativeBackupProtection: NativeBackupProtection {
     public init() {}
 
     public func seal(_ plaintext: Data) throws -> NativeProtectedBackup {
+        try seal(
+            plaintext,
+            recoveryCode: NativeBackupRecoveryCode(
+                keyMaterial: SymmetricKey(size: .bits256).withUnsafeBytes { Data($0) }))
+    }
+
+    /// Seals under a code that the person already keeps, as file sync does, so every copy opens with that one code.
+    public func seal(
+        _ plaintext: Data, recoveryCode recovery: NativeBackupRecoveryCode
+    ) throws -> NativeProtectedBackup {
         guard plaintext.count <= Self.maximumPlaintextBytes else { throw NativeBackupProtectionError.tooLarge }
-        let key = SymmetricKey(size: .bits256)
-        let recovery = try NativeBackupRecoveryCode(keyMaterial: key.withUnsafeBytes { Data($0) })
+        let key = SymmetricKey(data: recovery.keyMaterial)
         let header = BackupAuthenticatedHeader(artifactID: UUID())
         let headerBytes = try Self.encode(header)
         let sealed = try AES.GCM.seal(plaintext, using: key, authenticating: headerBytes)

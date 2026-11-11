@@ -21,6 +21,7 @@ struct NativeAppView: View {
     @State private var appearance: NativeAppearanceSession?
     @State private var interface: NativeInterfaceSession?
     @State private var currencySettings: NativeCurrencySession?
+    @State private var statistics: NativeStatisticsSession?
     @State private var analysis: NativeAnalysisSession?
     @State private var capture = NativeCaptureComposition.services()
     @State private var aiSettings: NativeAISettingsSession?
@@ -39,6 +40,7 @@ struct NativeAppView: View {
     @State private var sharing: NativeSharingSession?
     @State private var life: NativeLifeSession?
     @State private var access: NativeAccessSession?
+    @State private var deviceServices = NativeDeviceServices()
     @State private var overviewSnapshots = NativeOverviewSnapshotSession()
     @State private var emptyLocalRegistry = false
     @Environment(\.locale) private var systemLocale
@@ -104,7 +106,8 @@ struct NativeAppView: View {
         .applicationLock(lock)
         .nativeAppearance(appearance)
         .nativeInterface(interface)
-        .nativeCurrency(currencySettings).nativeSync(sync, generation: ledger?.book?.generation.rawValue)
+        .nativeCurrency(currencySettings).nativeStatistics(statistics)
+        .nativeSync(sync, generation: ledger?.book?.generation.rawValue)
         .nativeSharing(sharing, syncedAt: sync?.status.lastSync, syncFailure: sync?.failure)
         .nativeAnalysis(analysis)
         .nativeCapture(capture)
@@ -116,9 +119,11 @@ struct NativeAppView: View {
         .nativeDataRestore(dataRestore)
         .nativeDataDeletion(dataDeletion)
         .nativeOverviewContent(overview)
+        .environment(\.nativeNotificationInbox, UserNotificationsInbox())
         .nativePurchases(purchases)
+        .nativePurchaseCheckRequests(purchases)
         .nativeLife(life)
-        .nativeAccess(access)
+        .nativeAccess(access).nativeDeviceServices(deviceServices, ledger: ledger, shell: shell)
         .nativePurchaseReminders(ledger: ledger, purchases: purchases)
         .nativeWarrantyReminders(life)
         .nativeOverviewSnapshots(overviewSnapshots)
@@ -204,13 +209,6 @@ extension NativeAppView {
             && !lock.shouldCover && UIApplication.shared.isProtectedDataAvailable
     }
 
-    private var protectionUnavailable: NotificationCenter.Publisher {
-        NotificationCenter.default.publisher(for: UIApplication.protectedDataWillBecomeUnavailableNotification)
-    }
-    private var protectionAvailable: NotificationCenter.Publisher {
-        NotificationCenter.default.publisher(for: UIApplication.protectedDataDidBecomeAvailableNotification)
-    }
-
     private func mount(
         _ value: NativeLocalRegistryRead, registry: SwiftDataLocalDataRegistry,
         configuration: NativeStoreConfiguration
@@ -257,6 +255,7 @@ extension NativeAppView {
         ) {
             await select($0, registry: registry, configuration: configuration)
         }
+        deviceServices.mount(configuration, isExample: demoAction != nil)
         otherSpaces = .init(registry: registry, configuration: configuration, mounted: book.spaceID)
         let hidden = shell.amountsHidden
         shell = ShellState(space: acceptedSpace); shell.setAmountsHidden(hidden)
@@ -410,6 +409,7 @@ private extension NativeAppView {
         self.interface = interface
         let currencySettings = await NativeRateFeedComposition.session(preferences.currency)
         self.currencySettings = currencySettings
+        statistics = await NativeStatisticsComposition.session(preferences.statistics)
         let notifications = NativeNotificationComposition.session(preferences.notifications, namespace: namespace)
         self.notifications = notifications
         notificationNamespace = namespace

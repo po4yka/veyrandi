@@ -122,5 +122,17 @@ struct NativeSubscriptionTrackingTests {
         #expect(comparison.next == (try fixture.money("180.00")))
         #expect(comparison.last == (try fixture.money("10.00")))
         #expect(comparison.change == (try fixture.money("170.00")))
+        let parts = try NativeSubscriptionTypeCosts.monthly(plan: projection, owners: plans)
+        #expect(parts.count == 24)
+        #expect(parts.prefix(2).map(\.kind) == [.music, .video])
+        #expect(parts.prefix(2).map(\.total) == [try fixture.money("5.00"), try fixture.money("10.00")])
+        let lines = try #require(
+            try NativeSubscriptionTypeCosts.cumulative(
+                plan: projection, owners: plans, ledger: book, today: fixture.today))
+        #expect(lines.next.first == (try fixture.money("15.00")))
+        #expect(lines.next.last == (try fixture.money("180.00")))
+        // August 2026 is the last of the 12 months before September; the September record is this month.
+        #expect(lines.last[10] == (try fixture.money("0.00")))
+        #expect(lines.last[11] == (try fixture.money("10.00")))
     }
 }

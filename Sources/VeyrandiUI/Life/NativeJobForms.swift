@@ -316,8 +316,8 @@
     struct NativeLifeSourcePicker: View {
         let title: LocalizedStringKey
         let empty: LocalizedStringKey
-        let sources: [NativeBusinessRecords.Source]
-        let pick: (NativeBusinessRecords.Source) async -> Bool
+        let sources: [NativeSourceRecords.Source]
+        let pick: (NativeSourceRecords.Source) async -> Bool
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
@@ -381,7 +381,7 @@
             }
         }
 
-        private var sources: [NativeBusinessRecords.Source] {
+        private var sources: [NativeSourceRecords.Source] {
             guard let book = ledger.book, let today = NativeFinancialDay.current(referenceDate) else { return [] }
             return NativeWorkRecords.receiptSources(for: job, in: book, today: today)
         }
