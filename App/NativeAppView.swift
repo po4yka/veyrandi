@@ -21,6 +21,7 @@ struct NativeAppView: View {
     @State private var appearance: NativeAppearanceSession?
     @State private var interface: NativeInterfaceSession?
     @State private var currencySettings: NativeCurrencySession?
+    @State private var statistics: NativeStatisticsSession?
     @State private var analysis: NativeAnalysisSession?
     @State private var capture = NativeCaptureComposition.services()
     @State private var aiSettings: NativeAISettingsSession?
@@ -104,7 +105,7 @@ struct NativeAppView: View {
         .applicationLock(lock)
         .nativeAppearance(appearance)
         .nativeInterface(interface)
-        .nativeCurrency(currencySettings).nativeSync(sync, generation: ledger?.book?.generation.rawValue)
+        .nativeCurrency(currencySettings).nativeStatistics(statistics).nativeSync(sync, generation: ledger?.book?.generation.rawValue)
         .nativeSharing(sharing, syncedAt: sync?.status.lastSync, syncFailure: sync?.failure)
         .nativeAnalysis(analysis)
         .nativeCapture(capture)
@@ -117,6 +118,7 @@ struct NativeAppView: View {
         .nativeDataDeletion(dataDeletion)
         .nativeOverviewContent(overview)
         .nativePurchases(purchases)
+        .nativePurchaseCheckRequests(purchases)
         .nativeLife(life)
         .nativeAccess(access)
         .nativePurchaseReminders(ledger: ledger, purchases: purchases)
@@ -410,6 +412,7 @@ private extension NativeAppView {
         self.interface = interface
         let currencySettings = await NativeRateFeedComposition.session(preferences.currency)
         self.currencySettings = currencySettings
+        statistics = await NativeStatisticsComposition.session(preferences.statistics)
         let notifications = NativeNotificationComposition.session(preferences.notifications, namespace: namespace)
         self.notifications = notifications
         notificationNamespace = namespace
