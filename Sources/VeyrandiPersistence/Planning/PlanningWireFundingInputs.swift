@@ -34,8 +34,8 @@ struct PlanningWireGoalAssignment: Codable {
         try .init(
             restoringAllocationID: .init(allocation), operationID: operation, goal: goal.value(),
             cutoff: cutoff.value(), timeZoneIdentifier: timeZone, source: source.value, protected: protected,
-            period: period?.value(), transferFrom: transferFrom.map { .init($0) }, transferEventID: .init(transferEvent),
-            transferComponentID: .init(transferComponent))
+            period: period?.value(), transferFrom: transferFrom.map { .init($0) },
+            transferEventID: .init(transferEvent), transferComponentID: .init(transferComponent))
     }
 }
 struct PlanningWireCashAssignment: Codable {

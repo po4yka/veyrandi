@@ -20,7 +20,9 @@
                 } header: {
                     Text.shell("App is opened")
                 } footer: {
-                    Text.shell("You build and turn on the automation in Shortcuts. You can turn it off there at any time.")
+                    Text.shell(
+                        "You build and turn on the automation in Shortcuts. You can turn it off there at any time."
+                    )
                 }
                 Section {
                     step(1, "In Shortcuts, open Automation and choose Transaction.")

@@ -24,10 +24,14 @@ public struct NativeWaitTiers: Hashable, Sendable {
         self.rows = sorted
     }
 
-    public static let standard = try! NativeWaitTiers(rows: [  // swiftlint:disable:this force_try
-        .init(from: ExactDecimal(integer: 25), days: 1), .init(from: ExactDecimal(integer: 100), days: 7),
-        .init(from: ExactDecimal(integer: 500), days: 30),
-    ])
+    public static let standard: NativeWaitTiers = {
+        do {
+            return try NativeWaitTiers(rows: [
+                .init(from: ExactDecimal(integer: 25), days: 1), .init(from: ExactDecimal(integer: 100), days: 7),
+                .init(from: ExactDecimal(integer: 500), days: 30),
+            ])
+        } catch { preconditionFailure("The standard wait tiers are valid.") }
+    }()
 
     /// The days for an exact price in the currency of the tiers: the row with the largest start at or below it.
     public func days(for price: ExactRational) throws -> Int {

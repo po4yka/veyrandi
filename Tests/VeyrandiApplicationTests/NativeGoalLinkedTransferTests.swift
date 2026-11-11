@@ -36,9 +36,10 @@ struct NativeGoalLinkedTransferTests {
         #expect(prepared.command.operations.count == 2)
         let accepted = try book.applying(prepared.command, at: fixture.instant).book
         let event = try #require(accepted.events.last)
-        #expect(event.movements.map(\.amount).sorted { $0.amount < $1.amount } == [
-            try Money("-150", currency: .eur), try Money("150", currency: .eur),
-        ])
+        #expect(
+            event.movements.map(\.amount).sorted { $0.amount < $1.amount } == [
+                try Money("-150", currency: .eur), try Money("150", currency: .eur),
+            ])
         #expect(accepted.planning.allocations.map(\.assignment.money) == [try Money("150", currency: .eur)])
     }
 

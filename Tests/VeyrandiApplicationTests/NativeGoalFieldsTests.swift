@@ -34,8 +34,10 @@ struct NativeGoalFieldsTests {
         #expect(prepared.source.target.definition.minimumReserve == (try money("50")))
         #expect(prepared.source.target.definition.policy == .recurringContribution(try money("25"), everyCycles: 1))
         let accepted = try book.applying(prepared.command, at: fixture.instant).book
-        let edited = try NativeGoalInput(editing: try .init(
-            goal: try #require(accepted.planning.goals.first), target: try #require(accepted.planning.targets.first)))
+        let edited = try NativeGoalInput(
+            editing: try .init(
+                goal: try #require(accepted.planning.goals.first), target: try #require(accepted.planning.targets.first)
+            ))
         #expect(edited.account == fixture.sourceUnit.id)
         #expect(edited.minimumReserve == (try money("50")))
         #expect(edited.monthlyContribution == (try money("25")))

@@ -91,6 +91,21 @@
             case .goal(let value):
                 Text.shell("Goal")
                 if let unit = value.account { source(.accountUnit(unit)) }
+            case .receivedCashAssignment, .reviewedFundingUse, .reviewedPlanFundingUse, .reviewedFundingProposal,
+                .reviewedFundingMove, .reviewedGoalRelease:
+                fundingContent(operation)
+            case .trashEvents(let ids):
+                Text.shell("Move selected records to Trash")
+                records(ledger.book?.events.filter { ids.contains($0.id) } ?? [])
+            case .restore(let id):
+                Text.shell("Restore records")
+                records(ledger.book?.trash.first { $0.group.id == id }?.priorEvents ?? [])
+            }
+        }
+
+        // The funding kinds of the closed command enum; the other kinds show in `content`.
+        @ViewBuilder private func fundingContent(_ operation: LedgerCommandOperation) -> some View {
+            switch operation {
             case .receivedCashAssignment(let value):
                 Text.shell("Assign cash")
                 money(value.allocation.assignment.money)
@@ -111,12 +126,7 @@
                 Text.shell("Release goal money")
                 money(value.use.money)
                 date(value.cutoff)
-            case .trashEvents(let ids):
-                Text.shell("Move selected records to Trash")
-                records(ledger.book?.events.filter { ids.contains($0.id) } ?? [])
-            case .restore(let id):
-                Text.shell("Restore records")
-                records(ledger.book?.trash.first { $0.group.id == id }?.priorEvents ?? [])
+            default: EmptyView()
             }
         }
 

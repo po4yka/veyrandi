@@ -50,10 +50,12 @@ struct NativePurchaseConversionTests {
             return
         }
         #expect(envelope.after == (try fixture.money("-32.80")))
-        #expect(line.allowance == .value(
-                .init(
-                    days: 11, before: try fixture.money("4.55"), perDay: try fixture.money("0.00"),
-                    shortBy: try fixture.money("32.80"))))
+        #expect(
+            line.allowance
+                == .value(
+                    .init(
+                        days: 11, before: try fixture.money("4.55"), perDay: try fixture.money("0.00"),
+                        shortBy: try fixture.money("32.80"))))
     }
 
     @Test("20.00 USD is 18.40 EUR: 31.60 left over 11 days is 2.87 a day; the price rounds once to minor units")
@@ -64,7 +66,9 @@ struct NativePurchaseConversionTests {
             return
         }
         #expect(envelope.after == (try fixture.money("31.60")))
-        #expect(line.allowance == .value(.init(days: 11, before: try fixture.money("4.55"), perDay: try fixture.money("2.87"))))
+        #expect(
+            line.allowance
+                == .value(.init(days: 11, before: try fixture.money("4.55"), perDay: try fixture.money("2.87"))))
         // 1.63 × 0.92 = 1.4996, which rounds to 1.50.
         guard case .value(let small) = try check(dollars("1.63")).envelope else {
             Issue.record("No envelope")

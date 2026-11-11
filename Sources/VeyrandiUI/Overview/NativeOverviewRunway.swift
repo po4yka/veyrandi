@@ -74,7 +74,7 @@
                     .font(.caption2.weight(day.date == today ? .bold : .medium).monospacedDigit())
                     .foregroundStyle(day.date == today ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
             }
-            .padding(.vertical, 3)
+            .padding(.vertical, 4)
             .frame(maxWidth: .infinity, minHeight: 52)
             .background(fill, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
         }

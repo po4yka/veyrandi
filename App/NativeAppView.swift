@@ -105,7 +105,8 @@ struct NativeAppView: View {
         .applicationLock(lock)
         .nativeAppearance(appearance)
         .nativeInterface(interface)
-        .nativeCurrency(currencySettings).nativeStatistics(statistics).nativeSync(sync, generation: ledger?.book?.generation.rawValue)
+        .nativeCurrency(currencySettings).nativeStatistics(statistics)
+        .nativeSync(sync, generation: ledger?.book?.generation.rawValue)
         .nativeSharing(sharing, syncedAt: sync?.status.lastSync, syncFailure: sync?.failure)
         .nativeAnalysis(analysis)
         .nativeCapture(capture)
@@ -205,13 +206,6 @@ extension NativeAppView {
     private var mayDisclose: Bool {
         lock.isSceneActive && protectedDataAvailable && UIApplication.shared.applicationState == .active
             && !lock.shouldCover && UIApplication.shared.isProtectedDataAvailable
-    }
-
-    private var protectionUnavailable: NotificationCenter.Publisher {
-        NotificationCenter.default.publisher(for: UIApplication.protectedDataWillBecomeUnavailableNotification)
-    }
-    private var protectionAvailable: NotificationCenter.Publisher {
-        NotificationCenter.default.publisher(for: UIApplication.protectedDataDidBecomeAvailableNotification)
     }
 
     private func mount(

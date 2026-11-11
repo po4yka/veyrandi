@@ -15,47 +15,51 @@
         @State private var editing = false
         @State private var retry: NativeLifeRetry?
 
+        private func details(_ window: NativeWeekendWindow) -> some View {
+            Section {
+                LabeledContent {
+                    Text(verbatim: NativeLifeFormat.range(window.dates))
+                } label: {
+                    Text.shell("Dates")
+                }
+                .accessibilityElement(children: .combine)
+                LabeledContent {
+                    if let name = NativePurchaseCatalog.categoryName(window.category, in: ledger.book) {
+                        Text(verbatim: name)
+                    } else {
+                        Text.shell("All categories")
+                    }
+                } label: {
+                    Text.shell("Window category")
+                }
+                .accessibilityElement(children: .combine)
+                if let goal = NativeLifeGoals.name(window.goal, in: ledger.book) {
+                    LabeledContent {
+                        Text(verbatim: goal)
+                    } label: {
+                        Text.shell("Goal")
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("native.life.window.goal")
+                }
+                if let habit = life?.book?.habits.first(where: { $0.id == window.habit }) {
+                    LabeledContent {
+                        Text(verbatim: habit.name)
+                    } label: {
+                        Text.shell("Habit")
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("native.life.window.habit")
+                }
+            }
+        }
+
         private var window: NativeWeekendWindow? { life?.book?.weekendWindows.first { $0.id == windowID } }
 
         var body: some View {
             List {
                 if let window {
-                    Section {
-                        LabeledContent {
-                            Text(verbatim: NativeLifeFormat.range(window.dates))
-                        } label: {
-                            Text.shell("Dates")
-                        }
-                        .accessibilityElement(children: .combine)
-                        LabeledContent {
-                            if let name = NativePurchaseCatalog.categoryName(window.category, in: ledger.book) {
-                                Text(verbatim: name)
-                            } else {
-                                Text.shell("All categories")
-                            }
-                        } label: {
-                            Text.shell("Window category")
-                        }
-                        .accessibilityElement(children: .combine)
-                        if let goal = NativeLifeGoals.name(window.goal, in: ledger.book) {
-                            LabeledContent {
-                                Text(verbatim: goal)
-                            } label: {
-                                Text.shell("Goal")
-                            }
-                            .accessibilityElement(children: .combine)
-                            .accessibilityIdentifier("native.life.window.goal")
-                        }
-                        if let habit = life?.book?.habits.first(where: { $0.id == window.habit }) {
-                            LabeledContent {
-                                Text(verbatim: habit.name)
-                            } label: {
-                                Text.shell("Habit")
-                            }
-                            .accessibilityElement(children: .combine)
-                            .accessibilityIdentifier("native.life.window.habit")
-                        }
-                    }
+                    details(window)
                     spendingSection(window)
                     actions(window)
                 } else {
@@ -165,8 +169,9 @@
                 NativeLifeGoalPicker(title: "Goal \u{00B7} optional", goal: $goal)
                     .accessibilityIdentifier("native.life.window.goal.input")
                 NativeLifeHabitPicker(
-                    title: "Habit \u{00B7} optional", habits: session.book?.habits ?? [], habit: $habit)
-                    .accessibilityIdentifier("native.life.window.habit.input")
+                    title: "Habit \u{00B7} optional", habits: session.book?.habits ?? [], habit: $habit
+                )
+                .accessibilityIdentifier("native.life.window.habit.input")
             }
             .onAppear(perform: load)
         }

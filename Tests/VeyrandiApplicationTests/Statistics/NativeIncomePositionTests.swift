@@ -23,7 +23,9 @@ struct NativeIncomePositionTests {
 
     @Test("The modified OECD scale: 1 for the first adult, 0.5 for each other adult, 0.3 for each child")
     func scale() throws {
-        #expect(try NativeIncomePosition.equivalenceScale(profile("1", adults: 2, children: 2)) == ExactRational(ExactDecimal("2.1")))
+        #expect(
+            try NativeIncomePosition.equivalenceScale(profile("1", adults: 2, children: 2))
+                == ExactRational(ExactDecimal("2.1")))
         #expect(try NativeIncomePosition.equivalenceScale(profile("1")) == .one)
     }
 
@@ -38,7 +40,8 @@ struct NativeIncomePositionTests {
                 == .lowerIncomeShare(lower: 50, upper: 60))
         // 1000 a month is 12000 a year, below D1: 0 to 10 percent. 5000 a month is 60000, above D9: 90 to 100.
         #expect(try NativeIncomePosition.fact(profile("1000"), table: table) == .lowerIncomeShare(lower: 0, upper: 10))
-        #expect(try NativeIncomePosition.fact(profile("5000"), table: table) == .lowerIncomeShare(lower: 90, upper: 100))
+        #expect(
+            try NativeIncomePosition.fact(profile("5000"), table: table) == .lowerIncomeShare(lower: 90, upper: 100))
         // 1213 a month is 14556 a year, exactly D1: 10 percent.
         #expect(try NativeIncomePosition.fact(profile("1213"), table: table) == .lowerIncomeShare(lower: 10, upper: 10))
     }
@@ -74,16 +77,17 @@ struct NativeIncomePositionTests {
     @Test("Each source turns off by itself; a saved fact reads as old after a new release or when its source is off")
     func preferences() throws {
         let table = try eurostat()
-        let on = try NativeStatisticsPreferences().replacing(
-            .eurostat, with: NativeStatisticsSourceState(source: .eurostat, geography: "DE", table: table))
-            .replacing(.geostat, with: NativeStatisticsSourceState(source: .geostat, geography: "GE"))
-            .with(profile: profile("2500"))
-        #expect(on.sources.map(\.source) == [.eurostat, .geostat])
-        #expect(try on.currentFacts().map(\.fact) == [.lowerIncomeShare(lower: 50, upper: 60)])
+        let enabled = try NativeStatisticsPreferences().replacing(
+            .eurostat, with: NativeStatisticsSourceState(source: .eurostat, geography: "DE", table: table)
+        )
+        .replacing(.geostat, with: NativeStatisticsSourceState(source: .geostat, geography: "GE"))
+        .with(profile: profile("2500"))
+        #expect(enabled.sources.map(\.source) == [.eurostat, .geostat])
+        #expect(try enabled.currentFacts().map(\.fact) == [.lowerIncomeShare(lower: 50, upper: 60)])
         let saved = NativeRetainedFact(
             source: .eurostat, geography: "DE", year: 2025, release: table.release,
             fact: .lowerIncomeShare(lower: 50, upper: 60), savedAt: Date())
-        let kept = try on.with(facts: [saved])
+        let kept = try enabled.with(facts: [saved])
         #expect(!kept.isOld(saved))
         let newer = try NativeStatisticalTable(
             source: .eurostat, geography: "DE", year: 2026, values: table.values, release: "next", retrievedAt: Date())

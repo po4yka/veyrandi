@@ -77,8 +77,8 @@
                 Toggle(
                     isOn: Binding(
                         get: { state != nil },
-                        set: { on in
-                            if on {
+                        set: { isOn in
+                            if isOn {
                                 pending = (source, source.geographies[0])
                             } else {
                                 Task { await session.turnOff(source) }
@@ -90,36 +90,7 @@
                 .disabled(!source.hasChannel || session.isSaving)
                 .accessibilityIdentifier("native.statistics.\(source.rawValue)")
                 if let state {
-                    if source.geographies.count > 1 {
-                        Picker(
-                            selection: Binding(
-                                get: { state.geography },
-                                set: { area in Task { await session.turnOn(source, geography: area) } })
-                        ) {
-                            ForEach(source.geographies, id: \.self) { Text(verbatim: area($0)).tag($0) }
-                        } label: {
-                            Text.shell("Area")
-                        }
-                        .accessibilityIdentifier("native.statistics.\(source.rawValue).area")
-                    }
-                    if let table = state.table {
-                        LabeledContent {
-                            Text(verbatim: String(table.year)).monospacedDigit()
-                        } label: {
-                            Text.shell("Year of the data")
-                        }
-                        .accessibilityIdentifier("native.statistics.\(source.rawValue).year")
-                    }
-                    if session.readFailures.contains(source) {
-                        Text.shell("The office could not be reached. The last table stays in use.")
-                            .accessibilityIdentifier("native.statistics.\(source.rawValue).failure")
-                    }
-                    Button {
-                        Task { await session.refresh(source) }
-                    } label: {
-                        Text.shell("Update now")
-                    }
-                    .disabled(session.isSaving || session.reading.contains(source))
+                    details(source, state: state, session: session)
                 }
             } footer: {
                 if !source.hasChannel {
@@ -130,9 +101,47 @@
             }
         }
 
+        @ViewBuilder
+        private func details(
+            _ source: NativeStatisticalSource, state: NativeStatisticsSourceState, session: NativeStatisticsSession
+        ) -> some View {
+            if source.geographies.count > 1 {
+                Picker(
+                    selection: Binding(
+                        get: { state.geography },
+                        set: { area in Task { await session.turnOn(source, geography: area) } })
+                ) {
+                    ForEach(source.geographies, id: \.self) { Text(verbatim: area($0)).tag($0) }
+                } label: {
+                    Text.shell("Area")
+                }
+                .accessibilityIdentifier("native.statistics.\(source.rawValue).area")
+            }
+            if let table = state.table {
+                LabeledContent {
+                    Text(verbatim: String(table.year)).monospacedDigit()
+                } label: {
+                    Text.shell("Year of the data")
+                }
+                .accessibilityIdentifier("native.statistics.\(source.rawValue).year")
+            }
+            if session.readFailures.contains(source) {
+                Text.shell("The office could not be reached. The last table stays in use.")
+                    .accessibilityIdentifier("native.statistics.\(source.rawValue).failure")
+            }
+            Button {
+                Task { await session.refresh(source) }
+            } label: {
+                Text.shell("Update now")
+            }
+            .disabled(session.isSaving || session.reading.contains(source))
+        }
+
         /// The name of an area in the current language; the EU aggregate has its own name.
         private func area(_ code: String) -> String {
-            if code == "EU27_2020" { return String(localized: "European Union", bundle: VeyrandiTypography.localizationBundle) }
+            if code == "EU27_2020" {
+                return String(localized: "European Union", bundle: VeyrandiTypography.localizationBundle)
+            }
             let region = code == "EL" ? "GR" : code
             return Locale.current.localizedString(forRegionCode: region) ?? code
         }
@@ -188,6 +197,9 @@
         @ViewBuilder
         private func facts(_ value: NativeStatisticsPreferences, session: NativeStatisticsSession) -> some View {
             let facts = (try? value.currentFacts()) ?? []
+            let otherCurrency = value.sources.filter {
+                $0.source.currency != value.profile?.monthlyHouseholdIncome.currency
+            }
             Section {
                 if value.sources.isEmpty {
                     NavigationLink {
@@ -200,10 +212,9 @@
                 } else if facts.isEmpty {
                     Text.shell("Not available: No table from the sources yet")
                 }
-                ForEach(value.sources.filter { $0.source.currency != value.profile?.monthlyHouseholdIncome.currency }, id: \.source) { state in
+                ForEach(otherCurrency, id: \.source) { state in
                     if value.profile != nil {
-                        Text.shell("\(state.source.localizedPublisher): Not available: its table is in \(state.source.currency.code)")
-                            .foregroundStyle(.secondary)
+                        otherCurrencyLine(state).foregroundStyle(.secondary)
                     }
                 }
                 ForEach(Array(facts.enumerated()), id: \.offset) { _, item in
@@ -226,11 +237,20 @@
                     Text.shell("A comparison with published tables, not a score.")
                     // Eurostat reuse terms: a computed figure says so and carries the disclaimer.
                     if facts.contains(where: { $0.table.source == .eurostat }) {
-                        Text.shell(
-                            "Veyrandi computed the band from Eurostat data. Eurostat is not responsible for this result.")
+                        eurostatDisclaimer
                     }
                 }
             }
+        }
+
+        private func otherCurrencyLine(_ state: NativeStatisticsSourceState) -> Text {
+            Text.shell(
+                "\(state.source.localizedPublisher): Not available: its table is in \(state.source.currency.code)"
+            )
+        }
+
+        private var eurostatDisclaimer: Text {
+            Text.shell("Veyrandi computed the band from Eurostat data. Eurostat is not responsible for this result.")
         }
 
         private var profile: NativeIncomeProfile? {

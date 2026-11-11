@@ -1,8 +1,8 @@
 import Foundation
 import Testing
-import VeyrandiCore
 import UserNotifications
 import VeyrandiApplication
+import VeyrandiCore
 
 @testable import VeyrandiIntegrations
 

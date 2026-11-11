@@ -290,13 +290,19 @@
             case .noCurrentPeriod: Text.shell("Not available: No budget period covers today")
             case .missingRate(let rate): notAvailable(rate, text)
             case .currencySettingsUnavailable: Text.shell("Currency settings could not be opened.")
-            case .setPayBasis: Text.shell("Not available: Set a pay basis")
+            case .setPayBasis, .noGoal, .noSaving, .noSavingRate, .parts: savingText(reason)
+            }
+        }
+
+        private static func savingText(_ reason: NativeCheckGap) -> Text {
+            switch reason {
             case .noGoal: Text.shell("Not available: No goal")
             case .noSaving: Text.shell("Not available: No saving in the last 3 months")
             case .noSavingRate(let goal): Text.shell("Not available: No saving rate for \(goal)")
             case .parts(.enterFees): Text.shell("Not available: Enter fees or 0")
             case .parts(.enterInterest): Text.shell("Not available: Enter interest or 0")
             case .parts(.otherCurrency): Text.shell("Not available: Use the currency of the price")
+            default: Text.shell("Not available: Set a pay basis")
             }
         }
 
