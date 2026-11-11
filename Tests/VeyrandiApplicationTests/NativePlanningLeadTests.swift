@@ -17,6 +17,18 @@ struct NativePlanningLeadTests {
         #expect(NativePlanningLead.make(read: read, today: try fixture.day(9, 30))?.daysLeft == 0)
     }
 
+    /// The lead carries the Remaining hero and the pace chart of the same period, with its even-pace line.
+    @Test func theLeadCarriesTheRemainingAmountAndThePaceOfItsPeriod() throws {
+        let fixture = try NativeBudgetPaceFixture()
+        let plan = try fixture.plan(limit: "400")
+        let read = try fixture.read(plan, [try fixture.expense("48.30", 9, 2), try fixture.expense("20", 9, 20)])
+        let lead = try #require(NativePlanningLead.make(read: read, today: try fixture.day(9, 24)))
+        #expect(lead.remaining?.money == (try fixture.eur("331.70")))
+        #expect(lead.pace.state == .ready)
+        #expect(lead.pace.days.last?.cumulativeFigure.money == (try fixture.eur("68.30")))
+        #expect(lead.pace.even?.line.isEmpty == false)
+    }
+
     @Test func anIncompleteBudgetOrNoBudgetHasNoLead() throws {
         let fixture = try NativeBudgetPaceFixture()
         let incomplete = try fixture.plan(limit: nil)

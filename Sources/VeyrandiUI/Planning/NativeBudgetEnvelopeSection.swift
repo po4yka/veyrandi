@@ -38,7 +38,7 @@
                 .accessibilityIdentifier("native.budget.envelope.add").nativeWriteControl()
                 // Presentations sit on the buttons: on a form section they do not present reliably.
                 .sheet(isPresented: $choosing) {
-                    NativeBudgetEnvelopeCategoryPicker(options: available) { add($0) }
+                    NativeBudgetEnvelopeCategoryPicker(options: available) { add($0) } create: { addTyped($0) }
                 }
             } header: {
                 Text.shell("Envelopes")
@@ -102,7 +102,15 @@
         }
 
         private func name(_ category: EntityID<VeyrandiCore.Category>) -> String {
-            ledger.book?.catalog.categories.first { $0.id == category }?.name ?? ""
+            ledger.book?.catalog.categories.first { $0.id == category }?.name
+                ?? envelopes.first { $0.categoryID == category }?.newCategoryName ?? ""
+        }
+
+        /// A typed category: the save creates it with the budget.
+        private func addTyped(_ name: String) {
+            let envelope = NativeBudgetEnvelopeInput(categoryID: .init(), newCategoryName: name)
+            envelopes.append(envelope); texts[envelope.ruleID] = ""
+            focused.wrappedValue = Self.fieldID(envelope.categoryID)
         }
 
         private func add(_ category: EntityID<VeyrandiCore.Category>) {
@@ -127,11 +135,33 @@
     struct NativeBudgetEnvelopeCategoryPicker: View {
         let options: [NativeBudgetEnvelopeCategories.Option]
         let choose: (EntityID<VeyrandiCore.Category>) -> Void
+        /// Adds an envelope for a new category with the typed name.
+        let create: (String) -> Void
         @Environment(\.dismiss) private var dismiss
+        @State private var typed = ""
+
+        private var typedName: String? {
+            let name = typed.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !name.isEmpty, name.count <= 80,
+                !options.contains(where: { $0.name.lowercased() == name.lowercased() })
+            else { return nil }
+            return name
+        }
 
         var body: some View {
             NavigationStack {
                 List {
+                    Section {
+                        TextField(text: $typed) { Text.shell("New category") }
+                            .accessibilityIdentifier("native.budget.envelope.category.new")
+                        Button {
+                            if let typedName { create(typedName); dismiss() }
+                        } label: {
+                            Text.shell("Add category")
+                        }
+                        .disabled(typedName == nil)
+                        .accessibilityIdentifier("native.budget.envelope.category.create")
+                    }
                     if options.isEmpty {
                         Text.shell("All categories have an envelope.")
                             .accessibilityIdentifier("native.budget.envelope.category.empty")

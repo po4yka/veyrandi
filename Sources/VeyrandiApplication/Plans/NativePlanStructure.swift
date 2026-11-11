@@ -6,7 +6,7 @@ public enum NativePlanCostFrequency: String, Hashable, Sendable, CaseIterable { 
 /// One cost of a plan: a whole quantity times a price each. A nil price keeps the cost visible with an unknown amount;
 /// it is never read as zero. An included cost is part of the price of the first separate cost next to it.
 public struct NativePlanCost: Hashable, Sendable, Identifiable {
-    public let id: EntityID<CostComponent>
+    public var id: EntityID<CostComponent>
     public var name: String
     public var kind: CostKind
     public var required: Bool
@@ -34,7 +34,7 @@ public enum NativePlanStageKind: String, Hashable, Sendable, CaseIterable { case
 
 /// One dated payment of a plan. A refundable stage is a deposit: it counts as cash needed, not as spending.
 public struct NativePlanStage: Hashable, Sendable, Identifiable {
-    public let id: EntityID<PaymentStage>
+    public var id: EntityID<PaymentStage>
     public var name: String
     public var kind: NativePlanStageKind
     public var amount: Money
@@ -62,7 +62,7 @@ public struct NativePlanStage: Hashable, Sendable, Identifiable {
 
 /// A candidate way to satisfy a plan. The costs of an option count only while it is selected or compared.
 public struct NativePlanOption: Hashable, Sendable, Identifiable {
-    public let id: EntityID<PlanVariant>
+    public var id: EntityID<PlanVariant>
     public var name: String
     public var costs: [NativePlanCost]
 
@@ -136,12 +136,31 @@ extension NativeLifeRules {
         let stages = Set(plan.stages.map(\.id))
         try unique(plan.scenarios.map(\.id))
         for entry in plan.history { try text(entry.reason, maximumLength: 200) }
+        try validateQuote(plan)
         for scenario in plan.scenarios { try validateScenario(scenario, plan: plan, stages: stages) }
         for payment in plan.payments {
             try payment.amount.requirePositive()
             if let stage = payment.stage, !stages.contains(stage) {
                 throw DomainValidationError.missingReference("plan payment stage")
             }
+        }
+    }
+
+    /// A range orders low, estimate, high in one currency; a quote is valid from its observed day.
+    private static func validateQuote(_ plan: NativePlan) throws {
+        let quote = plan.quote
+        try text(quote.source, maximumLength: 200)
+        for revision in plan.revisions { try text(revision.reason, maximumLength: 200) }
+        let range = [quote.low, plan.estimate, quote.high].compactMap { $0 }
+        for value in range {
+            try notNegative(value)
+            try value.requireEntryPrecision()
+        }
+        guard Set(range.map(\.currency)).count <= 1,
+            zip(range, range.dropFirst()).allSatisfy({ $0.amount <= $1.amount })
+        else { throw DomainValidationError.invalidValue("plan estimate range") }
+        if let observed = quote.observed, let until = quote.validUntil, until < observed {
+            throw DomainValidationError.invalidValue("plan quote dates")
         }
     }
 

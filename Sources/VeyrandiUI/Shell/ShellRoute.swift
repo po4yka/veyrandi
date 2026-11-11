@@ -57,6 +57,8 @@ public enum ShellRoute: Hashable, Codable, Sendable {
     case purchaseDecisions(root: RootDestination, spaceID: UUID)
     /// Review subscriptions: decisions, this month's charges, usage, overlaps, and paying accounts.
     case subscriptionReview(root: RootDestination, spaceID: UUID)
+    /// Every subscription of the space by state: Active, Paused and ending, Ended, and Archived, with search.
+    case subscriptions(root: RootDestination, spaceID: UUID)
     case debt(root: RootDestination, spaceID: UUID, debtID: UUID)
     case investment(root: RootDestination, spaceID: UUID, positionID: UUID)
     case noncash(root: RootDestination, spaceID: UUID, positionID: UUID)
@@ -73,12 +75,15 @@ public enum ShellRoute: Hashable, Codable, Sendable {
     case plans(root: RootDestination, spaceID: UUID)
     case plan(root: RootDestination, spaceID: UUID, planID: UUID)
     case overview(spaceID: UUID, OverviewRoute)
+    /// An Overview page that Planning reuses, such as Trips and events. It stays in the Planning stack.
+    case planningOverview(spaceID: UUID, OverviewRoute)
 
     /// The destination whose stack holds the route.
     public var destination: RootDestination {
         switch self {
         case .analytics: .analytics
         case .overview: .overview
+        case .planningOverview: .planning
         case let .accountUnit(root, _, _): root
         case let .transactionEvent(root, _, _): root
         case let .calendar(root, _): root
@@ -92,6 +97,7 @@ public enum ShellRoute: Hashable, Codable, Sendable {
         case let .subscriptionCosts(root, _): root
         case let .purchaseDecisions(root, _): root
         case let .subscriptionReview(root, _): root
+        case let .subscriptions(root, _): root
         case let .debt(root, _, _): root
         case let .investment(root, _, _): root
         case let .noncash(root, _, _): root

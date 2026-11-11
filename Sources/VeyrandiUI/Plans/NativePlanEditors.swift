@@ -24,6 +24,7 @@
             case .status(let status): NativePlanStatusSheet(plan: plan, status: status, figures: figures)
             case .comparison: NativePlanComparisonSheet(plan: plan)
             case .scenario(let scenario): NativePlanScenarioSheet(plan: plan, scenario: scenario, locale: locale)
+            case .estimate: NativePlanEstimateSheet(plan: plan, locale: locale)
             }
         }
     }

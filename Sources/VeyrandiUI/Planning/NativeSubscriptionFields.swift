@@ -16,6 +16,13 @@
         var currency: Currency?
         var amount = ""
         var unknownCharge = false
+        /// Price varies: the charge lies between the lowest and the highest amount.
+        var priceVaries = false
+        var lowest = ""
+        var highest = ""
+        /// Fixed term: the terms end on `end`, before the end of the horizon.
+        var fixedTerm = false
+        var applyFrom = NativeSubscriptionApplyFrom.nextCharge
         var anchor: FinancialDate
         var start: FinancialDate
         var end: FinancialDate
@@ -59,6 +66,11 @@
                     of: ".", with: locale.decimalSeparator ?? ".")
                 unknownCharge = term.charge.target == nil
                 end = term.effective.end
+                if let low = term.charge.low, let high = term.charge.high, low != high {
+                    priceVaries = true
+                    lowest = NativePlanText.input(low, locale: locale)
+                    highest = NativePlanText.input(high, locale: locale)
+                }
             }
             if let recurrence = original?.recurrences.last(where: { $0.terms.metadata.state.isActive }) {
                 anchor = recurrence.anchor; missingDay = recurrence.terms.settings.missingDay
@@ -73,7 +85,30 @@
                 case .interval(let days): cycle = .interval; interval = days
                 }
             }
-            if let original { start = NativeSubscriptionEditing.editStart(original, today: day) }
+            if let original {
+                start = NativeSubscriptionEditing.editStart(original, today: day)
+                fixedTerm = end < original.horizon.end
+            }
+        }
+
+        /// The first day of the new terms: the Apply from choice for an edit, the typed start for a new one.
+        private var effectiveStart: FinancialDate {
+            guard let original, !reactivating else { return start }
+            return (try? NativeSubscriptionEditing.applyStart(original, from: applyFrom, chosen: start, today: today))
+                ?? start
+        }
+
+        /// An edit keeps a cancel only while the terms still end on its day.
+        private var keptCancellation: SubscriptionCancellation? {
+            guard !reactivating, let cancel = original?.subscription.profile.cancellation, effectiveEnd == cancel.day
+            else { return nil }
+            return cancel
+        }
+
+        /// The terms run to the end of the horizon unless a fixed term ends them earlier.
+        private var effectiveEnd: FinancialDate {
+            if fixedTerm || reactivating { return end }
+            return original?.horizon.end ?? horizonEnd
         }
         func plan(locale: Locale, at instant: Date) throws -> SubscriptionPlan {
             guard let currency else { throw DomainValidationError.missingReference("subscription currency") }
@@ -84,11 +119,13 @@
             let profile = try SubscriptionProfile(
                 kind: kind, paymentAccount: paymentAccount.map { .init(spaceID: scope, id: $0) },
                 category: category.map { .init(spaceID: scope, id: $0) },
-                website: SubscriptionProfile.website(from: website), usage: usage, reminder: reminder)
+                website: SubscriptionProfile.website(from: website), usage: usage, reminder: reminder,
+                cancellation: keptCancellation)
             if let original {
                 let change = NativeSubscriptionDatedChange(
                     name: name, currency: currency, charge: charge, settings: settings, anchor: anchor,
-                    dates: try .init(start: start, end: end), priceID: priceID, recurrenceID: recurrenceID)
+                    dates: try .init(start: effectiveStart, end: effectiveEnd), priceID: priceID,
+                    recurrenceID: recurrenceID)
                 let changed =
                     reactivating
                     ? try NativeSubscriptionEditing.reactivate(original, change: change, today: today, at: instant)
@@ -97,7 +134,7 @@
                 return try NativeSubscriptionEditing.profile(changed, profile: profile, at: instant)
             }
             let metadata = try RecordMetadata(spaceID: scope, createdAt: instant)
-            let dates = try FinancialDateRange(start: start, end: end)
+            let dates = try FinancialDateRange(start: start, end: effectiveEnd)
             let recurrence = try RecurrenceTerms(
                 id: recurrenceID, metadata: metadata, effective: dates, settings: settings)
             let rule = try RecurrenceRule(
@@ -137,7 +174,7 @@
 
         /// Reactivation starts today with a fresh year of terms.
         mutating func startReactivation() {
-            reactivating = true
+            reactivating = true; fixedTerm = false
             start = today; anchor = today; scheduleDay = today.day; scheduleMonth = today.month
             end = (try? today.adding(days: 364)) ?? today
         }
@@ -149,8 +186,14 @@
                 return try .init()
             }
             let money = try LocalizedMoneyInput.parse(amount, currency: currency, locale: locale)
-            if let prior, prior.currency == currency, prior.charge.target == money { return prior.charge }
-            return try .init(low: money, target: money, high: money)
+            let range =
+                priceVaries
+                ? try NativeSubscriptionEditing.range(
+                    low: LocalizedMoneyInput.parse(lowest, currency: currency, locale: locale), estimate: money,
+                    high: LocalizedMoneyInput.parse(highest, currency: currency, locale: locale))
+                : try EstimateRange(low: money, target: money, high: money)
+            if let prior, prior.currency == currency, prior.charge == range { return prior.charge }
+            return range
         }
         private var schedule: RecurrenceSchedule {
             switch cycle {

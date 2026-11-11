@@ -235,6 +235,10 @@ public struct NativePlan: Hashable, Sendable, Identifiable {
     /// The stages the user waived. Completion needs each required stage paid or waived.
     public var waivedStages: Set<EntityID<PaymentStage>>
     public var scenarios: [NativePlanScenario]
+    public var quote: NativePlanQuote
+    /// Saved estimate changes, oldest first.
+    public var revisions: [NativePlanEstimateRevision]
+    public var priority: NativePlanPriority
     public let createdAt: Date
     public var updatedAt: Date
 
@@ -246,8 +250,12 @@ public struct NativePlan: Hashable, Sendable, Identifiable {
         horizonMonths: Int = 12, payments: [NativePlanPayment] = [], fundingTarget: EntityID<FundingTarget> = .init(),
         history: [NativePlanLifecycleEntry] = [], fulfilledCosts: Set<EntityID<CostComponent>> = [],
         waivedStages: Set<EntityID<PaymentStage>> = [], scenarios: [NativePlanScenario] = [],
-        createdAt: Date, updatedAt: Date
+        quote: NativePlanQuote = .init(), revisions: [NativePlanEstimateRevision] = [],
+        priority: NativePlanPriority = .normal, createdAt: Date, updatedAt: Date
     ) {
+        self.quote = quote
+        self.revisions = revisions
+        self.priority = priority
         self.history = history
         self.fulfilledCosts = fulfilledCosts
         self.waivedStages = waivedStages
@@ -282,6 +290,7 @@ public struct NativeLifeBook: Hashable, Sendable {
     public var weekendWindows: [NativeWeekendWindow]
     public var businesses: [NativeBusiness]
     public var plans: [NativePlan]
+    public var planTemplates: [NativePlanTemplate]
     public var jobs: [NativeJob]
     public var habits: [NativeHabit]
     public var ownedItems: [NativeOwnedItem]
@@ -291,9 +300,10 @@ public struct NativeLifeBook: Hashable, Sendable {
 
     public init(
         shoppingLists: [NativeShoppingList] = [], weekendWindows: [NativeWeekendWindow] = [],
-        businesses: [NativeBusiness] = [], plans: [NativePlan] = [], jobs: [NativeJob] = [],
-        habits: [NativeHabit] = [], ownedItems: [NativeOwnedItem] = [], revision: Int = 0
+        businesses: [NativeBusiness] = [], plans: [NativePlan] = [], planTemplates: [NativePlanTemplate] = [],
+        jobs: [NativeJob] = [], habits: [NativeHabit] = [], ownedItems: [NativeOwnedItem] = [], revision: Int = 0
     ) {
+        self.planTemplates = planTemplates
         self.shoppingLists = shoppingLists
         self.weekendWindows = weekendWindows
         self.businesses = businesses
@@ -329,6 +339,15 @@ public struct NativeLifeBook: Hashable, Sendable {
         }
         for business in businesses { try NativeLifeRules.validate(business) }
         for plan in plans { try NativeLifeRules.validate(plan) }
+        try NativeLifeRules.unique(planTemplates.map(\.id))
+        try NativeLifeRules.unique(planTemplates.map { $0.name.lowercased() })
+        for template in planTemplates {
+            try NativeLifeRules.validate(
+                NativePlan(
+                    name: template.name, kind: template.kind, estimate: template.estimate, category: template.category,
+                    note: template.note, costs: template.costs, priority: template.priority, createdAt: .distantPast,
+                    updatedAt: .distantPast))
+        }
         try NativeLifeRules.unique(jobs.map(\.id))
         try NativeLifeRules.unique(habits.map(\.id))
         try NativeLifeRules.unique(ownedItems.map(\.id))

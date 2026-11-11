@@ -18,8 +18,11 @@
             else { return nil }
             return OverviewColors.category(category.color)
         }
+        /// A deleted subscription has no page.
         private var owner: SubscriptionPlan? {
-            ledger.book?.planning.subscriptions.first { $0.subscription.id == ownerID }
+            ledger.book?.planning.subscriptions.first {
+                $0.subscription.id == ownerID && $0.subscription.metadata.state.hasFinancialEffect
+            }
         }
         var body: some View {
             List {
@@ -28,9 +31,9 @@
                         chip: .init(
                             kind: .subscription(color: hidden ? nil : categoryColor(owner)),
                             name: hidden ? Localizer(locale: locale)("Subscription") : owner.subscription.name))
-                    Text.shell(
-                        owner.subscription.metadata.state == .archived
-                            ? "Archived local tracking" : "Local subscription tracking")
+                    if let today = NativeFinancialDay.current(referenceDate) {
+                        NativeSubscriptionPageSections(plan: owner, today: today)
+                    }
                     NativeSubscriptionFacts(plan: owner, scope: "native.subscription", calculation: calculation(owner))
                     if let day = NativeFinancialDay.from(referenceDate ?? Date()) {
                         NativeSubscriptionPriceHistorySection(plan: owner, today: day)
@@ -48,9 +51,15 @@
                         }
                         if owner.subscription.metadata.state.isActive {
                             action(.pause, owner: owner); action(.resume, owner: owner)
-                            action(.end, owner: owner); action(.archive, owner: owner)
+                            if let cancel = owner.subscription.profile.cancellation, endedDay(owner) == nil {
+                                if cancel.reversible { action(.keep, owner: owner) }
+                            } else if endedDay(owner) == nil {
+                                action(.cancel, owner: owner)
+                            }
+                            action(.archive, owner: owner)
                         } else if owner.subscription.metadata.state == .archived {
                             action(.restore, owner: owner)
+                            action(.delete, owner: owner)
                         }
                     }
                 } else {

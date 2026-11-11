@@ -6,6 +6,7 @@
         @Environment(ShellState.self) private var state
         @Environment(\.amountsHidden) private var amountsHidden
         @Environment(\.overviewCustomizePresentation) private var customize
+        @Environment(\.planningMenu) private var planning
 
         private var placesReport: some View {
             Button {
@@ -44,6 +45,7 @@
                     }
                     .accessibilityIdentifier("native.overview.customize")
                 }
+                if state.selection == .planning, let planning { NativePlanningMenuItems(menu: planning) }
                 if state.selection == .analytics {
                     Button {
                         state.open(.analytics(.weekOverWeek))

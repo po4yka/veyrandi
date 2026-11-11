@@ -27,6 +27,10 @@ extension SpaceID {
 
     /// The same page in the stack of `root`. A page that Analytics reuses stays in the Analytics stack.
     func overviewRoute(in root: RootDestination, _ overview: OverviewRoute) -> ShellRoute {
-        root == .analytics ? .analytics(.overview(spaceID: rawValue, overview)) : overviewRoute(overview)
+        switch root {
+        case .analytics: .analytics(.overview(spaceID: rawValue, overview))
+        case .planning: .planningOverview(spaceID: rawValue, overview)
+        default: overviewRoute(overview)
+        }
     }
 }

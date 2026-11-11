@@ -67,8 +67,7 @@ final class ShellToolbarTests: XCTestCase {
                 app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.transaction.")).count, 0)
         case .planning:
             XCTAssertEqual(
-                app.shellText("shell.empty.planning").label,
-                language == 0 ? "No budget records yet" : "Бюджеты ещё не созданы")
+                app.shellText("shell.empty.planning").label, language == 0 ? "No budget yet" : "Бюджета пока нет")
         case .analytics:
             XCTAssertTrue(
                 app.staticTexts[language == 0 ? "No spending in this period" : "В этом периоде расходов нет"]

@@ -8,9 +8,9 @@ final class ShellEmptyStateTests: XCTestCase {
             .transactions, arguments: ShellLaunch.english, title: "No matching records", language: "en-US")
     }
 
-    func testRussianNoBudgetRecordsIsFullyRendered() async throws {
+    func testRussianNoBudgetIsFullyRendered() async throws {
         try await assertRootTitle(
-            .planning, arguments: ShellLaunch.russian, title: "Бюджеты ещё не созданы", language: "ru-RU")
+            .planning, arguments: ShellLaunch.russian, title: "Бюджета пока нет", language: "ru-RU")
     }
 
     private func assertRootTitle(

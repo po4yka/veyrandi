@@ -5,8 +5,13 @@ public import VeyrandiCore
 public struct NativeBudgetEnvelopeInput: Hashable, Sendable {
     public let ruleID: EntityID<BudgetRule>
     public let categoryID: EntityID<VeyrandiCore.Category>
-    public init(ruleID: EntityID<BudgetRule> = .init(), categoryID: EntityID<VeyrandiCore.Category>) {
-        self.ruleID = ruleID; self.categoryID = categoryID
+    /// A typed category: the save creates an expense category with this name and `categoryID`.
+    public let newCategoryName: String?
+    public init(
+        ruleID: EntityID<BudgetRule> = .init(), categoryID: EntityID<VeyrandiCore.Category>,
+        newCategoryName: String? = nil
+    ) {
+        self.ruleID = ruleID; self.categoryID = categoryID; self.newCategoryName = newCategoryName
     }
 }
 

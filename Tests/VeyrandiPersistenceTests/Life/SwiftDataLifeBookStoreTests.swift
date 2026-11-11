@@ -81,13 +81,27 @@ struct SwiftDataLifeBookStoreTests {
                 .init(
                     name: "Bike", kind: .purchase, status: .active, targetDate: day,
                     estimate: try Money("400", currency: .eur), category: .init(), note: "Road",
-                    wishlist: .bought(event: event), createdAt: instant, updatedAt: instant.addingTimeInterval(60)),
+                    wishlist: .bought(event: event),
+                    quote: .init(
+                        source: "Shop quote", observed: day, validUntil: day, low: try Money("350", currency: .eur),
+                        high: try Money("450", currency: .eur), confidence: .medium),
+                    revisions: [
+                        .init(
+                            previous: try Money("380", currency: .eur), revised: try Money("400", currency: .eur),
+                            reason: "New price", at: instant)
+                    ], priority: .high, createdAt: instant, updatedAt: instant.addingTimeInterval(60)),
                 try structuredPlan(event: event, day: day),
                 .init(name: "Lamp", kind: .purchase, wishlist: .postponed, createdAt: instant, updatedAt: instant),
                 .init(name: "Chair", kind: .purchase, wishlist: .removed, createdAt: instant, updatedAt: instant),
                 .init(
                     name: "Move", kind: .relocation, status: .cancelled, archived: true, createdAt: instant,
                     updatedAt: instant),
+            ],
+            planTemplates: [
+                .init(
+                    name: "Bike kit", kind: .purchase, category: .init(),
+                    costs: [.init(name: "Helmet", quantity: 2, price: try Money("40", currency: .eur))],
+                    priority: .low, note: "Synthetic")
             ])
     }
 

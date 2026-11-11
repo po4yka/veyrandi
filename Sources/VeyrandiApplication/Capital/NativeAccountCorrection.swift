@@ -32,8 +32,7 @@ public struct NativeAccountCorrection: Hashable, Sendable {
             metadata: .init(spaceID: book.spaceID, createdAt: source.account.metadata.createdAt, updatedAt: instant),
             name: terms.name, type: terms.type,
             inclusion: .init(
-                liquidFunding: source.account.inclusion.liquidFunding
-                    && AccountInclusionPolicy.standard(for: terms.type).liquidFunding),
+                liquidFunding: fundingChoice(source: source.account, terms: terms)),
             expiry: terms.expiry)
         let opening = try AccountOpening(
             id: source.opening.id,
@@ -55,6 +54,16 @@ public struct NativeAccountCorrection: Hashable, Sendable {
         return command
     }
 
+    /// The Use for plan funding choice; a changed type starts from the standard choice of that type. Credit and
+    /// investment accounts never fund.
+    private func fundingChoice(source: Account, terms: NativeAccountTerms) -> Bool {
+        guard terms.type != .credit, terms.type != .investment else { return false }
+        if terms.type != source.type {
+            return AccountInclusionPolicy.standard(for: terms.type).liquidFunding && terms.liquidFunding != false
+        }
+        return terms.liquidFunding ?? source.inclusion.liquidFunding
+    }
+
     private func payload(
         source: NativeAccountCorrectionSource, terms: NativeAccountTerms, deviceID: UUID, at instant: Date
     ) throws -> String {
@@ -64,6 +73,7 @@ public struct NativeAccountCorrection: Hashable, Sendable {
             terms.opening.amount.canonicalString, terms.opening.currency.code,
             String(terms.date.year), String(terms.date.month), String(terms.date.day),
             terms.expiry.map { "\($0.year)-\($0.month)-\($0.day)" } ?? "",
+            terms.liquidFunding.map { $0 ? "funding" : "no funding" } ?? "",
             String(source.account.metadata.revision.rawValue), String(source.opening.metadata.revision.rawValue),
             deviceID.uuidString, String(instant.timeIntervalSinceReferenceDate),
         ]

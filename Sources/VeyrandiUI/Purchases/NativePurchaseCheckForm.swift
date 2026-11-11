@@ -6,11 +6,21 @@
     /// The Add chooser's way into a purchase check: a section that opens the check over the chooser.
     struct NativePurchaseCheckEntry: View {
         @Environment(\.nativePurchases) private var purchases
+        @Environment(ShellState.self) private var shell
         @State private var checking = false
 
         var body: some View {
-            if let purchases {
+            if purchases != nil || shell.selection == .planning {
                 Section {
+                    if shell.selection == .planning { NativePlanAheadEntries() }
+                    if let purchases { check(purchases) }
+                } header: {
+                    Text.shell("Plan ahead")
+                }
+            }
+        }
+
+        private func check(_ purchases: NativePurchaseSession) -> some View {
                     Button {
                         checking = true
                     } label: {
@@ -22,10 +32,6 @@
                     }
                     .accessibilityIdentifier("native.entry.checkPurchase")
                     .sheet(isPresented: $checking) { NativePurchaseCheckForm(session: purchases) }
-                } header: {
-                    Text.shell("Plan ahead")
-                }
-            }
         }
     }
 

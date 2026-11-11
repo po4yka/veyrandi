@@ -15,6 +15,7 @@
         @State private var date: Date
         @State private var expires: Bool
         @State private var expiry: Date
+        @State private var funding: Bool
         @State private var action = NativeAccountCorrection()
         @State private var submission: NativeCorrectionSubmission?
         private var command: LedgerCommand? { submission?.pending?.command }
@@ -31,6 +32,7 @@
             _source = State(initialValue: source); inputLocale = locale
             _name = State(initialValue: source.account.name)
             _expires = State(initialValue: source.account.expiry != nil)
+            _funding = State(initialValue: source.account.inclusion.liquidFunding)
             _expiry = State(initialValue: source.account.expiry.flatMap(NativeFinancialDay.display) ?? Date())
             _amount = State(
                 initialValue: source.opening.amount.amount.decimalValue.formatted(
@@ -116,6 +118,10 @@
                     DatePicker(selection: $expiry, displayedComponents: .date) { Text.shell("Expiry date") }
                         .accessibilityIdentifier("native.accountCorrection.expiry")
                 }
+                if source.account.type != .credit && source.account.type != .investment {
+                    Toggle(isOn: $funding) { Text.shell("Use for plan funding") }
+                        .accessibilityIdentifier("native.accountCorrection.funding")
+                }
             }
             .disabled(busy || command != nil)
         }
@@ -192,7 +198,7 @@
                             source: source,
                             terms: .init(
                                 name: name, type: source.account.type, opening: opening, date: day,
-                                expiry: expires ? NativeFinancialDay.from(expiry) : nil),
+                                expiry: expires ? NativeFinancialDay.from(expiry) : nil, liquidFunding: funding),
                             deviceID: ledger.deviceID, at: instant)
                         guard await model.prepare(command, source: source.read, at: instant) else { return }
                     } else if !model.isRetained {

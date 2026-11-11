@@ -55,6 +55,12 @@ final class ShellPrivacyTests: XCTestCase {
         XCTAssertTrue(["Hide amounts", "Show amounts"].contains(privacy))
         var expected = [("shell.more.amounts", privacy)]
         if root == .overview { expected.append(("native.overview.customize", "Customize Overview")) }
+        if root == .planning {
+            expected.append(("native.planning.more.budget", "Set a budget"))
+            expected.append(("native.planning.more.subscription", "Add subscription"))
+            expected.append(("native.planning.more.purchase", "New purchase"))
+            expected.append(("native.planning.more.expense", "New expense or event"))
+        }
         if root == .analytics {
             expected.append(("native.analytics.comparePeriods", "Compare periods"))
             expected.append(("native.analytics.placesReport", "Places report"))

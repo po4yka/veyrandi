@@ -445,3 +445,22 @@ struct NativeCashBudgetFundingTests {
         #expect(throws: DomainValidationError.conflict) { try book.applying(prepared.command, at: fixture.instant) }
     }
 }
+
+extension NativeCashBudgetFundingTests {
+    /// The fixture has 600 EUR in two included accounts; 100 EUR assigned to an envelope stays out of the pool.
+    @Test func thePoolBreakdownNamesTheAccountsAndWhatBudgetsHold() throws {
+        let (book, source) = try budget("Food", in: opened())
+        let (assigned, _) = try assign(source, amount: "100", in: book)
+        let run = try NativeCashBudgetFunding.run(currency: .eur, read: basis(assigned), cutoff: fixture.day)
+        let pool = try NativeCashBudgetPool.make(run: run, book: assigned)
+        #expect(Set(pool.included.map(\.name)) == ["Source", "Destination"])
+        let included = try pool.included.compactMap(\.balance).reduce(try eur("0")) { try $0.adding($1) }
+        #expect(included == (try eur("600")))
+        #expect(pool.excluded.isEmpty && pool.unknownRates.isEmpty)
+        #expect(pool.deficit == (try eur("0")))
+        #expect(pool.heldByBudgets == (try eur("100")))
+        #expect(pool.heldByGoals == (try eur("0")))
+        #expect(pool.heldByPlans == (try eur("0")))
+        #expect(pool.unassigned == (try eur("500")))
+    }
+}

@@ -9,6 +9,10 @@ public struct NativePlanningLead: Hashable, Sendable {
     public let through: FinancialDate
     /// The days of the period after `through`; zero on its last day.
     public let daysLeft: Int
+    /// The limit less the spending; nil when the budget is over.
+    public let remaining: NativeBudgetFigure?
+    /// The pace chart of the same period, with its planned-aware even-pace line.
+    public let pace: NativeBudgetPace
 
     /// `nil` when no such budget exists, when today is outside its current period, or when its values are incomplete.
     /// The first budget decides: a later budget does not stand in for an incomplete one.
@@ -23,6 +27,6 @@ public struct NativePlanningLead: Hashable, Sendable {
         else { return nil }
         return .init(
             budgetID: plan.budget.id, spent: spent, limit: limit, through: today,
-            daysLeft: today.days(to: pace.period.end))
+            daysLeft: today.days(to: pace.period.end), remaining: pace.remaining, pace: pace)
     }
 }

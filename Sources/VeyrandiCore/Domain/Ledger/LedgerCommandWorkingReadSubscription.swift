@@ -18,6 +18,18 @@ extension LedgerCommandWorkingRead {
         }
         return try rebasedMetadata(value, previous: previous, at: instant, state: value.state)
     }
+    /// Delete permanently: only an archived subscription moves to the trash, and a deleted one never changes.
+    private func subscriptionRemoval(_ value: SubscriptionPlan, previous old: SubscriptionPlan?) throws
+        -> LifecycleState?
+    {
+        if let previous = old?.subscription.metadata.state, !previous.hasFinancialEffect {
+            throw DomainValidationError.invalidState("deleted subscription")
+        }
+        if case .trashed = value.subscription.metadata.state, old?.subscription.metadata.state == .archived {
+            return value.subscription.metadata.state
+        }
+        return nil
+    }
     mutating func updateSubscription(_ value: SubscriptionPlan, reviewedAt: Date, at instant: Date) throws {
         let old = subscriptions.first { $0.subscription.id == value.subscription.id }
         if let old {
@@ -27,9 +39,11 @@ extension LedgerCommandWorkingRead {
                 Set(old.access.map(\.id)).isSubset(of: Set(value.access.map(\.id)))
             else { throw DomainValidationError.invalidState("retained subscription identities") }
         }
+        let removal = try subscriptionRemoval(value, previous: old)
         let subscription = try Subscription(
             id: value.subscription.id,
-            metadata: rebasedMetadata(value.subscription.metadata, previous: old?.subscription.metadata, at: instant),
+            metadata: rebasedMetadata(
+                value.subscription.metadata, previous: old?.subscription.metadata, at: instant, state: removal),
             name: value.subscription.name, recurrence: value.subscription.recurrence,
             counterparty: value.subscription.counterparty, profile: value.subscription.profile)
         let rule = try RecurrenceRule(
