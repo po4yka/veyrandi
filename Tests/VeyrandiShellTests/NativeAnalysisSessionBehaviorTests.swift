@@ -346,6 +346,27 @@ struct NativeAnalysisSessionBehaviorTests {
         #expect(parts.session.delivery == .withheld(parts.fixture.request.run.id, .accessChanged))
         #expect(parts.session.prepared == nil && parts.session.history.isEmpty)
     }
+
+    @Test("The runs link counts the runs, and the device route sends without a review")
+    func runCountAndDeviceReview() async throws {
+        let parts = try AnalysisBehaviorParts()
+        let disclosure = try await parts.reviewed()
+        #expect(parts.session.runCount == 0)
+        #expect(parts.session.reviewsBeforeSending)
+        #expect(!parts.session.needsReview)
+        #expect(await parts.session.performReviewed(disclosure: disclosure))
+        #expect(parts.session.runCount == 1)
+    }
+
+    @Test("Each question reads the review switch again, so a change in Settings applies at once")
+    func reviewSwitchReadsAgainOnAsk() async throws {
+        let parts = try AnalysisBehaviorParts()
+        let disclosure = try await parts.reviewed()
+        #expect(parts.session.reviewsBeforeSending)
+        await parts.model.setReviews(false)
+        #expect(await parts.retry(disclosure))
+        #expect(!parts.session.reviewsBeforeSending)
+    }
 }
 
 @MainActor
@@ -407,6 +428,9 @@ private actor AnalysisBehaviorRepository: LedgerRepository {
 }
 
 private actor AnalysisBehaviorModel: NativeAnalysisModel {
+    private var reviews = true
+    func setReviews(_ value: Bool) { reviews = value }
+    func reviewsBeforeSending() -> Bool { reviews }
     private(set) var calls = 0
     private(set) var readinessCalls = 0
     private let pauseGeneration: Bool

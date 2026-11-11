@@ -151,6 +151,9 @@ public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
 
     public func analysisIsOff() async -> Bool { await read().route == .off }
 
+    /// An unreadable choice keeps the review on.
+    public func reviewsBeforeSending() async -> Bool { await read().reviewsBeforeSending }
+
     public func readiness(language: NativeAnalysisLanguage) async -> NativeAnalysisReadiness {
         let value = await read()
         switch value.route {

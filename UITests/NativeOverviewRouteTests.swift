@@ -61,16 +61,21 @@ final class NativeOverviewRouteTests: XCTestCase {
         let sentences = app.staticTexts.matching(
             NSPredicate(format: "identifier BEGINSWITH %@", "native.analysis.turn.sentence."))
         XCTAssertTrue(sentences.firstMatch.waitForExistence(timeout: shellTimeout))
-        let history = app.buttons
-            .matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.analysis.history.run.")).firstMatch
-        XCTAssertTrue(history.waitForExistence(timeout: shellTimeout), "The first run must be in the history.")
+        let history = app.buttons["native.analysis.runs"]
+        XCTAssertTrue(history.waitForExistence(timeout: shellTimeout), "The first run must open from the lead.")
 
         askNativeQuestion("Second question", in: app)
         let progress = app.shellElement("native.analysis.progress")
         XCTAssertTrue(progress.waitForExistence(timeout: shellTimeout), "The second run must be running.")
         reveal(history, in: app)
         history.tap()
-        XCTAssertTrue(app.navigationBars["Analysis history"].waitForExistence(timeout: shellTimeout))
+        let run = app.buttons
+            .matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.analysis.history.run.")).firstMatch
+        XCTAssertTrue(run.waitForExistence(timeout: shellTimeout), "The first run must be in Analysis runs.")
+        run.tap()
+        XCTAssertTrue(app.navigationBars["Analysis run"].waitForExistence(timeout: shellTimeout))
+        app.navigationBars.buttons.matching(identifier: "BackButton").firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["Analysis runs"].waitForExistence(timeout: shellTimeout))
         app.navigationBars.buttons.matching(identifier: "BackButton").firstMatch.tap()
 
         let finished = NSPredicate(format: "count == 2")

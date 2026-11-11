@@ -56,7 +56,21 @@
             } header: {
                 Text.shell("Before each request")
             } footer: {
-                Text.shell("Shows what goes to the provider before a cloud request from AI-assisted entry.")
+                Text.shell(
+                    """
+                    Shows what goes to the provider before each cloud request from Ask AI and AI-assisted entry. \
+                    When it is off, Ask AI shows it again only after the route, key, scope or prices change.
+                    """)
+            }
+            Section {
+                NavigationLink {
+                    NativeAnalysisRunsPage()
+                } label: {
+                    Text.shell("Analysis runs")
+                }
+                .accessibilityIdentifier("native.ai.runs")
+            } header: {
+                Text.shell("History")
             }
             if session.storeUnavailable {
                 Text.shell("AI settings could not be saved. Try again.").foregroundStyle(.secondary)
@@ -71,6 +85,7 @@
                 Task { await session.use(route) }
             } label: {
                 HStack {
+                    if route == .onDevice { ThinkingOrbMark() }
                     VStack(alignment: .leading, spacing: 2) {
                         Text.shell(title).foregroundStyle(Color.primary)
                         Text.shell(detail).font(.footnote).foregroundStyle(.secondary)

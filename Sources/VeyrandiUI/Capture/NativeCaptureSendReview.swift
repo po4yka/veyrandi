@@ -26,7 +26,7 @@
                         Label {
                             Text.shell("Send to \(envelope.recipient.name)")
                         } icon: {
-                            Image(systemName: "arrow.up.forward")
+                            Image(systemName: NativeDataPath.cloud.symbol)
                         }
                     }
                 }

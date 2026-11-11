@@ -32,6 +32,7 @@ final class NativeAnalysisContrastTests: XCTestCase {
         ).firstMatch
         XCTAssertTrue(sentence.waitForExistence(timeout: shellTimeout))
         try assertContrast(sentence, in: app)
+        openAnalysisRuns(app)
         let date = app.staticTexts.matching(
             NSPredicate(format: "identifier BEGINSWITH %@", "native.analysis.history.capturedAt.")
         ).firstMatch

@@ -17,12 +17,19 @@
 
         @Test(
             "Every command symbol loads in both Hide amounts states",
-            arguments: [ContextCommand.amounts, .search, .askAI],
+            arguments: [ContextCommand.amounts, .search],
             [false, true]
         )
         func commandSymbolLoads(command: ContextCommand, amountsHidden: Bool) {
-            let name = command.symbolName(amountsHidden: amountsHidden)
+            guard case .symbol(let name) = command.mark(amountsHidden: amountsHidden) else {
+                Issue.record("No symbol for \(command)"); return
+            }
             #expect(UIImage(systemName: name) != nil, "No symbol \(name)")
+        }
+
+        @Test("Each data-path glyph loads", arguments: [NativeDataPath.device, .cloud])
+        func dataPathSymbolLoads(path: NativeDataPath) {
+            #expect(UIImage(systemName: path.symbol) != nil, "No symbol \(path.symbol)")
         }
     }
 #endif

@@ -95,12 +95,15 @@ struct RootDestinationTests {
             (.amounts, true, "eye"),
             (.search, false, "magnifyingglass"),
             (.search, true, "magnifyingglass"),
-            (.askAI, false, "sparkles"),
-            (.askAI, true, "sparkles"),
         ]
     )
     func commandSymbol(command: ContextCommand, amountsHidden: Bool, expected: String) {
-        #expect(command.symbolName(amountsHidden: amountsHidden) == expected)
+        #expect(command.mark(amountsHidden: amountsHidden) == .symbol(expected))
+    }
+
+    @Test("Ask AI carries the Thinking Orb mark, not a symbol", arguments: [false, true])
+    func askAIMark(amountsHidden: Bool) {
+        #expect(ContextCommand.askAI.mark(amountsHidden: amountsHidden) == .orb)
     }
 
     @Test(

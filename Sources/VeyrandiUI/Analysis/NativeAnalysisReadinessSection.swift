@@ -6,10 +6,19 @@
         let session: NativeAnalysisSession
         @Binding var language: NativeAnalysisLanguage
         let recover: (NativeAnalysisRecovery) -> Void
+        var openRuns: (() -> Void)?
 
         var body: some View {
             Section {
                 route
+                if session.runCount > 0, let openRuns {
+                    Button(action: openRuns) {
+                        Text.shell("Analysis runs · \(session.runCount)")
+                            .font(.footnote).foregroundStyle(.secondary)
+                            .frame(minHeight: 44, alignment: .leading)
+                    }
+                    .accessibilityIdentifier("native.analysis.runs")
+                }
                 Picker(selection: $language) {
                     Text.shell("English").tag(NativeAnalysisLanguage.english)
                     Text.shell("Russian").tag(NativeAnalysisLanguage.russian)
@@ -60,10 +69,14 @@
                     }
                     .disabled(session.isLoading || session.isRunning)
                     .accessibilityIdentifier("native.analysis.cloudRoute")
-                    Text.shell(
-                        "Your question and the data scope go to \(provider.name). You pay with your own account."
-                    )
+                    Label {
+                        Text.shell(
+                            "Your question and the data scope go to \(provider.name). You pay with your own account.")
+                    } icon: {
+                        Image(systemName: NativeDataPath.cloud.symbol)
+                    }
                     .foregroundStyle(Color.primary)
+                    .accessibilityIdentifier("native.analysis.path.cloud")
                 } else {
                     deviceRoute
                 }
@@ -74,8 +87,13 @@
 
         @ViewBuilder private var deviceRoute: some View {
             Text.shell("Apple on-device model")
-            Text.shell("This device only").foregroundStyle(Color.primary)
-                .accessibilityIdentifier("native.analysis.deviceOnly")
+            Label {
+                Text.shell("This device only")
+            } icon: {
+                Image(systemName: NativeDataPath.device.symbol)
+            }
+            .foregroundStyle(Color.primary)
+            .accessibilityIdentifier("native.analysis.deviceOnly")
         }
     }
 

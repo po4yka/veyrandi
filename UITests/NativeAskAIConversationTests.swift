@@ -14,6 +14,15 @@ extension XCTestCase {
         XCTAssertTrue(send.waitForExistence(timeout: shellTimeout))
         send.tap()
     }
+
+    /// Opens Analysis runs from the link in the Ask AI lead, which shows after the first run.
+    @MainActor func openAnalysisRuns(_ app: XCUIApplication) {
+        let link = app.buttons["native.analysis.runs"]
+        for _ in 0..<6 where !link.exists || !link.isHittable { app.swipeDown() }
+        XCTAssertTrue(link.waitForExistence(timeout: shellTimeout))
+        link.tap()
+        XCTAssertTrue(app.navigationBars.element(boundBy: 0).waitForExistence(timeout: shellTimeout))
+    }
 }
 
 /// The free conversation over the controlled model: no provider and no real credential.
@@ -48,6 +57,40 @@ extension NativeEntryTests {
         app.staticTexts.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.analysis.turn.sentence."))
     }
 
+    func testSuggestedQuestionAnswersWithProvenanceDetailsAndARunDetail() async {
+        let app = await launchWithRecord()
+        openAskAI(app)
+        let suggestion = app.buttons["native.analysis.suggestion.0"]
+        XCTAssertTrue(suggestion.waitForExistence(timeout: shellTimeout), "An empty conversation offers questions.")
+        XCTAssertEqual(suggestion.label, "What did I spend in this period?")
+        XCTAssertFalse(app.buttons["native.analysis.runs"].exists, "No run yet, so no runs link.")
+        suggestion.tap()
+        XCTAssertTrue(sentences(app).firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(suggestion.exists, "The questions leave once the conversation starts.")
+        let footer = app.descendants(matching: .any).matching(
+            NSPredicate(format: "identifier BEGINSWITH %@", "native.analysis.turn.provenance.")
+        ).firstMatch
+        XCTAssertTrue(footer.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(footer.label.hasPrefix("Checked against "), footer.label)
+        XCTAssertTrue(footer.label.hasSuffix("On this device"), footer.label)
+        let details = app.descendants(matching: .any).matching(
+            NSPredicate(format: "identifier BEGINSWITH %@", "native.analysis.turn.details.")
+        ).firstMatch
+        XCTAssertTrue(details.exists, "The answer offers its Details.")
+
+        openAnalysisRuns(app)
+        XCTAssertTrue(app.navigationBars["Analysis runs"].waitForExistence(timeout: shellTimeout))
+        let run = app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@", "native.analysis.history.run.")
+        ).firstMatch
+        XCTAssertTrue(run.waitForExistence(timeout: shellTimeout))
+        run.tap()
+        XCTAssertTrue(app.navigationBars["Analysis run"].waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.staticTexts["Nothing left this device"].waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.staticTexts["No charge"].exists)
+        XCTAssertTrue(app.staticTexts["Turn 1 of 1"].exists)
+    }
+
     func testQuestionShowsACheckedAnswerEvidenceAndADurableHistory() async {
         let app = await launchWithRecord()
         openAskAI(app)
@@ -70,6 +113,7 @@ extension NativeEntryTests {
         askNativeQuestion("And last month?", in: app)
         let count = NSPredicate(format: "count == 2")
         await fulfillment(of: [expectation(for: count, evaluatedWith: sentences(app))], timeout: shellTimeout)
+        openAnalysisRuns(app)
         let times = app.staticTexts.matching(
             NSPredicate(format: "identifier BEGINSWITH %@", "native.analysis.history.capturedAt."))
         await fulfillment(of: [expectation(for: count, evaluatedWith: times)], timeout: shellTimeout)
@@ -78,6 +122,7 @@ extension NativeEntryTests {
         app.terminate(); app.launch()
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
         openAskAI(app)
+        openAnalysisRuns(app)
         let run = app.buttons.matching(
             NSPredicate(format: "identifier BEGINSWITH %@", "native.analysis.history.run.")
         ).firstMatch

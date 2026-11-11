@@ -49,6 +49,16 @@ public final class ShellState {
     /// The scope of an "Ask about this" card. Ask AI takes it, with an empty composer, and sends nothing.
     public var pendingAIScope: ShellAIScopeRequest?
 
+    /// The question of a run that Ask again sends from its detail page. Ask AI takes it and clears it.
+    public var pendingAIQuestion: String?
+
+    /// Opens Ask AI and sends the question of an earlier run as a new request over the current records.
+    public func askAgain(_ question: String) {
+        pendingAIQuestion = question
+        sheet = nil
+        open(.analytics(.askAI))
+    }
+
     /// Opens Ask AI in Analytics with the scope of a card.
     public func askAbout(start: FinancialDate?) {
         pendingAIScope = .init(start: start)

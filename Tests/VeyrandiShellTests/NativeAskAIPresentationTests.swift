@@ -1,0 +1,110 @@
+import Foundation
+import Testing
+import VeyrandiApplication
+import VeyrandiCore
+
+@testable import VeyrandiUI
+
+@Suite("Ask AI presentation")
+struct NativeAskAIPresentationTests {
+    @Test("A data-path line carries the glyph of its route")
+    func dataPathGlyphs() {
+        #expect(NativeDataPath.device.symbol == "lock")
+        #expect(NativeDataPath.cloud.symbol == "arrow.up.right")
+        #expect(NativeDataPath(cloud: false) == .device && NativeDataPath(cloud: true) == .cloud)
+    }
+
+    @Test("No sparkle glyph remains in the app layer")
+    func noSparkles() throws {
+        let root = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../Sources/VeyrandiUI")
+            .standardized
+        let files = try #require(FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil))
+        var found: [String] = []
+        for case let url as URL in files where url.pathExtension == "swift" {
+            if try String(contentsOf: url, encoding: .utf8).contains("\"sparkles\"") {
+                found.append(url.lastPathComponent)
+            }
+        }
+        #expect(found.isEmpty, "Sparkles in \(found)")
+    }
+
+    @Test("A suggestion is a plain sentence; hidden mode keeps its words and drops its figure")
+    func suggestionText() throws {
+        let english = Localizer(locale: .init(identifier: "en_US"))
+        let russian = Localizer(locale: .init(identifier: "ru_RU"))
+        let rose = NativeAskAISuggestion.rose(category: "Groceries", change: try Money("30.00", currency: .eur))
+        let shown = NativeAskAISuggestionText.question(rose, hidden: false, say: english)
+        #expect(shown.hasPrefix("Why did Groceries rise by ") && shown.contains("30"))
+        #expect(NativeAskAISuggestionText.question(rose, hidden: true, say: english) == "Why did Groceries rise?")
+        #expect(
+            NativeAskAISuggestionText.question(rose, hidden: true, say: russian)
+                == "Почему расходы на Groceries выросли?")
+        #expect(
+            NativeAskAISuggestionText.question(.spending, hidden: true, say: english)
+                == "What did I spend in this period?")
+        let largest = NativeAskAISuggestion.largest(category: "Taxi", amount: try Money("70.00", currency: .eur))
+        #expect(
+            NativeAskAISuggestionText.question(largest, hidden: true, say: english)
+                == "Why is Taxi my largest category?")
+        let subscriptions = NativeAskAISuggestion.subscriptions(try Money("9.99", currency: .eur))
+        #expect(NativeAskAISuggestionText.question(subscriptions, hidden: false, say: english).contains("9.99"))
+        #expect(
+            NativeAskAISuggestionText.question(subscriptions, hidden: true, say: english)
+                == "What do my subscriptions cost in the next 30 days?")
+        // The sent question has no figure, so a later hidden-mode Ask again or export shows no amount.
+        #expect(NativeAskAISuggestionText.sent(rose, say: english) == "Why did Groceries rise?")
+        #expect(!NativeAskAISuggestionText.sent(subscriptions, say: english).contains("9.99"))
+    }
+
+    @Test("The provenance footer names the record count and the route; Russian has its own words")
+    func provenanceFooter() {
+        let english = Localizer(locale: .init(identifier: "en_US"))
+        let russian = Localizer(locale: .init(identifier: "ru_RU"))
+        #expect(
+            NativeAnalysisProvenanceText.line(records: 23, provider: nil, say: english)
+                == "Checked against 23 records · On this device")
+        #expect(
+            NativeAnalysisProvenanceText.line(records: 1, provider: .openAI, say: english)
+                == "Checked against 1 record · OpenAI")
+        #expect(
+            NativeAnalysisProvenanceText.line(records: 2, provider: nil, say: russian)
+                == "Проверено по 2 операциям · На этом устройстве")
+    }
+
+    @MainActor
+    @Test("Ask again from a run opens Ask AI with its question")
+    func askAgain() {
+        let state = makeShellState()
+        state.askAgain("Why did I spend more?")
+        #expect(state.pendingAIQuestion == "Why did I spend more?")
+        #expect(state.path(for: .analytics).last == .analytics(.askAI))
+    }
+}
+
+@Suite("Orb voice level")
+struct OrbVoiceLevelTests {
+    @Test("The level widens only the listening wave, and a rest level keeps the frame")
+    func geometry() {
+        let rest = OrbGeometry.frame(state: .listening, size: .regular, time: 0.6)
+        #expect(OrbGeometry.frame(state: .listening, size: .regular, time: 0.6, level: 0) == rest)
+        #expect(OrbGeometry.frame(state: .listening, size: .regular, time: 0.6, level: 1) != rest)
+        #expect(
+            OrbGeometry.frame(state: .listening, size: .regular, time: 0.6, level: 5)
+                == OrbGeometry.frame(state: .listening, size: .regular, time: 0.6, level: 1))
+        let search = OrbGeometry.frame(state: .searching, size: .regular, time: 0.6)
+        #expect(OrbGeometry.frame(state: .searching, size: .regular, time: 0.6, level: 1) == search)
+    }
+
+    @Test("The level rises when a word arrives and returns to rest when none arrives")
+    func decay() {
+        let start = Date(timeIntervalSince1970: 1_000)
+        var voice = OrbVoiceLevel()
+        #expect(voice.level(at: start) == 0)
+        voice.heard(at: start)
+        #expect(voice.level(at: start) == 1)
+        let middle = voice.level(at: start.addingTimeInterval(OrbVoiceLevel.decay / 2))
+        #expect(middle > 0 && middle < 1)
+        #expect(voice.level(at: start.addingTimeInterval(OrbVoiceLevel.decay)) == 0)
+        #expect(OrbVoiceLevel.wordCount("one two  three") == 3)
+    }
+}

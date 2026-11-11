@@ -15,7 +15,10 @@
                 Label {
                     Text.shell(LocalizedStringKey(command.titleKey(amountsHidden: amountsHidden)))
                 } icon: {
-                    Image(systemName: command.symbolName(amountsHidden: amountsHidden))
+                    switch command.mark(amountsHidden: amountsHidden) {
+                    case .symbol(let name): Image(systemName: name)
+                    case .orb: ThinkingOrbMark()
+                    }
                 }
             }
             .accessibilityIdentifier(command.accessibilityIdentifier)

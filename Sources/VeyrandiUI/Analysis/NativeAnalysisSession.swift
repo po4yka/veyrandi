@@ -28,6 +28,10 @@ public final class NativeAnalysisSession {
     public private(set) var thread: EntityID<AIConversation>?
     /// The last question could not join the thread, so it started a new one.
     public private(set) var threadRestarted = false
+    /// The review switch of Settings, read on each load.
+    public private(set) var reviewsBeforeSending = true
+    /// The last cloud request that the person sent from a review, for the next question while the switch is off.
+    private var approval: NativeAnalysisApproval?
     private let service: NativeAnalysisService
     private var active: Task<NativeAnalysisDelivery, any Error>?
     private var scope: SpaceID?
@@ -43,14 +47,20 @@ public final class NativeAnalysisSession {
         defer { isLoading = false }
         if scope != spaceID || self.language != language {
             prepared = nil; pricing = nil; delivery = nil; failure = nil; attempt = 1
-            thread = nil; threadRestarted = false
+            thread = nil; threadRestarted = false; approval = nil
             if scope != spaceID { history = [] }
             scope = spaceID; self.language = language
         }
         readiness = await service.readiness(language: language)
+        reviewsBeforeSending = await service.reviewsBeforeSending()
         // A review names its route. After a route change, the reviewed facts are not offered for sending.
         if let prepared, !isCurrentRoute(prepared.model) { self.prepared = nil; pricing = nil }
-        do { history = try await service.records(spaceID: spaceID); failure = nil; return true } catch {
+        do {
+            history = try await service.records(spaceID: spaceID); failure = nil
+            // A stored answer is not new: only an answer delivered after this load draws its checkmark.
+            drawnProvenance.formUnion(history.map(\.prepared.request.run.id))
+            return true
+        } catch {
             history = []; failure = .historyUnavailable; return false
         }
     }
@@ -89,6 +99,7 @@ public final class NativeAnalysisSession {
         guard disclosure.permits(prepared.request.selectedUnits) else { return false }
         isRunning = true; stopRequested = false; failure = nil; delivery = nil
         thread = prepared.request.run.conversation.id
+        if let sent = NativeAnalysisApproval(prepared, pricing: pricing) { approval = sent }
         defer { isRunning = false; stopRequested = false; active = nil; provisional = [] }
         let task = Task { [service] in
             try await service.perform(prepared) { step in await self.showProvisional(step) }
@@ -116,6 +127,9 @@ public final class NativeAnalysisSession {
         if isRunning, !stopRequested { provisional = step }
     }
 
+    /// The answers whose provenance checkmark has drawn; a later render shows it static.
+    @ObservationIgnored private var drawnProvenance: Set<EntityID<AnalysisRun>> = []
+
     /// The turns of the thread on the page, oldest first. Each turn is a durable run of the history.
     public var turns: [NativeAnalysisRecord] {
         guard let thread else { return [] }
@@ -137,6 +151,8 @@ public final class NativeAnalysisSession {
     ) async -> Bool {
         threadRestarted = false
         attempt = retrying ? attempt + 1 : 1
+        // Settings can change the switch while this page stays open.
+        reviewsBeforeSending = await service.reviewsBeforeSending()
         do {
             if await review(try request(thread), disclosure: disclosure) { return true }
             guard failure == .request(.threadChanged) else { return false }
@@ -273,4 +289,20 @@ extension NativeAnalysisSession {
             if case .saved = delivery { delivery = .withheld(runID, .accessChanged); prepared = nil; pricing = nil }
         }
     }
+}
+
+extension NativeAnalysisSession {
+    /// True when the prepared request opens the review before it is sent: each cloud request while the switch is
+    /// on, and otherwise a request that the last approval does not cover.
+    public var needsReview: Bool {
+        guard let prepared else { return false }
+        return NativeAnalysisApproval.needsReview(
+            prepared, pricing: pricing, reviewsBeforeSending: reviewsBeforeSending, approval: approval)
+    }
+
+    /// True only on the first call for a run.
+    func markProvenanceDrawn(_ runID: EntityID<AnalysisRun>) -> Bool { drawnProvenance.insert(runID).inserted }
+
+    /// The runs that the person can open: the count of the Analysis runs link.
+    public var runCount: Int { history.count }
 }

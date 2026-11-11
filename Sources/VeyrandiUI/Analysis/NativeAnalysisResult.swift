@@ -8,6 +8,7 @@
         let delivery: NativeAnalysisDelivery
         var retry: (() -> Void)?
         var headerIdentifier: String?
+        var askAgain: (() -> Void)?
         var body: some View {
             Section {
                 switch delivery {
@@ -17,7 +18,7 @@
                             ? "Interrupted. The original outcome is unknown."
                             : "Your access changed. This result is hidden.")
                 case .saved(let record, _):
-                    NativeConversationTurn(record: record)
+                    NativeConversationTurn(record: record, askAgain: askAgain)
                     Text.shell(LocalizedStringKey(record.statusKey))
                         .accessibilityIdentifier("native.analysis.status")
                 case .historyUnsaved(let record, _):

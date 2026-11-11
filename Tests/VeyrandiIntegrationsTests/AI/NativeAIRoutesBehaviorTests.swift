@@ -511,3 +511,12 @@ struct NativeAIRouterConversationTests {
         #expect(await service.generated.isEmpty)
     }
 }
+
+struct NativeAIRouterReviewSwitchTests {
+    @Test("Ask AI reads the review switch of Settings on each request")
+    func reviewSwitch() async {
+        #expect(await router(preferences(route: .onDevice)).reviewsBeforeSending())
+        #expect(!(await router(preferences(route: .onDevice, reviewsBeforeSending: false)).reviewsBeforeSending()))
+        #expect(await router(preferences(route: .onDevice), readFails: true).reviewsBeforeSending())
+    }
+}

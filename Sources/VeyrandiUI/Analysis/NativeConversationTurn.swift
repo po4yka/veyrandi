@@ -5,10 +5,21 @@
     import VeyrandiCore
 
     /// One turn of the conversation: the question, then the checked answer or the failure of that run.
+    /// The scope that the Ask AI page would ask with now. An answer of another scope is stale.
+    struct AskAITurnScope: Hashable {
+        let units: Set<EntityID<AccountUnit>>
+        let period: NativeSpendingRequest.Period
+        let domains: Set<NativeConversationDomain>
+    }
+
     struct NativeConversationTurn: View {
         let record: NativeAnalysisRecord
         var openEvidence: ((NativeConversationEvidenceItem) -> Void)?
         var openPreview: (() -> Void)?
+        /// Nil outside the Ask AI page: only a records change makes the answer stale there.
+        var scope: AskAITurnScope?
+        /// Starts a new request with the question of this run, with a new review on a cloud route.
+        var askAgain: (() -> Void)?
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
@@ -31,13 +42,12 @@
                             accountNames: record.prepared.facts.map(\.accountName),
                             openEvidence: openEvidence)
                     }
-                    if record.prepared.source != ledger.financialRead?.basis {
-                        Text.shell("Records changed after this answer. It keeps its original values.")
-                            .font(.footnote).foregroundStyle(.secondary)
-                            .accessibilityIdentifier("native.analysis.turn.stale.\(runID)")
+                    stale
+                    if case .checked(let records) = record.provenance {
+                        NativeAnalysisProvenanceFooter(record: record, records: records)
                     }
-                    Text.shell("AI wrote this answer. Veyrandi checked each amount against your records.")
-                        .font(.footnote).foregroundStyle(.secondary)
+                    NativeConversationDetailsDisclosure(
+                        details: record.prepared.details, identifier: "native.analysis.turn.details.\(runID)")
                     if !answer.changes.isEmpty, let openPreview {
                         Button(action: openPreview) {
                             Text.shell("Review \(answer.changes.count) changes")
@@ -66,6 +76,36 @@
                         .font(.footnote).accessibilityIdentifier("native.analysis.mayCharge.approximate")
                     }
                 }
+            }
+        }
+    }
+
+    extension NativeConversationTurn {
+        private var staleness: NativeAnalysisStaleness {
+            let basis = ledger.financialRead?.basis
+            guard let scope else { return record.prepared.staleness(basis: basis) }
+            return record.prepared.staleness(
+                basis: basis, units: scope.units, period: scope.period, domains: scope.domains)
+        }
+
+        /// The answer keeps its values; Ask again sends the same question over the current records and scope.
+        @ViewBuilder fileprivate var stale: some View {
+            let state = staleness
+            if state != .current {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text.shell(
+                        state == .earlierScope
+                            ? "This answer used an earlier scope."
+                            : "Records changed after this answer. It keeps its original values."
+                    )
+                    .font(.footnote).foregroundStyle(.secondary)
+                    if let askAgain {
+                        Button(action: askAgain) { Text.shell("Ask again") }
+                            .buttonStyle(.actionCapsule)
+                            .accessibilityIdentifier("native.analysis.turn.askAgain.\(runID)")
+                    }
+                }
+                .accessibilityIdentifier("native.analysis.turn.stale.\(runID)")
             }
         }
     }

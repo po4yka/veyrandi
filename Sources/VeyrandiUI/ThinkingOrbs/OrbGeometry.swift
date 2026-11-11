@@ -84,11 +84,13 @@ struct OrbFrame: Equatable, Sendable {
 enum OrbGeometry {
     static let representativeTime = 0.6
 
-    static func frame(state: ThinkingOrbState, size: ThinkingOrbSize, time: Double) -> OrbFrame {
+    /// `level` is the voice level of the listening state, from 0 (rest) to 1; other states ignore it.
+    static func frame(state: ThinkingOrbState, size: ThinkingOrbSize, time: Double, level: Double = 0) -> OrbFrame {
         let time = time.isFinite ? max(0, time) : representativeTime
+        let level = level.isFinite ? min(1, max(0, level)) : 0
         switch state {
         case .working: return working(size: size, time: time)
-        case .searching, .solving, .listening: return globe(state: state, size: size, time: time)
+        case .searching, .solving, .listening: return globe(state: state, size: size, time: time, level: level)
         case .connecting: return connecting(size: size, time: time)
         case .weaving: return weaving(size: size, time: time)
         case .composing: return composing(size: size, time: time)

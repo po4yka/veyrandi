@@ -19,6 +19,8 @@ public actor NativeAnalysisService {
         await model.readiness(language: language)
     }
 
+    public func reviewsBeforeSending() async -> Bool { await model.reviewsBeforeSending() }
+
     /// The dated prices of the reviewed cloud model, or nil on the device route or without known prices.
     public func pricing(for model: NativeAnalysisModelInfo) async -> NativeAIPricing? {
         guard let provider = model.provider else { return nil }

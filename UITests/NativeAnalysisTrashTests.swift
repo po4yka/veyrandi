@@ -11,6 +11,7 @@ extension NativeEntryTests {
         app.shellElement("shell.toolbar.askAI").tap()
         XCTAssertTrue(app.shellElement("native.analysis.scope").waitForExistence(timeout: shellTimeout))
         askNativeQuestion("How much is left?", in: app)
+        openAnalysisRuns(app)
         let runs = app.buttons.matching(
             NSPredicate(format: "identifier BEGINSWITH %@", "native.analysis.history.run."))
         let run = runs.firstMatch
@@ -31,10 +32,10 @@ extension NativeEntryTests {
         let confirm = app.buttons["native.analysis.history.delete.confirm"].firstMatch
         XCTAssertTrue(confirm.waitForExistence(timeout: shellTimeout))
         confirm.tap()
-        XCTAssertTrue(app.shellElement("native.analysis.scope").waitForExistence(timeout: shellTimeout))
+        let trash = app.buttons["native.analysis.history.trash"]
+        XCTAssertTrue(trash.waitForExistence(timeout: shellTimeout), "Delete must return to Analysis runs.")
         XCTAssertFalse(runs.firstMatch.waitForExistence(timeout: 2), "A deleted run must leave the history.")
 
-        let trash = app.buttons["native.analysis.history.trash"]
         for _ in 0..<4 where !trash.isHittable { app.swipeUp() }
         trash.tap()
         let trashed = app.descendants(matching: .any).matching(

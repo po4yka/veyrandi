@@ -6,6 +6,7 @@ public struct ThinkingOrb: View {
     private let state: ThinkingOrbState
     private let size: ThinkingOrbSize
     private let isActive: Bool
+    private let voice: OrbVoiceLevel?
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var mounted = false
@@ -13,10 +14,14 @@ public struct ThinkingOrb: View {
     @State private var playback = OrbPlayback()
     @State private var origin = ContinuousClock.now
 
-    public init(state: ThinkingOrbState, size: ThinkingOrbSize = .regular, isActive: Bool = true) {
+    /// `voice` moves the listening state with the words that arrive; Reduce Motion keeps one rest frame.
+    public init(
+        state: ThinkingOrbState, size: ThinkingOrbSize = .regular, isActive: Bool = true, voice: OrbVoiceLevel? = nil
+    ) {
         self.state = state
         self.size = size
         self.isActive = isActive
+        self.voice = voice
     }
 
     private var activity: OrbActivity {
@@ -31,9 +36,10 @@ public struct ThinkingOrb: View {
     }
 
     public var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !activity.shouldAnimate)) { _ in
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !activity.shouldAnimate)) { context in
             let time = reduceMotion ? OrbGeometry.representativeTime : playback.elapsed(for: state, at: seconds)
-            OrbDrawing(frame: OrbGeometry.frame(state: state, size: size, time: time), size: size)
+            let level = reduceMotion ? 0 : voice?.level(at: context.date) ?? 0
+            OrbDrawing(frame: OrbGeometry.frame(state: state, size: size, time: time, level: level), size: size)
         }
         .frame(width: size.points, height: size.points)
         .accessibilityHidden(true)
@@ -53,6 +59,22 @@ public struct ThinkingOrb: View {
 
     private func synchronize() {
         playback.update(state: state, running: activity.shouldAnimate, now: seconds)
+    }
+}
+
+/// The AI mark: one static frame of the working orb at 20 pt, in the ink of its surface. It is decorative next to a
+/// visible name.
+public struct ThinkingOrbMark: View {
+    public init() {}
+
+    public var body: some View {
+        OrbDrawing(
+            frame: OrbGeometry.frame(state: .working, size: .inline, time: OrbGeometry.representativeTime),
+            size: .inline
+        )
+        .frame(width: ThinkingOrbSize.inline.points, height: ThinkingOrbSize.inline.points)
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
     }
 }
 

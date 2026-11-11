@@ -3,15 +3,35 @@
     import VeyrandiApplication
     import VeyrandiCore
 
+    /// Analysis runs: every run that the person can open, from the Ask AI lead or Settings > AI analysis.
+    struct NativeAnalysisRunsPage: View {
+        @Environment(\.nativeAnalysisSession) private var session
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.locale) private var locale
+
+        var body: some View {
+            List {
+                if let session { NativeAnalysisHistorySection(session: session) }
+            }
+            .navigationTitle(Text.shell("Analysis runs"))
+            .toolbarTitleDisplayMode(.inline)
+            .task {
+                guard let session, !session.isRunning else { return }
+                let language = session.language ?? (locale.language.languageCode == .russian ? .russian : .english)
+                await session.load(spaceID: ledger.spaceID, language: language)
+            }
+        }
+    }
+
     struct NativeAnalysisHistorySection: View {
         let session: NativeAnalysisSession
         var body: some View {
             Section {
                 if session.history.isEmpty { Text.shell("No analysis history yet") }
                 ForEach(session.history, id: \.prepared.request.run.id) { record in
-                    NavigationLink(
-                        value: ShellRoute.analytics(.historyRun(runID: record.prepared.request.run.id.rawValue))
-                    ) {
+                    NavigationLink {
+                        NativeAnalysisHistoryDetail(runID: record.prepared.request.run.id)
+                    } label: {
                         VStack(alignment: .leading, spacing: 4) {
                             NativeConversationQuestionText(question: record.prepared.request.conversation.question)
                                 .lineLimit(2)
@@ -27,8 +47,6 @@
                     }
                     .accessibilityIdentifier("native.analysis.history.run.\(record.prepared.request.run.id.rawValue)")
                 }
-            } header: {
-                Text.shell("Analysis history")
             } footer: {
                 NavigationLink {
                     NativeAnalysisTrashPage()
@@ -44,6 +62,8 @@
         let runID: EntityID<AnalysisRun>
         @Environment(\.nativeAnalysisSession) private var session
         @Environment(\.dismiss) private var dismiss
+        @Environment(ShellState.self) private var shell
+        @Environment(NativeLedgerSession.self) private var ledger
         @State private var delivery: NativeAnalysisDelivery?
         @State private var exporting = false
         @State private var askDelete = false
@@ -56,13 +76,17 @@
             List {
                 if let delivery {
                     NativeAnalysisDeliverySection(
-                        delivery: delivery, headerIdentifier: "native.analysis.history.detail")
-                    if let record { actions(record) }
+                        delivery: delivery, headerIdentifier: "native.analysis.history.detail",
+                        askAgain: record.map { record in { ask(record) } })
+                    if let record {
+                        NativeAnalysisRunInspectionSection(record: record, thread: session?.history ?? [record])
+                        actions(record)
+                    }
                 } else {
                     ProgressView()
                 }
             }
-            .navigationTitle(Text.shell("Analysis history"))
+            .navigationTitle(Text.shell("Analysis run"))
             .toolbarTitleDisplayMode(.inline)
             .task { delivery = await session?.historyRecord(runID: runID) }
             .sheet(isPresented: $exporting) { if let record { NativeAnalysisExportSheet(record: record) } }
@@ -79,6 +103,11 @@
                 Text.shell(
                     "The run stays in AI history Trash for 30 days. The provider keeps its own copy under its rules.")
             }
+        }
+
+        /// Ask again leaves the run as it is and sends its question as a new request in Ask AI.
+        private func ask(_ record: NativeAnalysisRecord) {
+            shell.askAgain(record.prepared.request.conversation.question)
         }
 
         @ViewBuilder private func actions(_ record: NativeAnalysisRecord) -> some View {

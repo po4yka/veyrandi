@@ -18,7 +18,7 @@ extension OrbGeometry {
         }
     }
 
-    static func globe(state: ThinkingOrbState, size: ThinkingOrbSize, time: Double) -> OrbFrame {
+    static func globe(state: ThinkingOrbState, size: ThinkingOrbSize, time: Double, level: Double = 0) -> OrbFrame {
         let samples = size == .inline ? inlineSphere : regularSphere
         let dots = samples.map { sample in
             switch state {
@@ -27,23 +27,27 @@ extension OrbGeometry {
             case .solving:
                 return solvingDot(sample, size: size, time: time)
             default:
-                return listeningDot(sample, size: size, time: time)
+                return listeningDot(sample, size: size, time: time, level: level)
             }
         }
         return sorted(dots)
     }
 
-    private static func listeningDot(_ sample: OrbPoint, size: ThinkingOrbSize, time: Double) -> OrbDot {
+    /// A voice level widens the wave. The dot emphasis follows the rest wave, so it keeps its range.
+    private static func listeningDot(
+        _ sample: OrbPoint, size: ThinkingOrbSize, time: Double, level: Double
+    ) -> OrbDot {
         let latitude = Darwin.acos(sample.vertical)
         let firstSpeed = size == .inline ? 7.8 : 9.0
         let secondSpeed = size == .inline ? 4.7 : 5.3
-        let wave =
+        let rest =
             0.12 * Darwin.sin(latitude * 5.2 - time * firstSpeed)
             + 0.07 * Darwin.sin(latitude * 8.3 + time * secondSpeed)
+        let wave = level == 0 ? rest : rest * (1 + level * 0.8)
         let point = OrbPoint(
             horizontal: sample.horizontal * (1 + wave), vertical: sample.vertical,
             depth: sample.depth * (1 + wave))
-        let crest = (wave + 0.19) / 0.38
+        let crest = (rest + 0.19) / 0.38
         let yaw = time * (size == .inline ? 0.62 : 0.8)
         return sphereDot(
             point.rotated(yaw: yaw), size: size, emphasis: 0.78 + crest * 0.45, scale: 0.8 + crest * 0.55)

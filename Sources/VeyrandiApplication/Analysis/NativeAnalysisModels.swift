@@ -149,6 +149,8 @@ public protocol NativeAnalysisModel: Sendable {
     ) async throws -> NativeAnalysisSelection
     /// The dated prices of a cloud model, for the estimate before a request; nil when none are known.
     func pricing(model: String, provider: NativeAIProvider) async -> NativeAIPricing?
+    /// The review switch of Settings: true opens the review before every cloud request.
+    func reviewsBeforeSending() async -> Bool
 }
 
 extension NativeAnalysisModel {
@@ -162,6 +164,9 @@ extension NativeAnalysisModel {
 
     /// The on-device model has no price.
     public func pricing(model: String, provider: NativeAIProvider) async -> NativeAIPricing? { nil }
+
+    /// A model without settings reviews every cloud request.
+    public func reviewsBeforeSending() async -> Bool { true }
 }
 
 public struct NativeAnalysisPrepared: Hashable, Sendable {

@@ -14,6 +14,9 @@
         private(set) var failure: NativeCaptureFailure?
         private(set) var readiness: NativeCaptureVoiceReadiness?
         private(set) var downloading = false
+        /// The level of the listening orb: it rises with each new word of the transcript.
+        private(set) var voice = OrbVoiceLevel()
+        @ObservationIgnored private var heardWords = 0
         @ObservationIgnored private var task: Task<Void, Never>?
 
         var transcript: String { (finalText + volatileText).trimmingCharacters(in: .whitespaces) }
@@ -35,6 +38,7 @@
         func start(_ transcriber: any NativeCaptureTranscriber, locale: Locale) {
             task?.cancel()
             finalText = ""; volatileText = ""; failure = nil
+            voice = OrbVoiceLevel(); heardWords = 0
             state = .listening; startedAt = Date()
             task = Task { [weak self] in
                 do {
@@ -68,6 +72,9 @@
                 finalText += text
                 volatileText = ""
             }
+            let words = OrbVoiceLevel.wordCount(transcript)
+            if words > heardWords { voice.heard(at: Date()) }
+            heardWords = words
         }
 
         private func finishRecording(_ failure: NativeCaptureFailure?) {
@@ -122,7 +129,8 @@
                     ZStack {
                         Circle().fill(.fill.tertiary).frame(width: 120, height: 120)
                         if recorder.state == .listening || recorder.state == .stopping {
-                            ThinkingOrb(state: .listening, size: .regular, isActive: !reduceMotion)
+                            ThinkingOrb(
+                                state: .listening, size: .regular, isActive: !reduceMotion, voice: recorder.voice)
                         } else {
                             Image(systemName: "mic").font(.system(size: micSize)).foregroundStyle(.secondary)
                         }

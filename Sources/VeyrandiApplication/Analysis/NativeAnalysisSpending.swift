@@ -143,13 +143,19 @@ enum NativeSpendingCalculation {
     static func facts(
         _ request: NativeAccountAnalysisRequest, read: FinancialEngineRead
     ) throws -> NativeSpendingFacts {
-        let units = try request.selectedUnits.map { id in
+        try facts(units: request.selectedUnits, spending: request.spending, cutoff: request.cutoff, read: read)
+    }
+
+    static func facts(
+        units ids: Set<EntityID<AccountUnit>>, spending options: NativeSpendingRequest, cutoff: FinancialDate,
+        read: FinancialEngineRead
+    ) throws -> NativeSpendingFacts {
+        let units = try ids.map { id in
             guard let unit = read.ledger.units.first(where: { $0.id == id && $0.metadata.state.isActive }) else {
                 throw NativeAnalysisFailure.invalidScope
             }
             return unit
         }
-        let options = request.spending
         let currencies = Set(units.map(\.currency))
         guard let currency = currencies.count == 1 ? currencies.first : options.currency else {
             throw NativeAnalysisFailure.mixedCurrencies
@@ -158,10 +164,10 @@ enum NativeSpendingCalculation {
         var selection = FinancialReportSelection()
         selection.accounts = Set(units.map(\.account))
         selection.currencies = currencies
-        let window = try NativeSpendingWindow(options.period, cutoff: request.cutoff)
+        let window = try NativeSpendingWindow(options.period, cutoff: cutoff)
         func report(_ period: FinancialDateRange) throws -> FinancialReport {
             let result = try NativeFinancialReport.calculate(
-                read: read, query: .init(period: period, selection: selection), cutoff: request.cutoff,
+                read: read, query: .init(period: period, selection: selection), cutoff: cutoff,
                 reportingCurrency: currency, rates: rates)
             guard let value = result.value else { throw NativeAnalysisFailure.invalidScope }
             return value

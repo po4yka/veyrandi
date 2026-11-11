@@ -135,7 +135,15 @@
             NavigationLink {
                 NativeSettingsPage(kind: page)
             } label: {
-                Text.shell(page.title)
+                if page == .aiAnalysis {
+                    Label {
+                        Text.shell(page.title)
+                    } icon: {
+                        ThinkingOrbMark()
+                    }
+                } else {
+                    Text.shell(page.title)
+                }
             }
             .accessibilityIdentifier("native.settings.\(page.rawValue)")
         }

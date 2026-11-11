@@ -75,7 +75,8 @@
                     ZStack {
                         Circle().fill(.fill.tertiary).frame(width: 120, height: 120)
                         if listening {
-                            ThinkingOrb(state: .listening, size: .regular, isActive: !reduceMotion)
+                            ThinkingOrb(
+                                state: .listening, size: .regular, isActive: !reduceMotion, voice: recorder.voice)
                         } else {
                             Image(systemName: "mic").font(.system(size: micSize)).foregroundStyle(.secondary)
                         }

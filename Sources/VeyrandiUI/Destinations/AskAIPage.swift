@@ -29,6 +29,7 @@
         @State private var previewRun: EntityID<AnalysisRun>?
         @State private var routeSettings = false
         @State private var voiceSheet = false
+        @State private var runsOpen = false
         @Environment(\.nativeCaptureServices) private var capture
         @FocusState private var composing: Bool
 
@@ -99,9 +100,12 @@
                 await session?.load(spaceID: ledger.spaceID, language: language)
                 takePendingReview()
                 takePendingScope()
+                takePendingQuestion()
             }
             .onChange(of: shell.pendingAIReview) { takePendingReview() }
             .onChange(of: shell.pendingAIScope) { takePendingScope() }
+            .onChange(of: shell.pendingAIQuestion) { takePendingQuestion() }
+            .navigationDestination(isPresented: $runsOpen) { NativeAnalysisRunsPage() }
             .onChange(of: chosenLanguage) {
                 invalidate(); reload()
             }
@@ -134,7 +138,8 @@
         private var content: some View {
             List {
                 if let session {
-                    NativeAnalysisReadinessSection(session: session, language: languageChoice, recover: recover)
+                    NativeAnalysisReadinessSection(
+                        session: session, language: languageChoice, recover: recover, openRuns: { runsOpen = true })
                     Section {
                         scopeCapsule; if needsReveal, !units.isEmpty { revealAccounts }
                     }
@@ -142,21 +147,8 @@
                         Text.shell("New thread. The records, scope or route changed.")
                             .font(.footnote).accessibilityIdentifier("native.analysis.threadRestarted")
                     }
-                    ForEach(session.turns, id: \.prepared.request.run.id) { record in
-                        Section {
-                            NativeConversationTurn(
-                                record: record, openEvidence: { evidence = $0 },
-                                openPreview: { previewRun = record.prepared.request.run.id })
-                            if record.prepared.request.run.id == session.turns.last?.prepared.request.run.id,
-                                let recovery = session.recovery, let failure = record.failure
-                            {
-                                NativeAnalysisRecoveryButton(recovery: recovery, failure: failure, action: recover)
-                                    .disabled(busy)
-                            }
-                        }
-                        .id(record.prepared.request.run.id)
-                    }
-                    if session.isRunning { running(session) }
+                    turns(session)
+                    if session.isRunning { AskAIRunningSection(session: session) }
                     if case .withheld = session.delivery, let delivery = session.delivery {
                         NativeAnalysisDeliverySection(delivery: delivery)
                     }
@@ -164,7 +156,16 @@
                         NativeAnalysisDeliverySection(delivery: delivery, retry: retryHistory)
                     }
                     if session.failure != nil || invalid { failure }
-                    NativeAnalysisHistorySection(session: session)
+                    if session.turns.isEmpty, ready, !busy, session.failure == nil {
+                        AskAISuggestionsSection(
+                            units: units, period: period.period(start: periodStart),
+                            enabled: !units.isEmpty && !needsReveal
+                        ) { suggestion, question in
+                            if let domain = suggestion.domain { domains.insert(domain) }
+                            draft = question
+                            send()
+                        }
+                    }
                 } else {
                     Text.shell("Analysis could not be opened.")
                 }
@@ -215,6 +216,41 @@
     }
 
     extension AskAIPage {
+        private func turns(_ session: NativeAnalysisSession) -> some View {
+            ForEach(session.turns, id: \.prepared.request.run.id) { record in
+                Section {
+                    let last = record.prepared.request.run.id == session.turns.last?.prepared.request.run.id
+                    NativeConversationTurn(
+                        record: record, openEvidence: { evidence = $0 },
+                        openPreview: { previewRun = record.prepared.request.run.id }, scope: turnScope,
+                        askAgain: last && !busy ? { askAgain(record) } : nil)
+                    if record.prepared.request.run.id == session.turns.last?.prepared.request.run.id,
+                        let recovery = session.recovery, let failure = record.failure
+                    {
+                        NativeAnalysisRecoveryButton(recovery: recovery, failure: failure, action: recover)
+                            .disabled(busy)
+                    }
+                }
+                .id(record.prepared.request.run.id)
+            }
+        }
+
+        private var turnScope: AskAITurnScope? {
+            period.period(start: periodStart).map { .init(units: units, period: $0, domains: domains) }
+        }
+
+        private var revealAccounts: some View {
+            VStack(alignment: .leading, spacing: 8) {
+                Text.shell("Multiple accounts use this currency. Show account details to choose the right account.")
+                Button {
+                    shell.setAmountsHidden(false)
+                } label: {
+                    Text.shell("Show account details")
+                }
+                .buttonStyle(.actionCapsule)
+                .disabled(busy).accessibilityIdentifier("native.analysis.revealAccounts")
+            }
+        }
         private var composer: some View {
             HStack(alignment: .bottom, spacing: 8) {
                 TextField(text: $draft, axis: .vertical) { Text.shell("Ask about your money") }
@@ -248,66 +284,17 @@
             .background(.bar)
         }
 
-        private func running(_ session: NativeAnalysisSession) -> some View {
-            Section {
-                VStack(alignment: .leading, spacing: 4) {
-                    if !session.provisional.isEmpty { AskAIProvisionalAnswer(sentences: session.provisional) }
-                    ThinkingOrbStatusRow(
-                        state: .weaving, label: AskAIRunningLabel.text(session),
-                        isActive: !session.stopRequested,
-                        onCancel: session.stopRequested ? nil : { session.cancel() }
-                    )
-                    .accessibilityIdentifier("native.analysis.progress")
-                    if session.attempt > 1 {
-                        Text.shell("Attempt \(session.attempt)").font(.footnote)
-                            .accessibilityIdentifier("native.analysis.attempt")
-                    }
-                }
-                .id("native.analysis.progress")
-            }
-        }
-
-        private var revealAccounts: some View {
-            VStack(alignment: .leading, spacing: 8) {
-                Text.shell("Multiple accounts use this currency. Show account details to choose the right account.")
-                Button {
-                    shell.setAmountsHidden(false)
-                } label: {
-                    Text.shell("Show account details")
-                }
-                .buttonStyle(.actionCapsule)
-                .disabled(busy).accessibilityIdentifier("native.analysis.revealAccounts")
-            }
-        }
     }
 
     extension AskAIPage {
         private var failure: some View {
             Section {
-                failureText
+                AskAIFailureText(failure: session?.failure)
                 if let session, let recovery = session.recovery, case .request(let reason) = session.failure {
                     NativeAnalysisRecoveryButton(recovery: recovery, failure: reason, action: recover).disabled(busy)
                 } else if session?.failure != .request(.cancelled), session?.failure != .request(.unsupportedLanguage) {
                     Button(action: reload) { Text.shell("Check again") }.disabled(busy).buttonStyle(.actionCapsule)
                 }
-            }
-        }
-
-        @ViewBuilder private var failureText: some View {
-            if case .request(let reason) = session?.failure, NativeAnalysisCloudFailureText.key(reason) != nil {
-                NativeAnalysisCloudFailureText(failure: reason)
-            } else if case .request(let reason) = session?.failure, reason.isDeviceState || reason == .analysisOff {
-                Text.shell(LocalizedStringKey(reason.readinessKey))
-            } else if session?.failure == .request(.cancelled) {
-                Text.shell("Canceled. Nothing changed.").accessibilityIdentifier("native.analysis.cancelled")
-            } else if session?.failure == .request(.mixedCurrencies) {
-                Text.shell("Choose accounts in one currency, or set a reporting currency in Settings.")
-                    .accessibilityIdentifier("native.analysis.mixedCurrencies")
-            } else {
-                Text.shell(
-                    session?.failure == .historyUnavailable
-                        ? "History could not be opened. Try again."
-                        : "The question could not be sent. Check the accounts and access.")
             }
         }
 
@@ -360,6 +347,24 @@
             submit(question, retrying: false, review: mark)
         }
 
+        /// Ask again from a run's detail: a new thread over the current scope, reviewed again on a cloud route.
+        private func takePendingQuestion() {
+            guard let question = shell.pendingAIQuestion else { return }
+            runsOpen = false
+            // A busy page drops the question, so it is never sent later without a tap.
+            guard session != nil, ready, !busy else {
+                if busy { shell.pendingAIQuestion = nil }
+                return
+            }
+            shell.pendingAIQuestion = nil
+            session?.startNewThread()
+            submit(question, retrying: false)
+        }
+
+        private func askAgain(_ record: NativeAnalysisRecord) {
+            submit(record.prepared.request.conversation.question, retrying: false)
+        }
+
         /// A card hands its period and every account; the composer opens empty and nothing is sent.
         private func takePendingScope() {
             guard let pending = shell.pendingAIScope, !busy else { return }
@@ -390,7 +395,7 @@
                 }
                 draft = text
                 invalid = false
-                if session.prepared?.model.provider == nil { perform() } else { reviewSheet = true }
+                if session.needsReview { reviewSheet = true } else { perform() }
             }
         }
 

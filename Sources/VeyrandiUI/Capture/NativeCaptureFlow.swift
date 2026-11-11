@@ -158,7 +158,7 @@
                 Label {
                     Text.shell("Your text goes to \(cloud.recipient.name) for analysis.")
                 } icon: {
-                    Image(systemName: "arrow.up.forward")
+                    Image(systemName: NativeDataPath.cloud.symbol)
                 }
                 .font(.footnote).foregroundStyle(.secondary)
                 .accessibilityIdentifier("native.capture.path.cloud")
@@ -166,7 +166,7 @@
                 Label {
                     Text.shell("Analyzed on this iPhone. Nothing is sent.")
                 } icon: {
-                    Image(systemName: "lock")
+                    Image(systemName: NativeDataPath.device.symbol)
                 }
                 .font(.footnote).foregroundStyle(.secondary)
                 .accessibilityIdentifier("native.capture.path.device")

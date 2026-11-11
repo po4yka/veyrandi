@@ -42,6 +42,13 @@ public enum RootDestination: String, CaseIterable, Hashable, Codable, Sendable {
     }
 }
 
+enum ContextCommandMark: Equatable {
+    case symbol(String)
+    case orb
+
+    var symbolName: String? { if case .symbol(let name) = self { name } else { nil } }
+}
+
 /// The context item of a root toolbar.
 public enum ContextCommand: Hashable, Sendable {
     case amounts
@@ -57,12 +64,13 @@ public enum ContextCommand: Hashable, Sendable {
         }
     }
 
-    /// The SF Symbol of the command. It shows the action that the next activation performs.
-    func symbolName(amountsHidden: Bool) -> String {
+    /// The mark of the command. A symbol shows the action that the next activation performs; Ask AI carries the
+    /// Thinking Orb, the AI mark.
+    func mark(amountsHidden: Bool) -> ContextCommandMark {
         switch self {
-        case .amounts: amountsHidden ? "eye" : "eye.slash"
-        case .search: "magnifyingglass"
-        case .askAI: "sparkles"
+        case .amounts: .symbol(amountsHidden ? "eye" : "eye.slash")
+        case .search: .symbol("magnifyingglass")
+        case .askAI: .orb
         }
     }
 
