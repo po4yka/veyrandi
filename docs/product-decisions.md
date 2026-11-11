@@ -74,6 +74,12 @@ funding, authority, or retention in a screen or adapter.
 | Transfer as a split part (2026-11-08) | A split part can be a transfer to another account of the same person. That part is not spending, and it moves money between the two accounts |
 | Subscription category (2026-11-08) | A subscription can store one expense category. Its mark, ring and title chip use the stored color of that category with the item glyph, and its page shows the category in Details. A subscription without a category keeps the neutral mark |
 | Merchant logos (2026-11-08) | No merchant logos in the first release. Each merchant and subscription uses its category tile and glyph. There is no logo source and no brand color |
+| Statistical sources (2026-11-11) | Several countries, each opt-in. The first release has Geostat for Georgia, Eurostat for the EU and Rosstat for Russia. The person turns each source on separately, as with the exchange-rate feeds. Each source needs a rights check before release |
+| Feed rights check (2026-11-11) | A research pass reads the terms of use of each exchange-rate and statistical feed and records the links and findings. The owner makes the final decision for each feed |
+| Shared records without a live check (2026-11-11) | Shared records, members, roles and invitations go behind an Application boundary and are checked against a test double of the CloudKit share. The live check with two iCloud accounts and a CloudKit container happens before release |
+| Siri check (2026-11-11) | App Intents are checked through Shortcuts in the Simulator. Real Siri is checked on a device before release |
+| Mockup gaps in the first release (2026-11-11) | All open rows of the mockup gap audit go into the first release, with these exceptions. Ask AI: the ChatGPT plan, Apple Private Cloud Compute and app-funded routes stay later. Rows that exist only as mockup proposals go into DESIGN.md first |
+| No business tools (2026-11-11) | The app has no business tools: no business page, clients, income allocation, business tax or invoices. Remove them from the app and from the mockups |
 
 EU names a target region, not identical banking, tax or statistical coverage in
 all member states. Country/territory identity, display language and display locale
