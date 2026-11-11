@@ -35,6 +35,23 @@
         }
       }
     },
+    "Enter the amount in %@." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the amount in %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите сумму в %@."
+          }
+        }
+      }
+    },
     "Opens a purchase check with the item and price. Nothing is saved until you decide." : {
       "extractionState" : "manual",
       "localizations" : {

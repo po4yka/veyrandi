@@ -3,6 +3,15 @@ public import VeyrandiCore
 
 public enum NativeAutomationEntryFailure: Error, Hashable, Sendable {
     case bookChanged, missingAccount, sameAccount, missingCategory, invalidAmount, unsupportedCurrency, currencyMismatch
+
+    /// The person can correct this failure with a new amount. A Shortcuts run can fill a required amount with a
+    /// default in the device currency, so the action asks for the amount again instead of ending.
+    public var asksForAmount: Bool {
+        switch self {
+        case .invalidAmount, .unsupportedCurrency, .currencyMismatch: true
+        case .bookChanged, .missingAccount, .sameAccount, .missingCategory: false
+        }
+    }
 }
 
 /// A typed Record action input. It holds stable identifiers only and is not a financial write: the host app turns it

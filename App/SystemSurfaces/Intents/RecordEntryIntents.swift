@@ -56,9 +56,9 @@ enum RecordEntryHandoff {
         kind: NativeEntryKind, book: FinanceBookEntity, source: FinanceAccountEntity,
         destination: FinanceAccountEntity? = nil, category: FinanceCategoryEntity? = nil,
         amount: IntentCurrencyAmount, date: Date?, note: String?
-    ) -> IntentDialog {
+    ) -> Outcome {
         guard let catalog = NativeAutomationCatalogStore.read(), catalog.spaceID == book.id else {
-            return unavailable
+            return .done(unavailable)
         }
         let day = SystemSurfaceDisplay.financialDay(date ?? Date(), timeZone: .current) ?? catalog.day
         let request = NativeAutomationEntryRequest(
@@ -68,10 +68,31 @@ enum RecordEntryHandoff {
         do {
             try request.validate(in: catalog)
         } catch {
-            return failure(error)
+            let account = catalog.items.first { $0.kind == .account && $0.id == source.id.uuidString }
+            if error.asksForAmount, let code = account?.currency {
+                return .amountNeeded(
+                    IntentDialog(LocalizedStringResource("Enter the amount in \(code).", table: "AppIntents")))
+            }
+            return .done(failure(error))
         }
         NativeAutomationEntryInbox.shared.receive(request)
-        return IntentDialog(LocalizedStringResource("Review it in Veyrandi. Not saved yet.", table: "AppIntents"))
+        return .done(
+            IntentDialog(LocalizedStringResource("Review it in Veyrandi. Not saved yet.", table: "AppIntents")))
+    }
+
+    /// The end of a Record action: a dialog, or a new request for the amount.
+    enum Outcome {
+        case done(IntentDialog)
+        case amountNeeded(IntentDialog)
+
+        /// A Shortcuts run can fill a required amount with a default in the device currency, so a wrong amount asks
+        /// again instead of ending the action.
+        func dialog(asking amount: IntentParameter<IntentCurrencyAmount>) throws -> IntentDialog {
+            switch self {
+            case .done(let dialog): dialog
+            case .amountNeeded(let dialog): throw amount.needsValueError(dialog)
+            }
+        }
     }
 
     private static var unavailable: IntentDialog {
@@ -128,9 +149,10 @@ struct RecordExpenseIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         .result(
-            dialog: RecordEntryHandoff.submit(
+            dialog: try RecordEntryHandoff.submit(
                 kind: .expense, book: book, source: account, category: category, amount: amount, date: date,
-                note: note))
+                note: note
+            ).dialog(asking: $amount))
     }
 }
 
@@ -165,9 +187,10 @@ struct RecordIncomeIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         .result(
-            dialog: RecordEntryHandoff.submit(
+            dialog: try RecordEntryHandoff.submit(
                 kind: .income, book: book, source: account, category: category, amount: amount, date: date,
-                note: note))
+                note: note
+            ).dialog(asking: $amount))
     }
 }
 
@@ -201,8 +224,9 @@ struct RecordTransferIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         .result(
-            dialog: RecordEntryHandoff.submit(
+            dialog: try RecordEntryHandoff.submit(
                 kind: .transfer, book: book, source: source, destination: destination, amount: amount, date: date,
-                note: note))
+                note: note
+            ).dialog(asking: $amount))
     }
 }
