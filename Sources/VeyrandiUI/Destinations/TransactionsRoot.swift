@@ -196,6 +196,19 @@
                         noResults
                     } else {
                         NativeTransactionSummary(count: results.count, totals: results.totals)
+                        if !hidden, let csv = try? NativeRecordListing.csv(results.days.flatMap(\.records), book: book) {
+                            Section {
+                                ShareLink(
+                                    item: NativeCSVDocument(fileName: Localizer(locale: locale)("Records"), text: csv),
+                                    preview: SharePreview(Localizer(locale: locale)("Records"))
+                                ) {
+                                    Label { Text.shell("Export these records") } icon: {
+                                        Image(systemName: "square.and.arrow.up")
+                                    }
+                                }
+                                .accessibilityIdentifier("native.transactions.export")
+                            }
+                        }
                         ForEach(results.days) { day in
                             Section {
                                 ForEach(day.records, id: \.id) { recordRow($0, book: book) }

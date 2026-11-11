@@ -87,4 +87,48 @@
                 subtitle: day(statement.openingDate) + " – " + day(through), rows: rows)
         }
     }
+
+    extension NativePDFDocument {
+        /// One record: its date, each account amount, payee, category, tags and note.
+        static func record(_ event: LedgerEvent, book: LedgerBook, locale: Locale) -> Self {
+            let text = Localizer(locale: locale)
+            let day =
+                NativeFinancialDay.display(event.dates.financialDate)
+                .map { $0.formatted(.dateTime.locale(locale).day().month().year()) } ?? ""
+            var rows: [Row] = []
+            for movement in event.movements {
+                let unit = book.units.first { $0.id == movement.accountUnit.id }
+                let account = unit.flatMap { unit in book.accounts.first { $0.id == unit.account.id } }
+                rows.append(.init(label: account?.name ?? text("Account"), value: text.money(movement.amount)))
+            }
+            if let payee = event.components.compactMap(\.counterparty).first.flatMap({ reference in
+                book.catalog.counterparties.first { $0.id == reference.id }?.name
+            }) {
+                rows.append(.init(label: text("Payee"), value: payee))
+            }
+            let categories = event.content.classifications.compactMap(\.category).compactMap { reference in
+                book.catalog.categories.first { $0.id == reference.id }?.name
+            }
+            if !categories.isEmpty { rows.append(.init(label: text("Category"), value: categories.joined(separator: ", "))) }
+            let tags = event.content.tagLinks.compactMap { link in book.catalog.tags.first { $0.id == link.tag.id }?.name }
+            if !tags.isEmpty { rows.append(.init(label: text("Tags"), value: tags.joined(separator: ", "))) }
+            if let note = event.content.note, !note.isEmpty { rows.append(.init(label: text("Note"), value: note)) }
+            let title = event.content.note.flatMap { $0.isEmpty ? nil : $0 } ?? text("Record")
+            return .init(fileName: title + " " + day, title: title, subtitle: day, rows: rows)
+        }
+    }
+
+    /// A CSV file that is written only when the person shares it.
+    struct NativeCSVDocument: Transferable {
+        let fileName: String
+        let text: String
+
+        static var transferRepresentation: some TransferRepresentation {
+            FileRepresentation(exportedContentType: .commaSeparatedText) { document in
+                let url = FileManager.default.temporaryDirectory.appending(path: document.fileName + ".csv")
+                try Data(document.text.utf8).write(to: url, options: .atomic)
+                return SentTransferredFile(url)
+            }
+        }
+    }
 #endif
