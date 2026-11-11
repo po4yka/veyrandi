@@ -82,12 +82,16 @@ final class NativeSubscriptionTests: XCTestCase {
         await lifecycle("archive", app: app)
         app.terminate(); app.launchArguments = args; app.launch()
         shellTabButton(.planning, in: app).tap()
-        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.subscription.row."))
+        // Planning lists active subscriptions; an archived one is on the All subscriptions page (task 4.2i).
+        let all = app.buttons["native.subscriptions.open"]
+        for _ in 0..<5 where !all.exists || !all.isHittable { app.swipeUp() }
+        XCTAssertTrue(all.waitForExistence(timeout: shellTimeout)); all.tap()
+        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.subscriptions.row."))
             .firstMatch
-        for _ in 0..<5 where !row.exists || !row.isHittable { app.swipeUp() }
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(row.label.contains("Archived local tracking"), "The row names the archive: \(row.label).")
-        openOwner(app)
+        XCTAssertTrue(row.label.contains("Archived"), "The row names the archive: \(row.label).")
+        row.tap()
+        XCTAssertTrue(app.shellElement("native.subscription.detail").waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.staticTexts["Archived local tracking"].firstMatch.exists)
         XCTAssertFalse(app.buttons["native.subscription.edit"].exists, "An archived owner cannot be edited.")
         XCTAssertFalse(app.buttons["native.subscription.lifecycle.pause"].exists)

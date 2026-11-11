@@ -346,12 +346,7 @@
         let owner: SubscriptionPlan
         @Environment(\.amountsHidden) private var hidden
         var body: some View {
-            VStack(alignment: .leading) {
-                if hidden { Text.shell("Subscription") } else { Text(verbatim: owner.subscription.name) }
-                if owner.subscription.metadata.state == .archived {
-                    Text.shell("Archived local tracking").font(.caption).foregroundStyle(.secondary)
-                }
-            }
+            if hidden { Text.shell("Subscription") } else { Text(verbatim: owner.subscription.name) }
         }
     }
 
